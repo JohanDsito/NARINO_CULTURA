@@ -71,7 +71,7 @@ describe('ArtistEventCreatePage', () => {
       is_published: false,
     })
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Evento enviado para aprobación', expect.any(Object)))
-    expect(screen.getByTestId('location')).toHaveTextContent('/dashboard/profile')
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/dashboard/profile'))
   })
 
   it('para músicos vuelve al perfil de músico', async () => {
