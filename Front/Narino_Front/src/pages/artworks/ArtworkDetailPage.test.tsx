@@ -1,7 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { AxiosError, type AxiosResponse } from 'axios'
 import { toast } from 'sonner'
 
+import { getMyArtistProfile } from '@/api/artists.api'
 import { aiEnhanceArtwork, getArtworkById } from '@/api/artworks.api'
 import { addCartItem } from '@/api/marketplace.api'
 import ArtworkDetailPage from '@/pages/artworks/ArtworkDetailPage'
@@ -12,12 +14,20 @@ import { renderWithProviders } from '@/test/render'
 
 vi.mock('@/api/artworks.api', () => ({ getArtworkById: vi.fn(), aiEnhanceArtwork: vi.fn() }))
 vi.mock('@/api/marketplace.api', () => ({ addCartItem: vi.fn() }))
+vi.mock('@/api/artists.api', () => ({ getMyArtistProfile: vi.fn() }))
 vi.mock('@/components/artworks/favorite-button', () => ({ FavoriteButton: () => <button>favorito</button> }))
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }))
 
 const mockedGet = vi.mocked(getArtworkById)
 const mockedAdd = vi.mocked(addCartItem)
 const mockedAi = vi.mocked(aiEnhanceArtwork)
+const mockedMyProfile = vi.mocked(getMyArtistProfile)
+
+/** Sesión de artista; `profileId` es el id de su perfil de artista (la obra de prueba es de 'artist-1'). */
+function signInArtist(profileId: string | null) {
+  useAuthStore.setState({ isAuthenticated: true, user: { id: 'u-1', role: 'artist' } as never })
+  mockedMyProfile.mockResolvedValue(profileId ? ({ id: profileId } as never) : null)
+}
 
 function renderPage() {
   return renderWithProviders(<ArtworkDetailPage />, { route: '/artworks/art-1', path: '/artworks/:id' })
@@ -140,8 +150,8 @@ describe('ArtworkDetailPage', () => {
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith(expect.any(String)))
   })
 
-  it('con sesión: mejora la descripción con IA', async () => {
-    useAuthStore.setState({ isAuthenticated: true })
+  it('la dueña de la obra mejora la descripción con IA', async () => {
+    signInArtist('artist-1')
     mockedAi.mockResolvedValue({ ai_tags: {}, ai_description: 'x' })
     renderPage()
     fireEvent.click(await screen.findByRole('button', { name: /Mejorar descripción con IA/ }))
@@ -149,12 +159,53 @@ describe('ArtworkDetailPage', () => {
     expect(mockedAi).toHaveBeenCalledWith('art-1')
   })
 
-  it('con sesión: si la IA no responde avisa que el servicio no está disponible', async () => {
-    useAuthStore.setState({ isAuthenticated: true })
+  it('dueña: si la IA no responde avisa que el servicio no está disponible', async () => {
+    signInArtist('artist-1')
     mockedAi.mockRejectedValue(new Error('x'))
     renderPage()
     fireEvent.click(await screen.findByRole('button', { name: /Mejorar descripción con IA/ }))
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('El servicio de IA no está disponible.'))
+  })
+
+  it('dueña: si usó la IA demasiadas veces seguidas (429) se lo dice', async () => {
+    signInArtist('artist-1')
+    mockedAi.mockRejectedValue(new AxiosError('x', 'ERR', undefined, undefined, { status: 429 } as AxiosResponse))
+    renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: /Mejorar descripción con IA/ }))
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith('Usaste la IA muchas veces seguidas. Intenta en un minuto.'),
+    )
+  })
+
+  it('el botón de IA no aparece para otra artista, ni para artistas sin perfil, ni para compradores', async () => {
+    signInArtist('artist-2')
+    const otra = renderPage()
+    await screen.findByRole('button', { name: /Agregar al carrito/ })
+    await waitFor(() => expect(mockedMyProfile).toHaveBeenCalled())
+    expect(screen.queryByRole('button', { name: /Mejorar descripción con IA/ })).not.toBeInTheDocument()
+    otra.unmount()
+
+    signInArtist(null)
+    const sinPerfil = renderPage()
+    await screen.findByRole('button', { name: /Agregar al carrito/ })
+    expect(screen.queryByRole('button', { name: /Mejorar descripción con IA/ })).not.toBeInTheDocument()
+    sinPerfil.unmount()
+
+    mockedMyProfile.mockClear()
+    useAuthStore.setState({ isAuthenticated: true, user: { id: 'u-2', role: 'buyer' } as never })
+    renderPage()
+    await screen.findByRole('button', { name: /Agregar al carrito/ })
+    expect(screen.queryByRole('button', { name: /Mejorar descripción con IA/ })).not.toBeInTheDocument()
+    expect(mockedMyProfile).not.toHaveBeenCalled()
+  })
+
+  it('la dueña no ve el botón de IA si la obra no está disponible', async () => {
+    signInArtist('artist-1')
+    mockedGet.mockResolvedValue(makeArtwork({ status: 'VENDIDA' }))
+    renderPage()
+    await screen.findByText('Volcán Galeras')
+    await waitFor(() => expect(mockedMyProfile).toHaveBeenCalled())
+    expect(screen.queryByRole('button', { name: /Mejorar descripción con IA/ })).not.toBeInTheDocument()
   })
 
   it('obra en subasta: ofrece ver subastas en lugar de comprar', async () => {

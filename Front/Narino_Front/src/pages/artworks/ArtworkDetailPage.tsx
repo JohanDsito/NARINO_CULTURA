@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { ShoppingCart, Gavel, Eye, ArrowLeft, Sparkles } from 'lucide-react'
+import axios from 'axios'
 import { toast } from 'sonner'
 import { getArtworkById, aiEnhanceArtwork } from '@/api/artworks.api'
 import { addCartItem } from '@/api/marketplace.api'
+import { getMyArtistProfile } from '@/api/artists.api'
 import { ArtworkImage } from '@/components/artworks/artwork-image'
 import { FavoriteButton } from '@/components/artworks/favorite-button'
 import { Button } from '@/components/ui/button'
@@ -21,6 +23,7 @@ export default function ArtworkDetailPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  const isArtist = useAuthStore((s) => s.user?.role === 'artist')
   const addLocalItem = useCartStore((s) => s.addItem)
   const queryClient = useQueryClient()
   const [selectedImage, setSelectedImage] = useState(0)
@@ -40,14 +43,26 @@ export default function ArtworkDetailPage() {
     onError: (error) => toast.error(getApiErrorMessage(error)),
   })
 
+  // Solo la dueña o el dueño de la obra puede mejorarla con IA (el backend responde 403 a cualquier otra cuenta):
+  // se compara su perfil de artista con el artista de la obra.
+  const { data: myArtistProfile } = useQuery({
+    queryKey: ['artist-profile', 'me'],
+    queryFn: () => getMyArtistProfile(),
+    enabled: isAuthenticated && isArtist,
+  })
+
   const aiEnhanceMutation = useMutation({
     mutationFn: () => aiEnhanceArtwork(id!),
     onSuccess: () => {
       toast.success('Descripción mejorada con IA')
       void queryClient.invalidateQueries({ queryKey: ['artwork', id] })
     },
-    onError: () => {
-      toast.error('El servicio de IA no está disponible.')
+    onError: (error) => {
+      toast.error(
+        axios.isAxiosError(error) && error.response?.status === 429
+          ? 'Usaste la IA muchas veces seguidas. Intenta en un minuto.'
+          : 'El servicio de IA no está disponible.',
+      )
     },
   })
 
@@ -205,7 +220,7 @@ export default function ArtworkDetailPage() {
                 </Button>
               )}
               <FavoriteButton artworkId={artwork.id} />
-              {isAuthenticated && artwork.status === 'DISPONIBLE' && (
+              {myArtistProfile?.id === artwork.artist && artwork.status === 'DISPONIBLE' && (
                 <Button
                   variant="secondary"
                   className="gap-2 w-full"
