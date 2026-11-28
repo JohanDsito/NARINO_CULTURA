@@ -1,11 +1,17 @@
+import { Suspense, lazy } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, CalendarDays, Gavel, Palette, ShoppingBag, type LucideIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { PageShell } from '@/components/layout/page-shell'
-import { EventCalendar } from '@/components/events/event-calendar'
 import { useAuthStore } from '@/store/authStore'
 import { getArtistDashboardPath } from '@/utils/artistDiscipline'
+
+// El calendario queda debajo del pliegue: se descarga aparte para no cargar date-fns y su locale en el arranque.
+// El espacio reservado evita que el pie salte mientras llega.
+const EventCalendar = lazy(() =>
+  import('@/components/events/event-calendar').then((m) => ({ default: m.EventCalendar })),
+)
 
 /** Accesos a cada sección con su color (como en la app): catálogo magenta, tienda naranja, subastas oro y eventos tomate. */
 const SECTIONS: {
@@ -144,7 +150,9 @@ export default function HomePage() {
 
         {/* Sección de calendario de eventos */}
         <section className="mt-16 pb-8">
-          <EventCalendar showCreateButton={isAdmin} />
+          <Suspense fallback={<div className="min-h-[40rem] lg:min-h-[32rem]" aria-hidden />}>
+            <EventCalendar showCreateButton={isAdmin} />
+          </Suspense>
         </section>
       </PageShell>
     </div>

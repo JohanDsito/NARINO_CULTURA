@@ -2,6 +2,7 @@ import { configDefaults, defineConfig } from 'vitest/config'
 import type { Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
+import { DEFAULT_API_BASE_URL } from './src/config/api-default'
 
 /**
  * Abre la conexión con la API (DNS + TLS) mientras se descarga el JavaScript, en vez de esperar a la primera
@@ -16,7 +17,7 @@ function preconnectApi(): Plugin {
       apiBaseUrl = String(config.env.VITE_API_BASE_URL ?? '')
     },
     transformIndexHtml(html) {
-      const raw = apiBaseUrl || 'https://narinocultura-production.up.railway.app'
+      const raw = apiBaseUrl || DEFAULT_API_BASE_URL
       try {
         const origin = new URL(raw).origin
         return html.replace('</title>', `</title>

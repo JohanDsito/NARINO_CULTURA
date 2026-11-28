@@ -42,7 +42,7 @@ export function ProtectedRoute({
   }
 
   if (!user && meQuery.isLoading) {
-    return <PageLoader label="Verificando sesión…" />
+    return <PageLoader fullPage label="Verificando sesión…" />
   }
 
   if (verificationFailed) {
@@ -51,7 +51,7 @@ export function ProtectedRoute({
 
   const resolvedUser = user ?? meQuery.data ?? null
   if (!resolvedUser) {
-    return <PageLoader label="Cargando perfil…" />
+    return <PageLoader fullPage label="Cargando perfil…" />
   }
 
   if (allowedRoles && !allowedRoles.includes(resolvedUser.role)) {
