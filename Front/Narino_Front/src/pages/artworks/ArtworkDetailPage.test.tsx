@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
+import type { QueryClient } from '@tanstack/react-query'
 import { AxiosError, type AxiosResponse } from 'axios'
 import { toast } from 'sonner'
 
@@ -22,6 +23,11 @@ const mockedGet = vi.mocked(getArtworkById)
 const mockedAdd = vi.mocked(addCartItem)
 const mockedAi = vi.mocked(aiEnhanceArtwork)
 const mockedMyProfile = vi.mocked(getMyArtistProfile)
+
+/** Espera a que la consulta del perfil propio haya respondido, para verificar el botón con el dato ya comparado. */
+async function profileLoaded(queryClient: QueryClient) {
+  await waitFor(() => expect(queryClient.getQueryState(['artist-profile', 'me'])?.status).toBe('success'))
+}
 
 /** Sesión de artista; `profileId` es el id de su perfil de artista (la obra de prueba es de 'artist-1'). */
 function signInArtist(profileId: string | null) {
@@ -181,13 +187,14 @@ describe('ArtworkDetailPage', () => {
     signInArtist('artist-2')
     const otra = renderPage()
     await screen.findByRole('button', { name: /Agregar al carrito/ })
-    await waitFor(() => expect(mockedMyProfile).toHaveBeenCalled())
+    await profileLoaded(otra.queryClient)
     expect(screen.queryByRole('button', { name: /Mejorar descripción con IA/ })).not.toBeInTheDocument()
     otra.unmount()
 
     signInArtist(null)
     const sinPerfil = renderPage()
     await screen.findByRole('button', { name: /Agregar al carrito/ })
+    await profileLoaded(sinPerfil.queryClient)
     expect(screen.queryByRole('button', { name: /Mejorar descripción con IA/ })).not.toBeInTheDocument()
     sinPerfil.unmount()
 
@@ -202,9 +209,9 @@ describe('ArtworkDetailPage', () => {
   it('la dueña no ve el botón de IA si la obra no está disponible', async () => {
     signInArtist('artist-1')
     mockedGet.mockResolvedValue(makeArtwork({ status: 'VENDIDA' }))
-    renderPage()
+    const { queryClient } = renderPage()
     await screen.findByText('Volcán Galeras')
-    await waitFor(() => expect(mockedMyProfile).toHaveBeenCalled())
+    await profileLoaded(queryClient)
     expect(screen.queryByRole('button', { name: /Mejorar descripción con IA/ })).not.toBeInTheDocument()
   })
 
