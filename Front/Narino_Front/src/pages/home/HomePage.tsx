@@ -150,7 +150,7 @@ export default function HomePage() {
 
         {/* Sección de calendario de eventos */}
         <section className="mt-16 pb-8">
-          <Suspense fallback={<div className="min-h-[32rem]" aria-hidden />}>
+          <Suspense fallback={<div className="min-h-[40rem] lg:min-h-[32rem]" aria-hidden />}>
             <EventCalendar showCreateButton={isAdmin} />
           </Suspense>
         </section>
