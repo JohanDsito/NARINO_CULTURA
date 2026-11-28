@@ -47,6 +47,9 @@ export function EventCalendar({ showCreateButton = false }: EventCalendarProps) 
   const [selectedDate, setSelectedDate] = useState<Date>(new Date())
   const [visibleMonth, setVisibleMonth] = useState<Date>(new Date())
   const [showEventForm, setShowEventForm] = useState(false)
+  // El formulario se descarga en el primer clic y después queda montado: al cerrarlo con "Cancelar" o la X
+  // no se pierde lo que se había escrito (EventFormModal devuelve null mientras está cerrado).
+  const [eventFormLoaded, setEventFormLoaded] = useState(false)
   const { user } = useAuthStore()
   const isAdmin = user?.role === 'admin' || user?.role === 'cultural_manager'
 
@@ -106,13 +109,18 @@ export function EventCalendar({ showCreateButton = false }: EventCalendarProps) 
           <h2 className="text-2xl font-extrabold text-text-primary">Agenda Cultural</h2>
         </div>
         {isAdmin && showCreateButton && (
-          <Button onClick={() => setShowEventForm(true)}>
+          <Button
+            onClick={() => {
+              setEventFormLoaded(true)
+              setShowEventForm(true)
+            }}
+          >
             + Agregar evento
           </Button>
         )}
       </div>
 
-      {isAdmin && showCreateButton && showEventForm && (
+      {isAdmin && showCreateButton && eventFormLoaded && (
         <Suspense fallback={null}>
           <EventFormModal
             open={showEventForm}
