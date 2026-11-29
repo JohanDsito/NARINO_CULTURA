@@ -4,7 +4,7 @@ import '../../../../../core/theme/nc_theme.dart';
 import '../../../../../shared/widgets/design/design.dart';
 import '../../../domain/notification_model.dart';
 
-/// Ícono y color según `type` (AUCTION_*, EVENT_*, ORDER_*, PAYMENT_*).
+/// Ícono y color según `type` (ARTWORK_*, AUCTION_*, EVENT_*, ORDER_*, PAYMENT_*).
 (IconData, NcAccent) _estilo(NcColors nc, String tipo) {
   final t = tipo.toUpperCase();
   return switch (t) {
@@ -14,12 +14,17 @@ import '../../../domain/notification_model.dart';
     'AUCTION_PENDING' => (Icons.hourglass_top_rounded, nc.oroA),
     'AUCTION_REJECTED' => (Icons.block_rounded, nc.tomateA),
     'AUCTION_PAYMENT_EXPIRED' => (Icons.timer_off_outlined, nc.tomateA),
+    'ARTWORK_APPROVED' => (Icons.check_circle_outline_rounded, nc.successA),
+    'ARTWORK_PRICE_DROP' => (Icons.trending_down_rounded, nc.tienda),
+    'ARTWORK_REJECTED' => (Icons.cancel_outlined, nc.tomateA),
+    'ARTWORK_SOLD' => (Icons.sell_outlined, nc.tienda),
     'EVENT_REGISTRATION' => (Icons.event_available_rounded, nc.eventos),
     _ when t.startsWith('EVENT') => (Icons.event_rounded, nc.eventos),
     _ when t.startsWith('ORDER') || t.startsWith('PAYMENT') => (
         Icons.shopping_bag_outlined,
         nc.tienda
       ),
+    _ when t.startsWith('ARTWORK') => (Icons.palette_outlined, nc.catalogo),
     _ when t.startsWith('AUCTION') => (Icons.gavel_rounded, nc.oroA),
     _ => (Icons.notifications_none_rounded, nc.azulA),
   };

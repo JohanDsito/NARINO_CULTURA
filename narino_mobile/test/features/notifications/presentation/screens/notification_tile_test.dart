@@ -40,6 +40,11 @@ void main() {
       'EVENT_REMINDER': Icons.event_rounded,
       'ORDER_PAID': Icons.shopping_bag_outlined,
       'PAYMENT_OK': Icons.shopping_bag_outlined,
+      'ARTWORK_APPROVED': Icons.check_circle_outline_rounded,
+      'ARTWORK_PRICE_DROP': Icons.trending_down_rounded,
+      'ARTWORK_REJECTED': Icons.cancel_outlined,
+      'ARTWORK_SOLD': Icons.sell_outlined,
+      'ARTWORK_OTRA': Icons.palette_outlined,
       'AUCTION_OTRA': Icons.gavel_rounded,
       'DESCONOCIDO': Icons.notifications_none_rounded,
     };
