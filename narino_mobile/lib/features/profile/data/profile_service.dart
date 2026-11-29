@@ -215,63 +215,6 @@ class ProfileService {
     return response.data as Map<String, dynamic>;
   }
 
-  Future<List<dynamic>> getPortfolio(String profileId) async {
-    try {
-      final url = ApiConstants.artistPortfolio.replaceAll('{id}', profileId);
-      final r = await _dio.get(url);
-      if (r.data is List) return r.data as List;
-      if (r.data is Map) return (r.data['results'] as List?) ?? [];
-      return [];
-    } on DioException catch (e) {
-      if (e.response?.statusCode == 404) return [];
-      rethrow;
-    }
-  }
-
-  Future<Map<String, dynamic>> addPortfolioItem({
-    required String profileId,
-    required File file,
-    required String tipo,
-    String? titulo,
-    String? descripcion,
-  }) async {
-    final url = ApiConstants.artistPortfolio.replaceAll('{id}', profileId);
-    final formData = FormData.fromMap({
-      'media': await MultipartFile.fromFile(
-        file.path,
-        filename: file.path.split(Platform.pathSeparator).last,
-      ),
-      'tipo': tipo,
-      if (titulo != null) 'titulo': titulo,
-      if (descripcion != null) 'descripcion': descripcion,
-    });
-    final r = await _dio.post(
-      url,
-      data: formData,
-      options: Options(contentType: 'multipart/form-data'),
-    );
-    return (r.data as Map).cast<String, dynamic>();
-  }
-
-  Future<Map<String, dynamic>> updatePortfolioItem(
-    String profileId,
-    String itemId,
-    Map<String, dynamic> data,
-  ) async {
-    final url = ApiConstants.artistPortfolioItem
-        .replaceAll('{id}', profileId)
-        .replaceAll('{item_id}', itemId);
-    final r = await _dio.patch(url, data: data);
-    return (r.data as Map).cast<String, dynamic>();
-  }
-
-  Future<void> deletePortfolioItem(String profileId, String itemId) async {
-    final url = ApiConstants.artistPortfolioItem
-        .replaceAll('{id}', profileId)
-        .replaceAll('{item_id}', itemId);
-    await _dio.delete(url);
-  }
-
   Future<Map<String, dynamic>> followArtist(String profileId) async {
     final url = ApiConstants.artistFollow.replaceAll('{id}', profileId);
     final response = await _dio.post(url, data: {});

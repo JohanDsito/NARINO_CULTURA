@@ -94,14 +94,39 @@ class Order(TimeStampedUUIDModel):
 
 
 class OrderItem(TimeStampedUUIDModel):
+    """Una obra dentro de una orden.
+
+    Si la obra se elimina (o su artista elimina la cuenta) la orden se conserva como soporte contable y de
+    la compra: por eso `artwork` y `seller` pasan a NULL y aquí queda una copia del título, el nombre público
+    del artista y el vendedor mientras existía. La copia no incluye correo, teléfono ni otros datos del vendedor."""
+
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="items")
-    artwork = models.ForeignKey(Artwork, on_delete=models.PROTECT)
+    artwork = models.ForeignKey(Artwork, on_delete=models.SET_NULL, null=True, blank=True)
+    # default + db_default: el default mantiene la cadena vacía en el objeto nuevo y db_default hace que, en un
+    # despliegue, los INSERT del contenedor anterior (que no conoce estas columnas) no fallen
+    artwork_title = models.CharField(max_length=255, blank=True, default="", db_default="")
+    artist_name = models.CharField(max_length=255, blank=True, default="", db_default="")
+    # Quién vendió la obra: sirve para las ventas del artista aunque la obra ya no exista
+    seller = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="sold_items"
+    )
     price = models.DecimalField(max_digits=12, decimal_places=2)
 
     class Meta:
         ordering = ["-created_at"]
-        indexes = [models.Index(fields=["order", "-created_at"])]
+        indexes = [models.Index(fields=["order", "-created_at"]), models.Index(fields=["seller", "-created_at"])]
 
     def __str__(self):
-        return f"{self.order_id} - {self.artwork_id}"
+        return f"{self.order_id} - {self.artwork_title or self.artwork_id}"
+
+    def save(self, *args, **kwargs):
+        # La copia se toma al crear el renglón y no cambia después (igual que la del comprador en Order)
+        if self.artwork_id and not self.artwork_title:
+            artwork = self.artwork
+            self.artwork_title = artwork.title
+            self.artist_name = artwork.artist.artistic_name
+            self.seller_id = artwork.artist.user_id
+            if kwargs.get("update_fields") is not None:
+                kwargs["update_fields"] = {*kwargs["update_fields"], "artwork_title", "artist_name", "seller"}
+        super().save(*args, **kwargs)
 

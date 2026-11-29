@@ -1,9 +1,11 @@
 from unittest.mock import patch
 
+from django.conf import settings
 from django.utils import timezone
 from rest_framework.test import APITestCase
 
 from apps.users.models import EmailVerification, PasswordReset, User
+from apps.users.serializers import PRIVACY_REQUIRED_MESSAGE
 from tests.factories import AdminUserFactory, UserFactory
 
 
@@ -15,6 +17,7 @@ class RegisterTests(APITestCase):
             "first_name": "Test",
             "last_name": "User",
             "role": "COMPRADOR",
+            "accept_privacy_policy": True,
         }
         payload.update(overrides)
         return self.client.post("/api/v1/auth/register/", payload, format="json")
@@ -25,6 +28,48 @@ class RegisterTests(APITestCase):
         user = User.objects.get(email="new@test.com")
         self.assertFalse(user.is_verified)
         self.assertTrue(EmailVerification.objects.filter(user=user, used=False).exists())
+
+    def test_register_stores_the_policy_version_and_the_acceptance_time(self):
+        before = timezone.now()
+
+        r = self._register()
+
+        self.assertEqual(r.status_code, 201)
+        user = User.objects.get(email="new@test.com")
+        self.assertEqual(user.privacy_policy_version, settings.PRIVACY_POLICY_VERSION)
+        self.assertGreaterEqual(user.privacy_accepted_at, before)
+        self.assertLessEqual(user.privacy_accepted_at, timezone.now())
+
+    def test_register_without_accepting_the_policy_is_rejected_and_creates_nothing(self):
+        for overrides in ({"accept_privacy_policy": False}, {"accept_privacy_policy": None}):
+            r = self._register(**overrides)
+            self.assertEqual(r.status_code, 400, overrides)
+            self.assertEqual([str(m) for m in r.data["accept_privacy_policy"]], [PRIVACY_REQUIRED_MESSAGE], overrides)
+        self.assertFalse(User.objects.filter(email="new@test.com").exists())
+
+    def test_register_with_the_field_missing_is_rejected_with_a_message_for_old_apps(self):
+        payload = {"email": "new@test.com", "password": "StrongPass123!", "role": "COMPRADOR"}
+
+        r = self.client.post("/api/v1/auth/register/", payload, format="json")
+
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual([str(m) for m in r.data["accept_privacy_policy"]], [PRIVACY_REQUIRED_MESSAGE])
+        self.assertIn("Actualiza la app", PRIVACY_REQUIRED_MESSAGE)
+        self.assertFalse(User.objects.filter(email="new@test.com").exists())
+
+    def test_the_acceptance_cannot_be_forged_through_other_fields(self):
+        r = self._register(privacy_policy_version="9.9", privacy_accepted_at="2000-01-01T00:00:00Z")
+
+        self.assertEqual(r.status_code, 201)
+        user = User.objects.get(email="new@test.com")
+        self.assertEqual(user.privacy_policy_version, settings.PRIVACY_POLICY_VERSION)
+        self.assertGreater(user.privacy_accepted_at.year, 2000)
+
+    def test_accounts_created_outside_the_registration_form_have_no_acceptance_record(self):
+        user = UserFactory()
+
+        self.assertEqual(user.privacy_policy_version, "")
+        self.assertIsNone(user.privacy_accepted_at)
 
     def test_register_duplicate_email_fails(self):
         UserFactory(email="dup@test.com")
@@ -167,7 +212,7 @@ class GestorCulturalRegistrationRestrictionTests(APITestCase):
     def _register(self, role):
         return self.client.post(
             "/api/v1/auth/register/",
-            {"email": f"{role.lower()}@test.com", "password": "StrongPass123!", "first_name": "X", "last_name": "Y", "role": role},
+            {"email": f"{role.lower()}@test.com", "password": "StrongPass123!", "first_name": "X", "last_name": "Y", "role": role, "accept_privacy_policy": True},
             format="json",
         )
 
@@ -249,7 +294,7 @@ class FullAuthFlowTests(APITestCase):
         # 1. Register
         r = self.client.post(
             "/api/v1/auth/register/",
-            {"email": "flow@test.com", "password": "Flow1234!", "first_name": "F", "last_name": "L", "role": "COMPRADOR"},
+            {"email": "flow@test.com", "password": "Flow1234!", "first_name": "F", "last_name": "L", "role": "COMPRADOR", "accept_privacy_policy": True},
             format="json",
         )
         self.assertEqual(r.status_code, 201)

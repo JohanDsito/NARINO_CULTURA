@@ -128,17 +128,35 @@ describe('DeleteAccountSection', () => {
     expect(useAuthStore.getState().isAuthenticated).toBe(true)
   })
 
-  it('muestra el 409 de obras vendidas y mantiene la sesión', async () => {
-    mockedDelete.mockRejectedValueOnce(
-      apiError(409, { detail: 'No puedes eliminar tu cuenta porque tienes obras vendidas.', code: 'account_has_sales' }),
-    )
+  it('explica qué se conserva de las órdenes y no habla de desactivar la cuenta', () => {
+    renderSection()
+    openDialog()
+
+    expect(screen.getByText(/hasta 10 años/)).toBeInTheDocument()
+    expect(screen.queryByText(/desactivarla/)).not.toBeInTheDocument()
+  })
+
+  it('si una obra tuya se está pagando, muestra el aviso temporal y mantiene la sesión', async () => {
+    mockedDelete.mockRejectedValueOnce(apiError(409, { detail: 'Hay un pago en curso por una de las obras: no se puede eliminar todavía. Intenta de nuevo en unas horas.', code: 'payment_in_progress' }))
+    renderSection()
+    openDialog()
+    fireEvent.change(screen.getByLabelText('Confirma con tu contraseña'), { target: { value: 'Secreta123' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar definitivamente' }))
+
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Intenta de nuevo en unas horas'))
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument()
+    expect(useAuthStore.getState().isAuthenticated).toBe(true)
+  })
+
+  it('muestra cualquier error del servidor y mantiene la sesión', async () => {
+    mockedDelete.mockRejectedValueOnce(apiError(500, { detail: 'Ocurrió un error al eliminar tu cuenta.' }))
     renderSection()
     openDialog()
     fireEvent.change(screen.getByLabelText('Confirma con tu contraseña'), { target: { value: 'Secreta123' } })
     fireEvent.click(screen.getByRole('button', { name: 'Eliminar definitivamente' }))
 
     await waitFor(() =>
-      expect(screen.getByRole('alert')).toHaveTextContent('tienes obras vendidas'),
+      expect(screen.getByRole('alert')).toHaveTextContent('Ocurrió un error al eliminar tu cuenta.'),
     )
     expect(screen.getByRole('alertdialog')).toBeInTheDocument()
     expect(useAuthStore.getState().isAuthenticated).toBe(true)

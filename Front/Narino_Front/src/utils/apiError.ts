@@ -1,5 +1,12 @@
 import axios from 'axios'
 
+/** El mensaje (detail) que el servidor envió en una respuesta de error, o null si no hay uno. */
+export function getServerDetail(error: unknown): string | null {
+  if (!axios.isAxiosError(error)) return null
+  const detail = (error.response?.data as { detail?: unknown } | undefined)?.detail
+  return typeof detail === 'string' ? detail : null
+}
+
 export function getApiErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
     const data = error.response?.data as unknown

@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../../core/theme/nc_theme.dart';
 import '../../../domain/profile_model.dart';
-import 'funciones_proximas.dart';
 import 'musician_profile_option.dart';
 import 'profile_option_group.dart';
 import 'profile_option_tile.dart';
@@ -15,19 +14,14 @@ class ProfileContentSection extends StatelessWidget {
     super.key,
     required this.profile,
     required this.esMusico,
-    this.funcionesProximas = kFuncionesProximas,
   });
 
   final ProfileModel? profile;
   final bool esMusico;
 
-  /// Funciones que aún no existen en el servidor (se marcan "Pronto").
-  final Set<String> funcionesProximas;
-
   @override
   Widget build(BuildContext context) {
     final nc = context.nc;
-    final portafolioPronto = funcionesProximas.contains('portafolio');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -41,16 +35,6 @@ class ProfileContentSection extends StatelessWidget {
               subtitle: 'Publica, edita y subasta tus obras',
               onTap: () => context.push('/profile/my-artworks'),
             ),
-          ProfileOptionTile(
-            icon: Icons.collections_outlined,
-            accent: nc.naranjaA,
-            title: 'Mi portafolio',
-            subtitle: 'Fotos y videos de tu proceso',
-            proximamente: portafolioPronto,
-            onTap: () => portafolioPronto
-                ? avisarProximamente(context, 'El portafolio')
-                : context.push('/profile/portfolio'),
-          ),
           ProfileOptionTile(
             icon: Icons.trending_up_rounded,
             accent: nc.oroA,

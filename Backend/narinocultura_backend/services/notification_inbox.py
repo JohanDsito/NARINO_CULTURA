@@ -136,17 +136,18 @@ def _payment_webhook(payload):
         return []
     from apps.marketplace.models import Order
 
-    order = _get(Order.objects.prefetch_related("items__artwork__artist"), payload.get("order_id"))
+    order = _get(Order.objects.prefetch_related("items"), payload.get("order_id"))
     if not order:
         return []
     data = {"order_id": str(order.id), "url": "/orders"}
     items = [InboxItem(order.buyer_id, "Pago confirmado", f"Recibimos tu pago de {format_price(order.total_amount)}.", data)]
-    for item in order.items.all():
+    # Un renglón sin vendedor (su cuenta ya se eliminó) no tiene a quién avisar
+    for item in order.items.exclude(seller=None):
         items.append(
             InboxItem(
-                item.artwork.artist.user_id,
+                item.seller_id,
                 "¡Vendiste una obra!",
-                f"«{item.artwork.title}» se vendió por {format_price(item.price)}.",
+                f"«{item.artwork_title}» se vendió por {format_price(item.price)}.",
                 {"url": "/dashboard/sales"},
             )
         )

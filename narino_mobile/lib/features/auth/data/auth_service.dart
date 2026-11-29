@@ -34,6 +34,9 @@ class AuthService {
         'email': email,
         'password': password,
         'role': role,
+        // Solo se llega aquí con la casilla de la política marcada (RegisterScreen no envía sin ella); el
+        // servidor exige esta aceptación y guarda la versión de la política y la fecha.
+        'accept_privacy_policy': true,
       },
       options:
           Options(extra: const {'__skipAuth': true, '__skipAuthRefresh': true}),

@@ -31,7 +31,7 @@ class RegisterEmailFailureTests(APITestCase):
         with self.assertLogs("apps.users.views", level="ERROR"):
             r = self.client.post(
                 "/api/v1/auth/register/",
-                {"email": "nuevo@test.com", "password": "StrongPass123!", "role": "ARTISTA"},
+                {"email": "nuevo@test.com", "password": "StrongPass123!", "role": "ARTISTA", "accept_privacy_policy": True},
                 format="json",
             )
         self.assertEqual(r.status_code, 201)
@@ -283,24 +283,28 @@ class ChangePasswordTests(APITestCase):
 
 
 class DeleteAccountWithSalesTests(APITestCase):
-    """Un artista con obras vendidas no puede borrarse en cascada (OrderItem.artwork es PROTECT)."""
+    """Un artista con obras vendidas sí puede eliminar su cuenta: la orden se conserva con la copia de la obra."""
 
     URL = "/api/v1/auth/delete-account/"
 
     def setUp(self):
         self.artwork = ArtworkFactory(status="VENDIDA")
         self.artist = self.artwork.artist.user
-        order = Order.objects.create(buyer=UserFactory(), total_amount=Decimal("150000.00"))
-        OrderItem.objects.create(order=order, artwork=self.artwork, price=Decimal("150000.00"))
+        self.order = Order.objects.create(buyer=UserFactory(), total_amount=Decimal("150000.00"))
+        self.item = OrderItem.objects.create(order=self.order, artwork=self.artwork, price=Decimal("150000.00"))
         self.client.force_authenticate(user=self.artist)
 
-    def test_account_and_sales_history_are_preserved(self):
-        # Es un caso esperado (409), no una falla del servidor: se registra como INFO, no como ERROR
+    def test_the_account_is_deleted_and_the_order_keeps_a_copy_without_the_seller(self):
+        title, artist_name = self.artwork.title, self.artwork.artist.artistic_name
         with self.assertLogs("apps.users.views", level="INFO") as logs:
-            self.client.delete(self.URL, {"password": PASSWORD}, format="json")
+            r = self.client.delete(self.URL, {"password": PASSWORD}, format="json")
+        self.assertEqual(r.status_code, 204)
         self.assertEqual([r.levelname for r in logs.records], ["INFO"])
-        self.assertTrue(User.objects.filter(id=self.artist.id).exists())
-        self.assertTrue(OrderItem.objects.filter(artwork=self.artwork).exists())
+        self.assertFalse(User.objects.filter(id=self.artist.id).exists())
+        self.item.refresh_from_db()
+        self.assertEqual((self.item.artwork, self.item.seller), (None, None))
+        self.assertEqual((self.item.artwork_title, self.item.artist_name), (title, artist_name))
+        self.assertTrue(Order.objects.filter(id=self.order.id).exists())
 
     def test_unexpected_error_still_returns_500_and_keeps_the_account(self):
         with (
@@ -311,8 +315,3 @@ class DeleteAccountWithSalesTests(APITestCase):
         self.assertEqual(r.status_code, 500)
         self.assertTrue(User.objects.filter(id=self.artist.id).exists())
 
-    def test_delete_account_with_sold_artworks_returns_conflict(self):
-        r = self.client.delete(self.URL, {"password": PASSWORD}, format="json")
-        self.assertEqual(r.status_code, 409)
-        self.assertEqual(r.data["code"], "account_has_sales")
-        self.assertIn("obras vendidas", r.data["detail"])

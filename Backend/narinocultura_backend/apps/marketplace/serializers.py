@@ -66,8 +66,18 @@ class FavoriteToggleSerializer(serializers.Serializer):
     artwork_id = serializers.UUIDField()
 
 
-class OrderItemSerializer(ArtworkSummaryFieldsMixin, serializers.ModelSerializer):
-    artwork_title = serializers.CharField(source="artwork.title", read_only=True)
+class OrderItemSerializer(serializers.ModelSerializer):
+    """Renglón de una orden. Funciona aunque la obra ya no exista: título y artista salen de la copia que
+    guarda el renglón; la imagen y el enlace al artista solo están mientras la obra existe."""
+
+    artwork_image_url = serializers.SerializerMethodField()
+    artist_slug = serializers.SerializerMethodField()
+
+    def get_artwork_image_url(self, obj) -> str:
+        return artwork_image_url(obj.artwork, self.context.get("request")) if obj.artwork else ""
+
+    def get_artist_slug(self, obj) -> str:
+        return obj.artwork.artist.slug if obj.artwork else ""
 
     class Meta:
         model = OrderItem

@@ -58,11 +58,19 @@ describe('PrivacyPage', () => {
     expect(scrollIntoView).not.toHaveBeenCalled()
   })
 
-  it('muestra la versión 1.2 y su fecha', () => {
+  it('dice que el servidor exige la aceptación y qué constancia guarda', () => {
     renderPage()
 
-    expect(screen.getByText(/Versión 1\.2 · 28 de noviembre de 2026/)).toBeInTheDocument()
-    expect(screen.queryByText(/Versión 1\.1/)).not.toBeInTheDocument()
+    const texto = screen.getByText(/el servidor no crea la cuenta si no recibe esa aceptación/)
+    expect(texto).toHaveTextContent('la versión de la política que aceptaste y la fecha y hora de la aceptación')
+    expect(texto).toHaveTextContent('no lo tienen')
+  })
+
+  it('muestra la versión 1.3 y su fecha', () => {
+    renderPage()
+
+    expect(screen.getByText(/Versión 1\.3 · 30 de noviembre de 2026/)).toBeInTheDocument()
+    expect(screen.queryByText(/Versión 1\.[12]/)).not.toBeInTheDocument()
   })
 
   it('resume lo esencial, incluida la eliminación de la cuenta', () => {
@@ -88,7 +96,9 @@ describe('PrivacyPage', () => {
     expect(within(seccion).getByText('Web: Perfil → Zona de peligro → Eliminar mi cuenta.')).toBeInTheDocument()
     expect(within(seccion).getByText('Si no puedes entrar a tu cuenta')).toBeInTheDocument()
     expect(within(seccion).getByText(/Plazo de respuesta: 15 días hábiles/)).toHaveTextContent(PRIVACY_EMAIL)
-    expect(within(seccion).getByText(/Si tienes obras vendidas/)).toBeInTheDocument()
+    expect(within(seccion).getByText(/Puedes eliminar tu cuenta aunque tengas obras vendidas/)).toBeInTheDocument()
+    expect(within(seccion).queryByText(/desactivaremos/)).not.toBeInTheDocument()
+    expect(within(seccion).getByText(/Si alguien está pagando ahora una de tus obras, la eliminación se rechaza/)).toBeInTheDocument()
   })
 
   it('lista todo lo que se borra en cascada y los archivos', () => {
@@ -117,8 +127,11 @@ describe('PrivacyPage', () => {
   it('explica que las órdenes de compra y la respuesta de Wompi se conservan', () => {
     renderPage()
 
-    expect(screen.getAllByText(/Las órdenes de compra NO se borran/)).toHaveLength(1)
-    expect(screen.getByText(/Una cuenta con obras vendidas no se puede eliminar/)).toBeInTheDocument()
+    expect(screen.queryByText(/Las órdenes de compra NO se borran/)).not.toBeInTheDocument()
+    expect(screen.getByText(/se conservan hasta 10 años, como soporte contable y comercial \(art\. 60 del Código de Comercio/)).toBeInTheDocument()
+    expect(screen.getByText(/Si eres artista y eliminas tu cuenta, tus ventas se conservan/)).toBeInTheDocument()
+    expect(screen.getAllByText(/hasta cumplir 1 año/)).toHaveLength(2)
+    expect(screen.getByText(/envíos de notificaciones se conserva 1 año/)).toBeInTheDocument()
     expect(screen.getByText(/La respuesta de Wompi de cada pago \(incluido tu correo\)/)).toBeInTheDocument()
     expect(screen.getByText(/Sí guarda la respuesta completa que Wompi envía de cada pago/)).toBeInTheDocument()
   })

@@ -1,10 +1,12 @@
 from django.contrib import admin
 
 from apps.artists.models import ArtistProfile, Follow
+from utils.admin import PaymentSafeDeleteMixin
 
 
 @admin.register(ArtistProfile)
-class ArtistProfileAdmin(admin.ModelAdmin):
+class ArtistProfileAdmin(PaymentSafeDeleteMixin, admin.ModelAdmin):
+    artworks_lookup = "artist"
     list_display = ("artistic_name", "slug", "user", "followers_count", "is_public")
     search_fields = ("artistic_name", "slug", "user__email")
     list_filter = ("is_public", "discipline", "city")

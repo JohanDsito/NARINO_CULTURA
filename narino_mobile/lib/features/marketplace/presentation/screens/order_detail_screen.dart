@@ -75,7 +75,10 @@ class OrderDetailScreen extends ConsumerWidget {
                   child: NcCard(
                     padding: const EdgeInsets.all(12),
                     gradientBorder: false,
-                    onTap: () => context.push('/artworks/${item.obraId}'),
+                    // Sin obra (fue eliminada) no hay ficha a la que ir
+                    onTap: item.obraId == null
+                        ? null
+                        : () => context.push('/artworks/${item.obraId}'),
                     child: Row(
                       children: [
                         ObraThumb(url: item.imagenUrl, size: 60),

@@ -114,14 +114,16 @@ class AdminDeleteArtworkTests(APITestCase):
         self.assertEqual(r.status_code, 404)
         self.assertEqual(r.data["detail"], "Obra no encontrada.")
 
-    def test_artwork_with_orders_returns_409_and_is_kept(self):
+    def test_artwork_with_orders_is_deleted_and_the_order_keeps_its_copy(self):
         order = Order.objects.create(buyer=UserFactory(), total_amount=Decimal("150000.00"))
-        OrderItem.objects.create(order=order, artwork=self.artwork, price=Decimal("150000.00"))
+        item = OrderItem.objects.create(order=order, artwork=self.artwork, price=Decimal("150000.00"))
+        title = self.artwork.title
         self.client.force_authenticate(user=self.admin)
         r = self._delete(self.artwork.id)
-        self.assertEqual(r.status_code, 409)
-        self.assertIn("INACTIVA", r.data["detail"])
-        self.assertTrue(Artwork.objects.filter(id=self.artwork.id).exists())
+        self.assertEqual(r.status_code, 204)
+        self.assertFalse(Artwork.objects.filter(id=self.artwork.id).exists())
+        item.refresh_from_db()
+        self.assertEqual((item.artwork, item.artwork_title), (None, title))
 
     def test_owner_without_admin_role_gets_403(self):
         self.client.force_authenticate(user=self.artwork.artist.user)

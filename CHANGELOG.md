@@ -6,7 +6,7 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 ## [1.4.0] — 2026-11-29
 
 Esta versión trae:
-- cobertura del **100 %** en backend, web y app, sin ignores ni pruebas saltadas;
+- cobertura del **100 %** en backend, web y app, sin ignores ni pruebas saltadas para esconder fallas;
 - la política de privacidad v1.2, pública en la web y en la app;
 - el borrado real de archivos y datos personales al eliminar la cuenta;
 - "Mejorar descripción con IA" también en la app.
@@ -67,7 +67,7 @@ Esta versión trae:
   - backend: **894 pruebas**, con **100 %** de cobertura con ramas;
   - web: **674 pruebas**, con **100 %** en sentencias, ramas, funciones y líneas;
   - app: **2043 pruebas**, con **100 %** en líneas y ramas.
-- **Sin parches:** no hay `v8 ignore`, `coverage:ignore`, `ignore_for_file` ni pruebas saltadas, y se quitó el filtro de errores sin manejar de Vitest.
+- **Sin parches:** no hay `v8 ignore`, `coverage:ignore` ni `ignore_for_file`, y se quitó el filtro de errores sin manejar de Vitest. Las únicas pruebas omitidas son las 90 de `narino_mobile/test/_preview`: generan capturas de pantalla y solo corren a mano, cuando se define la carpeta de salida (`previewSkip`). No prueban comportamiento ni cuentan para la cobertura.
 - **Pruebas de la app más realistas:** usan la fuente real (Inter) y pantallas de 390x844 y 360x640.
 
 ### Despliegue

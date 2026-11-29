@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge'
 import { PageShell } from '@/components/layout/page-shell'
 import type { Artwork } from '@/types'
 import { artworkStatus } from '@/constants/labels'
+import { getServerDetail } from '@/utils/apiError'
 
 function ArtworkRow({
   artwork,
@@ -122,7 +123,8 @@ export default function AdminArtworksPage() {
       await queryClient.invalidateQueries({ queryKey: ['admin-metrics'] })
       toast.success('Obra eliminada.')
     },
-    onError: () => toast.error('No se pudo eliminar la obra.'),
+    // 409 payment_in_progress: la obra se está pagando; el servidor explica que hay que reintentar en unas horas
+    onError: (error) => toast.error(getServerDetail(error) ?? 'No se pudo eliminar la obra.'),
   })
 
   const handleDelete = (id: string, title: string) => {

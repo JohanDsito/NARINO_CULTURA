@@ -68,3 +68,5 @@ WOMPI_PUBLIC_KEY = ""
 WOMPI_PRIVATE_KEY = ""
 WOMPI_INTEGRITY_KEY = ""
 STORAGES = {**STORAGES, "default": {"BACKEND": "django.core.files.storage.InMemoryStorage"}}  # noqa: F405
+# Estáticos sin manifiesto: las páginas del admin de Django (que usan CSS/JS estáticos) se pueden renderizar en pruebas
+STORAGES["staticfiles"] = {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}

@@ -316,16 +316,11 @@ void main() {
       expect(find.text('Mis estadísticas'), findsNothing);
     });
 
-    testWidgets('el portafolio está marcado "Pronto" y avisa al tocarlo',
-        (tester) async {
+    testWidgets('el portafolio ya no se ofrece en el menú', (tester) async {
       await abrir(tester, perfil: _perfil());
 
-      expect(find.text('Pronto'), findsWidgets);
-      await irA(tester, 'Mi portafolio');
-
-      expect(find.textContaining('El portafolio estará disponible muy pronto'),
-          findsOneWidget);
-      expect(find.textContaining('RUTA'), findsNothing);
+      expect(find.text('Mi portafolio'), findsNothing);
+      expect(find.text('Mis obras'), findsOneWidget);
     });
 
     group('músico', () {

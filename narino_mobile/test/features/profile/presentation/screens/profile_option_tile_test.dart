@@ -105,7 +105,7 @@ void main() {
     expect(find.textContaining('Una función estará'), findsNothing);
   });
 
-  test('las funciones próximas son portafolio, correo y sesiones', () {
-    expect(kFuncionesProximas, {'portafolio', 'correo', 'sesiones'});
+  test('las funciones próximas son correo y sesiones', () {
+    expect(kFuncionesProximas, {'correo', 'sesiones'});
   });
 }

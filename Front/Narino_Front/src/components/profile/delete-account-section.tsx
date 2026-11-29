@@ -35,7 +35,7 @@ export function DeleteAccountSection() {
       toast.success('Tu cuenta fue eliminada. Gracias por haber sido parte de Nariño Cultura.')
       navigate('/')
     },
-    // 400 (contraseña incorrecta) y 409 (obras vendidas) traen su mensaje en `detail`: se muestran en el diálogo
+    // El 400 (contraseña incorrecta) trae su mensaje en `detail`: se muestra en el diálogo
     onError: (err) => setError(getApiErrorMessage(err)),
   })
 
@@ -66,11 +66,9 @@ export function DeleteAccountSection() {
               <strong>Se elimina:</strong> tu perfil, tu foto, tus favoritos y los datos personales de tu cuenta.
             </p>
             <p>
-              <strong>Se conserva:</strong> tus compras, con tu nombre y correo, porque son el soporte de los pagos
-              en el historial de ventas de los artistas.
-            </p>
-            <p>
-              Si tienes obras vendidas no podrás eliminarla: escríbele al administrador para desactivarla.
+              <strong>Se conserva:</strong> las órdenes de compra y los datos de sus pagos, hasta 10 años, como
+              soporte contable. Si eres comprador, con tu nombre y correo; si eres artista, solo con el título de la
+              obra y tu nombre artístico, sin tu correo ni tu teléfono.
             </p>
           </>
         }

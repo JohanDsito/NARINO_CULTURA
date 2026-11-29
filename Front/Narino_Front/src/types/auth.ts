@@ -62,4 +62,5 @@ export interface RegisterData {
   role: string          // backend key (ARTISTA, COMPRADOR, etc.)
   phone?: string
   avatar_url?: string
+  accept_privacy_policy: boolean   // el backend exige true: sin aceptar la política no crea la cuenta
 }

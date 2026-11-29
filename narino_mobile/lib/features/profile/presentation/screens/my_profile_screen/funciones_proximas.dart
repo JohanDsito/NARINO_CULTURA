@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 /// Funciones cuyo endpoint aún no existe en el backend (ver MAPA_TRABAJO #7, #8).
-const kFuncionesProximas = {'portafolio', 'correo', 'sesiones'};
+const kFuncionesProximas = {'correo', 'sesiones'};
 
 /// Avisa que una función todavía no está disponible.
 void avisarProximamente(BuildContext context, String que) =>

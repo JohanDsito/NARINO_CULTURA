@@ -112,12 +112,10 @@ class SalesAPIView(generics.ListAPIView):
     serializer_class = SaleSerializer
 
     def get_queryset(self):
-        own_items = OrderItem.objects.filter(artwork__artist__user=self.request.user).select_related(
-            "artwork", "artwork__artist"
-        )
+        own_items = OrderItem.objects.filter(seller=self.request.user).select_related("artwork", "artwork__artist")
         return (
             Order.objects.select_related("buyer")
             .prefetch_related(Prefetch("items", queryset=own_items, to_attr="seller_items"))
-            .filter(items__artwork__artist__user=self.request.user, status=Order.Status.PAGADO)
+            .filter(items__seller=self.request.user, status=Order.Status.PAGADO)
             .distinct()
         )

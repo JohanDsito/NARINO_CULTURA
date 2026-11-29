@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { AxiosError, type AxiosResponse } from 'axios'
 
 import { deleteAdminUser, listAdminUsers, updateAdminUser, type AdminUserListItem } from '@/api/admin.api'
 import AdminUsersPage from '@/pages/admin/AdminUsersPage'
@@ -31,6 +32,21 @@ describe('AdminUsersPage: eliminación, búsqueda y estados', () => {
     mockedList.mockResolvedValue([ME, ANA])
   })
   afterEach(() => vi.restoreAllMocks())
+
+  it('si una obra de la cuenta se está pagando, muestra el mensaje del servidor y no la elimina', async () => {
+    mockedDelete.mockRejectedValueOnce(
+      new AxiosError('x', 'ERR', undefined, undefined, {
+        status: 409,
+        data: { detail: 'Hay un pago en curso por una de las obras: no se puede eliminar todavía. Intenta de nuevo en unas horas.', code: 'payment_in_progress' },
+      } as AxiosResponse),
+    )
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    renderWithProviders(<AdminUsersPage />)
+    await screen.findByText('Ana Mora')
+    fireEvent.click(screen.getByRole('button', { name: /Eliminar/ }))
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Hay un pago en curso por una de las obras: no se puede eliminar todavía. Intenta de nuevo en unas horas.'))
+    expect(toast.success).not.toHaveBeenCalled()
+  })
 
   it('eliminar pide confirmación; cancelado no borra, aceptado borra y avisa', async () => {
     mockedDelete.mockResolvedValueOnce(undefined)

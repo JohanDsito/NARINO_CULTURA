@@ -1,4 +1,6 @@
 """Al eliminar la cuenta, el registro de notificaciones se conserva sin el correo ni el nombre de la persona."""
+from unittest.mock import patch
+
 from rest_framework.test import APITestCase
 
 from apps.notifications.models import NotificationLog
@@ -80,20 +82,13 @@ class ScrubPersonTests(APITestCase):
         self.assertEqual(kept.payload, {"amount": "5"})
         self.assertIsNone(kept.user)
 
-    def test_an_account_that_cannot_be_deleted_keeps_its_records_intact(self):
-        from decimal import Decimal
+    def test_if_the_deletion_fails_the_records_keep_their_data(self):
+        record = log({"seller_email": "ana@test.com", "seller_name": "Ana"}, user=self.user)
+        self.client.force_authenticate(user=self.user)
+        self.client.raise_request_exception = False
 
-        from apps.marketplace.models import Order, OrderItem
-        from tests.factories import ArtworkFactory
+        with patch("apps.users.models.User.delete", side_effect=RuntimeError("falla")):
+            r = self.client.delete("/api/v1/auth/delete-account/", {"password": PASSWORD}, format="json")
 
-        artwork = ArtworkFactory(status="VENDIDA")
-        artist = artwork.artist.user
-        order = Order.objects.create(buyer=self.other, total_amount=Decimal("10.00"))
-        OrderItem.objects.create(order=order, artwork=artwork, price=Decimal("10.00"))
-        record = log({"seller_email": artist.email, "seller_name": "Artista"})
-        self.client.force_authenticate(user=artist)
-
-        r = self.client.delete("/api/v1/auth/delete-account/", {"password": PASSWORD}, format="json")
-
-        self.assertEqual(r.status_code, 409)
-        self.assertEqual(NotificationLog.objects.get(pk=record.pk).payload["seller_email"], artist.email)
+        self.assertEqual(r.status_code, 500)
+        self.assertEqual(NotificationLog.objects.get(pk=record.pk).payload["seller_email"], "ana@test.com")
