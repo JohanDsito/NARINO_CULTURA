@@ -19,7 +19,7 @@ Variables de entorno de la web (se leen al compilar, no en tiempo de ejecución;
 | Variable | Para qué | Valor |
 |---|---|---|
 | `VITE_API_BASE_URL` | URL del backend | Opcional: si falta se usa `https://narinocultura-production.up.railway.app` (`src/config/api-default.ts`). Ponla solo si la API cambia de dirección; sin barra final ni `/api/v1` |
-| `VITE_WS_URL`, `VITE_WOMPI_PUBLIC_KEY`, `VITE_AI_SERVICE_URL`, `VITE_GOOGLE_MAPS_API_KEY` | Opcionales (ver `src/vite-env.d.ts`) | Solo si se usan |
+| `VITE_WS_URL`, `VITE_WOMPI_PUBLIC_KEY`, `VITE_GOOGLE_MAPS_API_KEY` | Opcionales (ver `src/vite-env.d.ts`) | Solo si se usan |
 
 ## 2. Rutas de la SPA (`/privacidad`, `/events/5`, recargar…)
 
@@ -68,5 +68,6 @@ Otros puntos:
 3. Recarga una ruta interna (`/events`, `/artworks`): no debe dar 404.
 4. Inicia sesión y revisa en la consola del navegador que no haya errores de CORS contra la API.
 5. Registra una cuenta de prueba y comprueba que el correo de verificación enlaza al dominio nuevo.
-6. Esa misma URL pública (`https://narinocultura.uk/privacidad`) es la que va en Play Console como política de privacidad, y con
+6. Esa misma URL pública (`https://narinocultura.uk/privacidad`) es la que irá en Play Console como política de privacidad si la app se publica
+   (la app se distribuye como APK; la publicación en Google Play queda como trabajo futuro), y con
    `#eliminar-cuenta` como enlace de eliminación de cuenta.
