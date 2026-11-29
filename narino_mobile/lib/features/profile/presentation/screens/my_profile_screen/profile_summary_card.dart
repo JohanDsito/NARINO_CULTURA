@@ -31,13 +31,15 @@ class ProfileSummaryCard extends StatelessWidget {
         ? p!.nombreArtistico
         : 'Tu perfil';
     final foto = p?.fotoUrl;
-    final (String rolLabel, NcAccent rolAccent) = switch (role) {
+    final rolLabelInfo = switch (role) {
       'artista' => ('Artista', nc.catalogo),
       'gestor' => ('Gestor cultural', nc.eventos),
       'admin' => ('Administración', nc.azulA),
       'comprador' => ('Amante del arte', nc.tienda),
       _ => ('Visitante', nc.azulA),
     };
+    final String rolLabel = rolLabelInfo.$1;
+    final NcAccent rolAccent = rolLabelInfo.$2;
     final esArtista = role == 'artista';
 
     return NcCard(

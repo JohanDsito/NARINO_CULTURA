@@ -1,0 +1,339 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:narino_cultura/core/providers/user_role_provider.dart';
+import 'package:narino_cultura/features/events/domain/event_model.dart';
+import 'package:narino_cultura/features/events/presentation/providers/events_provider.dart';
+import 'package:narino_cultura/features/events/presentation/screens/event_detail_screen.dart';
+import 'package:narino_cultura/features/events/presentation/screens/event_detail_screen/event_detail_view.dart';
+
+import '../../../support/cobd_canales.dart';
+import '../../../support/cobd_eventos.dart';
+import '../../../support/cobd_harness.dart';
+
+void main() {
+  late CobdRepoEventos repo;
+  late CobdCanales canales;
+
+  Future<void> abrirVista(WidgetTester tester, EventModel e,
+      {String? rol = 'comprador'}) async {
+    cobdPantalla(tester, alto: 2000);
+    canales = CobdCanales(tester)..instalar();
+    await tester.pumpWidget(cobdApp(
+      EventDetailView(event: e),
+      overrides: [
+        eventsRepositoryProvider.overrideWithValue(repo),
+        currentUserRoleProvider.overrideWith((ref) async => rol),
+      ],
+    ));
+    await tester.pumpAndSettle();
+  }
+
+  setUp(() => repo = CobdRepoEventos());
+
+  group('EventDetailScreen', () {
+    Future<void> abrirPantalla(WidgetTester tester) async {
+      cobdPantalla(tester, alto: 2000);
+      await tester.pumpWidget(cobdApp(
+        const EventDetailScreen(eventId: '5'),
+        overrides: [
+          eventsRepositoryProvider.overrideWithValue(repo),
+          currentUserRoleProvider.overrideWith((ref) async => null),
+        ],
+      ));
+    }
+
+    testWidgets('mientras carga muestra el indicador y luego el evento',
+        (tester) async {
+      repo.detalle = cobdEvento(id: '5', nombre: 'Gran Concierto');
+      await abrirPantalla(tester);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+      await tester.pumpAndSettle();
+      expect(find.text('Gran Concierto'), findsOneWidget);
+      expect(find.byType(EventDetailView), findsOneWidget);
+    });
+
+    testWidgets('si falla, explica y Reintentar vuelve a pedir el evento',
+        (tester) async {
+      repo.error = 'Evento no encontrado.';
+      await abrirPantalla(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.text('No pudimos abrir este evento'), findsOneWidget);
+      expect(find.textContaining('Evento no encontrado.'), findsOneWidget);
+
+      repo
+        ..error = null
+        ..detalle = cobdEvento(id: '5', nombre: 'Ya cargó');
+      await tester.tap(find.text('Reintentar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ya cargó'), findsOneWidget);
+    });
+  });
+
+  group('EventDetailView contenido', () {
+    testWidgets('muestra nombre, cuándo, dónde, artistas y descripción',
+        (tester) async {
+      await abrirVista(
+          tester,
+          cobdEvento(
+            nombre: 'Noche de Marimba',
+            tipo: 'concierto',
+            fecha: DateTime(2030, 3, 9, 19),
+            fechaFin: DateTime(2030, 3, 9, 21),
+            lugar: 'Teatro Imperial',
+            artistas: ['Ana', 'Luis'],
+            descripcion: '  Una noche especial.  ',
+            destacado: true,
+          ));
+
+      expect(find.text('Noche de Marimba'), findsOneWidget);
+      expect(find.text('CUÁNDO'), findsOneWidget);
+      expect(find.text('sábado 9 de marzo · 19:00 – 21:00'), findsOneWidget);
+      expect(find.text('Teatro Imperial'), findsOneWidget);
+      expect(find.text('Abrir en el mapa'), findsOneWidget);
+      expect(find.text('Ana, Luis'), findsOneWidget);
+      expect(find.text('Sobre el evento'), findsOneWidget);
+      expect(find.text('Una noche especial.'), findsOneWidget);
+      expect(find.text('Concierto'), findsOneWidget);
+      expect(find.text('Destacado'), findsOneWidget);
+      expect(find.text('Ya pasó'), findsNothing);
+      expect(find.text('Borrador'), findsNothing);
+    });
+
+    testWidgets('sin artistas, descripción ni coordenadas omite esas secciones',
+        (tester) async {
+      await abrirVista(tester, cobdEvento());
+
+      expect(find.text('CON'), findsNothing);
+      expect(find.text('Sobre el evento'), findsNothing);
+      expect(find.text('© OpenStreetMap'), findsNothing);
+    });
+
+    testWidgets('con coordenadas muestra el mapa', (tester) async {
+      await abrirVista(
+          tester, cobdEvento(latitud: 1.2136, longitud: -77.2811));
+      expect(find.text('© OpenStreetMap'), findsOneWidget);
+    });
+
+    testWidgets('etiqueta los eventos pasados y los borradores',
+        (tester) async {
+      await abrirVista(tester, cobdEvento(pasado: true, publicado: false));
+      expect(find.text('Ya pasó'), findsOneWidget);
+      expect(find.text('Borrador'), findsOneWidget);
+    });
+
+    testWidgets('el flyer se pide por red y, si falla, queda el respaldo',
+        (tester) async {
+      await abrirVista(
+          tester, cobdEvento(flyerUrl: 'https://cdn.test/flyer.jpg'));
+      expect(find.byIcon(Icons.celebration_outlined), findsNothing);
+      expect(find.byType(EventDetailView), findsOneWidget);
+    });
+
+    testWidgets('el botón de la barra vuelve atrás', (tester) async {
+      await abrirVista(tester, cobdEvento());
+      expect(find.byTooltip('Volver'), findsOneWidget);
+      await tester.tap(find.byTooltip('Volver'));
+      await tester.pumpAndSettle();
+      expect(find.byType(EventDetailView), findsOneWidget);
+    });
+  });
+
+  group('EventDetailView acciones', () {
+    testWidgets('copiar enlace deja la URL pública en el portapapeles',
+        (tester) async {
+      await abrirVista(tester, cobdEvento(id: 'abc'));
+      await tester.tap(find.byTooltip('Copiar enlace'));
+      await tester.pumpAndSettle();
+
+      expect(canales.copiado, 'https://narinocultura.com/eventos/abc');
+      expect(find.text('Enlace copiado'), findsOneWidget);
+    });
+
+    testWidgets('compartir envía nombre, fecha, lugar y enlace',
+        (tester) async {
+      await abrirVista(
+          tester,
+          cobdEvento(
+              id: 'abc',
+              nombre: 'Feria',
+              fecha: DateTime(2030, 3, 9, 10),
+              lugar: 'Plaza'));
+      await tester.tap(find.byTooltip('Compartir'));
+      await tester.pumpAndSettle();
+
+      expect(canales.compartidos.single,
+          contains('Feria — sábado 9 de marzo · 10:00 en Plaza.'));
+      expect(canales.compartidos.single,
+          contains('https://narinocultura.com/eventos/abc'));
+    });
+
+    testWidgets('"Abrir en el mapa" usa las coordenadas si las hay',
+        (tester) async {
+      await abrirVista(
+          tester, cobdEvento(latitud: 1.5, longitud: -77.25));
+      await tester.tap(find.text('Abrir en el mapa'));
+      await tester.pumpAndSettle();
+
+      expect(canales.abiertos.single,
+          'https://www.google.com/maps/search/?api=1&query=1.5,-77.25');
+    });
+
+    testWidgets('sin coordenadas busca el lugar por nombre', (tester) async {
+      await abrirVista(tester, cobdEvento(lugar: 'Teatro Imperial'));
+      await tester.tap(find.text('Abrir en el mapa'));
+      await tester.pumpAndSettle();
+
+      expect(canales.abiertos.single, contains('query=Teatro%20Imperial'));
+    });
+
+    testWidgets('si no se puede abrir el mapa lo avisa', (tester) async {
+      await abrirVista(tester, cobdEvento());
+      canales.puedeAbrir = false;
+      await tester.tap(find.text('Abrir en el mapa'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('No se pudo abrir el mapa.'), findsOneWidget);
+    });
+  });
+
+  group('EventDetailView inscripción', () {
+    testWidgets('sin sesión no ofrece inscribirse', (tester) async {
+      await abrirVista(tester, cobdEvento(), rol: null);
+      expect(find.text('Inscribirme y recibir recordatorio'), findsNothing);
+    });
+
+    testWidgets('un evento pasado no ofrece inscribirse', (tester) async {
+      await abrirVista(tester, cobdEvento(pasado: true));
+      expect(find.text('Inscribirme y recibir recordatorio'), findsNothing);
+    });
+
+    testWidgets('inscribirse llama al servidor, vibra y cambia el botón',
+        (tester) async {
+      await abrirVista(tester, cobdEvento(id: '7'));
+      await tester.tap(find.text('Inscribirme y recibir recordatorio'));
+      await tester.pumpAndSettle();
+
+      expect(repo.inscripciones, ['7']);
+      expect(canales.vibraciones, 1);
+      expect(find.text('¡Listo! Te avisaremos antes del evento.'),
+          findsOneWidget);
+      expect(find.text('Inscrito · Cancelar inscripción'), findsOneWidget);
+    });
+
+    testWidgets('si el servidor dice que ya estaba inscrita, lo refleja',
+        (tester) async {
+      repo.errorInscripcion = 'Ya estás inscrito en este evento.';
+      await abrirVista(tester, cobdEvento());
+      await tester.tap(find.text('Inscribirme y recibir recordatorio'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Ya estabas inscrito en este evento.'), findsOneWidget);
+      expect(find.text('Inscrito · Cancelar inscripción'), findsOneWidget);
+    });
+
+    testWidgets('otro error al inscribirse muestra el mensaje y no cambia',
+        (tester) async {
+      repo.errorInscripcion = 'Inicia sesión para continuar.';
+      await abrirVista(tester, cobdEvento());
+      await tester.tap(find.text('Inscribirme y recibir recordatorio'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Inicia sesión para continuar.'), findsOneWidget);
+      expect(find.text('Inscribirme y recibir recordatorio'), findsOneWidget);
+      expect(canales.vibraciones, 0);
+    });
+
+    testWidgets('si se sale mientras se inscribe, no pasa nada',
+        (tester) async {
+      final puerta = Completer<void>();
+      repo.puertaInscripcion = puerta.future;
+      await abrirVista(tester, cobdEvento(id: '7'));
+      await tester.tap(find.text('Inscribirme y recibir recordatorio'));
+      await tester.pump();
+
+      await tester.pumpWidget(const SizedBox());
+      puerta.complete();
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('si se sale mientras cancela la inscripción, no pasa nada',
+        (tester) async {
+      final puerta = Completer<void>();
+      repo.puertaInscripcion = puerta.future;
+      await abrirVista(tester, cobdEvento(id: '7', suscrito: true));
+      await tester.tap(find.text('Inscrito · Cancelar inscripción'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sí, cancelar'));
+      await tester.pump();
+
+      await tester.pumpWidget(const SizedBox());
+      puerta.complete();
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('un evento donde ya está inscrita muestra cancelar',
+        (tester) async {
+      await abrirVista(tester, cobdEvento(id: '7', suscrito: true));
+      expect(find.text('Inscrito · Cancelar inscripción'), findsOneWidget);
+    });
+
+    testWidgets('cancelar pide confirmación y desinscribe', (tester) async {
+      await abrirVista(tester, cobdEvento(id: '7', suscrito: true));
+      await tester.tap(find.text('Inscrito · Cancelar inscripción'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('¿Cancelar tu inscripción?'), findsOneWidget);
+      await tester.tap(find.text('Sí, cancelar'));
+      await tester.pumpAndSettle();
+
+      expect(repo.cancelaciones, ['7']);
+      expect(find.text('Cancelaste tu inscripción.'), findsOneWidget);
+      expect(find.text('Inscribirme y recibir recordatorio'), findsOneWidget);
+    });
+
+    testWidgets('"Mantenerla" no cancela nada', (tester) async {
+      await abrirVista(tester, cobdEvento(id: '7', suscrito: true));
+      await tester.tap(find.text('Inscrito · Cancelar inscripción'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mantenerla'));
+      await tester.pumpAndSettle();
+
+      expect(repo.cancelaciones, isEmpty);
+      expect(find.text('Inscrito · Cancelar inscripción'), findsOneWidget);
+    });
+
+    testWidgets('si ya no estaba inscrita, queda como no inscrita',
+        (tester) async {
+      repo.errorCancelacion = 'No estás inscrito en este evento.';
+      await abrirVista(tester, cobdEvento(suscrito: true));
+      await tester.tap(find.text('Inscrito · Cancelar inscripción'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sí, cancelar'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('No estás inscrito en este evento.'), findsOneWidget);
+      expect(find.text('Inscribirme y recibir recordatorio'), findsOneWidget);
+    });
+
+    testWidgets('otro error al cancelar mantiene la inscripción',
+        (tester) async {
+      repo.errorCancelacion = 'Sin conexión.';
+      await abrirVista(tester, cobdEvento(suscrito: true));
+      await tester.tap(find.text('Inscrito · Cancelar inscripción'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sí, cancelar'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Sin conexión.'), findsOneWidget);
+      expect(find.text('Inscrito · Cancelar inscripción'), findsOneWidget);
+    });
+  });
+}

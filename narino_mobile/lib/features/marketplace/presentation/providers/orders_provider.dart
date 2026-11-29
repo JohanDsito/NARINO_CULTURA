@@ -30,10 +30,10 @@ class OrdersNotifier extends StateNotifier<OrdersState> {
   Future<void> loadOrders() async {
     state = state.copyWith(status: MarketplaceStatus.loading, clearError: true);
     try {
-      state = state.copyWith(
-        status: MarketplaceStatus.success,
-        orders: await _repo.getOrders(),
-      );
+      // Se espera ANTES de leer `state`: durante la carga pueden haber
+      // cambiado otros campos (p. ej. `pending`) y no deben pisarse.
+      final orders = await _repo.getOrders();
+      state = state.copyWith(status: MarketplaceStatus.success, orders: orders);
     } catch (e) {
       state = state.copyWith(
         status: MarketplaceStatus.error,

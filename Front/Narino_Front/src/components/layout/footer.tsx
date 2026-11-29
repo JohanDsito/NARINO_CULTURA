@@ -55,6 +55,9 @@ export function Footer() {
             >
               Marketplace
             </Link>
+            <Link to="/privacidad" className="text-text-secondary hover:text-azul">
+              Política de privacidad
+            </Link>
           </nav>
         </div>
 

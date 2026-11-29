@@ -92,6 +92,7 @@ class EventViewSet(viewsets.ModelViewSet):
                 event = EventService.create_draft_from_extraction(
                     organizer=request.user,
                     extracted_data=extracted,
+                    flyer=serializer.validated_data.get("flyer"),
                 )
             except ValueError as e:
                 return Response(

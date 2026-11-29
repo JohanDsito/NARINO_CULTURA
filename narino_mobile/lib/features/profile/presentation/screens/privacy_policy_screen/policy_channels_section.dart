@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../../core/theme/nc_theme.dart';
 import '../../../../../shared/widgets/design/design.dart';
@@ -30,19 +29,12 @@ class PolicyChannelsSection extends StatelessWidget {
           onTap: () => escribirAPrivacidad(context),
         ),
         PolicyContactChannel(
-          icon: Icons.chat_outlined,
-          accent: nc.catalogo,
-          titulo: 'Chat de soporte',
-          texto: 'Disponible en la Plataforma para consultas generales sobre '
-              'tratamiento de datos.',
-          onTap: () => context.push('/chatbot'),
-        ),
-        PolicyContactChannel(
-          icon: Icons.language_outlined,
+          icon: Icons.delete_outline,
           accent: nc.oroA,
-          titulo: 'Formulario web',
-          texto: 'Pie de página de la plataforma web → "Política de '
-              'Privacidad → Ejercer mis derechos".',
+          titulo: 'Eliminar tu cuenta',
+          texto: 'App: Perfil → Configuración → Eliminar cuenta. Web: Perfil → '
+              'Zona de peligro.',
+          onTap: () => irAEliminarCuenta(context),
         ),
         const SizedBox(height: 6),
         const PolicyParagraph(

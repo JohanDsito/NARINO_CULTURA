@@ -9,7 +9,8 @@ import '../catalog_screen/artwork_card.dart' show formatPrecioCOP;
 import 'my_artwork_menu.dart';
 
 /// Tarjeta de una obra propia con menú de acciones (editar, subastar,
-/// eliminar). Subastar y eliminar solo aplican a obras disponibles.
+/// eliminar). Subastar solo aplica a obras disponibles; eliminar, a disponibles e
+/// inactivas.
 class MyArtworkCard extends StatelessWidget {
   const MyArtworkCard({
     super.key,
@@ -28,12 +29,16 @@ class MyArtworkCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final nc = context.nc;
     final image = artwork.imagenes.isNotEmpty ? artwork.imagenes.first : null;
-    final disponible = artwork.estado == 'disponible';
-    final (String label, NcAccent accent) = switch (artwork.estado) {
+    final puedeSubastar = artwork.estado == 'disponible';
+    final puedeEliminar = puedeSubastar || artwork.estado == 'inactiva';
+    final labelInfo = switch (artwork.estado) {
       'en_subasta' => ('En subasta', nc.subastas),
       'vendida' => ('Vendida', nc.tomateA),
+      'inactiva' => ('Inactiva', nc.azulA),
       _ => ('Disponible', nc.successA),
     };
+    final String label = labelInfo.$1;
+    final NcAccent accent = labelInfo.$2;
 
     final fallback = DecoratedBox(
       decoration: BoxDecoration(
@@ -94,7 +99,8 @@ class MyArtworkCard extends StatelessWidget {
                     right: 6,
                     top: 6,
                     child: MyArtworkMenu(
-                      disponible: disponible,
+                      puedeSubastar: puedeSubastar,
+                      puedeEliminar: puedeEliminar,
                       onEdit: onEdit,
                       onAuction: onAuction,
                       onDelete: onDelete,

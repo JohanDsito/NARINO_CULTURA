@@ -25,7 +25,8 @@ void main() {
     expect(find.textContaining('Tu sesión expiró'), findsOneWidget);
 
     // Volver al login después (p. ej. tras cerrar sesión) ya no lo muestra.
-    await tester.pumpWidget(wrap(const LoginScreen(key: ValueKey('otra'))));
+    // Clave nueva: monta otra pantalla sin const, así el constructor se ejecuta en la prueba.
+    await tester.pumpWidget(wrap(LoginScreen(key: UniqueKey())));
     expect(find.textContaining('Tu sesión expiró'), findsNothing);
   });
 }

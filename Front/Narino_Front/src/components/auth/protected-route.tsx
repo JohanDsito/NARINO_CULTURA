@@ -31,22 +31,27 @@ export function ProtectedRoute({
     if (meQuery.data) updateUser(meQuery.data)
   }, [meQuery.data, updateUser])
 
+  // Una sesión que el servidor no pudo verificar se cierra (en un efecto, no durante el render)
+  const verificationFailed = !user && meQuery.isError
+  useEffect(() => {
+    if (verificationFailed) logout()
+  }, [verificationFailed, logout])
+
   if (!accessToken) {
     return <Navigate to="/login" replace state={{ from: location.pathname }} />
   }
 
   if (!user && meQuery.isLoading) {
-    return <PageLoader label="Verificando sesión…" />
+    return <PageLoader fullPage label="Verificando sesión…" />
   }
 
-  if (!user && meQuery.isError) {
-    logout()
+  if (verificationFailed) {
     return <Navigate to="/login" replace state={{ from: location.pathname }} />
   }
 
   const resolvedUser = user ?? meQuery.data ?? null
   if (!resolvedUser) {
-    return <PageLoader label="Cargando perfil…" />
+    return <PageLoader fullPage label="Cargando perfil…" />
   }
 
   if (allowedRoles && !allowedRoles.includes(resolvedUser.role)) {

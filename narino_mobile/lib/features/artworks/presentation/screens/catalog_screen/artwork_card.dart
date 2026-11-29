@@ -40,11 +40,13 @@ class CatalogArtworkCard extends ConsumerWidget {
       ),
     );
 
-    final (String? badge, NcAccent? badgeAccent) = switch (artwork.estado) {
+    final badgeInfo = switch (artwork.estado) {
       'en_subasta' => ('En subasta', nc.subastas),
       'vendida' => ('Vendida', nc.tomateA),
       _ => (null, null),
     };
+    final String? badge = badgeInfo.$1;
+    final NcAccent? badgeAccent = badgeInfo.$2;
 
     return NcPressable(
       onTap: () => context.push('/artworks/${artwork.id}'),

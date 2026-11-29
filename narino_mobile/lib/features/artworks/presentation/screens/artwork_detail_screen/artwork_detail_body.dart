@@ -10,11 +10,13 @@ import '../../../../profile/presentation/providers/profile_provider.dart';
 import '../../../domain/artwork_as_favorite.dart';
 import '../../../domain/artwork_model.dart';
 import '../../providers/artwork_provider.dart';
+import '../../providers/mejora_ia_provider.dart';
 import '../../../../../core/theme/nc_theme.dart';
 import '../../../../../shared/widgets/design/design.dart';
 import '../../../../../shared/widgets/dialogs/confirmar_accion.dart';
 import 'artwork_share_sheet.dart';
 import 'detail_sections.dart';
+import 'mejorar_descripcion_ia.dart';
 import 'gallery_header.dart';
 import 'zoom_gallery.dart';
 
@@ -35,6 +37,7 @@ class ArtworkDetailBody extends ConsumerStatefulWidget {
 
 class _ArtworkDetailBodyState extends ConsumerState<ArtworkDetailBody>
     with SingleTickerProviderStateMixin {
+  late ArtworkModel _artwork = widget.artwork;
   int _imagenActiva = 0;
   bool _perfilPedido = false;
   late final AnimationController _favAnimController;
@@ -61,6 +64,12 @@ class _ArtworkDetailBodyState extends ConsumerState<ArtworkDetailBody>
   }
 
   @override
+  void didUpdateWidget(ArtworkDetailBody oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.artwork != widget.artwork) _artwork = widget.artwork;
+  }
+
+  @override
   void dispose() {
     _favAnimController.dispose();
     super.dispose();
@@ -74,13 +83,13 @@ class _ArtworkDetailBodyState extends ConsumerState<ArtworkDetailBody>
 
     // El provider cambia el corazón al instante y lo revierte si falla.
     ref.read(favoritesProvider.notifier).toggleFavorite(
-          widget.artwork.id,
-          favorito: widget.artwork.toFavorite(),
+          _artwork.id,
+          favorito: _artwork.toFavorite(),
         );
   }
 
   Future<void> _openZoom(BuildContext context) async {
-    final images = widget.artwork.imagenes;
+    final images = _artwork.imagenes;
     if (images.isEmpty) return;
 
     final controller = PageController(initialPage: _imagenActiva);
@@ -105,11 +114,26 @@ class _ArtworkDetailBodyState extends ConsumerState<ArtworkDetailBody>
         peligro: true,
       );
 
+  Future<void> _mejorarDescripcion() async {
+    final r = await ref
+        .read(mejoraIaProvider(_artwork.id).notifier)
+        .mejorar(_artwork);
+    // `null`: ya había una mejora en curso, esa llamada es la que avisa.
+    if (!mounted || r == null) return;
+    final obra = r.obra;
+    if (obra != null) setState(() => _artwork = obra);
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(SnackBar(
+        content: Text(r.error ?? 'Descripción mejorada con IA'),
+      ));
+  }
+
   // ─── Build ──────────────────────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
-    final artwork = widget.artwork;
+    final artwork = _artwork;
     final role = ref.watch(currentUserRoleProvider).value;
     // La obra trae el slug del artista; se compara con el perfil propio.
     final mySlug =
@@ -119,8 +143,9 @@ class _ArtworkDetailBodyState extends ConsumerState<ArtworkDetailBody>
       WidgetsBinding.instance.addPostFrameCallback(
           (_) => ref.read(profileProvider.notifier).loadMyProfile());
     }
-    final canManage = role == 'admin' ||
-        (mySlug != null && mySlug.isNotEmpty && mySlug == artwork.artistaSlug);
+    final esDueno =
+        mySlug != null && mySlug.isNotEmpty && mySlug == artwork.artistaSlug;
+    final canManage = role == 'admin' || esDueno;
 
     final nc = context.nc;
     return Stack(
@@ -141,9 +166,16 @@ class _ArtworkDetailBodyState extends ConsumerState<ArtworkDetailBody>
                       DetailHeader(artwork: artwork),
                       const SizedBox(height: 22),
                       ArtistTile(artwork: artwork),
-                      if (artwork.descripcion.isNotEmpty) ...[
+                      if (artwork.descripcionVisible.isNotEmpty) ...[
                         const SizedBox(height: 26),
-                        DescriptionBlock(text: artwork.descripcion),
+                        DescriptionBlock(text: artwork.descripcionVisible),
+                      ],
+                      if (esDueno && artwork.isDisponible) ...[
+                        const SizedBox(height: 16),
+                        MejorarDescripcionIa(
+                          cargando: ref.watch(mejoraIaProvider(artwork.id)),
+                          onPressed: _mejorarDescripcion,
+                        ),
                       ],
                       const SizedBox(height: 26),
                       FactsGrid(artwork: artwork),

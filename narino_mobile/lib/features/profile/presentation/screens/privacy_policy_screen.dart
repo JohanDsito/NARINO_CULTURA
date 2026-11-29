@@ -3,6 +3,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/nc_theme.dart';
 import 'privacy_policy_screen/policy_bullet.dart';
 import 'privacy_policy_screen/policy_channels_section.dart';
+import 'privacy_policy_screen/policy_delete_account_section.dart';
 import 'privacy_policy_screen/policy_intro.dart';
 import 'privacy_policy_screen/policy_rights_section.dart';
 import 'privacy_policy_screen/politica_contacto.dart';
@@ -50,9 +51,11 @@ class PrivacyPolicyScreen extends StatelessWidget {
               PolicyBullet(
                   'Ley 1581 de 2012 — Ley Estatutaria de Protección de Datos Personales.'),
               PolicyBullet(
-                  'Decreto 1074 de 2015 — Decreto Único Reglamentario del Sector Comercio.'),
+                  'Decreto 1377 de 2013 — Reglamenta parcialmente la Ley 1581 de 2012 (hoy compilado en el Decreto 1074 de 2015, Decreto Único Reglamentario del Sector Comercio).'),
               PolicyBullet(
                   'Ley 1266 de 2008 — Disposiciones generales sobre Hábeas Data.'),
+              PolicyBullet(
+                  'Ley 1480 de 2011 — Estatuto del Consumidor (conservación de los soportes de compra).'),
               PolicyBullet(
                   'Circular Única de la SIC — Instrucciones sobre tratamiento de información personal.'),
             ],
@@ -84,16 +87,18 @@ class PrivacyPolicyScreen extends StatelessWidget {
               PolicyBullet('Biografía y trayectoria: presentación al público.'),
               PolicyBullet(
                   'Disciplina y técnicas: categorización en el catálogo.'),
+              PolicyBullet(
+                  'Perfil musical (músicos): foto de perfil y, en cada obra musical, audio y miniatura; se exhiben públicamente en el directorio de músicos.'),
               PolicySubtitle('Datos de Transacciones'),
               PolicyBullet(
                   'Historial de compras/ventas: gestión de órdenes y comprobantes.'),
               PolicyBullet(
-                  'Datos de pago: procesados por pasarela (Wompi). La Plataforma NO almacena datos de tarjetas.'),
+                  'Datos de pago: los procesa la pasarela (Wompi). La Plataforma NO almacena número de tarjeta ni código de seguridad. Sí guarda la respuesta completa que Wompi envía de cada pago: estado, método, referencia, comprobante y tu correo.'),
               PolicySubtitle('Datos de Navegación'),
               PolicyBullet(
                   'Visualizaciones de obras: se cuenta el total de vistas de cada obra para ordenar el catálogo y mostrar estadísticas al artista. Para no contar dos veces la misma visita, se recuerda durante una hora que ya viste esa obra; no queda guardado en la base de datos.'),
               PolicyBullet(
-                  'Dirección IP: se registra junto con las acciones que crean, modifican o eliminan información, por seguridad y auditoría.'),
+                  'Dirección IP: en un registro de seguridad se guardan la acción realizada (crear, modificar o eliminar información), la fecha, la dirección IP y, si habías iniciado sesión, tu cuenta. Sirve para detectar accesos o cambios indebidos y para auditoría.'),
             ],
           ),
           const PolicySection(
@@ -103,9 +108,15 @@ class PrivacyPolicyScreen extends StatelessWidget {
               PolicyBullet(
                   'Datos de cuenta activa: durante toda la vigencia de la cuenta.'),
               PolicyBullet(
-                  'Al eliminar la cuenta se borran de inmediato tu perfil, tus obras, tus favoritos, tu carrito y tu historial de compras.'),
+                  'Al eliminar la cuenta se borran tu perfil, tus obras, tus eventos, tus favoritos, tu carrito y los archivos que subiste (lista completa en la sección 10).'),
+              PolicyBullet(
+                  'Las órdenes de compra NO se borran: se conservan con tu nombre y correo como soporte contable y tributario de los pagos, para atender reclamaciones de consumidores (Ley 1480 de 2011) y como historial de ventas de los artistas. No fijamos un plazo propio: se conservan mientras esas obligaciones lo exijan.'),
+              PolicyBullet(
+                  'Una cuenta con obras vendidas no se puede eliminar: escríbenos y la desactivaremos (ver sección 10).'),
               PolicyBullet(
                   'El registro de seguridad (acción realizada e IP) se conserva sin asociarse a tu cuenta.'),
+              PolicyBullet(
+                  'La conversación con el asistente se recuerda hasta una hora para dar continuidad a las respuestas.'),
             ],
           ),
           const PolicyRightsSection(),
@@ -134,19 +145,37 @@ class PrivacyPolicyScreen extends StatelessWidget {
               PolicyBullet(
                   'Pasarela de pagos (Wompi): para procesar transacciones.'),
               PolicyBullet(
-                  'Proveedor de correo: envío de notificaciones transaccionales.'),
+                  'Proveedor de correo (Resend, con respaldo por SMTP): envío de verificación, recuperación de contraseña y notificaciones. Recibe tu correo y tu nombre.'),
               PolicyBullet(
                   'Infraestructura cloud (Railway): alojamiento con garantías de seguridad.'),
               PolicyBullet(
-                  'Proveedor de IA (Google Gemini): el texto que escribes al asistente y los datos de la obra (título, técnica, materiales) cuando pides una descripción con IA. No se envían tu nombre, correo ni teléfono.'),
+                  'Almacenamiento de archivos (Cloudinary): fotos de perfil, imágenes de obras, afiches de eventos y archivos de músicos (foto, audio y miniaturas). Se borran de allí cuando se borra lo que los contiene.'),
+              PolicyBullet(
+                  'En la web, los videos de músicos se muestran incrustados desde YouTube (youtube-nocookie.com); al cargarse, Google recibe la IP de tu dispositivo.'),
+              PolicyBullet(
+                  'Tipografía de la app (Google Fonts): la primera vez que se usa, la app descarga la fuente Inter de los servidores de Google Fonts, que reciben la dirección IP de tu dispositivo. No se les envía tu nombre ni tu correo.'),
+              PolicyBullet(
+                  'Mapa de eventos en la app (OpenStreetMap): al abrir el mapa de un evento, los mosaicos se piden a los servidores de OpenStreetMap, que reciben la dirección IP de tu dispositivo. No se les envía tu nombre ni tu correo.'),
+              PolicyBullet(
+                  'Proveedores de IA (Groq y Google Gemini; por defecto se consulta primero Groq y, si no responde, Gemini): el texto que escribes al asistente, los datos de la obra (título, técnica, materiales, dimensiones y descripción) cuando pides una descripción con IA, el texto de tus búsquedas de músicos y, al analizar el afiche de un evento, su texto y su imagen (la imagen solo a Gemini). No se envían tu nombre, correo ni teléfono.'),
               SizedBox(height: 8),
               PolicyParagraph(
                   'La Plataforma NO vende, alquila ni comparte datos personales con fines comerciales.'),
             ],
           ),
+          const PolicyDeleteAccountSection(),
+          const PolicySection(
+            numero: 11,
+            titulo: 'Contacto',
+            children: [
+              PolicyInfoRow('Correo de privacidad', kCorreoPrivacidad),
+              PolicyInfoRow('Dirección',
+                  'Calle 11 # 6-08, San Juan de Pasto, Nariño, Colombia'),
+            ],
+          ),
           const SizedBox(height: 24),
           Text(
-            'Nariño Cultura · Versión 1.1 · San Juan de Pasto, Nariño, 2026\n'
+            'Nariño Cultura · Versión 1.2 · San Juan de Pasto, Nariño, 28 de noviembre de 2026\n'
             'Universidad Cooperativa de Colombia · Ingeniería de Software',
             textAlign: TextAlign.center,
             style: AppTypography.bodySmall(color: nc.textMuted),

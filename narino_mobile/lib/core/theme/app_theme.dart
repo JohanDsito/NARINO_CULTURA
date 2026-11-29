@@ -11,9 +11,7 @@ import 'nc_theme.dart';
 /// - Tarjetas radio 22, bordes de 1 px translúcidos.
 /// - Barras superior e inferior sobre el color de fondo, con borde sutil.
 /// - Snackbar tipo "toast" en píldora.
-class AppTheme {
-  AppTheme._();
-
+abstract final class AppTheme {
   static ThemeData get light => _build(NcColors.light);
   static ThemeData get dark => _build(NcColors.dark);
 

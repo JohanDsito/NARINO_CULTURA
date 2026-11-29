@@ -1,8 +1,6 @@
 /// URLs del backend. Por defecto apuntan a producción; para otro servidor se compila con
 /// `--dart-define=API_BASE_URL=https://otro-servidor` (y opcionalmente `WS_BASE_URL`).
-class EnvConstants {
-  EnvConstants._();
-
+abstract final class EnvConstants {
   static const String _produccion = 'https://narinocultura-production.up.railway.app';
 
   static const String apiBaseUrl = String.fromEnvironment('API_BASE_URL', defaultValue: _produccion);

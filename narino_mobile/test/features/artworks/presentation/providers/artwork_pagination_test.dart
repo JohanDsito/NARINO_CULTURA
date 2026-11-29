@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narino_cultura/core/network/api_error.dart';
 import 'package:narino_cultura/features/artworks/data/artwork_repository.dart';
 import 'package:narino_cultura/features/artworks/domain/artwork_model.dart';
+import 'package:narino_cultura/features/artworks/domain/artwork_state.dart';
 import 'package:narino_cultura/features/artworks/presentation/providers/artwork_provider.dart';
 
 import '../../../../support/test_helpers.dart';
@@ -109,5 +110,54 @@ void main() {
 
     expect(n.state.busqueda, 'cab');
     expect(n.state.artworks.first.id, startsWith('cab'));
+  });
+
+  test('una búsqueda vieja que falla tarde no muestra su error', () async {
+    final repo = _Repo(60);
+    final n = ArtworkNotifier(repo);
+    repo.gates['ca'] = Completer();
+
+    n.setBusqueda('ca'); // respuesta retenida
+    n.setBusqueda('cab');
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    repo.gates['ca']!.completeError(Exception('tarde'));
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+
+    expect(n.state.busqueda, 'cab');
+    expect(n.state.status, ArtworkStatus.loaded);
+    expect(n.state.errorMessage, isNull);
+  });
+
+  test('una página siguiente que llega tras cambiar la búsqueda se descarta',
+      () async {
+    final repo = _Repo(60);
+    final n = ArtworkNotifier(repo);
+    await n.loadCatalog();
+    repo.gates[''] = Completer();
+
+    final pagina = n.loadMore();
+    n.setBusqueda('z');
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    repo.gates['']!.complete();
+    await pagina;
+
+    expect(n.state.artworks.every((a) => a.id.startsWith('z')), isTrue);
+  });
+
+  test('una página siguiente que falla tras cambiar la búsqueda no avisa',
+      () async {
+    final repo = _Repo(60);
+    final n = ArtworkNotifier(repo);
+    await n.loadCatalog();
+    repo.gates[''] = Completer();
+
+    final pagina = n.loadMore();
+    n.setBusqueda('z');
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    repo.gates['']!.completeError(Exception('tarde'));
+    await pagina;
+
+    expect(n.state.loadMoreError, isNull);
+    expect(n.state.isLoadingMore, isFalse);
   });
 }

@@ -1,8 +1,6 @@
 import 'env_constants.dart';
 
-class ApiConstants {
-  ApiConstants._();
-
+abstract final class ApiConstants {
   static String get baseUrl => EnvConstants.apiBaseUrl;
 
   // Auth
@@ -38,6 +36,7 @@ class ApiConstants {
   // Obras
   static const String artworks = '/api/v1/artworks/';
   static const String artworkDetail = '/api/v1/artworks/{id}/';
+  static const String artworkAiEnhance = '/api/v1/artworks/{id}/ai-enhance/';
   static const String artworkCategories = '/api/v1/artworks/categories/';
 
   // Marketplace
@@ -80,10 +79,6 @@ class ApiConstants {
 
   // Inteligencia Artificial
   static const String aiChat = '/api/v1/chat/';
-  // Sin `/api/v1` nunca llegaban al backend (404 siempre).
-  static const String aiSuggestCategory = '/api/v1/ai/suggest-category/';
-  static const String aiGenerateDescription =
-      '/api/v1/ai/generate-description/';
   static const String aiRecommendations = '/api/v1/ai/recommendations/';
   static const String aiEventRecommendations =
       '/api/v1/ai/event-recommendations/';

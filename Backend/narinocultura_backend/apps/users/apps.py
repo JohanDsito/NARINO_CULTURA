@@ -6,3 +6,9 @@ class UsersConfig(AppConfig):
     name = "apps.users"
     label = "users"
 
+    def ready(self):
+        from utils.file_cleanup import register_file_cleanup
+
+        from .models import User
+
+        register_file_cleanup(User, "avatar")

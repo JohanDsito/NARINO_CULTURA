@@ -31,8 +31,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   void initState() {
     super.initState();
+    // La suscripción se cierra en dispose: el aviso solo llega con la pantalla viva.
     _authSub = ref.listenManual<AuthState>(authProvider, (prev, next) {
-      if (!mounted) return;
       if (next.status == AuthStatus.authenticated) {
         context.go(next.isArtista ? '/artistic-profile' : '/home');
       }

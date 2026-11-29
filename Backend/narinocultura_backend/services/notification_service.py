@@ -3,6 +3,7 @@ from __future__ import annotations
 import logging
 
 from django.db import transaction
+from django.db.models import Q
 
 from apps.notifications.models import Notification, NotificationLog
 from services.email_service import EmailService
@@ -46,6 +47,27 @@ class NotificationService:
         log_id = str(log.id)
         transaction.on_commit(lambda: NotificationService._enqueue(deliver_notification, log_id))
         return log
+
+    # Roles de la persona dentro de la carga de un registro: cada uno guarda `<rol>_email` y `<rol>_name`
+    PAYLOAD_PERSON_ROLES = ("seller", "winner", "buyer", "user", "artist")
+
+    @staticmethod
+    def scrub_person(email: str) -> int:
+        """Quita de los registros de notificaciones el correo y el nombre de la persona que elimina su cuenta
+        (el registro técnico se conserva sin ellos). Devuelve cuántos registros se modificaron."""
+        roles = NotificationService.PAYLOAD_PERSON_ROLES
+        query = Q()
+        for role in roles:
+            query |= Q(**{f"payload__{role}_email__iexact": email})
+        scrubbed = 0
+        for log in NotificationLog.objects.filter(query):
+            for role in roles:
+                if str(log.payload.get(f"{role}_email", "")).casefold() == email.casefold():
+                    log.payload.pop(f"{role}_email")
+                    log.payload.pop(f"{role}_name", None)
+            log.save(update_fields=["payload", "updated_at"])
+            scrubbed += 1
+        return scrubbed
 
     @staticmethod
     def _enqueue(task, log_id: str) -> None:

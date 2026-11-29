@@ -10,14 +10,14 @@ class PolicyContactChannel extends StatelessWidget {
     required this.accent,
     required this.titulo,
     required this.texto,
-    this.onTap,
+    required this.onTap,
   });
 
   final IconData icon;
   final NcAccent accent;
   final String titulo;
   final String texto;
-  final VoidCallback? onTap;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -41,15 +41,13 @@ class PolicyContactChannel extends StatelessWidget {
               ],
             ),
           ),
-          if (onTap != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Icon(Icons.chevron_right_rounded, color: nc.textMuted),
-            ),
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Icon(Icons.chevron_right_rounded, color: nc.textMuted),
+          ),
         ],
       ),
     );
-    if (onTap == null) return fila;
     return Semantics(
       button: true,
       label: titulo,

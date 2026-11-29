@@ -7,6 +7,12 @@ import '../../../core/constants/api_constants.dart';
 import '../../../core/utils/storage_utils.dart';
 
 class AuctionWsClient {
+  /// [connector] permite a las pruebas sustituir la conexión real por un canal
+  /// falso; por defecto se abre un WebSocket de verdad.
+  AuctionWsClient({WebSocketChannel Function(Uri uri)? connector})
+      : _connector = connector ?? IOWebSocketChannel.connect;
+
+  final WebSocketChannel Function(Uri uri) _connector;
   WebSocketChannel? _channel;
 
   Stream<dynamic>? get stream => _channel?.stream;
@@ -23,7 +29,7 @@ class AuctionWsClient {
       },
     );
 
-    _channel = IOWebSocketChannel.connect(wsUri);
+    _channel = _connector(wsUri);
   }
 
   Map<String, dynamic>? tryDecodeMessage(dynamic message) {

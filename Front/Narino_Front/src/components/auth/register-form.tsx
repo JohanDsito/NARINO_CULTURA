@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useMutation } from '@tanstack/react-query'
 import { useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
@@ -96,10 +96,11 @@ export function RegisterForm() {
   const mutation = useMutation({
     mutationFn: async (values: FormValues) => {
       if (values.role === 'artist') {
-        const artistic_name = values.artisticName?.trim() ?? ''
+        // El esquema ya exige nombre artístico y ciudad no vacíos cuando el rol es artista
+        const artistic_name = values.artisticName!.trim()
         const discipline = values.discipline?.trim() || undefined
-        const city = values.city?.trim() || undefined
-        if (artistic_name) setPendingArtistProfile({ artistic_name, discipline, city })
+        const city = values.city!.trim()
+        setPendingArtistProfile({ artistic_name, discipline, city })
       }
 
       return await registerApi({
@@ -244,7 +245,14 @@ export function RegisterForm() {
             className="mt-1 h-4 w-4 rounded border-border text-tierra focus:ring-tierra"
             {...register('termsAccepted')}
           />
-          <span>Acepto los términos y la política de privacidad.</span>
+          <span>
+            Acepto los términos y la{' '}
+            <Link to="/privacidad" target="_blank" rel="noreferrer" className="underline hover:text-text-primary">
+              política de privacidad
+              <span className="sr-only"> (se abre en otra pestaña)</span>
+            </Link>
+            .
+          </span>
         </label>
         {errors.termsAccepted ? (
           <p className="text-xs text-error">{errors.termsAccepted.message}</p>

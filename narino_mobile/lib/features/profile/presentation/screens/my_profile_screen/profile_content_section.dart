@@ -15,15 +15,19 @@ class ProfileContentSection extends StatelessWidget {
     super.key,
     required this.profile,
     required this.esMusico,
+    this.funcionesProximas = kFuncionesProximas,
   });
 
   final ProfileModel? profile;
   final bool esMusico;
 
+  /// Funciones que aún no existen en el servidor (se marcan "Pronto").
+  final Set<String> funcionesProximas;
+
   @override
   Widget build(BuildContext context) {
     final nc = context.nc;
-    final portafolioPronto = kFuncionesProximas.contains('portafolio');
+    final portafolioPronto = funcionesProximas.contains('portafolio');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

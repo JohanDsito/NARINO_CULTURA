@@ -6,3 +6,9 @@ class ArtistsConfig(AppConfig):
     name = "apps.artists"
     label = "artists"
 
+    def ready(self):
+        from utils.file_cleanup import register_file_cleanup
+
+        from .models import ArtistProfile
+
+        register_file_cleanup(ArtistProfile, "profile_image")

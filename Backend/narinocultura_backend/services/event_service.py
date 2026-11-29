@@ -3,13 +3,11 @@ from __future__ import annotations
 import re
 from datetime import datetime, timedelta
 from typing import Any
-from urllib.parse import urljoin, urlparse
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
 from django.conf import settings
 from django.core.files.base import ContentFile
-from django.core.files.storage import default_storage
 
 from apps.events.models import Event
 from services import llm
@@ -48,15 +46,14 @@ class EventService:
             validated_data["is_published"] = False
         flyer = validated_data.pop("flyer", None)
         if flyer is not None:
-            validated_data["image_url"] = EventService.store_flyer(flyer)
+            validated_data["flyer"] = EventService.flyer_file(flyer)
+            validated_data["image_url"] = ""
         return Event.objects.create(organizer=organizer, **validated_data)
 
     @staticmethod
-    def store_flyer(image: llm.Image) -> str:
-        """Guarda el afiche subido (Cloudinary en producción) y devuelve su URL absoluta."""
-        name = default_storage.save(f"events/flyers/{uuid4().hex}{IMAGE_EXTENSIONS[image.mime_type]}", ContentFile(image.data))
-        url = default_storage.url(name)
-        return url if urlparse(url).scheme else urljoin(settings.API_BASE_URL, url)
+    def flyer_file(image: llm.Image) -> ContentFile:
+        """El afiche leído como archivo listo para el campo `Event.flyer` (se sube al guardar el evento)."""
+        return ContentFile(image.data, name=f"{uuid4().hex}{IMAGE_EXTENSIONS[image.mime_type]}")
 
     @staticmethod
     def extract_from_flyer(
@@ -64,10 +61,9 @@ class EventService:
     ) -> dict[str, Any]:
         """Propone los datos de un evento a partir del afiche (URL, archivo subido y/o texto).
         Con IA disponible se lee la imagen y el texto; lo que la IA no encuentre (o todo, si no hay
-        IA) se completa con la heurística. Un archivo subido se guarda y su URL queda en image_url,
-        para que el formulario o el borrador lo usen. La sugerencia nunca sale publicada."""
-        if flyer is not None:
-            image_url = EventService.store_flyer(flyer)
+        IA) se completa con la heurística. Un archivo subido solo se lee: aquí no se guarda, para no dejar
+        archivos huérfanos si el evento nunca se crea (se guarda con el borrador o con el evento).
+        La sugerencia nunca sale publicada."""
         data = EventService._heuristic_extract(image_url=image_url, flyer_text=flyer_text)
         data["source"] = "heuristic"
 
@@ -86,7 +82,9 @@ class EventService:
         return data
 
     @staticmethod
-    def create_draft_from_extraction(*, organizer, extracted_data: dict[str, Any]) -> Event:
+    def create_draft_from_extraction(
+        *, organizer, extracted_data: dict[str, Any], flyer: llm.Image | None = None
+    ) -> Event:
         if not extracted_data.get("start_date") or not extracted_data.get("end_date"):
             raise ValueError(
                 "No fue posible identificar fecha y hora suficientes en el flyer para crear el borrador."
@@ -104,6 +102,8 @@ class EventService:
         }
         payload = {key: value for key, value in extracted_data.items() if key in allowed_fields}
         payload["is_published"] = False if getattr(organizer, "role", None) == "ARTISTA" else bool(payload.get("is_published", False))
+        if flyer is not None:
+            payload["flyer"] = EventService.flyer_file(flyer)
         return Event.objects.create(organizer=organizer, **payload)
 
     @staticmethod
