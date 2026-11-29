@@ -537,7 +537,7 @@ class LoginUnverifiedCodeTests(APITestCase):
 
 
 class PhoneValidationTests(APITestCase):
-    MESSAGE = "Escribe un teléfono válido (7 a 20 dígitos)"
+    MESSAGE = "Escribe un teléfono válido (7 a 15 dígitos)"
 
     def payload(self, **overrides):
         data = {"email": "tel@test.com", "password": "StrongPass123!", "first_name": "Ana", "last_name": "Mora",
@@ -546,14 +546,14 @@ class PhoneValidationTests(APITestCase):
         return data
 
     def test_register_accepts_valid_or_missing_phone(self):
-        for i, phone in enumerate(("3001234567", "+57 300 123-4567", "1234567", "1" * 20, "")):
+        for i, phone in enumerate(("3001234567", "+57 300 123-4567", "1234567", "1" * 15, "")):
             r = self.client.post("/api/v1/auth/register/", self.payload(email=f"ok{i}@test.com", phone=phone), format="json")
             self.assertEqual(r.status_code, 201, phone)
         r = self.client.post("/api/v1/auth/register/", self.payload(email="sin@test.com"), format="json")
         self.assertEqual(r.status_code, 201)
 
     def test_register_rejects_invalid_phone(self):
-        for phone in ("123456", "1" * 21, "abc12345", "300(123)4567", "300.123.4567"):
+        for phone in ("123456", "1" * 16, "abc12345", "300(123)4567", "300.123.4567", "-------", "+++++++", "+57 300 123 4567 8901"):
             r = self.client.post("/api/v1/auth/register/", self.payload(phone=phone), format="json")
             self.assertEqual(r.status_code, 400, phone)
             self.assertEqual([str(m) for m in r.data["phone"]], [self.MESSAGE])
@@ -570,3 +570,36 @@ class PhoneValidationTests(APITestCase):
         self.assertEqual([str(m) for m in r.data["phone"]], [self.MESSAGE])
         user.refresh_from_db()
         self.assertEqual(user.phone, "")
+
+
+class PhoneRuleTests(APITestCase):
+    def test_validator_needs_between_7_and_15_digits(self):
+        from rest_framework import serializers
+
+        from utils.phone import PHONE_MESSAGE, validate_optional_phone
+
+        for ok in ("", "1234567", "+57 300 123 4567", "1" * 15, "123-456-7"):
+            self.assertEqual(validate_optional_phone(ok), ok)
+        for bad in ("-------", "       ", "+++++++", "123456", "1" * 16, "12 34 56 -+", "a1234567"):
+            with self.assertRaises(serializers.ValidationError, msg=bad) as ctx:
+                validate_optional_phone(bad)
+            self.assertEqual([str(m) for m in ctx.exception.detail], [PHONE_MESSAGE])
+
+    def test_admin_serializers_validate_phone_too(self):
+        from tests.factories import AdminUserFactory, UserFactory
+
+        admin = AdminUserFactory()
+        target = UserFactory()
+        self.client.force_authenticate(user=admin)
+        create = {"email": "nuevo.admin@test.com", "first_name": "Ana", "last_name": "Mora", "role": "COMPRADOR"}
+        for bad in ("-------", "+++++++", "123"):
+            r = self.client.post("/api/v1/admin/users/", {**create, "phone": bad}, format="json")
+            self.assertEqual(r.status_code, 400, bad)
+            self.assertEqual([str(m) for m in r.data["phone"]], ["Escribe un teléfono válido (7 a 15 dígitos)"])
+            r = self.client.patch(f"/api/v1/admin/users/{target.id}/", {"phone": bad}, format="json")
+            self.assertEqual(r.status_code, 400, bad)
+            self.assertIn("phone", r.data)
+        target.refresh_from_db()
+        self.assertEqual(target.phone, "")
+        ok = self.client.patch(f"/api/v1/admin/users/{target.id}/", {"phone": "+57 300 123 4567"}, format="json")
+        self.assertEqual(ok.status_code, 200)
