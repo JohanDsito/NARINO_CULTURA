@@ -22,6 +22,9 @@ class Event(TimeStampedUUIDModel):
     location = models.CharField(max_length=255, blank=True)
     latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    # Afiche subido como archivo (Cloudinary en producción): se borra del almacenamiento junto con el evento.
+    # image_url conserva las URLs externas y las de afiches subidos antes de existir este campo.
+    flyer = models.FileField(upload_to="events/flyers/", blank=True)
     image_url = models.URLField(blank=True)
     is_published = models.BooleanField(default=False)
     featured_musicians = models.ManyToManyField(

@@ -6,3 +6,10 @@ class ArtworksConfig(AppConfig):
     name = "apps.artworks"
     label = "artworks"
 
+    def ready(self):
+        from utils.file_cleanup import register_file_cleanup
+
+        from .models import Artwork, ArtworkImage
+
+        register_file_cleanup(Artwork, "main_image")
+        register_file_cleanup(ArtworkImage, "image")

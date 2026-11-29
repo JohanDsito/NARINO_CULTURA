@@ -1,9 +1,21 @@
 from django.conf import settings
+from django.core.files.storage import storages
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils.text import slugify
 
 from utils.models import TimeStampedUUIDModel
+
+
+def audio_storage():
+    """Almacenamiento del audio. Cloudinary guarda el audio como recurso `video` (el almacenamiento por
+    defecto solo sube imágenes y fallaría con un mp3). Es un callable para que las migraciones no dependan
+    del entorno: sin Cloudinary configurado se usa el almacenamiento por defecto."""
+    if settings.CLOUDINARY_CLOUD_NAME and settings.CLOUDINARY_API_KEY and settings.CLOUDINARY_API_SECRET:
+        from cloudinary_storage.storage import VideoMediaCloudinaryStorage
+
+        return VideoMediaCloudinaryStorage()
+    return storages["default"]
 
 
 class MusicGenre(models.Model):
@@ -120,7 +132,7 @@ class MusicalWork(TimeStampedUUIDModel):
     youtube_url = models.URLField(blank=True)
     soundcloud_embed = models.URLField(blank=True)
     spotify_track_url = models.URLField(blank=True)
-    audio_file = models.FileField(upload_to="musicians/audio/", blank=True)
+    audio_file = models.FileField(upload_to="musicians/audio/", storage=audio_storage, blank=True)
     thumbnail = models.FileField(upload_to="musicians/thumbnails/", blank=True)
     description = models.TextField(blank=True)
     release_date = models.DateField(null=True, blank=True)

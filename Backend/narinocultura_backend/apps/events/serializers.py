@@ -1,9 +1,10 @@
 from rest_framework import serializers
 
 from apps.events.models import Event, EventRegistration
+from apps.events.signals import release_legacy_flyer
 from services import llm
 from services.event_service import EventService
-from utils.media import sniff_image_type
+from utils.media import sniff_image_type, stored_file_url
 
 FLYER_MAX_BYTES = 5 * 1024 * 1024
 
@@ -29,7 +30,7 @@ class UserBasicSerializer(serializers.Serializer):
 class EventSerializer(serializers.ModelSerializer):
     organizer = UserBasicSerializer(read_only=True)
     is_registered = serializers.SerializerMethodField()
-    # Archivo opcional (multipart): se guarda y su URL queda en image_url
+    # Archivo opcional (multipart): se guarda en Event.flyer y image_url entrega su URL
     flyer = serializers.FileField(write_only=True, required=False)
 
     class Meta:
@@ -60,8 +61,28 @@ class EventSerializer(serializers.ModelSerializer):
     def update(self, instance, validated_data):
         flyer = validated_data.pop("flyer", None)
         if flyer is not None:
-            validated_data["image_url"] = EventService.store_flyer(flyer)
-        return super().update(instance, validated_data)
+            # El archivo nuevo reemplaza a la imagen anterior; el anterior se borra del almacenamiento
+            validated_data["flyer"] = EventService.flyer_file(flyer)
+            validated_data["image_url"] = ""
+        elif validated_data.get("image_url"):
+            if instance.flyer and validated_data["image_url"] == stored_file_url(instance.flyer):
+                # El cliente reenvía la URL que recibió del archivo: no es un cambio y no debe borrarlo
+                validated_data.pop("image_url")
+            else:
+                validated_data["flyer"] = ""
+        previous_url = instance.image_url
+        event = super().update(instance, validated_data)
+        if event.image_url != previous_url:
+            # El afiche legado que dejó de usarse se borra del almacenamiento (si ningún otro evento lo usa)
+            release_legacy_flyer(previous_url)
+        return event
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        # La API sigue entregando una sola URL: la del archivo subido o, si no hay, la externa
+        if instance.flyer:
+            data["image_url"] = stored_file_url(instance.flyer)
+        return data
 
     def get_is_registered(self, obj) -> bool:
         # Anotado en EventViewSet.get_queryset; si el evento no viene anotado se consulta aquí

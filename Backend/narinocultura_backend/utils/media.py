@@ -1,3 +1,10 @@
+import posixpath
+import re
+from urllib.parse import unquote, urljoin, urlparse, urlsplit, urlunsplit
+
+from django.conf import settings
+
+
 def artwork_image_url(artwork, request=None) -> str:
     """URL absoluta de la imagen principal de una obra (archivo subido o URL externa)."""
     if artwork.main_image:
@@ -27,3 +34,62 @@ def sniff_image_type(data: bytes) -> str | None:
     if data[4:8] == b"ftyp" and data[8:12] in (b"heic", b"heix", b"hevc", b"mif1", b"msf1"):
         return "image/heic"
     return None
+
+
+
+def stored_file_url(file) -> str:
+    """URL absoluta de un archivo guardado (en Cloudinary ya viene completa; en disco local se completa con API_BASE_URL)."""
+    url = file.url
+    return url if urlparse(url).scheme else urljoin(settings.API_BASE_URL, url)
+
+
+LEGACY_FLYER_DIR = "events/flyers/"
+_CLOUDINARY_PATH = re.compile(r"^(?:image|video|raw)/upload/(?:v\d+/)?(?P<public_id>.+)$")
+
+
+def _own_prefix_path(parts, base_url: str) -> str | None:
+    """Parte de la ruta que sigue a `base_url` si `parts` es una URL de ese mismo sitio; None si es de otro."""
+    base = urlsplit(base_url)
+    if (parts.scheme, parts.netloc) != (base.scheme, base.netloc) or not parts.path.startswith(base.path):
+        return None
+    return parts.path[len(base.path):]
+
+
+def legacy_flyer_name(url: str, storage) -> str | None:
+    """Nombre, tal como lo usa `storage.delete`, de un afiche subido antes de existir `Event.flyer`; o None.
+
+    Esos afiches quedaron como URL en `image_url`. Solo cuenta una URL de nuestro propio almacenamiento que
+    apunte exactamente a la carpeta de afiches: el nombre se saca de la ruta (no se busca el texto dentro de
+    ella) y se rechazan `..`, `\\`, `%` sin decodificar y cualquier otro sitio o cloud.
+
+    - Disco local: la URL es API_BASE_URL + MEDIA_URL + nombre.
+    - Cloudinary (django-cloudinary-storage): `save` antepone PREFIX (por defecto MEDIA_URL) al nombre y
+      devuelve el public_id que Cloudinary guardó; `url()` lo muestra como `<MEDIA_URL><tipo>/upload/[v123/]<public_id>`
+      y `delete()` espera ese mismo public_id, sin anteponer nada. Por eso el nombre es el public_id de la URL y
+      debe empezar por el prefijo que la propia librería le pone a la carpeta de afiches.
+    """
+    parts = urlsplit(url)
+    cloudinary = hasattr(storage, "_prepend_prefix")
+    if cloudinary:
+        rest = _own_prefix_path(parts, settings.MEDIA_URL)
+        match = _CLOUDINARY_PATH.match(rest) if rest is not None else None
+        if match:
+            raw = match["public_id"]
+        elif rest is not None:
+            # Con PREFIX = MEDIA_URL (la configuración de producción) el public_id empieza por una URL y
+            # Cloudinary lo trata como remoto: `url()` devuelve el propio public_id, sin `<tipo>/upload/`.
+            raw = urlunsplit(parts._replace(query="", fragment=""))
+        else:
+            raw = None
+        prefix = storage._prepend_prefix(LEGACY_FLYER_DIR)
+    else:
+        raw = _own_prefix_path(parts, urljoin(settings.API_BASE_URL, settings.MEDIA_URL))
+        prefix = LEGACY_FLYER_DIR
+    if raw is None:
+        return None
+    name = unquote(raw)
+    segments = name.split("/")
+    unsafe = "%" in name or "\\" in name or "\x00" in name or ".." in segments
+    if unsafe or not name.startswith(prefix) or (not cloudinary and posixpath.normpath(name) != name):
+        return None
+    return name
