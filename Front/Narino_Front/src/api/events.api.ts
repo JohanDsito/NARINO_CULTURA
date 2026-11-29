@@ -8,13 +8,13 @@ export interface Event {
   start_date: string
   end_date: string
   location: string
-  latitude?: number
-  longitude?: number
+  latitude?: string                  // DecimalField: DRF lo serializa como texto
+  longitude?: string
   image_url?: string
   is_published: boolean
   is_registered?: boolean            // solo con sesión: si el usuario ya está inscrito
   organizer: {
-    id: number
+    id: string                       // UUID
     email: string
     first_name: string
     last_name: string

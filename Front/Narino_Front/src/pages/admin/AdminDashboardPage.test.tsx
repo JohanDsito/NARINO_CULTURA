@@ -35,7 +35,7 @@ function ev(i: number): Event {
     end_date: '2026-05-10T12:00:00Z',
     location: 'Pasto',
     is_published: false,
-    organizer: { id: 1, email: 'o@test.com', first_name: 'O', last_name: 'P' },
+    organizer: { id: 'u1', email: 'o@test.com', first_name: 'O', last_name: 'P' },
     created_at: '',
     updated_at: '',
   }
@@ -66,7 +66,7 @@ describe('AdminDashboardPage', () => {
       total_artworks: 45,
       total_transactions: 9,
       new_users_last_30_days: 7,
-      revenue_last_30_days: 1500000,
+      revenue_last_30_days: '1500000',
     })
     mockedArtworks.mockResolvedValue([art(1)])
     mockedEvents.mockResolvedValue([ev(1)])
@@ -96,7 +96,7 @@ describe('AdminDashboardPage', () => {
   it('ingresos con valor no numérico o nulo se muestran como guion', async () => {
     mockedMetrics.mockResolvedValue({
       total_users: 1, total_artworks: 1, total_transactions: 1, new_users_last_30_days: 1,
-      revenue_last_30_days: 'n/a' as unknown as number,
+      revenue_last_30_days: 'n/a',
     })
     renderWithProviders(<AdminDashboardPage />)
     const card = (await screen.findByText('Ingresos (30d)')).closest('div')!.parentElement!

@@ -95,8 +95,9 @@ export async function uploadMusicianProfileImage(slug: string, file: File): Prom
   return data
 }
 
-export async function followMusician(slug: string): Promise<{ detail: string }> {
-  const { data } = await axiosInstance.post<{ detail: string }>(
+/** `following` es el estado nuevo tras alternar el seguimiento. */
+export async function followMusician(slug: string): Promise<{ detail: string; following: boolean }> {
+  const { data } = await axiosInstance.post<{ detail: string; following: boolean }>(
     `/api/v1/musicians/${slug}/follow/`,
   )
   return data

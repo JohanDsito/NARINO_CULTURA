@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 
 import { followMusician, getMusicianBySlug, getMusicianWorks } from '@/api/musicians.api'
@@ -139,17 +140,110 @@ describe('MusicianProfilePage', () => {
     expect(screen.getByRole('link', { name: '← Volver a músicos' })).toHaveAttribute('href', '/musicians')
   })
 
-  it('con sesión: sigue y deja de seguir; si falla avisa', async () => {
+  it('con sesión: sigue y deja de seguir con el estado que responde el servidor; si falla avisa', async () => {
     useAuthStore.setState({ isAuthenticated: true })
-    mockedFollow.mockResolvedValueOnce({ detail: 'Ahora sigues al músico' })
     renderPage()
-    fireEvent.click(await screen.findByRole('button', { name: /Seguir/ }))
+    const seguir = await screen.findByRole('button', { name: /Seguir/ })
+    // El servidor devuelve el perfil ya con is_following al volver a consultarlo
+    mockedMusician.mockResolvedValue({ ...MUSICIAN, is_following: true })
+    mockedFollow.mockResolvedValueOnce({ detail: 'Ahora sigues al músico', following: true })
+    fireEvent.click(seguir)
     expect(await screen.findByRole('button', { name: /Siguiendo/ })).toBeInTheDocument()
     expect(toast.success).toHaveBeenCalledWith('Ahora sigues al músico')
     expect(mockedFollow).toHaveBeenCalledWith('duo-andino')
 
-    mockedFollow.mockRejectedValueOnce(new Error('x'))
+    mockedMusician.mockResolvedValue({ ...MUSICIAN, is_following: false })
+    mockedFollow.mockResolvedValueOnce({ detail: 'Dejaste de seguir al músico', following: false })
     fireEvent.click(screen.getByRole('button', { name: /Siguiendo/ }))
+    expect(await screen.findByRole('button', { name: /Seguir/ })).toBeInTheDocument()
+
+    mockedFollow.mockRejectedValueOnce(new Error('x'))
+    fireEvent.click(screen.getByRole('button', { name: /Seguir/ }))
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('No se pudo actualizar el seguimiento.'))
+  })
+
+  it('al abrir el perfil de un músico que ya sigue, el botón dice "Siguiendo" (is_following del servidor)', async () => {
+    useAuthStore.setState({ isAuthenticated: true })
+    mockedMusician.mockResolvedValue({ ...MUSICIAN, is_following: true })
+    renderPage()
+    expect(await screen.findByRole('button', { name: /Siguiendo/ })).toBeInTheDocument()
+  })
+
+  it('el estado de seguimiento no pasa de un músico al siguiente al cambiar de perfil', async () => {
+    useAuthStore.setState({ isAuthenticated: true })
+    let aSeguido = false
+    mockedMusician.mockImplementation(async (slug) =>
+      slug === 'a'
+        ? ({ ...MUSICIAN, slug: 'a', artistic_name: 'Músico A', is_following: aSeguido } as MusicianProfile)
+        : ({ ...MUSICIAN, slug: 'b', artistic_name: 'Músico B', is_following: false } as MusicianProfile),
+    )
+    function Harness() {
+      const navigate = useNavigate()
+      return (
+        <>
+          <button onClick={() => navigate('/musicians/b')}>ir-a-b</button>
+          <MusicianProfilePage />
+        </>
+      )
+    }
+    renderWithProviders(<Harness />, { route: '/musicians/a', path: '/musicians/:slug' })
+
+    const seguir = await screen.findByRole('button', { name: /Seguir/ })
+    aSeguido = true
+    mockedFollow.mockResolvedValueOnce({ detail: 'Ahora sigues al músico', following: true })
+    fireEvent.click(seguir)
+    await waitFor(() => expect(mockedFollow).toHaveBeenCalledWith('a'))
+    expect(await screen.findByRole('button', { name: /Siguiendo/ })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByText('ir-a-b'))
+    expect(await screen.findByText('Músico B', { selector: 'h1' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Seguir/ })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Siguiendo/ })).not.toBeInTheDocument()
+  })
+
+  it('si el perfil ya no está en la caché cuando responde el servidor, no inventa uno', async () => {
+    useAuthStore.setState({ isAuthenticated: true })
+    let resolve!: (v: { detail: string; following: boolean }) => void
+    mockedFollow.mockReturnValueOnce(new Promise((r) => (resolve = r)))
+    const { queryClient } = renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: /Seguir/ }))
+    await waitFor(() => expect(mockedFollow).toHaveBeenCalled())
+
+    queryClient.removeQueries({ queryKey: ['musician', 'duo-andino'] })
+    resolve({ detail: 'Ahora sigues al músico', following: true })
+
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Ahora sigues al músico'))
+  })
+
+  it('si se cambia de músico con la petición en curso, el resultado se guarda en el músico que se siguió', async () => {
+    useAuthStore.setState({ isAuthenticated: true })
+    mockedMusician.mockImplementation(async (slug) =>
+      ({ ...MUSICIAN, slug, artistic_name: slug === 'a' ? 'Músico A' : 'Músico B', is_following: false }) as MusicianProfile,
+    )
+    let resolveFollow!: (v: { detail: string; following: boolean }) => void
+    mockedFollow.mockReturnValueOnce(new Promise((r) => (resolveFollow = r)))
+    function Harness() {
+      const navigate = useNavigate()
+      return (
+        <>
+          <button onClick={() => navigate('/musicians/b')}>ir-a-b</button>
+          <MusicianProfilePage />
+        </>
+      )
+    }
+    const { queryClient } = renderWithProviders(<Harness />, { route: '/musicians/a', path: '/musicians/:slug' })
+
+    fireEvent.click(await screen.findByRole('button', { name: /Seguir/ }))
+    await waitFor(() => expect(mockedFollow).toHaveBeenCalledWith('a'))
+    fireEvent.click(screen.getByText('ir-a-b'))
+    expect(await screen.findByText('Músico B', { selector: 'h1' })).toBeInTheDocument()
+
+    resolveFollow({ detail: 'Ahora sigues al músico', following: true })
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Ahora sigues al músico'))
+
+    expect(queryClient.getQueryData<MusicianProfile>(['musician', 'a'])?.is_following).toBe(true)
+    expect(queryClient.getQueryData<MusicianProfile>(['musician', 'b'])?.is_following).toBe(false)
+    expect(screen.getByRole('button', { name: /Seguir/ })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Siguiendo/ })).not.toBeInTheDocument()
   })
 })
