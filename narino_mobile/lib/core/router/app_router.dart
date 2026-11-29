@@ -48,6 +48,7 @@ import '../../features/musicians/presentation/screens/publish_musical_work_scree
 import '../../features/music_discovery/presentation/screens/music_discovery_screen.dart';
 import '../../features/notifications/presentation/screens/notifications_screen.dart';
 import 'main_shell.dart';
+import 'rutas_abiertas.dart';
 
 /// Rutas que no exigen sesión.
 
@@ -66,6 +67,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     refreshListenable: SessionExpiry.notifier,
     redirect: (context, state) async {
       try {
+        if (kRutasAbiertas.contains(state.matchedLocation)) return null;
         final isAuth = await StorageUtils.hasToken();
         final isPublic = kPublicRoutes.contains(state.matchedLocation);
 
@@ -111,6 +113,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/artistic-profile',
         builder: (_, __) => const ArtisticProfileScreen(),
+      ),
+      GoRoute(
+        path: kRutaPoliticaPrivacidad,
+        builder: (_, __) => const PrivacyPolicyScreen(),
       ),
       GoRoute(
         path: '/verify-email-pending',

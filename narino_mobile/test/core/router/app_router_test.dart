@@ -83,6 +83,20 @@ void main() {
       expect(find.text('ana@correo.co'), findsOneWidget);
     });
 
+    testWidgets('la política de privacidad se lee sin sesión', (tester) async {
+      final r = await abrir(tester);
+      expect(await ir(tester, r, '/privacy-policy'), '/privacy-policy');
+      expect(find.text('Política de Privacidad'), findsOneWidget);
+    });
+
+    testWidgets('la política de privacidad se lee con sesión sin ir al inicio',
+        (tester) async {
+      conSesion();
+      final r = await abrir(tester);
+      expect(await ir(tester, r, '/privacy-policy'), '/privacy-policy');
+      expect(find.text('Política de Privacidad'), findsOneWidget);
+    });
+
     testWidgets('verify-email-pending sin correo usa texto vacío',
         (tester) async {
       final r = await abrir(tester);

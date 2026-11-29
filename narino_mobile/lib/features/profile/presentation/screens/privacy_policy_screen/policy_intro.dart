@@ -29,7 +29,7 @@ class PolicyIntro extends StatelessWidget {
                     .copyWith(fontSize: 24)),
             const SizedBox(height: 4),
             Text(
-                'Nariño Cultura · Versión 1.1 · 2026\n'
+                'Nariño Cultura · Versión 1.2 · 28 de noviembre de 2026\n'
                 'Universidad Cooperativa de Colombia',
                 textAlign: TextAlign.center,
                 style: AppTypography.bodySmall(color: nc.textMuted)),
@@ -63,6 +63,11 @@ class PolicyIntro extends StatelessWidget {
                   icon: Icons.verified_user_outlined,
                   accent: nc.azulA,
                   text: 'El ejercicio de tus derechos no tiene ningún costo.'),
+              PolicyHighlight(
+                  icon: Icons.delete_outline,
+                  accent: nc.oroA,
+                  text: 'Puedes eliminar tu cuenta desde la app o la web (ver '
+                      'sección 10).'),
             ],
           ),
         ),
