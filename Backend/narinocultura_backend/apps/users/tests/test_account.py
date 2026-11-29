@@ -315,3 +315,83 @@ class DeleteAccountWithSalesTests(APITestCase):
         self.assertEqual(r.status_code, 500)
         self.assertTrue(User.objects.filter(id=self.artist.id).exists())
 
+
+
+class SessionRevocationTests(APITestCase):
+    """Cambiar o restablecer la clave cierra todas las sesiones: un refresh viejo deja de servir."""
+
+    REFRESH_URL = "/api/v1/auth/token/refresh/"
+
+    def setUp(self):
+        self.user = UserFactory()
+        self.other = UserFactory()
+        # Dos dispositivos con sesión abierta, uno de ellos ya rotado, y la sesión de otra persona
+        self.phone = str(RefreshToken.for_user(self.user))
+        self.laptop = str(RefreshToken.for_user(self.user))
+        self.rotated = self.client.post(self.REFRESH_URL, {"refresh": self.laptop}, format="json").data["refresh"]
+        self.foreign = str(RefreshToken.for_user(self.other))
+
+    def refresh_status(self, token):
+        return self.client.post(self.REFRESH_URL, {"refresh": token}, format="json").status_code
+
+    def test_changing_the_password_invalidates_every_refresh(self):
+        self.client.force_authenticate(user=self.user)
+        r = self.client.patch(
+            "/api/v1/users/me/password/", {"current_password": PASSWORD, "new_password": "NuevaClave123"}, format="json"
+        )
+        self.assertEqual(r.status_code, 200)
+        self.client.force_authenticate(user=None)
+        self.assertEqual(self.refresh_status(self.phone), 400)
+        self.assertEqual(self.refresh_status(self.rotated), 400)
+        self.assertEqual(self.refresh_status(self.foreign), 200)
+
+    def test_resetting_the_password_invalidates_every_refresh(self):
+        reset = PasswordReset.issue_for_user(self.user)
+        r = self.client.post(
+            "/api/v1/auth/password-reset/confirm/", {"token": reset.token, "new_password": "NuevaClave123"}, format="json"
+        )
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(self.refresh_status(self.phone), 400)
+        self.assertEqual(self.refresh_status(self.rotated), 400)
+        self.assertEqual(self.refresh_status(self.foreign), 200)
+
+    def test_new_login_after_the_change_works(self):
+        reset = PasswordReset.issue_for_user(self.user)
+        self.client.post(
+            "/api/v1/auth/password-reset/confirm/", {"token": reset.token, "new_password": "NuevaClave123"}, format="json"
+        )
+        r = self.client.post("/api/v1/auth/login/", {"email": self.user.email, "password": "NuevaClave123"}, format="json")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(self.refresh_status(r.data["refresh"]), 200)
+
+
+class PasswordStrengthTests(APITestCase):
+    """Las dos rutas de cambio aplican los validadores de Django, no solo el largo mínimo."""
+
+    WEAK = ("12345678", "password", "qwertyuiop")
+
+    def test_change_rejects_weak_passwords(self):
+        user = UserFactory()
+        self.client.force_authenticate(user=user)
+        for weak in (*self.WEAK, user.email):
+            r = self.client.patch(
+                "/api/v1/users/me/password/", {"current_password": PASSWORD, "new_password": weak}, format="json"
+            )
+            self.assertEqual(r.status_code, 400, weak)
+            self.assertIn("new_password", r.data)
+        user.refresh_from_db()
+        self.assertTrue(user.check_password(PASSWORD))
+
+    def test_reset_rejects_weak_passwords_and_keeps_the_token_usable(self):
+        user = UserFactory()
+        reset = PasswordReset.issue_for_user(user)
+        for weak in (*self.WEAK, user.email):
+            r = self.client.post(
+                "/api/v1/auth/password-reset/confirm/", {"token": reset.token, "new_password": weak}, format="json"
+            )
+            self.assertEqual(r.status_code, 400, weak)
+            self.assertIn("new_password", r.data)
+        reset.refresh_from_db()
+        self.assertFalse(reset.used)
+        user.refresh_from_db()
+        self.assertTrue(user.check_password(PASSWORD))

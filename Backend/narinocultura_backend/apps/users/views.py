@@ -1,5 +1,7 @@
 import logging
 
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from django.http import HttpResponse
 from rest_framework import generics, status
@@ -8,6 +10,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.users.models import EmailVerification, PasswordReset, User
@@ -204,6 +207,14 @@ class PasswordResetRequestAPIView(APIView):
         )
 
 
+def revoke_all_sessions(user) -> None:
+    """Pone en la lista negra todos los refresh de la persona: quien tuviera la clave vieja pierde la sesión."""
+    BlacklistedToken.objects.bulk_create(
+        [BlacklistedToken(token=token) for token in OutstandingToken.objects.filter(user=user, blacklistedtoken=None)],
+        ignore_conflicts=True,
+    )
+
+
 class PasswordResetConfirmAPIView(APIView):
     permission_classes = [AllowAny]
 
@@ -220,11 +231,16 @@ class PasswordResetConfirmAPIView(APIView):
         )
         if not reset or not reset.is_valid():
             return Response({"detail": "Token invalido o expirado."}, status=400)
+        user = reset.user
+        try:
+            validate_password(new_password, user=user)
+        except DjangoValidationError as exc:
+            raise ValidationError({"new_password": list(exc.messages)}) from exc
         reset.used = True
         reset.save(update_fields=["used", "updated_at"])
-        user = reset.user
         user.set_password(new_password)
         user.save(update_fields=["password", "updated_at"])
+        revoke_all_sessions(user)
         return Response({"detail": "Contrasena actualizada correctamente."})
 
 
@@ -237,7 +253,7 @@ class MeAPIView(generics.RetrieveUpdateAPIView):
 
 class MePasswordAPIView(APIView):
     def patch(self, request):
-        serializer = PasswordChangeSerializer(data=request.data)
+        serializer = PasswordChangeSerializer(data=request.data, context={"user": request.user})
         serializer.is_valid(raise_exception=True)
         current_password = serializer.validated_data["current_password"]
         new_password = serializer.validated_data["new_password"]
@@ -248,6 +264,7 @@ class MePasswordAPIView(APIView):
             )
         request.user.set_password(new_password)
         request.user.save(update_fields=["password", "updated_at"])
+        revoke_all_sessions(request.user)
         return Response({"detail": "Contrasena actualizada correctamente."})
 
     # El frontend envía POST; se aceptan ambos métodos.

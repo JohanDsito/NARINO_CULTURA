@@ -4,7 +4,9 @@ Custom JWT serializers y tokens para incluir claims personalizados como role.
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer, TokenRefreshSerializer
 from rest_framework_simplejwt.settings import api_settings
+from rest_framework_simplejwt.token_blacklist.models import OutstandingToken
 from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.utils import datetime_from_epoch
 
 from apps.users.models import User
 
@@ -56,4 +58,13 @@ class ActiveUserTokenRefreshSerializer(TokenRefreshSerializer):
         refresh.set_exp()
         refresh.set_iat()
         data["refresh"] = str(refresh)
+        # simplejwt 5.3.1 no registra el refresh rotado como vigente: sin esta fila no se podría cerrar
+        # esa sesión al cambiar la clave (solo se revocan los tokens que figuran a nombre del usuario)
+        OutstandingToken.objects.create(
+            user_id=user_id,
+            jti=refresh[api_settings.JTI_CLAIM],
+            token=data["refresh"],
+            created_at=refresh.current_time,
+            expires_at=datetime_from_epoch(refresh["exp"]),
+        )
         return data
