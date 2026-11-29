@@ -1,27 +1,33 @@
 import type { BadgeVariant } from '@/components/ui/badge'
 import type { UserRole } from '@/types'
 
-// Etiquetas en español de los valores que envía el backend. Los colores usan
-// los tokens del design system para que funcionen en modo claro y oscuro.
+// Etiquetas en español de los valores que envía el backend. Los estados y roles siguen el glosario
+// (docs/GLOSARIO.md): una sola etiqueta por valor, igual que en la app. Los colores usan los tokens del
+// design system para que funcionen en modo claro y oscuro.
 
+/** Rol: la etiqueta del glosario (los valores `UserRole` de la web se traducen del backend en `types/auth`). */
 export const ROLE_LABELS: Record<UserRole, string> = {
   artist: 'Artista',
-  buyer: 'Visitante',
+  buyer: 'Comprador',
   cultural_manager: 'Gestor cultural',
   admin: 'Administrador',
 }
 
-/** Estado de una obra: etiqueta y variante de `Badge`. */
-export const ARTWORK_STATUS: Record<string, { label: string; variant: BadgeVariant }> = {
-  PENDIENTE: { label: 'Pendiente', variant: 'oro' },
-  DISPONIBLE: { label: 'Disponible', variant: 'verde' },
-  EN_SUBASTA: { label: 'En subasta', variant: 'oro' },
-  VENDIDA: { label: 'Vendida', variant: 'secondary' },
-  INACTIVA: { label: 'Inactiva', variant: 'secondary' },
+/** Estado de una obra: etiqueta, plural (pestañas y filtros) y variante de `Badge`. */
+export const ARTWORK_STATUS: Record<
+  string,
+  { label: string; plural: string; variant: BadgeVariant }
+> = {
+  DISPONIBLE: { label: 'Disponible', plural: 'Disponibles', variant: 'verde' },
+  EN_SUBASTA: { label: 'En subasta', plural: 'En subasta', variant: 'oro' },
+  VENDIDA: { label: 'Vendida', plural: 'Vendidas', variant: 'secondary' },
+  INACTIVA: { label: 'Inactiva', plural: 'Inactivas', variant: 'secondary' },
 }
 
 export function artworkStatus(status: string) {
-  return ARTWORK_STATUS[status] ?? { label: status, variant: 'secondary' as BadgeVariant }
+  return (
+    ARTWORK_STATUS[status] ?? { label: status, plural: status, variant: 'secondary' as BadgeVariant }
+  )
 }
 
 export const EVENT_TYPES = [
@@ -33,11 +39,11 @@ export const EVENT_TYPES = [
   { value: 'OTRO', label: 'Otro' },
 ] as const
 
-export const ORDER_STATUS_LABELS: Record<string, { label: string; color: string }> = {
-  PENDIENTE: { label: 'Pendiente', color: 'bg-oro-pale text-oro' },
-  PAGADO: { label: 'Pagado', color: 'bg-selva-pale text-selva' },
-  CANCELADO: { label: 'Cancelado', color: 'bg-error/10 text-error' },
-  REEMBOLSADO: { label: 'Reembolsado', color: 'bg-indigo-pale text-indigo' },
+export const ORDER_STATUS_LABELS: Record<string, { label: string; plural: string; color: string }> = {
+  PENDIENTE: { label: 'Pendiente', plural: 'Pendientes', color: 'bg-oro-pale text-oro' },
+  PAGADO: { label: 'Pagado', plural: 'Pagados', color: 'bg-selva-pale text-selva' },
+  CANCELADO: { label: 'Cancelado', plural: 'Cancelados', color: 'bg-error/10 text-error' },
+  REEMBOLSADO: { label: 'Reembolsado', plural: 'Reembolsados', color: 'bg-indigo-pale text-indigo' },
 }
 
 export const ORDER_TYPE_LABELS: Record<string, string> = {
@@ -52,11 +58,12 @@ export const TRANSACTION_STATUS_LABELS: Record<string, { label: string; color: s
   REEMBOLSADO: { label: 'Reembolsado', color: 'bg-indigo-pale text-indigo' },
 }
 
-export const AUCTION_STATUS_LABELS: Record<string, string> = {
-  PENDIENTE: 'Por aprobar',
-  ACTIVA: 'En curso',
-  CERRADA: 'Finalizada',
-  CANCELADA: 'Cancelada',
+/** Estado de una subasta: etiqueta y plural (pestañas). */
+export const AUCTION_STATUS: Record<string, { label: string; plural: string }> = {
+  PENDIENTE: { label: 'En revisión', plural: 'En revisión' },
+  ACTIVA: { label: 'En curso', plural: 'En curso' },
+  CERRADA: { label: 'Finalizada', plural: 'Finalizadas' },
+  CANCELADA: { label: 'Cancelada', plural: 'Canceladas' },
 }
 
 export const AGGREGATION_TYPE_LABELS: Record<string, string> = {

@@ -8,15 +8,14 @@ import { getAuctions } from '@/api/auctions.api'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { PageShell } from '@/components/layout/page-shell'
+import { AUCTION_STATUS } from '@/constants/labels'
 import { ROUTES } from '@/constants/routes'
 import type { AuctionStatus } from '@/types'
 import { formatCurrency } from '@/utils'
 
-const TABS: { label: string; value: AuctionStatus }[] = [
-  { label: 'En curso', value: 'ACTIVA' },
-  { label: 'Finalizadas', value: 'CERRADA' },
-  { label: 'Canceladas', value: 'CANCELADA' },
-]
+const TABS: { label: string; value: AuctionStatus }[] = (['ACTIVA', 'CERRADA', 'CANCELADA'] as const).map(
+  (value) => ({ label: AUCTION_STATUS[value].plural, value }),
+)
 
 export default function AuctionsPage() {
   const [activeTab, setActiveTab] = useState<AuctionStatus>('ACTIVA')
@@ -86,11 +85,7 @@ export default function AuctionsPage() {
                             : 'secondary'
                       }
                     >
-                      {auction.status === 'ACTIVA'
-                        ? 'En curso'
-                        : auction.status === 'CERRADA'
-                          ? 'Finalizada'
-                          : 'Cancelada'}
+                      {AUCTION_STATUS[auction.status].label}
                     </Badge>
                     <Gavel size={18} className="text-text-muted group-hover:text-oro transition-colors" />
                   </div>

@@ -27,9 +27,9 @@ function loginResponse(role: string, id?: string) {
 }
 
 async function submitLogin() {
-  fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ana@test.com' } })
+  fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'ana@test.com' } })
   fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: 'secreta' } })
-  fireEvent.click(screen.getByRole('button', { name: 'Ingresar' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
 }
 
 describe('LoginForm: destinos por rol y errores', () => {
@@ -80,12 +80,12 @@ describe('LoginForm: destinos por rol y errores', () => {
     expect(getPendingArtistProfile()).toBeNull()
   })
 
-  it('credenciales rechazadas muestran el error, y mientras espera dice "Ingresando…"', async () => {
+  it('credenciales rechazadas muestran el error, y mientras espera dice "Iniciando sesión…"', async () => {
     let reject!: (e: Error) => void
     mockedLogin.mockReturnValueOnce(new Promise((_, r) => { reject = r }))
     renderWithProviders(<LoginForm />, { route: '/login', path: '/login' })
     await submitLogin()
-    expect(await screen.findByRole('button', { name: 'Ingresar' })).toHaveTextContent('Ingresando…')
+    expect(await screen.findByRole('button', { name: 'Iniciar sesión' })).toHaveTextContent('Iniciando sesión…')
     reject(new Error('Credenciales inválidas'))
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Credenciales inválidas'))
   })
@@ -147,7 +147,7 @@ describe('RegisterForm: validaciones y perfil de artista', () => {
   function fillBase() {
     fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Ana' } })
     fireEvent.change(screen.getByLabelText('Apellido'), { target: { value: 'Paz' } })
-    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ana@test.com' } })
+    fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'ana@test.com' } })
     fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: 'Clave1234' } })
     fireEvent.change(screen.getByLabelText('Confirmar contraseña'), { target: { value: 'Clave1234' } })
     fireEvent.click(screen.getByRole('checkbox'))
@@ -155,7 +155,7 @@ describe('RegisterForm: validaciones y perfil de artista', () => {
 
   it('muestra los errores de cada campo obligatorio', async () => {
     renderWithProviders(<RegisterForm />)
-    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'mal' } })
+    fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'mal' } })
     fireEvent.submit(screen.getByRole('form', { name: 'Formulario de registro' }))
     expect(await screen.findByText('El nombre es obligatorio.')).toBeInTheDocument()
     expect(screen.getByText('El apellido es obligatorio.')).toBeInTheDocument()
@@ -237,7 +237,7 @@ describe('RegisterForm: tipo de usuario inválido', () => {
     renderWithProviders(<RegisterForm />)
     fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Ana' } })
     fireEvent.change(screen.getByLabelText('Apellido'), { target: { value: 'Paz' } })
-    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ana@test.com' } })
+    fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'ana@test.com' } })
     fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: 'Clave1234' } })
     fireEvent.change(screen.getByLabelText('Confirmar contraseña'), { target: { value: 'Clave1234' } })
     fireEvent.click(screen.getByRole('checkbox'))

@@ -18,7 +18,7 @@ describe('ForgotPasswordForm', () => {
 
   it('valida el email y no envía si es inválido', async () => {
     renderWithProviders(<ForgotPasswordForm />)
-    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'no-es-correo' } })
+    fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'no-es-correo' } })
     fireEvent.submit(screen.getByRole('form', { name: 'Formulario de recuperación de contraseña' }))
     expect(await screen.findByText('Ingresa un email válido.')).toBeInTheDocument()
     expect(mockedRequest).not.toHaveBeenCalled()
@@ -27,18 +27,18 @@ describe('ForgotPasswordForm', () => {
   it('envía la solicitud, avisa con el mensaje del servidor y limpia el campo', async () => {
     mockedRequest.mockResolvedValue({ message: 'Revisa tu correo' })
     renderWithProviders(<ForgotPasswordForm />)
-    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ana@test.com' } })
+    fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'ana@test.com' } })
     fireEvent.click(screen.getByRole('button', { name: 'Enviar solicitud' }))
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Solicitud enviada.', { description: 'Revisa tu correo' }))
     expect(mockedRequest.mock.calls[0][0]).toBe('ana@test.com')
-    await waitFor(() => expect(screen.getByLabelText('Email')).toHaveValue(''))
+    await waitFor(() => expect(screen.getByLabelText('Correo electrónico')).toHaveValue(''))
   })
 
   it('muestra "Enviando…" mientras espera y avisa si falla', async () => {
     let reject!: (e: Error) => void
     mockedRequest.mockReturnValueOnce(new Promise((_, r) => { reject = r }))
     renderWithProviders(<ForgotPasswordForm />)
-    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ana@test.com' } })
+    fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'ana@test.com' } })
     fireEvent.click(screen.getByRole('button', { name: 'Enviar solicitud' }))
     expect(await screen.findByRole('button', { name: 'Enviar solicitud' })).toHaveTextContent('Enviando…')
     reject(new Error('Servidor caído'))

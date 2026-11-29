@@ -73,7 +73,7 @@ describe('LoginForm', () => {
 
     await user.click(
       screen.getByRole('button', {
-        name: /ingresar/i,
+        name: /iniciar sesión/i,
       }),
     )
 
@@ -107,7 +107,7 @@ describe('LoginForm', () => {
     renderLoginForm()
 
     await user.type(
-      screen.getByLabelText(/email/i),
+      screen.getByLabelText(/correo electrónico/i),
       'buyer@test.com',
     )
 
@@ -118,7 +118,7 @@ describe('LoginForm', () => {
 
     await user.click(
       screen.getByRole('button', {
-        name: /ingresar/i,
+        name: /iniciar sesión/i,
       }),
     )
 
@@ -168,7 +168,7 @@ describe('LoginForm', () => {
     renderWithProviders(<LoginForm />, { route: '/login', path: '/login' })
 
     await user.type(
-      screen.getByLabelText(/email/i),
+      screen.getByLabelText(/correo electrónico/i),
       'artist@test.com',
     )
 
@@ -179,7 +179,7 @@ describe('LoginForm', () => {
 
     await user.click(
       screen.getByRole('button', {
-        name: /ingresar/i,
+        name: /iniciar sesión/i,
       }),
     )
 

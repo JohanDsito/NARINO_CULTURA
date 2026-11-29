@@ -66,7 +66,7 @@ describe('RegisterForm', () => {
     )
 
     await user.type(
-      screen.getByLabelText(/email/i),
+      screen.getByLabelText(/correo electrónico/i),
       'artist@test.com',
     )
 
@@ -128,7 +128,7 @@ describe('RegisterForm', () => {
     )
 
     await user.type(
-      screen.getByLabelText(/email/i),
+      screen.getByLabelText(/correo electrónico/i),
       'buyer@test.com',
     )
 
@@ -185,7 +185,7 @@ describe('RegisterForm', () => {
 
     await user.type(screen.getByLabelText(/nombre$/i), 'Bea')
     await user.type(screen.getByLabelText(/apellido/i), 'Rios')
-    await user.type(screen.getByLabelText(/email/i), 'buyer@test.com')
+    await user.type(screen.getByLabelText(/correo electrónico/i), 'buyer@test.com')
     await user.type(screen.getByLabelText(/^contraseña$/i), 'secret1234')
     await user.type(screen.getByLabelText(/confirmar contraseña/i), 'secret1234')
 
@@ -204,7 +204,7 @@ describe('RegisterForm', () => {
 
     await user.type(screen.getByLabelText(/nombre$/i), 'Bea')
     await user.type(screen.getByLabelText(/apellido/i), 'Rios')
-    await user.type(screen.getByLabelText(/email/i), 'buyer@test.com')
+    await user.type(screen.getByLabelText(/correo electrónico/i), 'buyer@test.com')
     await user.type(screen.getByLabelText(/^contraseña$/i), 'secret1234')
     await user.type(screen.getByLabelText(/confirmar contraseña/i), 'secret1235')
     await user.click(screen.getByLabelText(/acepto los términos/i))

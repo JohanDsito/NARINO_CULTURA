@@ -185,7 +185,7 @@ describe('EventCalendar', () => {
     unmount()
 
     renderWithProviders(<EventCalendar />)
-    await screen.findByText('Agenda Cultural')
+    await screen.findByText('Eventos')
     expect(screen.queryByRole('button', { name: '+ Agregar evento' })).not.toBeInTheDocument()
   })
 
@@ -212,7 +212,7 @@ describe('EventCalendar', () => {
 
     useAuthStore.setState({ user: { id: 'u', role: 'buyer' } as User })
     renderWithProviders(<EventCalendar showCreateButton />)
-    await screen.findByText('Agenda Cultural')
+    await screen.findByText('Eventos')
     expect(screen.queryByRole('button', { name: '+ Agregar evento' })).not.toBeInTheDocument()
   })
 })

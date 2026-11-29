@@ -6,8 +6,8 @@ import { ROUTES } from '@/constants/routes'
 
 describe('constantes', () => {
   it('artworkStatus devuelve etiqueta y variante conocidas o el texto tal cual', () => {
-    expect(artworkStatus('DISPONIBLE')).toEqual({ label: 'Disponible', variant: 'verde' })
-    expect(artworkStatus('INVENTADO')).toEqual({ label: 'INVENTADO', variant: 'secondary' })
+    expect(artworkStatus('DISPONIBLE')).toEqual({ label: 'Disponible', plural: 'Disponibles', variant: 'verde' })
+    expect(artworkStatus('INVENTADO')).toEqual({ label: 'INVENTADO', plural: 'INVENTADO', variant: 'secondary' })
   })
 
   it('ANY_AUTH incluye los cuatro roles', () => {

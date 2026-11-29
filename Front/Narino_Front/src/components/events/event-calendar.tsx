@@ -105,8 +105,8 @@ export function EventCalendar({ showCreateButton = false }: EventCalendarProps) 
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="nc-eyebrow text-tomate">Eventos</p>
-          <h2 className="text-2xl font-extrabold text-text-primary">Agenda Cultural</h2>
+          <p className="nc-eyebrow text-tomate">Agenda cultural</p>
+          <h2 className="text-2xl font-extrabold text-text-primary">Eventos</h2>
         </div>
         {isAdmin && showCreateButton && (
           <Button

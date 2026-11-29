@@ -94,7 +94,7 @@ export function LoginForm() {
       aria-label="Formulario de inicio de sesión"
     >
       <div className="space-y-1">
-        <Label htmlFor="email" className="text-xs font-medium">Email</Label>
+        <Label htmlFor="email" className="text-xs font-medium">Correo electrónico</Label>
         <Input id="email" type="email" autoComplete="email" {...register('email')} />
         {errors.email ? <p className="text-xs text-error">{errors.email.message}</p> : null}
       </div>
@@ -112,8 +112,8 @@ export function LoginForm() {
         ) : null}
       </div>
 
-      <Button type="submit" className="w-full mt-6" disabled={mutation.isPending} aria-label="Ingresar">
-        {mutation.isPending ? 'Ingresando…' : 'Ingresar'}
+      <Button type="submit" className="w-full mt-6" disabled={mutation.isPending} aria-label="Iniciar sesión">
+        {mutation.isPending ? 'Iniciando sesión…' : 'Iniciar sesión'}
       </Button>
     </form>
   )

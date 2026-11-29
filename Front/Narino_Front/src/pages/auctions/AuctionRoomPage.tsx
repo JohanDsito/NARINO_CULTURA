@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { PageLoader } from '@/components/layout/page-loader'
 import { useAuthStore } from '@/store/authStore'
+import { AUCTION_STATUS } from '@/constants/labels'
 import { ROUTES } from '@/constants/routes'
 import { formatCurrency } from '@/utils'
 
@@ -106,7 +107,7 @@ export default function AuctionRoomPage() {
         {/* Header */}
         <div className="flex flex-wrap items-center gap-3 mb-6">
           <Badge variant={isActive ? 'tomate' : 'oro'}>
-            {isActive ? 'En curso' : auction.status === 'CERRADA' ? 'Finalizada' : 'Cancelada'}
+            {AUCTION_STATUS[auction.status].label}
           </Badge>
           {wsConnected && isActive && (
             <span className="flex items-center gap-1.5 font-body text-[12px] font-semibold text-tomate">

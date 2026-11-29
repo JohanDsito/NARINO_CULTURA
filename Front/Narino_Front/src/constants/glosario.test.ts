@@ -1,0 +1,55 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+
+import { describe, expect, it } from 'vitest'
+
+import { ARTWORK_STATUS, AUCTION_STATUS, ORDER_STATUS_LABELS, ROLE_LABELS } from '@/constants/labels'
+import { normalizeUserRole } from '@/types'
+
+// docs/GLOSARIO.md es la fuente de las etiquetas: la web y la app tienen una prueba que lo verifica.
+const doc = readFileSync(resolve(__dirname, '../../../../docs/GLOSARIO.md'), 'utf-8')
+
+const filas = doc
+  .split('\n')
+  .filter((linea) => linea.startsWith('| ') && !linea.startsWith('| Objeto') && !linea.startsWith('|---'))
+  .map((linea) => linea.split('|').slice(1, -1).map((celda) => celda.trim()))
+
+const porObjeto = (objeto: string) => filas.filter(([o]) => o === objeto)
+
+describe('glosario de estados (docs/GLOSARIO.md)', () => {
+  it('el documento trae los 16 valores', () => {
+    expect(filas).toHaveLength(16)
+  })
+
+  it('las obras usan la etiqueta y el plural del glosario', () => {
+    const filasObra = porObjeto('Obra')
+    expect(Object.keys(ARTWORK_STATUS).sort()).toEqual(filasObra.map(([, valor]) => valor).sort())
+    for (const [, valor, etiqueta, plural] of filasObra) {
+      expect(ARTWORK_STATUS[valor]).toMatchObject({ label: etiqueta, plural })
+    }
+  })
+
+  it('las subastas usan la etiqueta y el plural del glosario', () => {
+    const filasSubasta = porObjeto('Subasta')
+    expect(Object.keys(AUCTION_STATUS).sort()).toEqual(filasSubasta.map(([, valor]) => valor).sort())
+    for (const [, valor, etiqueta, plural] of filasSubasta) {
+      expect(AUCTION_STATUS[valor]).toEqual({ label: etiqueta, plural })
+    }
+  })
+
+  it('los pedidos usan la etiqueta y el plural del glosario', () => {
+    const filasPedido = porObjeto('Pedido')
+    expect(Object.keys(ORDER_STATUS_LABELS).sort()).toEqual(filasPedido.map(([, valor]) => valor).sort())
+    for (const [, valor, etiqueta, plural] of filasPedido) {
+      expect(ORDER_STATUS_LABELS[valor]).toMatchObject({ label: etiqueta, plural })
+    }
+  })
+
+  it('los roles usan la etiqueta del glosario', () => {
+    const filasRol = porObjeto('Rol')
+    expect(Object.keys(ROLE_LABELS)).toHaveLength(filasRol.length)
+    for (const [, valor, etiqueta] of filasRol) {
+      expect(ROLE_LABELS[normalizeUserRole(valor)]).toBe(etiqueta)
+    }
+  })
+})

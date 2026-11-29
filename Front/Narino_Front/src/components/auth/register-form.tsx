@@ -160,7 +160,7 @@ export function RegisterForm() {
       </div>
 
       <div className="space-y-1">
-        <Label htmlFor="email" className="text-xs font-medium">Email</Label>
+        <Label htmlFor="email" className="text-xs font-medium">Correo electrónico</Label>
         <Input id="email" type="email" autoComplete="email" {...register('email')} />
         {errors.email ? <p className="text-xs text-error">{errors.email.message}</p> : null}
       </div>
@@ -204,7 +204,7 @@ export function RegisterForm() {
         <div className="space-y-1">
           <Label htmlFor="role" className="text-xs font-medium">Tipo de usuario</Label>
           <Select id="role" {...register('role')} aria-label="Seleccionar tipo de usuario">
-            <option value="buyer">Visitante</option>
+            <option value="buyer">Comprador</option>
             <option value="artist">Artista</option>
           </Select>
           {errors.role ? <p className="text-xs text-error">{errors.role.message}</p> : null}
