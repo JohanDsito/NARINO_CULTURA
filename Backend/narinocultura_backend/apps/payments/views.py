@@ -36,7 +36,7 @@ class WompiWebhookAPIView(APIView):
             header_checksum=request.headers.get("X-Event-Checksum", ""),
         ):
             logger.warning("Wompi webhook: firma inválida o ausente")
-            return Response({"detail": "Firma invalida."}, status=401)
+            return Response({"detail": "Firma inválida."}, status=401)
 
         # Wompi exige HTTP 200 para dar el evento por entregado; los eventos que no
         # son de transacciones se aceptan sin procesarlos.

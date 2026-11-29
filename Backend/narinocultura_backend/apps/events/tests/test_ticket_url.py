@@ -36,7 +36,7 @@ class EventTicketUrlTests(EventTestCase):
 
     def test_invalid_or_too_long_urls_are_rejected(self):
         client = self.as_user(self.artist)
-        for bad in ("no es una url", "javascript:alert(1)", "https://x.example/" + "a" * 500):
+        for bad in ("no es una url", "javascript:alert(1)", "ftp://archivos.example.com/entradas", "https://x.example/" + "a" * 500):
             r = client.post(URL, self.payload(ticket_url=bad), format="json")
             self.assertEqual(r.status_code, 400, bad)
             self.assertIn("ticket_url", r.data)

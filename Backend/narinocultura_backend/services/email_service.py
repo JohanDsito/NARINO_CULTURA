@@ -11,6 +11,8 @@ from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 from django.utils.html import strip_tags
 
+from utils.public_urls import public_api_url, public_web_url
+
 logger = logging.getLogger(__name__)
 
 
@@ -175,11 +177,15 @@ class EmailService:
 
     @staticmethod
     def send_password_reset_email(user_email: str, reset_token: str, user_name: str = "") -> EmailResult:
-        reset_url = EmailService._build_url(
-            settings.FRONTEND_URL,
-            "/reset-password",
-            {"token": reset_token},
-        )
+        # Con la web publicada (https, no localhost) el enlace va a la web; si no, a la página de respaldo del
+        # backend si su dirección también es pública; si ninguna lo es, el correo lleva solo el código
+        web, api = public_web_url(), public_api_url()
+        if web:
+            reset_url = EmailService._build_url(web, "/reset-password", {"token": reset_token})
+        elif api:
+            reset_url = EmailService._build_url(api, "/api/v1/auth/password-reset/page/", {"token": reset_token})
+        else:
+            reset_url = ""
         return EmailService._send_auth_email(
             to=user_email,
             subject="Recupera tu contraseña en Nariño Cultura",

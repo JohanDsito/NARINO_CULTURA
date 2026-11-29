@@ -112,3 +112,14 @@ class ModerateArtworkTests(APITestCase):
             self.assertEqual(self.client.delete(moderate_url(self.artwork.id)).status_code, 403)
         self.artwork.refresh_from_db()
         self.assertEqual(self.artwork.status, Artwork.Status.INACTIVA)
+
+
+class RejectionReasonTests(APITestCase):
+    def test_reason_is_limited_to_500_characters(self):
+        artwork = ArtworkFactory(status=Artwork.Status.INACTIVA)
+        self.client.force_authenticate(user=AdminUserFactory())
+        too_long = self.client.patch(moderate_url(artwork.id), {"status": "INACTIVA", "reason": "x" * 501}, format="json")
+        self.assertEqual(too_long.status_code, 400)
+        self.assertIn("reason", too_long.data)
+        ok = self.client.patch(moderate_url(artwork.id), {"status": "INACTIVA", "reason": "x" * 500}, format="json")
+        self.assertEqual(ok.status_code, 200)

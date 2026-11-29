@@ -17,8 +17,8 @@ from tests.factories import ArtistProfileFactory, ArtistUserFactory, ArtworkFact
 
 class FormattingTests(SimpleTestCase):
     def test_format_price(self):
-        self.assertEqual(format_price("180000"), "$180.000 COP")
-        self.assertEqual(format_price(Decimal("1234567.4")), "$1.234.567 COP")
+        self.assertEqual(format_price("180000"), "$180.000")
+        self.assertEqual(format_price(Decimal("1234567.4")), "$1.234.567")
 
     def test_format_price_with_invalid_value_is_empty(self):
         for value in (None, "abc", ""):
@@ -51,7 +51,7 @@ class NotificationEmailEdgeCaseTests(TestCase):
         )
         self.assertEqual(email.to, "b@test.com")
         self.assertEqual(email.context["name"], "")
-        self.assertEqual(email.context["details"], [("Valor de la orden", "$50.000 COP")])
+        self.assertEqual(email.context["details"], [("Valor de la orden", "$50.000")])
 
 
 class InboxEdgeCaseTests(TestCase):

@@ -1,3 +1,4 @@
+from django.core.validators import URLValidator
 from rest_framework import serializers
 
 from apps.events.models import Event, EventRegistration
@@ -32,6 +33,10 @@ class EventSerializer(serializers.ModelSerializer):
     is_registered = serializers.SerializerMethodField()
     # Archivo opcional (multipart): se guarda en Event.flyer y image_url entrega su URL
     flyer = serializers.FileField(write_only=True, required=False)
+    # Solo http(s): el enlace se abre desde los clientes y no debe admitir ftp:// ni otros esquemas
+    ticket_url = serializers.URLField(
+        max_length=500, required=False, allow_blank=True, validators=[URLValidator(schemes=["http", "https"])]
+    )
 
     class Meta:
         model = Event

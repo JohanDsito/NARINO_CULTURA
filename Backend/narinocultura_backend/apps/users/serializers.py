@@ -9,10 +9,34 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from apps.users.models import User
 
 PRIVACY_REQUIRED_MESSAGE = "Actualiza la app para registrarte: falta aceptar la política de privacidad."
+LAST_NAME_REQUIRED_MESSAGE = "Actualiza la app para registrarte: falta el apellido."
+FIRST_NAME_REQUIRED_MESSAGE = "Actualiza la app para registrarte: falta el nombre."
 
 
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True)
+    # Nombre y apellido: obligatorios y de 2 caracteres como mínimo. Las apps que no los envían reciben el aviso
+    # de actualizar, igual que con la política de privacidad
+    first_name = serializers.CharField(
+        min_length=2,
+        max_length=150,
+        error_messages={
+            "required": FIRST_NAME_REQUIRED_MESSAGE,
+            "null": FIRST_NAME_REQUIRED_MESSAGE,
+            "blank": "El nombre debe tener al menos 2 caracteres.",
+            "min_length": "El nombre debe tener al menos 2 caracteres.",
+        },
+    )
+    last_name = serializers.CharField(
+        min_length=2,
+        max_length=150,
+        error_messages={
+            "required": LAST_NAME_REQUIRED_MESSAGE,
+            "null": LAST_NAME_REQUIRED_MESSAGE,
+            "blank": "El apellido debe tener al menos 2 caracteres.",
+            "min_length": "El apellido debe tener al menos 2 caracteres.",
+        },
+    )
     # Consentimiento expreso: sin él no se crea la cuenta (la casilla de los clientes no basta, la API lo exige)
     # El mensaje sirve también a las apps ya publicadas (1.4.0), que no envían el campo: les dice qué hacer
     accept_privacy_policy = serializers.BooleanField(
@@ -98,11 +122,8 @@ class PasswordResetRequestSerializer(serializers.Serializer):
 
 class PasswordResetConfirmSerializer(serializers.Serializer):
     token = serializers.CharField()
+    # La vista valida la clave con el usuario (similitud con sus datos): aquí no se repite
     new_password = serializers.CharField(write_only=True)
-
-    def validate_new_password(self, value):
-        validate_password(value)
-        return value
 
 
 class UserMeSerializer(serializers.ModelSerializer):

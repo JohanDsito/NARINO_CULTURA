@@ -183,7 +183,7 @@ class ArtistSaleEmailTests(TestCase):
         self.assertEqual(set(correos), {"ana@narino.test", "luis@narino.test"})
         ana = correos["ana@narino.test"]
         self.assertEqual(ana.context["artworks"], "Laguna, Volcán")
-        self.assertIn(("Te corresponde", "$150.000 COP"), [(k, v.replace("\xa0", "")) for k, v in ana.context["details"]])
+        self.assertIn(("Te corresponde", "$150.000"), [(k, v.replace("\xa0", "")) for k, v in ana.context["details"]])
         self.assertTrue(ana.context["sales_url"].endswith("/dashboard/sales"))
 
     def test_un_pago_rechazado_no_avisa_a_los_artistas(self):

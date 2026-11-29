@@ -13,7 +13,8 @@ from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.utils import formats, timezone
 
-from services.notification_emails import format_price, parse_date_value
+from services.notification_emails import parse_date_value
+from utils.money import format_price
 
 logger = logging.getLogger("services.notifications")
 
