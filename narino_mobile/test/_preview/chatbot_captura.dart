@@ -1,4 +1,4 @@
-// TEMPORAL / herramienta de diseño: capturas del asistente cultural.
+// herramienta de diseño: capturas del asistente cultural.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narino_cultura/features/ai/data/ai_service.dart';
@@ -23,11 +23,11 @@ class _Ai extends AiService {
 void main() {
   setUpAll(loadPreviewFonts);
   for (final dark in [true, false]) {
-    testWidgets('chat_vacio', skip: previewSkip, (t) async {
+    testWidgets('chat_vacio', (t) async {
       await capture(t,
           name: 'chat_vacio', dark: dark, height: 844, home: ChatbotScreen(service: _Ai()));
     });
-    testWidgets('chat_conversacion', skip: previewSkip, (t) async {
+    testWidgets('chat_conversacion', (t) async {
       await capture(t,
           name: 'chat_conversacion',
           dark: dark,

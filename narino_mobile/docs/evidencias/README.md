@@ -1,13 +1,13 @@
 # Evidencias de los casos de prueba MO-*
 
 Capturas de la app (390 dp, salvo donde se indica) generadas con
-`test/_preview/evidencias_preview_test.dart` y las pruebas de captura de catálogo y tienda.
+`test/_preview/evidencias_captura.dart` y las pruebas de captura de catálogo y tienda.
 Se usan en los comentarios de los issues de GitHub.
 
 Para regenerarlas:
 
 ```bash
-flutter test test/_preview/evidencias_preview_test.dart \
+flutter test test/_preview/evidencias_captura.dart \
   --dart-define=OUT=<carpeta> --dart-define=FONTS=<carpeta con Inter-300…800.ttf> \
   --dart-define=ICONS=<flutter>/bin/cache/artifacts/material_fonts/materialicons-regular.otf
 ```

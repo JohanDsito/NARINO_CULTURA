@@ -1,4 +1,4 @@
-// TEMPORAL / herramienta de diseño: capturas de Músicos y Descubrimiento.
+// herramienta de diseño: capturas de Músicos y Descubrimiento.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narino_cultura/core/providers/user_role_provider.dart';
 import 'package:narino_cultura/features/music_discovery/presentation/screens/music_discovery_screen.dart';
@@ -75,15 +75,15 @@ void main() {
       musicianRepositoryProvider.overrideWithValue(_Repo()),
       currentUserRoleProvider.overrideWith((ref) async => 'comprador'),
     ];
-    testWidgets('musicos', skip: previewSkip, (t) async {
+    testWidgets('musicos', (t) async {
       await capture(t, name: 'musicos', dark: dark, overrides: ov, height: 1100,
           home: const MusiciansScreen());
     });
-    testWidgets('musico_detalle', skip: previewSkip, (t) async {
+    testWidgets('musico_detalle', (t) async {
       await capture(t, name: 'musico_detalle', dark: dark, overrides: ov, height: 1300,
           home: const MusicianDetailScreen(slug: 'tierra-de-volcanes'));
     });
-    testWidgets('descubrir', skip: previewSkip, (t) async {
+    testWidgets('descubrir', (t) async {
       await capture(t, name: 'descubrir', dark: dark, overrides: ov, height: 900,
           home: const MusicDiscoveryScreen());
     });

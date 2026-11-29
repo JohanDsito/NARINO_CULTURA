@@ -1,6 +1,5 @@
-// TEMPORAL: genera capturas PNG de Inicio para revisar el diseño. Se borra
-// después de usarlo. Ejecutar con:
-//   flutter test test/_preview/home_preview_test.dart --dart-define=OUT=<dir>
+// Genera capturas PNG de Inicio para revisar el diseño. Ejecutar con:
+//   flutter test test/_preview/home_captura.dart --dart-define=OUT=<dir>
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -12,12 +11,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narino_cultura/core/router/main_shell.dart';
 import 'package:narino_cultura/core/providers/user_role_provider.dart';
 import 'package:narino_cultura/core/theme/app_theme.dart';
-import 'package:narino_cultura/features/artworks/domain/artwork_model.dart';
 import 'package:narino_cultura/features/events/domain/event_model.dart';
 import 'package:narino_cultura/features/home/presentation/screens/home_screen.dart';
 import 'package:narino_cultura/features/notifications/presentation/providers/notifications_provider.dart';
 
 import '../support/test_helpers.dart';
+import 'preview_support.dart' show exigirCarpetaOut;
 
 const _out = String.fromEnvironment('OUT');
 const _fonts = String.fromEnvironment('FONTS');
@@ -32,7 +31,7 @@ Future<void> _load(String family, String path) async {
 
 void main() {
   setUpAll(() async {
-    if (_out.isEmpty) return;
+    exigirCarpetaOut();
     ensureApiClientInitialized();
     const weights = {
       '300': 'Inter_300',
@@ -79,7 +78,7 @@ void main() {
   ];
 
   for (final dark in [true, false]) {
-    testWidgets('captura Inicio ${dark ? 'oscuro' : 'claro'}', skip: _out.isEmpty,
+    testWidgets('captura Inicio ${dark ? 'oscuro' : 'claro'}',
         (tester) async {
       tester.view.physicalSize = const Size(390 * 2, 2700 * 2);
       tester.view.devicePixelRatio = 2;
@@ -92,8 +91,6 @@ void main() {
             unreadNotificationsCountProvider.overrideWith((ref) async => 3),
             homeFeaturedArtworksProvider.overrideWith((ref, l) async => artworks),
             homeUpcomingEventsProvider.overrideWith((ref, l) async => events),
-            homeAiArtworkRecommendationsProvider
-                .overrideWith((ref, l) async => const <ArtworkModel>[]),
             currentUserRoleProvider.overrideWith((ref) async => 'COMPRADOR'),
           ],
           child: RepaintBoundary(

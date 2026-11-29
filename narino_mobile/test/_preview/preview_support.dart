@@ -1,6 +1,8 @@
-// TEMPORAL / herramienta de diseño: utilidades para generar capturas PNG de
-// pantallas con la fuente real (Inter). Las pruebas que la usan se saltan si
-// no se pasa --dart-define=OUT=<carpeta>.
+// Herramienta de diseño: utilidades para generar capturas PNG de pantallas con
+// la fuente real (Inter). Los archivos `*_captura.dart` no forman parte de la
+// suite (`flutter test` no los descubre); se ejecutan a mano, p. ej.:
+//   flutter test test/_preview/home_captura.dart --dart-define=OUT=<carpeta> //     --dart-define=FONTS=<carpeta de Inter> --dart-define=ICONS=<MaterialIcons.ttf>
+// Sin --dart-define=OUT fallan con un mensaje claro.
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -19,7 +21,14 @@ const _icons = String.fromEnvironment('ICONS');
 // Pruebas de estrés: ancho del teléfono y escala de texto (p. ej. 320 y 1.3).
 const _width = int.fromEnvironment('WIDTH', defaultValue: 390);
 const _textScale = String.fromEnvironment('TEXTSCALE', defaultValue: '1.0');
-bool get previewSkip => previewOut.isEmpty;
+
+/// Falla con un mensaje claro si falta `--dart-define=OUT=<carpeta>`.
+void exigirCarpetaOut() {
+  if (previewOut.isEmpty) {
+    throw StateError('Falta --dart-define=OUT=<carpeta> para guardar las '
+        'capturas (ver docs/DISENO_CARNAVAL.md).');
+  }
+}
 
 Future<void> _load(String family, String path) async {
   final bytes = File(path).readAsBytesSync();
@@ -29,7 +38,7 @@ Future<void> _load(String family, String path) async {
 }
 
 Future<void> loadPreviewFonts() async {
-  if (previewSkip) return;
+  exigirCarpetaOut();
   ensureApiClientInitialized();
   const weights = {
     '300': 'Inter_300',

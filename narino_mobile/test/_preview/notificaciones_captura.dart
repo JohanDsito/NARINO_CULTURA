@@ -1,4 +1,4 @@
-// TEMPORAL / herramienta de diseño: capturas de la bandeja de notificaciones.
+// herramienta de diseño: capturas de la bandeja de notificaciones.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narino_cultura/features/notifications/data/notifications_service.dart';
@@ -38,7 +38,7 @@ class _Svc extends NotificationsService {
 void main() {
   setUpAll(loadPreviewFonts);
   for (final dark in [true, false]) {
-    testWidgets('notificaciones', skip: previewSkip, (t) async {
+    testWidgets('notificaciones', (t) async {
       await capture(t,
           name: 'notificaciones',
           dark: dark,

@@ -1,4 +1,4 @@
-// TEMPORAL / herramienta de diseño: capturas del catálogo y perfil artístico.
+// herramienta de diseño: capturas del catálogo y perfil artístico.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narino_cultura/core/router/main_shell.dart';
 import 'package:narino_cultura/core/providers/user_role_provider.dart';
@@ -55,14 +55,14 @@ void main() {
       favoritesProvider.overrideWith((_) => NoOpFavoritesNotifier()),
       currentUserRoleProvider.overrideWith((ref) async => 'artista'),
     ];
-    testWidgets('catalogo', skip: previewSkip, (t) async {
+    testWidgets('catalogo', (t) async {
       await capture(t,
           name: 'catalogo',
           dark: dark,
           overrides: overrides,
           home: const MainShell(location: '/catalog', child: CatalogScreen()));
     });
-    testWidgets('filtros', skip: previewSkip, (t) async {
+    testWidgets('filtros', (t) async {
       await capture(t,
           name: 'filtros',
           dark: dark,
@@ -71,7 +71,7 @@ void main() {
         await t.tap(find.text('Filtros'));
       });
     });
-    testWidgets('perfil_artistico', skip: previewSkip, (t) async {
+    testWidgets('perfil_artistico', (t) async {
       await capture(t,
           name: 'perfil_artistico',
           dark: dark,
@@ -80,7 +80,7 @@ void main() {
         if (find.text('Pintura').evaluate().isNotEmpty) await t.tap(find.text('Pintura'));
       });
     });
-    testWidgets('publicar', skip: previewSkip, (t) async {
+    testWidgets('publicar', (t) async {
       await capture(t,
           name: 'publicar',
           dark: dark,
@@ -90,7 +90,7 @@ void main() {
         await t.tap(find.text('Escultura'));
       });
     });
-    testWidgets('detalle_obra', skip: previewSkip, (t) async {
+    testWidgets('detalle_obra', (t) async {
       final obra = ArtworkModel(
         id: '9',
         titulo: 'Carnaval de Negros y Blancos',
