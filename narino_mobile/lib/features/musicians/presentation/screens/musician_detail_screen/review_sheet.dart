@@ -36,12 +36,15 @@ class _ResenaSheetState extends ConsumerState<ReviewSheet> {
       _enviando = true;
       _error = null;
     });
+    // El contenedor sobrevive a la hoja: así las listas se refrescan aunque
+    // se cierre antes de que responda el servidor.
+    final container = ProviderScope.containerOf(context, listen: false);
     try {
       await ref
           .read(musicianRepositoryProvider)
           .addReview(widget.musician.slug, _rating, _ctrl.text);
-      ref.invalidate(musicianReviewsProvider(widget.musician.slug));
-      ref.invalidate(musicianDetailProvider(widget.musician.slug));
+      container.invalidate(musicianReviewsProvider(widget.musician.slug));
+      container.invalidate(musicianDetailProvider(widget.musician.slug));
       if (!mounted) return;
       Navigator.pop(context);
       ScaffoldMessenger.of(context).showSnackBar(

@@ -26,6 +26,7 @@ class _VerifyEmailPendingScreenState
   bool? _resent;
 
   Future<void> _resend() async {
+    // Dos toques en el mismo cuadro llegan antes de que el botón se deshabilite.
     if (_resending) return;
     setState(() => _resending = true);
     try {

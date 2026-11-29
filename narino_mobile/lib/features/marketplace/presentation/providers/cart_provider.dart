@@ -18,10 +18,10 @@ class CartNotifier extends StateNotifier<CartState> {
   Future<void> loadCart() async {
     state = state.copyWith(status: MarketplaceStatus.loading, clearError: true);
     try {
-      state = state.copyWith(
-        status: MarketplaceStatus.success,
-        items: await _repo.getCart(),
-      );
+      // Se espera ANTES de leer `state`: durante la carga pueden haber
+      // cambiado otros campos (p. ej. `pending`) y no deben pisarse.
+      final items = await _repo.getCart();
+      state = state.copyWith(status: MarketplaceStatus.success, items: items);
     } catch (e) {
       state = state.copyWith(
         status: MarketplaceStatus.error,

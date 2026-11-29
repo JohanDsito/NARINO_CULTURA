@@ -70,6 +70,7 @@ class _CreateAuctionScreenState extends ConsumerState<CreateAuctionScreen> {
       context: context,
       initialTime: TimeOfDay.fromDateTime(_inicio),
     );
+    // Se puede salir con el selector abierto (sesión expirada, notificación).
     if (!mounted) return;
     setState(() => _inicio = DateTime(date.year, date.month, date.day,
         time?.hour ?? _inicio.hour, time?.minute ?? _inicio.minute));

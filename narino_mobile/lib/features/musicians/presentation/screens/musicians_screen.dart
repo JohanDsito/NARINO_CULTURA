@@ -54,6 +54,8 @@ class _MusiciansScreenState extends ConsumerState<MusiciansScreen> {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
+        // Navigator.pop también avisa aquí (didPop == true) aunque canPop sea
+        // false: sin este chequeo se haría un segundo pop.
         if (didPop) return;
         context.canPop() ? context.pop() : context.go('/home');
       },
