@@ -170,7 +170,10 @@ describe('ArtworkEditPage: textos de espera', () => {
   it('mientras guarda dice "Guardando…"', async () => {
     mockedUpdate.mockReturnValue(new Promise(() => {}))
     renderEdit()
-    fireEvent.change(await screen.findByLabelText('Título *'), { target: { value: 'Nuevo' } })
+    const titulo = await screen.findByLabelText('Título *')
+    // Esperar a que el formulario traiga los datos: si no, el cambio puede perderse.
+    await waitFor(() => expect(titulo).toHaveValue('Volcán Galeras'))
+    fireEvent.change(titulo, { target: { value: 'Nuevo' } })
     fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }))
     expect(await screen.findByRole('button', { name: 'Guardando…' })).toBeDisabled()
   })

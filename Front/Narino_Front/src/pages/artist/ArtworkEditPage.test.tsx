@@ -24,6 +24,18 @@ function renderPage() {
   return renderWithProviders(<ArtworkEditPage />, { route: '/dashboard/artworks/art-1/edit', path: '/dashboard/artworks/:id/edit' })
 }
 
+/**
+ * El formulario se pinta antes de que `reset` le ponga los datos de la obra.
+ * Si la prueba edita el campo en ese instante, `fireEvent.change` con el mismo
+ * valor ('' → '') no dispara nada, el formulario no queda "sucio" y el botón
+ * sigue deshabilitado. Por eso se espera a que traiga los datos.
+ */
+async function tituloCargado() {
+  const titulo = await screen.findByLabelText('Título *')
+  await waitFor(() => expect(titulo).toHaveValue('Volcán Galeras'))
+  return titulo
+}
+
 describe('ArtworkEditPage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -57,7 +69,7 @@ describe('ArtworkEditPage', () => {
   it('guarda los cambios y vuelve a mis obras', async () => {
     mockedUpdate.mockResolvedValue(makeArtwork())
     renderPage()
-    fireEvent.change(await screen.findByLabelText('Título *'), { target: { value: 'Nuevo título' } })
+    fireEvent.change(await tituloCargado(), { target: { value: 'Nuevo título' } })
     fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }))
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Obra actualizada correctamente'))
     expect(mockedUpdate.mock.calls[0][0]).toBe('art-1')
@@ -69,7 +81,7 @@ describe('ArtworkEditPage', () => {
     mockedGet.mockResolvedValue(makeArtwork({ category: null }))
     mockedUpdate.mockResolvedValue(makeArtwork())
     renderPage()
-    fireEvent.change(await screen.findByLabelText('Título *'), { target: { value: 'Otro' } })
+    fireEvent.change(await tituloCargado(), { target: { value: 'Otro' } })
     fireEvent.change(screen.getByLabelText('Precio (COP)'), { target: { value: '' } })
     fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }))
     await waitFor(() => expect(mockedUpdate).toHaveBeenCalled())
@@ -78,7 +90,7 @@ describe('ArtworkEditPage', () => {
 
   it('valida título y descripción', async () => {
     renderPage()
-    fireEvent.change(await screen.findByLabelText('Título *'), { target: { value: '' } })
+    fireEvent.change(await tituloCargado(), { target: { value: '' } })
     fireEvent.change(screen.getByLabelText('Descripción *'), { target: { value: 'corta' } })
     fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }))
     expect(await screen.findByText('El título es requerido')).toBeInTheDocument()
@@ -89,7 +101,7 @@ describe('ArtworkEditPage', () => {
   it('si guardar falla avisa', async () => {
     mockedUpdate.mockRejectedValue(new Error('x'))
     renderPage()
-    fireEvent.change(await screen.findByLabelText('Título *'), { target: { value: 'Otro' } })
+    fireEvent.change(await tituloCargado(), { target: { value: 'Otro' } })
     fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }))
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('No se pudo actualizar la obra.'))
   })
