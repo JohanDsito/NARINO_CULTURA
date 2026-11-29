@@ -35,14 +35,17 @@ class NotificationService:
         )
         # La bandeja se escribe en la misma transacción: si la operación se revierte, desaparece
         Notification.objects.bulk_create(
-            Notification(
-                recipient_id=item.recipient_id,
-                notification_type=notification_type,
-                title=item.title,
-                body=item.body,
-                data=item.data,
-            )
-            for item in build_inbox_items(notification_type, payload)
+            [
+                Notification(
+                    recipient_id=item.recipient_id,
+                    notification_type=notification_type,
+                    title=item.title,
+                    body=item.body,
+                    data=item.data,
+                )
+                for item in build_inbox_items(notification_type, payload)
+            ],
+            batch_size=500,
         )
         log_id = str(log.id)
         transaction.on_commit(lambda: NotificationService._enqueue(deliver_notification, log_id))

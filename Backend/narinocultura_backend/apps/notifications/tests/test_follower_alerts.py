@@ -10,7 +10,7 @@ from rest_framework.test import APITestCase
 from apps.artists.models import Follow
 from apps.artworks.models import Artwork
 from apps.auctions.models import Auction, Bid
-from apps.marketplace.models import Favorite
+from apps.marketplace.models import Favorite, Order, OrderItem
 from apps.notifications.models import Notification, NotificationLog
 from services.auction_service import AuctionService
 from services.notification_emails import BUILDERS as EMAIL_BUILDERS
@@ -139,9 +139,34 @@ class ModerationTransitionTests(APITestCase):
                 self.assertEqual(artwork.status, current)
         self.assertEqual(Notification.objects.count(), 0)
 
-    def test_same_status_is_rejected(self):
-        for current in (Artwork.Status.DISPONIBLE, Artwork.Status.INACTIVA):
-            self.assertEqual(self.patch_status(ArtworkFactory(status=current), current).status_code, 400)
+    def test_available_to_available_is_rejected(self):
+        artwork = ArtworkFactory(status=Artwork.Status.DISPONIBLE)
+        self.assertEqual(self.patch_status(artwork, "DISPONIBLE").status_code, 400)
+
+    def test_rejecting_an_inactive_artwork_is_valid_and_notifies_the_artist_with_the_reason(self):
+        profile = ArtistProfileFactory()
+        Follow.objects.create(follower=UserFactory(), artist=profile)
+        artwork = ArtworkFactory(artist=profile, status=Artwork.Status.INACTIVA, title="Telar")
+        r = self.client.patch(
+            moderate_url(artwork.id), {"status": "INACTIVA", "reason": "Imagen borrosa"}, format="json"
+        )
+        self.assertEqual(r.status_code, 200)
+        artwork.refresh_from_db()
+        self.assertEqual(artwork.status, Artwork.Status.INACTIVA)
+        item = inbox(profile.user, "ARTWORK_REJECTED").get()
+        self.assertIn("Imagen borrosa", item.body)
+        self.assertEqual(
+            item.data, {"artwork_id": str(artwork.id), "reason": "Imagen borrosa", "url": "/dashboard/artworks"}
+        )
+        self.assertEqual(Notification.objects.count(), 1)
+        self.assertNotIn("ARTWORK_REJECTED", EMAIL_BUILDERS)
+
+    def test_rejecting_without_reason_still_notifies(self):
+        artwork = ArtworkFactory(status=Artwork.Status.INACTIVA)
+        self.assertEqual(self.patch_status(artwork, "INACTIVA").status_code, 200)
+        self.assertEqual(Notification.objects.filter(notification_type="ARTWORK_REJECTED").count(), 1)
+        self.assertEqual(build_inbox_items("ARTWORK_REJECTED", {"artwork_id": "no-es-uuid"}), [])
+
 
     def test_inactive_to_available_and_back_are_allowed(self):
         artwork = ArtworkFactory(status=Artwork.Status.INACTIVA)
@@ -149,6 +174,95 @@ class ModerationTransitionTests(APITestCase):
         self.assertEqual(self.patch_status(artwork, "INACTIVA").status_code, 200)
         artwork.refresh_from_db()
         self.assertEqual(artwork.status, Artwork.Status.INACTIVA)
+
+
+class ReservedArtworkTests(APITestCase):
+    """INACTIVA también es "reservada en una orden por pagar": la moderación no la publica."""
+
+    def setUp(self):
+        self.admin = AdminUserFactory()
+        self.client.force_authenticate(user=self.admin)
+        self.profile = ArtistProfileFactory()
+        Follow.objects.create(follower=UserFactory(), artist=self.profile)
+
+    def assert_blocked(self, artwork):
+        r = self.client.patch(moderate_url(artwork.id), {"status": "DISPONIBLE"}, format="json")
+        self.assertEqual(r.status_code, 409)
+        self.assertEqual(r.data["detail"], "La obra está reservada en una orden por pagar.")
+        artwork.refresh_from_db()
+        self.assertEqual(artwork.status, Artwork.Status.INACTIVA)
+        self.assertEqual(Notification.objects.count(), 0)
+        # Tampoco se rechaza una reserva
+        r = self.client.patch(moderate_url(artwork.id), {"status": "INACTIVA"}, format="json")
+        self.assertEqual(r.status_code, 409)
+        self.assertEqual(Notification.objects.count(), 0)
+        pending = self.client.get("/api/v1/admin/artworks/pending/")
+        self.assertNotIn(str(artwork.id), [row["id"] for row in pending.data])
+
+    def test_direct_purchase_pending_payment(self):
+        artwork = ArtworkFactory(artist=self.profile, status=Artwork.Status.INACTIVA)
+        order = Order.objects.create(buyer=UserFactory(), total_amount=artwork.price, status=Order.Status.PENDIENTE)
+        OrderItem.objects.create(order=order, artwork=artwork, price=artwork.price)
+        self.assert_blocked(artwork)
+
+    def test_closed_auction_whose_winner_has_not_paid(self):
+        now = timezone.now()
+        auction = AuctionService.create_auction(
+            seller=self.profile.user, artwork=ArtworkFactory(artist=self.profile),
+            base_price=Decimal("1000"), starts_at=now, ends_at=now + timedelta(days=1),
+        )
+        auction = AuctionService.approve_auction(auction=auction, actor=self.admin)
+        AuctionService.place_bid(auction=auction, bidder=UserFactory(), amount=Decimal("2000"))
+        auction.refresh_from_db()
+        AuctionService.close_auction(auction=auction, actor=self.admin)
+        artwork = auction.artwork
+        artwork.refresh_from_db()
+        self.assertEqual(artwork.status, Artwork.Status.INACTIVA)
+        Notification.objects.all().delete()
+        self.assert_blocked(artwork)
+
+    def test_cancelled_order_releases_the_artwork_for_moderation(self):
+        artwork = ArtworkFactory(artist=self.profile, status=Artwork.Status.INACTIVA)
+        order = Order.objects.create(buyer=UserFactory(), total_amount=artwork.price, status=Order.Status.CANCELADO)
+        OrderItem.objects.create(order=order, artwork=artwork, price=artwork.price)
+        r = self.client.patch(moderate_url(artwork.id), {"status": "DISPONIBLE"}, format="json")
+        self.assertEqual(r.status_code, 200)
+
+    def test_unknown_artwork_is_404(self):
+        unknown = "00000000-0000-0000-0000-000000000000"
+        r = self.client.patch(moderate_url(unknown), {"status": "DISPONIBLE"}, format="json")
+        self.assertEqual(r.status_code, 404)
+
+
+class OwnInactiveArtworkTests(APITestCase):
+    """El artista ve, edita y borra sus obras inactivas sin ?mine=true; las de otros siguen ocultas."""
+
+    def setUp(self):
+        self.profile = ArtistProfileFactory()
+        self.own = ArtworkFactory(artist=self.profile, status=Artwork.Status.INACTIVA, price="100.00")
+        self.foreign = ArtworkFactory(status=Artwork.Status.INACTIVA)
+        self.client.force_authenticate(user=self.profile.user)
+
+    def test_get_patch_and_delete_own_inactive_artwork(self):
+        url = f"/api/v1/artworks/{self.own.id}/"
+        self.assertEqual(self.client.get(url).status_code, 200)
+        self.assertEqual(self.client.patch(url, {"title": "Nuevo"}, format="json").status_code, 200)
+        self.assertEqual(self.client.delete(url).status_code, 204)
+
+    def test_other_artists_inactive_artwork_stays_hidden(self):
+        url = f"/api/v1/artworks/{self.foreign.id}/"
+        self.assertEqual(self.client.get(url).status_code, 404)
+        self.assertEqual(self.client.patch(url, {"title": "X"}, format="json").status_code, 404)
+        self.assertEqual(self.client.delete(url).status_code, 404)
+
+    def test_list_still_hides_inactive_artworks(self):
+        r = self.client.get("/api/v1/artworks/")
+        ids = [row["id"] for row in (r.data["results"] if isinstance(r.data, dict) else r.data)]
+        self.assertNotIn(str(self.own.id), ids)
+
+    def test_anonymous_cannot_see_inactive_artwork(self):
+        self.client.force_authenticate(user=None)
+        self.assertEqual(self.client.get(f"/api/v1/artworks/{self.own.id}/").status_code, 404)
 
 
 class PriceDropTests(APITestCase):
@@ -164,9 +278,7 @@ class PriceDropTests(APITestCase):
         self.client.force_authenticate(user=self.profile.user)
 
     def edit(self, price, artwork=None):
-        # ?mine=true: el artista edita también sus obras que no están en el catálogo público
-        url = f"/api/v1/artworks/{(artwork or self.artwork).id}/?mine=true"
-        return self.client.patch(url, {"price": price}, format="json")
+        return self.client.patch(f"/api/v1/artworks/{(artwork or self.artwork).id}/", {"price": price}, format="json")
 
     def test_lowering_the_price_notifies_favorites_but_not_the_artist(self):
         self.assertEqual(self.edit("150000.00").status_code, 200)
@@ -177,6 +289,20 @@ class PriceDropTests(APITestCase):
         self.assertEqual(item.data["artwork_id"], str(self.artwork.id))
         self.assertEqual(inbox(self.profile.user).count(), 0)
         self.assertEqual(inbox(self.stranger).count(), 0)
+
+    def test_repeated_drops_only_notify_below_the_lowest_announced_price(self):
+        self.edit("150000.00")  # avisa
+        self.edit("180000.00")  # sube: no avisa
+        self.edit("160000.00")  # baja, pero no rompe los 150.000 ya anunciados: no avisa
+        self.edit("150000.00")  # igual al mínimo: no avisa
+        self.assertEqual(inbox(self.fan, "ARTWORK_PRICE_DROP").count(), 1)
+        self.edit("140000.00")  # rompe el mínimo: avisa
+        self.assertEqual(inbox(self.fan, "ARTWORK_PRICE_DROP").count(), 2)
+
+    def test_data_has_only_ids_url_and_prices(self):
+        self.edit("150000.00")
+        item = inbox(self.fan, "ARTWORK_PRICE_DROP").get()
+        self.assertEqual(set(item.data), {"artwork_id", "url", "old_price", "new_price"})
 
     def test_raising_the_price_does_not_notify(self):
         self.edit("250000.00")
@@ -294,3 +420,25 @@ class AccountDeletionTests(APITestCase):
         self.assertEqual(r.status_code, 204)
         self.assertEqual(Notification.objects.count(), 0)
         self.assertNotIn(email, str(list(NotificationLog.objects.values_list("payload", flat=True))))
+
+
+class ExpiredAuctionTaskTests(TestCase):
+    def test_celery_closing_notifies_every_loser_once(self):
+        from apps.auctions.tasks import close_expired_auctions
+
+        profile = ArtistProfileFactory()
+        now = timezone.now()
+        auction = Auction.objects.create(
+            artwork=ArtworkFactory(artist=profile, status=Artwork.Status.EN_SUBASTA, title="Farol"),
+            seller=profile.user, base_price=Decimal("1000"), current_price=Decimal("1000"),
+            starts_at=now - timedelta(days=1), ends_at=now + timedelta(hours=1), status=Auction.Status.ACTIVA,
+        )
+        first, second, winner = UserFactory(), UserFactory(), UserFactory()
+        for bidder, amount in ((first, 2000), (second, 3000), (first, 4000), (winner, 5000)):
+            AuctionService.place_bid(auction=auction, bidder=bidder, amount=Decimal(amount))
+        Auction.objects.filter(id=auction.id).update(ends_at=now - timedelta(seconds=1))
+        close_expired_auctions()
+        for loser in (first, second):
+            self.assertEqual(titles(loser, "AUCTION_CLOSED"), ["La subasta terminó"])
+        self.assertEqual(titles(winner, "AUCTION_CLOSED"), ["¡Ganaste la subasta!"])
+        self.assertEqual(titles(profile.user, "AUCTION_CLOSED"), ["Tu subasta cerró"])

@@ -60,7 +60,7 @@ def _follower_ids(artist):
 
 def _artwork_data(artwork) -> dict:
     """Solo ids y datos públicos de la obra: nada de correos ni de datos de terceros."""
-    return {"artwork_id": str(artwork.id), "artist_slug": artwork.artist.slug, "url": f"/artworks/{artwork.id}"}
+    return {"artwork_id": str(artwork.id), "url": f"/artworks/{artwork.id}"}
 
 
 def _artwork(payload):
@@ -76,17 +76,30 @@ def _artwork_approved(payload):
     artwork = _artwork(payload)
     if not artwork:
         return []
+    followers = list(_follower_ids(artwork.artist))
     already = set(
-        Notification.objects.filter(notification_type="ARTWORK_APPROVED", data__artwork_id=str(artwork.id))
-        .values_list("recipient_id", flat=True)
+        Notification.objects.filter(
+            notification_type="ARTWORK_APPROVED", data__artwork_id=str(artwork.id), recipient_id__in=followers
+        ).values_list("recipient_id", flat=True)
     )
     data = _artwork_data(artwork)
     body = f"«{artwork.title}» ya está disponible en el catálogo."
     return [
         InboxItem(follower_id, "Nueva obra de un artista que sigues", body, data)
-        for follower_id in _follower_ids(artwork.artist)
+        for follower_id in followers
         if follower_id not in already
     ]
+
+
+def _artwork_rejected(payload):
+    """Avisa al artista que la moderación no aprobó su obra, con el motivo si lo hay."""
+    artwork = _artwork(payload)
+    if not artwork:
+        return []
+    reason = str(payload.get("reason") or "").strip()
+    body = f"«{artwork.title}» no fue aprobada." + (f" Motivo: {reason}" if reason else "")
+    data = {"artwork_id": str(artwork.id), "reason": reason, "url": "/dashboard/artworks"}
+    return [InboxItem(artwork.artist.user_id, "Tu obra no fue aprobada", body, data)]
 
 
 def _artwork_price_drop(payload):
@@ -263,6 +276,7 @@ def _event_published(payload):
 
 BUILDERS = {
     "ARTWORK_APPROVED": _artwork_approved,
+    "ARTWORK_REJECTED": _artwork_rejected,
     "ARTWORK_PRICE_DROP": _artwork_price_drop,
     "AUCTION_PENDING": _auction_pending,
     "AUCTION_OPENED": _auction_opened,
