@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Obra no disponible · Nariño Cultura</title>
+<style>
+:root{--bg:#F5F5F7;--card:#FFFFFF;--subtle:#EBEBED;--text:#1D1D1F;--secondary:#626267;--border:rgba(0,0,0,.06);--shadow:0 10px 30px rgba(0,0,0,.08);--magenta:#C8004A}
+@media (prefers-color-scheme:dark){:root{--bg:#050505;--card:#121214;--subtle:#1C1C1F;--text:#F5F5F7;--secondary:#9A9AA0;--border:rgba(255,255,255,.08);--shadow:0 18px 40px rgba(0,0,0,.55);--magenta:#FF3377}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.card{width:100%;max-width:420px;background:var(--card);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);padding:24px}
+.brand{margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--magenta)}
+h1{margin:0 0 8px;font-size:22px;letter-spacing:-.02em}
+p{margin:0 0 16px;color:var(--secondary)}
+.btn{display:block;margin-top:10px;padding:12px 16px;border-radius:12px;text-align:center;font-weight:600;text-decoration:none;background:var(--subtle);color:var(--text)}
+</style>
+</head>
+<body>
+<main class="card">
+<p class="brand">Nariño Cultura</p>
+<h1>Esta obra ya no está disponible</h1>
+<p>Puede que se haya retirado del catálogo o que el enlace no sea correcto.</p>
+{% if apk_url %}<a class="btn" href="{{ apk_url }}">Descargar la app</a>{% endif %}
+</main>
+</body>
+</html>

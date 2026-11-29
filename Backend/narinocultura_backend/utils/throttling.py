@@ -2,7 +2,7 @@ from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 
 
 class AuthAnonThrottle(AnonRateThrottle):
-    """5 requests/minute for unauthenticated auth endpoints (login, register)."""
+    """20 requests/minute for unauthenticated auth endpoints (login, register): una red compartida no bloquea al grupo."""
     scope = "auth_anon"
 
 
@@ -14,6 +14,11 @@ class PasswordResetThrottle(AnonRateThrottle):
 class StrictUserThrottle(UserRateThrottle):
     """Tighter limit for sensitive authenticated actions."""
     scope = "user"
+
+
+class PasswordResetConfirmThrottle(AnonRateThrottle):
+    """10 intentos por minuto al confirmar el restablecimiento (no comparte cupo con login ni registro)."""
+    scope = "password_reset_confirm"
 
 
 class ResendVerificationThrottle(AnonRateThrottle):

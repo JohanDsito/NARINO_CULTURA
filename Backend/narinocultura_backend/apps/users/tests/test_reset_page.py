@@ -207,6 +207,18 @@ class ResetThrottleTests(APITestCase):
         codes = [
             self.client.post("/api/v1/auth/password-reset/confirm/", {"token": f"t{i}", "new_password": "frase larga de prueba"},
                              format="json").status_code
-            for i in range(6)
+            for i in range(11)
         ]
-        self.assertEqual(codes, [400, 400, 400, 400, 400, 429])
+        self.assertEqual(codes, [400] * 10 + [429])
+
+    @override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "reset-throttle-2"}})
+    def test_login_and_confirm_do_not_share_their_quota(self):
+        from django.core.cache import cache
+
+        cache.clear()
+        login = [self.client.post("/api/v1/auth/login/", {"email": "a@test.com", "password": "x"}, format="json").status_code
+                 for _ in range(20)]
+        self.assertEqual(set(login), {400})  # 20 por minuto, ninguno limitado
+        self.assertEqual(self.client.post("/api/v1/auth/login/", {"email": "a@test.com", "password": "x"}, format="json").status_code, 429)
+        r = self.client.post("/api/v1/auth/password-reset/confirm/", {"token": "t", "new_password": "frase larga de prueba"}, format="json")
+        self.assertEqual(r.status_code, 400)  # el cupo de confirmar sigue intacto

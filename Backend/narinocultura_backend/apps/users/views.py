@@ -29,7 +29,12 @@ from apps.users.token_serializers import ActiveUserTokenRefreshSerializer, Custo
 from services.email_service import EmailService
 from services.notification_service import NotificationService
 from utils.exceptions import PaymentInProgressError
-from utils.throttling import AuthAnonThrottle, PasswordResetThrottle, ResendVerificationThrottle
+from utils.throttling import (
+    AuthAnonThrottle,
+    PasswordResetConfirmThrottle,
+    PasswordResetThrottle,
+    ResendVerificationThrottle,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -209,8 +214,8 @@ class PasswordResetRequestAPIView(APIView):
 
 class PasswordResetConfirmAPIView(APIView):
     permission_classes = [AllowAny]
-    # Sin límite se podrían probar tokens a ritmo de máquina
-    throttle_classes = [AuthAnonThrottle]
+    # Sin límite se podrían probar tokens a ritmo de máquina; cupo propio, aparte del de login y registro
+    throttle_classes = [PasswordResetConfirmThrottle]
 
     def post(self, request):
         serializer = PasswordResetConfirmSerializer(data=request.data)

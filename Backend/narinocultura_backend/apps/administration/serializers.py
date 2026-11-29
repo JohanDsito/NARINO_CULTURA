@@ -2,6 +2,7 @@ from rest_framework import serializers
 
 from apps.artworks.models import Artwork
 from apps.users.models import User
+from utils.phone import validate_optional_phone
 
 
 class AdminUserSerializer(serializers.ModelSerializer):
@@ -24,6 +25,9 @@ class AdminUserSerializer(serializers.ModelSerializer):
         )
         read_only_fields = ("id", "email", "created_at", "last_login")
 
+    def validate_phone(self, value):
+        return validate_optional_phone(value)
+
     def get_avatar_url(self, obj):
         if not obj.avatar:
             return ""
@@ -37,6 +41,9 @@ class AdminCreateUserSerializer(serializers.Serializer):
     last_name = serializers.CharField(max_length=150)
     role = serializers.ChoiceField(choices=User.Role.choices)
     phone = serializers.CharField(max_length=30, required=False, allow_blank=True, default="")
+
+    def validate_phone(self, value):
+        return validate_optional_phone(value)
 
     def validate_email(self, value):
         if User.objects.filter(email=value).exists():

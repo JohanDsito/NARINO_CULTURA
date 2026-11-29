@@ -158,7 +158,8 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "anon": "200/hour",
         "user": "2000/hour",
-        "auth_anon": "5/minute",
+        "auth_anon": "20/minute",
+        "password_reset_confirm": "10/minute",
         "password_reset": "3/hour",
         "resend_verification": "3/hour",
         "chat": "10/minute",
@@ -268,6 +269,8 @@ FRONTEND_URL = config(
     default=config("FRONTEND_BASE_URL", default="http://localhost:5173"),
 )
 API_BASE_URL = config("API_BASE_URL", default="http://localhost:8000")
+# Enlace de descarga del APK de la app: botón "Descargar la app" de la página de compartir (vacío = sin botón)
+APK_DOWNLOAD_URL = config("APK_DOWNLOAD_URL", default="")
 
 WOMPI_BASE_URL = config("WOMPI_BASE_URL", default="https://sandbox.wompi.co/v1")
 WOMPI_PUBLIC_KEY = config("WOMPI_PUBLIC_KEY", default="")
