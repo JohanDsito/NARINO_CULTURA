@@ -24,14 +24,14 @@
 
   --bg:             #F5F5F7;
   --bg-card:        #FFFFFF;
-  --bg-subtle:      #EBEBF0;
+  --bg-subtle:      #EBEBED;
   --glass:          rgba(255, 255, 255, 0.78);
   --text-primary:   #1D1D1F;
-  --text-secondary: #6E6E73;
-  --text-muted:     #74747A;
-  --border:         rgba(0, 0, 0, 0.08);
+  --text-secondary: #626267;
+  --text-muted:     #6A6A6F;
+  --border:         rgba(0, 0, 0, 0.06);
   --border-strong:  rgba(0, 0, 0, 0.16);
-  --shadow-card:    0 10px 30px rgba(0, 0, 0, 0.08);
+  --shadow-card:    0 4px 24px rgba(0, 0, 0, 0.05);
   --orb-opacity:    0.28;
 
   --azul:           #0055FF;  --azul-fill:    #0055FF;  --on-azul:    #FFFFFF;  --azul-tint:    rgba(0, 85, 255, 0.10);
@@ -54,18 +54,18 @@
   --bg-subtle:      #1C1C1F;
   --glass:          rgba(18, 18, 20, 0.72);
   --text-primary:   #F5F5F7;
-  --text-secondary: #86868B;
-  --text-muted:     #7C7C82;
+  --text-secondary: #9A9AA0;
+  --text-muted:     #84848A;
   --border:         rgba(255, 255, 255, 0.08);
   --border-strong:  rgba(255, 255, 255, 0.16);
-  --shadow-card:    0 18px 40px rgba(0, 0, 0, 0.55);
+  --shadow-card:    0 4px 24px rgba(0, 0, 0, 0.6);
   --orb-opacity:    0.45;
 
   --azul:           #00E5FF;  --azul-fill:    #00E5FF;  --on-azul:    #000000;  --azul-tint:    rgba(0, 229, 255, 0.14);
-  --tomate:         #FF3300;  --tomate-fill:  #FF3300;  --on-tomate:  #000000;  --tomate-tint:  rgba(255, 51, 0, 0.16);
+  --tomate:         #FF4D26;  --tomate-fill:  #FF3300;  --on-tomate:  #000000;  --tomate-tint:  rgba(255, 51, 0, 0.16);
   --naranja:        #FF6600;  --naranja-fill: #FF6600;  --on-naranja: #000000;  --naranja-tint: rgba(255, 102, 0, 0.16);
   --oro:            #D4AF37;  --oro-fill:     #D4AF37;  --on-oro:     #000000;  --oro-tint:     rgba(212, 175, 55, 0.16);
-  --magenta:        #FF0055;  --magenta-fill: #E50050;  --on-magenta: #FFFFFF;  --magenta-tint: rgba(229, 0, 80, 0.16);
+  --magenta:        #FF3377;  --magenta-fill: #E50050;  --on-magenta: #FFFFFF;  --magenta-tint: rgba(229, 0, 80, 0.16);
   --verde:          #00C46A;  --verde-fill:   #00C46A;  --on-verde:   #000000;  --verde-tint:   rgba(0, 196, 106, 0.16);
 
   --azul-hover:     #66F0FF;
@@ -149,9 +149,10 @@ body::before {
     radial-gradient(36rem 36rem at 95% 100%, var(--naranja-fill), transparent 60%);
 }
 
-h1, h2, h3, .font-display {
-  letter-spacing: -0.02em;
-}
+/* Espaciado de títulos: el de la app (docs/TOKENS_VISUALES.md) */
+h1 { letter-spacing: -0.04em; }
+h2 { letter-spacing: -0.03em; }
+h3, .font-display { letter-spacing: -0.02em; }
 
 /* Focus visible accesible */
 *:focus-visible {
