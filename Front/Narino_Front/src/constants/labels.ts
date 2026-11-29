@@ -85,3 +85,15 @@ export const PAYMENT_METHOD_LABELS: Record<string, string> = {
   BANCOLOMBIA_QR: 'QR Bancolombia',
   DAVIPLATA: 'Daviplata',
 }
+
+/** Textos del botón Compartir de la obra (mismos que la hoja de la app móvil). */
+export const SHARE_LABELS = {
+  button: 'Compartir',
+  menuTitle: 'Compartir obra',
+  whatsapp: 'WhatsApp',
+  facebook: 'Facebook',
+  copyLink: 'Copiar enlace',
+  copied: 'Enlace copiado al portapapeles',
+  copyFailed: 'No se pudo copiar el enlace.',
+  invite: 'Descubre esta obra en Nariño Cultura:',
+} as const
