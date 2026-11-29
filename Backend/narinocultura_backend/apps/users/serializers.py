@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.contrib.auth import authenticate
 from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.utils import timezone
 from rest_framework import serializers
 from rest_framework_simplejwt.tokens import RefreshToken
@@ -27,6 +28,15 @@ class RegisterSerializer(serializers.ModelSerializer):
         if value is not True:
             raise serializers.ValidationError(PRIVACY_REQUIRED_MESSAGE)
         return value
+
+    def validate(self, attrs):
+        # Con un usuario provisional, para que la similitud con el correo y el nombre también cuente
+        candidate = User(email=attrs.get("email", ""), first_name=attrs.get("first_name", ""), last_name=attrs.get("last_name", ""))
+        try:
+            validate_password(attrs["password"], user=candidate)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError({"password": list(exc.messages)}) from exc
+        return attrs
 
     def validate_role(self, value):
         roles = {c for c, _ in User.Role.choices}
