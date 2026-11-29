@@ -22,14 +22,15 @@ describe('HomePage', () => {
 
   it('invitado: ofrece iniciar sesión y crear cuenta, y las cuatro secciones', async () => {
     renderWithProviders(<HomePage />)
-    expect(screen.getByRole('heading', { level: 1, name: 'Nariño Cultura' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Iniciar sesión' })).toHaveAttribute('href', '/login')
-    expect(screen.getByRole('link', { name: 'Crear cuenta' })).toHaveAttribute('href', '/register')
-    expect(screen.queryByRole('link', { name: 'Ir a mi panel' })).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Ver catálogo/ })).toHaveAttribute('href', '/artworks')
-    expect(screen.getByRole('link', { name: /Ver tienda/ })).toHaveAttribute('href', '/marketplace')
-    expect(screen.getByRole('link', { name: /Ver subastas/ })).toHaveAttribute('href', '/auctions')
-    expect(screen.getByRole('link', { name: /Ver eventos/ })).toHaveAttribute('href', '/events')
+    // Consultas de texto + closest('a'): getByRole calcula nombres accesibles de toda la página y con carga tardaba más que el tiempo de espera
+    expect(screen.getByText('Nariño Cultura', { selector: 'h1' })).toBeInTheDocument()
+    expect(screen.getByText('Iniciar sesión').closest('a')).toHaveAttribute('href', '/login')
+    expect(screen.getByText('Crear cuenta').closest('a')).toHaveAttribute('href', '/register')
+    expect(screen.queryByText('Ir a mi panel')).not.toBeInTheDocument()
+    expect(screen.getByText(/Ver catálogo/).closest('a')).toHaveAttribute('href', '/artworks')
+    expect(screen.getByText(/Ver tienda/).closest('a')).toHaveAttribute('href', '/marketplace')
+    expect(screen.getByText(/Ver subastas/).closest('a')).toHaveAttribute('href', '/auctions')
+    expect(screen.getByText(/Ver eventos/).closest('a')).toHaveAttribute('href', '/events')
     expect(screen.getByAltText(/Carnaval de Negros y Blancos/)).toBeInTheDocument()
     expect(await screen.findByText('calendario:false')).toBeInTheDocument()
   })
@@ -43,8 +44,8 @@ describe('HomePage', () => {
   ])('con sesión como %s (%o) el botón lleva a %s y el calendario permite crear = %s', async (role, extra, path, canCreate) => {
     signIn({ role: role as User['role'], ...extra })
     renderWithProviders(<HomePage />)
-    expect(screen.getByRole('link', { name: 'Ir a mi panel' })).toHaveAttribute('href', path)
-    expect(screen.queryByRole('link', { name: 'Iniciar sesión' })).not.toBeInTheDocument()
+    expect(screen.getByText('Ir a mi panel').closest('a')).toHaveAttribute('href', path)
+    expect(screen.queryByText('Iniciar sesión')).not.toBeInTheDocument()
     expect(await screen.findByText(`calendario:${canCreate}`)).toBeInTheDocument()
   })
 
@@ -52,6 +53,6 @@ describe('HomePage', () => {
     localStorage.setItem('artist_discipline_u1', 'pintor')
     signIn({ role: 'artist', id: 'u1' })
     renderWithProviders(<HomePage />)
-    expect(screen.getByRole('link', { name: 'Ir a mi panel' })).toHaveAttribute('href', '/dashboard/profile')
+    expect(screen.getByText('Ir a mi panel').closest('a')).toHaveAttribute('href', '/dashboard/profile')
   })
 })

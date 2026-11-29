@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -51,49 +51,25 @@ describe('RegisterForm', () => {
   })
 
   it('requires artist-specific fields when role is artist', async () => {
-    const user = userEvent.setup()
-
     renderRegisterForm()
 
-    await user.type(
-      screen.getByLabelText(/nombre$/i),
-      'Ana',
-    )
+    fireEvent.change(screen.getByLabelText(/nombre$/i), { target: { value: 'Ana' } })
 
-    await user.type(
-      screen.getByLabelText(/apellido/i),
-      'Mora',
-    )
+    fireEvent.change(screen.getByLabelText(/apellido/i), { target: { value: 'Mora' } })
 
-    await user.type(
-      screen.getByLabelText(/correo electrónico/i),
-      'artist@test.com',
-    )
+    fireEvent.change(screen.getByLabelText(/correo electrónico/i), { target: { value: 'artist@test.com' } })
 
-    await user.type(
-      screen.getByLabelText(/^contraseña$/i),
-      'secret1234',
-    )
+    fireEvent.change(screen.getByLabelText(/^contraseña$/i), { target: { value: 'secret1234' } })
 
-    await user.type(
-      screen.getByLabelText(/confirmar contraseña/i),
-      'secret1234',
-    )
+    fireEvent.change(screen.getByLabelText(/confirmar contraseña/i), { target: { value: 'secret1234' } })
 
-    await user.click(
-      screen.getByLabelText(/acepto los términos/i),
-    )
+    fireEvent.click(screen.getByLabelText(/acepto los términos/i))
 
-    await user.selectOptions(
-      screen.getByLabelText(/tipo de usuario/i),
-      'artist',
-    )
+    fireEvent.change(screen.getByLabelText(/tipo de usuario/i), { target: { value: 'artist' } })
 
-    await user.click(
-      screen.getByRole('button', {
+    fireEvent.click(screen.getByRole('button', {
         name: /crear cuenta/i,
-      }),
-    )
+      }))
 
     expect(
       await screen.findByText(
@@ -109,48 +85,27 @@ describe('RegisterForm', () => {
   })
 
   it('maps buyer registration to backend role and redirects to login', async () => {
-    const user = userEvent.setup()
-
     mockedRegister.mockResolvedValueOnce({
       message: 'Registro exitoso.',
     })
 
     renderRegisterForm()
 
-    await user.type(
-      screen.getByLabelText(/nombre$/i),
-      'Bea',
-    )
+    fireEvent.change(screen.getByLabelText(/nombre$/i), { target: { value: 'Bea' } })
 
-    await user.type(
-      screen.getByLabelText(/apellido/i),
-      'Rios',
-    )
+    fireEvent.change(screen.getByLabelText(/apellido/i), { target: { value: 'Rios' } })
 
-    await user.type(
-      screen.getByLabelText(/correo electrónico/i),
-      'buyer@test.com',
-    )
+    fireEvent.change(screen.getByLabelText(/correo electrónico/i), { target: { value: 'buyer@test.com' } })
 
-    await user.type(
-      screen.getByLabelText(/^contraseña$/i),
-      'secret1234',
-    )
+    fireEvent.change(screen.getByLabelText(/^contraseña$/i), { target: { value: 'secret1234' } })
 
-    await user.type(
-      screen.getByLabelText(/confirmar contraseña/i),
-      'secret1234',
-    )
+    fireEvent.change(screen.getByLabelText(/confirmar contraseña/i), { target: { value: 'secret1234' } })
 
-    await user.click(
-      screen.getByLabelText(/acepto los términos/i),
-    )
+    fireEvent.click(screen.getByLabelText(/acepto los términos/i))
 
-    await user.click(
-      screen.getByRole('button', {
+    fireEvent.click(screen.getByRole('button', {
         name: /crear cuenta/i,
-      }),
-    )
+      }))
 
     await waitFor(() => {
       expect(mockedRegister).toHaveBeenCalledWith(
@@ -179,17 +134,15 @@ describe('RegisterForm', () => {
   })
 
   it('requires accepting terms before registering', async () => {
-    const user = userEvent.setup()
-
     renderRegisterForm()
 
-    await user.type(screen.getByLabelText(/nombre$/i), 'Bea')
-    await user.type(screen.getByLabelText(/apellido/i), 'Rios')
-    await user.type(screen.getByLabelText(/correo electrónico/i), 'buyer@test.com')
-    await user.type(screen.getByLabelText(/^contraseña$/i), 'secret1234')
-    await user.type(screen.getByLabelText(/confirmar contraseña/i), 'secret1234')
+    fireEvent.change(screen.getByLabelText(/nombre$/i), { target: { value: 'Bea' } })
+    fireEvent.change(screen.getByLabelText(/apellido/i), { target: { value: 'Rios' } })
+    fireEvent.change(screen.getByLabelText(/correo electrónico/i), { target: { value: 'buyer@test.com' } })
+    fireEvent.change(screen.getByLabelText(/^contraseña$/i), { target: { value: 'secret1234' } })
+    fireEvent.change(screen.getByLabelText(/confirmar contraseña/i), { target: { value: 'secret1234' } })
 
-    await user.click(screen.getByRole('button', { name: /crear cuenta/i }))
+    fireEvent.click(screen.getByRole('button', { name: /crear cuenta/i }))
 
     expect(
       await screen.findByText(/debes aceptar los términos/i),
@@ -198,18 +151,16 @@ describe('RegisterForm', () => {
   })
 
   it('requires matching password confirmation', async () => {
-    const user = userEvent.setup()
-
     renderRegisterForm()
 
-    await user.type(screen.getByLabelText(/nombre$/i), 'Bea')
-    await user.type(screen.getByLabelText(/apellido/i), 'Rios')
-    await user.type(screen.getByLabelText(/correo electrónico/i), 'buyer@test.com')
-    await user.type(screen.getByLabelText(/^contraseña$/i), 'secret1234')
-    await user.type(screen.getByLabelText(/confirmar contraseña/i), 'secret1235')
-    await user.click(screen.getByLabelText(/acepto los términos/i))
+    fireEvent.change(screen.getByLabelText(/nombre$/i), { target: { value: 'Bea' } })
+    fireEvent.change(screen.getByLabelText(/apellido/i), { target: { value: 'Rios' } })
+    fireEvent.change(screen.getByLabelText(/correo electrónico/i), { target: { value: 'buyer@test.com' } })
+    fireEvent.change(screen.getByLabelText(/^contraseña$/i), { target: { value: 'secret1234' } })
+    fireEvent.change(screen.getByLabelText(/confirmar contraseña/i), { target: { value: 'secret1235' } })
+    fireEvent.click(screen.getByLabelText(/acepto los términos/i))
 
-    await user.click(screen.getByRole('button', { name: /crear cuenta/i }))
+    fireEvent.click(screen.getByRole('button', { name: /crear cuenta/i }))
 
     await waitFor(() => {
       expect(screen.getAllByText(/las contraseñas no coinciden/i).length).toBeGreaterThan(0)

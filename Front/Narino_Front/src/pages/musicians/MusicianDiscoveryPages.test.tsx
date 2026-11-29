@@ -41,7 +41,8 @@ describe('MusicianDirectoryPage', () => {
     mockedList.mockResolvedValue(paginated([musician('1')]))
     const { container } = renderWithProviders(<MusicianDirectoryPage />)
     expect(container.querySelectorAll('.animate-pulse')).toHaveLength(9)
-    expect(await screen.findByRole('link', { name: /Músico 1/ })).toHaveAttribute('href', '/musicians/musico-1')
+    // Se espera con una consulta de texto (barata): findByRole recorre el árbol de accesibilidad y con carga se pasa del 1 s
+    expect((await screen.findByText('Músico 1')).closest('a')).toHaveAttribute('href', '/musicians/musico-1')
     expect(screen.getByText('Banda')).toBeInTheDocument()
     expect(screen.getByText('Verificado')).toBeInTheDocument()
     expect(screen.getByText('📍 Pasto')).toBeInTheDocument()

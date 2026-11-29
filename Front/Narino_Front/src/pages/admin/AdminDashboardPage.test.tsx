@@ -79,9 +79,10 @@ describe('AdminDashboardPage', () => {
     expect(screen.getByText('9')).toBeInTheDocument()
     expect(screen.getByText('7')).toBeInTheDocument()
     expect(screen.getByText(/1\.500\.000/)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Usuarios totales/ })).toHaveAttribute('href', '/admin/users')
-    expect(screen.getByRole('link', { name: /Obras publicadas/ })).toHaveAttribute('href', '/admin/artworks')
-    expect(screen.getByRole('link', { name: /Transacciones 9/ })).toHaveAttribute('href', '/admin/transactions')
+    // closest('a') en vez de getByRole('link'): calcular el nombre accesible de toda la página tardaba más de 20 s con carga
+    expect(screen.getByText('Usuarios totales').closest('a')).toHaveAttribute('href', '/admin/users')
+    expect(screen.getByText('Obras publicadas').closest('a')).toHaveAttribute('href', '/admin/artworks')
+    expect(screen.getByText('Transacciones').closest('a')).toHaveAttribute('href', '/admin/transactions')
     expect(screen.getAllByText('Operativo')).toHaveLength(3)
   })
 
