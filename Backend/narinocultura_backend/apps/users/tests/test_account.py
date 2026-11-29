@@ -31,7 +31,7 @@ class RegisterEmailFailureTests(APITestCase):
         with self.assertLogs("apps.users.views", level="ERROR"):
             r = self.client.post(
                 "/api/v1/auth/register/",
-                {"email": "nuevo@test.com", "password": "StrongPass123!", "role": "ARTISTA", "accept_privacy_policy": True},
+                {"email": "nuevo@test.com", "password": "StrongPass123!", "first_name": "Nuevo", "last_name": "Usuario", "role": "ARTISTA", "accept_privacy_policy": True},
                 format="json",
             )
         self.assertEqual(r.status_code, 201)
@@ -56,7 +56,7 @@ class VerifyEmailLinkTests(APITestCase):
     def test_link_with_invalid_token_shows_error_page(self):
         r = self.client.get(f"{self.URL}?token=no-existe")
         self.assertEqual(r.status_code, 400)
-        self.assertIn(b"Token invalido o expirado.", r.content)
+        self.assertIn("Token inválido o expirado.", r.content.decode())
 
     def test_token_cannot_be_used_twice(self):
         self.assertEqual(self.client.get(f"{self.URL}?token={self.verification.token}").status_code, 200)
@@ -99,7 +99,7 @@ class TokenRefreshTests(APITestCase):
         self.assertEqual(first.status_code, 200)
         reuse = self.client.post(self.URL, {"refresh": old}, format="json")
         self.assertEqual(reuse.status_code, 400)
-        self.assertEqual(reuse.data["detail"], "Refresh token invalido.")
+        self.assertEqual(reuse.data["detail"], "Refresh token inválido.")
         second = self.client.post(self.URL, {"refresh": first.data["refresh"]}, format="json")
         self.assertEqual(second.status_code, 200)
         self.assertNotEqual(second.data["refresh"], first.data["refresh"])
@@ -110,7 +110,7 @@ class TokenRefreshTests(APITestCase):
         User.objects.filter(pk=user.pk).update(is_active=False)
         r = self.client.post(self.URL, {"refresh": refresh}, format="json")
         self.assertEqual(r.status_code, 400)
-        self.assertEqual(r.data["detail"], "Refresh token invalido.")
+        self.assertEqual(r.data["detail"], "Refresh token inválido.")
 
     def test_deleted_user_cannot_refresh(self):
         user = UserFactory()
@@ -118,7 +118,7 @@ class TokenRefreshTests(APITestCase):
         User.objects.filter(pk=user.pk).delete()
         r = self.client.post(self.URL, {"refresh": refresh}, format="json")
         self.assertEqual(r.status_code, 400)
-        self.assertEqual(r.data["detail"], "Refresh token invalido.")
+        self.assertEqual(r.data["detail"], "Refresh token inválido.")
 
     def test_rotation_keeps_role_claim_in_access_and_refresh(self):
         from apps.users.token_serializers import CustomRefreshToken
@@ -140,7 +140,7 @@ class TokenRefreshTests(APITestCase):
             second = self.client.post(self.URL, {"refresh": old}, format="json")
         self.assertEqual(first.status_code, 200)
         self.assertEqual(second.status_code, 400)
-        self.assertEqual(second.data["detail"], "Refresh token invalido.")
+        self.assertEqual(second.data["detail"], "Refresh token inválido.")
         self.assertNotIn("refresh", second.data)
 
     def test_missing_refresh_returns_400(self):
@@ -151,7 +151,7 @@ class TokenRefreshTests(APITestCase):
     def test_invalid_refresh_returns_400(self):
         r = self.client.post(self.URL, {"refresh": "basura"}, format="json")
         self.assertEqual(r.status_code, 400)
-        self.assertEqual(r.data["detail"], "Refresh token invalido.")
+        self.assertEqual(r.data["detail"], "Refresh token inválido.")
 
 
 class RoleClaimTokenTests(APITestCase):
@@ -177,7 +177,7 @@ class LogoutTests(APITestCase):
     def test_invalid_refresh_returns_400(self):
         r = self.client.post("/api/v1/auth/logout/", {"refresh": "basura"}, format="json")
         self.assertEqual(r.status_code, 400)
-        self.assertEqual(r.data["detail"], "No fue posible cerrar sesion con este token.")
+        self.assertEqual(r.data["detail"], "No fue posible cerrar sesión con este token.")
 
     def test_logout_requires_authentication(self):
         self.client.force_authenticate(user=None)
@@ -261,7 +261,7 @@ class ChangePasswordTests(APITestCase):
     def test_wrong_current_password_is_rejected(self):
         r = self.client.patch(self.URL, {"current_password": "mala", "new_password": "NuevaClave123"}, format="json")
         self.assertEqual(r.status_code, 400)
-        self.assertEqual(r.data["detail"], "La contrasena actual no es correcta.")
+        self.assertEqual(r.data["detail"], "La contraseña actual no es correcta.")
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password(PASSWORD))
 

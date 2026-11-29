@@ -46,7 +46,7 @@ class AdminCreateUserSerializer(serializers.Serializer):
 
 class ArtworkModerationSerializer(serializers.Serializer):
     status = serializers.ChoiceField(choices=Artwork.Status.choices)
-    reason = serializers.CharField(required=False, allow_blank=True)
+    reason = serializers.CharField(required=False, allow_blank=True, max_length=500)
 
     def validate_status(self, value):
         if value not in {Artwork.Status.DISPONIBLE, Artwork.Status.INACTIVA}:

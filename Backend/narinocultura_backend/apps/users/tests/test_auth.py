@@ -212,7 +212,7 @@ class GestorCulturalRegistrationRestrictionTests(APITestCase):
     def _register(self, role):
         return self.client.post(
             "/api/v1/auth/register/",
-            {"email": f"{role.lower()}@test.com", "password": "StrongPass123!", "first_name": "X", "last_name": "Y", "role": role, "accept_privacy_policy": True},
+            {"email": f"{role.lower()}@test.com", "password": "StrongPass123!", "first_name": "Xavier", "last_name": "Yepes", "role": role, "accept_privacy_policy": True},
             format="json",
         )
 
@@ -294,7 +294,7 @@ class FullAuthFlowTests(APITestCase):
         # 1. Register
         r = self.client.post(
             "/api/v1/auth/register/",
-            {"email": "flow@test.com", "password": "Flow1234!", "first_name": "F", "last_name": "L", "role": "COMPRADOR", "accept_privacy_policy": True},
+            {"email": "flow@test.com", "password": "Flow1234!", "first_name": "Flor", "last_name": "Lopez", "role": "COMPRADOR", "accept_privacy_policy": True},
             format="json",
         )
         self.assertEqual(r.status_code, 201)
@@ -482,3 +482,36 @@ class ChangePasswordTests(APITestCase):
         self.assertEqual(r.status_code, 400)
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password("Test1234!"))
+
+
+class RegisterNamesTests(APITestCase):
+    URL = "/api/v1/auth/register/"
+
+    def payload(self, **overrides):
+        data = {"email": "nombres@test.com", "password": "StrongPass123!", "first_name": "Ana", "last_name": "Mora",
+                "role": "COMPRADOR", "accept_privacy_policy": True}
+        data.update(overrides)
+        return {k: v for k, v in data.items() if v is not None}
+
+    def test_missing_last_name_asks_old_apps_to_update(self):
+        r = self.client.post(self.URL, self.payload(last_name=None), format="json")
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual([str(m) for m in r.data["last_name"]], ["Actualiza la app para registrarte: falta el apellido."])
+        r = self.client.post(self.URL, {**self.payload(), "last_name": None}, format="json")
+        self.assertEqual([str(m) for m in r.data["last_name"]], ["Actualiza la app para registrarte: falta el apellido."])
+
+    def test_missing_first_name_asks_old_apps_to_update(self):
+        r = self.client.post(self.URL, self.payload(first_name=None), format="json")
+        self.assertEqual([str(m) for m in r.data["first_name"]], ["Actualiza la app para registrarte: falta el nombre."])
+
+    def test_names_need_at_least_two_characters(self):
+        for field, label in (("first_name", "nombre"), ("last_name", "apellido")):
+            for value in ("A", "", "  "):
+                r = self.client.post(self.URL, self.payload(**{field: value}), format="json")
+                self.assertEqual(r.status_code, 400, (field, value))
+                self.assertEqual([str(m) for m in r.data[field]], [f"El {label} debe tener al menos 2 caracteres."])
+        self.assertFalse(User.objects.filter(email="nombres@test.com").exists())
+
+    def test_two_character_names_are_accepted(self):
+        r = self.client.post(self.URL, self.payload(first_name="Al", last_name="Wu"), format="json")
+        self.assertEqual(r.status_code, 201)
