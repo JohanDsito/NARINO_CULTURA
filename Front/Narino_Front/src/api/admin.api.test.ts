@@ -1,10 +1,10 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 
 import axiosInstance from './axiosInstance'
-import { listAdminUsers, updateAdminUser } from './admin.api'
+import { approveAuction, listAdminUsers, rejectAuction, updateAdminUser } from './admin.api'
 
 vi.mock('@/api/axiosInstance', () => ({
-  default: { get: vi.fn(), patch: vi.fn() },
+  default: { get: vi.fn(), patch: vi.fn(), post: vi.fn() },
 }))
 
 const mockedAxios = vi.mocked(axiosInstance)
@@ -42,5 +42,17 @@ describe('admin.api usuarios', () => {
     expect(mockedAxios.patch).toHaveBeenLastCalledWith('/api/v1/admin/users/u1/', { is_active: false })
     await updateAdminUser('u1', { is_active: true })
     expect(mockedAxios.patch).toHaveBeenLastCalledWith('/api/v1/admin/users/u1/', { is_active: true })
+  })
+})
+
+describe('admin.api subastas', () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it('aprueba y rechaza con las acciones dedicadas del backend', async () => {
+    mockedAxios.post.mockResolvedValue({ data: { detail: 'ok' } })
+    expect(await approveAuction('a1')).toEqual({ detail: 'ok' })
+    expect(mockedAxios.post).toHaveBeenLastCalledWith('/api/v1/auctions/a1/approve/')
+    expect(await rejectAuction('a1')).toEqual({ detail: 'ok' })
+    expect(mockedAxios.post).toHaveBeenLastCalledWith('/api/v1/auctions/a1/reject/')
   })
 })

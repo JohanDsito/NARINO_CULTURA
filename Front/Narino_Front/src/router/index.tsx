@@ -330,6 +330,14 @@ export const router = createBrowserRouter([
         ),
       },
       {
+        path: 'admin/auctions',
+        element: (
+          <ProtectedRoute allowedRoles={[ROLE.admin]}>
+            {lazyPage(() => import('@/pages/admin/AdminAuctionsPage'), 'Cargando subastas…')}
+          </ProtectedRoute>
+        ),
+      },
+      {
         path: 'admin/transactions',
         element: (
           <ProtectedRoute allowedRoles={[ROLE.admin]}>
