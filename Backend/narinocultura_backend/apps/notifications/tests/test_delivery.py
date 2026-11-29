@@ -58,7 +58,7 @@ class NotificationEmailTests(TestCase):
         (email,) = mail.outbox
         self.assertEqual(email.to, ["ganador@test.com"])
         html = email.alternatives[0][0]
-        self.assertIn("$180.000 COP", html)
+        self.assertIn("$180.000", html)
         self.assertIn("17 de diciembre de 2030", html)
         self.assertIn("Pagar mi obra", html)
         self.assertIn(f"{FRONTEND}/orders", html)
@@ -71,7 +71,7 @@ class NotificationEmailTests(TestCase):
     def test_payment_expired_goes_to_buyer(self):
         self.deliver("AUCTION_PAYMENT_EXPIRED", {"buyer_email": self.user.email, "total_amount": "50000.00"}, self.user)
         self.assertEqual(mail.outbox[0].to, [self.user.email])
-        self.assertIn("$50.000 COP", mail.outbox[0].alternatives[0][0])
+        self.assertIn("$50.000", mail.outbox[0].alternatives[0][0])
 
     def test_approved_payment_goes_to_order_buyer(self):
         order = Order.objects.create(buyer=self.user, total_amount=Decimal("75000.00"), status=Order.Status.PAGADO)
@@ -79,7 +79,7 @@ class NotificationEmailTests(TestCase):
         (email,) = mail.outbox
         self.assertEqual(email.to, [self.user.email])
         self.assertIn("Pago confirmado", email.subject)
-        self.assertIn("$75.000 COP", email.alternatives[0][0])
+        self.assertIn("$75.000", email.alternatives[0][0])
 
     def test_rejected_payment_sends_no_email(self):
         order = Order.objects.create(buyer=self.user, total_amount=Decimal("75000.00"))

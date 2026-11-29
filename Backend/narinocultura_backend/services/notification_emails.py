@@ -6,13 +6,13 @@ registro de notificaciones de la plataforma."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from decimal import Decimal, InvalidOperation
 
 from django.conf import settings
 from django.utils import formats, timezone
 from django.utils.dateparse import parse_datetime
 
 from services.email_service import first_name
+from utils.money import format_price
 
 
 @dataclass(frozen=True)
@@ -25,14 +25,6 @@ class NotificationEmail:
 
 def _frontend(path: str) -> str:
     return f"{settings.FRONTEND_URL.rstrip('/')}{path}"
-
-
-def format_price(value) -> str:
-    try:
-        amount = Decimal(str(value))
-    except (InvalidOperation, TypeError):
-        return ""
-    return "$" + f"{amount:,.0f}".replace(",", ".") + " COP"
 
 
 def parse_date_value(value):
