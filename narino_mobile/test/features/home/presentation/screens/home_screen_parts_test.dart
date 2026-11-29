@@ -149,9 +149,9 @@ void main() {
           hijo: HeroSection(onSecondaryFallback: () {}),
         );
 
-    testWidgets('Explorar obras lleva al catálogo', (tester) async {
+    testWidgets('Ver catálogo lleva al catálogo', (tester) async {
       await hero(tester);
-      await tester.tap(find.text('Explorar obras'));
+      await tester.tap(find.text('Ver catálogo'));
       await tester.pumpAndSettle();
       expect(find.text('ruta: /catalog'), findsOneWidget);
     });
@@ -178,7 +178,7 @@ void main() {
       await abrir(tester,
           rol: 'comprador',
           hijo: HeroSection(onSecondaryFallback: () => agenda++));
-      await tester.tap(find.text('Ver la agenda cultural'));
+      await tester.tap(find.text('Ver eventos'));
       expect(agenda, 1);
     });
 
