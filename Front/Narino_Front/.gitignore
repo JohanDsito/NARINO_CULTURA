@@ -30,6 +30,8 @@ coverage/
 # Reportes de Playwright
 playwright-report/
 test-results/
+playwright-report-navegadores/
+test-results-navegadores/
 blob-report/
 lhci-results/
 .lighthouseci/
