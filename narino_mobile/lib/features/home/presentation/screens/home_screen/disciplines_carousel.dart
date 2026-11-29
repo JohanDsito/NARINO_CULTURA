@@ -48,7 +48,7 @@ final _disciplinas = <DisciplinaCarouselItem>[
     'Fotógrafos',
     'El registro gráfico del Carnaval y nuestros paisajes. Compra '
         'impresiones de alta calidad directamente al fotógrafo.',
-    'Ver portafolios →',
+    'Ver fotografías →',
     (c, r) => _irCatalogo(c, r, categoriaContiene: 'foto'),
   ),
   DisciplinaCarouselItem(
