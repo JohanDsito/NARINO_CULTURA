@@ -59,6 +59,14 @@ void main() {
       ]);
     });
 
+    test('una obra INACTIVA no se confunde con una disponible', () {
+      for (final s in ['INACTIVA', 'inactive', 'inactivo']) {
+        final obra = ArtworkModel.fromJson({'id': '1', 'status': s});
+        expect(obra.estado, 'inactiva', reason: s);
+        expect(obra.isDisponible, isFalse);
+      }
+    });
+
     test('normaliza estados en inglés/español a los tres valores internos',
         () {
       expect(ArtworkModel.fromJson({...baseJson(), 'status': 'in_auction'})
@@ -72,6 +80,43 @@ void main() {
           'disponible');
       expect(ArtworkModel.fromJson({...baseJson(), 'status': ''}).estado,
           'disponible');
+    });
+
+    test('usa la lista plana `imagenes` si no llega `images`', () {
+      final artwork = ArtworkModel.fromJson({
+        'id': '1',
+        'imagenes': ['https://cdn.test/a.jpg', '', 7],
+      });
+
+      expect(artwork.imagenes, ['https://cdn.test/a.jpg', '7']);
+    });
+
+    test('lee técnica y dimensiones, en inglés o en español', () {
+      final ingles = ArtworkModel.fromJson(
+          {'technique': 'Óleo', 'dimensions': '40x50 cm'});
+      final espanol =
+          ArtworkModel.fromJson({'tecnica': 'Tamo', 'dimensiones': '10x10'});
+      final vacias = ArtworkModel.fromJson({'technique': '', 'dimensions': ''});
+
+      expect(ingles.tecnica, 'Óleo');
+      expect(ingles.dimensiones, '40x50 cm');
+      expect(espanol.tecnica, 'Tamo');
+      expect(espanol.dimensiones, '10x10');
+      expect(vacias.tecnica, isNull);
+      expect(vacias.dimensiones, isNull);
+    });
+
+    test('la fecha viene de created_at, de creado_en o es la de hoy', () {
+      final creada =
+          ArtworkModel.fromJson({'created_at': '2025-03-01T12:00:00Z'});
+      final antigua =
+          ArtworkModel.fromJson({'creado_en': '2024-01-02T00:00:00Z'});
+      final antes = DateTime.now();
+      final sinFecha = ArtworkModel.fromJson({'created_at': 'no es fecha'});
+
+      expect(creada.creadoEn, DateTime.utc(2025, 3, 1, 12));
+      expect(antigua.creadoEn, DateTime.utc(2024, 1, 2));
+      expect(sinFecha.creadoEn.isBefore(antes), isFalse);
     });
 
     test('antepone main_image_url si no es ya la primera imagen', () {
@@ -116,6 +161,62 @@ void main() {
     });
   });
 
+  group('ArtworkModel: categoría', () {
+    test('con un nombre de categoría local lo conserva', () {
+      expect(ArtworkModel.fromJson({'category': 'Pintura'}).categoria,
+          'Pintura');
+    });
+
+    test('con el id de la categoría y su detalle usa el nombre del detalle',
+        () {
+      final obra = ArtworkModel.fromJson({
+        'category': 3,
+        'category_detail': {'name': 'Escultura'},
+      });
+      expect(obra.categoriaId, 3);
+      expect(obra.categoria, 'Escultura');
+    });
+  });
+
+  group('ArtworkModel: IA', () {
+    test('lee ai_description y ai_tags', () {
+      final obra = ArtworkModel.fromJson({
+        'id': '1',
+        'description': 'Original',
+        'ai_description': 'Texto de la IA',
+        'ai_tags': ['barniz', '', 7],
+      });
+      expect(obra.aiDescription, 'Texto de la IA');
+      expect(obra.aiTags, ['barniz', '7']);
+      expect(obra.descripcionVisible, 'Texto de la IA');
+    });
+
+    test('ai_description ausente, nulo o vacío usa la descripción original',
+        () {
+      for (final json in [
+        {'description': 'Original'},
+        {'description': 'Original', 'ai_description': null},
+        {'description': 'Original', 'ai_description': ''},
+      ]) {
+        final obra = ArtworkModel.fromJson({'id': '1', ...json});
+        expect(obra.aiDescription, '');
+        expect(obra.aiTags, isEmpty);
+        expect(obra.descripcionVisible, 'Original');
+      }
+    });
+
+    test('copyWith conserva lo de la IA', () {
+      final obra = ArtworkModel.fromJson({
+        'id': '1',
+        'ai_description': 'IA',
+        'ai_tags': ['a']
+      });
+      final copia = obra.copyWith(esFavorito: true);
+      expect(copia.aiDescription, 'IA');
+      expect(copia.aiTags, ['a']);
+    });
+  });
+
   group('ArtworkModel.copyWith', () {
     test('solo cambia esFavorito y preserva el resto de los campos', () {
       final original = ArtworkModel(
@@ -137,6 +238,7 @@ void main() {
       expect(updated.esFavorito, isTrue);
       expect(updated.viewsCount, 10);
       expect(updated.titulo, 'Obra');
+      expect(original.copyWith().esFavorito, isFalse);
     });
   });
 

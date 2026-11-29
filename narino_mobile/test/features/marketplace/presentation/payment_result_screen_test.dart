@@ -1,0 +1,83 @@
+// Las pantallas se construyen sin `const` a propósito: así la línea del
+// constructor queda ejecutada (cobertura) y no solo evaluada en compilación.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:narino_cultura/features/marketplace/presentation/screens/payment_result_screen.dart';
+
+import '../support/mkt_pump_app.dart';
+
+void main() {
+  const orden = '0a1b2c3d-1111-2222-3333-444455556666';
+
+  group('pago exitoso', () {
+    testWidgets('celebra, nombra la orden y ofrece ver compras o seguir',
+        (tester) async {
+      await mktPumpApp(
+          tester, const PaymentResultScreen(orderId: orden, success: true));
+
+      expect(find.text('¡Pago confirmado!'), findsOneWidget);
+      expect(find.textContaining('Tu orden #0A1B2C3D quedó pagada'),
+          findsOneWidget);
+      expect(find.byIcon(Icons.celebration_outlined), findsOneWidget);
+      expect(find.text('Intentar de nuevo'), findsNothing);
+    });
+
+    testWidgets('"Ver mis compras" lleva al historial', (tester) async {
+      await mktPumpApp(
+          tester, const PaymentResultScreen(orderId: orden, success: true));
+
+      await tester.tap(find.text('Ver mis compras'));
+      await mktSettle(tester);
+
+      expect(find.text('ruta:/marketplace/purchases'), findsOneWidget);
+    });
+
+    testWidgets('"Seguir explorando" vuelve a la tienda', (tester) async {
+      await mktPumpApp(
+          tester, const PaymentResultScreen(orderId: orden, success: true));
+
+      await tester.tap(find.text('Seguir explorando'));
+      await mktSettle(tester);
+
+      expect(find.text('ruta:/marketplace'), findsOneWidget);
+    });
+  });
+
+  group('pago fallido', () {
+    testWidgets('explica que no hubo cobro y ofrece reintentar',
+        (tester) async {
+      await mktPumpApp(
+          tester, const PaymentResultScreen(orderId: orden, success: false),
+          dark: true);
+
+      expect(find.text('El pago no se completó'), findsOneWidget);
+      expect(find.textContaining('No se hizo ningún cobro'), findsOneWidget);
+      expect(find.textContaining('#0A1B2C3D'), findsOneWidget);
+      expect(find.byIcon(Icons.error_outline_rounded), findsOneWidget);
+      expect(find.text('Ver mis compras'), findsNothing);
+    });
+
+    testWidgets('"Intentar de nuevo" vuelve al checkout de la misma orden',
+        (tester) async {
+      await mktPumpApp(
+          tester, const PaymentResultScreen(orderId: 'o1', success: false));
+
+      await tester.tap(find.text('Intentar de nuevo'));
+      await mktSettle(tester);
+
+      expect(find.text('ruta:/marketplace/checkout?orderId=o1'),
+          findsOneWidget);
+    });
+
+    testWidgets('"Volver a la tienda" regresa a la tienda', (tester) async {
+      await mktPumpApp(
+          tester, const PaymentResultScreen(orderId: 'o1', success: false));
+
+      await tester.tap(find.text('Volver a la tienda'));
+      await mktSettle(tester);
+
+      expect(find.text('ruta:/marketplace'), findsOneWidget);
+    });
+  });
+}

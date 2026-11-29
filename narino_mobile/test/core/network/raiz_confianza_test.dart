@@ -78,4 +78,17 @@ void main() {
       cargarBytes: () async => File(rutaIsrgRootX1).readAsBytesSync(),
     );
   });
+
+  test('sin inyecciones lee el asset empaquetado y lo instala en el contexto '
+      'por defecto', () async {
+    await RaizConfianza.instalar(esAndroid: true);
+  });
+
+  test('el asset empaquetado en la app es el mismo PEM del repositorio',
+      () async {
+    List<int>? recibido;
+    await RaizConfianza.instalar(
+        agregar: (b) => recibido = b, esAndroid: true);
+    expect(recibido, File(rutaIsrgRootX1).readAsBytesSync());
+  });
 }

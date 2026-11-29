@@ -1,0 +1,238 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:narino_cultura/core/network/api_client.dart';
+import 'package:narino_cultura/core/network/session_expiry.dart';
+import 'package:narino_cultura/core/router/app_router.dart';
+import 'package:narino_cultura/core/router/main_shell.dart';
+import 'package:narino_cultura/core/theme/app_theme.dart';
+import 'package:narino_cultura/features/auth/presentation/providers/auth_guard_provider.dart';
+import 'package:narino_cultura/shared/widgets/design/design.dart';
+
+import '../../support/cobd_harness.dart';
+import '../../support/cobd_http_adapter.dart';
+import '../../support/test_helpers.dart';
+
+void main() {
+  late CobdHttpAdapter http;
+
+  setUpAll(() => ApiClient.instance.init());
+
+  setUp(() {
+    http = CobdHttpAdapter(); // todo responde 404: las pantallas muestran error
+    ApiClient.instance.dio.httpClientAdapter = http;
+    FlutterSecureStorage.setMockInitialValues({});
+  });
+
+  void conSesion() =>
+      FlutterSecureStorage.setMockInitialValues({'jwt_access_token': 'tok'});
+
+  Future<GoRouter> abrir(
+    WidgetTester tester, {
+    bool verificado = true,
+  }) async {
+    cobdPantalla(tester, ancho: 800, alto: 3000);
+    late GoRouter router;
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        isEmailVerifiedProvider.overrideWith((ref) async {
+          return verificado;
+        }),
+      ],
+      child: Consumer(builder: (context, ref, _) {
+        router = ref.watch(appRouterProvider);
+        return MaterialApp.router(
+            theme: AppTheme.light, routerConfig: router);
+      }),
+    ));
+    await cobdAsentar(tester);
+    return router;
+  }
+
+  String ruta(GoRouter r) => r.routerDelegate.currentConfiguration.uri.path;
+
+  Future<String> ir(WidgetTester tester, GoRouter r, String destino) async {
+    r.go(destino);
+    await cobdAsentar(tester, pasos: 12);
+    return ruta(r);
+  }
+
+  group('redirecciones', () {
+    testWidgets('sin sesión arranca en el login', (tester) async {
+      final r = await abrir(tester);
+      expect(ruta(r), '/login');
+    });
+
+    testWidgets('sin sesión las rutas privadas mandan al login',
+        (tester) async {
+      final r = await abrir(tester);
+      expect(await ir(tester, r, '/home'), '/login');
+      expect(await ir(tester, r, '/events/5'), '/login');
+    });
+
+    testWidgets('sin sesión las rutas públicas se pueden abrir',
+        (tester) async {
+      final r = await abrir(tester);
+      expect(await ir(tester, r, '/register'), '/register');
+      expect(await ir(tester, r, '/forgot-password'), '/forgot-password');
+      r.go('/verify-email-pending', extra: 'ana@correo.co');
+      await cobdAsentar(tester, pasos: 12);
+      expect(ruta(r), '/verify-email-pending');
+      expect(find.text('ana@correo.co'), findsOneWidget);
+    });
+
+    testWidgets('verify-email-pending sin correo usa texto vacío',
+        (tester) async {
+      final r = await abrir(tester);
+      expect(await ir(tester, r, '/verify-email-pending'),
+          '/verify-email-pending');
+    });
+
+    testWidgets('con sesión, las rutas públicas mandan al inicio',
+        (tester) async {
+      conSesion();
+      final r = await abrir(tester);
+      expect(ruta(r), '/home');
+      expect(await ir(tester, r, '/login'), '/home');
+      expect(await ir(tester, r, '/register'), '/home');
+    });
+
+    testWidgets('con sesión y correo verificado se abre cualquier ruta',
+        (tester) async {
+      conSesion();
+      final r = await abrir(tester);
+      expect(await ir(tester, r, '/profile'), '/profile');
+      expect(await ir(tester, r, '/marketplace/cart'), '/marketplace/cart');
+    });
+
+    testWidgets('con el correo sin verificar solo se ven las secciones '
+        'públicas; lo demás cae al catálogo', (tester) async {
+      conSesion();
+      final r = await abrir(tester, verificado: false);
+      expect(await ir(tester, r, '/events'), '/events');
+      expect(await ir(tester, r, '/musicians/ana'), '/musicians/ana');
+      expect(await ir(tester, r, '/artistic-profile'), '/artistic-profile');
+      expect(await ir(tester, r, '/profile'), '/catalog');
+      expect(await ir(tester, r, '/profile/edit'), '/catalog');
+      expect(await ir(tester, r, '/notifications'), '/catalog');
+    });
+
+    testWidgets('al expirar la sesión manda al login sin navegar',
+        (tester) async {
+      conSesion();
+      final r = await abrir(tester);
+      expect(ruta(r), '/home');
+
+      FlutterSecureStorage.setMockInitialValues({});
+      SessionExpiry.expire();
+      await cobdAsentar(tester, pasos: 12);
+      expect(ruta(r), '/login');
+      expect(find.textContaining('Tu sesión expiró'), findsOneWidget);
+    });
+  });
+
+  group('cada ruta construye su pantalla', () {
+    const rutas = [
+      '/artistic-profile',
+      '/home',
+      '/catalog',
+      '/artworks/publish',
+      '/profile/my-artworks',
+      '/artworks/abc',
+      '/artworks/abc/edit',
+      '/marketplace',
+      '/marketplace/cart',
+      '/marketplace/checkout?orderId=7',
+      '/marketplace/payment-result?orderId=7&success=true',
+      '/marketplace/payment-result?orderId=7&success=false',
+      '/marketplace/purchases',
+      '/marketplace/sales',
+      '/marketplace/favorites',
+      '/marketplace/order/7',
+      '/auctions',
+      '/auctions/new',
+      '/auctions/history',
+      '/auctions/9',
+      '/events',
+      '/events/new',
+      '/events/notification-preferences',
+      '/events/3',
+      '/chatbot',
+      '/musicians',
+      '/musicians/works/publish',
+      '/musicians/ana',
+      '/music-discovery',
+      '/notifications',
+      '/profile',
+      '/profile/edit',
+      '/profile/portfolio',
+      '/profile/following',
+      '/profile/change-email',
+      '/profile/sessions',
+      '/profile/password',
+      '/profile/delete-account',
+      '/profile/stats',
+      '/profile/privacy',
+      '/artistas/5',
+    ];
+
+    for (final destino in rutas) {
+      testWidgets(destino, (tester) async {
+        conSesion();
+        final r = await abrir(tester);
+        expect(await ir(tester, r, destino), Uri.parse(destino).path);
+      });
+    }
+
+    testWidgets('el detalle de obra recibe la obra por extra', (tester) async {
+      conSesion();
+      final r = await abrir(tester);
+      r.go('/artworks/test-id', extra: testArtwork(titulo: 'Mi obra'));
+      await cobdAsentar(tester, pasos: 12);
+      expect(ruta(r), '/artworks/test-id');
+    });
+  });
+
+  group('MainShell', () {
+    testWidgets('marca la pestaña según la ubicación y navega al tocar otra',
+        (tester) async {
+      conSesion();
+      final r = await abrir(tester);
+      expect(find.byType(MainShell), findsOneWidget);
+
+      await tester.tap(find.descendant(of: find.byType(NcTabBar), matching: find.text('Eventos')));
+      await cobdAsentar(tester, pasos: 12);
+      expect(ruta(r), '/events');
+
+      // Tocar la pestaña activa no navega de nuevo.
+      await tester.tap(find.descendant(of: find.byType(NcTabBar), matching: find.text('Eventos')));
+      await cobdAsentar(tester);
+      expect(ruta(r), '/events');
+
+      await tester.tap(find.descendant(of: find.byType(NcTabBar), matching: find.text('Perfil')));
+      await cobdAsentar(tester, pasos: 12);
+      expect(ruta(r), '/profile');
+    });
+
+    testWidgets('una ruta que no es pestaña conserva la selección',
+        (tester) async {
+      conSesion();
+      final r = await abrir(tester);
+      await ir(tester, r, '/notifications');
+      expect(find.byType(MainShell), findsOneWidget);
+    });
+
+    testWidgets('el scroll de la pestaña mueve el fondo sin romper',
+        (tester) async {
+      conSesion();
+      final r = await abrir(tester);
+      await ir(tester, r, '/events');
+      final lista = find.byType(Scrollable).first;
+      await tester.drag(lista, const Offset(0, -300));
+      await cobdAsentar(tester);
+      expect(find.byType(MainShell), findsOneWidget);
+    });
+  });
+}
