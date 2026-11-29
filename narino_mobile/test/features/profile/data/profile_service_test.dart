@@ -31,7 +31,7 @@ void main() {
   });
 
   String detail(String slug) =>
-      ApiConstants.artistDetail.replaceAll('{id}', slug);
+      ApiConstants.artistDetail.replaceAll('{slug}', slug);
 
   group('getMyProfile', () {
     test('un usuario que no es artista recibe solo sus datos', () async {
@@ -395,7 +395,7 @@ void main() {
   });
 
   group('seguimiento', () {
-    final follow = ApiConstants.artistFollow.replaceAll('{id}', 'ana');
+    final follow = ApiConstants.artistFollow.replaceAll('{slug}', 'ana');
 
     test('followArtist y unfollowArtist hacen POST a /follow/', () async {
       adapter.on('POST', follow, data: {'is_following': true});

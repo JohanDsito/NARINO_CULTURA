@@ -10,6 +10,8 @@ abstract final class ApiConstants {
   static const String logout = '/api/v1/auth/logout/';
   static const String resendVerification = '/api/v1/auth/resend-verification/';
   static const String forgotPassword = '/api/v1/auth/password-reset/';
+  static const String passwordResetConfirm =
+      '/api/v1/auth/password-reset/confirm/';
   static const String deleteAccount = '/api/v1/auth/delete-account/';
   static const String mePassword = '/api/v1/users/me/password/';
 
@@ -23,9 +25,9 @@ abstract final class ApiConstants {
   // Artistas
   static const String artists = '/api/v1/artists/';
   static const String artistMe = '/api/v1/artists/me/';
-  static const String artistDetail = '/api/v1/artists/{id}/';
-  static const String profileById = '/api/v1/artists/{id}/';
-  static const String artistFollow = '/api/v1/artists/{id}/follow/';
+  static const String artistDetail = '/api/v1/artists/{slug}/';
+  static const String profileById = '/api/v1/artists/{slug}/';
+  static const String artistFollow = '/api/v1/artists/{slug}/follow/';
 
   // Obras
   static const String artworks = '/api/v1/artworks/';

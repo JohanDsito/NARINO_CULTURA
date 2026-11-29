@@ -106,36 +106,11 @@ class MarketplaceService {
     }
   }
 
-  /// Favoritos. El backend solo trae `artwork` (id) y `artwork_title`; el
-  /// resto (imagen, precio, estado, artista) se completa con la lista.
+  /// Favoritos. El backend ya manda título, precio, estado, imagen y artista de
+  /// cada obra: no hace falta volver a consultar el catálogo.
   Future<List<dynamic>> getFavorites() async {
     final r = await _dio.get(ApiConstants.favorites);
-    final List<dynamic> raw = r.data is List
-        ? r.data as List
-        : (r.data['results'] as List? ?? []);
-    final favs = raw.whereType<Map>().map((e) => e.cast<String, dynamic>()).toList();
-
-    String idDe(Map<String, dynamic> f) =>
-        (f['artwork'] ?? f['artwork_id'] ?? '').toString();
-
-    final obras = await _artworksById(
-      favs.map(idDe).where((id) => id.isNotEmpty).toSet(),
-    );
-    return favs.map((fav) {
-      final base = Map<String, dynamic>.from(fav);
-      final obra = obras[idDe(fav)];
-      if (obra != null) {
-        base['artista_nombre'] = obra['artista_nombre']?.toString() ??
-            _nameFromSlug(obra['artist_slug']?.toString());
-        base['status'] = obra['status'];
-        base['price'] = obra['price'];
-        base['main_image_url'] = obra['main_image_url'];
-        if ((base['artwork_title']?.toString() ?? '').isEmpty) {
-          base['title'] = obra['title'];
-        }
-      }
-      return base;
-    }).toList();
+    return r.data is List ? r.data as List : (r.data['results'] as List? ?? []);
   }
 
   Future<void> addFavorite(String obraId) async {
