@@ -14,9 +14,9 @@ El proyecto hace parte de la solucion academica de Ingenieria de Software de la 
 | Catalogo de obras | Listado de obras, busqueda, filtros, detalle, favoritos, publicacion y edicion de obras. |
 | Marketplace | Tienda, carrito, checkout, resultado de pago, historial de compras, historial de ventas y detalle de pedidos. |
 | Subastas | Listado, detalle, historial, creacion de subastas y pujas en tiempo real por WebSocket. |
-| Eventos culturales | Agenda de eventos, detalle, publicacion, mapa con OpenStreetMap y preferencias de notificacion. |
-| Perfil | Perfil propio, edicion, portafolio, artistas seguidos, sesiones activas, cambio de correo, eliminacion de cuenta, estadisticas y politica de privacidad. |
-| Inteligencia artificial | Chatbot cultural, recomendaciones de obras, recomendaciones de eventos y estadisticas para artistas. |
+| Eventos culturales | Agenda de eventos, detalle, publicacion, mapa con OpenStreetMap. |
+| Perfil | Perfil propio, edicion, artistas seguidos, cambio de contrasena, eliminacion de cuenta, estadisticas y politica de privacidad. |
+| Inteligencia artificial | Chatbot cultural y recomendaciones de obras y eventos a partir del catalogo real. |
 | Musicos | Listado de musicos, detalle por slug, publicacion de obras musicales, seguimiento y resenas. |
 | Descubrimiento musical | Recomendaciones musicales consumidas desde el backend. |
 | Notificaciones | Centro de notificaciones, contador de no leidas, marcar como leida y marcar todas como leidas. |
@@ -33,8 +33,7 @@ El proyecto hace parte de la solucion academica de Ingenieria de Software de la 
 - web_socket_channel para subastas en tiempo real.
 - cached_network_image para cache de imagenes remotas.
 - flutter_map y latlong2 para mapas con OpenStreetMap.
-- table_calendar para vistas de calendario.
-- image_picker, photo_view, video_player, share_plus y url_launcher para flujos multimedia y acciones externas.
+- image_picker, photo_view, share_plus y url_launcher para flujos multimedia y acciones externas.
 - google_fonts y tema propio para identidad visual.
 
 ---
@@ -58,13 +57,13 @@ lib/
 |   |-- artworks/              # Obras, catalogo, detalle y publicacion.
 |   |-- auctions/              # Subastas, pujas y WebSocket.
 |   |-- auth/                  # Login, registro y seguridad de acceso.
-|   |-- events/                # Eventos culturales y preferencias.
+|   |-- events/                # Eventos culturales.
 |   |-- home/                  # Pantalla principal.
 |   |-- marketplace/           # Tienda, carrito, pagos, favoritos y pedidos.
 |   |-- musicians/             # Perfil musical y obras musicales.
 |   |-- music_discovery/       # Recomendaciones musicales.
 |   |-- notifications/         # Notificaciones de usuario.
-|   `-- profile/               # Perfil, portafolio y seguridad de cuenta.
+|   `-- profile/               # Perfil y seguridad de cuenta.
 `-- shared/
     |-- models/                # Modelos reutilizables.
     `-- widgets/               # Widgets compartidos como ArtworkCard, AppAvatar y NcButton.

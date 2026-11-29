@@ -48,12 +48,12 @@ Novedades del backend que impactan la app:
 |---|---|---|---|
 | 1 | Notificaciones | `id` y `referenciaId` se parseaban como `int` pero son UUID → `id=0`, marcar leída fallaba | ✅ id String, ruta desde `data`, marcado optimista |
 | 2 | Notificaciones | `?no_leidas=true` funciona; no se usa `unread-count` para el badge | ✅ badge usa `unread-count/` |
-| 3 | Notificaciones | Preferencias de eventos (`event-preferences/`) no existen en backend | 🚫 (dejar local) |
+| 3 | Notificaciones | Preferencias de eventos (`event-preferences/`) no existen en backend | ✅ la pantalla y su respaldo local se quitaron de la app (limpieza 2026-11-29) |
 | 4 | Catálogo | Envía `categoria`, `tecnica`, `precio_min/max` y ordering en español (`precio`, `-creado_en`) → el backend los ignora | ✅ categorías reales del backend (id), ordering `price`/`-created_at`/`-views_count`, técnica y precio filtrados en la app |
 | 5 | Perfil | "Siguiendo" llama `users/me/following/` (404) → usar `artists/following/` + `musicians/following/` | ✅ artistas + músicos, navega a la pantalla correcta |
 | 6 | Perfil | `getMyProfile` recorre TODA la lista de artistas y TODAS las obras para contar | ✅ 1 petición `?mine=true` (count + slug); solo recorre artistas si no tiene obras |
-| 7 | Perfil | Portafolio (`artists/{id}/portfolio/`) no existe en backend | 🚫 |
-| 8 | Perfil/Seguridad | `change-email` y `sessions` no existen; `resend-verification` ya existe en main (#177) | ✅ reenvío con `{email}` · 🚫 correo y sesiones |
+| 7 | Perfil | Portafolio (`artists/{id}/portfolio/`) no existe en backend | ✅ se quitó de la app (PR #226) |
+| 8 | Perfil/Seguridad | `change-email` y `sessions` no existen; `resend-verification` ya existe en main (#177) | ✅ reenvío con `{email}` · cambio de correo y sesiones activas se quitaron de la app (limpieza 2026-11-29) |
 | 9 | Marketplace | Carrito/favoritos hacen 1 `GET /artworks/{id}` por ítem → infla vistas y gasta throttle | ✅ una consulta de lista. Además favoritos leía `artwork_id` (no existe) → nunca mostraba imagen/precio |
 | 10 | Marketplace | `orders/{id}/` no existe (ya hay fallback a la lista) | ✅ (fallback existente) |
 | 11 | Subastas | Tarjetas muestran "Obra"/"Artista" sin imagen: el serializer solo trae el UUID de la obra | ✅ se cruzan con la lista de obras (`EN_SUBASTA` y luego catálogo) |
@@ -62,7 +62,7 @@ Novedades del backend que impactan la app:
 | 14 | Subastas | WebSocket: revisar que el provider procese `snapshot` / `bid_placed` / `auction_closed` | ✅ puja en vivo se agrega a la lista, snapshot respeta estado, al cerrar se recarga para traer la orden |
 | 15 | Subastas | No había historial de pujas por REST | ✅ `GET /auctions/{id}/bids/` (#174) en el detalle |
 | 16 | Eventos | Cancelar inscripción (DELETE) no existe → 405 | ✅ mensaje claro; "ya inscrito" marca el estado. Falta endpoint en backend |
-| 17 | IA | `/ai/generate-description/` no existe; recomendaciones y artist-stats ya no hacen falta (la app usa datos reales) | 🚫 solo generar descripción (ruta corregida a `/api/v1/ai/…`) |
+| 17 | IA | `/ai/generate-description/` no existe; recomendaciones y artist-stats ya no hacen falta (la app usa datos reales) | ✅ se quitaron las rutas sin uso; la IA vive dentro de Django (`/api/v1/chat/` y `ai-enhance`) |
 | 18 | Músicos | Producción no envía `is_following` → el botón seguir arranca en "Seguir" | ✅ se deduce de `musicians/following/` (`seguidosProvider`) |
 | 19 | Artistas | `ArtistProfileSerializer` no traía `is_following` | ✅ en main (#176) |
 | 20 | Cuenta | Eliminar cuenta se bloqueaba si existía CUALQUIER subasta activa en la plataforma (`artista=me` ignorado) | ✅ solo cuenta las subastas propias |
@@ -173,7 +173,7 @@ Guía completa de color y componentes: **`docs/DISENO_CARNAVAL.md`**.
 - `shared/widgets/design/`: `CarnavalBackground`, `NcCard` (borde degradado en oscuro), `NcGlassHeader`, `NcBrand`, `NcIconButton`, `NcEventItem`, `NcTabBar`, `NcPressable`, `NcSectionHeader`.
 - Codemod: se quitó el AppBar fijo "oscuro + dorado" de 39 pantallas (ahora toman el tema). Las barras sobre imagen se dejaron igual.
 - Modo por defecto: **oscuro** (como el diseño). Botón ☀️/🌙 en el header de Inicio.
-- `test/_preview/home_preview_test.dart`: genera capturas PNG con la fuente real (se salta en la suite normal).
+- `test/_preview/*_captura.dart`: generan capturas PNG con la fuente real; no forman parte de la suite (ver `docs/DISENO_CARNAVAL.md`).
 
 ### Pantallas
 | Pantalla | Estado |
@@ -189,7 +189,7 @@ Guía completa de color y componentes: **`docs/DISENO_CARNAVAL.md`**.
 | Subastas (lista, detalle, crear, historial) | ✅ oro + tomate en vivo, cuenta regresiva propia, barra de puja con montos sugeridos |
 | Eventos (lista/calendario, detalle, publicar) | ✅ tomate, color por tipo, calendario compartido con Inicio |
 | Músicos / Detalle / Subir obra / Descubrimiento musical | ✅ azul, seguir confiable, reseñas y enlaces para escuchar |
-| Perfil: Mi perfil, público, editar, siguiendo, estadísticas, contraseña, eliminar cuenta, privacidad | ✅ portafolio, correo y sesiones quedan "Pronto" (sin backend) |
+| Perfil: Mi perfil, público, editar, siguiendo, estadísticas, contraseña, eliminar cuenta, privacidad | ✅ sin portafolio, cambio de correo ni sesiones activas (el backend no los tiene) |
 | Notificaciones | ✅ color por tipo, agrupadas por fecha, filtro sin leer |
 | Chatbot | ✅ bienvenida con sugerencias por color, burbujas, markdown, reintentar y nueva conversación |
 
@@ -221,8 +221,8 @@ Resultado: 355 archivos, ninguno con más de una clase, 83 líneas en promedio. 
 | Código muerto (alcance desde `main.dart`) | ✅ 5 archivos sin uso eliminados |
 | Rutas: cada `push`/`go` tiene su `GoRoute` | ✅ 50 rutas, ninguna rota |
 | Estrés: 320 px + texto al 130 % en todas las capturas | ✅ 6 desbordes corregidos (cabecera, pastillas, orden, evento, sugerencias del chat) |
-| Restos de la paleta vieja | ✅ avisos de eventos y piezas del detalle de obra migrados; quedan solo correo/sesiones/portafolio (ocultos como "Pronto") |
-| Avisos de eventos sin endpoint | ✅ guarda en el teléfono en vez de fallar |
+| Restos de la paleta vieja | ✅ avisos de eventos y piezas del detalle de obra migrados; sin restos pendientes |
+| Avisos de eventos sin endpoint | ✅ la pantalla se quitó en la limpieza de 2026-11-29 |
 | Sesión | ✅ una sola renovación concurrente; listo si el backend rota el refresh |
 | Nombre de la app en el teléfono | ✅ "Nariño Cultura" (era `narino_mobile`) |
 | Compilar APK | ⚠️ Android Studio trae **Java 25** y Gradle 8.12 no lo soporta. Con Java 21: `flutter config --jdk-dir "C:\Program Files\Java\jdk-21.0.11"` y luego `flutter build apk` |
@@ -252,7 +252,7 @@ datos límite (#119), compra sin instrucciones (#132), Android 7 y 14 (#134, #13
 
 ## Mejoras sugeridas 💡
 - ✅ Hecho en main (#172–#177): músicos, datos de subasta + pujas + filtros, cancelar inscripción, `seller_amount`, `/artists/me/`, filtros del catálogo, detalle de orden y reenvío de verificación. Ya conectado en la app.
-- Pendiente en backend: `ai/generate-description/`, `notifications/event-preferences/`, portafolio, `change-email`, `sessions` (contratos enviados al equipo).
+- Si algún día el backend suma portafolio, `change-email`, `sessions` o `notifications/event-preferences/`, se reabre su pantalla en la app (se quitaron en la limpieza de 2026-11-29).
 - Eliminar cuenta de artistas con ventas (ver #77): decidir si se anonimiza o se conserva la orden.
 - Archivos de build trackeados en git (`narino_mobile/android/build/...`) → sacarlos con `.gitignore`.
 
@@ -280,3 +280,4 @@ datos límite (#119), compra sin instrucciones (#132), Android 7 y 14 (#134, #13
 - 2026-11-06 — Inspección final: código muerto, rutas, estrés de letra grande, avisos de eventos, sesión y nombre de la app. Ver sección "Inspección final".
 - 2026-11-14 — Reorganización: una clase por archivo en toda la app (pantallas, kits, design system, modelos y providers); secciones grandes de 14 pantallas extraídas; diálogos y listas repetidas centralizados. Sin cambios de comportamiento: 365 pruebas OK.
 - 2026-11-16 — Casos de prueba MO-*: 8 arreglos (errores, sin conexión, sesión expirada, rejillas, favoritos, accesibilidad, paginación, reconexión). `flutter analyze` limpio, **412 pruebas OK** (47 nuevas). Ver sección "Casos de prueba MO-*".
+- 2026-11-29 — Limpieza del repositorio: se quitaron las 8 rutas que el backend no tiene y sus pantallas (cambio de correo, sesiones activas, avisos de eventos), dependencias sin uso, `.gitkeep` sobrantes y las capturas `_preview` pasaron a `*_captura.dart` (la suite queda con 0 pruebas omitidas).
