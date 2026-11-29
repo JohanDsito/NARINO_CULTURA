@@ -38,6 +38,12 @@ export async function verifyEmail(token: string): Promise<{ message: string }> {
   return { message: data.message ?? data.detail ?? 'Email verificado correctamente.' }
 }
 
+/** Reenvía el enlace de verificación. El servidor responde siempre lo mismo, exista o no la cuenta. */
+export async function resendVerification(email: string): Promise<{ message: string }> {
+  const { data } = await axiosInstance.post('/api/v1/auth/resend-verification/', { email })
+  return { message: data.message ?? data.detail ?? 'Si la cuenta existe, enviamos un nuevo enlace a tu correo.' }
+}
+
 export async function me(): Promise<User> {
   const { data } = await axiosInstance.get('/api/v1/users/me/')
   return normalizeUser(data) as User
@@ -120,6 +126,7 @@ export const authApi = {
   login,
   register,
   verifyEmail,
+  resendVerification,
   getMe: me,
   forgotPassword: requestPasswordReset,
   resetPassword: confirmPasswordReset,

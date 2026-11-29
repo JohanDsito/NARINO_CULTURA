@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 
-import { getApiErrorMessage, getServerDetail } from '@/utils/apiError'
+import { getApiErrorMessage, getServerDetail, isEmailNotVerifiedError } from '@/utils/apiError'
 
 function axiosError(data: unknown) {
   return {
@@ -75,5 +75,24 @@ describe('getServerDetail', () => {
     expect(getServerDetail(axiosError('texto'))).toBeNull()
     expect(getServerDetail({ isAxiosError: true })).toBeNull()
     expect(getServerDetail(new Error('x'))).toBeNull()
+  })
+})
+
+describe('isEmailNotVerifiedError', () => {
+  it('reconoce el rechazo del inicio de sesión por correo sin verificar', () => {
+    expect(
+      isEmailNotVerifiedError(axiosError({ non_field_errors: ['Debe verificar su email antes de iniciar sesión.'] })),
+    ).toBe(true)
+    expect(isEmailNotVerifiedError(axiosError({ detail: 'Debe verificar su correo antes de iniciar sesión.' }))).toBe(true)
+  })
+
+  it('usa primero el code estable del servidor, aunque el texto cambie', () => {
+    expect(isEmailNotVerifiedError(axiosError({ code: 'email_not_verified', detail: 'Cuenta pendiente.' }))).toBe(true)
+    expect(isEmailNotVerifiedError(axiosError({ code: 'otro', detail: 'Cuenta pendiente.' }))).toBe(false)
+  })
+
+  it('no confunde otros errores', () => {
+    expect(isEmailNotVerifiedError(axiosError({ non_field_errors: ['Credenciales inválidas.'] }))).toBe(false)
+    expect(isEmailNotVerifiedError(new Error('Debe verificar su email'))).toBe(false)
   })
 })

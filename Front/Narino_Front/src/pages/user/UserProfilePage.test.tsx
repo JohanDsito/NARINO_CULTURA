@@ -69,8 +69,35 @@ describe('UserProfilePage', () => {
     fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Anita' } })
     fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }))
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Perfil actualizado correctamente'))
-    expect(mockedUpdate.mock.calls[0][0]).toEqual({ first_name: 'Anita', last_name: 'Paz', phone: '300' })
+    // El teléfono no cambió: no se reenvía
+    expect(mockedUpdate.mock.calls[0][0]).toEqual({ first_name: 'Anita', last_name: 'Paz' })
     expect(useAuthStore.getState().user?.first_name).toBe('Anita')
+  })
+
+  it('si cambia el teléfono lo envía recortado; si es inválido muestra el mensaje y no envía', async () => {
+    mockedUpdate.mockResolvedValue({ ...USER, phone: '3001234567' })
+    renderWithProviders(<UserProfilePage />)
+    const phone = screen.getByLabelText('Teléfono')
+
+    fireEvent.change(phone, { target: { value: '-------' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }))
+    expect(await screen.findByText('Escribe un teléfono válido (7 a 15 dígitos)')).toBeInTheDocument()
+    expect(mockedUpdate).not.toHaveBeenCalled()
+
+    fireEvent.change(phone, { target: { value: ' 3001234567 ' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }))
+    await waitFor(() => expect(mockedUpdate).toHaveBeenCalledTimes(1))
+    expect(mockedUpdate.mock.calls[0][0]).toEqual({ first_name: 'Ana', last_name: 'Paz', phone: '3001234567' })
+  })
+
+  it('una cuenta con un teléfono viejo fuera de la regla puede guardar el resto del perfil', async () => {
+    useAuthStore.setState({ user: { ...USER, phone: '12' } })
+    mockedUpdate.mockResolvedValue({ ...USER, phone: '12', last_name: 'Otro' })
+    renderWithProviders(<UserProfilePage />)
+    fireEvent.change(screen.getByLabelText('Apellido'), { target: { value: 'Otro' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }))
+    await waitFor(() => expect(mockedUpdate).toHaveBeenCalledTimes(1))
+    expect(mockedUpdate.mock.calls[0][0]).toEqual({ first_name: 'Ana', last_name: 'Otro' })
   })
 
   it('valida que nombre y apellido sean obligatorios', async () => {

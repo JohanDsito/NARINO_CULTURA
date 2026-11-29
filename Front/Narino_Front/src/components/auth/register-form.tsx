@@ -1,4 +1,5 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useMutation } from '@tanstack/react-query'
 import { useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
@@ -8,6 +9,7 @@ import { toast } from 'sonner'
 import { register as registerApi } from '@/api/auth.api'
 import type { Role } from '@/types'
 import { mapRoleToBackendRole } from '@/types'
+import { ResendVerificationButton } from '@/components/auth/resend-verification-button'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -19,20 +21,25 @@ import {
   PASSWORD_MISMATCH_MESSAGE,
   passwordField,
 } from '@/utils/passwordRules'
+import { PHONE_MESSAGE, isValidPhone } from '@/utils/phone'
 import { setPendingArtistProfile } from '@/utils/pendingArtistProfile'
 
+
+// Nombre y apellido: los dos obligatorios y de 2 caracteres como mínimo (igual que en la app)
+const NAME_MIN_MESSAGE = 'El nombre debe tener al menos 2 caracteres.'
+const LAST_NAME_MIN_MESSAGE = 'El apellido debe tener al menos 2 caracteres.'
 
 const schema = z
   .object({
     email: z.string().email('Ingresa un email válido.'),
     password: passwordField,
     confirmPassword: passwordField,
-    firstName: z.string().min(1, 'El nombre es obligatorio.'),
-    lastName: z.string().min(1, 'El apellido es obligatorio.'),
+    firstName: z.string().trim().min(2, NAME_MIN_MESSAGE),
+    lastName: z.string().trim().min(2, LAST_NAME_MIN_MESSAGE),
     role: z.enum(['buyer', 'artist'] as const satisfies readonly Role[], {
       message: 'Selecciona un tipo de usuario.',
     }),
-    phone: z.string().optional(),
+    phone: z.string().refine(isValidPhone, PHONE_MESSAGE).optional(),
     avatarUrl: z.string().url('Debe ser una URL válida.').optional().or(z.literal('')),
     artisticName: z.string().optional(),
     discipline: z.string().optional(),
@@ -71,7 +78,8 @@ const schema = z
 type FormValues = z.infer<typeof schema>
 
 export function RegisterForm() {
-  const navigate = useNavigate()
+  // Con la cuenta creada, la pantalla pasa a "revisa tu correo" y permite reenviar el enlace de verificación
+  const [registered, setRegistered] = useState<{ email: string; message: string } | null>(null)
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -109,13 +117,14 @@ export function RegisterForm() {
         password: values.password,
         first_name: values.firstName,
         last_name: values.lastName,
+        phone: values.phone?.trim() || undefined,
         role: mapRoleToBackendRole(values.role),
         accept_privacy_policy: values.termsAccepted,
       })
     },
-    onSuccess: (data) => {
+    onSuccess: (data, values) => {
       toast.success('Registro exitoso.', { description: data.message })
-      navigate('/login', { replace: true })
+      setRegistered({ email: values.email, message: data.message })
     },
     onError: (err) => {
       toast.error(getApiErrorMessage(err))
@@ -127,6 +136,21 @@ export function RegisterForm() {
     handleSubmit,
     formState: { errors },
   } = form
+
+  if (registered) {
+    return (
+      <div className="space-y-4 text-center" role="status">
+        <h4 className="text-lg font-extrabold text-text-primary">Cuenta creada</h4>
+        <p className="text-sm text-text-secondary">
+          {registered.message}
+        </p>
+        <ResendVerificationButton email={registered.email} />
+        <Button asChild className="w-full">
+          <Link to="/login">Ir a iniciar sesión</Link>
+        </Button>
+      </div>
+    )
+  }
 
   return (
     <form
@@ -211,7 +235,8 @@ export function RegisterForm() {
         </div>
         <div className="space-y-1">
           <Label htmlFor="phone" className="text-xs font-medium">Teléfono (opt.)</Label>
-          <Input id="phone" autoComplete="tel" {...register('phone')} />
+          <Input id="phone" type="tel" autoComplete="tel" {...register('phone')} />
+          {errors.phone ? <p className="text-xs text-error">{errors.phone.message}</p> : null}
         </div>
       </div>
 

@@ -92,7 +92,7 @@ describe('Navbar', () => {
 
     expect(
       screen.getByRole('link', {
-        name: /iniciar sesión/i,
+        name: 'Iniciar sesión',
       }),
     ).toHaveAttribute(
       'href',

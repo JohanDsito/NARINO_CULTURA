@@ -311,6 +311,13 @@ describe('auth.api', () => {
     // Sin los tokens nuevos la sesión de este dispositivo no se puede conservar
     http.patch.mockReturnValueOnce(ok({ detail: 'hecho' }))
     await expect(auth.changePassword('vieja', 'nueva')).rejects.toThrow('Respuesta de autenticación inválida.')
+    http.post.mockReturnValueOnce(ok({ detail: 'enviado' }))
+    expect(await auth.resendVerification('a@b.c')).toEqual({ message: 'enviado' })
+    expect(http.post).toHaveBeenLastCalledWith('/api/v1/auth/resend-verification/', { email: 'a@b.c' })
+    http.post.mockReturnValueOnce(ok({ message: 'm' }))
+    expect((await auth.resendVerification('a@b.c')).message).toBe('m')
+    http.post.mockReturnValueOnce(ok({}))
+    expect((await auth.resendVerification('a@b.c')).message).toBe('Si la cuenta existe, enviamos un nuevo enlace a tu correo.')
   })
 
   it('actualizar perfil, subir avatar y eliminar cuenta', async () => {

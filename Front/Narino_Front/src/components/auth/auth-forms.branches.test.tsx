@@ -158,8 +158,8 @@ describe('RegisterForm: validaciones y perfil de artista', () => {
     renderWithProviders(<RegisterForm />)
     fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'mal' } })
     fireEvent.submit(screen.getByRole('form', { name: 'Formulario de registro' }))
-    expect(await screen.findByText('El nombre es obligatorio.')).toBeInTheDocument()
-    expect(screen.getByText('El apellido es obligatorio.')).toBeInTheDocument()
+    expect(await screen.findByText('El nombre debe tener al menos 2 caracteres.')).toBeInTheDocument()
+    expect(screen.getByText('El apellido debe tener al menos 2 caracteres.')).toBeInTheDocument()
     expect(screen.getByText('Ingresa un email válido.')).toBeInTheDocument()
     expect(screen.getByText('Debes aceptar los términos y la política de privacidad.')).toBeInTheDocument()
     expect(mockedRegister).not.toHaveBeenCalled()
@@ -175,7 +175,7 @@ describe('RegisterForm: validaciones y perfil de artista', () => {
     expect(mockedRegister).not.toHaveBeenCalled()
   })
 
-  it('una artista queda con su perfil pendiente (recortado, con categoría y ciudad) y vuelve al login', async () => {
+  it('una artista queda con su perfil pendiente (recortado, con categoría y ciudad) y muestra la pantalla de cuenta creada', async () => {
     mockedRegister.mockResolvedValue({ message: 'Revisa tu correo' })
     renderWithProviders(<RegisterForm />, { route: '/register', path: '/register' })
     fillBase()
@@ -187,7 +187,8 @@ describe('RegisterForm: validaciones y perfil de artista', () => {
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Registro exitoso.', { description: 'Revisa tu correo' }))
     expect(getPendingArtistProfile()).toEqual({ artistic_name: 'Ana Art', discipline: 'Pintura', city: 'Pasto' })
     expect(mockedRegister.mock.calls[0][0]).toMatchObject({ role: 'ARTISTA', first_name: 'Ana', last_name: 'Paz' })
-    await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/login'))
+    expect(await screen.findByText('Cuenta creada')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Ir a iniciar sesión' })).toHaveAttribute('href', '/login')
   })
 
   it('una visitante no deja perfil pendiente', async () => {

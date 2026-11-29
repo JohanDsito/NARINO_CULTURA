@@ -15,11 +15,12 @@ import { Label } from '@/components/ui/label'
 import { ROLE_LABELS } from '@/constants/labels'
 import { useAuthStore } from '@/store/authStore'
 import { getApiErrorMessage } from '@/utils/apiError'
+import { PHONE_MESSAGE, isValidPhone } from '@/utils/phone'
 
 const schema = z.object({
   first_name: z.string().trim().min(1, 'Requerido'),
   last_name: z.string().trim().min(1, 'Requerido'),
-  phone: z.string().trim().optional(),
+  phone: z.string().trim(),
 })
 
 type FormData = z.infer<typeof schema>
@@ -32,7 +33,8 @@ export default function UserProfilePage() {
     register,
     handleSubmit,
     reset,
-    formState: { errors, isDirty },
+    setError,
+    formState: { errors, isDirty, dirtyFields },
   } = useForm<FormData>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -43,7 +45,7 @@ export default function UserProfilePage() {
   })
 
   const updateMutation = useMutation({
-    mutationFn: (data: FormData) => updateMe(data),
+    mutationFn: (data: Partial<FormData>) => updateMe(data),
     onSuccess: (freshUser) => {
       updateUser(freshUser)
       reset({
@@ -64,6 +66,17 @@ export default function UserProfilePage() {
     },
     onError: (error) => toast.error(getApiErrorMessage(error)),
   })
+
+  // El teléfono solo se envía (y se valida) si la persona lo cambió: una cuenta con un teléfono viejo fuera de la
+  // regla puede guardar el resto del perfil
+  const onSubmit = ({ phone, ...rest }: FormData) => {
+    const phoneChanged = Boolean(dirtyFields.phone)
+    if (phoneChanged && !isValidPhone(phone)) {
+      setError('phone', { message: PHONE_MESSAGE })
+      return
+    }
+    updateMutation.mutate(phoneChanged ? { ...rest, phone } : rest)
+  }
 
   if (!user) return null
 
@@ -94,7 +107,7 @@ export default function UserProfilePage() {
           </div>
 
           {/* Formulario de edición */}
-          <form onSubmit={handleSubmit((data) => updateMutation.mutate(data))} className="space-y-5">
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="first_name">Nombre</Label>
@@ -115,6 +128,7 @@ export default function UserProfilePage() {
             <div className="space-y-1.5">
               <Label htmlFor="phone">Teléfono</Label>
               <Input id="phone" type="tel" placeholder="+57 300 000 0000" {...register('phone')} />
+              {errors.phone ? <p className="font-body text-[12px] text-error">{errors.phone.message}</p> : null}
             </div>
 
             <Button
