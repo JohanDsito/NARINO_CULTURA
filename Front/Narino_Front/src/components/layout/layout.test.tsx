@@ -21,6 +21,7 @@ describe('Footer', () => {
     expect(screen.getByText('Un proyecto de UCC y Corpocarnaval')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Artistas' })).toHaveAttribute('href', '/artists')
     expect(screen.getByRole('link', { name: 'Marketplace' })).toHaveAttribute('href', '/marketplace')
+    expect(screen.getByRole('link', { name: 'Política de privacidad' })).toHaveAttribute('href', '/privacidad')
     expect(screen.getByRole('link', { name: 'Instagram' })).toHaveAttribute('href', 'https://www.instagram.com/')
     expect(screen.getByRole('link', { name: 'TikTok' })).toHaveAttribute('target', '_blank')
   })

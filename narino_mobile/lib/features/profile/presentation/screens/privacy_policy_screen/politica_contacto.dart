@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../../core/utils/storage_utils.dart';
+
 /// Correo para ejercer los derechos sobre los datos personales.
+// TODO(usuaria): correo real de privacidad pendiente (este es provisional).
 const kCorreoPrivacidad = 'privacidad@nariniocultura.edu.co';
 
 /// Abre un correo a [kCorreoPrivacidad] con la plantilla ARCO.
@@ -29,4 +33,19 @@ Future<void> escribirAPrivacidad(BuildContext context) async {
   ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
       content: Text('No encontramos una app de correo. Copiamos la '
           'dirección para que la pegues.')));
+}
+
+/// Lleva a eliminar la cuenta. La política se lee sin sesión, pero la pantalla
+/// de eliminación exige una: sin sesión se avisa y se lleva al inicio de sesión.
+Future<void> irAEliminarCuenta(BuildContext context) async {
+  final conSesion = await StorageUtils.hasToken();
+  if (!context.mounted) return;
+  if (conSesion) {
+    context.push('/profile/delete-account');
+    return;
+  }
+  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+      content: Text('Inicia sesión para eliminar tu cuenta desde la app. Si '
+          'no puedes entrar, escríbenos al correo de privacidad.')));
+  context.push('/login');
 }

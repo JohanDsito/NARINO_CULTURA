@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useMutation } from '@tanstack/react-query'
 import { useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
@@ -245,7 +245,14 @@ export function RegisterForm() {
             className="mt-1 h-4 w-4 rounded border-border text-tierra focus:ring-tierra"
             {...register('termsAccepted')}
           />
-          <span>Acepto los términos y la política de privacidad.</span>
+          <span>
+            Acepto los términos y la{' '}
+            <Link to="/privacidad" target="_blank" rel="noreferrer" className="underline hover:text-text-primary">
+              política de privacidad
+              <span className="sr-only"> (se abre en otra pestaña)</span>
+            </Link>
+            .
+          </span>
         </label>
         {errors.termsAccepted ? (
           <p className="text-xs text-error">{errors.termsAccepted.message}</p>

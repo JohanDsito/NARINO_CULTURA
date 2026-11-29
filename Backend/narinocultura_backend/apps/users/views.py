@@ -25,6 +25,7 @@ from apps.users.serializers import (
 )
 from apps.users.token_serializers import ActiveUserTokenRefreshSerializer
 from services.email_service import EmailService
+from services.notification_service import NotificationService
 from utils.throttling import AuthAnonThrottle, PasswordResetThrottle, ResendVerificationThrottle
 
 logger = logging.getLogger(__name__)
@@ -290,6 +291,8 @@ class DeleteAccountAPIView(APIView):
 
         try:
             with transaction.atomic():
+                # El registro de notificaciones se conserva, pero sin el correo ni el nombre de esta persona
+                NotificationService.scrub_person(user_email)
                 # Eliminar el usuario (CASCADE se encarga de los datos relacionados)
                 request.user.delete()
 
