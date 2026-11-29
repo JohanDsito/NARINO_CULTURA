@@ -120,8 +120,8 @@ class PaymentService:
         """Un correo por artista con sus obras de la orden y su subtotal (la bandeja ya lo avisa)."""
         by_artist = {}
         # Orden alfabético: el correo lista las obras siempre igual
-        for item in order.items.select_related("artwork__artist__user").order_by("artwork__title"):
-            by_artist.setdefault(item.artwork.artist.user, []).append(item)
+        for item in order.items.exclude(seller=None).select_related("seller").order_by("artwork_title"):
+            by_artist.setdefault(item.seller, []).append(item)
         for user, items in by_artist.items():
             NotificationService.send(
                 "ARTWORK_SOLD",
@@ -129,7 +129,7 @@ class PaymentService:
                     "order_id": str(order.id),
                     "artist_email": user.email,
                     "artist_name": f"{user.first_name} {user.last_name}".strip() or user.email,
-                    "artworks": [item.artwork.title for item in items],
+                    "artworks": [item.artwork_title for item in items],
                     "seller_amount": str(sum(item.price for item in items)),
                 },
                 user=user,
@@ -210,13 +210,14 @@ class PaymentService:
 
         order.status = new_order_status
         order.save(update_fields=["status", "updated_at"])
+        # Una obra eliminada (artwork NULL) ya no tiene estado que actualizar: la orden conserva su copia
         if new_order_status == Order.Status.PAGADO:
-            for item in order.items.all():
+            for item in order.items.exclude(artwork=None).select_related("artwork"):
                 item.artwork.status = Artwork.Status.VENDIDA
                 item.artwork.save(update_fields=["status", "updated_at"])
             PaymentService._notify_artists_of_sale(order)
         elif new_order_status == Order.Status.CANCELADO:
-            for item in order.items.all():
+            for item in order.items.exclude(artwork=None).select_related("artwork"):
                 if item.artwork.status == Artwork.Status.INACTIVA:
                     item.artwork.status = Artwork.Status.DISPONIBLE
                     item.artwork.save(update_fields=["status", "updated_at"])

@@ -114,16 +114,17 @@ class AdminUserDetailTests(APITestCase):
         r = self.client.get(f"{USERS_URL}00000000-0000-0000-0000-000000000000/")
         self.assertEqual(r.status_code, 404)
 
-    def test_delete_artist_with_sold_artworks_returns_conflict(self):
+    def test_delete_artist_with_sold_artworks_keeps_the_order_without_the_seller(self):
         artwork = ArtworkFactory(status="VENDIDA")
         order = Order.objects.create(buyer=UserFactory(), total_amount=Decimal("150000.00"))
-        OrderItem.objects.create(order=order, artwork=artwork, price=Decimal("150000.00"))
-        self.client.raise_request_exception = False
+        item = OrderItem.objects.create(order=order, artwork=artwork, price=Decimal("150000.00"))
+        title, artist_name = artwork.title, artwork.artist.artistic_name
         r = self.client.delete(f"{USERS_URL}{artwork.artist.user_id}/")
-        self.assertEqual(r.status_code, 409)
-        self.assertEqual(r.data["code"], "user_has_sales")
-        self.assertTrue(User.objects.filter(id=artwork.artist.user_id).exists())
-        self.assertTrue(OrderItem.objects.filter(order=order).exists())
+        self.assertEqual(r.status_code, 204)
+        self.assertFalse(User.objects.filter(id=artwork.artist.user_id).exists())
+        item.refresh_from_db()
+        self.assertEqual((item.artwork, item.seller), (None, None))
+        self.assertEqual((item.artwork_title, item.artist_name), (title, artist_name))
 
     def test_admin_cannot_remove_own_admin_role(self):
         url = f"{USERS_URL}{self.admin.id}/"

@@ -1,7 +1,6 @@
 import logging
 
 from django.db import transaction
-from django.db.models import ProtectedError
 from django.http import HttpResponse
 from rest_framework import generics, status
 from rest_framework.exceptions import ValidationError
@@ -26,6 +25,7 @@ from apps.users.serializers import (
 from apps.users.token_serializers import ActiveUserTokenRefreshSerializer
 from services.email_service import EmailService
 from services.notification_service import NotificationService
+from utils.exceptions import PaymentInProgressError
 from utils.throttling import AuthAnonThrottle, PasswordResetThrottle, ResendVerificationThrottle
 
 logger = logging.getLogger(__name__)
@@ -264,8 +264,8 @@ class DeleteAccountAPIView(APIView):
 
     def delete(self, request):
         """
-        Elimina la cuenta del usuario actual. Sus compras se conservan (Order.buyer queda en NULL con
-        una copia del nombre y el correo) porque son el historial de ventas de los artistas.
+        Elimina la cuenta del usuario actual. Las órdenes se conservan como soporte del pago: Order.buyer,
+        OrderItem.seller y OrderItem.artwork quedan en NULL y la orden guarda la copia del comprador y de la obra.
 
         Request body:
         {
@@ -302,24 +302,17 @@ class DeleteAccountAPIView(APIView):
                 {
                     "detail": "Tu cuenta ha sido eliminada permanentemente.",
                     "message": (
-                        "Los datos de tu perfil fueron eliminados. Tus compras se conservan en el historial "
-                        "de ventas de los artistas, con tu nombre y correo, como soporte de los pagos."
+                        "Los datos de tu perfil fueron eliminados. Las órdenes de compra se conservan, con tu "
+                        "nombre y correo cuando eres el comprador, como soporte de los pagos."
                     ),
                 },
                 status=status.HTTP_204_NO_CONTENT,
             )
-        except ProtectedError:
-            # Las obras vendidas están protegidas por OrderItem: el historial de ventas debe conservarse,
-            # así que reintentar nunca funcionaría (antes respondía 500 "Intenta más tarde").
-            logger.info(f"Usuario {user_email} (ID: {user_id}) no puede eliminar su cuenta: tiene ventas.")
+        except PaymentInProgressError as exc:
+            # Una obra tiene un pago en curso: la cuenta no se toca (la transacción se revirtió); reintentar luego
+            logger.info(f"Usuario {user_email} (ID: {user_id}) no puede eliminar su cuenta aún: hay un pago en curso.")
             return Response(
-                {
-                    "detail": (
-                        "No puedes eliminar tu cuenta porque tienes obras vendidas: el historial de ventas "
-                        "debe conservarse. Escríbele al administrador para desactivarla."
-                    ),
-                    "code": "account_has_sales",
-                },
+                {"detail": str(exc.detail), "code": exc.default_code},
                 status=status.HTTP_409_CONFLICT,
             )
         except Exception as e:

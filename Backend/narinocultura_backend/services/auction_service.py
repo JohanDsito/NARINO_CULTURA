@@ -235,7 +235,7 @@ class AuctionService:
                     continue
                 order.status = Order.Status.CANCELADO
                 order.save(update_fields=["status", "updated_at"])
-                for item in order.items.select_related("artwork"):
+                for item in order.items.select_related("artwork").exclude(artwork=None):
                     if item.artwork.status == Artwork.Status.INACTIVA:
                         item.artwork.status = Artwork.Status.DISPONIBLE
                         item.artwork.save(update_fields=["status", "updated_at"])
