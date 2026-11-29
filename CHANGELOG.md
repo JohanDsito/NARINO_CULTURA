@@ -3,6 +3,45 @@
 Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang/es/). Cada versión es una etiqueta
 `vX.Y.Z` sobre `main`, la rama que está en producción. El flujo de trabajo está en [docs/FLUJO_GIT.md](docs/FLUJO_GIT.md).
 
+## [1.4.1] — 2026-11-30
+
+Cierra lo que faltaba para que la política de privacidad diga la verdad y se pueda publicar en Google Play (#226). **Hay dos migraciones** (ver Despliegue).
+
+### Privacidad y datos (cambia el comportamiento en producción)
+
+- **Las cuentas y obras con ventas se eliminan de verdad.** Antes, eliminar la cuenta de quien vendió algo respondía 409 y la política ofrecía "desactivar".
+  - La orden guarda una copia del título de la obra, del nombre artístico y del vendedor.
+  - Las órdenes pagadas se conservan sin datos de contacto del vendedor; las pendientes sin pago iniciado se cancelan.
+- **Si alguien está pagando la obra, el borrado responde 409 `payment_in_progress`** y no cambia nada, también en `/admin/`. Así no queda un cobro sin obra.
+- **Plazos de conservación**, con una tarea diaria a las 3:30:
+  - registros de actividad y de notificaciones: 1 año;
+  - órdenes y pagos: 10 años desde su última actualización (art. 60 C. Co. y art. 28 Ley 962 de 2005).
+- **Constancia de aceptación de la política:** el registro exige `accept_privacy_policy` y guarda la versión y la fecha. Las cuentas anteriores quedan sin constancia y siguen funcionando.
+- **Política de privacidad v1.3** (30 de noviembre de 2026) en la web y en la app.
+
+### Web y app
+
+- El registro envía la aceptación de la política.
+- Las órdenes muestran la copia de la obra aunque esta se haya eliminado.
+- Se muestra el mensaje de pago en curso.
+- **App:** se quitó el portafolio a medio hacer, que llamaba a `/artists/{id}/portfolio/`, un endpoint que no existe. Versión `1.4.1+5`.
+
+### Pruebas
+
+- Backend: **952 pruebas**, 100 % de cobertura con ramas.
+- Web: **682 pruebas**, 100 % en las 4 métricas.
+- App: **1997 pruebas**, 100 % en líneas y ramas. Además, los 90 generadores de capturas de `test/_preview`, que se omiten a propósito.
+
+### Despliegue
+
+- **Migraciones:**
+  - `marketplace/0006_copia_de_obra_en_la_orden`: copia los datos de la obra en las órdenes existentes. Solo se puede revertir mientras no haya órdenes con la obra en NULL.
+  - `users/0003_constancia_de_consentimiento`.
+  - Los campos nuevos tienen `db_default`, así que el contenedor anterior sigue funcionando mientras dura el despliegue.
+- **El worker espera a que `web` termine `migrate`** antes de arrancar Celery (`Backend/scripts/esperar_migraciones.sh`).
+- **APK 1.4.0 de prueba:** registrarse desde ella falla con el mensaje "Actualiza la app para registrarte".
+- **Web:** la guía para publicarla en Cloudflare Pages está en `docs/DESPLIEGUE_WEB.md`. Sigue sin publicar.
+
 ## [1.4.0] — 2026-11-29
 
 Esta versión trae:
@@ -198,6 +237,7 @@ en el repositorio principal, completa funcionalidades que el backend ya ofrecía
 - El panel `/admin/` de producción vuelve a funcionar: faltaba `collectstatic` (#180).
 - El CI exige cobertura del 95 % con ramas y del 90 % en cada módulo crítico (#180).
 
+[1.4.1]: https://github.com/JohanDsito/NARINO_CULTURA/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/JohanDsito/NARINO_CULTURA/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/JohanDsito/NARINO_CULTURA/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/JohanDsito/NARINO_CULTURA/compare/v1.1.0...v1.2.0
