@@ -27,7 +27,12 @@ test.describe('Subasta en tiempo real', () => {
 
       // B ve la puja sin recargar: llega por el WebSocket
       await expect(observadora.page.getByText('Pujas recientes')).toBeVisible({ timeout: 15_000 })
-      await expect(observadora.page.getByText(/Nueva puja/).first()).toBeVisible()
+      // La puja queda en la lista (el aviso "Nueva puja" es un toast que desaparece solo a los pocos
+      // segundos: en un navegador lento ya no está cuando la prueba llega a mirarlo).
+      const montoConSeparadores = String(monto).replace(/\B(?=(\d{3})+(?!\d))/g, '[.,\\s]?')
+      await expect(
+        observadora.page.locator('h3', { hasText: 'Pujas recientes' }).locator('xpath=following-sibling::div[1]/div[1]'),
+      ).toContainText(new RegExp(montoConSeparadores))
       expect(await precioActual(subasta.id)).toBe(monto)
     } finally {
       await observadora.context.close()
