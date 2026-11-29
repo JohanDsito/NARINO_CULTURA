@@ -71,10 +71,10 @@ describe('Navbar: casos de borde', () => {
     expect(screen.getByRole('link', { name: 'Mi panel' })).toHaveAttribute('href', '/dashboard')
   })
 
-  it('menú móvil sin sesión: ofrece Ingresar y se cierra al elegirlo', () => {
+  it('menú móvil sin sesión: ofrece Iniciar sesión y se cierra al elegirlo', () => {
     renderWithProviders(<Navbar />)
     fireEvent.click(screen.getByRole('button', { name: 'Abrir menú' }))
-    const logins = screen.getAllByRole('link', { name: 'Ingresar' })
+    const logins = screen.getAllByRole('link', { name: 'Iniciar sesión' })
     expect(logins.length).toBeGreaterThan(0)
     fireEvent.click(logins[logins.length - 1])
     expect(screen.getByRole('button', { name: 'Abrir menú' })).toBeInTheDocument()

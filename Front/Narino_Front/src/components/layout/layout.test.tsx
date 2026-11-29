@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 
 import { AppLayout } from '@/components/layout/app-layout'
 import { ErrorBoundary } from '@/components/layout/error-boundary'
+import { BrandMark } from '@/components/layout/brand-mark'
 import { Footer } from '@/components/layout/footer'
 import { PageLoader } from '@/components/layout/page-loader'
 import { PageShell } from '@/components/layout/page-shell'
@@ -19,11 +20,28 @@ describe('Footer', () => {
   it('muestra la marca, los enlaces del sitio y las redes sociales', () => {
     renderWithProviders(<Footer />)
     expect(screen.getByText('Un proyecto de UCC y Corpocarnaval')).toBeInTheDocument()
+    expect(
+      screen.getByText('Plataforma cultural de Nariño: obras, subastas, eventos y música de artistas nariñenses.'),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Catálogo' })).toHaveAttribute('href', '/artworks')
     expect(screen.getByRole('link', { name: 'Artistas' })).toHaveAttribute('href', '/artists')
-    expect(screen.getByRole('link', { name: 'Marketplace' })).toHaveAttribute('href', '/marketplace')
+    expect(screen.getByRole('link', { name: 'Tienda' })).toHaveAttribute('href', '/marketplace')
     expect(screen.getByRole('link', { name: 'Política de privacidad' })).toHaveAttribute('href', '/privacidad')
     expect(screen.getByRole('link', { name: 'Instagram' })).toHaveAttribute('href', 'https://www.instagram.com/')
     expect(screen.getByRole('link', { name: 'TikTok' })).toHaveAttribute('target', '_blank')
+  })
+})
+
+describe('BrandMark', () => {
+  it('dibuja la "N" de la marca, escondida a los lectores de pantalla, con el tamaño y el radio pedidos', () => {
+    const { container, rerender } = render(<BrandMark />)
+    const mark = container.firstElementChild as HTMLElement
+    expect(mark).toHaveTextContent('N')
+    expect(mark).toHaveAttribute('aria-hidden', 'true')
+    expect(mark).toHaveClass('nc-brand')
+    expect(mark).toHaveStyle({ width: '32px', height: '32px', fontSize: '16px' })
+    rerender(<BrandMark size={48} />)
+    expect(container.firstElementChild).toHaveStyle({ width: '48px', height: '48px', fontSize: '24px' })
   })
 })
 
