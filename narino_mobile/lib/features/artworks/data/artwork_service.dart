@@ -124,6 +124,18 @@ class ArtworkService {
     await _dio.delete(url);
   }
 
+  /// Pide a la IA mejorar la obra (`POST /artworks/{id}/ai-enhance/`). Solo
+  /// el dueño puede hacerlo; el servidor guarda `ai_description` y `ai_tags` y
+  /// los devuelve.
+  Future<Map<String, dynamic>> enhanceWithAi(String id,
+      {bool regenerateDescription = false}) async {
+    final url = ApiConstants.artworkAiEnhance.replaceAll('{id}', id);
+    final response = await _dio
+        .post(url, data: {'regenerate_description': regenerateDescription});
+    final data = response.data;
+    return data is Map ? data.cast<String, dynamic>() : const {};
+  }
+
   String _mapOrden(String orden) {
     switch (orden) {
       case 'precio_asc':

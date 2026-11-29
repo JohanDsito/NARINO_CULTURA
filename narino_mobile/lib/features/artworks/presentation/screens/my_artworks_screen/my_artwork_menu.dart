@@ -1,17 +1,23 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../../../../../core/theme/nc_theme.dart';
+import 'accion_obra.dart';
 
 class MyArtworkMenu extends StatelessWidget {
   const MyArtworkMenu({
     super.key,
-    required this.disponible,
+    required this.puedeSubastar,
+    required this.puedeEliminar,
     required this.onEdit,
     required this.onAuction,
     required this.onDelete,
   });
 
-  final bool disponible;
+  /// Solo una obra disponible puede salir a subasta.
+  final bool puedeSubastar;
+
+  /// Se puede eliminar una obra disponible o inactiva (pendiente de revisión).
+  final bool puedeEliminar;
   final VoidCallback onEdit;
   final VoidCallback onAuction;
   final VoidCallback onDelete;
@@ -25,34 +31,33 @@ class MyArtworkMenu extends StatelessWidget {
         child: Material(
           color: Colors.black.withValues(alpha: 0.35),
           shape: const CircleBorder(),
-          child: PopupMenuButton<String>(
+          child: PopupMenuButton<AccionObra>(
             tooltip: 'Opciones de la obra',
             icon: const Icon(Icons.more_horiz_rounded, color: Colors.white),
-            onSelected: (v) => switch (v) {
-              'edit' => onEdit(),
-              'auction' => onAuction(),
-              'delete' => onDelete(),
-              _ => null,
+            onSelected: (accion) => switch (accion) {
+              AccionObra.editar => onEdit(),
+              AccionObra.subastar => onAuction(),
+              AccionObra.eliminar => onDelete(),
             },
             itemBuilder: (_) => [
               const PopupMenuItem(
-                value: 'edit',
+                value: AccionObra.editar,
                 child: ListTile(
                   leading: Icon(Icons.edit_outlined),
                   title: Text('Editar'),
                 ),
               ),
-              if (disponible)
+              if (puedeSubastar)
                 PopupMenuItem(
-                  value: 'auction',
+                  value: AccionObra.subastar,
                   child: ListTile(
                     leading: Icon(Icons.gavel_rounded, color: nc.subastas.ink),
                     title: const Text('Subastar'),
                   ),
                 ),
-              if (disponible)
+              if (puedeEliminar)
                 PopupMenuItem(
-                  value: 'delete',
+                  value: AccionObra.eliminar,
                   child: ListTile(
                     leading: Icon(Icons.delete_outline_rounded,
                         color: nc.tomateA.ink),

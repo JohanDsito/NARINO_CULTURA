@@ -117,6 +117,27 @@ class ArtworkRepository {
     }
   }
 
+  /// Mejora la descripción con IA y devuelve [obra] con lo que la IA guardó
+  /// (`ai_description` y `ai_tags` de la respuesta).
+  ///
+  /// Lanza el mensaje para la persona: uno propio si la IA se usó demasiado
+  /// seguido (429) y, ante cualquier otro fallo, que el servicio no está
+  /// disponible.
+  Future<ArtworkModel> mejorarConIa(ArtworkModel obra) async {
+    try {
+      final data = await _service.enhanceWithAi(obra.id);
+      final descripcion = data['ai_description'];
+      return obra.copyWith(
+        aiDescription: descripcion is String ? descripcion : null,
+        aiTags: ArtworkModel.tagsDesde(data['ai_tags']),
+      );
+    } on DioException catch (e) {
+      throw e.response?.statusCode == 429
+          ? 'Usaste la IA muchas veces seguidas. Intenta en un minuto.'
+          : 'El servicio de IA no está disponible.';
+    }
+  }
+
   String _parseDioError(DioException e) =>
       ApiError.message(e, byStatus: const {404: 'Obra no encontrada.'});
 }

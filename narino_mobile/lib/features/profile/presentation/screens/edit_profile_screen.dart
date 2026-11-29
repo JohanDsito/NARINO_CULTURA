@@ -24,7 +24,14 @@ import 'edit_profile_screen/enlaces.dart';
 export 'edit_profile_screen/enlaces.dart' show normalizarEnlace;
 
 class EditProfileScreen extends ConsumerStatefulWidget {
-  const EditProfileScreen({super.key});
+  const EditProfileScreen({
+    super.key,
+    this.limpiarCacheFoto = CachedNetworkImage.evictFromCache,
+  });
+
+  /// Quita de la caché de imágenes la foto anterior del avatar. Se inyecta
+  /// para poder probar qué pasa si la limpieza falla.
+  final Future<void> Function(String url) limpiarCacheFoto;
 
   @override
   ConsumerState<EditProfileScreen> createState() => _EditProfileScreenState();
@@ -178,7 +185,13 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
     // El avatar se pinta con CachedNetworkImage: se limpia esa caché.
     if (_nuevaFoto != null && fotoAnterior != null) {
-      await CachedNetworkImage.evictFromCache(fotoAnterior);
+      // Es solo limpieza: si la caché falla, el perfil ya se guardó y la
+      // pantalla debe avisarlo y cerrarse igual.
+      try {
+        await widget.limpiarCacheFoto(fotoAnterior);
+      } catch (e) {
+        debugPrint('No se pudo limpiar la caché de la foto anterior: $e');
+      }
     }
 
     var musicaOk = true;

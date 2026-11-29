@@ -76,7 +76,7 @@ class _DetailActionBarState extends ConsumerState<DetailActionBar> {
         icon: Icons.sell_outlined,
         message: 'Esta obra ya encontró hogar. Explora otras del artista.',
       );
-    } else if (a.precio == null || !widget.isLoggedIn) {
+    } else if (!a.isDisponible || a.precio == null || !widget.isLoggedIn) {
       return const SizedBox.shrink();
     } else if (enCarrito) {
       action = NcSecondaryButton(

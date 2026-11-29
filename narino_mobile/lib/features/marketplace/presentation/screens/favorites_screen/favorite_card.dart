@@ -16,11 +16,13 @@ class FavoriteCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nc = context.nc;
-    final (String? badge, NcAccent? accent) = fav.isVendida
+    final badgeInfo = fav.isVendida
         ? ('Vendida', nc.tomateA)
         : fav.isEnSubasta
             ? ('En subasta', nc.subastas)
             : (null, null);
+    final String? badge = badgeInfo.$1;
+    final NcAccent? accent = badgeInfo.$2;
     final url = fav.imagenUrl;
     final fallback = DecoratedBox(
       decoration: BoxDecoration(

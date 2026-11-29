@@ -30,6 +30,7 @@ class MisObrasFiltros extends StatelessWidget {
       ('disponible', 'Disponibles', contar('disponible'), nc.successA),
       ('en_subasta', 'En subasta', contar('en_subasta'), nc.subastas),
       ('vendida', 'Vendidas', contar('vendida'), nc.tomateA),
+      ('inactiva', 'Inactivas', contar('inactiva'), nc.azulA),
     ];
     return SizedBox(
       height: 96,

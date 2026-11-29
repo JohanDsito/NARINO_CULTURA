@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,6 +35,7 @@ class AuctionDetailScreen extends ConsumerStatefulWidget {
 class _AuctionDetailScreenState extends ConsumerState<AuctionDetailScreen> {
   final _bidCtrl = TextEditingController();
   late final AuctionWsClient _ws = widget.ws ?? AuctionWsClient();
+  StreamSubscription<dynamic>? _wsSub;
 
   AuctionModel? _auction;
   bool _isLoading = true;
@@ -52,6 +54,7 @@ class _AuctionDetailScreenState extends ConsumerState<AuctionDetailScreen> {
   @override
   void dispose() {
     _bidCtrl.dispose();
+    _wsSub?.cancel();
     _ws.close();
     super.dispose();
   }
@@ -84,8 +87,15 @@ class _AuctionDetailScreenState extends ConsumerState<AuctionDetailScreen> {
 
   Future<void> _connectWs() async {
     try {
+      // Al recargar (p. ej. al cerrar la subasta) no se acumulan suscripciones.
+      await _wsSub?.cancel();
       await _ws.connect(widget.auctionId);
-      _ws.stream?.listen(
+      if (!mounted) {
+        // Se salió de la pantalla mientras conectaba: no dejar el canal abierto.
+        await _ws.close();
+        return;
+      }
+      _wsSub = _ws.stream?.listen(
         (msg) {
           final data = _ws.tryDecodeMessage(msg);
           if (data != null) _onMessage(data);
@@ -101,8 +111,8 @@ class _AuctionDetailScreenState extends ConsumerState<AuctionDetailScreen> {
 
   /// Mensajes: `connected`, `snapshot`, `bid_placed`, `auction_closed`.
   void _onMessage(Map<String, dynamic> data) {
-    final current = _auction;
-    if (current == null || !mounted) return;
+    // Solo se escucha el WS tras cargar la subasta y se cierra en dispose.
+    final current = _auction!;
     final type = (data['type'] ?? data['event'])?.toString();
     if (type == 'connected') return;
 
@@ -153,8 +163,7 @@ class _AuctionDetailScreenState extends ConsumerState<AuctionDetailScreen> {
   // ─── Pujar ────────────────────────────────────────────────────────────────
 
   Future<void> _placeBid() async {
-    final a = _auction;
-    if (a == null) return;
+    final a = _auction!; // el botón de pujar solo existe con la subasta cargada
     FocusScope.of(context).unfocus();
     final monto = double.tryParse(
         _bidCtrl.text.trim().replaceAll('.', '').replaceAll(',', '.'));

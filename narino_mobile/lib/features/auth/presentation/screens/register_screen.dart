@@ -39,8 +39,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   void initState() {
     super.initState();
     _passwordCtrl.addListener(() => setState(() {}));
+    // La suscripción se cierra en dispose: el aviso solo llega con la pantalla viva.
     _authSub = ref.listenManual<AuthState>(authProvider, (prev, next) {
-      if (!mounted) return;
       if (next.status == AuthStatus.registrationPending) {
         context.go('/verify-email-pending', extra: _emailCtrl.text.trim());
       }
@@ -122,6 +122,18 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               .copyWith(fontSize: 14),
         );
 
+    // Los avisos ocupan siempre el mismo hijo de la columna (un `Padding`,
+    // vacío o con texto). Si aparecieran o desaparecieran como hijos nuevos, la
+    // columna recrearía todos los campos que quedan entre dos avisos y estos
+    // perderían sus mensajes de error en el primer envío.
+    Widget aviso(bool visible, String text) => Padding(
+          padding: EdgeInsets.only(top: visible ? 8 : 0),
+          child: visible
+              ? Text(text,
+                  style: AppTypography.bodySmall(color: nc.tomateA.ink))
+              : const SizedBox.shrink(),
+        );
+
     return AuthScaffold(
       kicker: 'Únete a la fiesta',
       title: 'Crea tu cuenta',
@@ -178,11 +190,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   ],
                 ),
               ),
-              if (_intentado && _rol == null) ...[
-                const SizedBox(height: 8),
-                Text('Elige una opción para continuar',
-                    style: AppTypography.bodySmall(color: nc.tomateA.ink)),
-              ],
+              aviso(_intentado && _rol == null, 'Elige una opción para continuar'),
               const SizedBox(height: 24),
 
               // ── Datos ──
@@ -253,11 +261,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 showError: _intentado && !_acceptedTerms,
                 onChanged: (v) => setState(() => _acceptedTerms = v),
               ),
-              if (_intentado && !_acceptedTerms) ...[
-                const SizedBox(height: 8),
-                Text('Debes aceptar los términos para registrarte',
-                    style: AppTypography.bodySmall(color: nc.tomateA.ink)),
-              ],
+              aviso(_intentado && !_acceptedTerms,
+                  'Debes aceptar los términos para registrarte'),
               const SizedBox(height: 20),
               if (auth.hasError) ...[
                 NcBanner.error(context, auth.errorMessage!),

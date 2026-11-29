@@ -15,9 +15,17 @@ import 'checkout_screen/checkout_linea.dart';
 const _kMaxEspera = Duration(minutes: 10);
 
 class CheckoutScreen extends ConsumerStatefulWidget {
-  const CheckoutScreen({super.key, required this.orderId});
+  const CheckoutScreen({
+    super.key,
+    required this.orderId,
+    this.ahora = DateTime.now,
+  });
 
   final String orderId;
+
+  /// Reloj del sondeo de pago (se inyecta para no esperar los 10 minutos
+  /// reales: `DateTime.now` no lo adelanta el reloj falso de los tests).
+  final DateTime Function() ahora;
 
   @override
   ConsumerState<CheckoutScreen> createState() => _CheckoutScreenState();
@@ -56,7 +64,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   }
 
   void _esperarConfirmacion() {
-    _inicioEspera = DateTime.now();
+    _inicioEspera = widget.ahora();
     setState(() => _esperando = true);
     _orders.startPaymentPolling(
       orderId: widget.orderId,
@@ -75,7 +83,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               '&success=${estado == 'completado'}');
           return;
         }
-        if (DateTime.now().difference(_inicioEspera!) > _kMaxEspera) {
+        if (widget.ahora().difference(_inicioEspera!) > _kMaxEspera) {
           _orders.stopPaymentPolling();
           setState(() => _esperando = false);
           _snack('Aún no recibimos la confirmación. Puedes verificar más tarde '

@@ -8,38 +8,6 @@ import '../../events/domain/event_model.dart';
 class AiService {
   Dio get _dio => ApiClient.instance.dio;
 
-  /// Sugiere una categoría para una obra a partir de su título (usada al
-  /// componer una obra nueva, antes de que exista un ID en el backend).
-  Future<String> suggestCategory(String titulo) async {
-    final response = await _dio.post(
-      ApiConstants.aiSuggestCategory,
-      data: {'titulo': titulo},
-    );
-    final data = response.data;
-    final categoria = (data is Map ? data['categoria'] : null)?.toString();
-    if (categoria == null || categoria.isEmpty) {
-      throw const FormatException('Respuesta vacía del servidor.');
-    }
-    return categoria;
-  }
-
-  /// Genera una descripción para una obra a partir de su título y categoría.
-  Future<String> generateDescription({
-    required String titulo,
-    required int categoriaId,
-  }) async {
-    final response = await _dio.post(
-      ApiConstants.aiGenerateDescription,
-      data: {'titulo': titulo, 'categoria': categoriaId},
-    );
-    final data = response.data;
-    final descripcion = (data is Map ? data['descripcion'] : null)?.toString();
-    if (descripcion == null || descripcion.isEmpty) {
-      throw const FormatException('Respuesta vacía del servidor.');
-    }
-    return descripcion;
-  }
-
   /// Envía un mensaje al asistente cultural (`POST /api/v1/chat/`).
   ///
   /// [history] son los turnos anteriores `{'role': 'user'|'model', 'text'}`.

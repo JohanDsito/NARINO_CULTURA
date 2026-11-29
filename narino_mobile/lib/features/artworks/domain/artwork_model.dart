@@ -28,6 +28,12 @@ class ArtworkModel {
   final bool esFavorito;
   final DateTime creadoEn;
 
+  /// Descripción escrita por la IA (`ai_description`); vacía si no hay.
+  final String aiDescription;
+
+  /// Etiquetas sugeridas por la IA (`ai_tags`).
+  final List<String> aiTags;
+
   const ArtworkModel({
     required this.id,
     required this.titulo,
@@ -47,6 +53,8 @@ class ArtworkModel {
     required this.viewsCount,
     required this.esFavorito,
     required this.creadoEn,
+    this.aiDescription = '',
+    this.aiTags = const [],
   });
 
   factory ArtworkModel.fromJson(Map<String, dynamic> json) {
@@ -117,6 +125,10 @@ class ArtworkModel {
       case 'vendida':
       case 'vendido':
         estado = 'vendida';
+      case 'inactiva':
+      case 'inactive':
+      case 'inactivo':
+        estado = 'inactiva';
       default:
         estado = 'disponible';
     }
@@ -141,6 +153,8 @@ class ArtworkModel {
         json['technique'] as String? ?? json['tecnica'] as String?;
     final dimensionesRaw =
         json['dimensions'] as String? ?? json['dimensiones'] as String?;
+
+    final aiTags = tagsDesde(json['ai_tags']);
 
     return ArtworkModel(
       id: json['id']?.toString() ?? '',
@@ -167,10 +181,22 @@ class ArtworkModel {
               json['creado_en'] as String? ??
               '') ??
           DateTime.now(),
+      aiDescription: json['ai_description'] as String? ?? '',
+      aiTags: aiTags,
     );
   }
 
-  ArtworkModel copyWith({bool? esFavorito}) => ArtworkModel(
+  /// Etiquetas de la IA (`ai_tags`): solo textos no vacíos.
+  static List<String> tagsDesde(Object? raw) => raw is List
+      ? raw.map((e) => e.toString()).where((t) => t.isNotEmpty).toList()
+      : <String>[];
+
+  ArtworkModel copyWith({
+    bool? esFavorito,
+    String? aiDescription,
+    List<String>? aiTags,
+  }) =>
+      ArtworkModel(
         id: id,
         titulo: titulo,
         descripcion: descripcion,
@@ -189,7 +215,13 @@ class ArtworkModel {
         viewsCount: viewsCount,
         esFavorito: esFavorito ?? this.esFavorito,
         creadoEn: creadoEn,
+        aiDescription: aiDescription ?? this.aiDescription,
+        aiTags: aiTags ?? this.aiTags,
       );
+
+  /// Descripción que se muestra: la de la IA si existe, si no la original.
+  String get descripcionVisible =>
+      aiDescription.isNotEmpty ? aiDescription : descripcion;
 
   bool get isDisponible => estado == 'disponible';
 }

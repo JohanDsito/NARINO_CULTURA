@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../../core/theme/nc_theme.dart';
 import '../../../../shared/widgets/design/design.dart';
-import '../../../ai/data/ai_service.dart';
 import '../../domain/artwork_model.dart';
 import '../providers/artwork_provider.dart';
 import '../../../../shared/widgets/dialogs/confirmar_accion.dart';
@@ -15,10 +14,6 @@ import 'publish_artwork_screen/obra_datos_section.dart';
 import 'publish_artwork_screen/obra_precio_section.dart';
 import 'publish_artwork_screen/portada_obra.dart';
 import 'publish_artwork_screen/publicar_obra_bottom_bar.dart';
-
-/// Los endpoints `/ai/suggest-category/` y `/ai/generate-description/` aún no
-/// existen en el backend: los botones de IA se ocultan hasta que estén.
-const _kIaDisponible = false;
 
 /// Publicar o editar una obra (acento magenta).
 class PublishArtworkScreen extends ConsumerStatefulWidget {
@@ -32,7 +27,6 @@ class PublishArtworkScreen extends ConsumerStatefulWidget {
 }
 
 class _PublishArtworkScreenState extends ConsumerState<PublishArtworkScreen> {
-  final _aiService = AiService();
   final _formKey = GlobalKey<FormState>();
   final _tituloCtrl = TextEditingController();
   final _descCtrl = TextEditingController();
@@ -47,7 +41,6 @@ class _PublishArtworkScreenState extends ConsumerState<PublishArtworkScreen> {
   ArtworkModel? _obraOriginal;
   bool _isLoading = false;
   bool _cargandoObra = false;
-  bool _generateDescLoading = false;
   bool _intentado = false;
 
   bool get _modoEdicion => widget.artworkIdToEdit != null;
@@ -105,21 +98,6 @@ class _PublishArtworkScreenState extends ConsumerState<PublishArtworkScreen> {
   Future<void> _opcionesImagen() async {
     final origen = await elegirOrigenFoto(context);
     if (origen != null) await _elegirImagen(origen);
-  }
-
-  Future<void> _generarDescripcionConIA() async {
-    final titulo = _tituloCtrl.text.trim();
-    if (titulo.isEmpty || _categoriaId == null) return;
-    setState(() => _generateDescLoading = true);
-    try {
-      final d = await _aiService.generateDescription(
-          titulo: titulo, categoriaId: _categoriaId!);
-      if (mounted) setState(() => _descCtrl.text = d);
-    } catch (_) {
-      if (mounted) _snack('No se pudo generar la descripción con IA.');
-    } finally {
-      if (mounted) setState(() => _generateDescLoading = false);
-    }
   }
 
   Future<void> _submit() async {
@@ -263,9 +241,6 @@ class _PublishArtworkScreenState extends ConsumerState<PublishArtworkScreen> {
                     titulo: _tituloCtrl,
                     descripcion: _descCtrl,
                     editable: !_isVendida,
-                    iaDisponible: _kIaDisponible,
-                    generando: _generateDescLoading,
-                    onGenerar: _generarDescripcionConIA,
                   ),
                   const SizedBox(height: 16),
                   ObraClasificacionSection(

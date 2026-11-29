@@ -1,0 +1,179 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:narino_cultura/core/network/api_client.dart';
+import 'package:narino_cultura/features/events/data/events_service.dart';
+
+import '../../../support/cobd_http_adapter.dart';
+
+void main() {
+  late CobdHttpAdapter http;
+  late EventsService service;
+
+  setUpAll(() => ApiClient.instance.init());
+
+  setUp(() {
+    FlutterSecureStorage.setMockInitialValues({});
+    http = CobdHttpAdapter();
+    ApiClient.instance.dio.httpClientAdapter = http;
+    service = EventsService();
+  });
+
+  String fecha(Duration desde) =>
+      DateTime.now().add(desde).toUtc().toIso8601String();
+
+  group('getEvents', () {
+    test('pide 100 por página ordenado por fecha y devuelve la lista paginada',
+        () async {
+      http.on('GET', '/api/v1/events/', body: {
+        'results': [
+          {'id': 1, 'start_date': fecha(const Duration(days: 1))},
+        ],
+      });
+
+      final r = await service.getEvents();
+
+      expect(r, hasLength(1));
+      final q = http.peticiones.single.queryParameters;
+      expect(q['page_size'], 100);
+      expect(q['ordering'], 'start_date');
+      expect(q.containsKey('event_type'), isFalse);
+    });
+
+    test('acepta una respuesta que ya es una lista', () async {
+      http.on('GET', '/api/v1/events/', body: [
+        {'id': 1},
+        {'id': 2},
+      ]);
+      expect(await service.getEvents(), hasLength(2));
+    });
+
+    test('sin "results" devuelve una lista vacía', () async {
+      http.on('GET', '/api/v1/events/', body: <String, dynamic>{});
+      expect(await service.getEvents(), isEmpty);
+    });
+
+    test('el tipo se envía en mayúsculas como event_type', () async {
+      http.on('GET', '/api/v1/events/', body: <dynamic>[]);
+      await service.getEvents(tipo: 'taller');
+      expect(http.peticiones.single.queryParameters['event_type'], 'TALLER');
+    });
+
+    test('mostrarPasados=false descarta los que ya terminaron', () async {
+      http.on('GET', '/api/v1/events/', body: [
+        {
+          'id': 'pasado',
+          'start_date': fecha(const Duration(days: -3)),
+          'end_date': fecha(const Duration(days: -2)),
+        },
+        {
+          'id': 'en-curso',
+          'start_date': fecha(const Duration(hours: -1)),
+          'end_date': fecha(const Duration(hours: 1)),
+        },
+        {
+          'id': 'sin-fin-futuro',
+          'start_date': fecha(const Duration(days: 2)),
+        },
+        {'id': 'sin-fechas'},
+        {
+          'id': 'sin-fin-pasado',
+          'start_date': fecha(const Duration(days: -5)),
+        },
+      ]);
+
+      final r = await service.getEvents(mostrarPasados: false);
+
+      expect(r.map((e) => (e as Map)['id']),
+          ['en-curso', 'sin-fin-futuro']);
+    });
+
+    test('mostrarPasados=true los conserva todos', () async {
+      http.on('GET', '/api/v1/events/', body: [
+        {'id': 'a', 'end_date': fecha(const Duration(days: -2))},
+        {'id': 'b'},
+      ]);
+      expect(await service.getEvents(mostrarPasados: true), hasLength(2));
+    });
+
+    test('un error del servidor se propaga como DioException', () async {
+      http.on('GET', '/api/v1/events/', status: 500, body: {'detail': 'x'});
+      expect(service.getEvents(), throwsA(isA<DioException>()));
+    });
+  });
+
+  test('getEventDetail pide el evento por id', () async {
+    http.on('GET', '/api/v1/events/7/', body: {'id': 7, 'title': 'Feria'});
+    final r = await service.getEventDetail('7');
+    expect(r['title'], 'Feria');
+  });
+
+  test('registerToEvent hace POST a /register/', () async {
+    http.on('POST', '/api/v1/events/7/register/', status: 201, body: {});
+    await service.registerToEvent('7');
+    expect(http.de('POST', '/api/v1/events/7/register/'), hasLength(1));
+  });
+
+  test('unregisterFromEvent hace DELETE a /register/', () async {
+    http.on('DELETE', '/api/v1/events/7/register/', status: 204, body: null);
+    await service.unregisterFromEvent('7');
+    expect(http.de('DELETE', '/api/v1/events/7/register/'), hasLength(1));
+  });
+
+  group('publishEvent', () {
+    test('arma el cuerpo del backend con fin = inicio + duración', () async {
+      http.on('POST', '/api/v1/events/', status: 201, body: {'id': 9});
+
+      final r = await service.publishEvent(
+        nombre: 'Concierto',
+        tipo: 'concierto',
+        fecha: '2030-05-01T19:00:00Z',
+        lugar: 'Pasto',
+        descripcion: 'Una noche',
+        imageUrl: 'https://img/x.png',
+        isPublished: true,
+        duracion: const Duration(hours: 3),
+      );
+
+      expect(r['id'], 9);
+      final body = http.peticiones.single.data as Map;
+      expect(body['title'], 'Concierto');
+      expect(body['event_type'], 'CONCIERTO');
+      expect(body['start_date'], '2030-05-01T19:00:00.000Z');
+      expect(body['end_date'], '2030-05-01T22:00:00.000Z');
+      expect(body['location'], 'Pasto');
+      expect(body['description'], 'Una noche');
+      expect(body['image_url'], 'https://img/x.png');
+      expect(body['is_published'], isTrue);
+    });
+
+    test('un tipo desconocido se envía como OTRO y se omiten campos vacíos',
+        () async {
+      http.on('POST', '/api/v1/events/', status: 201, body: {'id': 9});
+
+      await service.publishEvent(
+        nombre: 'X',
+        tipo: 'carnaval',
+        fecha: '2030-05-01T19:00:00Z',
+        lugar: 'Pasto',
+        descripcion: '',
+        imageUrl: '',
+      );
+
+      final body = http.peticiones.single.data as Map;
+      expect(body['event_type'], 'OTRO');
+      expect(body.containsKey('description'), isFalse);
+      expect(body.containsKey('image_url'), isFalse);
+      expect(body['is_published'], isFalse);
+    });
+
+    test('una fecha ilegible usa la hora actual en vez de fallar', () async {
+      http.on('POST', '/api/v1/events/', status: 201, body: {'id': 9});
+      await service.publishEvent(
+          nombre: 'X', tipo: 'feria', fecha: 'no-es-fecha', lugar: 'Pasto');
+      final body = http.peticiones.single.data as Map;
+      final inicio = DateTime.parse(body['start_date'] as String);
+      expect(inicio.difference(DateTime.now().toUtc()).inMinutes.abs(), 0);
+    });
+  });
+}

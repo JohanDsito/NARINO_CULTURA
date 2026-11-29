@@ -13,11 +13,14 @@ class DetailHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nc = context.nc;
-    final (String estado, NcAccent estadoAccent) = switch (artwork.estado) {
+    final estadoInfo = switch (artwork.estado) {
       'en_subasta' => ('En subasta', nc.subastas),
       'vendida' => ('Vendida', nc.tomateA),
+      'inactiva' => ('Inactiva', nc.azulA),
       _ => ('Disponible', nc.successA),
     };
+    final String estado = estadoInfo.$1;
+    final NcAccent estadoAccent = estadoInfo.$2;
 
     Widget pill(String text, NcAccent a, {bool filled = false}) => Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),

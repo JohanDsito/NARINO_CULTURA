@@ -12,7 +12,7 @@ import 'package:narino_cultura/core/utils/storage_utils.dart';
 /// Responde 401 con el token viejo y 200 con el nuevo; cuenta los refresh.
 class _Adapter implements HttpClientAdapter {
   int refrescos = 0;
-  Map<String, dynamic> respuestaRefresh = {'access': 'nuevo'};
+  Object respuestaRefresh = {'access': 'nuevo'};
 
   /// El refresh responde 401 (token de renovación vencido o en lista negra).
   bool refreshFalla = false;
@@ -101,6 +101,34 @@ void main() {
 
     expect(await StorageUtils.hasToken(), isFalse);
     expect(SessionExpiry.notifier.value, antes + 1);
+  });
+
+  test('si el refresh responde algo que no es un objeto, cierra la sesión',
+      () async {
+    adapter.respuestaRefresh = ['access'];
+    final antes = SessionExpiry.notifier.value;
+
+    await expectLater(dio.get('/a/'), throwsA(isA<DioException>()));
+
+    expect(await StorageUtils.hasToken(), isFalse);
+    expect(SessionExpiry.notifier.value, antes + 1);
+  });
+
+  test('si el refresh no trae un access nuevo, cierra la sesión', () async {
+    for (final respuesta in [
+      <String, dynamic>{'refresh': 'otro'},
+      <String, dynamic>{'access': ''},
+    ]) {
+      FlutterSecureStorage.setMockInitialValues({
+        'jwt_access_token': 'viejo',
+        'jwt_refresh_token': 'refresh-1',
+      });
+      adapter.respuestaRefresh = respuesta;
+
+      await expectLater(dio.get('/a/'), throwsA(isA<DioException>()));
+
+      expect(await StorageUtils.hasToken(), isFalse);
+    }
   });
 
   test('sin rotación se conserva el refresh actual', () async {

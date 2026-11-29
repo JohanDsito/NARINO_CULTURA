@@ -103,7 +103,6 @@ class _ArtisticProfileScreenState extends State<ArtisticProfileScreen> {
   }
 
   Future<void> _confirm() async {
-    if (_selected == null) return;
     setState(() {
       _isLoading = true;
       _error = null;
