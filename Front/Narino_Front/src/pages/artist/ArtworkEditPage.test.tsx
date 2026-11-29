@@ -47,7 +47,7 @@ describe('ArtworkEditPage', () => {
   it('carga la obra en el formulario', async () => {
     renderPage()
     expect(screen.getByText('Cargando obra…')).toBeInTheDocument()
-    expect(await screen.findByLabelText('Título *')).toHaveValue('Volcán Galeras')
+    expect(await tituloCargado()).toHaveValue('Volcán Galeras')
     expect(screen.getByLabelText('Descripción *')).toHaveValue('Óleo sobre lienzo')
     expect(screen.getByLabelText('Precio (COP)')).toHaveValue(350000)
     await waitFor(() => expect(screen.getByLabelText('Categoría')).toHaveValue('1'))
