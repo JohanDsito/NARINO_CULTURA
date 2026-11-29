@@ -2,8 +2,6 @@ import 'package:dio/dio.dart';
 
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/api_client.dart';
-import '../../artworks/domain/artwork_model.dart';
-import '../../events/domain/event_model.dart';
 
 class AiService {
   Dio get _dio => ApiClient.instance.dio;
@@ -53,57 +51,6 @@ class AiService {
       }
       throw const FormatException(
           'No pudimos conectar con el asistente. Revisa tu conexión.');
-    }
-  }
-
-  /// Returns artworks sorted by views (most-viewed first) as recommendations.
-  /// Uses the real artworks catalog — the AI recommendations endpoint does not exist.
-  Future<List<ArtworkModel>> getArtworkRecommendations() async {
-    try {
-      final res = await _dio.get(
-        ApiConstants.artworks,
-        queryParameters: {'page_size': 10, 'ordering': '-views_count'},
-      );
-      final data = res.data;
-      if (data is List) {
-        return data
-            .whereType<Map>()
-            .map((e) => ArtworkModel.fromJson(Map<String, dynamic>.from(e)))
-            .toList();
-      }
-      if (data is Map && data['results'] is List) {
-        return (data['results'] as List)
-            .whereType<Map>()
-            .map((e) => ArtworkModel.fromJson(Map<String, dynamic>.from(e)))
-            .toList();
-      }
-      return const <ArtworkModel>[];
-    } catch (_) {
-      return const <ArtworkModel>[];
-    }
-  }
-
-  /// Returns upcoming events as recommendations.
-  /// Uses the real events catalog — the AI event-recommendations endpoint does not exist.
-  Future<List<EventModel>> getEventRecommendations() async {
-    try {
-      final res = await _dio.get(ApiConstants.events);
-      final data = res.data;
-      if (data is List) {
-        return data
-            .whereType<Map>()
-            .map((e) => EventModel.fromJson(Map<String, dynamic>.from(e)))
-            .toList();
-      }
-      if (data is Map && data['results'] is List) {
-        return (data['results'] as List)
-            .whereType<Map>()
-            .map((e) => EventModel.fromJson(Map<String, dynamic>.from(e)))
-            .toList();
-      }
-      return const <EventModel>[];
-    } catch (_) {
-      return const <EventModel>[];
     }
   }
 }
