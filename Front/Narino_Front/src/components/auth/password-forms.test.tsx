@@ -62,10 +62,10 @@ describe('ResetPasswordForm', () => {
     renderForm()
     fireEvent.change(screen.getByLabelText('Token'), { target: { value: 'corto' } })
     fireEvent.change(screen.getByLabelText('Nueva contraseña'), { target: { value: '123' } })
-    fireEvent.change(screen.getByLabelText('Confirmar contraseña'), { target: { value: '12' } })
+    fireEvent.change(screen.getByLabelText('Confirmar contraseña'), { target: { value: '' } })
     fireEvent.submit(screen.getByRole('form', { name: 'Formulario para restablecer contraseña' }))
     expect(await screen.findByText('El token es obligatorio.')).toBeInTheDocument()
-    expect(screen.getByText('Mínimo 8 caracteres.')).toBeInTheDocument()
+    expect(screen.getByText('La contraseña debe tener entre 8 y 128 caracteres.')).toBeInTheDocument()
     expect(screen.getByText('Confirma tu contraseña.')).toBeInTheDocument()
 
     fireEvent.change(screen.getByLabelText('Token'), { target: { value: 'tokenlargo123' } })

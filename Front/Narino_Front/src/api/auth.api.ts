@@ -64,12 +64,15 @@ export async function confirmPasswordReset(
   return toMessage(data, 'Contraseña actualizada.')
 }
 
-/** El cambio cierra todas las sesiones anteriores: el backend devuelve tokens nuevos para este dispositivo. */
+/**
+ * Cambia la contraseña con la sesión iniciada (`PATCH /users/me/password/`). El servidor revoca las demás sesiones y
+ * responde `{ detail, access, refresh }`: el cliente debe guardar los tokens nuevos.
+ */
 export async function changePassword(
   currentPassword: string,
   newPassword: string,
 ): Promise<{ message: string } & AuthTokens> {
-  const { data } = await axiosInstance.post('/api/v1/users/me/password/', {
+  const { data } = await axiosInstance.patch('/api/v1/users/me/password/', {
     current_password: currentPassword,
     new_password: newPassword,
   })

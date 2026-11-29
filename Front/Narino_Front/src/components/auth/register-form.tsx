@@ -14,7 +14,6 @@ import { Label } from '@/components/ui/label'
 import { Select } from '@/components/ui/select'
 import { getApiErrorMessage } from '@/utils/apiError'
 import {
-  PASSWORD_HINT_MESSAGE,
   PASSWORD_LENGTH_MESSAGE,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MISMATCH_MESSAGE,
@@ -174,10 +173,11 @@ export function RegisterForm() {
           maxLength={PASSWORD_MAX_LENGTH}
           {...register('password')}
         />
-        <div className="space-y-0.5 text-xs text-text-secondary">
-          <p>{PASSWORD_LENGTH_MESSAGE}</p>
-          <p>{PASSWORD_HINT_MESSAGE}</p>
-        </div>
+        {errors.password ? (
+          <p className="text-xs text-error">{errors.password.message}</p>
+        ) : (
+          <p className="text-xs text-text-secondary">{PASSWORD_LENGTH_MESSAGE}</p>
+        )}
       </div>
 
       <div className="space-y-1">

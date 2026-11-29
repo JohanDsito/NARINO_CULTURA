@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { toast } from 'sonner'
 
@@ -124,13 +123,20 @@ describe('RegisterForm', () => {
     ).toBeInTheDocument()
   })
 
-  it('shows static password guidance', () => {
+  it('shows the password length rule (8 to 128) and no composition hint', () => {
     renderRegisterForm()
 
-    expect(screen.getByText(/la contraseña debe tener entre 8 y 14 caracteres/i)).toBeInTheDocument()
-    expect(
-      screen.getByText(/entre mayúsculas, minúsculas y caracteres \. , &/i),
-    ).toBeInTheDocument()
+    expect(screen.getByText('La contraseña debe tener entre 8 y 128 caracteres.')).toBeInTheDocument()
+    expect(screen.queryByText(/mayúsculas, minúsculas/i)).not.toBeInTheDocument()
+  })
+
+  it('shows the length error under the password field when it is too short', async () => {
+    renderRegisterForm()
+
+    fireEvent.change(screen.getByLabelText(/^contraseña$/i), { target: { value: 'corta' } })
+    fireEvent.blur(screen.getByLabelText(/^contraseña$/i))
+
+    expect(await screen.findByText('La contraseña debe tener entre 8 y 128 caracteres.')).toHaveClass('text-error')
   })
 
   it('requires accepting terms before registering', async () => {
@@ -170,19 +176,11 @@ describe('RegisterForm', () => {
     expect(mockedRegister).not.toHaveBeenCalled()
   })
 
-  it('limits password fields to 14 characters', async () => {
-    const user = userEvent.setup()
-
+  it('limits password fields to 128 characters', () => {
     renderRegisterForm()
 
-    const passwordInput = screen.getByLabelText(/^contraseña$/i)
-    const confirmPasswordInput = screen.getByLabelText(/confirmar contraseña/i)
-
-    await user.type(passwordInput, '123456789012345')
-    await user.type(confirmPasswordInput, 'abcdefghijklmno')
-
-    expect(passwordInput).toHaveValue('12345678901234')
-    expect(confirmPasswordInput).toHaveValue('abcdefghijklmn')
+    expect(screen.getByLabelText(/^contraseña$/i)).toHaveAttribute('maxlength', '128')
+    expect(screen.getByLabelText(/confirmar contraseña/i)).toHaveAttribute('maxlength', '128')
   })
 
   it('enlaza la política de privacidad pública y la abre en otra pestaña', () => {

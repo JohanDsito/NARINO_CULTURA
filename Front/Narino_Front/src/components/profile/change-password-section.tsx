@@ -11,7 +11,6 @@ import { Label } from '@/components/ui/label'
 import { useAuthStore } from '@/store/authStore'
 import { getApiErrorMessage } from '@/utils/apiError'
 import {
-  PASSWORD_HINT_MESSAGE,
   PASSWORD_LENGTH_MESSAGE,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MISMATCH_MESSAGE,
@@ -86,10 +85,7 @@ export function ChangePasswordSection() {
           {errors.newPassword ? (
             <p className="font-body text-[12px] text-error">{errors.newPassword.message}</p>
           ) : (
-            <div className="space-y-0.5 font-body text-[12px] text-text-secondary">
-              <p>{PASSWORD_LENGTH_MESSAGE}</p>
-              <p>{PASSWORD_HINT_MESSAGE}</p>
-            </div>
+            <p className="font-body text-[12px] text-text-secondary">{PASSWORD_LENGTH_MESSAGE}</p>
           )}
         </div>
 

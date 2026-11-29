@@ -304,12 +304,12 @@ describe('auth.api', () => {
     expect(await auth.confirmPasswordReset('tok', 'nueva')).toEqual({ message: 'Contraseña actualizada.' })
     expect(http.post).toHaveBeenLastCalledWith('/api/v1/auth/password-reset/confirm/', { token: 'tok', new_password: 'nueva' })
 
-    http.post.mockReturnValueOnce(ok({ message: 'hecho', access: 'a2', refresh: 'r2' }))
-    expect(await auth.changePassword('vieja', 'nueva')).toEqual({ message: 'hecho', access: 'a2', refresh: 'r2' })
-    expect(http.post).toHaveBeenLastCalledWith('/api/v1/users/me/password/', { current_password: 'vieja', new_password: 'nueva' })
+    http.patch.mockReturnValueOnce(ok({ detail: 'hecho', access: 'a', refresh: 'r' }))
+    expect(await auth.changePassword('vieja', 'nueva')).toEqual({ message: 'hecho', access: 'a', refresh: 'r' })
+    expect(http.patch).toHaveBeenLastCalledWith('/api/v1/users/me/password/', { current_password: 'vieja', new_password: 'nueva' })
 
     // Sin los tokens nuevos la sesión de este dispositivo no se puede conservar
-    http.post.mockReturnValueOnce(ok({ message: 'hecho' }))
+    http.patch.mockReturnValueOnce(ok({ detail: 'hecho' }))
     await expect(auth.changePassword('vieja', 'nueva')).rejects.toThrow('Respuesta de autenticación inválida.')
   })
 
