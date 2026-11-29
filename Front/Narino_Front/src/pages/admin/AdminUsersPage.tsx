@@ -58,7 +58,6 @@ export default function AdminUsersPage() {
       await refresh()
       toast.success('Usuario eliminado.')
     },
-    // 409 (`user_has_sales`): el mensaje del backend sugiere suspenderlo
     onError: (error) => toast.error(getApiErrorMessage(error)),
   })
 

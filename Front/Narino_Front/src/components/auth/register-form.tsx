@@ -109,6 +109,7 @@ export function RegisterForm() {
         first_name: values.firstName,
         last_name: values.lastName,
         role: mapRoleToBackendRole(values.role),
+        accept_privacy_policy: values.termsAccepted,
       })
     },
     onSuccess: (data) => {
