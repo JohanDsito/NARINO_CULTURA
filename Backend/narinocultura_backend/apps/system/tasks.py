@@ -14,3 +14,10 @@ def create_activity_log(user_id, action, entity_type, entity_id, ip_address, met
         ip_address=ip_address,
         metadata=metadata or {},
     )
+
+@shared_task(ignore_result=True)
+def purge_expired_data():
+    """Borra lo que ya cumplió su plazo de conservación (registros: 1 año; órdenes y pagos: 10 años). Diaria."""
+    from services.retention_service import RetentionService
+
+    return RetentionService.purge_expired()
