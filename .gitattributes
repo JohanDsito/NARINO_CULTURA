@@ -1,0 +1,3 @@
+# Los scripts de shell y el Procfile se ejecutan en Linux (Railway): con finales de línea CRLF fallan.
+*.sh text eol=lf
+Procfile text eol=lf
