@@ -68,4 +68,10 @@ describe('index.css', () => {
     expect(css).toMatch(/h2 \{ letter-spacing: -0\.03em; \}/)
     expect(css).toMatch(/h3, \.font-display \{ letter-spacing: -0\.02em; \}/)
   })
+
+  it('el favicon dibuja la "N" como trazo (<path>), no como texto que dependa de fuentes', () => {
+    const favicon = readFileSync(resolve(__dirname, '../public/favicon.svg'), 'utf-8')
+    expect(favicon).toContain('<path')
+    expect(favicon).not.toContain('<text')
+  })
 })

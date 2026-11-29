@@ -6,5 +6,6 @@
     </linearGradient>
   </defs>
   <rect width="34" height="34" rx="10" fill="url(#nc)"/>
-  <text x="17" y="17" fill="#FFFFFF" font-family="Inter, Arial, Helvetica, sans-serif" font-size="17" font-weight="800" text-anchor="middle" dominant-baseline="central">N</text>
+  <!-- La "N" es un trazo, no texto: no depende de ninguna fuente -->
+  <path fill="#FFFFFF" d="M10 24V10h4.2l5.8 8.6V10h4v14h-4.2L14 15.4V24z"/>
 </svg>

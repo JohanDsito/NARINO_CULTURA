@@ -17,7 +17,7 @@ aquí, en la web y en la app en el mismo PR.
 | Texto secundario | `--text-secondary` | `#626267` | `#9A9AA0` |
 | Texto tenue | `--text-muted` | `#6A6A6F` | `#84848A` |
 | Borde | `--border` | `rgba(0, 0, 0, 0.06)` | `rgba(255, 255, 255, 0.08)` |
-| Borde de campos | `--border-strong` | `rgba(0, 0, 0, 0.16)` | `rgba(255, 255, 255, 0.16)` |
+| Borde de campos (solo web, la app no lo tiene) | `--border-strong` | `rgba(0, 0, 0, 0.16)` | `rgba(255, 255, 255, 0.16)` |
 | Sombra de tarjeta | `--shadow-card` | `0 4px 24px rgba(0, 0, 0, 0.05)` | `0 4px 24px rgba(0, 0, 0, 0.6)` |
 
 ## Acentos
@@ -38,6 +38,17 @@ La tinta es el color para texto; el relleno es para botones, chips activos e ins
 | Magenta, relleno | `--magenta-fill` | `#E50050` | `#E50050` |
 | Verde, tinta | `--verde` | `#007A47` | `#00C46A` |
 | Verde, relleno | `--verde-fill` | `#00C46A` | `#00C46A` |
+
+### Tintes (fondo suave de estados y selección)
+
+| Uso | Variable web | Claro | Oscuro |
+|---|---|---|---|
+| Azul, tinte | `--azul-tint` | `rgba(0, 85, 255, 0.10)` | `rgba(0, 229, 255, 0.14)` |
+| Tomate, tinte | `--tomate-tint` | `rgba(255, 51, 0, 0.10)` | `rgba(255, 51, 0, 0.16)` |
+| Naranja, tinte | `--naranja-tint` | `rgba(255, 102, 0, 0.10)` | `rgba(255, 102, 0, 0.16)` |
+| Oro, tinte | `--oro-tint` | `rgba(212, 175, 55, 0.12)` | `rgba(212, 175, 55, 0.16)` |
+| Magenta, tinte | `--magenta-tint` | `rgba(229, 0, 80, 0.10)` | `rgba(255, 0, 85, 0.16)` |
+| Verde, tinte | `--verde-tint` | `rgba(0, 196, 106, 0.10)` | `rgba(0, 196, 106, 0.16)` |
 
 **Regla:** el relleno magenta `#E50050` nunca va como texto sobre fondo oscuro (3,96:1). Para texto se usa la tinta `#FF3377`.
 

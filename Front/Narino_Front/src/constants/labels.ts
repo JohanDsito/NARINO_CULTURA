@@ -66,6 +66,11 @@ export const AUCTION_STATUS: Record<string, { label: string; plural: string }> =
   CANCELADA: { label: 'Cancelada', plural: 'Canceladas' },
 }
 
+/** Etiqueta y plural de una subasta; con un estado desconocido devuelve el valor tal cual (no se cae). */
+export function auctionStatus(status: string) {
+  return AUCTION_STATUS[status] ?? { label: status, plural: status }
+}
+
 export const AGGREGATION_TYPE_LABELS: Record<string, string> = {
   SOLISTA: 'Solista',
   BANDA: 'Banda',

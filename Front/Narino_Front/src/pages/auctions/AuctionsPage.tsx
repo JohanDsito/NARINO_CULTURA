@@ -8,7 +8,7 @@ import { getAuctions } from '@/api/auctions.api'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { PageShell } from '@/components/layout/page-shell'
-import { AUCTION_STATUS } from '@/constants/labels'
+import { AUCTION_STATUS, auctionStatus } from '@/constants/labels'
 import { ROUTES } from '@/constants/routes'
 import type { AuctionStatus } from '@/types'
 import { formatCurrency } from '@/utils'
@@ -85,7 +85,7 @@ export default function AuctionsPage() {
                             : 'secondary'
                       }
                     >
-                      {AUCTION_STATUS[auction.status].label}
+                      {auctionStatus(auction.status).label}
                     </Badge>
                     <Gavel size={18} className="text-text-muted group-hover:text-oro transition-colors" />
                   </div>
