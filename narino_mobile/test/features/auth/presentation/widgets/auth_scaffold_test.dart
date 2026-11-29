@@ -53,4 +53,18 @@ void main() {
 
     expect(fondo(tester), 0);
   });
+
+  // `dato` evita que el analizador pida `const`: se construye sin `const` a propósito: así la línea del constructor queda ejecutada.
+  String dato(String s) => s;
+
+  testWidgets('AuthCardTitle muestra el título y, si hay, el subtítulo',
+      (tester) async {
+    await abrir(tester, AuthCardTitle(dato('Recuperar'), subtitle: dato('Dura 30 minutos')));
+    expect(find.text('Recuperar'), findsOneWidget);
+    expect(find.text('Dura 30 minutos'), findsOneWidget);
+
+    await abrir(tester, AuthCardTitle(dato('Recuperar solo')));
+    expect(find.text('Recuperar solo'), findsOneWidget);
+    expect(find.text('Dura 30 minutos'), findsNothing);
+  });
 }
