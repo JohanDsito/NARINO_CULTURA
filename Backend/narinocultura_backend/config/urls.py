@@ -28,7 +28,7 @@ urlpatterns = [
     path("", api_root, name="api-root"),
     path("health/", HealthCheckAPIView.as_view(), name="health-check"),
     # Página pública para compartir una obra (Open Graph); la usan la web y la app
-    path("compartir/obras/<uuid:pk>/", share_artwork, name="share-artwork"),
+    path("compartir/obras/<str:pk>/", share_artwork, name="share-artwork"),
     # OpenAPI schema + Swagger UI
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path(

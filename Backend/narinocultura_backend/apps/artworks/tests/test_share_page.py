@@ -1,7 +1,12 @@
 """Página pública /compartir/obras/<id>/: Open Graph, 404, escape y botones según la configuración."""
+from datetime import timedelta
+from decimal import Decimal
+
 from django.test import TestCase, override_settings
+from django.utils import timezone
 
 from apps.artworks.models import Artwork, ArtworkImage
+from apps.auctions.models import Auction
 from tests.factories import ArtistProfileFactory, ArtworkFactory
 
 UNKNOWN = "00000000-0000-0000-0000-000000000000"
@@ -71,19 +76,79 @@ class SharePageTests(TestCase):
         self.assertNotIn("twitter:image", html)
         self.assertIn('<meta name="twitter:card" content="summary">', html)
 
-    def test_public_statuses_are_shown_and_sold_is_labeled(self):
+    def test_public_statuses_are_shown(self):
         for status in (Artwork.Status.DISPONIBLE, Artwork.Status.EN_SUBASTA, Artwork.Status.VENDIDA):
-            r = self.get(ArtworkFactory(status=status))
-            self.assertEqual(r.status_code, 200, status)
-            self.assertEqual("Vendida" in r.content.decode(), status == Artwork.Status.VENDIDA)
+            self.assertEqual(self.get(ArtworkFactory(status=status)).status_code, 200, status)
 
     def test_inactive_and_unknown_artworks_are_404(self):
-        self.assertEqual(self.get(ArtworkFactory(status=Artwork.Status.INACTIVA)).status_code, 404)
-        self.assertEqual(self.client.get(url(UNKNOWN)).status_code, 404)
-        self.assertEqual(self.client.get("/compartir/obras/no-es-un-id/").status_code, 404)
+        for response in (
+            self.get(ArtworkFactory(status=Artwork.Status.INACTIVA)),
+            self.client.get(url(UNKNOWN)),
+            self.client.get("/compartir/obras/no-es-un-id/"),
+        ):
+            self.assertEqual(response.status_code, 404)
+            html = response.content.decode()
+            self.assertIn("Esta obra ya no está disponible", html)
+            self.assertIn("Nariño Cultura", html)
+            self.assertIn("Descargar la app", html)  # APK configurado en esta clase
+            self.assertNotIn("<script", html.lower())
 
-    def test_only_get_is_allowed(self):
+    @override_settings(APK_DOWNLOAD_URL="")
+    def test_not_found_page_has_no_app_button_without_apk(self):
+        r = self.client.get(url(UNKNOWN))
+        self.assertEqual(r.status_code, 404)
+        self.assertNotIn("Descargar la app", r.content.decode())
+
+    def test_get_and_head_are_allowed_but_post_is_not(self):
+        self.assertEqual(self.client.head(url(self.artwork.id)).status_code, 200)
         self.assertEqual(self.client.post(url(self.artwork.id)).status_code, 405)
+
+    def test_og_url_has_no_query_string(self):
+        html = self.client.get(url(self.artwork.id) + "?utm=1&x=2").content.decode()
+        self.assertIn(f'<meta property="og:url" content="http://testserver{url(self.artwork.id)}">', html)
+        self.assertNotIn("utm=1", html)
+
+    def test_only_auctioned_and_sold_artworks_show_a_status_pill(self):
+        for status, label in ((Artwork.Status.EN_SUBASTA, "En subasta"), (Artwork.Status.VENDIDA, "Vendida")):
+            html = self.get(ArtworkFactory(status=status)).content.decode()
+            self.assertIn(f'<span class="badge">{label}</span>', html)
+        self.assertNotIn('class="badge"', self.get().content.decode())
+
+    def test_active_auction_shows_the_current_bid_and_links_to_the_auction(self):
+        profile = ArtistProfileFactory(artistic_name="Ana Mora")
+        artwork = ArtworkFactory(artist=profile, status=Artwork.Status.EN_SUBASTA, price="410000.00")
+        now = timezone.now()
+        auction = Auction.objects.create(
+            artwork=artwork, seller=profile.user, base_price=Decimal("100000"), current_price=Decimal("250000"),
+            starts_at=now - timedelta(hours=1), ends_at=now + timedelta(hours=1), status=Auction.Status.ACTIVA,
+        )
+        html = self.get(artwork).content.decode()
+        self.assertIn('<span class="label">Puja actual</span> $250.000', html)
+        self.assertNotIn("$410.000", html)
+        self.assertIn('content="Puja actual $250.000 · por Ana Mora"', html)
+        self.assertIn(f'href="https://narinocultura.uk/auctions/{auction.id}"', html)
+        self.assertNotIn(f"/artworks/{artwork.id}", html.split("</head>")[1])
+
+    def test_auctioned_artwork_without_an_active_auction_uses_its_own_price_and_page(self):
+        artwork = ArtworkFactory(status=Artwork.Status.EN_SUBASTA, price="410000.00")
+        html = self.get(artwork).content.decode()
+        self.assertNotIn("Puja actual", html)
+        self.assertIn(f'href="https://narinocultura.uk/artworks/{artwork.id}"', html)
+
+    @override_settings(
+        USE_X_FORWARDED_HOST=True,
+        SECURE_PROXY_SSL_HEADER=("HTTP_X_FORWARDED_PROTO", "https"),
+        ALLOWED_HOSTS=["publico.example"],
+    )
+    def test_behind_a_proxy_urls_use_the_public_host_and_https(self):
+        artwork = ArtworkFactory(main_image="artworks/covers/portada.jpg", main_image_url="")
+        r = self.client.get(
+            url(artwork.id), HTTP_X_FORWARDED_HOST="publico.example", HTTP_X_FORWARDED_PROTO="https",
+            HTTP_HOST="interno:8000",
+        )
+        html = r.content.decode()
+        self.assertIn(f'<meta property="og:url" content="https://publico.example/compartir/obras/{artwork.id}/">', html)
+        self.assertIn('<meta property="og:image" content="https://publico.example/', html)
 
     def test_titles_and_artist_names_are_escaped(self):
         evil = ArtworkFactory(

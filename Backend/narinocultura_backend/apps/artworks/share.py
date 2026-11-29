@@ -3,14 +3,16 @@
 HTML con plantilla Django escapada y sin JavaScript. Lleva las etiquetas Open Graph y Twitter card para que
 WhatsApp, Facebook y similares muestren una vista previa; las personas la ven como una tarjeta simple con los
 botones "Ver en la web" y "Descargar la app"."""
+import uuid
 from urllib.parse import urlparse
 
 from django.conf import settings
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import render
 from django.views.decorators.cache import cache_control
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_safe
 
 from apps.artworks.models import PUBLIC_ARTWORK_STATUSES, Artwork
+from apps.auctions.models import Auction
 
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1", "0.0.0.0"}
 
@@ -45,29 +47,55 @@ def _image_url(request, artwork) -> str:
     return gallery.image_url if gallery else ""
 
 
-@require_GET
+def _public_artwork(raw_id):
+    """La obra si el id es un UUID y está en un estado público; si no, None."""
+    try:
+        pk = uuid.UUID(str(raw_id))
+    except ValueError:
+        return None
+    return (
+        Artwork.objects.select_related("artist")
+        .prefetch_related("images")
+        .filter(pk=pk, status__in=PUBLIC_ARTWORK_STATUSES)
+        .first()
+    )
+
+
+@require_safe
 @cache_control(public=True, max_age=300)
 def share_artwork(request, pk):
-    artwork = get_object_or_404(
-        Artwork.objects.select_related("artist").prefetch_related("images"),
-        pk=pk,
-        status__in=PUBLIC_ARTWORK_STATUSES,
-    )
+    artwork = _public_artwork(pk)
+    if artwork is None:
+        # Página con la marca (no el 404 pelado): la obra se vendió, se ocultó o el enlace está mal
+        return render(request, "share/not_found.html", {"apk_url": apk_url()}, status=404)
     web = public_web_url()
-    price = share_price(artwork.price)
     artist = artwork.artist.artistic_name
+    auction = Auction.objects.filter(artwork=artwork, status=Auction.Status.ACTIVA).first()
+    if auction:
+        # En subasta se muestra la puja actual (si nadie pujó, es el precio base) y el botón va a la subasta
+        price_label = "Puja actual"
+        price = share_price(auction.current_price)
+        web_path = f"/auctions/{auction.id}"
+    else:
+        price_label = ""
+        price = share_price(artwork.price)
+        web_path = f"/artworks/{artwork.id}"
+    description = f"{price_label} {price} · por {artist}".strip()
     return render(
         request,
         "share/artwork.html",
         {
             "artwork": artwork,
             "price": price,
+            "price_label": price_label,
             "artist": artist,
-            "description": f"{price} · por {artist}",
+            "description": description,
             "image_url": _image_url(request, artwork),
-            "page_url": request.build_absolute_uri(),
-            "web_url": f"{web}/artworks/{artwork.id}" if web else "",
+            # Sin la cadena de consulta (?utm=...): la URL canónica es una sola
+            "page_url": request.build_absolute_uri(request.path),
+            "web_url": f"{web}{web_path}" if web else "",
             "apk_url": apk_url(),
-            "sold": artwork.status == Artwork.Status.VENDIDA,
+            # DISPONIBLE no lleva pastilla; EN_SUBASTA y VENDIDA sí, con la etiqueta del glosario
+            "status_label": artwork.get_status_display() if artwork.status != Artwork.Status.DISPONIBLE else "",
         },
     )
