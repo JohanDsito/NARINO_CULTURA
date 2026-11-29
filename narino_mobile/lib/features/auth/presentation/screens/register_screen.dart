@@ -167,7 +167,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       onBack: () => context.go('/login'),
       footer: AuthLink(
         question: '¿Ya tienes cuenta?',
-        actionLabel: 'Inicia sesión',
+        actionLabel: 'Iniciar sesión',
         enabled: !loading,
         onTap: () => context.go('/login'),
       ),

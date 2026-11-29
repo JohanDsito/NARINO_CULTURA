@@ -47,6 +47,7 @@ void main() {
     gate.complete([aucModel(titulo: 'Volcán Galeras')]);
     await aucSettle(tester);
 
+    expect(find.text('SUBASTAS EN VIVO'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(find.text('Volcán Galeras'), findsOneWidget);
   });

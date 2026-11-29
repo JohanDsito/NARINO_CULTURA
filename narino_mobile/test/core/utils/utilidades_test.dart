@@ -16,6 +16,8 @@ void main() {
       expect(formatCOP(1000), r'$1.000');
       expect(formatCOP(1250000), r'$1.250.000');
       expect(formatCOP(1234567.89), r'$1.234.568');
+      // Formato del producto: sin espacio y sin decimales, igual que el backend y la web.
+      expect(formatCOP(410000), r'$410.000');
     });
   });
 
