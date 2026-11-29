@@ -13,19 +13,21 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select } from '@/components/ui/select'
 import { getApiErrorMessage } from '@/utils/apiError'
+import {
+  PASSWORD_HINT_MESSAGE,
+  PASSWORD_LENGTH_MESSAGE,
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MISMATCH_MESSAGE,
+  passwordField,
+} from '@/utils/passwordRules'
 import { setPendingArtistProfile } from '@/utils/pendingArtistProfile'
 
-const PASSWORD_MIN_LENGTH = 8
-const PASSWORD_MAX_LENGTH = 14
-const PASSWORD_LENGTH_MESSAGE = `La contraseña debe tener entre ${PASSWORD_MIN_LENGTH} y ${PASSWORD_MAX_LENGTH} caracteres.`
-const PASSWORD_HINT_MESSAGE = 'Entre mayúsculas, minúsculas y caracteres . , &'
-const PASSWORD_MISMATCH_MESSAGE = 'Las contraseñas no coinciden.'
 
 const schema = z
   .object({
     email: z.string().email('Ingresa un email válido.'),
-    password: z.string().min(PASSWORD_MIN_LENGTH, PASSWORD_LENGTH_MESSAGE).max(PASSWORD_MAX_LENGTH, PASSWORD_LENGTH_MESSAGE),
-    confirmPassword: z.string().min(PASSWORD_MIN_LENGTH, PASSWORD_LENGTH_MESSAGE).max(PASSWORD_MAX_LENGTH, PASSWORD_LENGTH_MESSAGE),
+    password: passwordField,
+    confirmPassword: passwordField,
     firstName: z.string().min(1, 'El nombre es obligatorio.'),
     lastName: z.string().min(1, 'El apellido es obligatorio.'),
     role: z.enum(['buyer', 'artist'] as const satisfies readonly Role[], {

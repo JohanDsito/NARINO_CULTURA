@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 
 import { updateMe, uploadAvatar } from '@/api/auth.api'
 import { PageShell } from '@/components/layout/page-shell'
+import { ChangePasswordSection } from '@/components/profile/change-password-section'
 import { DeleteAccountSection } from '@/components/profile/delete-account-section'
 import { ProfileImageUpload } from '@/components/profile/profile-image-upload'
 import { Button } from '@/components/ui/button'
@@ -125,6 +126,8 @@ export default function UserProfilePage() {
               {updateMutation.isPending ? 'Guardando…' : 'Guardar cambios'}
             </Button>
           </form>
+
+          <ChangePasswordSection />
 
           <DeleteAccountSection />
         </div>
