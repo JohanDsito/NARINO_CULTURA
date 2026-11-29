@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { useState } from 'react'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 
 import { eventsApi, type Event } from '@/api/events.api'
@@ -12,16 +13,20 @@ vi.mock('@/api/events.api', async () => {
   const actual = await vi.importActual<typeof import('@/api/events.api')>('@/api/events.api')
   return { ...actual, eventsApi: { getEventsByDateRange: vi.fn() } }
 })
-vi.mock('@/components/events/event-form-modal', () => ({
-  EventFormModal: ({ open, onSuccess, onOpenChange }: { open: boolean; onSuccess: () => void; onOpenChange: (o: boolean) => void }) =>
-    open ? (
-      <div>
-        modal-evento
-        <button onClick={onSuccess}>guardar-evento</button>
-        <button onClick={() => onOpenChange(false)}>cerrar-modal</button>
-      </div>
-    ) : null,
-}))
+// Como el modal real: guarda el borrador en su propio estado y devuelve null mientras está cerrado.
+function ModalFalso({ open, onSuccess, onOpenChange }: { open: boolean; onSuccess: () => void; onOpenChange: (o: boolean) => void }) {
+  const [borrador, setBorrador] = useState('')
+  if (!open) return null
+  return (
+    <div>
+      modal-evento
+      <input aria-label="borrador" value={borrador} onChange={(e) => setBorrador(e.target.value)} />
+      <button onClick={onSuccess}>guardar-evento</button>
+      <button onClick={() => onOpenChange(false)}>cerrar-modal</button>
+    </div>
+  )
+}
+vi.mock('@/components/events/event-form-modal', () => ({ EventFormModal: ModalFalso }))
 
 const mockedRange = vi.mocked(eventsApi.getEventsByDateRange)
 
@@ -172,7 +177,7 @@ describe('EventCalendar', () => {
     useAuthStore.setState({ user: { id: 'u', role: 'admin' } as User })
     const { unmount } = renderWithProviders(<EventCalendar showCreateButton />)
     fireEvent.click(await screen.findByRole('button', { name: '+ Agregar evento' }))
-    expect(screen.getByText(/modal-evento/)).toBeInTheDocument()
+    expect(await screen.findByText(/modal-evento/)).toBeInTheDocument()
     const calls = mockedRange.mock.calls.length
     fireEvent.click(screen.getByRole('button', { name: 'guardar-evento' }))
     expect(screen.queryByText(/modal-evento/)).not.toBeInTheDocument()
@@ -182,6 +187,18 @@ describe('EventCalendar', () => {
     renderWithProviders(<EventCalendar />)
     await screen.findByText('Agenda Cultural')
     expect(screen.queryByRole('button', { name: '+ Agregar evento' })).not.toBeInTheDocument()
+  })
+
+  it('al cerrar el formulario sin guardar, lo escrito sigue ahí al volver a abrirlo', async () => {
+    respond([])
+    useAuthStore.setState({ user: { id: 'u', role: 'admin' } as User })
+    renderWithProviders(<EventCalendar showCreateButton />)
+    fireEvent.click(await screen.findByRole('button', { name: '+ Agregar evento' }))
+    fireEvent.change(await screen.findByLabelText('borrador'), { target: { value: 'Concierto en la plaza' } })
+    fireEvent.click(screen.getByRole('button', { name: 'cerrar-modal' }))
+    expect(screen.queryByText(/modal-evento/)).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '+ Agregar evento' }))
+    expect(await screen.findByLabelText('borrador')).toHaveValue('Concierto en la plaza')
   })
 
   it('la gestora cultural también puede agregar; un comprador no, aunque el botón esté activado', async () => {

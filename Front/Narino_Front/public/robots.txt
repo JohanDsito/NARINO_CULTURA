@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+# Pantallas privadas: sin sesion solo muestran el login, no tiene sentido indexarlas
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /checkout
+Disallow: /orders
+Disallow: /favorites
+Disallow: /notifications
+Disallow: /profile
+Disallow: /payment

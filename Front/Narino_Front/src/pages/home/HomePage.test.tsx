@@ -20,18 +20,18 @@ describe('HomePage', () => {
     signIn(null)
   })
 
-  it('invitado: ofrece iniciar sesión y crear cuenta, y las cuatro secciones', () => {
+  it('invitado: ofrece iniciar sesión y crear cuenta, y las cuatro secciones', async () => {
     renderWithProviders(<HomePage />)
     expect(screen.getByRole('heading', { level: 1, name: 'Nariño Cultura' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Ir a login' })).toHaveAttribute('href', '/login')
-    expect(screen.getByRole('link', { name: 'Ir a registro' })).toHaveAttribute('href', '/register')
+    expect(screen.getByRole('link', { name: 'Iniciar sesión' })).toHaveAttribute('href', '/login')
+    expect(screen.getByRole('link', { name: 'Crear cuenta' })).toHaveAttribute('href', '/register')
     expect(screen.queryByRole('link', { name: 'Ir a mi panel' })).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Ver catálogo' })).toHaveAttribute('href', '/artworks')
-    expect(screen.getByRole('link', { name: 'Ver tienda' })).toHaveAttribute('href', '/marketplace')
-    expect(screen.getByRole('link', { name: 'Ver subastas' })).toHaveAttribute('href', '/auctions')
-    expect(screen.getByRole('link', { name: 'Ver eventos' })).toHaveAttribute('href', '/events')
+    expect(screen.getByRole('link', { name: /Ver catálogo/ })).toHaveAttribute('href', '/artworks')
+    expect(screen.getByRole('link', { name: /Ver tienda/ })).toHaveAttribute('href', '/marketplace')
+    expect(screen.getByRole('link', { name: /Ver subastas/ })).toHaveAttribute('href', '/auctions')
+    expect(screen.getByRole('link', { name: /Ver eventos/ })).toHaveAttribute('href', '/events')
     expect(screen.getByAltText(/Carnaval de Negros y Blancos/)).toBeInTheDocument()
-    expect(screen.getByText('calendario:false')).toBeInTheDocument()
+    expect(await screen.findByText('calendario:false')).toBeInTheDocument()
   })
 
   it.each([
@@ -40,12 +40,12 @@ describe('HomePage', () => {
     ['buyer', { id: 'u1' }, '/marketplace', 'false'],
     ['artist', { id: 'u1' }, '/dashboard', 'false'],
     ['artist', {}, '/dashboard', 'false'],
-  ])('con sesión como %s (%o) el botón lleva a %s y el calendario permite crear = %s', (role, extra, path, canCreate) => {
+  ])('con sesión como %s (%o) el botón lleva a %s y el calendario permite crear = %s', async (role, extra, path, canCreate) => {
     signIn({ role: role as User['role'], ...extra })
     renderWithProviders(<HomePage />)
     expect(screen.getByRole('link', { name: 'Ir a mi panel' })).toHaveAttribute('href', path)
-    expect(screen.queryByRole('link', { name: 'Ir a login' })).not.toBeInTheDocument()
-    expect(screen.getByText(`calendario:${canCreate}`)).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Iniciar sesión' })).not.toBeInTheDocument()
+    expect(await screen.findByText(`calendario:${canCreate}`)).toBeInTheDocument()
   })
 
   it('una artista con disciplina elegida va a su panel de perfil', () => {

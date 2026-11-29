@@ -3,7 +3,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { toast } from 'sonner'
 
 import { getAdminMetrics, getAdminTransactions, getPendingArtworks, getPendingEvents } from '@/api/admin.api'
-import { getArtistBySlug, listArtistProfiles } from '@/api/artists.api'
+import { getArtistBySlug, getMyArtistProfile, listArtistProfiles } from '@/api/artists.api'
 import { aiEnhanceArtwork, getArtworkById, getArtworks } from '@/api/artworks.api'
 import { verifyEmail } from '@/api/auth.api'
 import { getServerCart, removeCartItem } from '@/api/marketplace.api'
@@ -27,7 +27,7 @@ vi.mock('@/api/admin.api', () => ({
   getPendingArtworks: vi.fn(),
   getPendingEvents: vi.fn(),
 }))
-vi.mock('@/api/artists.api', () => ({ getArtistBySlug: vi.fn(), listArtistProfiles: vi.fn(), followArtist: vi.fn() }))
+vi.mock('@/api/artists.api', () => ({ getArtistBySlug: vi.fn(), listArtistProfiles: vi.fn(), followArtist: vi.fn(), getMyArtistProfile: vi.fn() }))
 vi.mock('@/api/artworks.api', () => ({ getArtworks: vi.fn(), getArtworkById: vi.fn(), aiEnhanceArtwork: vi.fn() }))
 vi.mock('@/api/auth.api', () => ({ verifyEmail: vi.fn() }))
 vi.mock('@/api/marketplace.api', () => ({ getServerCart: vi.fn(), removeCartItem: vi.fn(), checkout: vi.fn(), addCartItem: vi.fn() }))
@@ -89,7 +89,8 @@ describe('ArtistProfilePage: portafolio aún sin cargar', () => {
 
 describe('ArtworkDetailPage: IA en curso y galería sin lista', () => {
   it('mientras mejora la descripción lo indica; una obra sin lista de imágenes igual se muestra', async () => {
-    useAuthStore.setState({ isAuthenticated: true })
+    useAuthStore.setState({ isAuthenticated: true, user: { id: 'u-1', role: 'artist' } as never })
+    vi.mocked(getMyArtistProfile).mockResolvedValue({ id: 'artist-1' } as never)
     vi.mocked(getArtworkById).mockResolvedValue(makeArtwork({ images: undefined as never }))
     vi.mocked(aiEnhanceArtwork).mockReturnValue(new Promise(() => {}))
     renderWithProviders(<ArtworkDetailPage />, { route: '/artworks/art-1', path: '/artworks/:id' })

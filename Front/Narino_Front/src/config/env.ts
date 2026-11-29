@@ -1,4 +1,4 @@
-const DEFAULT_API_BASE_URL = 'https://narinocultura-production.up.railway.app'
+import { DEFAULT_API_BASE_URL } from './api-default'
 
 const rawApiBaseUrl = import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE_URL
 

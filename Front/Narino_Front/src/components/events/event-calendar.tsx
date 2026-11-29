@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { Suspense, lazy, useMemo, useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { format, startOfMonth, endOfMonth } from 'date-fns'
 import { es } from 'date-fns/locale'
@@ -13,7 +13,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/store/authStore'
-import { EventFormModal } from './event-form-modal'
+
+// El formulario (react-hook-form + zod) solo lo usa el administrador: no se descarga en la portada de los demás
+const EventFormModal = lazy(() =>
+  import('./event-form-modal').then((m) => ({ default: m.EventFormModal })),
+)
 
 interface EventCalendarProps {
   showCreateButton?: boolean
@@ -43,6 +47,9 @@ export function EventCalendar({ showCreateButton = false }: EventCalendarProps) 
   const [selectedDate, setSelectedDate] = useState<Date>(new Date())
   const [visibleMonth, setVisibleMonth] = useState<Date>(new Date())
   const [showEventForm, setShowEventForm] = useState(false)
+  // El formulario se descarga en el primer clic y después queda montado: al cerrarlo con "Cancelar" o la X
+  // no se pierde lo que se había escrito (EventFormModal devuelve null mientras está cerrado).
+  const [eventFormLoaded, setEventFormLoaded] = useState(false)
   const { user } = useAuthStore()
   const isAdmin = user?.role === 'admin' || user?.role === 'cultural_manager'
 
@@ -102,21 +109,28 @@ export function EventCalendar({ showCreateButton = false }: EventCalendarProps) 
           <h2 className="text-2xl font-extrabold text-text-primary">Agenda Cultural</h2>
         </div>
         {isAdmin && showCreateButton && (
-          <Button onClick={() => setShowEventForm(true)}>
+          <Button
+            onClick={() => {
+              setEventFormLoaded(true)
+              setShowEventForm(true)
+            }}
+          >
             + Agregar evento
           </Button>
         )}
       </div>
 
-      {isAdmin && showCreateButton && (
-        <EventFormModal
-          open={showEventForm}
-          onOpenChange={setShowEventForm}
-          onSuccess={() => {
-            setShowEventForm(false)
-            refetch()
-          }}
-        />
+      {isAdmin && showCreateButton && eventFormLoaded && (
+        <Suspense fallback={null}>
+          <EventFormModal
+            open={showEventForm}
+            onOpenChange={setShowEventForm}
+            onSuccess={() => {
+              setShowEventForm(false)
+              refetch()
+            }}
+          />
+        </Suspense>
       )}
 
       {isError && (
