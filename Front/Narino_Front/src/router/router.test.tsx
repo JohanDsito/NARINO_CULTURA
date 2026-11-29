@@ -12,6 +12,7 @@ import type { User } from '@/types'
 vi.mock('@/pages/admin/AdminArtworksPage', () => ({ default: () => <div>pagina:AdminArtworksPage</div> }))
 vi.mock('@/pages/admin/AdminDashboardPage', () => ({ default: () => <div>pagina:AdminDashboardPage</div> }))
 vi.mock('@/pages/admin/AdminEventsPage', () => ({ default: () => <div>pagina:AdminEventsPage</div> }))
+vi.mock('@/pages/admin/AdminAuctionsPage', () => ({ default: () => <div>pagina:AdminAuctionsPage</div> }))
 vi.mock('@/pages/admin/AdminTransactionsPage', () => ({ default: () => <div>pagina:AdminTransactionsPage</div> }))
 vi.mock('@/pages/admin/AdminUsersPage', () => ({ default: () => <div>pagina:AdminUsersPage</div> }))
 vi.mock('@/pages/artist/ArtistAnalyticsPage', () => ({ default: () => <div>pagina:ArtistAnalyticsPage</div> }))
@@ -105,6 +106,7 @@ const ROUTES: [string, string, Access][] = [
   ['/admin/users', 'AdminUsersPage', 'admin'],
   ['/admin/artworks', 'AdminArtworksPage', 'admin'],
   ['/admin/events', 'AdminEventsPage', 'admin'],
+  ['/admin/auctions', 'AdminAuctionsPage', 'admin'],
   ['/admin/transactions', 'AdminTransactionsPage', 'admin'],
 ]
 

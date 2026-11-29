@@ -8,7 +8,7 @@ import { useAuthStore } from '@/store/authStore'
 import { renderWithProviders } from '@/test/render'
 import type { User } from '@/types'
 
-vi.mock('@/api/auth.api', () => ({ updateMe: vi.fn(), uploadAvatar: vi.fn(), deleteAccount: vi.fn() }))
+vi.mock('@/api/auth.api', () => ({ updateMe: vi.fn(), uploadAvatar: vi.fn(), deleteAccount: vi.fn(), changePassword: vi.fn() }))
 // El componente real se prueba aparte; aquí se simula para ejercitar solo los manejadores de la página
 vi.mock('@/components/profile/profile-image-upload', () => ({
   ProfileImageUpload: ({ onUpload, name, currentUrl }: { onUpload: (f: File) => Promise<unknown>; name: string; currentUrl?: string }) => (

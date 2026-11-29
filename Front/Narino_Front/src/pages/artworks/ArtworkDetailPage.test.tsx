@@ -4,7 +4,7 @@ import type { QueryClient } from '@tanstack/react-query'
 import { AxiosError, type AxiosResponse } from 'axios'
 import { toast } from 'sonner'
 
-import { getMyArtistProfile } from '@/api/artists.api'
+import { getArtistBySlug, getMyArtistProfile } from '@/api/artists.api'
 import { aiEnhanceArtwork, getArtworkById } from '@/api/artworks.api'
 import { addCartItem } from '@/api/marketplace.api'
 import ArtworkDetailPage from '@/pages/artworks/ArtworkDetailPage'
@@ -15,10 +15,11 @@ import { renderWithProviders } from '@/test/render'
 
 vi.mock('@/api/artworks.api', () => ({ getArtworkById: vi.fn(), aiEnhanceArtwork: vi.fn() }))
 vi.mock('@/api/marketplace.api', () => ({ addCartItem: vi.fn() }))
-vi.mock('@/api/artists.api', () => ({ getMyArtistProfile: vi.fn() }))
+vi.mock('@/api/artists.api', () => ({ getMyArtistProfile: vi.fn(), getArtistBySlug: vi.fn() }))
 vi.mock('@/components/artworks/favorite-button', () => ({ FavoriteButton: () => <button>favorito</button> }))
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }))
 
+const mockedArtistBySlug = vi.mocked(getArtistBySlug)
 const mockedGet = vi.mocked(getArtworkById)
 const mockedAdd = vi.mocked(addCartItem)
 const mockedAi = vi.mocked(aiEnhanceArtwork)
@@ -45,6 +46,7 @@ describe('ArtworkDetailPage', () => {
     useAuthStore.setState({ isAuthenticated: false, accessToken: null, refreshToken: null, user: null })
     useCartStore.setState({ items: [] })
     mockedGet.mockResolvedValue(makeArtwork())
+    mockedArtistBySlug.mockResolvedValue({ artistic_name: 'Ana Barniz' } as never)
   })
 
   it('muestra el detalle: título, precio, categoría, descripción y datos técnicos', async () => {
@@ -229,5 +231,17 @@ describe('ArtworkDetailPage', () => {
     await screen.findByText('Vendida')
     expect(screen.queryByRole('button', { name: /Agregar al carrito/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Ver subastas activas/ })).not.toBeInTheDocument()
+  })
+
+  it('muestra el botón Compartir con el nombre del artista en el texto', async () => {
+    renderWithProviders(<ArtworkDetailPage />, { route: '/artworks/art-1', path: '/artworks/:id' })
+    expect(await screen.findByRole('button', { name: 'Compartir' })).toBeInTheDocument()
+    await waitFor(() => expect(mockedArtistBySlug).toHaveBeenCalledWith('ana-barniz'))
+    fireEvent.click(screen.getByRole('button', { name: 'Compartir' }))
+    await waitFor(() =>
+      expect(screen.getByRole('link', { name: 'WhatsApp' }).getAttribute('href')).toContain(
+        encodeURIComponent('por Ana Barniz'),
+      ),
+    )
   })
 })

@@ -45,6 +45,7 @@ export const ROUTES = {
     USERS: '/admin/users',
     ARTWORKS: '/admin/artworks',
     EVENTS: '/admin/events',
+    AUCTIONS: '/admin/auctions',
     TRANSACTIONS: '/admin/transactions',
   },
 } as const

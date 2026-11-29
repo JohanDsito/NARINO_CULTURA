@@ -137,6 +137,19 @@ export async function rejectEvent(id: string): Promise<{ detail: string }> {
   return data
 }
 
+// ── Subastas ──────────────────────────────────────────────────────────────────
+// El listado de pendientes sale de `getAuctions({ status: 'PENDIENTE' })` (auctions.api): el admin ve todas.
+
+export async function approveAuction(id: string): Promise<{ detail: string }> {
+  const { data } = await axiosInstance.post<{ detail: string }>(`/api/v1/auctions/${id}/approve/`)
+  return data
+}
+
+export async function rejectAuction(id: string): Promise<{ detail: string }> {
+  const { data } = await axiosInstance.post<{ detail: string }>(`/api/v1/auctions/${id}/reject/`)
+  return data
+}
+
 // ── Transactions ──────────────────────────────────────────────────────────────
 
 export async function getAdminTransactions(): Promise<AdminTransaction[]> {

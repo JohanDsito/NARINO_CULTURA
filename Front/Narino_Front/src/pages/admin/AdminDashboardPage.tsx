@@ -314,6 +314,7 @@ export default function AdminDashboardPage() {
                   { to: '/admin/users', icon: Users, label: 'Gestionar usuarios', color: 'text-indigo-500' },
                   { to: '/admin/artworks', icon: Image, label: 'Moderar obras', color: 'text-tierra', badge: pendingArtworks.length },
                   { to: '/admin/events', icon: CalendarClock, label: 'Aprobar eventos', color: 'text-oro', badge: pendingEvents.length },
+                  { to: '/admin/auctions', icon: Gavel, label: 'Aprobar subastas', color: 'text-tierra' },
                   { to: '/admin/transactions', icon: Receipt, label: 'Ver transacciones', color: 'text-selva' },
                 ].map(({ to, icon: Icon, label, color, badge }) => (
                   <Link

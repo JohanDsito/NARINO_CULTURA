@@ -6,9 +6,10 @@ import axios from 'axios'
 import { toast } from 'sonner'
 import { getArtworkById, aiEnhanceArtwork } from '@/api/artworks.api'
 import { addCartItem } from '@/api/marketplace.api'
-import { getMyArtistProfile } from '@/api/artists.api'
+import { getArtistBySlug, getMyArtistProfile } from '@/api/artists.api'
 import { ArtworkImage } from '@/components/artworks/artwork-image'
 import { FavoriteButton } from '@/components/artworks/favorite-button'
+import { ShareArtworkButton } from '@/components/artworks/share-artwork-button'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { PageLoader } from '@/components/layout/page-loader'
@@ -41,6 +42,13 @@ export default function ArtworkDetailPage() {
       void queryClient.invalidateQueries({ queryKey: ['server-cart'] })
     },
     onError: (error) => toast.error(getApiErrorMessage(error)),
+  })
+
+  // Nombre artístico para el texto de compartir (la obra solo trae el slug del artista)
+  const { data: artistProfile } = useQuery({
+    queryKey: ['artist', artwork?.artist_slug],
+    queryFn: () => getArtistBySlug(artwork!.artist_slug!),
+    enabled: Boolean(artwork?.artist_slug),
   })
 
   // Solo la dueña o el dueño de la obra puede mejorarla con IA (el backend responde 403 a cualquier otra cuenta):
@@ -220,6 +228,11 @@ export default function ArtworkDetailPage() {
                 </Button>
               )}
               <FavoriteButton artworkId={artwork.id} />
+              <ShareArtworkButton
+                artworkId={artwork.id}
+                title={artwork.title}
+                artistName={artistProfile?.artistic_name}
+              />
               {myArtistProfile?.id === artwork.artist && artwork.status === 'DISPONIBLE' && (
                 <Button
                   variant="secondary"
