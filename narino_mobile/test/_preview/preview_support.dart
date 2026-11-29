@@ -1,7 +1,8 @@
 // Herramienta de diseño: utilidades para generar capturas PNG de pantallas con
 // la fuente real (Inter). Los archivos `*_captura.dart` no forman parte de la
 // suite (`flutter test` no los descubre); se ejecutan a mano, p. ej.:
-//   flutter test test/_preview/home_captura.dart --dart-define=OUT=<carpeta> \n//     --dart-define=FONTS=<carpeta de Inter> --dart-define=ICONS=<MaterialIcons.ttf>
+//   flutter test test/_preview/home_captura.dart --dart-define=OUT=<carpeta> \
+//     --dart-define=FONTS=<carpeta de Inter> --dart-define=ICONS=<MaterialIcons.ttf>
 // Sin --dart-define=OUT fallan con un mensaje claro.
 import 'dart:io';
 import 'dart:ui' as ui;
