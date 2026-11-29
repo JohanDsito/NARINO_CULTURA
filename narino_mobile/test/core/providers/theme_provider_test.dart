@@ -15,10 +15,18 @@ void main() {
     return c;
   }
 
-  test('sin nada guardado arranca en oscuro', () async {
+  test('sin nada guardado sigue el tema del sistema', () async {
     FlutterSecureStorage.setMockInitialValues({});
     final c = crear();
-    expect(c.read(themeModeProvider), ThemeMode.dark);
+    expect(c.read(themeModeProvider), ThemeMode.system);
+    await _esperar();
+    expect(c.read(themeModeProvider), ThemeMode.system);
+  });
+
+  test('respeta el modo oscuro guardado', () async {
+    FlutterSecureStorage.setMockInitialValues({clave: 'dark'});
+    final c = crear();
+    c.read(themeModeProvider);
     await _esperar();
     expect(c.read(themeModeProvider), ThemeMode.dark);
   });
@@ -47,12 +55,12 @@ void main() {
     expect(d.read(themeModeProvider), ThemeMode.system);
   });
 
-  test('un valor desconocido deja oscuro', () async {
+  test('un valor desconocido deja el tema del sistema', () async {
     FlutterSecureStorage.setMockInitialValues({clave: 'raro'});
     final c = crear();
     c.read(themeModeProvider);
     await _esperar();
-    expect(c.read(themeModeProvider), ThemeMode.dark);
+    expect(c.read(themeModeProvider), ThemeMode.system);
   });
 
   test('setMode cambia el modo y lo guarda', () async {
