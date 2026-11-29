@@ -12,7 +12,7 @@ PRIVACY_REQUIRED_MESSAGE = "Actualiza la app para registrarte: falta aceptar la 
 
 
 class RegisterSerializer(serializers.ModelSerializer):
-    password = serializers.CharField(write_only=True, min_length=8)
+    password = serializers.CharField(write_only=True)
     # Consentimiento expreso: sin él no se crea la cuenta (la casilla de los clientes no basta, la API lo exige)
     # El mensaje sirve también a las apps ya publicadas (1.4.0), que no envían el campo: les dice qué hacer
     accept_privacy_policy = serializers.BooleanField(
@@ -98,7 +98,7 @@ class PasswordResetRequestSerializer(serializers.Serializer):
 
 class PasswordResetConfirmSerializer(serializers.Serializer):
     token = serializers.CharField()
-    new_password = serializers.CharField(write_only=True, min_length=8)
+    new_password = serializers.CharField(write_only=True)
 
     def validate_new_password(self, value):
         validate_password(value)
@@ -131,7 +131,7 @@ class PublicUserSummarySerializer(UserMeSerializer):
 
 class PasswordChangeSerializer(serializers.Serializer):
     current_password = serializers.CharField(write_only=True)
-    new_password = serializers.CharField(write_only=True, min_length=8)
+    new_password = serializers.CharField(write_only=True)
 
     def validate_new_password(self, value):
         # Con el usuario, para rechazar claves parecidas a su correo o nombre

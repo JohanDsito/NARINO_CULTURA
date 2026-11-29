@@ -491,18 +491,22 @@ class RefreshRegistryTests(APITestCase):
 
 
 class ProductPasswordRuleTests(APITestCase):
-    MESSAGE = "La contraseña debe tener entre 8 y 128 caracteres e incluir mayúscula, minúscula y número."
+    MESSAGE = "La contraseña debe tener entre 8 y 128 caracteres."
 
     def test_validator_accepts_and_rejects(self):
         from django.contrib.auth.password_validation import validate_password
         from django.core.exceptions import ValidationError
 
         validate_password("Zafiro2468x")
-        validate_password("Ab1" + "x" * 125)  # 128
-        for bad in ("abcdefg1", "ABCDEFG1", "Abcdefgh", "Ab1", "Ab1" + "x" * 126):
+        validate_password("frase larga de prueba")  # sin mayúsculas ni números: se acepta
+        validate_password("x7Qp" * 2)  # 8
+        validate_password("zafiro" + "q" * 122)  # 128
+        for bad in ("zafiro7", "zafiro" + "q" * 123):  # 7 y 129
             with self.assertRaises(ValidationError) as ctx:
                 validate_password(bad)
-            self.assertIn(self.MESSAGE, ctx.exception.messages)
+            self.assertEqual(ctx.exception.messages, [self.MESSAGE])
+        with self.assertRaises(ValidationError):
+            validate_password("password")  # común
 
     def test_help_text_is_the_rule(self):
         from utils.password_validators import ProductPasswordValidator
@@ -512,7 +516,7 @@ class ProductPasswordRuleTests(APITestCase):
     def test_register_rejects_weak_passwords(self):
         payload = {"email": "nueva@test.com", "first_name": "Ana", "last_name": "Mora", "role": "COMPRADOR",
                    "accept_privacy_policy": True}
-        for weak in ("sinmayuscula1", "SINMINUSCULA1", "SinNumeros", "password", "12345678"):
+        for weak in ("corta", "password", "12345678", "a" * 129):
             r = self.client.post("/api/v1/auth/register/", {**payload, "password": weak}, format="json")
             self.assertEqual(r.status_code, 400, weak)
             self.assertIn("password", r.data)
@@ -527,9 +531,9 @@ class ProductPasswordRuleTests(APITestCase):
         user = UserFactory()
         self.client.force_authenticate(user=user)
         r = self.client.patch(
-            "/api/v1/users/me/password/", {"current_password": PASSWORD, "new_password": "sinmayuscula1"}, format="json"
+            "/api/v1/users/me/password/", {"current_password": PASSWORD, "new_password": "corta"}, format="json"
         )
-        self.assertIn(self.MESSAGE, r.data["new_password"])
+        self.assertEqual(r.data["new_password"], [self.MESSAGE])  # un solo mensaje para la clave corta
 
     def test_reset_rejects_password_similar_to_the_users_email_and_keeps_the_token(self):
         user = UserFactory(email="carolina.mora@test.com", first_name="Carolina")
@@ -541,3 +545,8 @@ class ProductPasswordRuleTests(APITestCase):
         self.assertIn("new_password", r.data)
         reset.refresh_from_db()
         self.assertFalse(reset.used)
+
+    def test_register_accepts_a_long_passphrase_without_capitals_or_digits(self):
+        payload = {"email": "frase@test.com", "first_name": "Ana", "last_name": "Mora", "role": "COMPRADOR",
+                   "accept_privacy_policy": True, "password": "frase larga de prueba"}
+        self.assertEqual(self.client.post("/api/v1/auth/register/", payload, format="json").status_code, 201)
