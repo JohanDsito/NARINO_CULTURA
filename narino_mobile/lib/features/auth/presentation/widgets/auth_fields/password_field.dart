@@ -12,6 +12,7 @@ class PasswordField extends StatefulWidget {
     this.onChanged,
     this.onSubmitted,
     this.validator,
+    this.forceErrorText,
     this.autofillHints = const [AutofillHints.password],
   });
 
@@ -23,6 +24,9 @@ class PasswordField extends StatefulWidget {
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
   final FormFieldValidator<String>? validator;
+
+  /// Error que el servidor asoció a este campo; se muestra aunque el formulario sea válido.
+  final String? forceErrorText;
   final Iterable<String> autofillHints;
 
   @override
@@ -44,6 +48,7 @@ class _PasswordFieldState extends State<PasswordField> {
       onChanged: widget.onChanged,
       onFieldSubmitted: widget.onSubmitted,
       validator: widget.validator,
+      forceErrorText: widget.forceErrorText,
       decoration: InputDecoration(
         labelText: widget.label,
         prefixIcon: const Icon(Icons.lock_outline_rounded),

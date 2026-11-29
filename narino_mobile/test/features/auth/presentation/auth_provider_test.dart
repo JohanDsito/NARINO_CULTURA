@@ -4,6 +4,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narino_cultura/core/network/api_client.dart';
 import 'package:narino_cultura/core/network/api_error.dart';
+import 'package:narino_cultura/core/network/campo_invalido.dart';
 import 'package:narino_cultura/features/auth/domain/auth_state.dart';
 import 'package:narino_cultura/features/auth/domain/user_model.dart';
 import 'package:narino_cultura/features/auth/presentation/providers/auth_guard_provider.dart';
@@ -85,6 +86,7 @@ void main() {
     test('éxito deja registro pendiente de verificar', () async {
       await notifier().register(
           firstName: 'Ana',
+          lastName: 'Pérez',
           email: 'a@a.co',
           password: 'Clave123',
           role: 'ARTISTA');
@@ -95,9 +97,29 @@ void main() {
     test('un error queda en el estado', () async {
       repo.error = const FormatException('Ya existe una cuenta.');
       await notifier().register(
-          firstName: 'Ana', email: 'a@a.co', password: 'x', role: 'COMPRADOR');
+          firstName: 'Ana',
+          lastName: 'Pérez',
+          email: 'a@a.co',
+          password: 'x',
+          role: 'COMPRADOR');
       expect(state().status, AuthStatus.error);
       expect(state().errorMessage, 'Ya existe una cuenta.');
+      expect(state().errorField, isNull);
+    });
+
+    test('un error de campo guarda el campo y su mensaje', () async {
+      repo.error = const CampoInvalido('password', 'Clave no válida.');
+      await notifier().register(
+          firstName: 'Ana',
+          lastName: 'Pérez',
+          email: 'a@a.co',
+          password: 'x',
+          role: 'COMPRADOR');
+      expect(state().errorField, 'password');
+      expect(state().errorMessage, 'Clave no válida.');
+      notifier().clearError();
+      expect(state().errorField, isNull);
+      expect(state().errorMessage, isNull);
     });
   });
 

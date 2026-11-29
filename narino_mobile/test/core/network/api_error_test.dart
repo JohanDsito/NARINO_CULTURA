@@ -114,4 +114,20 @@ void main() {
       expect(AuthRepository.friendlyLoginMessage('Otro motivo.'), 'Otro motivo.');
     });
   });
+
+  group('fieldMessage', () {
+    test('devuelve el primer mensaje del campo (lista o texto)', () {
+      expect(ApiError.fieldMessage({'password': ['Muy corta.', 'x']}, 'password'),
+          'Muy corta.');
+      expect(ApiError.fieldMessage({'token': 'Inválido.'}, 'token'), 'Inválido.');
+    });
+
+    test('devuelve null si falta el campo, está vacío o la respuesta no es un mapa',
+        () {
+      expect(ApiError.fieldMessage({'otro': ['x']}, 'password'), isNull);
+      expect(ApiError.fieldMessage({'password': <String>[]}, 'password'), isNull);
+      expect(ApiError.fieldMessage('texto', 'password'), isNull);
+      expect(ApiError.fieldMessage(null, 'password'), isNull);
+    });
+  });
 }

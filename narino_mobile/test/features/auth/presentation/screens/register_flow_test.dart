@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narino_cultura/core/network/api_client.dart';
+import 'package:narino_cultura/core/network/campo_invalido.dart';
+import 'package:narino_cultura/shared/widgets/design/design.dart';
 import 'package:narino_cultura/features/auth/presentation/providers/auth_provider.dart';
 import 'package:narino_cultura/features/auth/presentation/screens/register_screen.dart';
 
@@ -21,7 +23,7 @@ void main() {
   });
 
   Future<void> abrir(WidgetTester tester) async {
-    cobdPantalla(tester, alto: 2200);
+    cobdPantalla(tester, alto: 3200);
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(cobdApp(
       const RegisterScreen(),
@@ -34,12 +36,16 @@ void main() {
   Finder campo(String etiqueta) => find.widgetWithText(TextFormField, etiqueta);
 
   Future<void> llenar(WidgetTester tester,
-      {String nombre = 'Ana Pérez',
+      {String nombre = 'Ana',
+      String apellido = 'Pérez',
+      String telefono = '',
       String correo = 'ana@correo.co',
       String clave = 'Clave1234',
       String? confirma}) async {
-    await tester.enterText(campo('Nombre completo'), nombre);
+    await tester.enterText(campo('Nombre'), nombre);
+    await tester.enterText(campo('Apellido'), apellido);
     await tester.enterText(campo('Correo electrónico'), correo);
+    await tester.enterText(campo('Teléfono (opcional)'), telefono);
     await tester.enterText(campo('Contraseña'), clave);
     await tester.enterText(campo('Confirmar contraseña'), confirma ?? clave);
     await tester.pump();
@@ -64,39 +70,41 @@ void main() {
     expect(find.text('Debes aceptar los términos para registrarte'),
         findsOneWidget);
     expect(find.text('Ingresa tu nombre'), findsOneWidget);
+    expect(find.text('Ingresa tu apellido'), findsOneWidget);
     expect(find.text('Ingresa tu correo'), findsOneWidget);
     expect(find.text('Crea una contraseña'), findsOneWidget);
     expect(find.text('Repite tu contraseña'), findsOneWidget);
     expect(repo.registros, isEmpty);
   });
 
-  testWidgets('valida nombre corto, correo, contraseña débil y confirmación',
+  testWidgets('valida nombre y apellido cortos, correo, clave corta y confirmación',
       (tester) async {
     await abrir(tester);
     await llenar(tester,
-        nombre: 'An', correo: 'ana', clave: 'corta', confirma: 'otra');
+        nombre: 'A',
+        apellido: 'P',
+        correo: 'ana',
+        clave: 'corta',
+        confirma: 'otra');
     await crear(tester);
 
-    expect(find.text('Mínimo 3 caracteres'), findsOneWidget);
+    expect(find.text('Mínimo 2 caracteres'), findsNWidgets(2));
     expect(find.text('Revisa el formato del correo'), findsOneWidget);
-    expect(find.text('Cumple los tres requisitos de abajo'), findsOneWidget);
+    expect(find.text('La contraseña debe tener entre 8 y 128 caracteres.'),
+        findsOneWidget);
     expect(find.text('Las contraseñas no coinciden'), findsOneWidget);
   });
 
-  testWidgets('el medidor refleja las reglas de la contraseña', (tester) async {
+  testWidgets('la pista de clave solo pide el largo (8 a 128)',
+      (tester) async {
     await abrir(tester);
-    expect(find.text('8+ caracteres'), findsOneWidget);
+    expect(find.text('Entre 8 y 128 caracteres'), findsOneWidget);
+    expect(find.byIcon(Icons.check_circle_rounded), findsNothing);
 
-    Finder icono(IconData i) => find.byIcon(i);
-    expect(icono(Icons.check_circle_rounded), findsNothing);
-
+    // Sin mayúsculas ni números: con 8 caracteres basta.
     await tester.enterText(campo('Contraseña'), 'abcdefgh');
     await tester.pump();
-    expect(icono(Icons.check_circle_rounded), findsOneWidget);
-
-    await tester.enterText(campo('Contraseña'), 'Abcdefg1');
-    await tester.pump();
-    expect(icono(Icons.check_circle_rounded), findsNWidgets(3));
+    expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
   });
 
   testWidgets('un artista se registra y pasa a verificar el correo',
@@ -110,13 +118,26 @@ void main() {
     await crear(tester);
 
     expect(repo.registros.single, {
-      'nombre': 'Ana Pérez',
+      'nombre': 'Ana',
+      'apellido': 'Pérez',
+      'telefono': '',
       'email': 'ana@correo.co',
       'password': 'Clave1234',
       'rol': 'ARTISTA',
     });
     expect(find.text('DESTINO /verify-email-pending'), findsOneWidget);
     expect(find.text('EXTRA ana@correo.co'), findsOneWidget);
+  });
+
+  testWidgets('el teléfono opcional se envía cuando se escribe',
+      (tester) async {
+    await abrir(tester);
+    await tester.tap(find.text('Crear y vender'));
+    await llenar(tester, telefono: ' 3001234567 ');
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
+    await crear(tester);
+    expect(repo.registros.single['telefono'], '3001234567');
   });
 
   testWidgets('un comprador se registra con el rol COMPRADOR', (tester) async {
@@ -160,9 +181,28 @@ void main() {
     await crear(tester);
     expect(find.text('Ya existe una cuenta con este correo.'), findsOneWidget);
 
-    await tester.enterText(campo('Nombre completo'), 'Ana María');
+    await tester.enterText(campo('Nombre'), 'Ana María');
     await tester.pump();
     expect(find.text('Ya existe una cuenta con este correo.'), findsNothing);
+  });
+
+  testWidgets('el mensaje del servidor sobre la clave sale en el campo, no en un aviso',
+      (tester) async {
+    repo.error = const CampoInvalido(
+        'password', 'Esta contraseña es demasiado común.');
+    await abrir(tester);
+    await tester.tap(find.text('Crear y vender'));
+    await llenar(tester, clave: 'password1');
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
+    await crear(tester);
+
+    expect(find.text('Esta contraseña es demasiado común.'), findsOneWidget);
+    expect(find.byType(NcBanner), findsNothing);
+
+    await tester.enterText(campo('Contraseña'), 'otraclave99');
+    await tester.pump();
+    expect(find.text('Esta contraseña es demasiado común.'), findsNothing);
   });
 
   testWidgets('mientras se registra se bloquean roles, campos y enlace',
@@ -186,12 +226,14 @@ void main() {
     expect(repo.registros.single['rol'], 'ARTISTA');
   });
 
-  testWidgets('"siguiente" recorre nombre, correo, contraseña y confirmación',
+  testWidgets('"siguiente" recorre nombre, apellido, correo, teléfono, contraseña y confirmación',
       (tester) async {
     await abrir(tester);
     for (final e in [
-      'Nombre completo',
+      'Nombre',
+      'Apellido',
       'Correo electrónico',
+      'Teléfono (opcional)',
       'Contraseña',
     ]) {
       await tester.tap(campo(e));

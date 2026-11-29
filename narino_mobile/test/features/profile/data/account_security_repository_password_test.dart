@@ -25,7 +25,7 @@ void main() {
       when(() => service.changePassword(
             current: any(named: 'current'),
             nueva: any(named: 'nueva'),
-          )).thenAnswer((_) async {});
+          )).thenAnswer((_) async => <String, dynamic>{});
 
       await repo.changePassword(current: 'vieja', nueva: 'nueva123');
 

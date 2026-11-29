@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_error.dart';
+import '../../../core/network/campo_invalido.dart';
 import '../../../core/utils/storage_utils.dart';
 import '../domain/user_model.dart';
 import 'auth_service.dart';
@@ -48,6 +49,8 @@ class AuthRepository {
 
   Future<void> register({
     required String firstName,
+    required String lastName,
+    String? phone,
     required String email,
     required String password,
     required String role,
@@ -55,11 +58,18 @@ class AuthRepository {
     try {
       await _service.register(
         firstName: firstName,
+        lastName: lastName,
+        phone: phone,
         email: email,
         password: password,
         role: role,
       );
     } on DioException catch (e) {
+      // La regla de clave la dice el servidor: su mensaje va en el campo.
+      final clave = e.response?.statusCode == 400
+          ? ApiError.fieldMessage(e.response?.data, 'password')
+          : null;
+      if (clave != null) throw CampoInvalido('password', clave);
       throw FormatException(_parseAuthError(e, isRegister: true));
     }
   }
@@ -79,6 +89,33 @@ class AuthRepository {
     try {
       await _dio.post(ApiConstants.forgotPassword, data: {'email': email});
     } on DioException catch (e) {
+      throw _parseDioError(e);
+    }
+  }
+
+  /// Restablece la clave con el código (token) que llega en el correo.
+  /// Los errores del servidor sobre la clave nueva o el código se lanzan como
+  /// [CampoInvalido] para mostrarlos en su campo.
+  Future<void> confirmPasswordReset({
+    required String token,
+    required String newPassword,
+  }) async {
+    try {
+      await _dio.post(
+        ApiConstants.passwordResetConfirm,
+        data: {'token': token, 'new_password': newPassword},
+        options: Options(
+            extra: const {'__skipAuth': true, '__skipAuthRefresh': true}),
+      );
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 400) {
+        final data = e.response?.data;
+        final clave = ApiError.fieldMessage(data, 'new_password');
+        if (clave != null) throw CampoInvalido('new_password', clave);
+        final codigo = ApiError.fieldMessage(data, 'token') ??
+            ApiError.fieldMessage(data, 'detail');
+        if (codigo != null) throw CampoInvalido('token', codigo);
+      }
       throw _parseDioError(e);
     }
   }

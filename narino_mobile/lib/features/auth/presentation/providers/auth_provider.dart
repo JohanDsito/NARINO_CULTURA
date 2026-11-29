@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_error.dart';
+import '../../../../core/network/campo_invalido.dart';
 import '../../data/auth_repository.dart';
 import '../../domain/auth_state.dart';
 import '../../domain/user_model.dart';
@@ -52,6 +53,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
   Future<void> register({
     required String firstName,
+    required String lastName,
+    String? phone,
     required String email,
     required String password,
     required String role,
@@ -65,6 +68,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
     try {
       await _repository.register(
         firstName: firstName,
+        lastName: lastName,
+        phone: phone,
         email: email,
         password: password,
         role: role,
@@ -78,6 +83,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       state = state.copyWith(
         status: AuthStatus.error,
         errorMessage: _mapError(e),
+        errorField: e is CampoInvalido ? e.campo : null,
         successMessage: null,
       );
     }
@@ -93,7 +99,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }
 
   void clearError() {
-    state = state.copyWith(errorMessage: null);
+    state = state.copyWith(errorMessage: null, errorField: null);
   }
 
   void clearMessages() {
@@ -103,6 +109,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   /// El repositorio ya traduce los errores de la API a `FormatException`
   /// con un mensaje para el usuario; esto cubre lo que llegue sin traducir.
   String _mapError(Object error) {
+    if (error is CampoInvalido) return error.mensaje;
     if (error is FormatException) return error.message;
     if (error is DioException) return ApiError.message(error);
     return ApiError.inesperado;

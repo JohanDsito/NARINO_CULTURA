@@ -22,6 +22,7 @@ class CobdRepoAuth extends AuthRepository {
   final List<Map<String, String>> registros = [];
   final List<String> recuperaciones = [];
   final List<String> reenvios = [];
+  final List<({String token, String clave})> restablecimientos = [];
   int cierres = 0;
 
   @override
@@ -36,12 +37,16 @@ class CobdRepoAuth extends AuthRepository {
   @override
   Future<void> register({
     required String firstName,
+    required String lastName,
+    String? phone,
     required String email,
     required String password,
     required String role,
   }) async {
     registros.add({
       'nombre': firstName,
+      'apellido': lastName,
+      'telefono': phone ?? '',
       'email': email,
       'password': password,
       'rol': role,
@@ -59,6 +64,14 @@ class CobdRepoAuth extends AuthRepository {
   @override
   Future<void> forgotPassword(String email) async {
     recuperaciones.add(email);
+    if (puerta != null) await puerta;
+    if (error != null) throw error!;
+  }
+
+  @override
+  Future<void> confirmPasswordReset(
+      {required String token, required String newPassword}) async {
+    restablecimientos.add((token: token, clave: newPassword));
     if (puerta != null) await puerta;
     if (error != null) throw error!;
   }
