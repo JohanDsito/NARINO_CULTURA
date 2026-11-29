@@ -132,6 +132,8 @@ body {
 /*
  * Fondo carnaval: orbes de color fijos detrás del contenido (en oscuro 45 %, en claro 28 %).
  * Es solo decoración: no se anima, así que no hace falta pausarlo con "reducir movimiento".
+ * Los degradados ya se desvanecen solos; no lleva `filter: blur`, que obliga al navegador a repintar
+ * toda la pantalla con un desenfoque y vuelve muy lento a WebKit sin aceleración por GPU.
  */
 body::before {
   content: '';
@@ -145,7 +147,6 @@ body::before {
     radial-gradient(34rem 34rem at 100% 30%, var(--magenta-fill), transparent 60%),
     radial-gradient(40rem 40rem at 10% 100%, var(--azul-fill), transparent 60%),
     radial-gradient(36rem 36rem at 95% 100%, var(--naranja-fill), transparent 60%);
-  filter: blur(40px);
 }
 
 h1, h2, h3, .font-display {
