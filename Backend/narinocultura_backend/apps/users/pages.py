@@ -11,6 +11,10 @@ from django.views.decorators.http import require_http_methods
 from apps.users.password_reset import InvalidResetTokenError, confirm_password_reset
 
 
+class PasswordMismatchError(Exception):
+    """La confirmación no es igual a la clave nueva."""
+
+
 @require_http_methods(["GET", "POST"])
 @never_cache
 @csrf_protect
@@ -20,9 +24,15 @@ def reset_password_page(request):
     context = {"token": token, "errors": [], "done": False}
     status = 200
     if request.method == "POST":
+        new_password = data.get("new_password", "")
         try:
-            confirm_password_reset(token, data.get("new_password", ""))
+            if new_password != data.get("confirm_password", ""):
+                raise PasswordMismatchError
+            confirm_password_reset(token, new_password)
             context["done"] = True
+        except PasswordMismatchError:
+            context["errors"] = ["Las contraseñas no coinciden."]
+            status = 400
         except InvalidResetTokenError as exc:
             context["errors"] = [str(exc)]
             status = 400
@@ -30,6 +40,7 @@ def reset_password_page(request):
             context["errors"] = list(exc.messages)
             status = 400
     response = render(request, "pages/reset_password.html", context, status=status)
-    # El token viaja en la URL: que no salga en el Referer hacia otros sitios
-    response["Referrer-Policy"] = "no-referrer"
+    # El token viaja en la URL: no sale en el Referer hacia otros sitios (same-origin y no no-referrer: este último
+    # hace que el navegador mande "Origin: null" en el POST y el chequeo CSRF de HTTPS lo rechace)
+    response["Referrer-Policy"] = "same-origin"
     return response

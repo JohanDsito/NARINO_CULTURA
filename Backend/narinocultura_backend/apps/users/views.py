@@ -209,6 +209,8 @@ class PasswordResetRequestAPIView(APIView):
 
 class PasswordResetConfirmAPIView(APIView):
     permission_classes = [AllowAny]
+    # Sin límite se podrían probar tokens a ritmo de máquina
+    throttle_classes = [AuthAnonThrottle]
 
     def post(self, request):
         serializer = PasswordResetConfirmSerializer(data=request.data)

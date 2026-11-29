@@ -28,7 +28,7 @@ class ResetPasswordPageTests(TestCase):
         self.assertIn(f'value="{self.reset.token}"', html)
         self.assertIn('name="new_password"', html)
         self.assertNotIn("<script", html.lower())
-        self.assertEqual(r["Referrer-Policy"], "no-referrer")
+        self.assertEqual(r["Referrer-Policy"], "same-origin")
         self.assertIn("no-store", r["Cache-Control"])
 
     def test_get_without_token_shows_an_empty_code_field(self):
@@ -42,7 +42,7 @@ class ResetPasswordPageTests(TestCase):
 
     def test_post_changes_the_password_and_closes_sessions(self):
         refresh = str(RefreshToken.for_user(self.user))
-        r = self.client.post(PAGE, {"token": self.reset.token, "new_password": "frase larga de prueba"})
+        r = self.client.post(PAGE, {"token": self.reset.token, "new_password": "frase larga de prueba", "confirm_password": "frase larga de prueba"})
         self.assertEqual(r.status_code, 200)
         self.assertIn("Contraseña actualizada", r.content.decode())
         self.user.refresh_from_db()
@@ -53,16 +53,16 @@ class ResetPasswordPageTests(TestCase):
         self.assertEqual(again.status_code, 400)
 
     def test_post_with_an_invalid_or_used_token_is_400(self):
-        r = self.client.post(PAGE, {"token": "no-existe", "new_password": "frase larga de prueba"})
+        r = self.client.post(PAGE, {"token": "no-existe", "new_password": "frase larga de prueba", "confirm_password": "frase larga de prueba"})
         self.assertEqual(r.status_code, 400)
         self.assertIn("Token inválido o expirado.", r.content.decode())
-        self.client.post(PAGE, {"token": self.reset.token, "new_password": "frase larga de prueba"})
-        r = self.client.post(PAGE, {"token": self.reset.token, "new_password": "otra frase larga"})
+        self.client.post(PAGE, {"token": self.reset.token, "new_password": "frase larga de prueba", "confirm_password": "frase larga de prueba"})
+        r = self.client.post(PAGE, {"token": self.reset.token, "new_password": "otra frase larga", "confirm_password": "otra frase larga"})
         self.assertEqual(r.status_code, 400)
 
     def test_post_with_a_weak_password_keeps_the_token_and_shows_the_rule(self):
         for weak in ("corta", "password", "a" * 129):
-            r = self.client.post(PAGE, {"token": self.reset.token, "new_password": weak})
+            r = self.client.post(PAGE, {"token": self.reset.token, "new_password": weak, "confirm_password": weak})
             self.assertEqual(r.status_code, 400, weak)
         self.assertIn("La contraseña debe tener entre 8 y 128 caracteres.", r.content.decode())
         self.assertIn(f'value="{self.reset.token}"', r.content.decode())
@@ -74,15 +74,43 @@ class ResetPasswordPageTests(TestCase):
     def test_post_rejects_a_password_similar_to_the_users_data(self):
         user = UserFactory(email="carolina.mora@test.com", first_name="Carolina")
         reset = PasswordReset.issue_for_user(user)
-        r = self.client.post(PAGE, {"token": reset.token, "new_password": "carolina.mora"})
+        r = self.client.post(PAGE, {"token": reset.token, "new_password": "carolina.mora", "confirm_password": "carolina.mora"})
         self.assertEqual(r.status_code, 400)
 
     def test_post_without_csrf_token_is_rejected(self):
         client = Client(enforce_csrf_checks=True)
-        r = client.post(PAGE, {"token": self.reset.token, "new_password": "frase larga de prueba"})
+        r = client.post(PAGE, {"token": self.reset.token, "new_password": "frase larga de prueba", "confirm_password": "frase larga de prueba"})
         self.assertEqual(r.status_code, 403)
         self.reset.refresh_from_db()
         self.assertFalse(self.reset.used)
+
+    @override_settings(CSRF_COOKIE_SECURE=True, SESSION_COOKIE_SECURE=True)
+    def test_https_form_round_trip_with_csrf_enforced(self):
+        import re
+
+        client = Client(enforce_csrf_checks=True)
+        page = client.get(PAGE, {"token": self.reset.token}, secure=True)
+        self.assertIn("csrftoken", page.cookies)
+        csrf = re.search(r'name="csrfmiddlewaretoken" value="([^"]+)"', page.content.decode()).group(1)
+        data = {"token": self.reset.token, "new_password": "frase larga de prueba",
+                "confirm_password": "frase larga de prueba", "csrfmiddlewaretoken": csrf}
+        r = client.post(PAGE, data, secure=True, HTTP_ORIGIN="https://testserver")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("Contraseña actualizada", r.content.decode())
+        # Sin el token CSRF sigue rechazado
+        again = Client(enforce_csrf_checks=True).post(PAGE, {**data, "csrfmiddlewaretoken": ""}, secure=True,
+                                                      HTTP_ORIGIN="https://testserver")
+        self.assertEqual(again.status_code, 403)
+
+    def test_confirmation_must_match(self):
+        for confirm in ("otra frase larga", ""):
+            r = self.client.post(PAGE, {"token": self.reset.token, "new_password": "frase larga de prueba",
+                                        "confirm_password": confirm})
+            self.assertEqual(r.status_code, 400)
+            self.assertIn("Las contraseñas no coinciden.", r.content.decode())
+        self.reset.refresh_from_db()
+        self.assertFalse(self.reset.used)
+        self.assertIn("Repite la contraseña", self.client.get(PAGE).content.decode())
 
     def test_other_methods_are_not_allowed(self):
         self.assertEqual(self.client.put(PAGE).status_code, 405)
@@ -104,9 +132,20 @@ class ResetEmailLinkTests(TestCase):
             self.send()["reset_url"], "https://api.narinocultura.uk/api/v1/auth/password-reset/page/?token=TOKEN123"
         )
 
-    @override_settings(FRONTEND_URL="http://localhost:5173", API_BASE_URL="")
-    def test_without_api_base_url_it_falls_back_to_the_web_link(self):
-        self.assertEqual(self.send()["reset_url"], "http://localhost:5173/reset-password?token=TOKEN123")
+    def test_without_any_public_address_there_is_no_link_only_the_code(self):
+        for frontend, api in (("http://localhost:5173", ""), ("http://localhost:5173", "http://localhost:8000"),
+                              ("http://narinocultura.uk", "https://localhost:8000"), ("", "")):
+            with override_settings(FRONTEND_URL=frontend, API_BASE_URL=api):
+                self.assertEqual(self.send()["reset_url"], "", (frontend, api))
+
+    @override_settings(FRONTEND_URL="http://localhost:5173", API_BASE_URL="http://localhost:8000")
+    def test_email_without_a_link_has_no_button_and_still_shows_the_code(self):
+        EmailService.send_password_reset_email("ana@test.com", "TOKEN123", "Ana")
+        html = mail.outbox[0].alternatives[0][0]
+        self.assertIn("Escribe este código en la app:", html)
+        self.assertIn("TOKEN123", html)
+        self.assertNotIn("Crear nueva contraseña", html)
+        self.assertNotIn("href=", html.split("TOKEN123")[0].split("<body")[-1])
 
     @override_settings(FRONTEND_URL="http://localhost:5173", API_BASE_URL="https://api.narinocultura.uk")
     def test_the_email_always_shows_the_code(self):
@@ -157,3 +196,17 @@ class MessagesAndMoneyTests(APITestCase):
         self.assertEqual(format_price("0"), "$0")
         self.assertEqual(format_price("x"), "")
         self.assertEqual(format_price(None), "")
+
+
+class ResetThrottleTests(APITestCase):
+    @override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "reset-throttle"}})
+    def test_confirm_endpoint_is_rate_limited(self):
+        from django.core.cache import cache
+
+        cache.clear()
+        codes = [
+            self.client.post("/api/v1/auth/password-reset/confirm/", {"token": f"t{i}", "new_password": "frase larga de prueba"},
+                             format="json").status_code
+            for i in range(6)
+        ]
+        self.assertEqual(codes, [400, 400, 400, 400, 400, 429])
