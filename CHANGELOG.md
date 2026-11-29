@@ -3,6 +3,85 @@
 Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang/es/). Cada versión es una etiqueta
 `vX.Y.Z` sobre `main`, la rama que está en producción. El flujo de trabajo está en [docs/FLUJO_GIT.md](docs/FLUJO_GIT.md).
 
+## [1.4.0] — 2026-11-29
+
+Esta versión trae:
+- cobertura del **100 %** en backend, web y app, sin ignores ni pruebas saltadas;
+- la política de privacidad v1.2, pública en la web y en la app;
+- el borrado real de archivos y datos personales al eliminar la cuenta;
+- "Mejorar descripción con IA" también en la app.
+
+**Hay dos migraciones** (ver Despliegue).
+
+### Privacidad y datos (cambia el comportamiento en producción)
+
+- **Archivos que se borran del almacenamiento** (#223):
+  - al eliminar o reemplazar avatares, fotos de perfil, imágenes de obras, audio y miniaturas de músicos, y afiches. Antes quedaban en Cloudinary con URL pública;
+  - el borrado ocurre al confirmar la transacción y después de subir el reemplazo;
+  - si el storage no confirma el borrado, queda un error en el log.
+- **Afiches de eventos** (#223):
+  - pasan a guardarse en `Event.flyer`; la API sigue entregando `image_url`;
+  - `extract-from-flyer` ya no guarda archivos huérfanos;
+  - los afiches anteriores se borran con su evento si ningún otro los usa, y su nombre se valida de forma estricta para que no se pueda borrar un archivo ajeno.
+- **Audio de músicos** (#223): usa el storage de video de Cloudinary. Con el de imágenes, un mp3 no se podía subir.
+- **Registro de notificaciones** (#223): al eliminar la cuenta se quitan el correo y el nombre de la persona.
+- **Política de privacidad v1.2** (#223):
+  - en la web: `/privacidad`, sin sesión, con ancla `#eliminar-cuenta`, y enlace desde el registro y el footer;
+  - en la app: `/privacy-policy`, también sin sesión, con enlace accesible desde el registro;
+  - cubre cómo eliminar la cuenta dentro y fuera de la app, qué se borra, qué se conserva y los terceros.
+
+### Web
+
+- **El botón "Mejorar descripción con IA" solo lo ve la dueña de la obra disponible** (#221). Antes lo veía cualquier usuario y fallaba con 403. Además, avisa cuando se usa la IA demasiadas veces seguidas (429).
+- **Errores arreglados al llevar las pruebas al 100 %** (#219):
+  - crear un evento o subir la foto de perfil dejaba errores sin manejar;
+  - `ProtectedRoute` cerraba la sesión durante el render;
+  - el estado del pago salía en mayúsculas en el panel de administración;
+  - la columna "Orden" mostraba el id equivocado;
+  - el checkout decía "carrito vacío" cuando fallaba la carga;
+  - "Descubrir música" buscaba con el texto anterior;
+  - un seguidor sin nombre salía en blanco.
+- **Más liviana para Lighthouse** (#218, #220):
+  - fuentes locales, código dividido en chunks y la agenda cargada de forma diferida;
+  - preconexión a la API;
+  - `robots.txt`;
+  - ajustes de accesibilidad y SEO.
+
+### App móvil
+
+- **"Mejorar descripción con IA" en el detalle de la obra** (#222). Usa el mismo endpoint y los mismos mensajes que la web, y solo la ve la dueña. Se quitó el botón roto "Escribir con IA", que llamaba a endpoints inexistentes.
+- **Conecta en Android 7.0** (#217): el certificado raíz ISRG Root X1 viene dentro de la app.
+- **Errores arreglados** (#222):
+  - carrito, favoritos y órdenes pisaban el estado de otra acción;
+  - el registro perdía los errores de validación del primer envío;
+  - editar perfil no se cerraba si fallaba la caché de la foto;
+  - las reseñas no se refrescaban al cerrar la hoja;
+  - el WebSocket de una subasta quedaba abierto al salir mientras conectaba;
+  - un doble toque mandaba dos correos de verificación.
+- **Obras inactivas (pendientes de moderación)** (#222): se muestran como "Inactiva", tienen su propio filtro y se pueden eliminar. Antes aparecían como "Disponible" y ofrecían subastarlas.
+- Versión `1.4.0+4`.
+
+### Pruebas y CI
+
+- **Cifras de esta versión:**
+  - backend: **894 pruebas**, con **100 %** de cobertura con ramas;
+  - web: **674 pruebas**, con **100 %** en sentencias, ramas, funciones y líneas;
+  - app: **2043 pruebas**, con **100 %** en líneas y ramas.
+- **Sin parches:** no hay `v8 ignore`, `coverage:ignore`, `ignore_for_file` ni pruebas saltadas, y se quitó el filtro de errores sin manejar de Vitest.
+- **Pruebas de la app más realistas:** usan la fuente real (Inter) y pantallas de 390x844 y 360x640.
+
+### Despliegue
+
+- **Migraciones nuevas:**
+  - `events/0005_event_flyer`: agrega la columna;
+  - `musicians/0002_audio_en_almacenamiento_de_video`: solo cambia el storage y no genera SQL.
+
+  Railway ejecuta `migrate` al arrancar el proceso `web`. Mientras se despliega, el `worker` puede fallar unos segundos, hasta que exista la columna `flyer`.
+- **Después de desplegar, verificar en producción:**
+  - que un audio se sube y se borra;
+  - que el borrado de un afiche responde bien (si no, aparece un error en el log de `utils.file_cleanup`).
+- **Sigue igual:** la web todavía no está publicada en ningún hosting y la app no está en Google Play.
+
 ## [1.3.0] — 2026-11-28
 
 Rediseño Carnaval en la web, app lista para Google Play y dos cambios de seguridad en el backend: el administrador ya no
@@ -119,6 +198,7 @@ en el repositorio principal, completa funcionalidades que el backend ya ofrecía
 - El panel `/admin/` de producción vuelve a funcionar: faltaba `collectstatic` (#180).
 - El CI exige cobertura del 95 % con ramas y del 90 % en cada módulo crítico (#180).
 
+[1.4.0]: https://github.com/JohanDsito/NARINO_CULTURA/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/JohanDsito/NARINO_CULTURA/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/JohanDsito/NARINO_CULTURA/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/JohanDsito/NARINO_CULTURA/compare/v1.0.1...v1.1.0
