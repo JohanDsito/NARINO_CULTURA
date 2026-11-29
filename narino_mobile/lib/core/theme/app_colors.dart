@@ -6,9 +6,7 @@ import 'package:flutter/material.dart';
 /// Colores puros y vibrantes, inspirados en las carrozas, el talco y la
 /// cosmética. **No se usan pasteles**: los tonos "pálidos" heredados ahora son
 /// el mismo color con transparencia.
-class AppColors {
-  AppColors._();
-
+abstract final class AppColors {
   // ─── Acentos de marca ──────────────────────────────────────────────────────
   /// Energía y alertas.
   static const Color tomate = Color(0xFFFF3300);

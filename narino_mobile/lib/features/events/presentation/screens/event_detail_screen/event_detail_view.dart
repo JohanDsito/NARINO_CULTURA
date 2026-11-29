@@ -92,7 +92,6 @@ class _EventDetailViewState extends ConsumerState<EventDetailView> {
   }
 
   Future<void> _inscribirme() async {
-    if (_inscrito) return _cancelar();
     setState(() => _loading = true);
     try {
       await ref.read(eventsRepositoryProvider).registerToEvent(widget.event.id);

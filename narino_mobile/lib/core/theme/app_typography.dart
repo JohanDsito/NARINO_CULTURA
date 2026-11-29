@@ -3,9 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 /// Tipografía del design system móvil: **Inter** 300–800, limpia y geométrica.
 /// Títulos en 800 con letter-spacing negativo (-0.04em), al estilo Apple.
-class AppTypography {
-  AppTypography._();
-
+abstract final class AppTypography {
   static TextStyle _inter({
     required FontWeight weight,
     required double size,

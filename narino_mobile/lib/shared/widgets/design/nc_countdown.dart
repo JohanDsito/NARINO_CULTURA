@@ -54,8 +54,7 @@ class _NcCountdownState extends State<NcCountdown> {
     _remaining = _calc();
     if (_remaining == Duration.zero) return;
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted) return;
-      final r = _calc();
+      final r = _calc(); // dispose cancela el temporizador: siempre montado
       setState(() => _remaining = r);
       if (r == Duration.zero) {
         _timer?.cancel();
