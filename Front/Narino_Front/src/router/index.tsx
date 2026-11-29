@@ -53,6 +53,11 @@ export const router = createBrowserRouter([
         element: lazyPage(() => import('@/pages/auth/ResetPasswordPage'), 'Restableciendo contraseña…'),
       },
 
+      {
+        path: 'privacidad',
+        element: lazyPage(() => import('@/pages/privacy/PrivacyPage'), 'Cargando política…'),
+      },
+
       // ── Artistas ──────────────────────────────────────────────────────────
       {
         path: 'artists',

@@ -232,4 +232,13 @@ describe('RegisterForm', () => {
     expect(passwordInput).toHaveValue('12345678901234')
     expect(confirmPasswordInput).toHaveValue('abcdefghijklmn')
   })
+
+  it('enlaza la política de privacidad pública y la abre en otra pestaña', () => {
+    renderRegisterForm()
+
+    const link = screen.getByRole('link', { name: /política de privacidad\s*\(se abre en otra pestaña\)/i })
+    expect(link).toHaveAttribute('href', '/privacidad')
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link).toHaveAttribute('rel', 'noreferrer')
+  })
 })
