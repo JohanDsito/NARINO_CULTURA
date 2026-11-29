@@ -26,6 +26,8 @@ class Event(TimeStampedUUIDModel):
     # image_url conserva las URLs externas y las de afiches subidos antes de existir este campo.
     flyer = models.FileField(upload_to="events/flyers/", blank=True)
     image_url = models.URLField(blank=True)
+    # Enlace externo para comprar entradas (opcional): los clientes lo muestran como "Comprar entradas"
+    ticket_url = models.URLField(max_length=500, blank=True, default="")
     is_published = models.BooleanField(default=False)
     featured_musicians = models.ManyToManyField(
         "musicians.MusicianProfile",
