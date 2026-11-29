@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narino_cultura/core/theme/nc_theme.dart';
-import 'package:narino_cultura/features/profile/presentation/screens/my_profile_screen/funciones_proximas.dart';
 import 'package:narino_cultura/features/profile/presentation/screens/my_profile_screen/profile_option_tile.dart';
 import 'package:narino_cultura/features/profile/presentation/screens/my_profile_screen/profile_activity_section.dart';
 
@@ -10,7 +9,6 @@ import '../../../../support/test_helpers.dart';
 
 Widget _tile(BuildContext context,
         {int badge = 0,
-        bool proximamente = false,
         bool danger = false,
         VoidCallback? onTap}) =>
     ProfileOptionTile(
@@ -19,7 +17,6 @@ Widget _tile(BuildContext context,
       title: 'Titulo',
       subtitle: 'Subtitulo',
       badge: badge,
-      proximamente: proximamente,
       danger: danger,
       onTap: onTap ?? () {},
     );
@@ -47,21 +44,6 @@ void main() {
     expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
   });
 
-  testWidgets('"próximamente" muestra "Pronto" y lo indica en semántica',
-      (tester) async {
-    final handle = tester.ensureSemantics();
-    await tester.pumpWidget(wrap(Scaffold(
-      body: Builder(builder: (c) => _tile(c, proximamente: true, badge: 3)),
-    )));
-
-    expect(find.text('Pronto'), findsOneWidget);
-    // Pronto tiene prioridad sobre la insignia.
-    expect(find.text('3'), findsNothing);
-    expect(find.bySemanticsLabel('Titulo. Subtitulo. Próximamente'),
-        findsOneWidget);
-    handle.dispose();
-  });
-
   testWidgets('el modo peligro se dibuja', (tester) async {
     await tester.pumpWidget(wrap(Scaffold(
       body: Builder(builder: (c) => _tile(c, danger: true)),
@@ -77,35 +59,5 @@ void main() {
     ));
 
     expect(find.text('4'), findsOneWidget);
-  });
-
-  testWidgets('avisarProximamente reemplaza el aviso anterior', (tester) async {
-    await tester.pumpWidget(wrap(Scaffold(
-      body: Builder(
-        builder: (c) => Column(children: [
-          TextButton(
-              onPressed: () => avisarProximamente(c, 'Una función'),
-              child: const Text('A')),
-          TextButton(
-              onPressed: () => avisarProximamente(c, 'Otra función'),
-              child: const Text('B')),
-        ]),
-      ),
-    )));
-
-    await tester.tap(find.text('A'));
-    await tester.pump();
-    expect(find.textContaining('Una función estará disponible'),
-        findsOneWidget);
-
-    await tester.tap(find.text('B'));
-    await tester.pump();
-    expect(find.textContaining('Otra función estará disponible'),
-        findsOneWidget);
-    expect(find.textContaining('Una función estará'), findsNothing);
-  });
-
-  test('las funciones próximas son correo y sesiones', () {
-    expect(kFuncionesProximas, {'correo', 'sesiones'});
   });
 }

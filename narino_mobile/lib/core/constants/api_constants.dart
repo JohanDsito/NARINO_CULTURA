@@ -10,9 +10,6 @@ abstract final class ApiConstants {
   static const String logout = '/api/v1/auth/logout/';
   static const String resendVerification = '/api/v1/auth/resend-verification/';
   static const String forgotPassword = '/api/v1/auth/password-reset/';
-  static const String changeEmail = '/api/v1/auth/change-email/';
-  static const String activeSessions = '/api/v1/auth/sessions/';
-  static const String sessionDetail = '/api/v1/auth/sessions/{id}/';
   static const String deleteAccount = '/api/v1/auth/delete-account/';
   static const String mePassword = '/api/v1/users/me/password/';
 
@@ -53,7 +50,6 @@ abstract final class ApiConstants {
   static const String auctions = '/api/v1/auctions/';
   static const String auctionBid = '/api/v1/auctions/{id}/bid/';
   static const String auctionDetail = '/api/v1/auctions/{id}/';
-  static const String auctionCancel = '/api/v1/auctions/{id}/cancel/';
 
   // Eventos
   static const String events = '/api/v1/events/';
@@ -76,10 +72,6 @@ abstract final class ApiConstants {
 
   // Inteligencia Artificial
   static const String aiChat = '/api/v1/chat/';
-  static const String aiRecommendations = '/api/v1/ai/recommendations/';
-  static const String aiEventRecommendations =
-      '/api/v1/ai/event-recommendations/';
-  static const String aiArtistStats = '/api/v1/ai/artist-stats/';
 
   // Notificaciones
   static const String notifications = '/api/v1/notifications/';
@@ -88,8 +80,6 @@ abstract final class ApiConstants {
       '/api/v1/notifications/read-all/';
   static const String notificationsUnreadCount =
       '/api/v1/notifications/unread-count/';
-  static const String eventNotificationPreferences =
-      '/api/v1/notifications/event-preferences/';
 
   // WebSocket
   static String get auctionWsBase => EnvConstants.auctionWsBaseUrl;

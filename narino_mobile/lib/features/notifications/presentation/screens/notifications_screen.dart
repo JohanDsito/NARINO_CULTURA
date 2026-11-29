@@ -40,11 +40,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               icon: const Icon(Icons.done_all_rounded),
               onPressed: notifier.readAll,
             ),
-          IconButton(
-            tooltip: 'Avisos de eventos',
-            icon: const Icon(Icons.tune_rounded),
-            onPressed: () => context.push('/events/notification-preferences'),
-          ),
           const SizedBox(width: 4),
         ],
       ),

@@ -48,16 +48,4 @@ void main() {
       );
     });
   });
-
-  test('revokeOtherSessions traduce un 500 al mensaje de servidor', () async {
-    when(() => service.revokeOtherSessions()).thenThrow(DioException(
-      requestOptions: RequestOptions(path: '/x'),
-      type: DioExceptionType.badResponse,
-      response: Response(
-          requestOptions: RequestOptions(path: '/x'), statusCode: 500),
-    ));
-
-    await expectLater(
-        repo.revokeOtherSessions(), throwsA(ApiError.errorServidor));
-  });
 }
