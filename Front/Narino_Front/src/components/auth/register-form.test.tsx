@@ -159,6 +159,7 @@ describe('RegisterForm', () => {
           first_name: 'Bea',
           last_name: 'Rios',
           role: 'COMPRADOR',
+          accept_privacy_policy: true,
         }),
       )
     })

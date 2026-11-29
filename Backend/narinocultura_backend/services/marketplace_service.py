@@ -11,6 +11,7 @@ from django.utils import timezone
 from apps.artworks.models import Artwork
 from apps.marketplace.models import Cart, CartItem, Order, OrderItem
 from services.notification_service import NotificationService
+from utils.exceptions import PaymentInProgressError
 
 logger = logging.getLogger("apps.marketplace")
 
@@ -85,6 +86,45 @@ class MarketplaceService:
         return order
 
     @staticmethod
+    def payment_in_progress_for(artworks) -> bool:
+        """True si alguna de las obras tiene una orden por pagar con un pago iniciado (transacción PENDIENTE).
+
+        Solo informa (sin bloquear): lo usan las pantallas de confirmación del admin de Django; la decisión
+        definitiva la toma cancel_pending_orders_for_artwork con las órdenes bloqueadas."""
+        from apps.payments.models import Transaction
+
+        return Transaction.objects.filter(
+            order__items__artwork__in=artworks, order__status=Order.Status.PENDIENTE, status=Transaction.Status.PENDIENTE
+        ).exists()
+
+    @staticmethod
+    @transaction.atomic
+    def cancel_pending_orders_for_artwork(artwork) -> int:
+        """Cancela las órdenes por pagar que incluyen `artwork` (se va a eliminar) y libera sus otras obras.
+
+        Las órdenes ya pagadas no se tocan: se conservan con la copia de la obra. Si alguna orden por pagar ya
+        tiene un pago iniciado (transacción PENDIENTE), no se cancela nada y se lanza PaymentInProgressError (409):
+        cancelarla dejaría el cobro hecho, sin obra y sin reembolso si Wompi lo aprueba después."""
+        from apps.payments.models import Transaction
+
+        # Primero se bloquean las órdenes y después se revisan los pagos: PaymentService.initiate_payment bloquea la
+        # misma orden antes de crear su transacción, así que o el pago ya existe y se ve aquí, o la orden queda
+        # cancelada y initiate_payment la rechaza al recuperar el bloqueo.
+        orders = list(Order.objects.select_for_update().filter(items__artwork=artwork, status=Order.Status.PENDIENTE))
+        if Transaction.objects.filter(order__in=orders, status=Transaction.Status.PENDIENTE).exists():
+            raise PaymentInProgressError()
+        cancelled = 0
+        for order in orders:
+            order.status = Order.Status.CANCELADO
+            order.save(update_fields=["status", "updated_at"])
+            for item in order.items.select_related("artwork").filter(artwork__isnull=False).exclude(artwork=artwork):
+                if item.artwork.status == Artwork.Status.INACTIVA:
+                    item.artwork.status = Artwork.Status.DISPONIBLE
+                    item.artwork.save(update_fields=["status", "updated_at"])
+            cancelled += 1
+        return cancelled
+
+    @staticmethod
     def expire_unpaid_direct_orders() -> int:
         """Cancela las compras directas cuyo plazo de pago venció y devuelve sus obras al catálogo.
 
@@ -113,7 +153,7 @@ class MarketplaceService:
                     continue
                 order.status = Order.Status.CANCELADO
                 order.save(update_fields=["status", "updated_at"])
-                for item in order.items.select_related("artwork"):
+                for item in order.items.select_related("artwork").exclude(artwork=None):
                     if item.artwork.status == Artwork.Status.INACTIVA:
                         item.artwork.status = Artwork.Status.DISPONIBLE
                         item.artwork.save(update_fields=["status", "updated_at"])

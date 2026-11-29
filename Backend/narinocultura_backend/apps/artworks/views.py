@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.core.cache import cache
 from django.db import transaction
-from django.db.models import F, ProtectedError
+from django.db.models import F
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import cache_page
 from rest_framework import status, viewsets
@@ -92,13 +92,9 @@ class ArtworkViewSet(viewsets.ModelViewSet):
         artwork = Artwork.objects.filter(id=pk).first()
         if not artwork:
             return Response({"detail": "Obra no encontrada."}, status=404)
-        try:
+        # Con su propio savepoint: si un pago en curso lo impide (409), la transacción de fuera sigue utilizable
+        with transaction.atomic():
             artwork.delete()
-        except ProtectedError:
-            return Response(
-                {"detail": "No se puede eliminar esta obra porque tiene órdenes de compra asociadas. Márcala como INACTIVA en su lugar."},
-                status=409,
-            )
         return Response(status=204)
 
     @action(

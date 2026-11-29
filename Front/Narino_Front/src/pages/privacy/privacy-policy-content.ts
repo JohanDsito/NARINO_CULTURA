@@ -1,6 +1,14 @@
-/** Texto de la política de privacidad (v1.2). Debe coincidir con el de la app móvil. */
-export const PRIVACY_VERSION = '1.2'
-export const PRIVACY_DATE = '28 de noviembre de 2026'
+/**
+ * Texto de la política de privacidad (v1.3). Debe coincidir con el de la app móvil, con PRIVACY_POLICY_VERSION del
+ * backend (la versión que se guarda al registrarse) y con PUBLICACION_PLAY/politica_privacidad.html.
+ *
+ * Historial:
+ * - 1.3 (30 nov 2026): plazos de conservación (órdenes y pagos hasta 10 años; registros 1 año), las cuentas con
+ *   ventas se pueden eliminar, constancia de aceptación al registrarse, YouTube, OpenStreetMap y Google Fonts.
+ * - 1.2 (28 nov 2026): primera versión publicada con los terceros, la eliminación de cuenta y el contacto.
+ */
+export const PRIVACY_VERSION = '1.3'
+export const PRIVACY_DATE = '30 de noviembre de 2026'
 // TODO(usuaria): correo real de privacidad pendiente (este es provisional, igual al de la app)
 export const PRIVACY_EMAIL = 'privacidad@nariniocultura.edu.co'
 
@@ -64,7 +72,7 @@ export const PRIVACY_SECTIONS: PolicySectionContent[] = [
     blocks: [
       {
         paragraph:
-          'El consentimiento expreso se recoge mediante un checkbox obligatorio en el formulario de registro. El usuario no puede crear una cuenta sin haber aceptado expresamente esta política.',
+          'El consentimiento expreso se recoge mediante una casilla obligatoria en el formulario de registro, y el servidor no crea la cuenta si no recibe esa aceptación. Al registrarte se guardan la versión de la política que aceptaste y la fecha y hora de la aceptación, mientras tu cuenta exista. Las cuentas creadas antes de que se guardara este registro, o por un administrador, no lo tienen.',
       },
     ],
   },
@@ -114,9 +122,10 @@ export const PRIVACY_SECTIONS: PolicySectionContent[] = [
         bullets: [
           'Datos de cuenta activa: durante toda la vigencia de la cuenta.',
           'Al eliminar la cuenta se borran tu perfil, tus obras, tus eventos, tus favoritos, tu carrito y los archivos que subiste (lista completa en la sección 10).',
-          'Las órdenes de compra NO se borran: se conservan con tu nombre y correo como soporte contable y tributario de los pagos, para atender reclamaciones de consumidores (Ley 1480 de 2011) y como historial de ventas de los artistas. No fijamos un plazo propio: se conservan mientras esas obligaciones lo exijan.',
-          'Una cuenta con obras vendidas no se puede eliminar: escríbenos y la desactivaremos (ver sección 10).',
-          'El registro de seguridad (acción realizada e IP) se conserva sin asociarse a tu cuenta.',
+          'Las órdenes de compra, los pagos y la respuesta de Wompi de cada pago (incluido tu correo) se conservan hasta 10 años, como soporte contable y comercial (art. 60 del Código de Comercio y art. 28 de la Ley 962 de 2005) y para atender reclamaciones de consumidores (Ley 1480 de 2011). Pasado ese plazo se eliminan.',
+          'Si eres artista y eliminas tu cuenta, tus ventas se conservan en esas órdenes solo con el título de la obra, su precio y tu nombre artístico, sin tu correo, tu teléfono ni otros datos tuyos (ver sección 10).',
+          'El registro de seguridad (acción realizada, fecha, IP y, si habías iniciado sesión, tu cuenta) se conserva 1 año; si eliminas tu cuenta, queda sin asociarse a ella.',
+          'El registro técnico de envíos de notificaciones se conserva 1 año.',
           'La conversación con el asistente se recuerda hasta una hora para dar continuidad a las respuestas.',
         ],
       },
@@ -229,16 +238,16 @@ export const PRIVACY_SECTIONS: PolicySectionContent[] = [
       {
         subtitle: 'Qué se conserva y por qué',
         bullets: [
-          'Las órdenes de compra, con tu nombre y correo: son el soporte contable y tributario de los pagos, sirven para atender reclamaciones de consumidores (Ley 1480 de 2011) y son el historial de ventas de los artistas.',
-          'La respuesta de Wompi de cada pago (incluido tu correo), junto con la orden.',
-          'El registro de seguridad (acción realizada e IP), sin asociarse a tu cuenta.',
-          'El registro técnico de envíos de notificaciones, sin tu correo ni tu nombre. Puede conservar tu nombre público de las pujas y los datos de tus órdenes de compra.',
+          'Las órdenes de compra, hasta 10 años: son el soporte contable y comercial de los pagos (art. 60 del Código de Comercio y art. 28 de la Ley 962 de 2005) y sirven para atender reclamaciones de consumidores (Ley 1480 de 2011). Conservan tu nombre y correo si eres el comprador.',
+          'La respuesta de Wompi de cada pago (incluido tu correo), junto con la orden, hasta 10 años.',
+          'El registro de seguridad (acción realizada e IP), sin asociarse a tu cuenta, hasta cumplir 1 año.',
+          'El registro técnico de envíos de notificaciones, sin tu correo ni tu nombre, hasta cumplir 1 año. Puede conservar tu nombre público de las pujas y los datos de tus órdenes de compra.',
         ],
       },
       {
         subtitle: 'Cuentas con obras vendidas',
         paragraph:
-          'Si tienes obras vendidas la cuenta no se puede eliminar desde la app ni la web, porque el historial de ventas debe conservarse. Escríbenos y la desactivaremos.',
+          'Puedes eliminar tu cuenta aunque tengas obras vendidas. Las órdenes de esas ventas se conservan hasta 10 años, porque son el soporte contable y la prueba de la compra de quien te compró, solo con el título de la obra, su precio y tu nombre artístico. No conservan tu correo, tu teléfono ni otros datos tuyos, y ya no quedan unidas a tu cuenta. Si alguien está pagando ahora una de tus obras, la eliminación se rechaza con un aviso y no se borra nada: inténtalo de nuevo unas horas después, cuando el pago se confirme o venza el plazo para pagar.',
       },
       {
         subtitle: 'Si no puedes entrar a tu cuenta',

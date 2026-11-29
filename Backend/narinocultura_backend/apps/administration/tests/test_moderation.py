@@ -93,14 +93,16 @@ class ModerateArtworkTests(APITestCase):
     def test_delete_unknown_artwork_returns_404(self):
         self.assertEqual(self.client.delete(moderate_url(UNKNOWN_ID)).status_code, 404)
 
-    def test_delete_artwork_with_orders_returns_409(self):
+    def test_delete_artwork_with_orders_keeps_the_order_with_its_copy(self):
         order = Order.objects.create(buyer=UserFactory(), total_amount=Decimal("150000.00"))
-        OrderItem.objects.create(order=order, artwork=self.artwork, price=Decimal("150000.00"))
-        self.client.raise_request_exception = False
+        item = OrderItem.objects.create(order=order, artwork=self.artwork, price=Decimal("150000.00"))
+        title = self.artwork.title
         r = self.client.delete(moderate_url(self.artwork.id))
-        self.assertEqual(r.status_code, 409)
-        self.assertIn("órdenes de compra", r.data["detail"])
-        self.assertTrue(Artwork.objects.filter(id=self.artwork.id).exists())
+        self.assertEqual(r.status_code, 204)
+        self.assertFalse(Artwork.objects.filter(id=self.artwork.id).exists())
+        item.refresh_from_db()
+        self.assertIsNone(item.artwork)
+        self.assertEqual(item.artwork_title, title)
 
     def test_non_admin_cannot_moderate_or_delete(self):
         for user in (self.artwork.artist.user, UserFactory()):

@@ -132,7 +132,7 @@ El backend se despliega en **Railway** desde la rama `main` (directorio raíz `/
 | Servicio | Proceso |
 |---|---|
 | `web` | `migrate` → `create_admin` → Daphne (HTTP + WebSocket) |
-| `worker` | `celery -A config.celery worker --beat` |
+| `worker` | espera a que `web` termine `migrate` (`scripts/esperar_migraciones.sh`) → `celery -A config.celery worker --beat` |
 | PostgreSQL · Redis | Servicios administrados de Railway |
 
 Cada fusión a `main` despliega automáticamente. Los webhooks de Wompi llegan a `/api/v1/payments/wompi-webhook/`.

@@ -1,5 +1,4 @@
 import 'package:narino_cultura/features/profile/data/profile_repository.dart';
-import 'package:narino_cultura/features/profile/domain/portfolio_item_model.dart';
 import 'package:narino_cultura/features/profile/domain/profile_model.dart';
 import 'package:narino_cultura/features/profile/domain/profile_state.dart';
 import 'package:narino_cultura/features/profile/presentation/providers/profile_provider.dart';
@@ -10,14 +9,12 @@ class ProfileFakeNotifier extends ProfileNotifier {
   ProfileFakeNotifier(
     super.repo, {
     ProfileModel? profile,
-    List<PortfolioItemModel> portfolio = const [],
     ProfileStatus status = ProfileStatus.success,
     String? errorMessage,
   }) {
     state = ProfileState(
       status: status,
       profile: profile,
-      portfolio: portfolio,
       errorMessage: errorMessage,
     );
   }
@@ -35,12 +32,10 @@ class ProfileFakeNotifier extends ProfileNotifier {
 ProfileFakeNotifier profileFakeNotifier(
   ProfileRepository repo, {
   ProfileModel? profile,
-  List<PortfolioItemModel> portfolio = const [],
   ProfileStatus status = ProfileStatus.success,
   String? errorMessage,
 }) =>
     ProfileFakeNotifier(repo,
         profile: profile,
-        portfolio: portfolio,
-        status: status,
+          status: status,
         errorMessage: errorMessage);

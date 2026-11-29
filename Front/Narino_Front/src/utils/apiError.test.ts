@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 
-import { getApiErrorMessage } from '@/utils/apiError'
+import { getApiErrorMessage, getServerDetail } from '@/utils/apiError'
 
 function axiosError(data: unknown) {
   return {
@@ -62,5 +62,18 @@ describe('getApiErrorMessage', () => {
     ).toBe(
       'Ocurrió un error inesperado.',
     )
+  })
+})
+
+describe('getServerDetail', () => {
+  it('devuelve el detail del servidor', () => {
+    expect(getServerDetail(axiosError({ detail: 'Hay un pago en curso.' }))).toBe('Hay un pago en curso.')
+  })
+
+  it('devuelve null si no hay detail de texto o no es un error de la API', () => {
+    expect(getServerDetail(axiosError({ detail: 5 }))).toBeNull()
+    expect(getServerDetail(axiosError('texto'))).toBeNull()
+    expect(getServerDetail({ isAxiosError: true })).toBeNull()
+    expect(getServerDetail(new Error('x'))).toBeNull()
   })
 })

@@ -7,7 +7,8 @@ class OrderItemModel {
     this.imagenUrl,
   });
 
-  final String obraId;
+  /// Id de la obra; nulo si la obra fue eliminada (la orden conserva título y artista).
+  final String? obraId;
   final String obraTitulo;
   final String artistaNombre;
   final double precio;
@@ -21,8 +22,7 @@ class OrderItemModel {
   }
 
   factory OrderItemModel.fromJson(Map<String, dynamic> json) => OrderItemModel(
-        obraId:
-            json['artwork']?.toString() ?? json['obra_id']?.toString() ?? '',
+        obraId: _nonEmpty(json['artwork']) ?? _nonEmpty(json['obra_id']),
         obraTitulo: json['artwork_title']?.toString() ??
             json['obra_titulo']?.toString() ??
             '',

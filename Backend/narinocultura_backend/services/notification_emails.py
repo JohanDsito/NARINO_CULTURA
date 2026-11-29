@@ -108,10 +108,10 @@ def _payment_webhook(payload, log):
         return None
     from apps.marketplace.models import Order
 
-    order = Order.objects.select_related("buyer").prefetch_related("items__artwork").filter(id=payload.get("order_id")).first()
+    order = Order.objects.select_related("buyer").prefetch_related("items").filter(id=payload.get("order_id")).first()
     if not order or not order.buyer_email:
         return None
-    titles = ", ".join(item.artwork.title for item in order.items.all())
+    titles = ", ".join(item.artwork_title for item in order.items.all())
     amount = format_price(order.total_amount)
     return NotificationEmail(
         to=order.buyer_email,

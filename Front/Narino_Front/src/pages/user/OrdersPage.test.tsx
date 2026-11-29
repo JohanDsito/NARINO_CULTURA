@@ -44,6 +44,17 @@ function renderPage() {
 describe('OrdersPage', () => {
   beforeEach(() => vi.clearAllMocks())
 
+  it('una orden cuya obra fue eliminada sigue mostrando el título y el precio de la copia', async () => {
+    mockedGetOrders.mockResolvedValue([
+      order({
+        status: 'PAGADO',
+        items: [{ id: 'i9', artwork: null, artwork_title: 'Obra que ya no existe', artist_name: 'Ana', price: '150000.00' }],
+      }),
+    ])
+    renderPage()
+    expect(await screen.findByText('Obra que ya no existe')).toBeInTheDocument()
+    expect(screen.getByText('1 obra')).toBeInTheDocument()
+  })
   it('una compra pendiente muestra hasta cuándo se puede pagar', async () => {
     mockedGetOrders.mockResolvedValue([
       order({ payment_due_at: new Date(Date.now() + HOUR).toISOString() }),

@@ -133,6 +133,7 @@ describe('auth.api', () => {
         first_name: 'Ana',
         last_name: 'Mora',
         role: 'buyer',
+        accept_privacy_policy: true,
       }),
     ).resolves.toEqual({
       message: 'Registro OK',

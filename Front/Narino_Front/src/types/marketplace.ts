@@ -4,7 +4,7 @@ export type OrderType = 'COMPRA_DIRECTA' | 'SUBASTA'
 
 export interface OrderItem {
   id: string
-  artwork: string                         // Artwork UUID FK
+  artwork: string | null                  // Artwork UUID FK; null si la obra fue eliminada (la orden conserva la copia)
   artwork_title?: string
   artwork_image_url?: string
   artist_name?: string

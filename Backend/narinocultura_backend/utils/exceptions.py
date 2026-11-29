@@ -12,3 +12,12 @@ class PaymentProviderError(APIException):
     default_detail = "Error al comunicarse con el proveedor de pagos."
     default_code = "payment_provider_error"
 
+class PaymentInProgressError(APIException):
+    """La obra tiene una compra con el pago en curso: no se puede eliminar todavía (la reserva vence sola)."""
+
+    status_code = 409
+    default_detail = (
+        "Hay un pago en curso por una de las obras: no se puede eliminar todavía. "
+        "Intenta de nuevo en unas horas, cuando el pago se confirme o venza el plazo para pagar."
+    )
+    default_code = "payment_in_progress"

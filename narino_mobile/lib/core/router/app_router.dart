@@ -28,7 +28,6 @@ import '../../features/marketplace/presentation/screens/sales_history_screen.dar
 import '../../features/profile/presentation/screens/my_profile_screen.dart';
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
 import '../../features/profile/presentation/screens/artist_public_profile_screen.dart';
-import '../../features/profile/presentation/screens/portfolio_screen.dart';
 import '../../features/profile/presentation/screens/following_screen.dart';
 import '../../features/profile/presentation/screens/change_email_screen.dart';
 import '../../features/profile/presentation/screens/active_sessions_screen.dart';
@@ -261,10 +260,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/profile/edit',
             builder: (_, __) => const EditProfileScreen(),
-          ),
-          GoRoute(
-            path: '/profile/portfolio',
-            builder: (_, __) => const PortfolioScreen(),
           ),
           GoRoute(
             path: '/profile/following',

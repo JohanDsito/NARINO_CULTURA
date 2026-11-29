@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { AxiosError, type AxiosResponse } from 'axios'
 import { toast } from 'sonner'
 
 import { deleteAdminArtwork, getAllArtworks, getPendingArtworks, moderateArtwork } from '@/api/admin.api'
@@ -95,6 +96,19 @@ describe('AdminArtworksPage', () => {
     fireEvent.click(screen.getByRole('button', { name: /Eliminar/ }))
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Obra eliminada.'))
     expect(mockedDelete.mock.calls[0][0]).toBe('p1')
+  })
+
+  it('con un pago en curso muestra el mensaje del servidor (409 temporal)', async () => {
+    mockedDelete.mockRejectedValue(
+      new AxiosError('x', 'ERR', undefined, undefined, {
+        status: 409,
+        data: { detail: 'Hay un pago en curso por una de las obras: no se puede eliminar todavía. Intenta de nuevo en unas horas.', code: 'payment_in_progress' },
+      } as AxiosResponse),
+    )
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    renderWithProviders(<AdminArtworksPage />)
+    fireEvent.click(await screen.findByRole('button', { name: /Eliminar/ }))
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Hay un pago en curso por una de las obras: no se puede eliminar todavía. Intenta de nuevo en unas horas.'))
   })
 
   it('si eliminar falla avisa', async () => {

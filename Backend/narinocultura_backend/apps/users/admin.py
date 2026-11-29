@@ -2,10 +2,12 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
 
 from apps.users.models import EmailVerification, PasswordReset, User
+from utils.admin import PaymentSafeDeleteMixin
 
 
 @admin.register(User)
-class UserAdmin(DjangoUserAdmin):
+class UserAdmin(PaymentSafeDeleteMixin, DjangoUserAdmin):
+    artworks_lookup = "artist__user"
     ordering = ("email",)
     list_display = ("email", "role", "is_active", "is_verified", "is_staff")
     search_fields = ("email", "first_name", "last_name")

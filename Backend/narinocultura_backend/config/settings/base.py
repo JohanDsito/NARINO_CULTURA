@@ -1,6 +1,7 @@
 from datetime import timedelta
 from pathlib import Path
 
+from celery.schedules import crontab
 from decouple import Csv, config
 from dotenv import load_dotenv
 
@@ -172,7 +173,7 @@ SPECTACULAR_SETTINGS = {
         "Permite a artistas exhibir y subastar obras, gestores culturales organizar eventos "
         "y compradores adquirir arte de forma segura."
     ),
-    "VERSION": "1.4.0",
+    "VERSION": "1.4.1",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
     "TAGS": [
@@ -309,7 +310,21 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.events.tasks.send_event_reminders",
         "schedule": 900.0,
     },
+    # A una hora fija y no cada 86400 s: Beat guarda su calendario en un archivo que se pierde en cada despliegue
+    # (Railway), y con despliegues diarios una tarea "cada 24 h" nunca llegaría a correr.
+    "purge-expired-data": {
+        "task": "apps.system.tasks.purge_expired_data",
+        "schedule": crontab(hour=3, minute=30),
+    },
 }
+
+# Versión vigente de la política de privacidad: se guarda en la cuenta cuando la persona la acepta al registrarse
+PRIVACY_POLICY_VERSION = "1.3"
+
+# Plazos de conservación de la política de privacidad: registros de seguridad y de notificaciones, 1 año;
+# órdenes de compra con sus pagos, 10 años (art. 60 del Código de Comercio y art. 28 de la Ley 962 de 2005)
+LOG_RETENTION_DAYS = config("LOG_RETENTION_DAYS", default=365, cast=int)
+ORDER_RETENTION_DAYS = config("ORDER_RETENTION_DAYS", default=3650, cast=int)
 
 # Con cuántas horas de anticipación se recuerda un evento a sus inscritos (RF33)
 EVENT_REMINDER_HOURS = config("EVENT_REMINDER_HOURS", default=24, cast=int)

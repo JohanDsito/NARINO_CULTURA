@@ -39,13 +39,6 @@ Map<String, dynamic> _profileJson({String id = '1'}) => {
       'available_artworks': 1,
     };
 
-Map<String, dynamic> _portfolioItemJson({String id = 'item-1'}) => {
-      'id': id,
-      'tipo': 'imagen',
-      'url': 'https://cdn.test/$id.jpg',
-      'orden': 0,
-    };
-
 void main() {
   late _MockProfileService service;
   late ProfileRepository repo;
@@ -141,83 +134,6 @@ void main() {
       await expectLater(
         repo.getProfileById('inexistente'),
         throwsA(ApiError.noEncontrado),
-      );
-    });
-  });
-
-  group('getPortfolio', () {
-    test('mapea y ordena los elementos del portafolio', () async {
-      when(() => service.getPortfolio('ana-diaz')).thenAnswer((_) async => [
-            {..._portfolioItemJson(id: 'item-2'), 'orden': 2},
-            {..._portfolioItemJson(id: 'item-1'), 'orden': 1},
-          ]);
-
-      final result = await repo.getPortfolio('ana-diaz');
-
-      expect(result, hasLength(2));
-      expect(result.first.id, 'item-1');
-      expect(result.last.id, 'item-2');
-    });
-
-    test(
-        'devuelve lista vacía cuando el servicio ya normalizó un 404 '
-        '(ProfileService.getPortfolio captura el 404 y devuelve [])',
-        () async {
-      when(() => service.getPortfolio('sin-portafolio'))
-          .thenAnswer((_) async => []);
-
-      final result = await repo.getPortfolio('sin-portafolio');
-
-      expect(result, isEmpty);
-    });
-
-    test('traduce un error inesperado propagado por el servicio', () async {
-      when(() => service.getPortfolio('ana-diaz'))
-          .thenThrow(_httpError(403));
-
-      await expectLater(
-        repo.getPortfolio('ana-diaz'),
-        throwsA('No tienes permiso para realizar esta acción.'),
-      );
-    });
-  });
-
-  group('addPortfolioItem', () {
-    test('mapea el elemento de portafolio creado', () async {
-      when(() => service.addPortfolioItem(
-            profileId: any(named: 'profileId'),
-            file: any(named: 'file'),
-            tipo: any(named: 'tipo'),
-            titulo: any(named: 'titulo'),
-            descripcion: any(named: 'descripcion'),
-          )).thenAnswer((_) async => _portfolioItemJson());
-
-      final result = await repo.addPortfolioItem(
-        profileId: 'ana-diaz',
-        file: File('test.jpg'),
-        tipo: 'imagen',
-      );
-
-      expect(result.id, 'item-1');
-      expect(result.tipo, 'imagen');
-    });
-
-    test('traduce un error de conexión a un mensaje entendible', () async {
-      when(() => service.addPortfolioItem(
-            profileId: any(named: 'profileId'),
-            file: any(named: 'file'),
-            tipo: any(named: 'tipo'),
-            titulo: any(named: 'titulo'),
-            descripcion: any(named: 'descripcion'),
-          )).thenThrow(_connectionError());
-
-      await expectLater(
-        repo.addPortfolioItem(
-          profileId: 'ana-diaz',
-          file: File('test.jpg'),
-          tipo: 'imagen',
-        ),
-        throwsA(ApiError.sinConexion),
       );
     });
   });

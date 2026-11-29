@@ -3,7 +3,7 @@ import secrets
 from datetime import timedelta
 
 from django.db import transaction
-from django.db.models import ProtectedError, Q, Sum
+from django.db.models import Q, Sum
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import generics, status
@@ -148,20 +148,6 @@ class AdminUserDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
             self._check_safety(target, admins, target.role, target.is_active, deleting=True)
             target.delete()
 
-    def destroy(self, request, *args, **kwargs):
-        try:
-            return super().destroy(request, *args, **kwargs)
-        except ProtectedError:
-            return Response(
-                {
-                    "detail": (
-                        "No se puede eliminar este usuario porque tiene obras vendidas. "
-                        "Suspéndelo (is_active = false) en su lugar."
-                    ),
-                    "code": "user_has_sales",
-                },
-                status=status.HTTP_409_CONFLICT,
-            )
 
 
 class PendingArtworksAPIView(generics.ListAPIView):
@@ -204,14 +190,9 @@ class ModerateArtworkAPIView(APIView):
         artwork = Artwork.objects.filter(id=pk).first()
         if not artwork:
             return Response({"detail": "Obra no encontrada."}, status=404)
-        try:
+        # Con su propio savepoint: si un pago en curso lo impide (409), la transacción de fuera sigue utilizable
+        with transaction.atomic():
             artwork.delete()
-        except ProtectedError:
-            # Mismo criterio que ArtworkViewSet.admin_delete: una obra con órdenes no se borra
-            return Response(
-                {"detail": "No se puede eliminar esta obra porque tiene órdenes de compra asociadas. Márcala como INACTIVA en su lugar."},
-                status=status.HTTP_409_CONFLICT,
-            )
         return Response(status=204)
 
 
