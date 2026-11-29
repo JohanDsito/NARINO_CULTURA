@@ -43,7 +43,9 @@ jobs:
       - name: flutter analyze
         run: flutter analyze
       - name: flutter test
-        # Los generadores de capturas de test/_preview se saltan solos sin --dart-define=OUT
+        # Las capturas de diseño viven en test/_preview/*_captura.dart: `flutter test` no las
+        # descubre (no terminan en _test.dart); se generan a mano con
+        # `flutter test test/_preview/<pantalla>_captura.dart --dart-define=OUT=...`
         run: flutter test
 
   apk:
