@@ -106,9 +106,9 @@ else:
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
-    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+    {"NAME": "utils.password_validators.ProductPasswordValidator"},
 ]
 
 PASSWORD_HASHERS = [
@@ -312,6 +312,11 @@ CELERY_BEAT_SCHEDULE = {
     },
     # A una hora fija y no cada 86400 s: Beat guarda su calendario en un archivo que se pierde en cada despliegue
     # (Railway), y con despliegues diarios una tarea "cada 24 h" nunca llegaría a correr.
+    # Limpia las filas vencidas de la lista de refresh tokens (OutstandingToken/BlacklistedToken)
+    "flush-expired-tokens": {
+        "task": "apps.users.tasks.flush_expired_tokens",
+        "schedule": crontab(hour=4, minute=0),
+    },
     "purge-expired-data": {
         "task": "apps.system.tasks.purge_expired_data",
         "schedule": crontab(hour=3, minute=30),

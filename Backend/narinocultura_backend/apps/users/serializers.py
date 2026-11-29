@@ -1,5 +1,7 @@
 from django.conf import settings
 from django.contrib.auth import authenticate
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.utils import timezone
 from rest_framework import serializers
 from rest_framework_simplejwt.tokens import RefreshToken
@@ -10,7 +12,7 @@ PRIVACY_REQUIRED_MESSAGE = "Actualiza la app para registrarte: falta aceptar la 
 
 
 class RegisterSerializer(serializers.ModelSerializer):
-    password = serializers.CharField(write_only=True, min_length=8)
+    password = serializers.CharField(write_only=True)
     # Consentimiento expreso: sin él no se crea la cuenta (la casilla de los clientes no basta, la API lo exige)
     # El mensaje sirve también a las apps ya publicadas (1.4.0), que no envían el campo: les dice qué hacer
     accept_privacy_policy = serializers.BooleanField(
@@ -26,6 +28,15 @@ class RegisterSerializer(serializers.ModelSerializer):
         if value is not True:
             raise serializers.ValidationError(PRIVACY_REQUIRED_MESSAGE)
         return value
+
+    def validate(self, attrs):
+        # Con un usuario provisional, para que la similitud con el correo y el nombre también cuente
+        candidate = User(email=attrs.get("email", ""), first_name=attrs.get("first_name", ""), last_name=attrs.get("last_name", ""))
+        try:
+            validate_password(attrs["password"], user=candidate)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError({"password": list(exc.messages)}) from exc
+        return attrs
 
     def validate_role(self, value):
         roles = {c for c, _ in User.Role.choices}
@@ -87,7 +98,11 @@ class PasswordResetRequestSerializer(serializers.Serializer):
 
 class PasswordResetConfirmSerializer(serializers.Serializer):
     token = serializers.CharField()
-    new_password = serializers.CharField(write_only=True, min_length=8)
+    new_password = serializers.CharField(write_only=True)
+
+    def validate_new_password(self, value):
+        validate_password(value)
+        return value
 
 
 class UserMeSerializer(serializers.ModelSerializer):
@@ -116,5 +131,10 @@ class PublicUserSummarySerializer(UserMeSerializer):
 
 class PasswordChangeSerializer(serializers.Serializer):
     current_password = serializers.CharField(write_only=True)
-    new_password = serializers.CharField(write_only=True, min_length=8)
+    new_password = serializers.CharField(write_only=True)
+
+    def validate_new_password(self, value):
+        # Con el usuario, para rechazar claves parecidas a su correo o nombre
+        validate_password(value, user=self.context.get("user"))
+        return value
 

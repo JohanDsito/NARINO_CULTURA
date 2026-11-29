@@ -1,7 +1,9 @@
+from decimal import Decimal
+
 from django.conf import settings
 from django.core.cache import cache
 from django.db import transaction
-from django.db.models import F
+from django.db.models import F, Q
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import cache_page
 from rest_framework import status, viewsets
@@ -20,7 +22,9 @@ from apps.artworks.serializers import (
     ArtworkSerializer,
     CategorySerializer,
 )
+from apps.notifications.models import NotificationLog
 from services.ai_service import AIService
+from services.notification_service import NotificationService
 from utils.http import client_ip
 from utils.permissions import IsAdmin
 from utils.throttling import AIBurstThrottle
@@ -53,6 +57,10 @@ class ArtworkViewSet(viewsets.ModelViewSet):
         artist_slug = self.request.query_params.get("artist")
         public_statuses = PUBLIC_ARTWORK_STATUSES
 
+        # Ver, editar y borrar una obra: el catálogo público más las propias (también las inactivas)
+        if self.action != "list" and user.is_authenticated:
+            return qs.filter(Q(status__in=public_statuses) | Q(artist__user=user))
+
         if artist_slug:
             qs = qs.filter(artist__slug=artist_slug)
             if user.is_authenticated and ArtistProfile.objects.filter(
@@ -76,6 +84,31 @@ class ArtworkViewSet(viewsets.ModelViewSet):
             raise ValidationError({"detail": "Perfil de artista no encontrado."})
         serializer.save(artist=profile)
         cache.delete_pattern("*.artworks*") if hasattr(cache, "delete_pattern") else None
+
+    @transaction.atomic
+    def perform_update(self, serializer):
+        # La fila bloqueada fija el precio anterior aunque dos ediciones lleguen a la vez
+        old_price = Artwork.objects.select_for_update().get(pk=serializer.instance.pk).price
+        artwork = serializer.save()
+        # Solo una obra a la venta que baja de precio avisa a quienes la tienen en favoritos, y solo si el
+        # precio nuevo queda por debajo de todo lo ya anunciado (subir y volver a bajar no repite el aviso)
+        if (
+            artwork.status == Artwork.Status.DISPONIBLE
+            and artwork.price < old_price
+            and artwork.price < self._lowest_announced_price(artwork, default=old_price)
+        ):
+            NotificationService.send(
+                "ARTWORK_PRICE_DROP",
+                {"artwork_id": str(artwork.id), "old_price": str(old_price), "new_price": str(artwork.price)},
+                user=self.request.user,
+            )
+
+    @staticmethod
+    def _lowest_announced_price(artwork, *, default):
+        announced = NotificationLog.objects.filter(
+            notification_type="ARTWORK_PRICE_DROP", payload__artwork_id=str(artwork.id)
+        ).values_list("payload__new_price", flat=True)
+        return min((Decimal(price) for price in announced), default=default)
 
     def retrieve(self, request, *args, **kwargs):
         instance = self.get_object()

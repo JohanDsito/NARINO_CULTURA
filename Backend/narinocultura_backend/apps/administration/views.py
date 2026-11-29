@@ -20,6 +20,7 @@ from apps.notifications.models import NotificationLog
 from apps.payments.models import Transaction
 from apps.users.models import User
 from services.email_service import EmailService
+from services.notification_service import NotificationService
 from utils.permissions import IsAdmin
 
 logger = logging.getLogger(__name__)
@@ -154,7 +155,9 @@ class PendingArtworksAPIView(generics.ListAPIView):
     permission_classes = [IsAdmin]
 
     def get_queryset(self):
-        return Artwork.objects.select_related("artist", "artist__user", "category").filter(status=Artwork.Status.INACTIVA)
+        return Artwork.objects.select_related("artist", "artist__user", "category").filter(status=Artwork.Status.INACTIVA).exclude(
+            id__in=_reserved_artworks().values("id")
+        )
 
     def list(self, request, *args, **kwargs):
         qs = self.get_queryset()
@@ -171,17 +174,61 @@ class PendingArtworksAPIView(generics.ListAPIView):
         return Response(data)
 
 
+# Transiciones que permite la moderación (estado actual, estado nuevo)
+MODERATION_TRANSITIONS = {
+    (Artwork.Status.INACTIVA, Artwork.Status.DISPONIBLE),
+    (Artwork.Status.DISPONIBLE, Artwork.Status.INACTIVA),
+}
+
+
+def _reserved_artworks():
+    """Obras con una orden PENDIENTE (compra directa o subasta ganada sin pagar): su INACTIVA es una reserva."""
+    return Artwork.objects.filter(orderitem__order__status=Order.Status.PENDIENTE)
+
+
+def _is_reserved(artwork) -> bool:
+    return _reserved_artworks().filter(pk=artwork.pk).exists()
+
+
 class ModerateArtworkAPIView(APIView):
     permission_classes = [IsAdmin]
 
     def patch(self, request, pk=None):
-        artwork = Artwork.objects.select_related("artist", "artist__user").filter(id=pk).first()
-        if not artwork:
-            return Response({"detail": "Obra no encontrada."}, status=404)
         serializer = ArtworkModerationSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        artwork.status = serializer.validated_data["status"]
-        artwork.save(update_fields=["status", "updated_at"])
+        new_status = serializer.validated_data["status"]
+        with transaction.atomic():
+            artwork = Artwork.objects.select_for_update().select_related("artist").filter(id=pk).first()
+            if not artwork:
+                return Response({"detail": "Obra no encontrada."}, status=404)
+            # INACTIVA también significa "reservada en una orden por pagar": no se publica mientras dure la reserva
+            if artwork.status == Artwork.Status.INACTIVA and _is_reserved(artwork):
+                return Response(
+                    {"detail": "La obra está reservada en una orden por pagar."}, status=status.HTTP_409_CONFLICT
+                )
+            if (artwork.status, new_status) == (Artwork.Status.INACTIVA, Artwork.Status.INACTIVA):
+                # Rechazo: la obra sigue inactiva y el artista se entera, con el motivo
+                NotificationService.send(
+                    "ARTWORK_REJECTED",
+                    {"artwork_id": str(artwork.id), "reason": serializer.validated_data.get("reason", "")},
+                    user=request.user,
+                )
+                return Response({"detail": "Obra moderada correctamente."})
+            # Solo se alterna entre INACTIVA y DISPONIBLE: una obra vendida o en subasta no se puede "volver disponible"
+            if (artwork.status, new_status) not in MODERATION_TRANSITIONS:
+                return Response(
+                    {"detail": f"No se puede pasar una obra de {artwork.get_status_display()} a "
+                               f"{Artwork.Status(new_status).label}. La moderación solo alterna entre Inactiva y Disponible."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            artwork.status = new_status
+            artwork.save(update_fields=["status", "updated_at"])
+            if new_status == Artwork.Status.DISPONIBLE:
+                NotificationService.send(
+                    "ARTWORK_APPROVED",
+                    {"artwork_id": str(artwork.id), "artwork_title": artwork.title},
+                    user=request.user,
+                )
         return Response({"detail": "Obra moderada correctamente."})
 
     post = patch

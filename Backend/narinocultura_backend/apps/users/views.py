@@ -1,13 +1,17 @@
 import logging
 
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from django.http import HttpResponse
+from django.utils import timezone
 from rest_framework import generics, status
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.users.models import EmailVerification, PasswordReset, User
@@ -22,7 +26,7 @@ from apps.users.serializers import (
     ResendVerificationSerializer,
     UserMeSerializer,
 )
-from apps.users.token_serializers import ActiveUserTokenRefreshSerializer
+from apps.users.token_serializers import ActiveUserTokenRefreshSerializer, CustomTokenObtainPairSerializer
 from services.email_service import EmailService
 from services.notification_service import NotificationService
 from utils.exceptions import PaymentInProgressError
@@ -204,6 +208,24 @@ class PasswordResetRequestAPIView(APIView):
         )
 
 
+def revoke_all_sessions(user) -> None:
+    """Pone en la lista negra todos los refresh vigentes de la persona: quien tuviera la clave vieja pierde la sesión.
+
+    Bloquea la fila del usuario para ordenarse con una rotación simultánea de refresh. Los access ya emitidos
+    siguen valiendo hasta ACCESS_TOKEN_LIFETIME (30 min por defecto)."""
+    with transaction.atomic():
+        User.objects.select_for_update().get(pk=user.pk)
+        BlacklistedToken.objects.bulk_create(
+            [
+                BlacklistedToken(token=token)
+                for token in OutstandingToken.objects.filter(
+                    user=user, blacklistedtoken=None, expires_at__gt=timezone.now()
+                )
+            ],
+            ignore_conflicts=True,
+        )
+
+
 class PasswordResetConfirmAPIView(APIView):
     permission_classes = [AllowAny]
 
@@ -215,16 +237,22 @@ class PasswordResetConfirmAPIView(APIView):
         new_password = serializer.validated_data["new_password"]
         reset = (
             PasswordReset.objects.select_related("user")
+            .select_for_update(of=("self",))
             .filter(token=token, used=False)
             .first()
         )
         if not reset or not reset.is_valid():
             return Response({"detail": "Token invalido o expirado."}, status=400)
+        user = reset.user
+        try:
+            validate_password(new_password, user=user)
+        except DjangoValidationError as exc:
+            raise ValidationError({"new_password": list(exc.messages)}) from exc
         reset.used = True
         reset.save(update_fields=["used", "updated_at"])
-        user = reset.user
         user.set_password(new_password)
         user.save(update_fields=["password", "updated_at"])
+        revoke_all_sessions(user)
         return Response({"detail": "Contrasena actualizada correctamente."})
 
 
@@ -236,8 +264,9 @@ class MeAPIView(generics.RetrieveUpdateAPIView):
 
 
 class MePasswordAPIView(APIView):
+    @transaction.atomic
     def patch(self, request):
-        serializer = PasswordChangeSerializer(data=request.data)
+        serializer = PasswordChangeSerializer(data=request.data, context={"user": request.user})
         serializer.is_valid(raise_exception=True)
         current_password = serializer.validated_data["current_password"]
         new_password = serializer.validated_data["new_password"]
@@ -248,7 +277,16 @@ class MePasswordAPIView(APIView):
             )
         request.user.set_password(new_password)
         request.user.save(update_fields=["password", "updated_at"])
-        return Response({"detail": "Contrasena actualizada correctamente."})
+        revoke_all_sessions(request.user)
+        # Este dispositivo sigue con sesión: recibe tokens nuevos (el refresh queda registrado como vigente)
+        refresh = CustomTokenObtainPairSerializer.get_token(request.user)
+        return Response(
+            {
+                "detail": "Contrasena actualizada correctamente.",
+                "access": str(refresh.access_token),
+                "refresh": str(refresh),
+            }
+        )
 
     # El frontend envía POST; se aceptan ambos métodos.
     post = patch
