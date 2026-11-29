@@ -110,6 +110,13 @@ void main() {
     expect(find.text('ruta: /artworks/publish'), findsOneWidget);
   });
 
+  testWidgets('el botón Artistas lleva al directorio de artistas', (tester) async {
+    await abrir(tester, rol: 'comprador');
+    await tester.tap(find.byTooltip('Artistas'));
+    await tester.pumpAndSettle();
+    expect(find.text('ruta: /artists'), findsOneWidget);
+  });
+
   testWidgets('un administrador también puede publicar', (tester) async {
     await abrir(tester, rol: 'admin');
     expect(find.byTooltip('Publicar obra'), findsOneWidget);

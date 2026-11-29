@@ -10,6 +10,7 @@ import '../../features/auth/presentation/providers/auth_guard_provider.dart';
 import '../../features/auth/presentation/screens/artistic_profile_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
+import '../../features/artists/presentation/screens/artists_screen.dart';
 import '../../features/auth/presentation/screens/forgot_password_screen.dart';
 import '../../features/auth/presentation/screens/reset_password_screen.dart';
 import '../../features/auth/presentation/screens/verify_email_pending_screen.dart';
@@ -83,6 +84,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               '/auctions',
               '/artworks/',
               '/artistas/',
+              '/artists',
               '/musicians',
               '/music-discovery',
               '/artistic-profile',
@@ -231,6 +233,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               eventId: state.pathParameters['id']!,
             ),
           ),
+          GoRoute(path: '/artists', builder: (_, __) => const ArtistsScreen()),
           GoRoute(path: '/chatbot', builder: (_, __) => const ChatbotScreen()),
           GoRoute(
             path: '/musicians',

@@ -187,6 +187,7 @@ void main() {
       '/profile/stats',
       '/profile/privacy',
       '/artistas/5',
+      '/artists',
     ];
 
     for (final destino in rutas) {
