@@ -54,6 +54,8 @@ class AuctionService:
         locked = Auction.objects.select_for_update().select_related("artwork", "seller").get(id=auction.id)
         if locked.status != Auction.Status.PENDIENTE:
             raise ValueError("Solo se pueden aprobar subastas en estado PENDIENTE.")
+        if locked.ends_at <= timezone.now():
+            raise ValueError("La subasta ya venció: su fecha de cierre pasó y no se puede aprobar.")
         locked.status = Auction.Status.ACTIVA
         locked.save(update_fields=["status", "updated_at"])
         locked.artwork.status = Artwork.Status.EN_SUBASTA

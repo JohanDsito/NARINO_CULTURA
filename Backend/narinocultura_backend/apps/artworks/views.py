@@ -21,6 +21,7 @@ from apps.artworks.serializers import (
     CategorySerializer,
 )
 from services.ai_service import AIService
+from services.notification_service import NotificationService
 from utils.http import client_ip
 from utils.permissions import IsAdmin
 from utils.throttling import AIBurstThrottle
@@ -76,6 +77,18 @@ class ArtworkViewSet(viewsets.ModelViewSet):
             raise ValidationError({"detail": "Perfil de artista no encontrado."})
         serializer.save(artist=profile)
         cache.delete_pattern("*.artworks*") if hasattr(cache, "delete_pattern") else None
+
+    @transaction.atomic
+    def perform_update(self, serializer):
+        old_price = serializer.instance.price
+        artwork = serializer.save()
+        # Solo una obra a la venta que baja de precio avisa a quienes la tienen en favoritos
+        if artwork.status == Artwork.Status.DISPONIBLE and artwork.price < old_price:
+            NotificationService.send(
+                "ARTWORK_PRICE_DROP",
+                {"artwork_id": str(artwork.id), "old_price": str(old_price), "new_price": str(artwork.price)},
+                user=self.request.user,
+            )
 
     def retrieve(self, request, *args, **kwargs):
         instance = self.get_object()
