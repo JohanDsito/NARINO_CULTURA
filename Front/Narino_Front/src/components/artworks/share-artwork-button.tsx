@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Link2, Share2 } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -28,6 +28,30 @@ const menuLinkClass =
  */
 export function ShareArtworkButton({ artworkId, title, artistName }: ShareArtworkButtonProps) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const panelId = useId()
+  const containerRef = useRef<HTMLDivElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+
+  // Escape o clic fuera cierran el panel; Escape devuelve el foco al botón Compartir
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setMenuOpen(false)
+      triggerRef.current?.focus()
+    }
+    const onPointerDown = (event: MouseEvent) => {
+      if (containerRef.current?.contains(event.target as Node)) return
+      setMenuOpen(false)
+      triggerRef.current?.focus()
+    }
+    document.addEventListener('keydown', onKeyDown)
+    document.addEventListener('mousedown', onPointerDown)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      document.removeEventListener('mousedown', onPointerDown)
+    }
+  }, [menuOpen])
 
   const url = `${window.location.origin}${ROUTES.ARTWORK_DETAIL(artworkId)}`
   const text = buildShareText(title, artistName, url)
@@ -56,13 +80,14 @@ export function ShareArtworkButton({ artworkId, title, artistName }: ShareArtwor
   }
 
   return (
-    <div className="relative">
+    <div ref={containerRef} className="relative">
       <Button
+        ref={triggerRef}
         type="button"
         variant="secondary"
         className="w-full gap-2"
-        aria-haspopup="menu"
         aria-expanded={menuOpen}
+        aria-controls={panelId}
         onClick={handleShare}
       >
         <Share2 size={16} />
@@ -71,12 +96,12 @@ export function ShareArtworkButton({ artworkId, title, artistName }: ShareArtwor
 
       {menuOpen && (
         <div
-          role="menu"
+          id={panelId}
+          role="group"
           aria-label={SHARE_LABELS.menuTitle}
           className="absolute left-0 right-0 z-10 mt-2 space-y-1 rounded-card border border-border bg-bg-card p-2 shadow-lg"
         >
           <a
-            role="menuitem"
             href={`https://wa.me/?text=${encodeURIComponent(text)}`}
             target="_blank"
             rel="noopener noreferrer"
@@ -86,7 +111,6 @@ export function ShareArtworkButton({ artworkId, title, artistName }: ShareArtwor
             {SHARE_LABELS.whatsapp}
           </a>
           <a
-            role="menuitem"
             href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`}
             target="_blank"
             rel="noopener noreferrer"
@@ -95,7 +119,7 @@ export function ShareArtworkButton({ artworkId, title, artistName }: ShareArtwor
           >
             {SHARE_LABELS.facebook}
           </a>
-          <button type="button" role="menuitem" className={`${menuLinkClass} w-full text-left`} onClick={handleCopy}>
+          <button type="button" className={`${menuLinkClass} w-full text-left`} onClick={handleCopy}>
             <Link2 size={14} />
             {SHARE_LABELS.copyLink}
           </button>

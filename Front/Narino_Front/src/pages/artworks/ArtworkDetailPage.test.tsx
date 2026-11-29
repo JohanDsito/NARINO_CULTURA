@@ -239,7 +239,7 @@ describe('ArtworkDetailPage', () => {
     await waitFor(() => expect(mockedArtistBySlug).toHaveBeenCalledWith('ana-barniz'))
     fireEvent.click(screen.getByRole('button', { name: 'Compartir' }))
     await waitFor(() =>
-      expect(screen.getByRole('menuitem', { name: 'WhatsApp' }).getAttribute('href')).toContain(
+      expect(screen.getByRole('link', { name: 'WhatsApp' }).getAttribute('href')).toContain(
         encodeURIComponent('por Ana Barniz'),
       ),
     )

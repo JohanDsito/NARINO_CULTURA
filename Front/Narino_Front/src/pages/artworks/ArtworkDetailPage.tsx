@@ -44,8 +44,6 @@ export default function ArtworkDetailPage() {
     onError: (error) => toast.error(getApiErrorMessage(error)),
   })
 
-  // Solo la dueña o el dueño de la obra puede mejorarla con IA (el backend responde 403 a cualquier otra cuenta):
-  // se compara su perfil de artista con el artista de la obra.
   // Nombre artístico para el texto de compartir (la obra solo trae el slug del artista)
   const { data: artistProfile } = useQuery({
     queryKey: ['artist', artwork?.artist_slug],
@@ -53,6 +51,8 @@ export default function ArtworkDetailPage() {
     enabled: Boolean(artwork?.artist_slug),
   })
 
+  // Solo la dueña o el dueño de la obra puede mejorarla con IA (el backend responde 403 a cualquier otra cuenta):
+  // se compara su perfil de artista con el artista de la obra.
   const { data: myArtistProfile } = useQuery({
     queryKey: ['artist-profile', 'me'],
     queryFn: () => getMyArtistProfile(),

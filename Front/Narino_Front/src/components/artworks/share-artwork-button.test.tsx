@@ -33,7 +33,7 @@ describe('ShareArtworkButton', () => {
     renderButton('Ana Barniz')
     fireEvent.click(screen.getByRole('button', { name: 'Compartir' }))
     await waitFor(() => expect(share).toHaveBeenCalledWith({ title: 'Volcán Galeras', text: TEXTO }))
-    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+    expect(screen.queryByRole('group')).not.toBeInTheDocument()
   })
 
   it('si el usuario cierra la hoja nativa (AbortError) no abre el menú de respaldo', async () => {
@@ -42,7 +42,7 @@ describe('ShareArtworkButton', () => {
     renderButton('Ana Barniz')
     fireEvent.click(screen.getByRole('button', { name: 'Compartir' }))
     await waitFor(() => expect(share).toHaveBeenCalled())
-    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+    expect(screen.queryByRole('group')).not.toBeInTheDocument()
   })
 
   it.each([
@@ -52,30 +52,30 @@ describe('ShareArtworkButton', () => {
     setNavigator(vi.fn().mockRejectedValue(error), vi.fn())
     renderButton('Ana Barniz')
     fireEvent.click(screen.getByRole('button', { name: 'Compartir' }))
-    expect(await screen.findByRole('menu', { name: 'Compartir obra' })).toBeInTheDocument()
+    expect(await screen.findByRole('group', { name: 'Compartir obra' })).toBeInTheDocument()
   })
 
   it('sin navigator.share abre el menú con WhatsApp y Facebook codificados con encodeURIComponent', async () => {
     renderButton('Ana Barniz')
     const trigger = screen.getByRole('button', { name: 'Compartir' })
     fireEvent.click(trigger)
-    expect(await screen.findByRole('menu')).toBeInTheDocument()
+    expect(await screen.findByRole('group')).toBeInTheDocument()
     expect(trigger).toHaveAttribute('aria-expanded', 'true')
-    expect(screen.getByRole('menuitem', { name: 'WhatsApp' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute(
       'href',
       `https://wa.me/?text=${encodeURIComponent(TEXTO)}`,
     )
-    expect(screen.getByRole('menuitem', { name: 'Facebook' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Facebook' })).toHaveAttribute(
       'href',
       `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(URL_OBRA)}`,
     )
-    expect(screen.getByRole('menuitem', { name: 'WhatsApp' })).toHaveAttribute('target', '_blank')
+    expect(screen.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute('target', '_blank')
   })
 
   it('sin nombre de artista el texto va sin "por"', async () => {
     renderButton()
     fireEvent.click(screen.getByRole('button', { name: 'Compartir' }))
-    const href = (await screen.findByRole('menuitem', { name: 'WhatsApp' })).getAttribute('href')
+    const href = (await screen.findByRole('link', { name: 'WhatsApp' })).getAttribute('href')
     expect(href).toBe(
       `https://wa.me/?text=${encodeURIComponent(`🎨 Volcán Galeras\n\nDescubre esta obra en Nariño Cultura:\n${URL_OBRA}`)}`,
     )
@@ -85,16 +85,16 @@ describe('ShareArtworkButton', () => {
     renderButton('Ana Barniz')
     const trigger = screen.getByRole('button', { name: 'Compartir' })
     fireEvent.click(trigger)
-    await screen.findByRole('menu')
+    await screen.findByRole('group')
     fireEvent.click(trigger)
-    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument())
+    await waitFor(() => expect(screen.queryByRole('group')).not.toBeInTheDocument())
 
     for (const nombre of ['WhatsApp', 'Facebook']) {
       fireEvent.click(trigger)
-      const item = await screen.findByRole('menuitem', { name: nombre })
+      const item = await screen.findByRole('link', { name: nombre })
       item.addEventListener('click', (e) => e.preventDefault())
       fireEvent.click(item)
-      await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument())
+      await waitFor(() => expect(screen.queryByRole('group')).not.toBeInTheDocument())
     }
   })
 
@@ -103,18 +103,53 @@ describe('ShareArtworkButton', () => {
     setNavigator(undefined, writeText)
     renderButton('Ana Barniz')
     fireEvent.click(screen.getByRole('button', { name: 'Compartir' }))
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Copiar enlace' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Copiar enlace' }))
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Enlace copiado al portapapeles'))
     expect(writeText).toHaveBeenCalledWith(URL_OBRA)
-    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument())
+    await waitFor(() => expect(screen.queryByRole('group')).not.toBeInTheDocument())
   })
 
   it('si el portapapeles falla avisa y deja el menú abierto', async () => {
     setNavigator(undefined, vi.fn().mockRejectedValue(new Error('denegado')))
     renderButton('Ana Barniz')
     fireEvent.click(screen.getByRole('button', { name: 'Compartir' }))
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Copiar enlace' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Copiar enlace' }))
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('No se pudo copiar el enlace.'))
-    expect(screen.getByRole('menu')).toBeInTheDocument()
+    expect(screen.getByRole('group')).toBeInTheDocument()
+  })
+
+  it('el botón enlaza con el panel mediante aria-controls', async () => {
+    renderButton('Ana Barniz')
+    const trigger = screen.getByRole('button', { name: 'Compartir' })
+    fireEvent.click(trigger)
+    const panel = await screen.findByRole('group', { name: 'Compartir obra' })
+    expect(trigger).toHaveAttribute('aria-controls', panel.id)
+    expect(trigger).not.toHaveAttribute('aria-haspopup')
+  })
+
+  it('Escape cierra el panel y devuelve el foco al botón Compartir', async () => {
+    renderButton('Ana Barniz')
+    const trigger = screen.getByRole('button', { name: 'Compartir' })
+    fireEvent.click(trigger)
+    const copy = await screen.findByRole('button', { name: 'Copiar enlace' })
+    copy.focus()
+    fireEvent.keyDown(document, { key: 'Tab' })
+    expect(screen.getByRole('group')).toBeInTheDocument()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    await waitFor(() => expect(screen.queryByRole('group')).not.toBeInTheDocument())
+    expect(trigger).toHaveFocus()
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('un clic fuera cierra el panel y devuelve el foco; un clic dentro no lo cierra', async () => {
+    renderButton('Ana Barniz')
+    const trigger = screen.getByRole('button', { name: 'Compartir' })
+    fireEvent.click(trigger)
+    const panel = await screen.findByRole('group')
+    fireEvent.mouseDown(panel)
+    expect(screen.getByRole('group')).toBeInTheDocument()
+    fireEvent.mouseDown(document.body)
+    await waitFor(() => expect(screen.queryByRole('group')).not.toBeInTheDocument())
+    expect(trigger).toHaveFocus()
   })
 })
