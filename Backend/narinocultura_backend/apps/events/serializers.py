@@ -47,6 +47,7 @@ class EventSerializer(serializers.ModelSerializer):
             "latitude",
             "longitude",
             "image_url",
+            "ticket_url",
             "flyer",
             "is_published",
             "is_registered",
