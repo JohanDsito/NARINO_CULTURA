@@ -26,6 +26,11 @@ class User(TimeStampedUUIDModel, AbstractBaseUser, PermissionsMixin):
     is_staff = models.BooleanField(default=False)
     phone = models.CharField(max_length=30, blank=True)
     avatar = models.ImageField(upload_to="avatars/", blank=True, null=True)
+    # Constancia del consentimiento (Ley 1581 de 2012): versión de la política que aceptó al registrarse y cuándo.
+    # Las cuentas anteriores a este registro (y las creadas por un administrador) quedan en blanco / NULL.
+    # default + db_default: los INSERT del contenedor anterior (que no conoce este campo) no fallan en un despliegue
+    privacy_policy_version = models.CharField(max_length=20, blank=True, default="", db_default="")
+    privacy_accepted_at = models.DateTimeField(null=True, blank=True)
 
     objects = UserManager()
 

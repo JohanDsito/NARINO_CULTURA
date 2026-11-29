@@ -1,16 +1,31 @@
+from django.conf import settings
 from django.contrib.auth import authenticate
+from django.utils import timezone
 from rest_framework import serializers
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.users.models import User
 
+PRIVACY_REQUIRED_MESSAGE = "Actualiza la app para registrarte: falta aceptar la política de privacidad."
+
 
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, min_length=8)
+    # Consentimiento expreso: sin él no se crea la cuenta (la casilla de los clientes no basta, la API lo exige)
+    # El mensaje sirve también a las apps ya publicadas (1.4.0), que no envían el campo: les dice qué hacer
+    accept_privacy_policy = serializers.BooleanField(
+        write_only=True,
+        error_messages={"required": PRIVACY_REQUIRED_MESSAGE, "null": PRIVACY_REQUIRED_MESSAGE},
+    )
 
     class Meta:
         model = User
-        fields = ("email", "password", "first_name", "last_name", "role", "phone")
+        fields = ("email", "password", "first_name", "last_name", "role", "phone", "accept_privacy_policy")
+
+    def validate_accept_privacy_policy(self, value):
+        if value is not True:
+            raise serializers.ValidationError(PRIVACY_REQUIRED_MESSAGE)
+        return value
 
     def validate_role(self, value):
         roles = {c for c, _ in User.Role.choices}
@@ -23,7 +38,13 @@ class RegisterSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         password = validated_data.pop("password")
-        return User.objects.create_user(password=password, **validated_data)
+        validated_data.pop("accept_privacy_policy")
+        return User.objects.create_user(
+            password=password,
+            privacy_policy_version=settings.PRIVACY_POLICY_VERSION,
+            privacy_accepted_at=timezone.now(),
+            **validated_data,
+        )
 
 
 class EmailVerificationSerializer(serializers.Serializer):
