@@ -9,8 +9,6 @@ import '../../../marketplace/presentation/providers/favorites_provider.dart';
 import '../../../marketplace/presentation/providers/orders_provider.dart';
 import '../../../musicians/presentation/providers/seguidos_provider.dart';
 import '../../../notifications/presentation/providers/notifications_provider.dart';
-import '../../../profile/presentation/providers/active_sessions_provider.dart';
-import '../../../profile/presentation/providers/change_email_provider.dart';
 import '../../../profile/presentation/providers/delete_account_provider.dart';
 import '../../../profile/presentation/providers/profile_provider.dart';
 import 'auth_provider.dart';
@@ -26,8 +24,6 @@ final List<ProviderOrFamily> userScopedProviders = [
   isAdminProvider,
   profileProvider,
   myFollowingProvider,
-  activeSessionsProvider,
-  changeEmailProvider,
   deleteAccountProvider,
   cartProvider,
   favoritesProvider,

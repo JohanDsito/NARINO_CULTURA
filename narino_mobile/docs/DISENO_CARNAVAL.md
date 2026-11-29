@@ -102,13 +102,13 @@ y por tintes suaves. Textos de color siempre con su tinta oscura.
 
 ## 9. Revisión visual
 
-`test/_preview/*_preview_test.dart` genera capturas PNG claro/oscuro con la fuente real:
+`test/_preview/*_captura.dart` genera capturas PNG claro/oscuro con la fuente real:
 
 ```
-flutter test test/_preview --dart-define=OUT=<carpeta> \
+flutter test test/_preview/<pantalla>_captura.dart --dart-define=OUT=<carpeta> \
   --dart-define=FONTS=<carpeta con Inter-300..800.ttf> \
   --dart-define=ICONS=<flutter>/bin/cache/artifacts/material_fonts/materialicons-regular.otf
 ```
 
-En la suite normal se saltan. En las capturas de prueba los emojis salen como cuadro
+No forman parte de la suite (`flutter test` no los descubre) y fallan con un aviso si falta `OUT`. En las capturas de prueba los emojis salen como cuadro
 y las sombras de elevación como borde sólido; en el teléfono se ven bien.

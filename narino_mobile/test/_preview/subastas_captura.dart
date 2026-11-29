@@ -1,4 +1,4 @@
-// TEMPORAL / herramienta de diseño: capturas del módulo de Subastas.
+// herramienta de diseño: capturas del módulo de Subastas.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narino_cultura/core/router/main_shell.dart';
 import 'package:narino_cultura/core/providers/user_role_provider.dart';
@@ -87,15 +87,15 @@ void main() {
             testArtwork(id: 'y', titulo: 'Tejido Guaneña', precio: 95000),
           ]),
     ];
-    testWidgets('subastas', skip: previewSkip, (t) async {
+    testWidgets('subastas', (t) async {
       await capture(t, name: 'subastas', dark: dark, overrides: ov, height: 1500,
           home: const MainShell(location: '/auctions', child: AuctionsScreen()));
     });
-    testWidgets('subasta_detalle', skip: previewSkip, (t) async {
+    testWidgets('subasta_detalle', (t) async {
       await capture(t, name: 'subasta_detalle', dark: dark, overrides: ov, height: 1400,
           home: AuctionDetailScreen(auctionId: '1', ws: _NoWs()));
     });
-    testWidgets('subasta_crear', skip: previewSkip, (t) async {
+    testWidgets('subasta_crear', (t) async {
       await capture(t, name: 'subasta_crear', dark: dark, overrides: ov, height: 1300,
           home: const CreateAuctionScreen(), interact: (t) async {
         await t.tap(find.text('Cóndor Andino'));

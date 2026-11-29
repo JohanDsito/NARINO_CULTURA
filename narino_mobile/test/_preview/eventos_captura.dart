@@ -1,4 +1,4 @@
-// TEMPORAL / herramienta de diseño: capturas del módulo de Eventos.
+// herramienta de diseño: capturas del módulo de Eventos.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narino_cultura/core/router/main_shell.dart';
 import 'package:narino_cultura/core/providers/user_role_provider.dart';
@@ -56,21 +56,21 @@ void main() {
       eventDetailProvider.overrideWith((ref, id) async => _eventos.first),
       currentUserRoleProvider.overrideWith((ref) async => 'artista'),
     ];
-    testWidgets('eventos', skip: previewSkip, (t) async {
+    testWidgets('eventos', (t) async {
       await capture(t, name: 'eventos', dark: dark, overrides: ov, height: 1350,
           home: const MainShell(location: '/events', child: EventsScreen()));
     });
-    testWidgets('eventos_lista', skip: previewSkip, (t) async {
+    testWidgets('eventos_lista', (t) async {
       await capture(t, name: 'eventos_lista', dark: dark, overrides: ov, height: 1100,
           home: const EventsScreen(), interact: (t) async {
         await t.tap(find.byTooltip('Ver como lista'));
       });
     });
-    testWidgets('evento_detalle', skip: previewSkip, (t) async {
+    testWidgets('evento_detalle', (t) async {
       await capture(t, name: 'evento_detalle', dark: dark, overrides: ov, height: 1100,
           home: const EventDetailScreen(eventId: '1'));
     });
-    testWidgets('evento_publicar', skip: previewSkip, (t) async {
+    testWidgets('evento_publicar', (t) async {
       await capture(t, name: 'evento_publicar', dark: dark, overrides: ov, height: 1500,
           home: const PublishEventScreen());
     });

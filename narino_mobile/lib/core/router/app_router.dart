@@ -15,7 +15,6 @@ import '../../features/auth/presentation/screens/verify_email_pending_screen.dar
 import '../../features/events/presentation/screens/events_screen.dart';
 import '../../features/events/presentation/screens/event_detail_screen.dart';
 import '../../features/events/presentation/screens/publish_event_screen.dart';
-import '../../features/events/presentation/screens/event_notification_preferences_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/marketplace/presentation/screens/marketplace_screen.dart';
 import '../../features/marketplace/presentation/screens/cart_screen.dart';
@@ -29,8 +28,6 @@ import '../../features/profile/presentation/screens/my_profile_screen.dart';
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
 import '../../features/profile/presentation/screens/artist_public_profile_screen.dart';
 import '../../features/profile/presentation/screens/following_screen.dart';
-import '../../features/profile/presentation/screens/change_email_screen.dart';
-import '../../features/profile/presentation/screens/active_sessions_screen.dart';
 import '../../features/profile/presentation/screens/change_password_screen.dart';
 import '../../features/profile/presentation/screens/delete_account_screen.dart';
 import '../../features/profile/presentation/screens/artist_stats_screen.dart';
@@ -223,10 +220,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             builder: (_, __) => const PublishEventScreen(),
           ),
           GoRoute(
-            path: '/events/notification-preferences',
-            builder: (_, __) => const EventNotificationPreferencesScreen(),
-          ),
-          GoRoute(
             path: '/events/:id',
             builder: (context, state) => EventDetailScreen(
               eventId: state.pathParameters['id']!,
@@ -264,14 +257,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/profile/following',
             builder: (_, __) => const FollowingScreen(),
-          ),
-          GoRoute(
-            path: '/profile/change-email',
-            builder: (_, __) => const ChangeEmailScreen(),
-          ),
-          GoRoute(
-            path: '/profile/sessions',
-            builder: (_, __) => const ActiveSessionsScreen(),
           ),
           GoRoute(
             path: '/profile/password',

@@ -54,17 +54,4 @@ class NotificationsService {
       rethrow;
     }
   }
-
-  /// NOTA: el backend (HU-B09) expone la bandeja, pero NO un endpoint de
-  /// preferencias por tipo de evento. Esta llamada falla con 404 hasta que se
-  /// implemente; la pantalla de preferencias guarda localmente mientras tanto.
-  Future<Map<String, dynamic>> getEventPreferences() async {
-    final res =
-        await _dio.get(ApiConstants.eventNotificationPreferences);
-    return (res.data as Map).cast<String, dynamic>();
-  }
-
-  Future<void> saveEventPreferences(Map<String, dynamic> data) async {
-    await _dio.patch(ApiConstants.eventNotificationPreferences, data: data);
-  }
 }

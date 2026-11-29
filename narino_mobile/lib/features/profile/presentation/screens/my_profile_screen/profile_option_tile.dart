@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/theme/nc_theme.dart';
-import '../../../../../shared/widgets/design/design.dart';
 
 class ProfileOptionTile extends StatelessWidget {
   const ProfileOptionTile({
@@ -12,7 +11,6 @@ class ProfileOptionTile extends StatelessWidget {
     required this.subtitle,
     required this.onTap,
     this.badge = 0,
-    this.proximamente = false,
     this.danger = false,
     this.trailingIcon = Icons.chevron_right_rounded,
   });
@@ -23,7 +21,6 @@ class ProfileOptionTile extends StatelessWidget {
   final String subtitle;
   final VoidCallback onTap;
   final int badge;
-  final bool proximamente;
   final bool danger;
   final IconData trailingIcon;
 
@@ -32,7 +29,7 @@ class ProfileOptionTile extends StatelessWidget {
     final nc = context.nc;
     return Semantics(
       button: true,
-      label: '$title. $subtitle${proximamente ? '. Próximamente' : ''}',
+      label: '$title. $subtitle',
       onTap: onTap,
       excludeSemantics: true,
       child: InkWell(
@@ -41,17 +38,14 @@ class ProfileOptionTile extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           child: Row(
             children: [
-              Opacity(
-                opacity: proximamente ? 0.55 : 1,
-                child: Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color: accent.tint,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(icon, size: 20, color: accent.ink),
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: accent.tint,
+                  borderRadius: BorderRadius.circular(12),
                 ),
+                child: Icon(icon, size: 20, color: accent.ink),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -62,9 +56,7 @@ class ProfileOptionTile extends StatelessWidget {
                         style: AppTypography.labelSemiBold(
                                 color: danger
                                     ? nc.tomateA.ink
-                                    : (proximamente
-                                        ? nc.textSecondary
-                                        : nc.textPrimary))
+                                    : nc.textPrimary)
                             .copyWith(fontSize: 15)),
                     Text(subtitle,
                         maxLines: 1,
@@ -74,9 +66,7 @@ class ProfileOptionTile extends StatelessWidget {
                   ],
                 ),
               ),
-              if (proximamente)
-                NcStatusPill(label: 'Pronto', accent: nc.oroA)
-              else if (badge > 0)
+              if (badge > 0)
                 Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 9, vertical: 3),

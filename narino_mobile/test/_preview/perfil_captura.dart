@@ -1,4 +1,4 @@
-// TEMPORAL / herramienta de diseño: capturas del módulo de perfil.
+// herramienta de diseño: capturas del módulo de perfil.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narino_cultura/core/router/main_shell.dart';
@@ -112,35 +112,35 @@ void main() {
             testArtwork(id: '4', titulo: 'Guaneña en barniz de Pasto', artistaNombre: 'María Torres', precio: 95000, estado: 'en_subasta', viewsCount: 64),
           ]),
     ];
-    testWidgets('mi_perfil', skip: previewSkip, (t) async {
+    testWidgets('mi_perfil', (t) async {
       await capture(t, name: 'mi_perfil', dark: dark, overrides: ov(), height: 1700,
           home: const MainShell(location: '/profile', child: MyProfileScreen()));
     });
-    testWidgets('editar_perfil', skip: previewSkip, (t) async {
+    testWidgets('editar_perfil', (t) async {
       await capture(t, name: 'editar_perfil', dark: dark, overrides: ov(), height: 1650,
           home: const EditProfileScreen());
     });
-    testWidgets('siguiendo', skip: previewSkip, (t) async {
+    testWidgets('siguiendo', (t) async {
       await capture(t, name: 'siguiendo', dark: dark, overrides: ov(), height: 700,
           home: const FollowingScreen());
     });
-    testWidgets('estadisticas', skip: previewSkip, (t) async {
+    testWidgets('estadisticas', (t) async {
       await capture(t, name: 'estadisticas', dark: dark, overrides: ov(), height: 1150,
           home: const ArtistStatsScreen());
     });
-    testWidgets('contrasena', skip: previewSkip, (t) async {
+    testWidgets('contrasena', (t) async {
       await capture(t, name: 'contrasena', dark: dark, overrides: ov(), height: 844,
           home: const ChangePasswordScreen());
     });
-    testWidgets('eliminar_cuenta', skip: previewSkip, (t) async {
+    testWidgets('eliminar_cuenta', (t) async {
       await capture(t, name: 'eliminar_cuenta', dark: dark, overrides: ov(), height: 900,
           home: const DeleteAccountScreen());
     });
-    testWidgets('privacidad', skip: previewSkip, (t) async {
+    testWidgets('privacidad', (t) async {
       await capture(t, name: 'privacidad', dark: dark, overrides: ov(), height: 1900,
           home: const PrivacyPolicyScreen());
     });
-    testWidgets('perfil_publico', skip: previewSkip, (t) async {
+    testWidgets('perfil_publico', (t) async {
       await capture(t, name: 'perfil_publico', dark: dark, overrides: ov(), height: 1350,
           home: const ArtistPublicProfileScreen(artistId: 'maria-torres'));
     });

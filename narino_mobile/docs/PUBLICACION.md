@@ -1,4 +1,6 @@
-# Publicar la app en Google Play
+# Firmar y compilar la app (y, a futuro, publicarla en Google Play)
+
+> La app se distribuye como APK; la publicación en Google Play queda como trabajo futuro. Las secciones 1 y 2 sirven hoy para firmar y compilar el APK; la sección 3 queda como guía para cuando se decida publicar.
 
 | Dato | Valor |
 |---|---|

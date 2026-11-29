@@ -92,27 +92,4 @@ void main() {
       expect(eventos.map((e) => e.id), ['pronto', 'medio']);
     });
   });
-
-  group('homeAiArtworkRecommendationsProvider', () {
-    test('usa las obras más vistas y recorta al límite', () async {
-      handler = (_) => (
-            status: 200,
-            data: {
-              'results': [for (var i = 0; i < 5; i++) _obra(i, vistas: 10 - i)],
-            }
-          );
-      final c = contenedor();
-      final obras = await c.read(homeAiArtworkRecommendationsProvider(2).future);
-      expect(obras, hasLength(2));
-      expect(api.pedidas.single.queryParameters,
-          {'page_size': 10, 'ordering': '-views_count'});
-    });
-
-    test('si el servidor falla devuelve una lista vacía', () async {
-      handler = (_) => (status: 500, data: null);
-      final c = contenedor();
-      expect(await c.read(homeAiArtworkRecommendationsProvider(2).future),
-          isEmpty);
-    });
-  });
 }

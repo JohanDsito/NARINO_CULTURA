@@ -1,6 +1,6 @@
-// TEMPORAL / evidencia de los casos de prueba MO-*: capturas de los estados que
+// evidencia de los casos de prueba MO-*: capturas de los estados que
 // se arreglaron (sin conexión, sesión expirada, errores, fin del catálogo…).
-// Se saltan si no se pasa --dart-define=OUT=<carpeta> (ver preview_support.dart).
+// Exigen --dart-define=OUT=<carpeta> (ver preview_support.dart).
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narino_cultura/core/network/api_error.dart';
@@ -82,7 +82,7 @@ void main() {
     final m = dark ? 'oscuro' : 'claro';
 
     // MO-DISP-01 (#125): Inicio sin conexión.
-    testWidgets('ev_inicio_sin_conexion $m', skip: previewSkip, (t) async {
+    testWidgets('ev_inicio_sin_conexion $m', (t) async {
       await capture(t,
           name: 'ev_inicio_sin_conexion',
           dark: dark,
@@ -92,15 +92,13 @@ void main() {
                 .overrideWith((ref, l) => Future.error(ApiError.sinConexion)),
             homeUpcomingEventsProvider.overrideWith(
                 (ref, l) => Future<List<EventModel>>.error(ApiError.sinConexion)),
-            homeAiArtworkRecommendationsProvider
-                .overrideWith((ref, l) async => const <ArtworkModel>[]),
             currentUserRoleProvider.overrideWith((ref) async => 'COMPRADOR'),
           ],
           home: const MainShell(location: '/home', child: HomeScreen()));
     });
 
     // MO-USA-02 (#133): credenciales incorrectas con el siguiente paso.
-    testWidgets('ev_login_credenciales $m', skip: previewSkip, (t) async {
+    testWidgets('ev_login_credenciales $m', (t) async {
       await capture(t,
           name: 'ev_login_credenciales',
           dark: dark,
@@ -112,7 +110,7 @@ void main() {
     });
 
     // MO-DISP-03 (#127): tiempo agotado explícito.
-    testWidgets('ev_login_tiempo_agotado $m', skip: previewSkip, (t) async {
+    testWidgets('ev_login_tiempo_agotado $m', (t) async {
       await capture(t,
           name: 'ev_login_tiempo_agotado',
           dark: dark,
@@ -124,14 +122,14 @@ void main() {
     });
 
     // MO-SEG-04 (#140): llegada al login por sesión expirada.
-    testWidgets('ev_login_sesion_expirada $m', skip: previewSkip, (t) async {
+    testWidgets('ev_login_sesion_expirada $m', (t) async {
       SessionExpiry.expire();
       await capture(t,
           name: 'ev_login_sesion_expirada', dark: dark, home: const LoginScreen());
     });
 
     // MO-ACC-03 (#123): errores de validación con el color de contraste AA.
-    testWidgets('ev_login_validacion $m', skip: previewSkip, (t) async {
+    testWidgets('ev_login_validacion $m', (t) async {
       await capture(t,
           name: 'ev_login_validacion',
           dark: dark,
@@ -142,7 +140,7 @@ void main() {
     });
 
     // #76: Favoritos sin conexión (antes decía "Aún no guardas favoritos").
-    testWidgets('ev_favoritos_error $m', skip: previewSkip, (t) async {
+    testWidgets('ev_favoritos_error $m', (t) async {
       await capture(t,
           name: 'ev_favoritos_error',
           dark: dark,
@@ -153,7 +151,7 @@ void main() {
     });
 
     // MO-LOAD-01 (#130): el scroll trae todas las páginas hasta el final.
-    testWidgets('ev_catalogo_final $m', skip: previewSkip, (t) async {
+    testWidgets('ev_catalogo_final $m', (t) async {
       await capture(t,
           name: 'ev_catalogo_final',
           dark: dark,

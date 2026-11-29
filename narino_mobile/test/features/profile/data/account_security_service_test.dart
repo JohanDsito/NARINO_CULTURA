@@ -21,55 +21,6 @@ void main() {
     service = AccountSecurityService();
   });
 
-  test('changeEmail envía new_email y password por POST', () async {
-    adapter.on('POST', ApiConstants.changeEmail, data: {});
-
-    await service.changeEmail(newEmail: 'a@b.co', password: 'secreta');
-
-    final req = adapter.callsTo('POST', ApiConstants.changeEmail).single;
-    expect(req.data, {'new_email': 'a@b.co', 'password': 'secreta'});
-  });
-
-  group('getActiveSessions', () {
-    test('devuelve la lista plana', () async {
-      adapter.on('GET', ApiConstants.activeSessions, data: [
-        {'id': '1'},
-        {'id': '2'},
-      ]);
-      expect(await service.getActiveSessions(), hasLength(2));
-    });
-
-    test('devuelve "results" si la respuesta es paginada', () async {
-      adapter.on('GET', ApiConstants.activeSessions, data: {
-        'results': [
-          {'id': '1'}
-        ]
-      });
-      expect(await service.getActiveSessions(), hasLength(1));
-    });
-
-    test('devuelve lista vacía con una forma inesperada', () async {
-      adapter.on('GET', ApiConstants.activeSessions, data: {'otra': 1});
-      expect(await service.getActiveSessions(), isEmpty);
-    });
-  });
-
-  test('revokeSession borra la ruta con el id reemplazado', () async {
-    adapter.on('DELETE', '/api/v1/auth/sessions/abc/', status: 204);
-
-    await service.revokeSession('abc');
-
-    expect(adapter.callsTo('DELETE', '/api/v1/auth/sessions/abc/'), hasLength(1));
-  });
-
-  test('revokeOtherSessions borra la colección de sesiones', () async {
-    adapter.on('DELETE', ApiConstants.activeSessions, status: 204);
-
-    await service.revokeOtherSessions();
-
-    expect(adapter.callsTo('DELETE', ApiConstants.activeSessions), hasLength(1));
-  });
-
   test('changePassword envía current_password y new_password por PATCH',
       () async {
     adapter.on('PATCH', ApiConstants.mePassword, data: {});

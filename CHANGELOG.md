@@ -3,6 +3,17 @@
 Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang/es/). Cada versión es una etiqueta
 `vX.Y.Z` sobre `main`, la rama que está en producción. El flujo de trabajo está en [docs/FLUJO_GIT.md](docs/FLUJO_GIT.md).
 
+## [Sin publicar]
+
+### Limpieza del repositorio
+
+- **App:** se quitaron las 8 rutas que el backend no tiene (cambio de correo, sesiones activas, cancelar subasta, recomendaciones y estadísticas de IA, preferencias de avisos de eventos) y todo lo que solo existía para ellas: pantallas, proveedores, repositorios y pruebas.
+- **App:** se quitaron las dependencias sin uso (`riverpod_annotation`, `flutter_svg`, `equatable`, `video_player`, `table_calendar`, `riverpod_generator`, `build_runner`) y los `.gitkeep` sobrantes.
+- **App:** las capturas de diseño pasaron de `test/_preview/*_preview_test.dart` a `*_captura.dart`: ya no se descubren con `flutter test` y la suite queda sin pruebas omitidas.
+- **Backend:** se quitó `httpx` de `requirements.txt` (nada lo usa; la IA usa `requests`).
+- **Web:** se quitó la variable `VITE_AI_SERVICE_URL` (la IA vive dentro de Django).
+- **Docs:** se borraron `backend-gaps.md` y `REVISION_RUTAS_FRONTEND.md` (obsoletos) y se aclaró que la app se distribuye como APK; la publicación en Google Play queda como trabajo futuro.
+
 ## [1.4.1] — 2026-11-30
 
 Cierra lo que faltaba para que la política de privacidad diga la verdad y se pueda publicar en Google Play (#226). **Hay dos migraciones** (ver Despliegue).

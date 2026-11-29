@@ -1,4 +1,4 @@
-// TEMPORAL / herramienta de diseño: capturas de las pantallas de acceso.
+// herramienta de diseño: capturas de las pantallas de acceso.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narino_cultura/features/auth/presentation/screens/forgot_password_screen.dart';
@@ -12,10 +12,10 @@ void main() {
   setUpAll(loadPreviewFonts);
 
   for (final dark in [true, false]) {
-    testWidgets('login', skip: previewSkip, (t) async {
+    testWidgets('login', (t) async {
       await capture(t, name: 'login', dark: dark, home: const LoginScreen());
     });
-    testWidgets('registro', skip: previewSkip, (t) async {
+    testWidgets('registro', (t) async {
       await capture(t,
           name: 'registro',
           dark: dark,
@@ -25,11 +25,11 @@ void main() {
         await t.enterText(find.widgetWithText(TextFormField, 'Contraseña'), 'Carnaval1');
       });
     });
-    testWidgets('recuperar', skip: previewSkip, (t) async {
+    testWidgets('recuperar', (t) async {
       await capture(t,
           name: 'recuperar', dark: dark, home: const ForgotPasswordScreen());
     });
-    testWidgets('verificar', skip: previewSkip, (t) async {
+    testWidgets('verificar', (t) async {
       await capture(t,
           name: 'verificar',
           dark: dark,

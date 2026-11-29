@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narino_cultura/core/providers/user_role_provider.dart';
-import 'package:narino_cultura/features/artworks/domain/artwork_model.dart';
 import 'package:narino_cultura/features/artworks/domain/artwork_state.dart';
 import 'package:narino_cultura/features/artworks/presentation/providers/artwork_provider.dart';
 import 'package:narino_cultura/features/events/domain/event_model.dart';
@@ -48,8 +47,6 @@ void main() {
           if (errores) throw 'falló';
           return const <EventModel>[];
         }),
-        homeAiArtworkRecommendationsProvider
-            .overrideWith((ref, limit) async => const <ArtworkModel>[]),
       ],
     );
     if (sinAnimaciones) {

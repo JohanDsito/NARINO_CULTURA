@@ -1,4 +1,4 @@
-// TEMPORAL / herramienta de diseño: capturas del módulo Tienda.
+// herramienta de diseño: capturas del módulo Tienda.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narino_cultura/core/router/main_shell.dart';
 import 'package:narino_cultura/core/providers/user_role_provider.dart';
@@ -70,27 +70,27 @@ void main() {
       artworkRepositoryProvider.overrideWithValue(_ARepo()),
       currentUserRoleProvider.overrideWith((ref) async => 'artista'),
     ];
-    testWidgets('tienda', skip: previewSkip, (t) async {
+    testWidgets('tienda', (t) async {
       await capture(t, name: 'tienda', dark: dark, overrides: ov,
           home: const MainShell(location: '/marketplace', child: MarketplaceScreen()));
     });
-    testWidgets('carrito', skip: previewSkip, (t) async {
+    testWidgets('carrito', (t) async {
       await capture(t, name: 'carrito', dark: dark, overrides: ov, home: const CartScreen());
     });
-    testWidgets('pagar', skip: previewSkip, (t) async {
+    testWidgets('pagar', (t) async {
       await capture(t, name: 'pagar', dark: dark, overrides: ov,
           home: const CheckoutScreen(orderId: 'a1b2c3d4-0000'));
     });
-    testWidgets('compras', skip: previewSkip, (t) async {
+    testWidgets('compras', (t) async {
       await capture(t, name: 'compras', dark: dark, overrides: ov, home: const PurchaseHistoryScreen());
     });
-    testWidgets('ventas', skip: previewSkip, (t) async {
+    testWidgets('ventas', (t) async {
       await capture(t, name: 'ventas', dark: dark, overrides: ov, home: const SalesHistoryScreen());
     });
-    testWidgets('favoritos', skip: previewSkip, (t) async {
+    testWidgets('favoritos', (t) async {
       await capture(t, name: 'favoritos', dark: dark, overrides: ov, home: const FavoritesScreen());
     });
-    testWidgets('pago_ok', skip: previewSkip, (t) async {
+    testWidgets('pago_ok', (t) async {
       await capture(t, name: 'pago_ok', dark: dark, overrides: ov,
           home: const PaymentResultScreen(orderId: 'a1b2c3d4-0000', success: true));
     });
