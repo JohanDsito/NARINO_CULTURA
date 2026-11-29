@@ -80,6 +80,20 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     return null;
   }
 
+  /// Teléfono opcional: si viene, de 7 a 20 caracteres entre dígitos, espacios, `+` y `-`,
+  /// y con entre 7 y 15 dígitos.
+  String? _validatePhone(String? value) {
+    final v = value?.trim() ?? '';
+    if (v.isEmpty) return null;
+    final digitos = RegExp(r'\d').allMatches(v).length;
+    final valido = v.length >= 7 &&
+        v.length <= 20 &&
+        RegExp(r'^[0-9 +\-]+$').hasMatch(v) &&
+        digitos >= 7 &&
+        digitos <= 15;
+    return valido ? null : 'Escribe un teléfono válido (7 a 15 dígitos)';
+  }
+
   String? _validateEmail(String? value) {
     final v = value?.trim() ?? '';
     if (v.isEmpty) return 'Ingresa tu correo';
@@ -235,6 +249,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   prefixIcon: Icon(Icons.phone_outlined),
                   counterText: '',
                 ),
+                validator: _validatePhone,
               ),
               const SizedBox(height: 14),
               PasswordField(

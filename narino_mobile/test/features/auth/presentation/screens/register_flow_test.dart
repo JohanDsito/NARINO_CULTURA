@@ -140,6 +140,25 @@ void main() {
     expect(repo.registros.single['telefono'], '3001234567');
   });
 
+  testWidgets('el teléfono, si se escribe, debe tener 7 a 15 dígitos válidos',
+      (tester) async {
+    await abrir(tester);
+    await tester.tap(find.text('Crear y vender'));
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
+    const mensaje = 'Escribe un teléfono válido (7 a 15 dígitos)';
+    for (final malo in ['123456', '1' * 21, '1' * 16, '-------', '+++++++', '       1', '300abc4567', '300.123.4567']) {
+      await llenar(tester, telefono: malo);
+      await crear(tester);
+      expect(find.text(mensaje), findsOneWidget, reason: malo);
+      expect(repo.registros, isEmpty);
+    }
+    await llenar(tester, telefono: '+57 300 123-4567');
+    await crear(tester);
+    expect(find.text(mensaje), findsNothing);
+    expect(repo.registros.single['telefono'], '+57 300 123-4567');
+  });
+
   testWidgets('un comprador se registra con el rol COMPRADOR', (tester) async {
     await abrir(tester);
     await tester.tap(find.text('Descubrir y comprar'));

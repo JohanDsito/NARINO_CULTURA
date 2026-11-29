@@ -6,6 +6,7 @@ import '../../../../core/network/session_expiry.dart';
 import '../../../../core/theme/nc_theme.dart';
 import '../../../../shared/widgets/design/design.dart';
 import '../../domain/auth_state.dart';
+import '../../domain/email_no_verificado.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/auth_fields.dart';
 import '../widgets/auth_scaffold.dart';
@@ -57,6 +58,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       return 'Revisa el formato del correo';
     }
     return null;
+  }
+
+  /// Reenvía el correo de verificación al correo escrito (login rechazado por correo sin verificar).
+  Future<void> _reenviarVerificacion() async {
+    final messenger = ScaffoldMessenger.of(context);
+    String mensaje;
+    try {
+      await ref
+          .read(authRepositoryProvider)
+          .resendVerification(email: _emailCtrl.text.trim());
+      mensaje = 'Te reenviamos el correo de verificación.';
+    } catch (e) {
+      mensaje = e.toString();
+    }
+    messenger.showSnackBar(SnackBar(content: Text(mensaje)));
   }
 
   Future<void> _submit() async {
@@ -136,6 +152,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ),
               if (auth.hasError) ...[
                 NcBanner.error(context, auth.errorMessage!),
+                if (auth.errorCode == EmailNoVerificado.code)
+                  TextButton(
+                    onPressed: _reenviarVerificacion,
+                    child: const Text('Reenviar verificación'),
+                  ),
                 const SizedBox(height: 14),
               ] else
                 const SizedBox(height: 4),

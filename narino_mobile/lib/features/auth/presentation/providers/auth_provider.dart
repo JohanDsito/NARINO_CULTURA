@@ -5,6 +5,7 @@ import '../../../../core/network/api_error.dart';
 import '../../../../core/network/campo_invalido.dart';
 import '../../data/auth_repository.dart';
 import '../../domain/auth_state.dart';
+import '../../domain/email_no_verificado.dart';
 import '../../domain/user_model.dart';
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
@@ -45,6 +46,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       state = state.copyWith(
         status: AuthStatus.error,
         errorMessage: _mapError(e),
+        errorCode: e is EmailNoVerificado ? EmailNoVerificado.code : null,
         successMessage: null,
       );
       return null;

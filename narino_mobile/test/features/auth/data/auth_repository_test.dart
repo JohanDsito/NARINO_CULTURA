@@ -9,6 +9,7 @@ import 'package:narino_cultura/core/network/api_client.dart';
 import 'package:narino_cultura/core/network/api_error.dart';
 import 'package:narino_cultura/core/network/campo_invalido.dart';
 import 'package:narino_cultura/features/auth/data/auth_repository.dart';
+import 'package:narino_cultura/features/auth/domain/email_no_verificado.dart';
 import 'package:narino_cultura/features/auth/data/auth_service.dart';
 
 class _MockAuthService extends Mock implements AuthService {}
@@ -307,6 +308,39 @@ void main() {
               AuthRepository.friendlyLoginMessage(null),
             ),
           ),
+        );
+      });
+
+      test('con code email_not_verified lanza EmailNoVerificado con el mensaje de siempre',
+          () async {
+        when(() => service.login(
+              email: any(named: 'email'),
+              password: any(named: 'password'),
+            )).thenThrow(_httpError(400, data: {
+          'detail': 'Debe verificar su email antes de iniciar sesión.',
+          'code': 'email_not_verified',
+        }));
+
+        await expectLater(
+          repo.login(email: 'ana@test.com', password: '12345678'),
+          throwsA(isA<EmailNoVerificado>().having((e) => e.message, 'message',
+              AuthRepository.friendlyLoginMessage('verificar'))),
+        );
+      });
+
+      test('sin code, el mismo mensaje sigue siendo un FormatException común',
+          () async {
+        when(() => service.login(
+              email: any(named: 'email'),
+              password: any(named: 'password'),
+            )).thenThrow(_httpError(400, data: {
+          'detail': 'Debe verificar su email antes de iniciar sesión.',
+        }));
+
+        await expectLater(
+          repo.login(email: 'ana@test.com', password: '12345678'),
+          throwsA(isA<FormatException>()
+              .having((e) => e is EmailNoVerificado, 'es EmailNoVerificado', false)),
         );
       });
 

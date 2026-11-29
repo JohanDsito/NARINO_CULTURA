@@ -6,6 +6,7 @@ import 'package:narino_cultura/core/network/api_client.dart';
 import 'package:narino_cultura/core/network/api_error.dart';
 import 'package:narino_cultura/core/network/campo_invalido.dart';
 import 'package:narino_cultura/features/auth/domain/auth_state.dart';
+import 'package:narino_cultura/features/auth/domain/email_no_verificado.dart';
 import 'package:narino_cultura/features/auth/domain/user_model.dart';
 import 'package:narino_cultura/features/auth/presentation/providers/auth_guard_provider.dart';
 import 'package:narino_cultura/features/auth/presentation/providers/auth_provider.dart';
@@ -80,6 +81,17 @@ void main() {
       await notifier().login(email: 'a', password: 'b');
       expect(state().errorMessage, ApiError.inesperado);
     });
+  });
+
+  test('un login con correo sin verificar guarda el código del servidor',
+      () async {
+    repo.error = const EmailNoVerificado('Primero confirma tu correo.');
+    await notifier().login(email: 'a', password: 'b');
+    expect(state().errorCode, 'email_not_verified');
+    expect(state().errorMessage, 'Primero confirma tu correo.');
+    repo.error = const FormatException('Otro error.');
+    await notifier().login(email: 'a', password: 'b');
+    expect(state().errorCode, isNull);
   });
 
   group('register', () {

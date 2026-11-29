@@ -5,6 +5,7 @@ import '../../../core/network/api_client.dart';
 import '../../../core/network/api_error.dart';
 import '../../../core/network/campo_invalido.dart';
 import '../../../core/utils/storage_utils.dart';
+import '../domain/email_no_verificado.dart';
 import '../domain/user_model.dart';
 import 'auth_service.dart';
 
@@ -24,6 +25,10 @@ class AuthRepository {
     try {
       tokens = await _service.login(email: email, password: password);
     } on DioException catch (e) {
+      final body = e.response?.data;
+      if (body is Map && body['code'] == EmailNoVerificado.code) {
+        throw EmailNoVerificado(_parseAuthError(e));
+      }
       throw FormatException(_parseAuthError(e));
     }
 
