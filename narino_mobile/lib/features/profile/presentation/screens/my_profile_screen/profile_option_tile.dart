@@ -52,37 +52,31 @@ class ProfileOptionTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      title,
-                      style: AppTypography.labelSemiBold(
-                        color: danger ? nc.tomateA.ink : nc.textPrimary,
-                      ).copyWith(fontSize: 15),
-                    ),
-                    Text(
-                      subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.bodySmall(color: nc.textSecondary),
-                    ),
+                    Text(title,
+                        style: AppTypography.labelSemiBold(
+                                color: danger
+                                    ? nc.tomateA.ink
+                                    : nc.textPrimary)
+                            .copyWith(fontSize: 15)),
+                    Text(subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style:
+                            AppTypography.bodySmall(color: nc.textSecondary)),
                   ],
                 ),
               ),
               if (badge > 0)
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 9,
-                    vertical: 3,
-                  ),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
                   decoration: BoxDecoration(
                     color: accent.fill,
                     borderRadius: BorderRadius.circular(99),
                   ),
-                  child: Text(
-                    '$badge',
-                    style: AppTypography.caption(
-                      color: accent.onFill,
-                    ).copyWith(fontWeight: FontWeight.w800),
-                  ),
+                  child: Text('$badge',
+                      style: AppTypography.caption(color: accent.onFill)
+                          .copyWith(fontWeight: FontWeight.w800)),
                 )
               else
                 Icon(trailingIcon, color: nc.textMuted, size: 20),

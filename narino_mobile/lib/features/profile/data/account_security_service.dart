@@ -17,6 +17,10 @@ class AccountSecurityService {
   }
 
   Future<void> deleteAccount({required String password}) async {
-    await _dio.delete(ApiConstants.deleteAccount, data: {'password': password});
+    await _dio.delete(
+      ApiConstants.deleteAccount,
+      data: {'password': password},
+    );
   }
 }
+

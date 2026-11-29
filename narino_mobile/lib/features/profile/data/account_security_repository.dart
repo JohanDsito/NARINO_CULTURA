@@ -6,7 +6,7 @@ import 'account_security_service.dart';
 /// Repositorio de seguridad de cuenta: cambio de contraseña y eliminación de cuenta.
 class AccountSecurityRepository {
   AccountSecurityRepository({AccountSecurityService? service})
-    : _service = service ?? AccountSecurityService();
+      : _service = service ?? AccountSecurityService();
 
   final AccountSecurityService _service;
 

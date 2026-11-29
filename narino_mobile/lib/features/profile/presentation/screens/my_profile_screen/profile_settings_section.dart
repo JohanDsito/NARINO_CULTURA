@@ -18,33 +18,31 @@ class ProfileSettingsSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const ProfileSectionTitle('Configuración'),
-        ProfileOptionGroup(
-          children: [
-            const ThemeModeOption(),
-            ProfileOptionTile(
-              icon: Icons.shield_outlined,
-              accent: nc.successA,
-              title: 'Privacidad',
-              subtitle: 'Cómo cuidamos tus datos',
-              onTap: () => context.push('/profile/privacy'),
-            ),
-            ProfileOptionTile(
-              icon: Icons.key_rounded,
-              accent: nc.oroA,
-              title: 'Cambiar contraseña',
-              subtitle: 'Usa una clave nueva y segura',
-              onTap: () => context.push('/profile/password'),
-            ),
-            ProfileOptionTile(
-              icon: Icons.delete_outline_rounded,
-              accent: nc.tomateA,
-              title: 'Eliminar cuenta',
-              subtitle: 'Borra tu cuenta de forma permanente',
-              danger: true,
-              onTap: () => context.push('/profile/delete-account'),
-            ),
-          ],
-        ),
+        ProfileOptionGroup(children: [
+          const ThemeModeOption(),
+          ProfileOptionTile(
+            icon: Icons.shield_outlined,
+            accent: nc.successA,
+            title: 'Privacidad',
+            subtitle: 'Cómo cuidamos tus datos',
+            onTap: () => context.push('/profile/privacy'),
+          ),
+          ProfileOptionTile(
+            icon: Icons.key_rounded,
+            accent: nc.oroA,
+            title: 'Cambiar contraseña',
+            subtitle: 'Usa una clave nueva y segura',
+            onTap: () => context.push('/profile/password'),
+          ),
+          ProfileOptionTile(
+            icon: Icons.delete_outline_rounded,
+            accent: nc.tomateA,
+            title: 'Eliminar cuenta',
+            subtitle: 'Borra tu cuenta de forma permanente',
+            danger: true,
+            onTap: () => context.push('/profile/delete-account'),
+          ),
+        ]),
       ],
     );
   }
