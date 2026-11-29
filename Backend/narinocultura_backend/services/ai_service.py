@@ -1,8 +1,8 @@
 """Funciones de IA de la plataforma: chat, enriquecimiento de obras, búsqueda musical
 en lenguaje natural y lectura de afiches de eventos.
 
-Cada función intenta primero un modelo de lenguaje (``services.llm``: Gemini y luego
-Groq) y, si no hay ninguno disponible, responde con las reglas de ``services.ai_rules``.
+Cada función intenta primero un modelo de lenguaje (``services.llm``: por defecto Groq y luego
+Gemini, según ``AI_PROVIDERS``; los afiches van siempre a Gemini, el único con visión) y, si no hay ninguno disponible, responde con las reglas de ``services.ai_rules``.
 Así la plataforma funciona igual sin llaves, aunque con respuestas más simples.
 """
 from __future__ import annotations
