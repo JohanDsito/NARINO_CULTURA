@@ -181,7 +181,6 @@ void main() {
       '/notifications',
       '/profile',
       '/profile/edit',
-      '/profile/portfolio',
       '/profile/following',
       '/profile/change-email',
       '/profile/sessions',

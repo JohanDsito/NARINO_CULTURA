@@ -40,25 +40,32 @@ class PolicyDeleteAccountSection extends StatelessWidget {
             'archivos.'),
         PolicySubtitle('Qué se conserva y por qué'),
         PolicyBullet(
-            'Las órdenes de compra, con tu nombre y correo: son el soporte '
-            'contable y tributario de los pagos, sirven para atender '
-            'reclamaciones de consumidores (Ley 1480 de 2011) y son el '
-            'historial de ventas de los artistas.'),
+            'Las órdenes de compra, hasta 10 años: son el soporte contable y '
+            'comercial de los pagos (art. 60 del Código de Comercio y art. 28 '
+            'de la Ley 962 de 2005) y sirven para atender reclamaciones de '
+            'consumidores (Ley 1480 de 2011). Conservan tu nombre y correo si '
+            'eres el comprador.'),
         PolicyBullet(
             'La respuesta de Wompi de cada pago (incluido tu correo), junto '
-            'con la orden.'),
+            'con la orden, hasta 10 años.'),
         PolicyBullet(
             'El registro de seguridad (acción realizada e IP), sin asociarse a '
-            'tu cuenta.'),
+            'tu cuenta, hasta cumplir 1 año.'),
         PolicyBullet(
             'El registro técnico de envíos de notificaciones, sin tu correo '
-            'ni tu nombre. Puede conservar tu nombre público de las pujas y '
-            'los datos de tus órdenes de compra.'),
+            'ni tu nombre, hasta cumplir 1 año. Puede conservar tu nombre '
+            'público de las pujas y los datos de tus órdenes de compra.'),
         PolicySubtitle('Cuentas con obras vendidas'),
         PolicyParagraph(
-            'Si tienes obras vendidas la cuenta no se puede eliminar desde la '
-            'app ni la web, porque el historial de ventas debe conservarse. '
-            'Escríbenos y la desactivaremos.'),
+            'Puedes eliminar tu cuenta aunque tengas obras vendidas. Las '
+            'órdenes de esas ventas se conservan hasta 10 años, porque son el '
+            'soporte contable y la prueba de la compra de quien te compró, '
+            'solo con el título de la obra, su precio y tu nombre artístico. '
+            'No conservan tu correo, tu teléfono ni otros datos tuyos, y ya no '
+            'quedan unidas a tu cuenta. Si alguien está pagando ahora una de tus '
+            'obras, la eliminación se rechaza con un aviso y no se borra nada: '
+            'inténtalo de nuevo unas horas después, cuando el pago se confirme o '
+            'venza el plazo para pagar.'),
         PolicySubtitle('Si no puedes entrar a tu cuenta'),
         PolicyParagraph(
             'Pide la eliminación por correo a $kCorreoPrivacidad, desde el '

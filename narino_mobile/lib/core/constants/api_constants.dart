@@ -29,9 +29,6 @@ abstract final class ApiConstants {
   static const String artistDetail = '/api/v1/artists/{id}/';
   static const String profileById = '/api/v1/artists/{id}/';
   static const String artistFollow = '/api/v1/artists/{id}/follow/';
-  static const String artistPortfolio = '/api/v1/artists/{id}/portfolio/';
-  static const String artistPortfolioItem =
-      '/api/v1/artists/{id}/portfolio/{item_id}/';
 
   // Obras
   static const String artworks = '/api/v1/artworks/';

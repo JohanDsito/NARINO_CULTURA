@@ -6,44 +6,36 @@ import 'package:narino_cultura/features/profile/presentation/screens/my_profile_
 import '../../../../support/covb_app.dart';
 
 void main() {
-  Future<void> abrir(WidgetTester tester, {Set<String>? proximas}) async {
+  Future<void> abrir(WidgetTester tester) async {
     tester.view.physicalSize = const Size(360, 1800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(covbApp(
-      Scaffold(
+      const Scaffold(
         body: SingleChildScrollView(
-          child: proximas == null
-              ? const ProfileContentSection(profile: null, esMusico: false)
-              : ProfileContentSection(
-                  profile: null, esMusico: false, funcionesProximas: proximas),
+          child: ProfileContentSection(profile: null, esMusico: false),
         ),
       ),
       theme: AppTheme.light,
     ));
   }
 
-  testWidgets('con el portafolio ya disponible lleva a Mi portafolio',
-      (tester) async {
-    await abrir(tester, proximas: const {});
-
-    expect(find.text('Pronto'), findsNothing);
-    await tester.tap(find.text('Mi portafolio'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('ruta: /profile/portfolio'), findsOneWidget);
-  });
-
-  testWidgets('mientras el servidor no lo tiene, avisa que viene pronto',
+  testWidgets('ofrece mis obras y mis ventas, sin portafolio ni "Pronto"',
       (tester) async {
     await abrir(tester);
 
-    expect(find.text('Pronto'), findsOneWidget);
-    await tester.tap(find.text('Mi portafolio'));
-    await tester.pump();
+    expect(find.text('Mis obras'), findsOneWidget);
+    expect(find.text('Mis ventas'), findsOneWidget);
+    expect(find.text('Mi portafolio'), findsNothing);
+    expect(find.text('Pronto'), findsNothing);
+  });
 
-    expect(find.textContaining('El portafolio estará disponible muy pronto'),
-        findsOneWidget);
-    expect(find.textContaining('ruta:'), findsNothing);
+  testWidgets('Mis ventas lleva al historial de ventas', (tester) async {
+    await abrir(tester);
+
+    await tester.tap(find.text('Mis ventas'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('ruta: /marketplace/sales'), findsOneWidget);
   });
 }

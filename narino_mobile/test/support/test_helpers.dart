@@ -44,9 +44,6 @@ class NoOpProfileNotifier extends ProfileNotifier {
 
   @override
   Future<void> loadMyProfile() async {}
-
-  @override
-  Future<void> loadPortfolio(String profileId) async {}
 }
 
 class NoOpFavoritesNotifier extends FavoritesNotifier {

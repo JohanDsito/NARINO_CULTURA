@@ -65,9 +65,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
             titulo: 'Autorización para el Tratamiento',
             children: [
               PolicyParagraph(
-                  'El consentimiento expreso se recoge mediante un checkbox obligatorio '
-                  'en el formulario de registro. El usuario no puede crear una cuenta '
-                  'sin haber aceptado expresamente esta política.'),
+                  'El consentimiento expreso se recoge mediante una casilla obligatoria en el formulario de registro, y el servidor no crea la cuenta si no recibe esa aceptación. Al registrarte se guardan la versión de la política que aceptaste y la fecha y hora de la aceptación, mientras tu cuenta exista. Las cuentas creadas antes de que se guardara este registro, o por un administrador, no lo tienen.'),
             ],
           ),
           const PolicySection(
@@ -110,12 +108,13 @@ class PrivacyPolicyScreen extends StatelessWidget {
               PolicyBullet(
                   'Al eliminar la cuenta se borran tu perfil, tus obras, tus eventos, tus favoritos, tu carrito y los archivos que subiste (lista completa en la sección 10).'),
               PolicyBullet(
-                  'Las órdenes de compra NO se borran: se conservan con tu nombre y correo como soporte contable y tributario de los pagos, para atender reclamaciones de consumidores (Ley 1480 de 2011) y como historial de ventas de los artistas. No fijamos un plazo propio: se conservan mientras esas obligaciones lo exijan.'),
+                  'Las órdenes de compra, los pagos y la respuesta de Wompi de cada pago (incluido tu correo) se conservan hasta 10 años, como soporte contable y comercial (art. 60 del Código de Comercio y art. 28 de la Ley 962 de 2005) y para atender reclamaciones de consumidores (Ley 1480 de 2011). Pasado ese plazo se eliminan.'),
               PolicyBullet(
-                  'Una cuenta con obras vendidas no se puede eliminar: escríbenos y la desactivaremos (ver sección 10).'),
+                  'Si eres artista y eliminas tu cuenta, tus ventas se conservan en esas órdenes solo con el título de la obra, su precio y tu nombre artístico, sin tu correo, tu teléfono ni otros datos tuyos (ver sección 10).'),
               PolicyBullet(
-                  'El registro de seguridad (acción realizada e IP) se conserva sin asociarse a tu cuenta.'),
+                  'El registro de seguridad (acción realizada, fecha, IP y, si habías iniciado sesión, tu cuenta) se conserva 1 año; si eliminas tu cuenta, queda sin asociarse a ella.'),
               PolicyBullet(
+                  'El registro técnico de envíos de notificaciones se conserva 1 año.'),              PolicyBullet(
                   'La conversación con el asistente se recuerda hasta una hora para dar continuidad a las respuestas.'),
             ],
           ),
@@ -175,7 +174,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
           ),
           const SizedBox(height: 24),
           Text(
-            'Nariño Cultura · Versión 1.2 · San Juan de Pasto, Nariño, 28 de noviembre de 2026\n'
+            'Nariño Cultura · Versión 1.3 · San Juan de Pasto, Nariño, 30 de noviembre de 2026\n'
             'Universidad Cooperativa de Colombia · Ingeniería de Software',
             textAlign: TextAlign.center,
             style: AppTypography.bodySmall(color: nc.textMuted),

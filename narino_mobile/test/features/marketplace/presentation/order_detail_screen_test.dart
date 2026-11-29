@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:narino_cultura/features/marketplace/data/marketplace_repository.dart';
+import 'package:narino_cultura/features/marketplace/domain/order_item_model.dart';
 import 'package:narino_cultura/features/marketplace/presentation/providers/cart_provider.dart';
 import 'package:narino_cultura/features/marketplace/presentation/screens/order_detail_screen.dart';
 
@@ -106,6 +107,29 @@ void main() {
     expect(find.text('ruta:/artworks/o2'), findsOneWidget);
   });
 
+  testWidgets('una obra eliminada se muestra con su copia y no abre ficha',
+      (tester) async {
+    when(() => repo.getOrderDetail('o1')).thenAnswer((_) async => mktOrder(
+          estado: 'completado',
+          items: const [
+            OrderItemModel(
+                obraId: null,
+                obraTitulo: 'Obra que ya no existe',
+                artistaNombre: 'Ana Díaz',
+                precio: 320000),
+          ],
+        ));
+    await abrir(tester);
+
+    expect(find.text('Obra que ya no existe'), findsOneWidget);
+    expect(find.text('Ana Díaz'), findsOneWidget);
+
+    await tester.tap(find.text('Obra que ya no existe'));
+    await mktSettle(tester);
+
+    expect(find.textContaining('ruta:/artworks'), findsNothing);
+    expect(find.text('Obra que ya no existe'), findsOneWidget);
+  });
   testWidgets('error: motivo y Reintentar', (tester) async {
     var n = 0;
     when(() => repo.getOrderDetail('o1')).thenAnswer((_) async {

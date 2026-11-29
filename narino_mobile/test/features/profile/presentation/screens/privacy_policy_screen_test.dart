@@ -68,15 +68,16 @@ void main() {
         findsOneWidget);
   });
 
-  testWidgets('muestra la versión 1.2 con su fecha, sin rastro de la 1.1',
+  testWidgets('muestra la versión 1.3 con su fecha, sin rastro de la 1.2 ni la 1.1',
       (tester) async {
     await abrir(tester);
 
-    expect(find.textContaining('Versión 1.2 · 28 de noviembre de 2026'),
+    expect(find.textContaining('Versión 1.3 · 30 de noviembre de 2026'),
         findsOneWidget);
     expect(
-        find.textContaining('Versión 1.2 · San Juan de Pasto'), findsOneWidget);
+        find.textContaining('Versión 1.3 · San Juan de Pasto'), findsOneWidget);
     expect(find.textContaining('Versión 1.1'), findsNothing);
+    expect(find.textContaining('Versión 1.2'), findsNothing);
   });
 
   testWidgets('derechos y canales vienen abiertos', (tester) async {
@@ -112,7 +113,7 @@ void main() {
     const secciones = {
       'Responsable del Tratamiento': 'Calle 11 # 6-08',
       'Marco Legal Aplicable': 'Ley 1581 de 2012 — Ley Estatutaria',
-      'Autorización para el Tratamiento': 'checkbox obligatorio',
+      'Autorización para el Tratamiento': 'casilla obligatoria',
       'Datos Recolectados y Finalidades': 'Datos de Navegación',
       'Tiempo de Conservación': 'Datos de cuenta activa',
       'Medidas de Seguridad': 'Argon2',
@@ -129,16 +130,23 @@ void main() {
     expect(find.text(kCorreoPrivacidad), findsNWidgets(2));
   });
 
-  testWidgets('la conservación explica que las órdenes no se borran',
+  testWidgets('la conservación da plazos: 10 años las órdenes y 1 año los registros',
       (tester) async {
     await abrir(tester);
     await tester.tap(find.text('Tiempo de Conservación'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Las órdenes de compra NO se borran'),
+    expect(find.textContaining('se conservan hasta 10 años, como soporte contable y comercial (art. 60 del Código de Comercio'),
         findsOneWidget);
     expect(find.textContaining('Ley 1480 de 2011'), findsWidgets);
-    expect(find.textContaining('y tu historial de compras'), findsNothing);
+    expect(find.textContaining('Si eres artista y eliminas tu cuenta, tus ventas'),
+        findsOneWidget);
+    expect(find.textContaining('se conserva 1 año; si eliminas tu cuenta'),
+        findsOneWidget);
+    expect(find.textContaining('envíos de notificaciones se conserva 1 año'),
+        findsOneWidget);
+    expect(find.textContaining('NO se borran'), findsNothing);
+    expect(find.textContaining('desactivaremos'), findsNothing);
   });
 
   testWidgets('terceros: Groq, Gemini, Cloudinary, Wompi y Resend',
@@ -185,7 +193,11 @@ void main() {
         findsOneWidget);
     expect(find.text('Web: Perfil → Zona de peligro → Eliminar mi cuenta.'),
         findsOneWidget);
-    expect(find.textContaining('obras vendidas'), findsWidgets);
+    expect(find.textContaining('Puedes eliminar tu cuenta aunque tengas obras vendidas'),
+        findsOneWidget);
+    expect(find.textContaining('desactivaremos'), findsNothing);
+    expect(find.textContaining('Si alguien está pagando ahora una de tus obras'),
+        findsOneWidget);
     expect(find.text('Si no puedes entrar a tu cuenta'), findsOneWidget);
     expect(
         find.textContaining('$kCorreoPrivacidad, desde el correo con el '
@@ -207,7 +219,7 @@ void main() {
       'Tus favoritos, tu carrito y tus notificaciones',
       'también se borran del almacenamiento de archivos',
       'Los eventos que organizaste, con su afiche',
-      'registro técnico de envíos de notificaciones, sin tu correo ni tu nombre',
+      'registro técnico de envíos de notificaciones, sin tu correo ni tu nombre, hasta cumplir 1 año',
       'La respuesta de Wompi de cada pago (incluido tu correo)',
     ]) {
       expect(find.textContaining(texto), findsOneWidget, reason: texto);
@@ -241,7 +253,7 @@ void main() {
       expect(tester.takeException(), isNull, reason: titulo);
     }
     await tester.scrollUntilVisible(
-        find.textContaining('Versión 1.2 · San'), 300,
+        find.textContaining('Versión 1.3 · San'), 300,
         scrollable: find.byType(Scrollable).first);
     expect(tester.takeException(), isNull);
   });

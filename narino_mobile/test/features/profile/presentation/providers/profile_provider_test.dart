@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:narino_cultura/core/network/api_client.dart';
 import 'package:narino_cultura/features/profile/data/profile_repository.dart';
-import 'package:narino_cultura/features/profile/domain/portfolio_item_model.dart';
 import 'package:narino_cultura/features/profile/domain/profile_model.dart';
 import 'package:narino_cultura/features/profile/domain/profile_state.dart';
 import 'package:narino_cultura/features/profile/presentation/providers/profile_provider.dart';
@@ -14,9 +13,6 @@ class _MockRepo extends Mock implements ProfileRepository {}
 
 ProfileModel _perfil([String id = 'ana']) => ProfileModel.fromJson(
     {'slug': id, 'artistic_name': 'Artista $id', 'user_id': 'u-$id'});
-
-PortfolioItemModel _item(String id, int orden) =>
-    PortfolioItemModel(id: id, tipo: 'imagen', url: 'u$id', orden: orden);
 
 void main() {
   late _MockRepo repo;
@@ -179,184 +175,6 @@ void main() {
           await notifier()
               .updateProfile(nombreArtistico: 'N', disciplina: 'D'),
           isFalse);
-    });
-  });
-
-  group('portafolio', () {
-    test('loadPortfolio guarda los elementos', () async {
-      when(() => repo.getPortfolio('ana'))
-          .thenAnswer((_) async => [_item('1', 0)]);
-
-      await notifier().loadPortfolio('ana');
-
-      expect(state().status, ProfileStatus.success);
-      expect(state().portfolio.single.id, '1');
-    });
-
-    test('loadPortfolio con fallo deja error', () async {
-      when(() => repo.getPortfolio(any())).thenThrow('Falló');
-
-      await notifier().loadPortfolio('ana');
-
-      expect(state().status, ProfileStatus.error);
-      expect(state().errorMessage, 'Falló');
-    });
-
-    group('addPortfolioItem', () {
-      test('usa el perfil cargado, recorta textos y ordena', () async {
-        when(() => repo.getMyProfile()).thenAnswer((_) async => _perfil());
-        await notifier().loadMyProfile();
-        when(() => repo.getPortfolio('ana'))
-            .thenAnswer((_) async => [_item('a', 5)]);
-        await notifier().loadPortfolio('ana');
-        when(() => repo.addPortfolioItem(
-              profileId: any(named: 'profileId'),
-              file: any(named: 'file'),
-              tipo: any(named: 'tipo'),
-              titulo: any(named: 'titulo'),
-              descripcion: any(named: 'descripcion'),
-            )).thenAnswer((_) async => _item('b', 1));
-
-        final ok = await notifier().addPortfolioItem(
-          file: File('a.png'),
-          tipo: 'imagen',
-          titulo: '  Título ',
-          descripcion: '   ',
-        );
-
-        expect(ok, isTrue);
-        expect(state().portfolio.map((e) => e.id), ['b', 'a']);
-        expect(state().isSaving, isFalse);
-        verify(() => repo.addPortfolioItem(
-              profileId: 'ana',
-              file: any(named: 'file'),
-              tipo: 'imagen',
-              titulo: 'Título',
-              descripcion: null,
-            )).called(1);
-      });
-
-      test('textos nulos se envían como null', () async {
-        when(() => repo.getMyProfile()).thenAnswer((_) async => _perfil());
-        when(() => repo.addPortfolioItem(
-              profileId: any(named: 'profileId'),
-              file: any(named: 'file'),
-              tipo: any(named: 'tipo'),
-              titulo: any(named: 'titulo'),
-              descripcion: any(named: 'descripcion'),
-            )).thenAnswer((_) async => _item('b', 1));
-
-        await notifier().addPortfolioItem(file: File('a'), tipo: 'video');
-
-        verify(() => repo.addPortfolioItem(
-              profileId: 'ana',
-              file: any(named: 'file'),
-              tipo: 'video',
-              titulo: null,
-              descripcion: null,
-            )).called(1);
-      });
-
-      test('sin perfil devuelve false con mensaje', () async {
-        when(() => repo.getMyProfile()).thenAnswer((_) async => null);
-
-        final ok =
-            await notifier().addPortfolioItem(file: File('a'), tipo: 'imagen');
-
-        expect(ok, isFalse);
-        expect(state().errorMessage, 'No se pudo cargar tu perfil.');
-        expect(state().isSaving, isFalse);
-      });
-
-      test('un fallo del repositorio devuelve false', () async {
-        when(() => repo.getMyProfile()).thenThrow('Falló');
-
-        final ok =
-            await notifier().addPortfolioItem(file: File('a'), tipo: 'imagen');
-
-        expect(ok, isFalse);
-        expect(state().errorMessage, 'Falló');
-      });
-    });
-
-    group('deletePortfolioItem', () {
-      test('borra en el servidor y quita el elemento del estado', () async {
-        when(() => repo.getMyProfile()).thenAnswer((_) async => _perfil());
-        when(() => repo.getPortfolio('ana'))
-            .thenAnswer((_) async => [_item('1', 0), _item('2', 1)]);
-        when(() => repo.deletePortfolioItem(any(), any()))
-            .thenAnswer((_) async {});
-        await notifier().loadPortfolio('ana');
-
-        final ok = await notifier().deletePortfolioItem('1');
-
-        expect(ok, isTrue);
-        expect(state().portfolio.map((e) => e.id), ['2']);
-        verify(() => repo.deletePortfolioItem('ana', '1')).called(1);
-      });
-
-      test('sin perfil devuelve false con mensaje', () async {
-        when(() => repo.getMyProfile()).thenAnswer((_) async => null);
-
-        expect(await notifier().deletePortfolioItem('1'), isFalse);
-        expect(state().errorMessage, 'No se pudo cargar tu perfil.');
-      });
-
-      test('un fallo devuelve false', () async {
-        when(() => repo.getMyProfile()).thenAnswer((_) async => _perfil());
-        when(() => repo.deletePortfolioItem(any(), any()))
-            .thenThrow('Falló');
-
-        expect(await notifier().deletePortfolioItem('1'), isFalse);
-        expect(state().errorMessage, 'Falló');
-        expect(state().isSaving, isFalse);
-      });
-    });
-
-    group('reorderPortfolio', () {
-      test('guarda el nuevo orden solo de los que cambian y recarga',
-          () async {
-        when(() => repo.updatePortfolioItemOrder(
-              profileId: any(named: 'profileId'),
-              itemId: any(named: 'itemId'),
-              orden: any(named: 'orden'),
-            )).thenAnswer((_) async => _item('x', 0));
-        when(() => repo.getPortfolio('ana'))
-            .thenAnswer((_) async => [_item('b', 0), _item('a', 1)]);
-
-        await notifier().reorderPortfolio(
-          profileId: 'ana',
-          // "a" ya estaba en 0 y ahora queda en la posición 1; "b" estaba en 1.
-          ordered: [_item('b', 1), _item('a', 0)],
-        );
-
-        verify(() => repo.updatePortfolioItemOrder(
-            profileId: 'ana', itemId: 'b', orden: 0)).called(1);
-        verify(() => repo.updatePortfolioItemOrder(
-            profileId: 'ana', itemId: 'a', orden: 1)).called(1);
-        expect(state().portfolio.map((e) => e.id), ['b', 'a']);
-      });
-
-      test('no envía nada si el orden no cambió y tolera fallos', () async {
-        when(() => repo.updatePortfolioItemOrder(
-              profileId: any(named: 'profileId'),
-              itemId: any(named: 'itemId'),
-              orden: any(named: 'orden'),
-            )).thenThrow('Falló');
-        when(() => repo.getPortfolio('ana'))
-            .thenAnswer((_) async => [_item('a', 0), _item('b', 1)]);
-
-        await notifier().reorderPortfolio(
-          profileId: 'ana',
-          ordered: [_item('a', 0), _item('b', 5)],
-        );
-
-        verifyNever(() => repo.updatePortfolioItemOrder(
-            profileId: 'ana', itemId: 'a', orden: any(named: 'orden')));
-        verify(() => repo.updatePortfolioItemOrder(
-            profileId: 'ana', itemId: 'b', orden: 1)).called(1);
-        expect(state().status, ProfileStatus.success);
-      });
     });
   });
 

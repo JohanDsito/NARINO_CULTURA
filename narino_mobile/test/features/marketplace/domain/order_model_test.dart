@@ -31,10 +31,25 @@ void main() {
       expect(item.precio, 90000);
     });
 
+    test('una obra eliminada llega con artwork nulo y la copia del título', () {
+      final item = OrderItemModel.fromJson({
+        'artwork': null,
+        'artwork_title': 'Obra que ya no existe',
+        'artist_name': 'Ana Díaz',
+        'artwork_image_url': '',
+        'price': '150000.00',
+      });
+
+      expect(item.obraId, isNull);
+      expect(item.obraTitulo, 'Obra que ya no existe');
+      expect(item.artistaNombre, 'Ana Díaz');
+      expect(item.imagenUrl, isNull);
+    });
+
     test('usa cadenas vacías y precio 0 cuando faltan las claves', () {
       final item = OrderItemModel.fromJson({});
 
-      expect(item.obraId, '');
+      expect(item.obraId, isNull);
       expect(item.obraTitulo, '');
       expect(item.artistaNombre, '');
       expect(item.precio, 0);

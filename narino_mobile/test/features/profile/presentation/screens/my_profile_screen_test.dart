@@ -25,9 +25,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // "Mis obras" y "Mi portafolio" solo se muestran para artista/admin.
+    // "Mis obras" y "Mis ventas" solo se muestran para artista/admin; el portafolio ya no existe.
     expect(find.text('Mis obras'), findsOneWidget);
-    expect(find.text('Mi portafolio'), findsOneWidget);
+    expect(find.text('Mis ventas'), findsOneWidget);
+    expect(find.text('Mi portafolio'), findsNothing);
     // La lista se construye de forma perezosa: se desplaza hasta la opción.
     await tester.scrollUntilVisible(find.text('Siguiendo'), 200);
     expect(find.text('Siguiendo'), findsOneWidget);
