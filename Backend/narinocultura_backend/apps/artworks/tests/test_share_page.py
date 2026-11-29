@@ -93,6 +93,12 @@ class SharePageTests(TestCase):
             self.assertIn("Descargar la app", html)  # APK configurado en esta clase
             self.assertNotIn("<script", html.lower())
 
+    def test_not_found_page_is_not_cached_but_the_artwork_page_is(self):
+        missing = self.client.get(url(UNKNOWN))
+        self.assertEqual(missing["Cache-Control"], "no-cache")
+        self.assertNotIn("max-age", missing["Cache-Control"])
+        self.assertEqual(self.get()["Cache-Control"], "public, max-age=300")
+
     @override_settings(APK_DOWNLOAD_URL="")
     def test_not_found_page_has_no_app_button_without_apk(self):
         r = self.client.get(url(UNKNOWN))

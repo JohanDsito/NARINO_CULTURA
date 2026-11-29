@@ -158,7 +158,8 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "anon": "200/hour",
         "user": "2000/hour",
-        "auth_anon": "5/minute",
+        "auth_anon": "20/minute",
+        "password_reset_confirm": "10/minute",
         "password_reset": "3/hour",
         "resend_verification": "3/hour",
         "chat": "10/minute",

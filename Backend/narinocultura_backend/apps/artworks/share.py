@@ -8,26 +8,13 @@ from urllib.parse import urlparse
 
 from django.conf import settings
 from django.shortcuts import render
-from django.views.decorators.cache import cache_control
+from django.utils.cache import patch_cache_control
 from django.views.decorators.http import require_safe
 
 from apps.artworks.models import PUBLIC_ARTWORK_STATUSES, Artwork
 from apps.auctions.models import Auction
-
-LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1", "0.0.0.0"}
-
-
-def share_price(value) -> str:
-    """"$410.000": sin espacio ni decimales ("COP" va aparte, donde haga falta)."""
-    return "$" + f"{value:,.0f}".replace(",", ".")
-
-
-def public_web_url() -> str:
-    """Origen de la web si es público (https y no localhost); si no, vacío y el botón no sale."""
-    parsed = urlparse(settings.FRONTEND_URL)
-    if parsed.scheme != "https" or not parsed.hostname or parsed.hostname in LOCAL_HOSTS:
-        return ""
-    return settings.FRONTEND_URL.rstrip("/")
+from utils.money import format_price
+from utils.public_urls import public_web_url
 
 
 def apk_url() -> str:
@@ -62,26 +49,28 @@ def _public_artwork(raw_id):
 
 
 @require_safe
-@cache_control(public=True, max_age=300)
 def share_artwork(request, pk):
     artwork = _public_artwork(pk)
     if artwork is None:
         # Página con la marca (no el 404 pelado): la obra se vendió, se ocultó o el enlace está mal
-        return render(request, "share/not_found.html", {"apk_url": apk_url()}, status=404)
+        response = render(request, "share/not_found.html", {"apk_url": apk_url()}, status=404)
+        # Un enlace roto hoy puede dejar de serlo mañana (la obra se publica): que no se guarde en cachés
+        response["Cache-Control"] = "no-cache"
+        return response
     web = public_web_url()
     artist = artwork.artist.artistic_name
     auction = Auction.objects.filter(artwork=artwork, status=Auction.Status.ACTIVA).first()
     if auction:
         # En subasta se muestra la puja actual (si nadie pujó, es el precio base) y el botón va a la subasta
         price_label = "Puja actual"
-        price = share_price(auction.current_price)
+        price = format_price(auction.current_price)
         web_path = f"/auctions/{auction.id}"
     else:
         price_label = ""
-        price = share_price(artwork.price)
+        price = format_price(artwork.price)
         web_path = f"/artworks/{artwork.id}"
     description = f"{price_label} {price} · por {artist}".strip()
-    return render(
+    response = render(
         request,
         "share/artwork.html",
         {
@@ -99,3 +88,5 @@ def share_artwork(request, pk):
             "status_label": artwork.get_status_display() if artwork.status != Artwork.Status.DISPONIBLE else "",
         },
     )
+    patch_cache_control(response, public=True, max_age=300)
+    return response

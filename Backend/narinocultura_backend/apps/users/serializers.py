@@ -4,9 +4,24 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.utils import timezone
 from rest_framework import serializers
+from rest_framework.exceptions import APIException
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.users.models import User
+from utils.phone import validate_optional_phone
+
+EMAIL_NOT_VERIFIED_MESSAGE = "Debe verificar su email antes de iniciar sesión."
+
+
+class EmailNotVerifiedError(APIException):
+    """400 con el mensaje de siempre en non_field_errors (la 1.4.1 lo lee) y un código estable para los clientes."""
+
+    status_code = 400
+    default_code = "email_not_verified"
+
+    def __init__(self):
+        super().__init__({"non_field_errors": [EMAIL_NOT_VERIFIED_MESSAGE], "code": self.default_code})
+
 
 PRIVACY_REQUIRED_MESSAGE = "Actualiza la app para registrarte: falta aceptar la política de privacidad."
 LAST_NAME_REQUIRED_MESSAGE = "Actualiza la app para registrarte: falta el apellido."
@@ -62,6 +77,9 @@ class RegisterSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({"password": list(exc.messages)}) from exc
         return attrs
 
+    def validate_phone(self, value):
+        return validate_optional_phone(value)
+
     def validate_role(self, value):
         roles = {c for c, _ in User.Role.choices}
         if value not in roles:
@@ -105,7 +123,7 @@ class LoginSerializer(serializers.Serializer):
         if not user.is_active:
             raise serializers.ValidationError("Usuario inactivo.")
         if not user.is_verified:
-            raise serializers.ValidationError("Debe verificar su email antes de iniciar sesión.")
+            raise EmailNotVerifiedError
         refresh = RefreshToken.for_user(user)
         refresh['role'] = user.role
         access_token = refresh.access_token
@@ -134,6 +152,9 @@ class UserMeSerializer(serializers.ModelSerializer):
         model = User
         fields = ("id", "email", "first_name", "last_name", "role", "phone", "avatar_url", "avatar", "is_verified")
         read_only_fields = ("id", "email", "role", "is_verified")
+
+    def validate_phone(self, value):
+        return validate_optional_phone(value)
 
     def get_avatar_url(self, obj):
         if not obj.avatar:
