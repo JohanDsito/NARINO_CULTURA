@@ -41,7 +41,7 @@ void main() {
     await abrir(tester);
 
     expect(find.text('Orden #O1'), findsOneWidget);
-    expect(find.text('Pagada'), findsOneWidget);
+    expect(find.text('Pagado'), findsOneWidget);
     expect(find.text('Creada el 6 nov 2026'), findsOneWidget);
     expect(find.text('Cóndor Andino'), findsOneWidget);
     expect(find.text('Luna de Pasto'), findsOneWidget);
@@ -75,7 +75,7 @@ void main() {
         .thenAnswer((_) async => mktOrder(estado: 'pendiente'));
     await abrir(tester);
 
-    expect(find.text('Pendiente de pago'), findsOneWidget);
+    expect(find.text('Pendiente'), findsOneWidget);
     await tester.tap(find.text('Completar pago'));
     await mktSettle(tester);
 
@@ -83,8 +83,8 @@ void main() {
   });
 
   for (final c in {
-    'fallido': 'Cancelada',
-    'reembolsado': 'Reembolsada',
+    'fallido': 'Cancelado',
+    'reembolsado': 'Reembolsado',
   }.entries) {
     testWidgets('orden ${c.key}: etiqueta "${c.value}" y sin acciones',
         (tester) async {
@@ -144,7 +144,7 @@ void main() {
     await tester.tap(find.text('Reintentar'));
     await mktSettle(tester);
 
-    expect(find.text('Pagada'), findsOneWidget);
+    expect(find.text('Pagado'), findsOneWidget);
   });
 
   testWidgets('mientras carga muestra un indicador', (tester) async {

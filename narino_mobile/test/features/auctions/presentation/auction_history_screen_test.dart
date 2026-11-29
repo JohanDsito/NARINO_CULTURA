@@ -139,7 +139,7 @@ void main() {
     await aucPumpApp(tester, const AuctionHistoryScreen(),
         overrides: overrides());
 
-    for (final label in ['Activas', 'En revisión', 'Canceladas', 'Todas']) {
+    for (final label in ['En curso', 'En revisión', 'Canceladas', 'Todas']) {
       await tocarChip(tester, label);
       expect(
           tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, label))

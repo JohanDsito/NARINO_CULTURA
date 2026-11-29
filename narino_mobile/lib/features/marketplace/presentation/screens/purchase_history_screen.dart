@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/nc_theme.dart';
+import '../../../../core/utils/glosario.dart';
 import '../../../../shared/widgets/design/design.dart';
 import '../../domain/order_model.dart';
 import '../providers/cart_provider.dart';
@@ -15,12 +16,12 @@ final _purchaseHistoryProvider =
   return [...list]..sort((a, b) => b.creadoEn.compareTo(a.creadoEn));
 });
 
-const _filtros = <(String, String)>[
+final _filtros = <(String, String)>[
   ('todos', 'Todas'),
-  ('completado', 'Pagadas'),
-  ('pendiente', 'Pendientes'),
-  ('fallido', 'Canceladas'),
-  ('reembolsado', 'Reembolsadas'),
+  ('completado', Glosario.pedidoPlural('completado')),
+  ('pendiente', Glosario.pedidoPlural('pendiente')),
+  ('fallido', Glosario.pedidoPlural('fallido')),
+  ('reembolsado', Glosario.pedidoPlural('reembolsado')),
 ];
 
 class PurchaseHistoryScreen extends ConsumerStatefulWidget {
