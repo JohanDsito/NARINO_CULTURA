@@ -14,9 +14,10 @@ void main() {
     'Subasta': Glosario.subasta,
     'Pedido': Glosario.pedido,
     'Rol': Glosario.rol,
+    'Recomendación': Glosario.recomendacion,
   };
 
-  test('el documento trae las cuatro tablas y ninguna más', () {
+  test('el documento trae las cinco tablas y ninguna más', () {
     expect(filas.map((f) => f['Objeto']).toSet(), tablas.keys.toSet());
   });
 
@@ -35,6 +36,12 @@ void main() {
       }
     });
   }
+
+  test('un motivo de recomendación desconocido se muestra como «Recomendado»',
+      () {
+    expect(Glosario.motivoRecomendacion('CATEGORY'), 'Por tus categorías');
+    expect(Glosario.motivoRecomendacion('OTRO'), 'Recomendado');
+  });
 
   test('los estados internos de la app se traducen sin tocar su valor', () {
     expect(Glosario.pedidoValor('completado'), 'PAGADO');
