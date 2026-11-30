@@ -8,18 +8,40 @@ vi.mock('@/api/axiosInstance', () => ({
 }))
 
 const mockedAxios = vi.mocked(axiosInstance)
+const pagina = <T,>(results: T[]) => ({ count: results.length, next: null, previous: null, results })
 
 describe('admin.api usuarios', () => {
   beforeEach(() => vi.clearAllMocks())
 
-  it('lista sin filtros enviando parámetros vacíos', async () => {
-    mockedAxios.get.mockResolvedValueOnce({ data: [] })
-    await listAdminUsers()
+  it('lista sin filtros enviando parámetros vacíos y devuelve la página 1', async () => {
+    mockedAxios.get.mockResolvedValueOnce({ data: pagina([]) })
+    expect((await listAdminUsers()).page).toBe(1)
     expect(mockedAxios.get).toHaveBeenCalledWith('/api/v1/admin/users/', { params: {} })
   })
 
+  it('pide la página indicada; la primera no lleva parámetro', async () => {
+    mockedAxios.get.mockResolvedValue({ data: pagina([]) })
+    expect((await listAdminUsers({ page: 3 })).page).toBe(3)
+    expect(mockedAxios.get).toHaveBeenLastCalledWith('/api/v1/admin/users/', { params: { page: '3' } })
+    await listAdminUsers({ page: 1 })
+    expect(mockedAxios.get).toHaveBeenLastCalledWith('/api/v1/admin/users/', { params: {} })
+  })
+
+  it('si la página quedó vacía (404) muestra la anterior; otros errores se propagan', async () => {
+    const noExiste = { isAxiosError: true, response: { status: 404 } }
+    mockedAxios.get.mockRejectedValueOnce(noExiste).mockResolvedValueOnce({ data: pagina([]) })
+    expect((await listAdminUsers({ page: 2, search: 'ana' })).page).toBe(1)
+    expect(mockedAxios.get).toHaveBeenLastCalledWith('/api/v1/admin/users/', { params: { search: 'ana' } })
+
+    mockedAxios.get.mockRejectedValueOnce(noExiste)
+    await expect(listAdminUsers()).rejects.toBe(noExiste)
+    const caida = { isAxiosError: true, response: { status: 500 } }
+    mockedAxios.get.mockRejectedValueOnce(caida)
+    await expect(listAdminUsers({ page: 2 })).rejects.toBe(caida)
+  })
+
   it('la búsqueda viaja recortada y no viaja si solo tiene espacios', async () => {
-    mockedAxios.get.mockResolvedValue({ data: [] })
+    mockedAxios.get.mockResolvedValue({ data: pagina([]) })
     await listAdminUsers({ search: '  ana pérez  ' })
     expect(mockedAxios.get).toHaveBeenLastCalledWith('/api/v1/admin/users/', { params: { search: 'ana pérez' } })
     await listAdminUsers({ search: '   ' })
@@ -28,9 +50,9 @@ describe('admin.api usuarios', () => {
 
   it('traduce los filtros de rol y estado a los parámetros del backend', async () => {
     mockedAxios.get.mockResolvedValueOnce({
-      data: [{ id: 'u1', email: 'a@test.com', first_name: 'A', last_name: 'B', role: 'ARTISTA', is_active: false }],
+      data: pagina([{ id: 'u1', email: 'a@test.com', first_name: 'A', last_name: 'B', role: 'ARTISTA', is_active: false }]),
     })
-    const users = await listAdminUsers({ role: 'artist', is_active: false })
+    const { results: users } = await listAdminUsers({ role: 'artist', is_active: false })
     expect(mockedAxios.get).toHaveBeenCalledWith('/api/v1/admin/users/', {
       params: { role: 'ARTISTA', is_active: 'false' },
     })

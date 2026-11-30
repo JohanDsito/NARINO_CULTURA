@@ -4,6 +4,7 @@ import { fireEvent, screen } from '@testing-library/react'
 import { listAdminUsers, type AdminUserListItem } from '@/api/admin.api'
 import AdminUsersPage from '@/pages/admin/AdminUsersPage'
 import { useAuthStore } from '@/store/authStore'
+import { paginaDeUsuarios } from '@/test/fixtures'
 import { renderWithProviders } from '@/test/render'
 import { findButton } from '@/test/queries'
 
@@ -25,10 +26,10 @@ describe('AdminUsersPage: protección de la propia cuenta', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     useAuthStore.setState({ user: { id: 'admin1' } as never, isAuthenticated: true })
-    vi.mocked(listAdminUsers).mockResolvedValue([
+    vi.mocked(listAdminUsers).mockResolvedValue(paginaDeUsuarios([
       { id: 'admin1', email: 'yo@test.com', first_name: 'Yo', last_name: 'A', role: 'admin', is_active: true } as AdminUserListItem,
       { id: 'u2', email: 'ana@test.com', first_name: 'Ana', last_name: 'M', role: 'buyer', is_active: true } as AdminUserListItem,
-    ])
+    ]))
   })
 
   it('no deja suspender la propia cuenta aunque se invoque', async () => {

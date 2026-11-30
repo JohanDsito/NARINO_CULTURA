@@ -21,7 +21,7 @@ import { useAuthStore } from '@/store/authStore'
 import type { UserRole } from '@/types'
 import { getApiErrorMessage, getApiFieldErrors } from '@/utils/apiError'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
-import { TableHeaderCells } from '@/components/data'
+import { Pager, TableHeaderCells } from '@/components/data'
 
 type PendingChange =
   | { kind: 'role'; user: AdminUserListItem; role: UserRole }
@@ -37,6 +37,8 @@ export default function AdminUsersPage() {
   const [search, setSearch] = useState('')
   const [role, setRole] = useState<UserRole | ''>('')
   const [status, setStatus] = useState<StatusFilter>('all')
+  // 20 usuarios por página (#152); cambiar un filtro vuelve a la primera
+  const [page, setPage] = useState(1)
   const [pending, setPending] = useState<PendingChange | null>(null)
   const [creating, setCreating] = useState(false)
   const [createErrors, setCreateErrors] = useState<Record<string, string>>({})
@@ -47,15 +49,19 @@ export default function AdminUsersPage() {
     role: role || undefined,
     is_active: status === 'all' ? undefined : status === 'active',
     search: debouncedSearch || undefined,
+    page,
   }
 
-  const { data: users = [], isLoading, isError } = useQuery({
+  const { data, isLoading, isError } = useQuery({
     queryKey: ['admin-users', filters],
     queryFn: () => listAdminUsers(filters),
     staleTime: 30_000,
     refetchInterval: 30_000,
     retry: 1,
   })
+
+  const users = data?.results ?? []
+  const total = data?.count ?? 0
 
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: ['admin-users'] })
@@ -145,7 +151,7 @@ export default function AdminUsersPage() {
     <div className="min-h-screen pt-16">
       <PageShell
         title="Gestión de Usuarios"
-        subtitle={`${users.length} usuario${users.length === 1 ? '' : 's'} ${hasFilters ? 'encontrado' : 'registrado'}${users.length === 1 ? '' : 's'}`}
+        subtitle={`${total} usuario${total === 1 ? '' : 's'} ${hasFilters ? 'encontrado' : 'registrado'}${total === 1 ? '' : 's'}`}
       />
 
       <main className="mx-auto max-w-6xl px-6 py-8">
@@ -169,9 +175,18 @@ export default function AdminUsersPage() {
           search={search}
           role={role}
           status={status}
-          onSearchChange={setSearch}
-          onRoleChange={setRole}
-          onStatusChange={setStatus}
+          onSearchChange={(value) => {
+            setSearch(value)
+            setPage(1)
+          }}
+          onRoleChange={(value) => {
+            setRole(value)
+            setPage(1)
+          }}
+          onStatusChange={(value) => {
+            setStatus(value)
+            setPage(1)
+          }}
         />
 
         {isLoading ? (
@@ -215,6 +230,14 @@ export default function AdminUsersPage() {
             </table>
           </div>
         )}
+
+        {/* data.page puede ser menor que page si la página pedida quedó vacía */}
+        <Pager
+          page={data?.page ?? page}
+          hasPrev={Boolean(data?.previous)}
+          hasNext={Boolean(data?.next)}
+          onChange={setPage}
+        />
       </main>
 
       <ConfirmDialog
