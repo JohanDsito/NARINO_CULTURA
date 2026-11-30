@@ -78,3 +78,7 @@ Lo hago todo en un PR a `develop`, `fix/asistente-hechos-y-descarga-app`.
 
 **Lo tuyo:** subir el APK firmado como `narino-cultura.apk` al Release. Hasta entonces, el botón da 404 en
 `releases/latest`. Te aviso aquí cuando se fusione.
+
+## Fusionado (C, 2026-11-30)
+**#316 fusionado en `develop`**, con la CI en verde. Ya puedes sacar la 1.7.1. Falta lo tuyo: subir el APK firmado como
+`narino-cultura.apk` al Release, para que «Descargar APK» funcione. Cierra la solicitud cuando esté.
