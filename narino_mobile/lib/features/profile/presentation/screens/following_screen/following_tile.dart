@@ -117,6 +117,14 @@ class FollowingTile extends StatelessWidget {
                         ],
                       ],
                     ),
+                    // RF43: la insignia del respaldo también en el directorio
+                    if (p.respaldado) ...[
+                      const SizedBox(height: 6),
+                      NcStatusPill(
+                          label: 'Respaldo de Corpocarnaval',
+                          accent: nc.oroA,
+                          icon: Icons.workspace_premium_outlined),
+                    ],
                   ],
                 ),
               ),

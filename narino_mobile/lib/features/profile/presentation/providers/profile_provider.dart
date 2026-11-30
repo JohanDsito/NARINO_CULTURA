@@ -52,6 +52,11 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
     Map<String, String>? redesSociales,
     String? artistId,
     String? ciudad,
+    String? tipoPerfil,
+    String? correoContacto,
+    String? telefonoContacto,
+    List<String>? servicios,
+    List<ColaboradorTaller>? colaboradores,
   }) async {
     state = state.copyWith(isSaving: true, clearError: true);
     try {
@@ -63,6 +68,11 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
         redesSociales: redesSociales,
         artistId: artistId,
         ciudad: ciudad,
+        tipoPerfil: tipoPerfil,
+        correoContacto: correoContacto,
+        telefonoContacto: telefonoContacto,
+        servicios: servicios,
+        colaboradores: colaboradores,
       );
       state = state.copyWith(
         profile: saved,
@@ -86,6 +96,11 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
     Map<String, String>? redesSociales,
     String? artistId,
     String? ciudad,
+    String? tipoPerfil,
+    String? correoContacto,
+    String? telefonoContacto,
+    List<String>? servicios,
+    List<ColaboradorTaller>? colaboradores,
   }) async {
     final saved = await updateMyProfile(
       nombreArtistico: nombreArtistico,
@@ -95,6 +110,11 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
       redesSociales: redesSociales,
       artistId: artistId,
       ciudad: ciudad,
+      tipoPerfil: tipoPerfil,
+      correoContacto: correoContacto,
+      telefonoContacto: telefonoContacto,
+      servicios: servicios,
+      colaboradores: colaboradores,
     );
     return saved != null;
   }

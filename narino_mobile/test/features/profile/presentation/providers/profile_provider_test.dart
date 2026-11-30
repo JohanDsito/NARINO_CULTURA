@@ -98,6 +98,11 @@ void main() {
             redesSociales: any(named: 'redesSociales'),
             artistId: any(named: 'artistId'),
             ciudad: any(named: 'ciudad'),
+            tipoPerfil: any(named: 'tipoPerfil'),
+            correoContacto: any(named: 'correoContacto'),
+            telefonoContacto: any(named: 'telefonoContacto'),
+            servicios: any(named: 'servicios'),
+            colaboradores: any(named: 'colaboradores'),
           )).thenAnswer((_) async => result());
     }
 
@@ -125,6 +130,11 @@ void main() {
             redesSociales: {'instagram': 'ig'},
             artistId: 'ana',
             ciudad: 'Pasto',
+            tipoPerfil: any(named: 'tipoPerfil'),
+            correoContacto: any(named: 'correoContacto'),
+            telefonoContacto: any(named: 'telefonoContacto'),
+            servicios: any(named: 'servicios'),
+            colaboradores: any(named: 'colaboradores'),
           )).called(1);
     });
 
@@ -146,6 +156,11 @@ void main() {
             redesSociales: any(named: 'redesSociales'),
             artistId: any(named: 'artistId'),
             ciudad: any(named: 'ciudad'),
+            tipoPerfil: any(named: 'tipoPerfil'),
+            correoContacto: any(named: 'correoContacto'),
+            telefonoContacto: any(named: 'telefonoContacto'),
+            servicios: any(named: 'servicios'),
+            colaboradores: any(named: 'colaboradores'),
           )).thenThrow('Falló');
 
       final r = await notifier().updateMyProfile(nombreArtistico: 'X');
@@ -170,6 +185,11 @@ void main() {
             redesSociales: any(named: 'redesSociales'),
             artistId: any(named: 'artistId'),
             ciudad: any(named: 'ciudad'),
+            tipoPerfil: any(named: 'tipoPerfil'),
+            correoContacto: any(named: 'correoContacto'),
+            telefonoContacto: any(named: 'telefonoContacto'),
+            servicios: any(named: 'servicios'),
+            colaboradores: any(named: 'colaboradores'),
           )).thenThrow('Falló');
       expect(
           await notifier()

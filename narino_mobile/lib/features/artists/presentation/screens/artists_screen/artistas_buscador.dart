@@ -23,7 +23,7 @@ class ArtistasBuscador extends StatelessWidget {
       controller: controller,
       onChanged: onChanged,
       onClear: onClear,
-      hintText: 'Buscar por nombre, disciplina o ciudad',
+      hintText: 'Buscar por nombre, disciplina, ciudad u oficio…',
       accent: nc.catalogo,
     );
   }

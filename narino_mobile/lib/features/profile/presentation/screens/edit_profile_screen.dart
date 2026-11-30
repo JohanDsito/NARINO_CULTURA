@@ -11,6 +11,10 @@ import '../../../musicians/presentation/providers/musician_provider.dart';
 import '../../domain/profile_model.dart';
 import '../providers/profile_provider.dart';
 import '../widgets/disciplinas.dart';
+import 'edit_profile_screen/colaborador_editable.dart';
+import 'edit_profile_screen/edit_profile_contact_section.dart';
+import 'edit_profile_screen/edit_profile_members_section.dart';
+import 'edit_profile_screen/edit_profile_services_section.dart';
 import 'edit_profile_screen/edit_profile_header.dart';
 import '../../../../shared/widgets/dialogs/confirmar_accion.dart';
 import '../../../../shared/widgets/dialogs/elegir_origen_foto.dart';
@@ -64,6 +68,14 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   bool _cargandoGeneros = false;
   String? _musicianSlug;
 
+  // Taller, contacto y oficios (RF41 y RF42)
+  String _tipoPerfil = 'INDIVIDUAL';
+  final _correoCtrl = TextEditingController();
+  final _telefonoCtrl = TextEditingController();
+  final List<String> _servicios = [];
+  final List<ColaboradorEditable> _colaboradores = [];
+  String? _errorColaboradores;
+
   @override
   void initState() {
     super.initState();
@@ -84,6 +96,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       e.value.text = p.redesSociales[e.key] ?? '';
     }
     _disciplina = p.disciplina.trim().isEmpty ? null : p.disciplina;
+    _tipoPerfil = p.tipoPerfil;
+    _correoCtrl.text = p.correoContacto;
+    _telefonoCtrl.text = p.telefonoContacto;
+    _servicios.addAll(p.servicios);
+    _colaboradores.addAll(p.colaboradores.map(ColaboradorEditable.desde));
     _initialized = true;
   }
 
@@ -124,6 +141,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     for (final c in _links.values) {
       c.dispose();
     }
+    _correoCtrl.dispose();
+    _telefonoCtrl.dispose();
+    for (final c in _colaboradores) {
+      c.dispose();
+    }
     super.dispose();
   }
 
@@ -156,8 +178,14 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     final role = ref.read(currentUserRoleProvider).valueOrNull;
     final pideDisciplina = _esArtista(role);
     final formOk = _formKey.currentState!.validate();
-    setState(() => _faltaDisciplina = pideDisciplina && _disciplina == null);
-    if (!formOk || _faltaDisciplina) return;
+    final esTaller = _tipoPerfil == 'TALLER';
+    setState(() {
+      _faltaDisciplina = pideDisciplina && _disciplina == null;
+      _errorColaboradores = esTaller && _colaboradores.any((c) => !c.completo)
+          ? 'Cada colaborador necesita nombre y oficio.'
+          : null;
+    });
+    if (!formOk || _faltaDisciplina || _errorColaboradores != null) return;
 
     final profile = ref.read(myProfileProvider).profile;
     final fotoAnterior = profile?.fotoUrl;
@@ -175,6 +203,12 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               e.key: normalizarEnlace(e.key, e.value.text),
           },
           artistId: profile?.id,
+          tipoPerfil: _tipoPerfil,
+          correoContacto: _correoCtrl.text,
+          telefonoContacto: _telefonoCtrl.text,
+          servicios: List.of(_servicios),
+          // Un individual no manda colaboradores: el backend los rechaza y los borra al pasar a individual
+          colaboradores: esTaller ? [for (final c in _colaboradores) c.aColaborador()] : null,
         );
     if (!mounted) return;
 
@@ -246,6 +280,25 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         cancelar: 'Seguir editando',
         confirmar: 'Salir',
       );
+
+  /// Un oficio repetido (sin distinguir mayúsculas) no se agrega dos veces, como en el backend.
+  void _agregarServicio(String s) {
+    if (_servicios.any((x) => x.toLowerCase() == s.toLowerCase())) return;
+    setState(() {
+      _servicios.add(s);
+      _dirty = true;
+    });
+  }
+
+  void _quitarServicio(String s) => setState(() {
+        _servicios.remove(s);
+        _dirty = true;
+      });
+
+  void _quitarColaborador(int i) => setState(() {
+        _colaboradores.removeAt(i).dispose();
+        _dirty = true;
+      });
 
   void _elegirDisciplina(String v) {
     setState(() {
@@ -333,6 +386,36 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     _dirty = true;
                   }),
                   onReintentar: _cargarMusica,
+                ),
+              ],
+              if (esArtista) ...[
+                const SizedBox(height: 16),
+                EditProfileContactSection(
+                  tipoPerfil: _tipoPerfil,
+                  onTipo: (t) => setState(() {
+                    _tipoPerfil = t;
+                    _dirty = true;
+                  }),
+                  correo: _correoCtrl,
+                  telefono: _telefonoCtrl,
+                ),
+                const SizedBox(height: 16),
+                EditProfileServicesSection(
+                  servicios: _servicios,
+                  onAgregar: _agregarServicio,
+                  onQuitar: _quitarServicio,
+                ),
+              ],
+              if (esArtista && _tipoPerfil == 'TALLER') ...[
+                const SizedBox(height: 16),
+                EditProfileMembersSection(
+                  colaboradores: _colaboradores,
+                  error: _errorColaboradores,
+                  onAgregar: () => setState(() {
+                    _colaboradores.add(ColaboradorEditable());
+                    _dirty = true;
+                  }),
+                  onQuitar: _quitarColaborador,
                 ),
               ],
               if (esArtista) ...[

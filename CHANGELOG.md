@@ -5,6 +5,32 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+## [1.7.0] — 2026-11-30
+
+Incorpora los cinco requerimientos que surgieron de las entrevistas con Corpocarnaval (RF40 a RF44), en el backend, la web y la app (#314). Suma la licencia Apache 2.0 y el README del backend (#313). **Hay una migración** (ver Despliegue).
+
+### Funciones nuevas
+
+- **Taller o agrupación (RF41):** un perfil puede ser «Taller o agrupación» y listar a sus colaboradores con su oficio («del maestro a la costurera»), enlazados a su perfil si lo tienen.
+- **Oficios y servicios (RF42):** hasta 10 por creador, visibles como etiquetas. El directorio de artistas también busca por oficio.
+- **Respaldo de Corpocarnaval (RF43):** una insignia que solo el administrador marca o quita, desde el perfil público en la web (`PUT /api/v1/admin/artists/{slug}/endorsement/`). Se ve en el perfil y en el directorio de la web y de la app.
+- **Contacto profesional (RF44):** correo y teléfono de contacto en el perfil, con enlace para escribir o llamar.
+- **«Mantén tu perfil al día» (RF40):** una tarea diaria, a las 10:00, avisa por correo y en la bandeja al artista que lleva 30 días sin actualizar su perfil, sus obras ni su portafolio, como mucho una vez cada 30 días (`PROFILE_REMINDER_DAYS`).
+
+### Repositorio
+
+- **Licencia Apache 2.0** (`LICENSE`) a nombre de los tres autores.
+- **`Backend/README.md`:** instalación, variables, pruebas, despliegue en Railway y tareas de Celery Beat (#313).
+
+### Despliegue
+
+- **Migración:** `artists/0005_requerimientos_emergentes`. Suma campos al perfil del artista (todos con valor por defecto) y crea las tablas de oficios y de colaboradores.
+- **Celery Beat:** suma la tarea `send-profile-reminders`.
+- **Comprobar después:**
+  - la raíz responde `"version": "1.7.0"`;
+  - `/health/` responde ok;
+  - `GET /api/v1/artists/` trae `profile_type`, `services`, `members` e `is_endorsed`.
+
 ## [1.6.1] — 2026-11-30
 
 Corrige el alcance del asistente y acelera el detalle de una obra en la web. Sin migraciones.

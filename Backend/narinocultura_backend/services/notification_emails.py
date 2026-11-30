@@ -148,6 +148,20 @@ def _event_reminder(payload, log):
     )
 
 
+def _profile_reminder(payload, log):
+    return NotificationEmail(
+        to=payload.get("user_email", ""),
+        subject="Mantén tu perfil al día en Nariño Cultura",
+        template="emails/notifications/profile_reminder.html",
+        context={
+            "name": first_name(payload.get("user_name")),
+            "artistic_name": payload.get("artistic_name"),
+            "days": payload.get("days"),
+            "profile_url": _frontend("/dashboard/profile"),
+        },
+    )
+
+
 def _artwork_sold(payload, log):
     artworks = ", ".join(payload.get("artworks") or [])
     amount = format_price(payload.get("seller_amount"))
@@ -173,6 +187,7 @@ BUILDERS = {
     "PAYMENT_WEBHOOK": _payment_webhook,
     "EVENT_REGISTRATION": _event_registration,
     "EVENT_REMINDER": _event_reminder,
+    "PROFILE_REMINDER": _profile_reminder,
     "ARTWORK_SOLD": _artwork_sold,
 }
 

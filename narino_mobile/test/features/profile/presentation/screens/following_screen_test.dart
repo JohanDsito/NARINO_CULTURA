@@ -194,6 +194,27 @@ void main() {
       expect(find.byIcon(Icons.brush_outlined), findsOneWidget);
     });
 
+    testWidgets('RF43: un perfil respaldado lleva la insignia de Corpocarnaval', (tester) async {
+      final base = _p('ana', 'Ana', disciplina: 'Pintor');
+      await pump(
+          tester,
+          ProfileModel(
+            id: base.id,
+            userId: base.userId,
+            nombreArtistico: base.nombreArtistico,
+            disciplina: base.disciplina,
+            seguidores: 0,
+            siguiendo: 0,
+            esSeguido: false,
+            esVerificado: false,
+            redesSociales: const {},
+            totalObras: 0,
+            obrasDisponibles: 0,
+            respaldado: true,
+          ));
+      expect(find.text('Respaldo de Corpocarnaval'), findsOneWidget);
+    });
+
     testWidgets('disciplina desconocida se muestra tal cual', (tester) async {
       await pump(tester, _p('x', 'Xavi', disciplina: 'Danza'));
 

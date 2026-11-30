@@ -174,7 +174,7 @@ SPECTACULAR_SETTINGS = {
         "Permite a artistas exhibir y subastar obras, gestores culturales organizar eventos "
         "y compradores adquirir arte de forma segura."
     ),
-    "VERSION": "1.6.1",
+    "VERSION": "1.7.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
     "TAGS": [
@@ -327,6 +327,11 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.system.tasks.purge_expired_data",
         "schedule": crontab(hour=3, minute=30),
     },
+    # RF40: una vez al día, en horario de oficina, para que el correo llegue cuando la persona puede atenderlo
+    "send-profile-reminders": {
+        "task": "apps.artists.tasks.send_profile_reminders",
+        "schedule": crontab(hour=10, minute=0),
+    },
 }
 
 # Versión vigente de la política de privacidad: se guarda en la cuenta cuando la persona la acepta al registrarse
@@ -339,6 +344,8 @@ ORDER_RETENTION_DAYS = config("ORDER_RETENTION_DAYS", default=3650, cast=int)
 
 # Con cuántas horas de anticipación se recuerda un evento a sus inscritos (RF33)
 EVENT_REMINDER_HOURS = config("EVENT_REMINDER_HOURS", default=24, cast=int)
+# RF40: días sin actividad antes de recordarle al artista que actualice su perfil (y entre dos recordatorios)
+PROFILE_REMINDER_DAYS = config("PROFILE_REMINDER_DAYS", default=30, cast=int)
 
 # Horas que una compra directa reserva sus obras mientras se paga; después vuelven al catálogo
 DIRECT_ORDER_PAYMENT_HOURS = config("DIRECT_ORDER_PAYMENT_HOURS", default=2, cast=int)

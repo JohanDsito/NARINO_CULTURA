@@ -1,0 +1,9 @@
+{% extends "emails/layout.html" %}
+{% block title %}Mantén tu perfil al día{% endblock %}
+{% block preheader %}Hace {{ days }} días que no actualizas tu perfil en Nariño Cultura.{% endblock %}
+{% block heading %}Mantén tu perfil al día{% endblock %}
+{% block content %}
+<p style="margin:0 0 16px;">Hola, {{ name }}. Hace {{ days }} días que <strong style="color:#1A1208;">{{ artistic_name }}</strong> no tiene novedades en Nariño Cultura.</p>
+<p style="margin:0 0 16px;">Publica una obra nueva, suma fotos o videos a tu portafolio o actualiza tu perfil: así más personas te encuentran.</p>
+{% include "emails/partials/button.html" with url=profile_url label="Actualizar mi perfil" %}
+{% endblock %}

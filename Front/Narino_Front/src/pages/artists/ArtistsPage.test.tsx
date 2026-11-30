@@ -60,6 +60,17 @@ describe('ArtistsPage', () => {
     expect(mockedList).toHaveBeenCalledWith({ search: undefined, page_size: 100 })
   })
 
+  it('un artista respaldado lleva la insignia de Corpocarnaval en lugar de «Público» (RF43)', async () => {
+    mockedList.mockResolvedValue([artist({ slug: 'ana', artistic_name: 'Ana Barniz', is_endorsed: true }), LUIS])
+    renderPage()
+    expect(await screen.findByText('Respaldo de Corpocarnaval')).toBeInTheDocument()
+    expect(screen.getAllByText('Público')).toHaveLength(1)
+    expect(screen.getByRole('searchbox', { name: 'Buscar artistas' })).toHaveAttribute(
+      'placeholder',
+      'Buscar por nombre, disciplina, ciudad u oficio…',
+    )
+  })
+
   it('busca en el servidor cuando la persona deja de escribir', async () => {
     renderPage()
     await screen.findByText('Ana Barniz')

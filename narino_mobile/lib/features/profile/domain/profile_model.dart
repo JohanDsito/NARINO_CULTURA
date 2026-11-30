@@ -1,5 +1,7 @@
 import '../../../core/utils/json_num.dart';
+import 'colaborador_taller.dart';
 export 'artistic_disciplines.dart';
+export 'colaborador_taller.dart';
 
 /// Modelo de dominio que representa el perfil del usuario (artista/comprador/gestor).
 class ProfileModel {
@@ -22,6 +24,24 @@ class ProfileModel {
 
   final String? ciudad;
 
+  /// Tipo de perfil (RF41): `INDIVIDUAL` o `TALLER`, como lo manda el backend.
+  final String tipoPerfil;
+
+  /// Contacto público (RF42); vacíos si no hay.
+  final String correoContacto;
+  final String telefonoContacto;
+
+  /// Oficios y servicios, en su orden (RF41).
+  final List<String> servicios;
+
+  /// Colaboradores, solo de un taller (RF41).
+  final List<ColaboradorTaller> colaboradores;
+
+  /// Respaldo de Corpocarnaval (RF43).
+  final bool respaldado;
+
+  bool get esTaller => tipoPerfil == 'TALLER';
+
   const ProfileModel({
     required this.id,
     required this.userId,
@@ -38,6 +58,12 @@ class ProfileModel {
     required this.obrasDisponibles,
     this.esMusico = false,
     this.ciudad,
+    this.tipoPerfil = 'INDIVIDUAL',
+    this.correoContacto = '',
+    this.telefonoContacto = '',
+    this.servicios = const [],
+    this.colaboradores = const [],
+    this.respaldado = false,
   });
 
   factory ProfileModel.fromJson(Map<String, dynamic> json) {
@@ -85,6 +111,18 @@ class ProfileModel {
       obrasDisponibles:
           parseJsonInt(json['available_artworks'] ?? json['obras_disponibles']),
       esMusico: json['_tipo'] == 'musico',
+      tipoPerfil: json['profile_type']?.toString().toUpperCase() ?? 'INDIVIDUAL',
+      correoContacto: json['contact_email']?.toString() ?? '',
+      telefonoContacto: json['contact_phone']?.toString() ?? '',
+      servicios: [
+        for (final s in (json['services'] is List ? json['services'] as List : const []))
+          if (s.toString().trim().isNotEmpty) s.toString().trim(),
+      ],
+      colaboradores: [
+        for (final m in (json['members'] is List ? json['members'] as List : const []))
+          if (m is Map) ColaboradorTaller.fromJson(m.cast<String, dynamic>()),
+      ],
+      respaldado: json['is_endorsed'] == true,
     );
   }
 }

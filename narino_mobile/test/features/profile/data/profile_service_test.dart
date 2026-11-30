@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narino_cultura/core/constants/api_constants.dart';
 import 'package:narino_cultura/core/network/api_client.dart';
 import 'package:narino_cultura/features/profile/data/profile_service.dart';
+import 'package:narino_cultura/features/profile/domain/profile_model.dart';
 
 import '../../../support/profile_fake_http_adapter.dart';
 
@@ -303,6 +304,37 @@ void main() {
         'facebook_url': '',
         'tiktok_url': '',
         'website_url': '',
+      });
+    });
+
+    test('RF41 y RF42: manda tipo, contacto, oficios y colaboradores (sin enlace, artist_slug vacío)',
+        () async {
+      stubUser('artista');
+      adapter
+        ..on('PATCH', detail('ana'), data: {})
+        ..on('GET', ApiConstants.artistMe, data: {'slug': 'ana'});
+
+      await service.updateMyProfile(
+        artistId: 'ana',
+        tipoPerfil: 'TALLER',
+        correoContacto: ' taller@narino.co ',
+        telefonoContacto: ' +57 300 123 4567 ',
+        servicios: ['Barniz de Pasto'],
+        colaboradores: const [
+          ColaboradorTaller(nombre: 'Rosa', oficio: 'Tejedora', artistaSlug: 'rosa-tejidos'),
+          ColaboradorTaller(nombre: 'Luis', oficio: 'Carpintero'),
+        ],
+      );
+
+      expect(adapter.callsTo('PATCH', detail('ana')).single.data, {
+        'profile_type': 'TALLER',
+        'contact_email': 'taller@narino.co',
+        'contact_phone': '+57 300 123 4567',
+        'services': ['Barniz de Pasto'],
+        'members': [
+          {'name': 'Rosa', 'trade': 'Tejedora', 'artist_slug': 'rosa-tejidos'},
+          {'name': 'Luis', 'trade': 'Carpintero', 'artist_slug': ''},
+        ],
       });
     });
 

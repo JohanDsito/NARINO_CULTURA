@@ -15,6 +15,7 @@ import { findButton, getButton, getLink } from '@/test/queries'
 vi.mock('@/api/artists.api', () => ({ getArtistBySlug: vi.fn(), followArtist: vi.fn() }))
 vi.mock('@/api/artworks.api', () => ({ getArtworks: vi.fn() }))
 vi.mock('@/api/portfolio.api', () => ({ getArtistPortfolio: vi.fn() }))
+vi.mock('@/api/admin.api', () => ({ setArtistEndorsement: vi.fn() }))
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }))
 
 const mockedArtist = vi.mocked(getArtistBySlug)
@@ -35,6 +36,7 @@ const ARTIST: ArtistProfile = {
   instagram_url: 'https://instagram.com/ana',
   facebook_url: 'https://facebook.com/ana',
   tiktok_url: 'https://tiktok.com/@ana',
+  profile_type: 'INDIVIDUAL', contact_email: '', contact_phone: '', services: [], members: [], is_endorsed: false, endorsed_at: null,
   followers_count: 42,
   is_public: true,
   profile_image_url: 'https://img.test/ana.jpg',
@@ -50,7 +52,7 @@ function renderPage() {
 describe('ArtistProfilePage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    useAuthStore.setState({ isAuthenticated: false })
+    useAuthStore.setState({ isAuthenticated: false, user: null })
     mockedArtist.mockResolvedValue(ARTIST)
     mockedArtworks.mockResolvedValue(paginated([makeArtwork()], { count: 5 }))
     mockedPortfolio.mockResolvedValue([])
@@ -67,6 +69,34 @@ describe('ArtistProfilePage', () => {
     expect(screen.getByRole('img', { name: 'Mural' })).toHaveAttribute('src', 'https://img.test/m.jpg')
     expect(screen.getByText('En Pasto')).toBeInTheDocument()
     expect(screen.getByLabelText('Taller')).toHaveAttribute('src', 'https://img.test/t.mp4')
+  })
+
+  it('un taller respaldado muestra sus insignias, oficios, contacto y colaboradores (RF41 a RF44)', async () => {
+    mockedArtist.mockResolvedValue({
+      ...ARTIST,
+      profile_type: 'TALLER',
+      is_endorsed: true,
+      services: ['Barniz de Pasto'],
+      contact_email: 'ana@taller.co',
+      contact_phone: '3001234567',
+      members: [{ name: 'Rosa', trade: 'Costurera', artist: null }],
+    })
+    renderPage()
+    expect(await screen.findByText('Taller o agrupación')).toBeInTheDocument()
+    expect(screen.getByText('Respaldo de Corpocarnaval')).toBeInTheDocument()
+    expect(screen.getByText('Barniz de Pasto')).toBeInTheDocument()
+    expect(getLink(/ana@taller.co/)).toHaveAttribute('href', 'mailto:ana@taller.co')
+    expect(screen.getByRole('heading', { name: 'Colaboradores del taller' })).toBeInTheDocument()
+    // Solo el administrador ve el botón del respaldo
+    expect(screen.queryByText('Quitar respaldo')).not.toBeInTheDocument()
+  })
+
+  it('el administrador ve el botón para marcar el respaldo; un creador individual no lleva insignia de taller', async () => {
+    useAuthStore.setState({ isAuthenticated: true, user: { role: 'admin' } as never })
+    renderPage()
+    expect(await findButton('Marcar respaldo')).toBeInTheDocument()
+    expect(screen.queryByText('Taller o agrupación')).not.toBeInTheDocument()
+    expect(screen.queryByText('Respaldo de Corpocarnaval')).not.toBeInTheDocument()
   })
 
   it('sin fotos ni videos no muestra la sección', async () => {
