@@ -24,6 +24,7 @@ import 'package:narino_cultura/features/artworks/presentation/screens/catalog_sc
 import 'package:narino_cultura/features/artworks/presentation/screens/catalog_screen/category_chips.dart';
 import 'package:narino_cultura/features/auctions/presentation/screens/auctions_screen.dart';
 import 'package:narino_cultura/features/auth/presentation/screens/login_screen.dart';
+import 'package:narino_cultura/features/auth/presentation/screens/register_screen.dart';
 import 'package:narino_cultura/features/auth/presentation/widgets/auth_fields/terms_check.dart';
 import 'package:narino_cultura/features/auth/presentation/screens/verify_email_pending_screen.dart';
 import 'package:narino_cultura/features/events/presentation/screens/event_detail_screen.dart';
@@ -49,6 +50,14 @@ const _password = String.fromEnvironment('TEST_PASSWORD', defaultValue: '');
 final _login = find.byType(LoginScreen);
 final _inicio = find.byType(HomeScreen);
 final _catalogo = find.byType(CatalogScreen);
+
+/// El campo de texto con la etiqueta [etiqueta] dentro de [pantalla]. Durante
+/// la transición entre login y registro las dos pantallas están en el árbol y
+/// las dos tienen «Correo electrónico».
+Finder _campo(Finder pantalla, String etiqueta) => find.descendant(
+      of: pantalla,
+      matching: find.widgetWithText(TextFormField, etiqueta),
+    );
 
 /// La tarjeta del catálogo que muestra la obra [titulo].
 Finder _tarjeta(String titulo) => find.ancestor(
@@ -104,10 +113,8 @@ void main() {
       await AppDePrueba.abrir(tester, _login);
       expect(find.text('Iniciar sesión'), findsWidgets);
 
-      await tester.enterText(
-          find.widgetWithText(TextFormField, 'Correo electrónico'), _email);
-      await tester.enterText(
-          find.widgetWithText(TextFormField, 'Contraseña'), _password);
+      await tester.enterText(_campo(_login, 'Correo electrónico'), _email);
+      await tester.enterText(_campo(_login, 'Contraseña'), _password);
       await AppDePrueba.tocar(
           tester, find.widgetWithText(NcPrimaryButton, 'Iniciar sesión'));
 
@@ -117,15 +124,14 @@ void main() {
       debugPrint('✅ MO-IN-01 pasó');
     });
 
-    testWidgets('MO-IN-02: Login fallido con credenciales incorrectas muestra error',
+    testWidgets(
+        'MO-IN-02: Login fallido con credenciales incorrectas muestra error',
         (tester) async {
       await AppDePrueba.abrir(tester, _login);
 
       await tester.enterText(
-          find.widgetWithText(TextFormField, 'Correo electrónico'),
-          'noexiste@demo.test');
-      await tester.enterText(
-          find.widgetWithText(TextFormField, 'Contraseña'), 'NoEsLaClave123!');
+          _campo(_login, 'Correo electrónico'), 'noexiste@demo.test');
+      await tester.enterText(_campo(_login, 'Contraseña'), 'NoEsLaClave123!');
       await AppDePrueba.tocar(
           tester, find.widgetWithText(NcPrimaryButton, 'Iniciar sesión'));
 
@@ -141,23 +147,21 @@ void main() {
       (tester) async {
         await AppDePrueba.abrir(tester, _login);
         await AppDePrueba.tocar(tester, find.text('Regístrate'));
-        await Espera.hasta(tester, find.text('Crear cuenta'));
+        final registro = find.byType(RegisterScreen);
+        await Espera.hasta(tester, registro);
+        await Espera.hastaQueNo(tester, _login);
 
         // Correo único para no chocar con una corrida anterior
         final correo =
             'prueba${DateTime.now().millisecondsSinceEpoch}@demo.test';
         await AppDePrueba.tocar(tester, find.text('Descubrir y comprar'));
+        await tester.enterText(_campo(registro, 'Nombre'), 'Usuaria');
+        await tester.enterText(_campo(registro, 'Apellido'), 'De Prueba');
+        await tester.enterText(_campo(registro, 'Correo electrónico'), correo);
         await tester.enterText(
-            find.widgetWithText(TextFormField, 'Nombre'), 'Usuaria');
+            _campo(registro, 'Contraseña'), 'Narino#2026Prueba');
         await tester.enterText(
-            find.widgetWithText(TextFormField, 'Apellido'), 'De Prueba');
-        await tester.enterText(
-            find.widgetWithText(TextFormField, 'Correo electrónico'), correo);
-        await tester.enterText(
-            find.widgetWithText(TextFormField, 'Contraseña'), 'Narino#2026Prueba');
-        await tester.enterText(
-            find.widgetWithText(TextFormField, 'Confirmar contraseña'),
-            'Narino#2026Prueba');
+            _campo(registro, 'Confirmar contraseña'), 'Narino#2026Prueba');
         await AppDePrueba.tocar(tester, find.byType(TermsCheck));
         await AppDePrueba.tocar(
             tester, find.widgetWithText(NcPrimaryButton, 'Crear cuenta'));
@@ -197,8 +201,8 @@ void main() {
       // El contador viene del backend: al menos las obras públicas de seed_demo
       final contador = find.textContaining(RegExp(r'^\d+ obras$'));
       await Espera.hasta(tester, contador);
-      final total = int.parse(
-          tester.widget<Text>(contador).data!.split(' ').first);
+      final total =
+          int.parse(tester.widget<Text>(contador).data!.split(' ').first);
       expect(total, greaterThanOrEqualTo(DatosDemo.obrasPublicas));
       await _irALaObra(tester);
       expect(find.text(DatosDemo.obraVolcan), findsOneWidget);
@@ -272,7 +276,8 @@ void main() {
         (tester) async {
       await _abrirCatalogo(tester);
       await _irALaObra(tester);
-      final vacio = _corazon(DatosDemo.obraVolcan, Icons.favorite_border_rounded);
+      final vacio =
+          _corazon(DatosDemo.obraVolcan, Icons.favorite_border_rounded);
       final lleno = _corazon(DatosDemo.obraVolcan, Icons.favorite_rounded);
       await Espera.hasta(tester, vacio);
 
@@ -325,7 +330,8 @@ void main() {
       debugPrint('✅ MO-IN-10 pasó');
     });
 
-    testWidgets('MO-IN-11: Listado de eventos culturales carga desde el backend',
+    testWidgets(
+        'MO-IN-11: Listado de eventos culturales carga desde el backend',
         (tester) async {
       await AppDePrueba.abrir(tester, _inicio);
       await AppDePrueba.irA(tester, 'Eventos', find.byType(EventsScreen));
