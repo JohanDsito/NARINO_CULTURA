@@ -40,7 +40,7 @@ Esas cosas se piden con una solicitud. Cada archivo de esta rama tiene un solo r
 1. **Git Flow.**
    - Las ramas `feature/<tema>` salen de `develop` y vuelven a `develop` por PR.
    - **Nunca** se hace push ni merge directo a `main` ni a `develop`.
-   - `main` está **congelado** hasta que termine el piloto: fusionar ahí despliega en producción. Las releases y los hotfix a `main` solo se hacen con el OK explícito de Valery.
+   - Fusionar en `main` despliega en producción. **Desde el 30-nov (noche), C tiene autonomía total** (solicitud V-0017): saca releases y hotfix a `main` por PR, con la CI en verde, sin pedir OK, y solo le avisa a Valery.
    - No se renombra una rama que ya tiene PR abierto, porque GitHub lo cierra.
 2. **Sin parches.** Todo bug que aparezca, en una prueba, una revisión o la cobertura, se arregla en el código y con una prueba. Están prohibidos:
    - `skip`, `only`, `v8 ignore`, `# pragma: no cover` y `// ignore:`;
@@ -103,8 +103,8 @@ Para cada tarea:
    - **V:** push, PR a `develop` con `Closes #N` y `herramientas/fusionar_si_verde.sh <pr>`, que fusiona solo si
      todos los checks pasan.
    - **C:** lo mismo. Trabaja sin supervisión, por pedido de Valery del 2026-11-29: hace push, abre el PR a
-     `develop` con `Closes #N` y lo fusiona con el script, que solo fusiona si la CI pasa. A `main` nunca fusiona
-     sin el OK de Valery.
+     `develop` con `Closes #N` y lo fusiona con el script, que solo fusiona si la CI pasa. Desde el 30-nov
+     (noche) también saca las releases a `main` sin pedir OK y le avisa a Valery (autonomía total, V-0017).
 7. **Cierre.** El issue se cierra con el PR. Quien fusiona actualiza `ESTADO.md` con una línea.
 
 ## 4. Ahorro de tiempo y tokens, sin bajar la calidad
