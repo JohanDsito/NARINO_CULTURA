@@ -1,6 +1,6 @@
 # Estado del proyecto y traspaso a C
 
-Última actualización: 2026-11-30, por C, al fusionar el #249 (B2c).
+Última actualización: 2026-11-30, por C (reparto final en curso).
 
 **Desde el 2026-11-29, C continúa todas las ramas y tareas de abajo.** C actualiza las tablas de este archivo cuando
 abre o fusiona un PR. Las decisiones, `main` y el material que no está en el repo se le piden a V con una solicitud.
@@ -165,11 +165,11 @@ Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
 ## Reparto final (V-0003, 2026-11-30)
 | Tarea | Quién | Estado |
 |---|---|---|
-| `NUM_PROXIES=1` por defecto (cierra el #237) | C | En curso |
-| Detalle del pedido en la web (`/orders/:id`) | C | Pendiente |
-| Registro de avisos en el panel de administración (web) | C | Pendiente |
-| "Leer afiche con IA" en la web (`ArtistEventCreatePage`) | C | Pendiente |
-| Terminar B3c (del #260 en adelante) | C | En curso, con el script |
+| `NUM_PROXIES=1` por defecto (cierra el #237) | C | **Fusionado** en el #264. El #237 quedó cerrado |
+| Detalle del pedido en la web (`/orders/:id`) | C | **Fusionado** en el #266 |
+| Registro de avisos en el panel de administración (web) | C | PR **#268**. La primera CI falló por una prueba que dependía del huso horario; ya está corregida |
+| "Leer afiche con IA" en la web (`ArtistEventCreatePage`) | C | PR **#270** |
+| Terminar B3c (del #260 en adelante) | C | #257, #260 y #263 fusionados; el #267 (subastas) está en curso |
 | Playwright en los 3 navegadores (Docker) y evidencias v7 | C | Al final |
 | Vista de lista o calendario en `/events`, vistas de obra musical y búsqueda de usuarios (admin) | V | V |
 | Documento de grado y backlog | V | V |
