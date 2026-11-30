@@ -7,10 +7,12 @@ import { toast } from 'sonner'
 import { eventsApi, type Event } from '@/api/events.api'
 import EventDetailPage from '@/pages/events/EventDetailPage'
 import { useAuthStore } from '@/store/authStore'
+import type { User } from '@/types'
+import { AxiosError, type AxiosResponse } from 'axios'
 import { findButton } from '@/test/queries'
 
 vi.mock('@/api/events.api', () => ({
-  eventsApi: { getEventById: vi.fn(), registerToEvent: vi.fn(), unregisterFromEvent: vi.fn() },
+  eventsApi: { getEventById: vi.fn(), registerToEvent: vi.fn(), unregisterFromEvent: vi.fn(), deleteEvent: vi.fn() },
 }))
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
@@ -48,6 +50,7 @@ function renderPage() {
         <Routes>
           <Route path="/events/:id" element={<EventDetailPage />} />
           <Route path="/login" element={<LoginProbe />} />
+          <Route path="/events" element={<p>Lista de eventos</p>} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
@@ -57,7 +60,7 @@ function renderPage() {
 describe('EventDetailPage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    useAuthStore.setState({ isAuthenticated: true, accessToken: 't', refreshToken: 'r' })
+    useAuthStore.setState({ isAuthenticated: true, accessToken: 't', refreshToken: 'r', user: null })
     api.registerToEvent.mockResolvedValue({} as never)
     api.unregisterFromEvent.mockResolvedValue({} as never)
   })
@@ -139,5 +142,72 @@ describe('EventDetailPage', () => {
     renderPage()
     expect(await screen.findByText('Concierto andino')).toBeInTheDocument()
     expect(screen.queryByText('Comprar entradas')).not.toBeInTheDocument()
+  })
+
+  describe('quien organiza el evento', () => {
+    beforeEach(() => useAuthStore.setState({ user: { id: 'u1' } as User }))
+
+    it('en revisión: puede editarlo o borrarlo', async () => {
+      api.getEventById.mockResolvedValue({ data: event({ is_published: false }) } as never)
+      renderPage()
+      expect(await screen.findByText('Este evento es tuyo y está en revisión. Puedes editarlo o borrarlo.')).toBeInTheDocument()
+      expect(screen.getByText('Editar').closest('a')).toHaveAttribute('href', '/dashboard/events/e1/edit')
+      expect(await findButton('Borrar evento')).toBeEnabled()
+    })
+
+    it('publicado: puede borrarlo pero ya no editarlo', async () => {
+      api.getEventById.mockResolvedValue({ data: event() } as never)
+      renderPage()
+      expect(
+        await screen.findByText('Este evento es tuyo. Ya está publicado: puedes borrarlo, pero ya no editarlo.'),
+      ).toBeInTheDocument()
+      expect(screen.queryByText('Editar')).not.toBeInTheDocument()
+    })
+
+    it('"Mantenerlo" cierra la confirmación sin borrar', async () => {
+      api.getEventById.mockResolvedValue({ data: event() } as never)
+      renderPage()
+      fireEvent.click(await findButton('Borrar evento'))
+      const dialog = screen.getByRole('alertdialog')
+      expect(dialog).toHaveTextContent('¿Borrar este evento?')
+      expect(dialog).toHaveTextContent('Se quita del calendario y las personas inscritas dejan de verlo. Esto no se puede deshacer.')
+      fireEvent.click(await findButton('Mantenerlo'))
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+      expect(api.deleteEvent).not.toHaveBeenCalled()
+    })
+
+    it('"Sí, borrar" lo borra, avisa y vuelve a la lista', async () => {
+      api.getEventById.mockResolvedValue({ data: event() } as never)
+      api.deleteEvent.mockResolvedValue({} as never)
+      renderPage()
+      fireEvent.click(await findButton('Borrar evento'))
+      fireEvent.click(await findButton('Sí, borrar'))
+      expect(await screen.findByText('Lista de eventos')).toBeInTheDocument()
+      expect(api.deleteEvent).toHaveBeenCalledWith('e1')
+      expect(toast.success).toHaveBeenCalledWith('Evento borrado.')
+    })
+
+    it('si el servidor no deja borrarlo, muestra su mensaje y cierra la confirmación', async () => {
+      api.getEventById.mockResolvedValue({ data: event() } as never)
+      api.deleteEvent.mockRejectedValue(
+        new AxiosError('403', '403', undefined, undefined, {
+          status: 403,
+          data: { detail: 'No tienes permiso para realizar esta acción.' },
+        } as AxiosResponse),
+      )
+      renderPage()
+      fireEvent.click(await findButton('Borrar evento'))
+      fireEvent.click(await findButton('Sí, borrar'))
+      await waitFor(() => expect(toast.error).toHaveBeenCalledWith('No tienes permiso para realizar esta acción.'))
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    })
+  })
+
+  it('quien no organiza el evento no ve las acciones', async () => {
+    useAuthStore.setState({ user: { id: 'otra' } as User })
+    api.getEventById.mockResolvedValue({ data: event({ is_published: false }) } as never)
+    renderPage()
+    expect(await screen.findByText('Concierto andino')).toBeInTheDocument()
+    expect(screen.queryByText('Borrar evento')).not.toBeInTheDocument()
   })
 })

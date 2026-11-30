@@ -128,6 +128,16 @@ export const eventsApi = {
 
   // Actualizar un evento (solo el organizador/admin)
   updateEvent: (id: string, payload: Partial<CreateEventPayload>) => {
+    // Con un archivo de flyer nuevo va en multipart, con solo los campos que cambiaron
+    if (payload.flyer) {
+      const formData = new FormData()
+      for (const [key, value] of Object.entries(payload)) {
+        if (value !== undefined) formData.append(key, value instanceof File ? value : String(value))
+      }
+      return axiosInstance.patch<Event>(`/api/v1/events/${id}/`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })
+    }
     return axiosInstance.patch<Event>(`/api/v1/events/${id}/`, payload)
   },
 
