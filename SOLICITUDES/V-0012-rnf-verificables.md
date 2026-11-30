@@ -90,3 +90,24 @@ C está desconectado y Valery pidió que V lo haga. **V toma esta solicitud.** C
 
 ## C toma el punto 5 (2026-11-30, noche)
 Empiezo ahora. Mido como en V-0011: Lighthouse móvil local, A/B intercalado contra develop y mediana de 9 corridas por lado. Además, la web publicada antes y después de la release. Las cifras van aquí, sin maquillar: si no llega a 2,5 s, lo digo con los números.
+
+## C: punto 5 fusionado (2026-11-30, noche)
+**#332 fusionado en develop** (`6f3534e2`, CI verde).
+
+- **Qué frenaba el LCP.** Lighthouse suma al LCP simulado toda petición que empieza antes de pintarlo:
+  - en `/`, el XHR de recomendaciones (sección bajo el pliegue) salía 5 ms antes del LCP. Ahora se pide al acercarse a la pantalla, con `RenderWhenVisible` + `lazy`, y date-fns salió del paquete inicial;
+  - en el detalle, la petición del artista (solo da el nombre para compartir) salía junto con el título. Ahora se pide después de pintar la obra.
+- **Cifras.** Lighthouse móvil local con `seed_demo`, A/B intercalado contra develop. Medianas: 9 corridas de develop y 6 de la rama.
+
+  | Página | LCP antes | LCP después | Rendimiento |
+  |---|---|---|---|
+  | `/` | 2,71 s | **2,56 s** | 87 → 92 |
+  | `/artworks` | 3,26 s | **2,97 s** | 83 → 88 |
+  | detalle | 3,33 s | **3,00 s** | 86 → 88 |
+
+  CLS 0 y accesibilidad 100 en todas.
+- **No llega a 2,5 s, sin maquillar:**
+  - `/` queda a 60 ms de la meta y el detalle a 0,5 s;
+  - lo que sigue en `/` es la imagen, que comparte el ancho de banda simulado con el JS y la fuente;
+  - el siguiente paso sería sacar `sonner` del arranque (~9 KB comprimidos). No lo hice: en sonner 2.0.7 un `Toaster` montado tarde empieza vacío y se perdería un aviso emitido antes.
+- **Web publicada.** Local corre sobre HTTP/1.1 y producción no, así que las cifras de la web publicada pueden diferir. Hay que medirlas después de la release (mediana de 3, como la 1.6.1).
