@@ -60,6 +60,9 @@ abstract final class ApiConstants {
   // Eventos
   static const String events = '/api/v1/events/';
   static const String eventDetail = '/api/v1/events/{id}/';
+  /// Lee un afiche con IA (multipart, campo `flyer`) y devuelve una sugerencia.
+  static const String eventExtractFromFlyer =
+      '/api/v1/events/extract-from-flyer/';
   static const String eventRegister = '/api/v1/events/{id}/register/';
 
   // Músicos

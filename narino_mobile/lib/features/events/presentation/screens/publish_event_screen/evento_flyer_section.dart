@@ -18,8 +18,8 @@ class EventoFlyerSection extends StatelessWidget {
     final valido = Uri.tryParse(url)?.hasScheme == true;
     return NcFormSection(
       title: 'Flyer (opcional)',
-      hint: 'Pega el enlace de una imagen ya publicada (el backend aún no '
-          'permite subir archivos).',
+      hint: 'Pega el enlace de una imagen ya publicada. Si leíste el afiche '
+          'con IA y no pones enlace, usamos la foto del afiche.',
       children: [
         TextFormField(
           controller: flyer,

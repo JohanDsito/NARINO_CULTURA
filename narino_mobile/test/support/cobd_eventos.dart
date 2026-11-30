@@ -1,5 +1,6 @@
 import 'package:narino_cultura/features/events/data/events_repository.dart';
 import 'package:narino_cultura/features/events/domain/event_model.dart';
+import 'package:narino_cultura/features/events/domain/event_suggestion.dart';
 
 /// Evento de prueba con valores razonables; cualquier campo se puede cambiar.
 EventModel cobdEvento({
@@ -63,6 +64,14 @@ class CobdRepoEventos extends EventsRepository {
   final List<String> cancelaciones = [];
   final List<Map<String, Object?>> publicados = [];
 
+  /// Lo que "lee" la IA del afiche; si es null, `extractFromFlyer` lanza [errorAfiche].
+  EventSuggestion? sugerencia;
+  Object? errorAfiche;
+
+  /// Si no es null, `extractFromFlyer` espera a que se complete.
+  Future<void>? puertaAfiche;
+  final List<({int bytes, String nombre})> afiches = [];
+
   @override
   Future<List<EventModel>> getEvents(
       {String? tipo, bool mostrarPasados = false}) async {
@@ -93,6 +102,17 @@ class CobdRepoEventos extends EventsRepository {
   }
 
   @override
+  Future<EventSuggestion> extractFromFlyer({
+    required List<int> bytes,
+    required String filename,
+  }) async {
+    afiches.add((bytes: bytes.length, nombre: filename));
+    if (puertaAfiche != null) await puertaAfiche;
+    if (errorAfiche != null) throw errorAfiche!;
+    return sugerencia!;
+  }
+
+  @override
   Future<EventModel> publishEvent({
     required String nombre,
     required String tipo,
@@ -104,6 +124,8 @@ class CobdRepoEventos extends EventsRepository {
     List<String>? artistasRelacionados,
     bool isPublished = false,
     Duration duracion = const Duration(hours: 2),
+    List<int>? flyerBytes,
+    String? flyerNombre,
   }) async {
     if (puertaInscripcion != null) await puertaInscripcion;
     if (error != null) throw error!;
@@ -117,6 +139,8 @@ class CobdRepoEventos extends EventsRepository {
       'ticketUrl': ticketUrl,
       'isPublished': isPublished,
       'duracion': duracion,
+      'flyerBytes': flyerBytes?.length,
+      'flyerNombre': flyerNombre,
     });
     return cobdEvento(id: 'nuevo', nombre: nombre, tipo: tipo, lugar: lugar);
   }

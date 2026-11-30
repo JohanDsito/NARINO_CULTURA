@@ -121,6 +121,46 @@ void main() {
   });
 
   group('publishEvent', () {
+    test('con la foto del afiche manda multipart: el archivo en flyer y los campos como texto', () async {
+      http.on('POST', '/api/v1/events/', status: 201, body: {'id': 10});
+
+      await service.publishEvent(
+        nombre: 'Concierto',
+        tipo: 'concierto',
+        fecha: '2030-05-01T19:00:00Z',
+        lugar: 'Pasto',
+        imageUrl: '',
+        isPublished: true,
+        flyerBytes: [1, 2, 3],
+        flyerNombre: 'afiche.png',
+      );
+
+      final o = http.peticiones.single;
+      expect(o.contentType, startsWith('multipart/form-data'));
+      final form = o.data as FormData;
+      final campos = Map.fromEntries(form.fields);
+      expect(campos['title'], 'Concierto');
+      expect(campos['start_date'], '2030-05-01T19:00:00.000Z');
+      expect(campos['end_date'], '2030-05-01T21:00:00.000Z');
+      expect(campos['is_published'], 'true');
+      expect(campos.containsKey('image_url'), isFalse);
+      expect(form.files.single.key, 'flyer');
+      expect(form.files.single.value.filename, 'afiche.png');
+      expect(form.files.single.value.length, 3);
+    });
+
+    test('sin nombre de archivo usa afiche.jpg, y una foto vacía se manda como JSON', () async {
+      http.on('POST', '/api/v1/events/', status: 201, body: {'id': 11});
+
+      await service.publishEvent(
+          nombre: 'A', tipo: 'otro', fecha: '2030-05-01T19:00:00Z', lugar: 'Pasto', flyerBytes: [9]);
+      expect((http.peticiones.last.data as FormData).files.single.value.filename, 'afiche.jpg');
+
+      await service.publishEvent(
+          nombre: 'A', tipo: 'otro', fecha: '2030-05-01T19:00:00Z', lugar: 'Pasto', flyerBytes: []);
+      expect(http.peticiones.last.data, isA<Map>());
+    });
+
     test('arma el cuerpo del backend con fin = inicio + duración', () async {
       http.on('POST', '/api/v1/events/', status: 201, body: {'id': 9});
 

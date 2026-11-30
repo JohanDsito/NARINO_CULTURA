@@ -182,6 +182,35 @@ void main() {
           )).called(1);
     });
 
+    test('reenvía la foto del afiche al servicio', () async {
+      when(() => service.publishEvent(
+            nombre: any(named: 'nombre'),
+            tipo: any(named: 'tipo'),
+            fecha: any(named: 'fecha'),
+            lugar: any(named: 'lugar'),
+            flyerBytes: any(named: 'flyerBytes'),
+            flyerNombre: any(named: 'flyerNombre'),
+          )).thenAnswer((_) async => _eventJson(id: '2'));
+
+      await repo.publishEvent(
+        nombre: 'Feria',
+        tipo: 'feria',
+        fecha: '2025-01-01T00:00:00.000Z',
+        lugar: 'Pasto',
+        flyerBytes: [1, 2],
+        flyerNombre: 'afiche.png',
+      );
+
+      verify(() => service.publishEvent(
+            nombre: 'Feria',
+            tipo: 'feria',
+            fecha: '2025-01-01T00:00:00.000Z',
+            lugar: 'Pasto',
+            flyerBytes: [1, 2],
+            flyerNombre: 'afiche.png',
+          )).called(1);
+    });
+
     test('reenvía imageUrl como null cuando no se proporciona', () async {
       when(() => service.publishEvent(
             nombre: any(named: 'nombre'),
