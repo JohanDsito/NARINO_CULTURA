@@ -21,6 +21,7 @@ from apps.payments.models import Transaction
 from apps.users.models import User
 from services.email_service import EmailService
 from services.notification_service import NotificationService
+from utils.pagination import DefaultPagination
 from utils.permissions import IsAdmin
 
 logger = logging.getLogger(__name__)
@@ -32,8 +33,8 @@ class AdminCreateUserAPIView(APIView):
     permission_classes = [IsAdmin]
 
     def get(self, request):
-        """Lista de usuarios con búsqueda (`?search=` en correo y nombre) y filtros `?role=`, `?is_active=` y
-        `?is_verified=` (true/false). Sigue siendo una lista sin paginar: la web la consume así."""
+        """Lista paginada de usuarios (#152: 20 por página, `?page=` y `?page_size=` hasta 100) con búsqueda
+        (`?search=` en correo y nombre) y filtros `?role=`, `?is_active=` y `?is_verified=` (true/false)."""
         users = User.objects.all().order_by("-created_at")
         params = request.query_params
         # Cada palabra debe aparecer en el correo, el nombre o el apellido: así "Ana Pérez" encuentra a Ana Pérez
@@ -45,8 +46,10 @@ class AdminCreateUserAPIView(APIView):
             value = params.get(flag, "").lower()
             if value in {"true", "false"}:
                 users = users.filter(**{flag: value == "true"})
-        serializer = AdminUserSerializer(users, many=True, context={"request": request})
-        return Response(serializer.data)
+        paginator = DefaultPagination()
+        page = paginator.paginate_queryset(users, request, view=self)
+        serializer = AdminUserSerializer(page, many=True, context={"request": request})
+        return paginator.get_paginated_response(serializer.data)
 
     def post(self, request):
         serializer = AdminCreateUserSerializer(data=request.data)
