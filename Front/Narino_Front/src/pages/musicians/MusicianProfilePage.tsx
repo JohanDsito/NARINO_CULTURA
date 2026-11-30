@@ -12,6 +12,7 @@ import { PageLoader } from '@/components/layout/page-loader'
 import { MusicianReviews } from '@/components/musician/musician-reviews'
 import type { MusicianProfile } from '@/types'
 import { useAuthStore } from '@/store/authStore'
+import { useWorkViewCounter } from '@/hooks/useWorkViewCounter'
 import { ROUTES } from '@/constants/routes'
 import { AGGREGATION_TYPE_LABELS, MUSICAL_WORK_TYPE_LABELS } from '@/constants/labels'
 
@@ -19,6 +20,7 @@ export default function MusicianProfilePage() {
   const { slug } = useParams<{ slug: string }>()
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
   const queryClient = useQueryClient()
+  const countView = useWorkViewCounter()
 
   const { data: musician, isLoading, isError } = useQuery({
     queryKey: ['musician', slug],
@@ -299,6 +301,7 @@ export default function MusicianProfilePage() {
                             href={work.youtube_url}
                             target="_blank"
                             rel="noopener noreferrer"
+                            onClick={() => countView(work.id)}
                             className="flex items-center gap-2 p-4 text-azul hover:underline font-body text-sm"
                           >
                             <FaYoutube size={18} /> {work.title}
@@ -417,6 +420,7 @@ export default function MusicianProfilePage() {
                                     href={link.href}
                                     target="_blank"
                                     rel="noopener noreferrer"
+                                    onClick={() => countView(work.id)}
                                     className={`flex items-center gap-1 font-body text-[12px] text-text-muted no-underline transition-colors ${link.color}`}
                                   >
                                     {link.icon}

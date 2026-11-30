@@ -3,7 +3,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 
-import { followMusician, getMusicianBySlug, getMusicianWorks } from '@/api/musicians.api'
+import { followMusician, getMusicianBySlug, getMusicianWorks, registerWorkView } from '@/api/musicians.api'
 import MusicianProfilePage from '@/pages/musicians/MusicianProfilePage'
 import { useAuthStore } from '@/store/authStore'
 import { renderWithProviders } from '@/test/render'
@@ -15,6 +15,7 @@ vi.mock('@/api/musicians.api', () => ({
   followMusician: vi.fn(),
   getMusicianReviews: vi.fn().mockResolvedValue([]),
   addMusicianReview: vi.fn(),
+  registerWorkView: vi.fn().mockResolvedValue(undefined),
 }))
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }))
 
@@ -124,6 +125,20 @@ describe('MusicianProfilePage', () => {
     expect(screen.getByText('Podcast')).toBeInTheDocument()
     expect(screen.getByText('RARA')).toBeInTheDocument()
     expect(screen.getByText('5', { selector: 'p.text-azul' })).toBeInTheDocument()
+  })
+
+  it('abrir una obra en Spotify, SoundCloud o YouTube cuenta una vista (con sesión, una vez por obra)', async () => {
+    useAuthStore.setState({ isAuthenticated: true })
+    sessionStorage.clear()
+    mockedWorks.mockResolvedValue([
+      work({ id: 'v2', title: 'Video sin id', work_type: 'VIDEO', youtube_url: 'https://example.com/video' }),
+      work({ id: 'a1', title: 'Pista', work_type: 'STUDIO', spotify_track_url: 'https://open.spotify.com/t', soundcloud_embed: 'https://soundcloud.com/t' }),
+    ])
+    renderPage()
+    fireEvent.click(await screen.findByRole('link', { name: /Video sin id/ }))
+    const pista = screen.getAllByRole('link').filter((a) => a.getAttribute('href')?.includes('spotify') || a.getAttribute('href')?.includes('soundcloud.com/t'))
+    pista.forEach((a) => fireEvent.click(a))
+    expect(vi.mocked(registerWorkView).mock.calls).toEqual([['v2'], ['a1']])
   })
 
   it('solo obras de audio: no hay sección de videos; solo videos sin enlace de YouTube cuentan como obra pero no se listan', async () => {
