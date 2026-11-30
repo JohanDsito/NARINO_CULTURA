@@ -58,7 +58,58 @@ export function normalizeEventsResponse(data: EventsResponse): Event[] {
   return []
 }
 
+/** Peso máximo del afiche, el mismo que valida el backend (`FLYER_MAX_BYTES`). */
+export const FLYER_MAX_BYTES = 5 * 1024 * 1024
+
+const EVENT_TYPE_VALUES = new Set(['CONCIERTO', 'EXPOSICION', 'TALLER', 'FERIA', 'ESPECTACULO', 'OTRO'])
+
+/** Lo que la IA leyó de un afiche (`suggested_event` de `events/extract-from-flyer/`): una sugerencia que la persona revisa. */
+export interface FlyerSuggestion {
+  /** `false` cuando el servidor no pudo usar la IA y solo aplicó su heurística: de una imagen sola no saca nada útil */
+  readByAi: boolean
+  title?: string
+  description?: string
+  /** Solo si es uno de los tipos del backend */
+  event_type?: string
+  location?: string
+  start?: Date
+  end?: Date
+}
+
+/** Interpreta la respuesta del backend; lo vacío, lo que no es texto y las fechas inválidas quedan sin valor. */
+export function parseFlyerSuggestion(data: unknown): FlyerSuggestion {
+  const raw = (data as { suggested_event?: unknown } | null)?.suggested_event
+  const s = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {}
+  const text = (key: string) => (typeof s[key] === 'string' && s[key].trim() ? s[key].trim() : undefined)
+  const date = (key: string) => {
+    const value = text(key)
+    const parsed = value ? new Date(value) : undefined
+    return parsed && !Number.isNaN(parsed.getTime()) ? parsed : undefined
+  }
+  const type = text('event_type')?.toUpperCase()
+  return {
+    readByAi: s.source === 'ai_service',
+    title: text('title'),
+    description: text('description'),
+    event_type: type && EVENT_TYPE_VALUES.has(type) ? type : undefined,
+    location: text('location'),
+    start: date('start_date'),
+    end: date('end_date'),
+  }
+}
+
 export const eventsApi = {
+  /** Lee un afiche con IA (multipart, campo `flyer`). La IA puede tardar: 60 s, como en la app. */
+  extractFromFlyer: async (file: File): Promise<FlyerSuggestion> => {
+    const formData = new FormData()
+    formData.append('flyer', file)
+    const { data } = await axiosInstance.post('/api/v1/events/extract-from-flyer/', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 60_000,
+    })
+    return parseFlyerSuggestion(data)
+  },
+
   // Obtener todos los eventos publicados
   getPublishedEvents: (params?: {
     event_type?: string

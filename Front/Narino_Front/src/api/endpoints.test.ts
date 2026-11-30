@@ -8,7 +8,7 @@ import * as artworks from '@/api/artworks.api'
 import * as auctions from '@/api/auctions.api'
 import * as auth from '@/api/auth.api'
 import { sendChatMessage } from '@/api/chat.api'
-import { eventsApi, normalizeEventsResponse, type Event } from '@/api/events.api'
+import { eventsApi, normalizeEventsResponse, parseFlyerSuggestion, type Event } from '@/api/events.api'
 import * as market from '@/api/marketplace.api'
 import * as musicians from '@/api/musicians.api'
 import * as notifications from '@/api/notifications.api'
@@ -249,6 +249,59 @@ describe('eventsApi: próximos y pasados para la lista', () => {
     expect(http.get).toHaveBeenLastCalledWith('/api/v1/events/', {
       params: { is_published: true, start_date__lte: '2026-06-10', page_size: 100 },
     })
+  })
+})
+
+describe('eventsApi: leer un afiche con IA', () => {
+  it('manda el afiche como multipart en el campo flyer, con 60 s de espera, e interpreta la respuesta', async () => {
+    const flyer = new File(['x'], 'afiche.png', { type: 'image/png' })
+    http.post.mockReturnValueOnce(ok({ suggested_event: { title: 'Feria', source: 'ai_service' }, draft_created: false }))
+    expect(await eventsApi.extractFromFlyer(flyer)).toEqual({
+      readByAi: true,
+      title: 'Feria',
+      description: undefined,
+      event_type: undefined,
+      location: undefined,
+      start: undefined,
+      end: undefined,
+    })
+    const [url, body, config] = http.post.mock.calls[0]
+    expect(url).toBe('/api/v1/events/extract-from-flyer/')
+    expect((body as FormData).get('flyer')).toBe(flyer)
+    expect(config).toEqual({ headers: { 'Content-Type': 'multipart/form-data' }, timeout: 60_000 })
+  })
+
+  it('parseFlyerSuggestion: textos recortados, tipo del backend, fechas válidas y solo lo que vino', () => {
+    expect(
+      parseFlyerSuggestion({
+        suggested_event: {
+          title: '  Noche de Marimba ',
+          description: 'Con invitados',
+          event_type: 'concierto',
+          location: 'Teatro Imperial',
+          start_date: '2031-05-01T19:00:00Z',
+          end_date: '2031-05-01T22:00:00Z',
+          source: 'ai_service',
+        },
+      }),
+    ).toEqual({
+      readByAi: true,
+      title: 'Noche de Marimba',
+      description: 'Con invitados',
+      event_type: 'CONCIERTO',
+      location: 'Teatro Imperial',
+      start: new Date('2031-05-01T19:00:00Z'),
+      end: new Date('2031-05-01T22:00:00Z'),
+    })
+    // Heurística sin IA, tipo desconocido, vacíos, fechas inválidas y valores que no son texto
+    expect(
+      parseFlyerSuggestion({
+        suggested_event: { title: '   ', event_type: 'CARNAVAL', location: 7, start_date: 'mañana', end_date: null, source: 'heuristic' },
+      }),
+    ).toEqual({ readByAi: false })
+    for (const raro of [null, undefined, {}, { suggested_event: 'texto' }]) {
+      expect(parseFlyerSuggestion(raro)).toEqual({ readByAi: false })
+    }
   })
 })
 
