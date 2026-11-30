@@ -216,4 +216,13 @@ describe('EventCalendar', () => {
     await screen.findByText('Eventos')
     expect(screen.queryByRole('button', { name: '+ Agregar evento' })).not.toBeInTheDocument()
   })
+
+  it('sin encabezado (la agenda ya tiene su título) no repite «Eventos» y conserva el botón de agregar', async () => {
+    respond([])
+    useAuthStore.setState({ user: { id: 'u', role: 'admin' } as User })
+    renderWithProviders(<EventCalendar showCreateButton conEncabezado={false} />)
+    expect(await findButton('+ Agregar evento')).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Eventos' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Agenda cultural')).not.toBeInTheDocument()
+  })
 })

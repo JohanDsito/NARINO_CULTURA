@@ -18,9 +18,11 @@ const EventFormModal = lazy(() =>
 
 interface EventCalendarProps {
   showCreateButton?: boolean
+  /** `false` cuando la página ya tiene su propio título de eventos (la agenda): así no se repite. */
+  conEncabezado?: boolean
 }
 
-export function EventCalendar({ showCreateButton = false }: EventCalendarProps) {
+export function EventCalendar({ showCreateButton = false, conEncabezado = true }: EventCalendarProps) {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date())
   const [visibleMonth, setVisibleMonth] = useState<Date>(new Date())
   const [showEventForm, setShowEventForm] = useState(false)
@@ -81,10 +83,12 @@ export function EventCalendar({ showCreateButton = false }: EventCalendarProps) 
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="nc-eyebrow text-tomate">Agenda cultural</p>
-          <h2 className="text-2xl font-extrabold text-text-primary">Eventos</h2>
-        </div>
+        {conEncabezado && (
+          <div>
+            <p className="nc-eyebrow text-tomate">Agenda cultural</p>
+            <h2 className="text-2xl font-extrabold text-text-primary">Eventos</h2>
+          </div>
+        )}
         {isAdmin && showCreateButton && (
           <Button
             onClick={() => {

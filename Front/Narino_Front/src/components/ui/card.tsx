@@ -26,11 +26,21 @@ export function CardHeader({ className, children, ...props }: HTMLAttributes<HTM
   )
 }
 
-export function CardTitle({ className, children, ...props }: HTMLAttributes<HTMLHeadingElement>) {
+/**
+ * Título de la tarjeta. Por defecto es un `h3`; si la tarjeta va justo bajo el `h1` de la página, usa `nivel={2}`
+ * para no saltar niveles de título (WCAG 1.3.1).
+ */
+export function CardTitle({
+  className,
+  children,
+  nivel = 3,
+  ...props
+}: HTMLAttributes<HTMLHeadingElement> & { nivel?: 2 | 3 }) {
+  const Etiqueta = nivel === 2 ? 'h2' : 'h3'
   return (
-    <h3 className={cn('text-2xl font-bold leading-none', className)} {...props}>
+    <Etiqueta className={cn('text-2xl font-bold leading-none', className)} {...props}>
       {children}
-    </h3>
+    </Etiqueta>
   )
 }
 
