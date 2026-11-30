@@ -1,474 +1,420 @@
-// ignore_for_file: avoid_print
-//
 // PRUEBAS DE INTEGRACIÓN MO-IN-01 a MO-IN-16
-// Backend: SOLO local (nunca producción). Ver integration_test/README.md.
+// Backend: SOLO local (nunca producción), con `seed_demo`. Ver integration_test/README.md.
 //
-// Cómo ejecutar (con emulador o dispositivo conectado):
-//
-//   flutter test integration_test/integration_test.dart \
-//     --dart-define=API_BASE_URL=http://<IP-del-PC>:8000 \
-//     --dart-define=TEST_EMAIL=tu@correo.com \
-//     --dart-define=TEST_PASSWORD=tucontraseña
+//   flutter test integration_test/integration_test.dart -d <dispositivo> \
+//     --dart-define=API_BASE_URL=http://127.0.0.1:8000 \
+//     --dart-define=TEST_EMAIL=comprador@demo.test \
+//     --dart-define=TEST_PASSWORD=Demo1234!
 //
 // API_BASE_URL es obligatoria: sin ella, o si apunta a producción, la suite aborta.
-//
-// ❌ NO guardes credenciales reales en este archivo.
+// Las credenciales llegan por --dart-define; nunca se escriben aquí.
 
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
-import 'package:narino_cultura/core/constants/api_constants.dart';
-import 'package:narino_cultura/core/constants/env_constants.dart';
+import 'package:narino_cultura/bootstrap.dart';
 import 'package:narino_cultura/core/utils/storage_utils.dart';
-import 'package:narino_cultura/main.dart' as app;
+import 'package:narino_cultura/features/artworks/presentation/screens/artwork_detail_screen.dart';
+import 'package:narino_cultura/features/artworks/presentation/screens/catalog_screen.dart';
+import 'package:narino_cultura/features/artworks/presentation/screens/catalog_screen/artwork_card.dart';
+import 'package:narino_cultura/features/artworks/presentation/screens/catalog_screen/artwork_favorite_button.dart';
+import 'package:narino_cultura/features/artworks/presentation/screens/catalog_screen/catalog_search_field.dart';
+import 'package:narino_cultura/features/artworks/presentation/screens/catalog_screen/category_chip.dart';
+import 'package:narino_cultura/features/artworks/presentation/screens/catalog_screen/category_chips.dart';
+import 'package:narino_cultura/features/auctions/presentation/screens/auctions_screen.dart';
+import 'package:narino_cultura/features/auth/presentation/screens/login_screen.dart';
+import 'package:narino_cultura/features/auth/presentation/screens/register_screen.dart';
+import 'package:narino_cultura/features/auth/presentation/widgets/auth_fields/terms_check.dart';
+import 'package:narino_cultura/features/auth/presentation/screens/verify_email_pending_screen.dart';
+import 'package:narino_cultura/features/events/presentation/screens/event_detail_screen.dart';
+import 'package:narino_cultura/features/events/presentation/screens/events_screen.dart';
+import 'package:narino_cultura/features/events/presentation/widgets/eventos_ui.dart';
+import 'package:narino_cultura/features/home/presentation/screens/home_screen.dart';
+import 'package:narino_cultura/features/marketplace/presentation/screens/cart_screen.dart';
+import 'package:narino_cultura/features/marketplace/presentation/screens/marketplace_screen.dart';
+import 'package:narino_cultura/features/notifications/presentation/screens/notifications_screen.dart';
+import 'package:narino_cultura/features/profile/presentation/screens/my_profile_screen.dart';
+import 'package:narino_cultura/features/profile/presentation/screens/my_profile_screen/profile_logout_footer.dart';
+import 'package:narino_cultura/shared/widgets/design/design.dart';
 
+import 'support/api_de_prueba.dart';
+import 'support/app_de_prueba.dart';
+import 'support/datos_demo.dart';
 import 'support/entorno_pruebas.dart';
-
-// ─── Credenciales via dart-define (nunca hardcodeadas) ───────────────────────
+import 'support/espera.dart';
 
 const _email = String.fromEnvironment('TEST_EMAIL', defaultValue: '');
 const _password = String.fromEnvironment('TEST_PASSWORD', defaultValue: '');
 
-// ─── Tiempos de espera para el backend remoto ─────────────────────────────────
+final _login = find.byType(LoginScreen);
+final _inicio = find.byType(HomeScreen);
+final _catalogo = find.byType(CatalogScreen);
 
-const _networkDelay = Duration(seconds: 8);
-const _shortDelay = Duration(seconds: 3);
+/// El campo de texto con la etiqueta [etiqueta] dentro de [pantalla]. Durante
+/// la transición entre login y registro las dos pantallas están en el árbol y
+/// las dos tienen «Correo electrónico».
+Finder _campo(Finder pantalla, String etiqueta) => find.descendant(
+      of: pantalla,
+      matching: find.widgetWithText(TextFormField, etiqueta),
+    );
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
+/// La tarjeta del catálogo que muestra la obra [titulo].
+Finder _tarjeta(String titulo) => find.ancestor(
+      of: find.text(titulo),
+      matching: find.byType(CatalogArtworkCard),
+    );
 
-/// Hace login programático contra el backend local y guarda los tokens en SecureStorage.
-Future<void> _loginProgrammatically() async {
-  assert(_email.isNotEmpty, 'Pasa --dart-define=TEST_EMAIL=...');
-  assert(_password.isNotEmpty, 'Pasa --dart-define=TEST_PASSWORD=...');
+/// El corazón de la tarjeta de [titulo], con el ícono [icono].
+Finder _corazon(String titulo, IconData icono) => find.descendant(
+      of: find.descendant(
+        of: _tarjeta(titulo),
+        matching: find.byType(ArtworkFavoriteButton),
+      ),
+      matching: find.byIcon(icono),
+    );
 
-  final dio = Dio(BaseOptions(
-    baseUrl: EnvConstants.apiBaseUrl,
-    connectTimeout: const Duration(seconds: 15),
-    receiveTimeout: const Duration(seconds: 15),
-  ));
-
-  final response = await dio.post(
-    ApiConstants.login,
-    data: {'email': _email, 'password': _password},
-  );
-
-  final access = (response.data as Map<String, dynamic>)['access'] as String;
-  final refresh = (response.data as Map<String, dynamic>)['refresh'] as String;
-  await StorageUtils.saveTokens(accessToken: access, refreshToken: refresh);
-  print('✅ Login programático exitoso');
+/// Abre el catálogo ya con sesión y espera sus primeras obras. El contador, el
+/// buscador y los chips están arriba: se usan antes de desplazarse.
+Future<void> _abrirCatalogo(WidgetTester tester) async {
+  await AppDePrueba.abrir(tester, _inicio);
+  await AppDePrueba.irA(tester, 'Catálogo', _catalogo);
+  await Espera.hasta(tester, find.byType(CatalogArtworkCard));
 }
 
-/// Inicia la app y espera a que se estabilice.
-Future<void> _launchApp(WidgetTester tester) async {
-  app.main();
-  await tester.pumpAndSettle(_networkDelay);
-}
+/// Baja hasta la obra de demostración: es la más antigua y queda al final de
+/// la grilla, fuera de lo que se construye al abrir.
+Future<void> _irALaObra(WidgetTester tester) => AppDePrueba.desplazarHasta(
+    tester, find.text(DatosDemo.obraVolcan), _catalogo);
 
-/// Toca un ítem del BottomNavigationBar por su label.
-Future<void> _navTo(WidgetTester tester, String label) async {
-  await tester.tap(find.text(label));
-  await tester.pumpAndSettle(_networkDelay);
+/// Abre el detalle de la obra de demostración desde el catálogo.
+Future<void> _abrirDetalleDeLaObra(WidgetTester tester) async {
+  await _abrirCatalogo(tester);
+  await _irALaObra(tester);
+  await AppDePrueba.tocar(tester, _tarjeta(DatosDemo.obraVolcan));
+  await Espera.hasta(tester, find.byType(ArtworkDetailScreen));
 }
-
-// ─── Suite de pruebas ─────────────────────────────────────────────────────────
 
 void main() {
   EntornoPruebas.exigirEntornoSeguro();
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  // ── Grupo 1: Autenticación (estado limpio) ──────────────────────────────────
+  // Una sola vez: ApiClient no admite inicializarse dos veces (llamar a main()
+  // en cada prueba fallaba con LateInitializationError).
+  setUpAll(prepararArranque);
+
+  // ── Grupo 1: Autenticación (sin sesión) ─────────────────────────────────────
 
   group('Autenticación', () {
-    setUp(() async => StorageUtils.clearTokens());
+    setUp(StorageUtils.clearTokens);
+
+    testWidgets('MO-IN-01: Login exitoso con credenciales válidas',
+        (tester) async {
+      await AppDePrueba.abrir(tester, _login);
+      expect(find.text('Iniciar sesión'), findsWidgets);
+
+      await tester.enterText(_campo(_login, 'Correo electrónico'), _email);
+      await tester.enterText(_campo(_login, 'Contraseña'), _password);
+      await AppDePrueba.tocar(
+          tester, find.widgetWithText(NcPrimaryButton, 'Iniciar sesión'));
+
+      // Un comprador entra al inicio, con la sesión guardada
+      await Espera.hasta(tester, _inicio);
+      expect(await StorageUtils.hasToken(), isTrue);
+      debugPrint('✅ MO-IN-01 pasó');
+    });
 
     testWidgets(
-      'MO-IN-01: Login exitoso con credenciales válidas',
-      (tester) async {
-        await _launchApp(tester);
+        'MO-IN-02: Login fallido con credenciales incorrectas muestra error',
+        (tester) async {
+      await AppDePrueba.abrir(tester, _login);
 
-        // La app debe mostrar la pantalla de login
-        expect(find.text('Iniciar sesión'), findsWidgets);
+      await tester.enterText(
+          _campo(_login, 'Correo electrónico'), 'noexiste@demo.test');
+      await tester.enterText(_campo(_login, 'Contraseña'), 'NoEsLaClave123!');
+      await AppDePrueba.tocar(
+          tester, find.widgetWithText(NcPrimaryButton, 'Iniciar sesión'));
 
-        // Ingresar credenciales
-        await tester.enterText(find.byType(TextFormField).at(0), _email);
-        await tester.enterText(find.byType(TextFormField).at(1), _password);
-
-        // Enviar
-        await tester.tap(find.text('Iniciar sesión').last);
-        await tester.pumpAndSettle(_networkDelay);
-
-        // Debe navegar al home
-        expect(find.text('Nariño Cultura'), findsOneWidget);
-        print('✅ MO-IN-01 pasó');
-      },
-    );
+      await Espera.hasta(
+          tester, find.textContaining('Correo o contraseña incorrectos'));
+      expect(_login, findsOneWidget);
+      expect(await StorageUtils.hasToken(), isFalse);
+      debugPrint('✅ MO-IN-02 pasó');
+    });
 
     testWidgets(
-      'MO-IN-02: Login fallido con credenciales incorrectas muestra error',
+      'MO-IN-03: Registro de un usuario nuevo pide verificar el correo',
       (tester) async {
-        await _launchApp(tester);
+        await AppDePrueba.abrir(tester, _login);
+        await AppDePrueba.tocar(tester, find.text('Regístrate'));
+        final registro = find.byType(RegisterScreen);
+        await Espera.hasta(tester, registro);
+        await Espera.hastaQueNo(tester, _login);
 
+        // Correo único para no chocar con una corrida anterior
+        final correo =
+            'prueba${DateTime.now().millisecondsSinceEpoch}@demo.test';
+        await AppDePrueba.tocar(tester, find.text('Descubrir y comprar'));
+        await tester.enterText(_campo(registro, 'Nombre'), 'Usuaria');
+        await tester.enterText(_campo(registro, 'Apellido'), 'De Prueba');
+        await tester.enterText(_campo(registro, 'Correo electrónico'), correo);
         await tester.enterText(
-          find.byType(TextFormField).at(0),
-          'noexiste@fake.com',
-        );
+            _campo(registro, 'Contraseña'), 'Narino#2026Prueba');
         await tester.enterText(
-          find.byType(TextFormField).at(1),
-          'contraseñaWrong123',
+            _campo(registro, 'Confirmar contraseña'), 'Narino#2026Prueba');
+        await AppDePrueba.tocar(tester, find.byType(TermsCheck));
+        await AppDePrueba.tocar(
+            tester, find.widgetWithText(NcPrimaryButton, 'Crear cuenta'));
+
+        // La cuenta queda creada y la app pide confirmar el correo
+        final verificacion = find.byType(VerifyEmailPendingScreen);
+        await Espera.hasta(tester, verificacion);
+        expect(
+          find.descendant(of: verificacion, matching: find.text(correo)),
+          findsOneWidget,
         );
-        await tester.tap(find.text('Iniciar sesión').last);
-        await tester.pumpAndSettle(_networkDelay);
-
-        // Debe seguir en login y mostrar algún mensaje de error
-        expect(find.byType(TextFormField), findsWidgets);
-        // El banner de error usa un Icon de error
-        expect(find.byIcon(Icons.error_outline), findsOneWidget);
-        print('✅ MO-IN-02 pasó');
+        debugPrint('✅ MO-IN-03 pasó');
       },
-    );
-
-    testWidgets(
-      'MO-IN-03: Registro de nuevo usuario navega al home',
-      (tester) async {
-        await _launchApp(tester);
-
-        // Ir a la pantalla de registro
-        await tester.tap(find.text('Regístrate'));
-        await tester.pumpAndSettle(_shortDelay);
-
-        // Usar email único con timestamp para no colisionar
-        final uniqueEmail =
-            'test${DateTime.now().millisecondsSinceEpoch}@testnarino.com';
-
-        final fields = find.byType(TextFormField);
-        await tester.enterText(fields.at(0), 'Usuario Test');
-        await tester.enterText(fields.at(1), uniqueEmail);
-        await tester.enterText(fields.at(2), 'Test1234!');
-        await tester.enterText(fields.at(3), 'Test1234!');
-
-        // Seleccionar rol Comprador
-        await tester.tap(find.text('Comprador'));
-        await tester.pumpAndSettle(_shortDelay);
-
-        // Enviar formulario
-        await tester.tap(find.text('Crear cuenta'));
-        await tester.pumpAndSettle(_networkDelay);
-
-        // Debe navegar al home tras registrarse y auto-loguearse
-        expect(find.text('Nariño Cultura'), findsOneWidget);
-        print('✅ MO-IN-03 pasó');
-      },
+      // Crea un usuario real: solo contra un backend local (guarda de seguridad)
       skip: !EntornoPruebas.esBackendLocal,
     );
   });
 
-  // ── Grupo 2: Funcionalidades (requieren sesión activa) ──────────────────────
+  // ── Grupo 2: Funcionalidades (con sesión de comprador) ──────────────────────
 
   group('Funcionalidades autenticadas', () {
+    late String obraId;
+
     setUpAll(() async {
-      await _loginProgrammatically();
+      await ApiDePrueba.iniciarSesion(_email, _password);
+      obraId = await ApiDePrueba.idDeObra(DatosDemo.obraVolcan);
     });
 
-    setUp(() async {
-      // Los tokens ya están guardados; no limpiar entre estos tests
+    // Cada prueba empieza con el carrito y los favoritos vacíos
+    setUp(ApiDePrueba.limpiarCarritoYFavoritos);
+
+    testWidgets('MO-IN-04: Catálogo de obras carga resultados del backend',
+        (tester) async {
+      await _abrirCatalogo(tester);
+
+      expect(find.text('Catálogo de Obras'), findsOneWidget);
+      // El contador viene del backend: al menos las obras públicas de seed_demo
+      final contador = find.textContaining(RegExp(r'^\d+ obras$'));
+      await Espera.hasta(tester, contador);
+      final total =
+          int.parse(tester.widget<Text>(contador).data!.split(' ').first);
+      expect(total, greaterThanOrEqualTo(DatosDemo.obrasPublicas));
+      await _irALaObra(tester);
+      expect(find.text(DatosDemo.obraVolcan), findsOneWidget);
+      debugPrint('✅ MO-IN-04 pasó');
+    });
+
+    testWidgets('MO-IN-05: Búsqueda en catálogo filtra por texto',
+        (tester) async {
+      await _abrirCatalogo(tester);
+      expect(find.byType(CatalogArtworkCard), findsWidgets);
+
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(CatalogSearchField),
+          matching: find.byType(TextField),
+        ),
+        'Galeras',
+      );
+
+      // Solo queda la obra que coincide: una tarjeta, la del volcán
+      await Espera.hasta(tester, find.text('1 obra'));
+      await Espera.hastaQue(
+        tester,
+        () => find.byType(CatalogArtworkCard).evaluate().length == 1,
+        descripcion: () => 'quede una sola tarjeta',
+      );
+      expect(_tarjeta(DatosDemo.obraVolcan), findsOneWidget);
+      expect(find.text(DatosDemo.obraLaguna), findsNothing);
+      debugPrint('✅ MO-IN-05 pasó');
+    });
+
+    testWidgets('MO-IN-06: Filtro por categoría actualiza el listado',
+        (tester) async {
+      await _abrirCatalogo(tester);
+      // Las migraciones crean varias categorías: la de las obras de demostración
+      // puede quedar a la derecha de la fila de chips, fuera de la vista
+      final chip = find.widgetWithText(CategoryChip, DatosDemo.categoria);
+      await Espera.hasta(tester, find.byType(CategoryChip));
+      await AppDePrueba.desplazarHasta(
+        tester,
+        chip,
+        find.byType(CategoryChips),
+        eje: AxisDirection.right,
+      );
+      expect(tester.widget<CategoryChip>(chip).selected, isFalse);
+
+      await AppDePrueba.tocar(tester, chip);
+
+      // El chip queda marcado y el listado se vuelve a pedir con la categoría
+      await Espera.hastaQue(
+        tester,
+        () => tester.widget<CategoryChip>(chip).selected,
+        descripcion: () => 'quede marcada la categoría',
+      );
+      await Espera.hasta(tester, find.byType(CatalogArtworkCard));
+      await _irALaObra(tester);
+      debugPrint('✅ MO-IN-06 pasó');
+    });
+
+    testWidgets('MO-IN-07: Detalle de obra es accesible desde el catálogo',
+        (tester) async {
+      await _abrirDetalleDeLaObra(tester);
+
+      expect(find.text(DatosDemo.obraVolcan), findsWidgets);
+      await Espera.hasta(
+          tester, find.widgetWithText(NcPrimaryButton, 'Agregar al carrito'));
+      debugPrint('✅ MO-IN-07 pasó');
+    });
+
+    testWidgets('MO-IN-08: Marcar y desmarcar favorito en una obra',
+        (tester) async {
+      await _abrirCatalogo(tester);
+      await _irALaObra(tester);
+      final vacio =
+          _corazon(DatosDemo.obraVolcan, Icons.favorite_border_rounded);
+      final lleno = _corazon(DatosDemo.obraVolcan, Icons.favorite_rounded);
+      await Espera.hasta(tester, vacio);
+
+      await AppDePrueba.tocar(tester, vacio);
+      await Espera.hasta(tester, lleno);
+      expect(await ApiDePrueba.esFavorita(obraId), isTrue);
+
+      await AppDePrueba.tocar(tester, lleno);
+      await Espera.hasta(tester, vacio);
+      expect(await ApiDePrueba.esFavorita(obraId), isFalse);
+      debugPrint('✅ MO-IN-08 pasó');
+    });
+
+    testWidgets('MO-IN-09: Agregar obra al carrito desde el detalle',
+        (tester) async {
+      await _abrirDetalleDeLaObra(tester);
+      final agregar =
+          find.widgetWithText(NcPrimaryButton, 'Agregar al carrito');
+      await Espera.hasta(tester, agregar);
+
+      await AppDePrueba.tocar(tester, agregar);
+
+      await Espera.hasta(tester, find.text('¡Agregada a tu carrito!'));
+      await Espera.hasta(tester, find.text('Ya está en tu carrito · Ver'));
+      expect(await ApiDePrueba.estaEnElCarrito(obraId), isTrue);
+      debugPrint('✅ MO-IN-09 pasó');
+    });
+
+    testWidgets('MO-IN-10: Carrito de compras es accesible desde la Tienda',
+        (tester) async {
+      await ApiDePrueba.agregarAlCarrito(obraId);
+      await AppDePrueba.abrir(tester, _inicio);
+      await AppDePrueba.irA(tester, 'Tienda', find.byType(MarketplaceScreen));
+
+      await AppDePrueba.tocar(
+        tester,
+        find.descendant(
+          of: find.byType(MarketplaceScreen),
+          matching: find.byTooltip('Carrito'),
+        ),
+      );
+      await Espera.hasta(tester, find.byType(CartScreen));
+      await Espera.hasta(tester, find.text(DatosDemo.obraVolcan));
+      expect(find.text('Continuar al pago'), findsOneWidget);
+
+      // Quitar la obra deja el carrito vacío, también en el backend
+      await AppDePrueba.tocar(tester, find.byTooltip('Quitar del carrito'));
+      await Espera.hasta(tester, find.text('Tu carrito está vacío'));
+      expect(await ApiDePrueba.estaEnElCarrito(obraId), isFalse);
+      debugPrint('✅ MO-IN-10 pasó');
     });
 
     testWidgets(
-      'MO-IN-04: Catálogo de obras carga resultados del backend',
-      (tester) async {
-        await _launchApp(tester);
-        await _navTo(tester, 'Catálogo');
+        'MO-IN-11: Listado de eventos culturales carga desde el backend',
+        (tester) async {
+      await AppDePrueba.abrir(tester, _inicio);
+      await AppDePrueba.irA(tester, 'Eventos', find.byType(EventsScreen));
 
-        expect(find.text('Catálogo de Obras'), findsOneWidget);
-        // Debe haber al menos una obra o el mensaje vacío
-        final hasCards = find.byType(Card).evaluate().isNotEmpty ||
-            find.byType(GridView).evaluate().isNotEmpty ||
-            find.text('Sin resultados').evaluate().isNotEmpty ||
-            find.text('No hay obras').evaluate().isNotEmpty;
-        expect(hasCards, isTrue);
-        print('✅ MO-IN-04 pasó');
-      },
-    );
+      await AppDePrueba.tocar(tester, find.byTooltip('Ver como lista'));
+      await Espera.hasta(tester, find.text(DatosDemo.evento));
+      debugPrint('✅ MO-IN-11 pasó');
+    });
 
-    testWidgets(
-      'MO-IN-05: Búsqueda en catálogo filtra por texto',
-      (tester) async {
-        await _launchApp(tester);
-        await _navTo(tester, 'Catálogo');
+    testWidgets('MO-IN-12: Detalle de evento es accesible desde la agenda',
+        (tester) async {
+      await AppDePrueba.abrir(tester, _inicio);
+      await AppDePrueba.irA(tester, 'Eventos', find.byType(EventsScreen));
+      await AppDePrueba.tocar(tester, find.byTooltip('Ver como lista'));
+      final tarjeta = find.ancestor(
+        of: find.text(DatosDemo.evento),
+        matching: find.byType(EventoCard),
+      );
+      await Espera.hasta(tester, tarjeta);
 
-        // Buscar un ícono de búsqueda o campo de texto
-        final searchIcon = find.byIcon(Icons.search);
-        if (searchIcon.evaluate().isNotEmpty) {
-          await tester.tap(searchIcon.first);
-          await tester.pumpAndSettle(_shortDelay);
-        }
+      await AppDePrueba.tocar(tester, tarjeta);
 
-        final textFields = find.byType(TextField);
-        if (textFields.evaluate().isNotEmpty) {
-          await tester.enterText(textFields.first, 'arte');
-          await tester.testTextInput.receiveAction(TextInputAction.search);
-          await tester.pumpAndSettle(_networkDelay);
-        }
+      await Espera.hasta(tester, find.byType(EventDetailScreen));
+      await Espera.hasta(tester, find.textContaining(DatosDemo.lugarEvento));
+      debugPrint('✅ MO-IN-12 pasó');
+    });
 
-        // Verificar que la UI responde (sigue visible el catálogo)
-        expect(find.text('Catálogo de Obras'), findsOneWidget);
-        print('✅ MO-IN-05 pasó');
-      },
-    );
+    testWidgets('MO-IN-13: Listado de subastas activas carga desde el backend',
+        (tester) async {
+      await AppDePrueba.abrir(tester, _inicio);
+      await AppDePrueba.irA(tester, 'Subastas', find.byType(AuctionsScreen));
 
-    testWidgets(
-      'MO-IN-06: Filtro por categoría actualiza el listado',
-      (tester) async {
-        await _launchApp(tester);
-        await _navTo(tester, 'Catálogo');
+      await Espera.hasta(tester, find.text(DatosDemo.obraSubasta));
+      expect(find.text('No hay subastas en este momento'), findsNothing);
+      debugPrint('✅ MO-IN-13 pasó');
+    });
 
-        // Buscar el botón/ícono de filtro
-        final filterIcon = find.byIcon(Icons.filter_list_outlined);
-        if (filterIcon.evaluate().isNotEmpty) {
-          await tester.tap(filterIcon.first);
-          await tester.pumpAndSettle(_shortDelay);
+    testWidgets('MO-IN-14: Perfil propio muestra el rol y la actividad',
+        (tester) async {
+      await AppDePrueba.abrir(tester, _inicio);
+      await AppDePrueba.irA(tester, 'Perfil', find.byType(MyProfileScreen));
 
-          // Intentar seleccionar la primera categoría disponible
-          final chipFinder = find.byType(FilterChip);
-          if (chipFinder.evaluate().isNotEmpty) {
-            await tester.tap(chipFinder.first);
-            await tester.pumpAndSettle(_networkDelay);
-          }
-        }
+      await Espera.hasta(tester, find.text('Comprador'));
+      await Espera.hasta(tester, find.text('Mis compras'));
+      debugPrint('✅ MO-IN-14 pasó');
+    });
 
-        expect(find.text('Catálogo de Obras'), findsOneWidget);
-        print('✅ MO-IN-06 pasó');
-      },
-    );
+    testWidgets('MO-IN-15: Centro de notificaciones es accesible',
+        (tester) async {
+      await AppDePrueba.abrir(tester, _inicio);
 
-    testWidgets(
-      'MO-IN-07: Detalle de obra es accesible desde el catálogo',
-      (tester) async {
-        await _launchApp(tester);
-        await _navTo(tester, 'Catálogo');
+      await AppDePrueba.tocar(tester, find.byTooltip('Notificaciones'));
 
-        // Esperar a que las obras carguen
-        await tester.pump(_networkDelay);
+      await Espera.hasta(tester, find.byType(NotificationsScreen));
+      debugPrint('✅ MO-IN-15 pasó');
+    });
 
-        // Intentar tocar la primera obra del catálogo
-        final artworkCards = find.byType(GestureDetector);
-        if (artworkCards.evaluate().length > 1) {
-          await tester.tap(artworkCards.first);
-          await tester.pumpAndSettle(_networkDelay);
+    // Va al final: cierra la sesión que usan las demás
+    testWidgets('MO-IN-16: Cierre de sesión regresa a la pantalla de login',
+        (tester) async {
+      await AppDePrueba.abrir(tester, _inicio);
+      final perfil = find.byType(MyProfileScreen);
+      await AppDePrueba.irA(tester, 'Perfil', perfil);
+      final cerrar = find.descendant(
+        of: find.byType(ProfileLogoutFooter),
+        matching: find.text('Cerrar sesión'),
+      );
+      await Espera.hasta(tester, find.text('Mis compras'));
+      await AppDePrueba.desplazarHasta(tester, cerrar, perfil);
 
-          // Debe mostrar detalles de la obra (precio o descripción)
-          final hasDetail =
-              find.byIcon(Icons.favorite_outline).evaluate().isNotEmpty ||
-              find.byIcon(Icons.shopping_cart_outlined).evaluate().isNotEmpty ||
-              find.text('Precio a consultar').evaluate().isNotEmpty;
-          expect(hasDetail, isTrue);
-        }
-        print('✅ MO-IN-07 pasó');
-      },
-    );
+      await AppDePrueba.tocar(tester, cerrar);
+      await Espera.hasta(tester, find.text('¿Cerrar sesión?'));
+      await AppDePrueba.tocar(
+        tester,
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Cerrar sesión'),
+        ),
+      );
 
-    testWidgets(
-      'MO-IN-08: Marcar/desmarcar favorito en una obra',
-      (tester) async {
-        await _launchApp(tester);
-        await _navTo(tester, 'Catálogo');
-        await tester.pump(_networkDelay);
-
-        final favIcon = find.byIcon(Icons.favorite_outline);
-        if (favIcon.evaluate().isNotEmpty) {
-          await tester.tap(favIcon.first);
-          await tester.pumpAndSettle(_networkDelay);
-          // Después de toggle, el ícono puede cambiar a favorite (relleno)
-          print('✅ MO-IN-08 pasó — toggle de favorito ejecutado');
-        } else {
-          print('⚠️ MO-IN-08: no se encontraron favoritos en pantalla');
-        }
-        expect(find.text('Catálogo de Obras'), findsOneWidget);
-      },
-    );
-
-    testWidgets(
-      'MO-IN-09: Agregar obra al carrito desde el detalle',
-      (tester) async {
-        await _launchApp(tester);
-        await _navTo(tester, 'Catálogo');
-        await tester.pump(_networkDelay);
-
-        // Abrir primera obra disponible
-        final cards = find.byType(GestureDetector);
-        if (cards.evaluate().length > 1) {
-          await tester.tap(cards.first);
-          await tester.pumpAndSettle(_networkDelay);
-
-          // Buscar botón de agregar al carrito
-          final cartBtn = find.byIcon(Icons.shopping_cart_outlined);
-          if (cartBtn.evaluate().isNotEmpty) {
-            await tester.tap(cartBtn.first);
-            await tester.pumpAndSettle(_networkDelay);
-            print('✅ MO-IN-09 pasó — ítem agregado al carrito');
-          } else {
-            print('⚠️ MO-IN-09: botón de carrito no visible (obra no disponible)');
-          }
-        }
-        // No hace falta que el botón esté presente; si la obra es vendida tampoco aparece
-        expect(find.byType(Scaffold), findsOneWidget);
-      },
-    );
-
-    testWidgets(
-      'MO-IN-10: Carrito de compras es accesible desde la Tienda',
-      (tester) async {
-        await _launchApp(tester);
-        await _navTo(tester, 'Tienda');
-
-        // La pantalla de marketplace debe cargar
-        expect(find.byType(Scaffold), findsOneWidget);
-
-        // Buscar el ícono del carrito
-        final cartIcon = find.byIcon(Icons.shopping_cart_outlined);
-        if (cartIcon.evaluate().isNotEmpty) {
-          await tester.tap(cartIcon.first);
-          await tester.pumpAndSettle(_networkDelay);
-          print('✅ MO-IN-10 pasó — carrito abierto');
-        } else {
-          print('⚠️ MO-IN-10: ícono de carrito no encontrado en tienda');
-          expect(find.byType(Scaffold), findsOneWidget);
-        }
-      },
-    );
-
-    testWidgets(
-      'MO-IN-11: Listado de eventos culturales carga desde el backend',
-      (tester) async {
-        await _launchApp(tester);
-        await _navTo(tester, 'Eventos');
-
-        // Verificar que la pantalla de eventos cargó
-        expect(find.byType(Scaffold), findsOneWidget);
-        // Debe haber items o mensaje vacío
-        await tester.pump(_networkDelay);
-        final hasContent =
-            find.byType(ListView).evaluate().isNotEmpty ||
-            find.byType(Card).evaluate().isNotEmpty ||
-            find.text('No hay eventos').evaluate().isNotEmpty ||
-            find.text('Sin eventos').evaluate().isNotEmpty;
-        expect(hasContent, isTrue);
-        print('✅ MO-IN-11 pasó');
-      },
-    );
-
-    testWidgets(
-      'MO-IN-12: Detalle de evento es accesible desde la agenda',
-      (tester) async {
-        await _launchApp(tester);
-        await _navTo(tester, 'Eventos');
-        await tester.pump(_networkDelay);
-
-        final cards = find.byType(GestureDetector);
-        if (cards.evaluate().length > 1) {
-          await tester.tap(cards.first);
-          await tester.pumpAndSettle(_networkDelay);
-
-          // El detalle de evento tiene botón de recordatorio o mapa
-          final hasDetail =
-              find.byIcon(Icons.notifications_outlined).evaluate().isNotEmpty ||
-              find.byIcon(Icons.map_outlined).evaluate().isNotEmpty ||
-              find.byIcon(Icons.location_on_outlined).evaluate().isNotEmpty;
-          expect(hasDetail, isTrue);
-          print('✅ MO-IN-12 pasó');
-        } else {
-          print('⚠️ MO-IN-12: no hay eventos para abrir detalle');
-          expect(find.byType(Scaffold), findsOneWidget);
-        }
-      },
-    );
-
-    testWidgets(
-      'MO-IN-13: Listado de subastas activas carga desde el backend',
-      (tester) async {
-        await _launchApp(tester);
-        await _navTo(tester, 'Subastas');
-        await tester.pump(_networkDelay);
-
-        expect(find.byType(Scaffold), findsOneWidget);
-        final hasContent =
-            find.byType(ListView).evaluate().isNotEmpty ||
-            find.byType(Card).evaluate().isNotEmpty ||
-            find.text('No hay subastas').evaluate().isNotEmpty ||
-            find.text('Sin subastas').evaluate().isNotEmpty;
-        expect(hasContent, isTrue);
-        print('✅ MO-IN-13 pasó');
-      },
-    );
-
-    testWidgets(
-      'MO-IN-14: Perfil propio muestra nombre de usuario',
-      (tester) async {
-        await _launchApp(tester);
-        await _navTo(tester, 'Perfil');
-        await tester.pumpAndSettle(_networkDelay);
-
-        // La pantalla de perfil debe mostrar al menos "Mi perfil" (si no cargó aún)
-        // o el nombre del usuario
-        final hasPerfil =
-            find.text('Mi perfil').evaluate().isNotEmpty ||
-            find.byType(CircleAvatar).evaluate().isNotEmpty;
-        expect(hasPerfil, isTrue);
-        print('✅ MO-IN-14 pasó');
-      },
-    );
-
-    testWidgets(
-      'MO-IN-15: Centro de notificaciones es accesible',
-      (tester) async {
-        await _launchApp(tester);
-
-        // Navegar al home primero
-        await _navTo(tester, 'Inicio');
-
-        // Buscar ícono de notificaciones en el AppBar del home
-        final notifIcon = find.byIcon(Icons.notifications_outlined);
-        if (notifIcon.evaluate().isNotEmpty) {
-          await tester.tap(notifIcon.first);
-          await tester.pumpAndSettle(_networkDelay);
-          expect(find.byType(Scaffold), findsOneWidget);
-          print('✅ MO-IN-15 pasó');
-        } else {
-          print('⚠️ MO-IN-15: ícono de notificaciones no visible en home');
-          expect(find.byType(Scaffold), findsOneWidget);
-        }
-      },
-    );
-
-    testWidgets(
-      'MO-IN-16: Cierre de sesión regresa a la pantalla de login',
-      (tester) async {
-        await _launchApp(tester);
-        await _navTo(tester, 'Perfil');
-        await tester.pumpAndSettle(_shortDelay);
-
-        // Tocar el ícono de logout en el AppBar del perfil
-        final logoutIcon = find.byIcon(Icons.logout_outlined);
-        expect(logoutIcon, findsOneWidget);
-        await tester.tap(logoutIcon);
-        await tester.pumpAndSettle(_shortDelay);
-
-        // Confirmar en el diálogo de confirmación
-        final confirmBtn = find.text('Cerrar sesión');
-        if (confirmBtn.evaluate().length > 1) {
-          // Hay dos: el título del diálogo y el botón; tocar el último
-          await tester.tap(confirmBtn.last);
-        } else {
-          await tester.tap(confirmBtn);
-        }
-        await tester.pumpAndSettle(_networkDelay);
-
-        // Debe redirigir a la pantalla de login
-        expect(find.text('Iniciar sesión'), findsWidgets);
-        print('✅ MO-IN-16 pasó — sesión cerrada');
-      },
-    );
+      await Espera.hasta(tester, _login);
+      expect(await StorageUtils.hasToken(), isFalse);
+      debugPrint('✅ MO-IN-16 pasó');
+    });
   });
 }
