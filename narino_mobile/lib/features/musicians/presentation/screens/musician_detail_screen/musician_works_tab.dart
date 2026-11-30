@@ -5,6 +5,7 @@ import '../../../../../core/theme/nc_theme.dart';
 import '../../../../../shared/widgets/design/design.dart';
 import '../../../domain/musical_work_model.dart';
 import '../../providers/musician_provider.dart';
+import '../../providers/vistas_obra_provider.dart';
 import 'musical_work_acciones.dart';
 import 'musical_work_card.dart';
 
@@ -77,6 +78,9 @@ class MusicianWorksTab extends ConsumerWidget {
                   separatorBuilder: (_, __) => const SizedBox(height: 12),
                   itemBuilder: (_, i) => MusicalWorkCard(
                     obra: obras[i],
+                    onAbrir: () => ref
+                        .read(contadorVistasObraProvider)
+                        .contar(obras[i].id),
                     acciones: esMio
                         ? MusicalWorkAcciones(
                             onEditar: () => context.push(

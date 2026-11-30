@@ -7,12 +7,16 @@ import '../../../domain/musician_model.dart';
 import '../../widgets/musica_ui.dart';
 
 class MusicalWorkCard extends StatelessWidget {
-  const MusicalWorkCard({super.key, required this.obra, this.acciones});
+  const MusicalWorkCard(
+      {super.key, required this.obra, this.acciones, this.onAbrir});
 
   final MusicalWorkModel obra;
 
   /// Menú de editar y borrar; solo lo recibe el dueño de la obra.
   final Widget? acciones;
+
+  /// Se llama al abrir cualquiera de sus enlaces (para contar la vista).
+  final VoidCallback? onAbrir;
 
   @override
   Widget build(BuildContext context) {
@@ -85,8 +89,11 @@ class MusicalWorkCard extends StatelessWidget {
               children: [
                 for (final (label, icon, url) in enlaces)
                   NcPressable(
-                    onTap: () => launchUrl(Uri.parse(url),
-                        mode: LaunchMode.externalApplication),
+                    onTap: () {
+                      onAbrir?.call();
+                      launchUrl(Uri.parse(url),
+                          mode: LaunchMode.externalApplication);
+                    },
                     semanticLabel: 'Escuchar en $label',
                     child: Container(
                       padding: const EdgeInsets.symmetric(

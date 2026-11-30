@@ -75,6 +75,7 @@ abstract final class ApiConstants {
   static const String musicianAddWork = '/api/v1/musicians/{slug}/works/add/';
   /// Obra musical propia: `PATCH` para editarla y `DELETE` para borrarla.
   static const String musicianWorkDetail = '/api/v1/musicians/works/{id}/';
+  static const String musicianWorkView = '/api/v1/musicians/works/{id}/view/';
   static const String musicianReviews = '/api/v1/musicians/{slug}/reviews/';
 
   // Descubrimiento musical

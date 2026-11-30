@@ -60,4 +60,25 @@ void main() {
     await expectLater(
         MusicianRepository().deleteWork('w1'), throwsA('Obra no encontrada.'));
   });
+
+  group('vista de una obra', () {
+    const rutaVista = '/api/v1/musicians/works/w1/view/';
+
+    test('el servicio la registra con POST a /view/', () async {
+      http.on('POST', rutaVista, body: {'detail': 'Vista registrada.'});
+      await MusicianService().registerWorkView('w1');
+      expect(ApiConstants.musicianWorkView, '/api/v1/musicians/works/{id}/view/');
+      expect(http.de('POST', rutaVista), hasLength(1));
+    });
+
+    test('el repositorio la registra y traduce un 404', () async {
+      http.on('POST', rutaVista, body: {'detail': 'Vista registrada.'});
+      await MusicianRepository().registerWorkView('w1');
+      expect(http.de('POST', rutaVista), hasLength(1));
+
+      http.on('POST', rutaVista, status: 404, body: {'detail': 'Obra no encontrada.'});
+      await expectLater(MusicianRepository().registerWorkView('w1'),
+          throwsA('Obra no encontrada.'));
+    });
+  });
 }
