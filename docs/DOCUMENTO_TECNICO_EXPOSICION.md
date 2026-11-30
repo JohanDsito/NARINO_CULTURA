@@ -336,8 +336,6 @@ La app para Android consume la misma API que la web y cubre las mismas funciones
 - **Pago:** la app abre el Web Checkout de Wompi con los datos firmados por el backend (`url_launcher`).
 - **Organización:** `features/<dominio>/` con `data`, `domain` y `presentation` (según lo que necesite cada dominio), más `core/` (red, rutas, tema y utilidades) y `shared/` (piezas de diseño comunes).
 
-Quedan como trabajo futuro en la app dos funciones que la web ya tiene: editar y borrar un evento mientras está en revisión, y registrar la vista de una obra musical.
-
 ---
 
 ## 5. Servicios Independientes e Integraciones
