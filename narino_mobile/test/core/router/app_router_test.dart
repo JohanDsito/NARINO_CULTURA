@@ -10,6 +10,7 @@ import 'package:narino_cultura/core/router/main_shell.dart';
 import 'package:narino_cultura/core/theme/app_theme.dart';
 import 'package:narino_cultura/features/auth/presentation/providers/auth_guard_provider.dart';
 import 'package:narino_cultura/features/auctions/domain/auction_model.dart';
+import 'package:narino_cultura/features/events/domain/event_model.dart';
 import 'package:narino_cultura/features/musicians/domain/musical_work_model.dart';
 import 'package:narino_cultura/shared/widgets/design/design.dart';
 
@@ -238,6 +239,33 @@ void main() {
       conSesion();
       final r = await abrir(tester);
       expect(await ir(tester, r, '/auctions/a1/edit'), '/auctions');
+    });
+
+    testWidgets('editar un evento recibe el evento por extra', (tester) async {
+      conSesion();
+      final r = await abrir(tester);
+      r.go('/events/e1/edit',
+          extra: EventModel(
+            id: 'e1',
+            nombre: 'Noche de Sones',
+            tipo: 'concierto',
+            fecha: DateTime(2030, 1, 1, 19),
+            lugar: 'Teatro Imperial',
+            artistasRelacionados: const [],
+            esDestacado: false,
+            esPasado: false,
+            estaSuscrito: false,
+            publicado: false,
+          ));
+      await cobdAsentar(tester, pasos: 12);
+      expect(ruta(r), '/events/e1/edit');
+    });
+
+    testWidgets('editar un evento sin el evento vuelve a Eventos',
+        (tester) async {
+      conSesion();
+      final r = await abrir(tester);
+      expect(await ir(tester, r, '/events/e1/edit'), '/events');
     });
 
     testWidgets('editar una obra musical sin la obra vuelve a Músicos',

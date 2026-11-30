@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../../core/providers/user_role_provider.dart';
@@ -11,6 +12,7 @@ import '../../../domain/event_model.dart';
 import '../../providers/events_provider.dart';
 import '../../widgets/eventos_ui.dart';
 import '../../../../../shared/widgets/dialogs/confirmar_accion.dart';
+import 'acciones_organizador.dart';
 import 'event_info_tile.dart';
 import 'evento_app_bar.dart';
 import 'evento_etiquetas.dart';
@@ -18,7 +20,7 @@ import 'evento_mapa.dart';
 
 const _eventBaseUrl = 'https://narinocultura.com/eventos';
 
-/// Detalle de un evento: datos, mapa, compartir e inscripción.
+/// Detalle de un evento: datos, mapa, compartir e inscripción. Quien lo organiza, además, lo edita o lo borra.
 class EventDetailView extends ConsumerStatefulWidget {
   const EventDetailView({super.key, required this.event});
 
@@ -31,6 +33,7 @@ class EventDetailView extends ConsumerStatefulWidget {
 class _EventDetailViewState extends ConsumerState<EventDetailView> {
   late bool _inscrito = widget.event.estaSuscrito;
   bool _loading = false;
+  bool _borrando = false;
 
   String get _url => '$_eventBaseUrl/${widget.event.id}';
 
@@ -123,11 +126,41 @@ class _EventDetailViewState extends ConsumerState<EventDetailView> {
     }
   }
 
+  void _editar() =>
+      context.push('/events/${widget.event.id}/edit', extra: widget.event);
+
+  Future<void> _borrar() async {
+    final ok = await confirmarAccion(
+      context,
+      titulo: '¿Borrar este evento?',
+      mensaje: 'Se quita del calendario y las personas inscritas dejan de '
+          'verlo. Esto no se puede deshacer.',
+      cancelar: 'Mantenerlo',
+      confirmar: 'Sí, borrar',
+      peligro: true,
+    );
+    if (!ok || !mounted) return;
+    setState(() => _borrando = true);
+    final borrado =
+        await ref.read(eventsProvider.notifier).borrarEvento(widget.event.id);
+    if (!mounted) return;
+    if (borrado) {
+      _snack('Evento borrado.');
+      context.go('/events');
+      return;
+    }
+    setState(() => _borrando = false);
+    _snack(ref.read(eventsProvider).errorMessage ??
+        'No se pudo borrar el evento.');
+  }
+
   @override
   Widget build(BuildContext context) {
     final nc = context.nc;
     final e = widget.event;
     final logueado = ref.watch(currentUserRoleProvider).valueOrNull != null;
+    final miId = ref.watch(currentUserIdProvider).valueOrNull;
+    final soyOrganizador = miId != null && e.organizadorId == miId;
     final coords = e.latitud != null && e.longitud != null;
 
     return Scaffold(
@@ -149,6 +182,15 @@ class _EventDetailViewState extends ConsumerState<EventDetailView> {
                     style: AppTypography.displayBlack(color: nc.textPrimary)
                         .copyWith(fontSize: 28, height: 1.12)),
               ),
+              if (soyOrganizador) ...[
+                const SizedBox(height: 16),
+                AccionesOrganizador(
+                  publicado: e.publicado,
+                  onEditar: _editar,
+                  onBorrar: _borrar,
+                  borrando: _borrando,
+                ),
+              ],
               const SizedBox(height: 20),
               EventInfoTile(
                 icon: Icons.event_rounded,

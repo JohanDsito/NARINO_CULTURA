@@ -102,6 +102,35 @@ class EventsRepository {
     }
   }
 
+  /// Guarda los cambios de un evento propio. [cambios] trae solo los campos que cambiaron.
+  Future<EventModel> updateEvent(
+    String id,
+    Map<String, String> cambios, {
+    List<int>? flyerBytes,
+    String? flyerNombre,
+  }) async {
+    try {
+      return EventModel.fromJson(await _service.updateEvent(id, cambios,
+          flyerBytes: flyerBytes, flyerNombre: flyerNombre));
+    } on DioException catch (e) {
+      throw _errorDeCambio(e);
+    }
+  }
+
+  Future<void> deleteEvent(String id) async {
+    try {
+      await _service.deleteEvent(id);
+    } on DioException catch (e) {
+      throw _errorDeCambio(e);
+    }
+  }
+
+  /// Al editar o borrar, el 403 viene del servidor (por ejemplo, el evento no es tuyo): se muestra su mensaje.
+  String _errorDeCambio(DioException e) => ApiError.message(e, byStatus: const {
+        401: 'Inicia sesión para continuar.',
+        404: 'Este evento ya no existe.',
+      });
+
   String _parseError(DioException e) => ApiError.message(e, byStatus: const {
         401: 'Inicia sesión para continuar.',
         403: 'Solo artistas y gestores culturales pueden publicar eventos.',

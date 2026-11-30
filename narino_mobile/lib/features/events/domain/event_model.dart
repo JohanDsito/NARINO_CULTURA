@@ -27,6 +27,9 @@ class EventModel {
   /// Enlace donde se compran las entradas (`ticket_url`), si el evento lo tiene.
   final String? ticketUrl;
 
+  /// Id de quien organiza el evento (`organizer.id`): solo esa persona lo edita o lo borra.
+  final String? organizadorId;
+
   const EventModel({
     required this.id,
     required this.nombre,
@@ -44,6 +47,7 @@ class EventModel {
     this.longitud,
     this.publicado = true,
     this.ticketUrl,
+    this.organizadorId,
   });
 
   factory EventModel.fromJson(Map<String, dynamic> json) {
@@ -103,6 +107,7 @@ class EventModel {
           .isBefore(DateTime.now()),
       publicado: json['is_published'] as bool? ?? true,
       ticketUrl: _urlNoVacia(json['ticket_url']),
+      organizadorId: _organizadorId(json['organizer']),
       estaSuscrito: json['is_registered'] as bool? ??
           json['esta_suscrito'] as bool? ??
           json['is_subscribed'] as bool? ??
@@ -112,6 +117,12 @@ class EventModel {
       longitud: parseJsonDouble(json['longitud']) ??
           parseJsonDouble(json['longitude']),
     );
+  }
+
+  /// `organizer` llega como objeto con su `id`; sin él, `null`.
+  static String? _organizadorId(Object? organizer) {
+    final id = organizer is Map ? organizer['id']?.toString() : null;
+    return (id == null || id.isEmpty) ? null : id;
   }
 
   /// El backend manda "" cuando no hay enlace: se normaliza a `null`.

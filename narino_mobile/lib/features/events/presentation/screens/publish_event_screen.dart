@@ -9,7 +9,9 @@ import '../../../../core/utils/enumerar.dart';
 import '../../../../shared/widgets/design/design.dart';
 import '../../../../shared/widgets/dialogs/confirmar_accion.dart';
 import '../../../../shared/widgets/dialogs/elegir_origen_foto.dart';
+import '../../domain/cambios_evento.dart';
 import '../../domain/error_afiche.dart';
+import '../../domain/event_model.dart';
 import '../../domain/event_suggestion.dart';
 import '../providers/events_provider.dart';
 import 'publish_event_screen/evento_afiche_section.dart';
@@ -19,9 +21,12 @@ import 'publish_event_screen/evento_entradas_section.dart';
 import 'publish_event_screen/evento_flyer_section.dart';
 import 'publish_event_screen/evento_tipo_section.dart';
 
-/// Publicar un evento en la agenda (acento tomate).
+/// Publicar un evento en la agenda (acento tomate) o, con [evento], editar uno propio que está en revisión.
 class PublishEventScreen extends ConsumerStatefulWidget {
-  const PublishEventScreen({super.key});
+  const PublishEventScreen({super.key, this.evento});
+
+  /// El evento que se edita; `null` para crear uno nuevo.
+  final EventModel? evento;
 
   @override
   ConsumerState<PublishEventScreen> createState() => _PublishEventScreenState();
@@ -51,10 +56,30 @@ class _PublishEventScreenState extends ConsumerState<PublishEventScreen> {
   // La foto del último afiche leído: si no se pone otra imagen, se sube como imagen del evento.
   List<int>? _aficheBytes;
   String? _aficheNombre;
+  // Al editar, la duración exacta del evento guardado: se conserva mientras nadie elija otra (los botones solo
+  // tienen duraciones redondas).
+  Duration? _duracionOriginal;
+
+  bool get _editando => widget.evento != null;
 
   @override
   void initState() {
     super.initState();
+    final e = widget.evento;
+    if (e != null) {
+      _nombreCtrl.text = e.nombre;
+      _lugarCtrl.text = e.lugar;
+      _descCtrl.text = e.descripcion ?? '';
+      _entradasCtrl.text = e.ticketUrl ?? '';
+      // La imagen no se precarga: sin enlace nuevo, el evento conserva la suya (como en la web)
+      _tipo = e.tipo;
+      _inicio = e.fecha.toLocal();
+      _duracionOriginal = duracionDe(e);
+      _duracion = duracionMasCercana(_duracionOriginal!);
+      // Lo guardado cuenta como "ya escrito": leer un afiche pregunta antes de reemplazarlo
+      _tipoTocado = true;
+      _duracionTocada = true;
+    }
     _flyerCtrl.addListener(() => setState(() {}));
   }
 
@@ -70,11 +95,17 @@ class _PublishEventScreenState extends ConsumerState<PublishEventScreen> {
 
   Future<void> _elegirFecha() async {
     final now = DateTime.now();
+    // El calendario va de hoy a tres años. Una fecha ya pasada (la de un evento guardado o la que leyó la IA)
+    // abre en hoy, y una posterior estira el final hasta ella: fuera del rango, el calendario no abre.
+    final inicio = _inicio;
+    final ultimo = DateTime(now.year + 3);
     final date = await showDatePicker(
       context: context,
       firstDate: now,
-      lastDate: DateTime(now.year + 3),
-      initialDate: _inicio ?? now,
+      lastDate: inicio != null && inicio.isAfter(ultimo) ? inicio : ultimo,
+      initialDate: inicio == null || inicio.isBefore(DateUtils.dateOnly(now))
+          ? now
+          : inicio,
     );
     if (!mounted || date == null) return;
     final time = await showTimePicker(
@@ -185,6 +216,7 @@ class _PublishEventScreenState extends ConsumerState<PublishEventScreen> {
       if (duracionLeida != null && llenar(_duracionTocada)) {
         _duracion = duracionLeida;
         _duracionTocada = true;
+        _duracionOriginal = null;
       }
       final conservo = distintos.isNotEmpty && !reemplazar;
       final queHicimos = conservo
@@ -203,6 +235,8 @@ class _PublishEventScreenState extends ConsumerState<PublishEventScreen> {
     FocusScope.of(context).unfocus();
     setState(() => _intentado = true);
     if (!_formKey.currentState!.validate() || _inicio == null) return;
+    final original = widget.evento;
+    if (original != null) return _guardarCambios(original);
 
     final role = await ref.read(currentUserRoleProvider.future);
     // Gestores y admin publican directo; los artistas quedan en borrador.
@@ -240,11 +274,51 @@ class _PublishEventScreenState extends ConsumerState<PublishEventScreen> {
     }
   }
 
+  /// `PATCH` con solo lo que cambió; si no cambió nada, lo dice y no llama al servidor.
+  Future<void> _guardarCambios(EventModel original) async {
+    final cambios = cambiosDelEvento(
+      original,
+      nombre: _nombreCtrl.text.trim(),
+      tipo: _tipo,
+      lugar: _lugarCtrl.text.trim(),
+      descripcion: _descCtrl.text.trim(),
+      imagenUrl: _flyerCtrl.text.trim(),
+      entradasUrl: _entradasCtrl.text.trim(),
+      inicio: _inicio!,
+      duracion: _duracionOriginal ?? _duracion,
+    );
+    final messenger = ScaffoldMessenger.of(context);
+    if (cambios.isEmpty && !_usaFotoDelAfiche) {
+      messenger.showSnackBar(
+          const SnackBar(content: Text('No cambiaste nada.')));
+      return;
+    }
+    setState(() => _enviando = true);
+    final ok = await ref.read(eventsProvider.notifier).actualizarEvento(
+          original.id,
+          cambios,
+          flyerBytes: _usaFotoDelAfiche ? _aficheBytes : null,
+          flyerNombre: _usaFotoDelAfiche ? _aficheNombre : null,
+        );
+    if (!mounted) return;
+    setState(() => _enviando = false);
+    if (ok) {
+      ref.invalidate(eventDetailProvider(original.id));
+      messenger.showSnackBar(
+          const SnackBar(content: Text('Guardamos los cambios del evento.')));
+      context.pop();
+    } else {
+      final err = ref.read(eventsProvider).errorMessage;
+      messenger.showSnackBar(SnackBar(
+          content: Text(err ?? 'No se pudieron guardar los cambios.')));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final nc = context.nc;
     final role = ref.watch(currentUserRoleProvider).valueOrNull;
-    final esBorrador = !(role == 'gestor' || role == 'admin');
+    final esBorrador = !_editando && !(role == 'gestor' || role == 'admin');
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -252,7 +326,7 @@ class _PublishEventScreenState extends ConsumerState<PublishEventScreen> {
           icon: const Icon(Icons.close_rounded),
           onPressed: () => context.pop(),
         ),
-        title: const Text('Nuevo evento'),
+        title: Text(_editando ? 'Editar evento' : 'Nuevo evento'),
       ),
       body: Form(
         key: _formKey,
@@ -298,10 +372,11 @@ class _PublishEventScreenState extends ConsumerState<PublishEventScreen> {
               onDuracion: (d) => setState(() {
                 _duracion = d;
                 _duracionTocada = true;
+                _duracionOriginal = null;
               }),
             ),
             const SizedBox(height: 16),
-            EventoFlyerSection(flyer: _flyerCtrl),
+            EventoFlyerSection(flyer: _flyerCtrl, editando: _editando),
             const SizedBox(height: 16),
             EventoEntradasSection(entradas: _entradasCtrl),
           ],
@@ -309,8 +384,12 @@ class _PublishEventScreenState extends ConsumerState<PublishEventScreen> {
       ),
       bottomNavigationBar: NcGlassBottomBar(
         child: NcPrimaryButton(
-          label: esBorrador ? 'Guardar borrador' : 'Publicar en la agenda',
-          icon: esBorrador ? Icons.save_outlined : Icons.campaign_outlined,
+          label: _editando
+              ? 'Guardar cambios'
+              : (esBorrador ? 'Guardar borrador' : 'Publicar en la agenda'),
+          icon: _editando || esBorrador
+              ? Icons.save_outlined
+              : Icons.campaign_outlined,
           loading: _enviando,
           onPressed: _submit,
         ),
