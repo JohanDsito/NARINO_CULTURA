@@ -120,6 +120,18 @@ class OwnMusicalWorksTests(APITestCase):
         work.refresh_from_db()
         self.assertEqual(work.views_count, 3)
 
+    def test_register_view_counts_works_of_other_musicians(self):
+        other = MusicalWorkFactory(views_count=0)
+        self.assertEqual(self.client.post(f"{self.URL}{other.id}/view/").status_code, 200)
+        other.refresh_from_db()
+        self.assertEqual(other.views_count, 1)
+
+    def test_register_view_unknown_or_invalid_id_is_404(self):
+        for pk in ("00000000-0000-0000-0000-000000000000", "no-es-un-uuid"):
+            response = self.client.post(f"{self.URL}{pk}/view/")
+            self.assertEqual(response.status_code, 404, pk)
+            self.assertEqual(response.data["detail"], "Obra no encontrada.")
+
     def test_requires_authentication(self):
         self.client.force_authenticate(user=None)
         self.assertEqual(self.client.get(self.URL).status_code, 401)
