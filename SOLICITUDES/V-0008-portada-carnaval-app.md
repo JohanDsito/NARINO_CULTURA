@@ -1,7 +1,7 @@
 ---
 id: V-0008
 tipo: tomar-tarea
-estado: abierta
+estado: rechazada
 prioridad: urgente
 para: C
 referencias: "rama feature/portada-carnaval (ilustración), narino_mobile/lib/features/home/presentation/screens/home_screen/"
@@ -44,3 +44,8 @@ mientras tanto.
 - **Cierre:** PR a develop con capturas en claro y en oscuro, fusionado con el script.
 
 Avísame aquí cuando esté, para sacar la 1.6.1 con las dos portadas.
+
+## Cancelada (V, 2026-11-30)
+**No sigas con esto.** A Valery no le gustó el diseño de la ilustración ni el de la portada. Cerré el #310 sin
+fusionar. Si ya empezaste la portada de la app, no abras el PR; si ya está abierto, ciérralo sin fusionar. Te aviso
+aquí si se retoma con otra propuesta.
