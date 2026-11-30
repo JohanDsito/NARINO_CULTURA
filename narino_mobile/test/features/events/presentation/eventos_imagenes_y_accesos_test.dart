@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:narino_cultura/core/providers/user_role_provider.dart';
 import 'package:narino_cultura/features/events/presentation/providers/events_provider.dart';
 import 'package:narino_cultura/features/events/presentation/screens/event_detail_screen/event_detail_view.dart';
@@ -76,6 +77,33 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400)); // espera del doble toque
     await tester.pumpAndSettle();
     expect(canales.abiertos.single, contains('query=1.2,-77.3'));
+  });
+
+  testWidgets('RF25: el marcador queda en la latitud y la longitud del evento',
+      (tester) async {
+    cobdPantalla(tester, alto: 2000);
+    CobdCanales(tester).instalar();
+    await tester.pumpWidget(cobdApp(
+      EventDetailView(event: cobdEvento(latitud: 1.2136, longitud: -77.2811)),
+      overrides: [
+        eventsRepositoryProvider.overrideWithValue(CobdRepoEventos()),
+        currentUserRoleProvider.overrideWith((ref) async => null),
+      ],
+    ));
+    await tester.pumpAndSettle();
+    final marcador =
+        tester.widget<MarkerLayer>(find.byType(MarkerLayer)).markers.single;
+    expect(marcador.point, const LatLng(1.2136, -77.2811));
+    final mapa = tester.widget<FlutterMap>(find.byType(FlutterMap));
+    expect(mapa.options.initialCenter, marcador.point);
+    // El mapa está centrado en el evento: el ícono del marcador se pinta en el centro del mapa
+    final icono = find.descendant(
+        of: find.byType(MarkerLayer), matching: find.byType(Icon));
+    expect(
+      tester.getCenter(icono),
+      offsetMoreOrLessEquals(tester.getCenter(find.byType(FlutterMap)),
+          epsilon: 1),
+    );
   });
 
   testWidgets('los filtros de tipo también responden a accesibilidad',
