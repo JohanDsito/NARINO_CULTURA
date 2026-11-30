@@ -131,6 +131,16 @@ El servicio de IA implementa una **cadena de estrategias con fallback**:
 
 El componente que llama al servicio no necesita saber cuál estrategia se usó. Esto garantiza disponibilidad del feature incluso cuando los servicios externos fallan.
 
+#### Patrones en los clientes web y móvil
+La web (React) y la app (Flutter) siguen una organización por tipo de archivo (páginas, componentes, servicios y hooks), con una capa de piezas compartidas: en la web, `components/forms`, `components/data`, `components/profile`, `hooks/` y `api/`; en la app, `shared/widgets/design`, `core/network` y `core/utils`.
+
+- **Adapter:** el backend responde unas veces con una lista y otras con una página de resultados. `api/paginated.ts` en la web y `core/network/paginado.dart` en la app convierten las dos formas en una sola, también ante una respuesta vacía.
+- **Contenedor y presentación (web):** la página obtiene los datos y ejecuta los cambios, y el componente solo los muestra. Por ejemplo, el editor de obras musicales, los perfiles públicos y las tarjetas de los paneles.
+- **Hooks personalizados (web):** `useProfileImageUpload` y `useWorkViewCounter` guardan en un solo lugar un comportamiento con estado que se repetía en varias pantallas.
+- **Composición de componentes:** una pieza común define la estructura y cada pantalla aporta su contenido. En la web, `FormField`, `AuthPageLayout` y `TableHeaderCells`; en la app, `NcSearchField`, `NcGlassBottomBar` y `NcEmptyState`.
+- **Tabla de configuración:** cada tipo tiene su nombre, ícono y color en una sola entrada, con un valor de respaldo, así que un tipo desconocido no rompe la pantalla. En la app, los tipos de evento (`TipoEventoUi`); en la web, los tipos de aviso.
+- **Fuente única:** el formato del dinero (`formatCOP`), el estilo de los encabezados de tabla y las constantes de rutas (`ROUTES`) existen una sola vez, para que las copias de una regla no terminen comportándose distinto.
+
 ### 3.3 Autenticación y Seguridad
 
 #### JSON Web Tokens (JWT)
