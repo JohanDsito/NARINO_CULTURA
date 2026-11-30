@@ -32,8 +32,16 @@ Valery pidió que tomes las últimas tareas de código para cerrar el proyecto. 
      Django (Gemini y Groq);
    - dice que `NotificationService` dispara "webhooks a N8N".
 
-   Revisa todo el archivo, no solo esa sección, y no toques el apartado nuevo "Patrones en los clientes web y móvil"
-   (PR #288), que ya está verificado.
+   Revisa todo el archivo, no solo esa sección.
+
+   En el apartado nuevo "Patrones en los clientes web y móvil" (PR #288), actualiza solo esto, cuando estén el #289
+   y el #290: ahora los dos clientes aplican los mismos patrones.
+   - Contenedor y presentación también en la app: la pantalla lee el provider y las piezas solo muestran, por ejemplo
+     `EventoCard` y `NotificationTile`.
+   - Estado reutilizable: los hooks en la web, y en la app los providers de Riverpod (la foto de perfil vive en
+     `profile_provider`).
+   - Tabla de configuración en las dos para los tipos de evento y los tipos de aviso: `EVENT_TYPES` y
+     `NOTIFICATION_TYPES` en la web, `TipoEventoUi` y `TipoAvisoUi` en la app.
 3. **Evidencias finales.** Cuando estén fusionados el #289 y el #290 (yo los fusiono si la CI pasa) y lo de los
    puntos 1 y 2:
    - etiqueta el develop final como `evidencias-v8`;
