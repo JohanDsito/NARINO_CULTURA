@@ -1,0 +1,420 @@
+Resolving dependencies...
+Downloading packages...
+  cached_network_image 3.4.1 (4.0.7 available)
+  cached_network_image_platform_interface 4.1.1 (5.0.4 available)
+  cached_network_image_web 1.3.1 (2.0.5 available)
+  cli_util 0.4.2 (0.6.2 available)
+  clock 1.1.2 (1.1.3 available)
+  cross_file 0.3.5+2 (0.4.0 available)
+  crypto 3.0.7 (3.0.8 available)
+  dbus 0.8.0 (0.8.1 available)
+  dio 5.9.2 (5.11.1 available)
+  dio_web_adapter 2.1.2 (2.2.2 available)
+  file_selector_linux 0.9.4 (0.9.4+1 available)
+  file_selector_macos 0.9.5 (0.9.5+2 available)
+  file_selector_windows 0.9.3+5 (0.9.3+6 available)
+  flutter_cache_manager 3.4.1 (3.5.0 available)
+  flutter_lints 3.0.2 (6.0.0 available)
+  flutter_map 6.2.1 (8.3.2 available)
+  flutter_plugin_android_lifecycle 2.0.34 (2.0.35 available)
+  flutter_riverpod 2.6.1 (3.5.0 available)
+  flutter_secure_storage 9.2.4 (11.2.0 available)
+  flutter_secure_storage_linux 1.2.3 (3.0.3 available)
+  flutter_secure_storage_macos 3.1.3 (4.0.0 available)
+  flutter_secure_storage_platform_interface 1.1.2 (2.1.1 available)
+  flutter_secure_storage_web 1.2.1 (2.1.1 available)
+  flutter_secure_storage_windows 3.1.2 (4.2.2 available)
+  go_router 13.2.5 (18.1.5 available)
+  google_fonts 6.3.3 (9.0.0 available)
+  html 0.15.6 (0.15.7 available)
+  image_picker 1.2.1 (1.2.4 available)
+  image_picker_android 0.8.13+16 (0.8.13+25 available)
+  image_picker_ios 0.8.13+3 (0.8.13+16 available)
+  image_picker_platform_interface 2.11.1 (2.11.2 available)
+  intl 0.19.0 (0.20.3 available)
+  js 0.6.7 (0.7.2 available)
+  json_annotation 4.11.0 (4.12.0 available)
+  latlong2 0.9.1 (0.10.1 available)
+  lints 3.0.0 (6.1.0 available)
+  logger 2.7.0 (2.8.0 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.0 (1.19.0 available)
+  mgrs_dart 2.0.0 (3.0.0 available)
+  mime 2.0.0 (2.1.0 available)
+  octo_image 2.1.0 (2.1.5 available)
+  path_provider 2.1.5 (2.1.6 available)
+  path_provider_android 2.2.23 (2.3.1 available)
+  path_provider_foundation 2.5.1 (2.6.0 available)
+  path_provider_linux 2.2.1 (2.2.2 available)
+  path_provider_platform_interface 2.1.2 (2.1.3 available)
+  petitparser 7.0.2 (7.1.0 available)
+  platform 3.1.6 (3.2.0 available)
+  process 5.0.5 (5.0.6 available)
+  proj4dart 2.1.0 (3.0.1 available)
+  riverpod 2.6.1 (3.5.0 available)
+  share_plus 10.1.4 (13.3.1 available)
+  share_plus_platform_interface 5.0.2 (7.2.0 available)
+  sqflite 2.4.2 (2.4.6 available)
+  sqflite_android 2.4.2+2 (2.4.6 available)
+  sqflite_common 2.5.6 (2.5.17 available)
+  sqflite_darwin 2.4.2 (2.4.6 available)
+  sqflite_platform_interface 2.4.0 (2.4.4 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  synchronized 3.4.0 (3.6.1+1 available)
+  test_api 0.7.11 (0.7.15 available)
+  unicode 0.3.1 (1.1.9 available)
+  url_launcher 6.3.2 (6.3.3 available)
+  url_launcher_android 6.3.29 (6.3.35 available)
+  url_launcher_ios 6.3.6 (6.4.2 available)
+  url_launcher_linux 3.2.2 (3.2.3 available)
+  url_launcher_macos 3.2.5 (3.2.6 available)
+  url_launcher_web 2.4.1 (2.4.3 available)
+  url_launcher_windows 3.1.5 (3.1.6 available)
+  uuid 4.5.3 (4.6.0 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.1.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+  web_socket_channel 2.4.0 (3.0.3 available)
+  webdriver 3.1.0 (3.2.0 available)
+  win32 5.15.0 (6.4.0 available)
+  xml 6.6.1 (7.1.0 available)
+  yaml 3.1.3 (3.1.4 available)
+Got dependencies!
+80 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading <repo>/narino_mobile/integration_test/integration_test.dart
+Running Gradle task 'assembleDebug'...                          
+WARNING: Your Android app project: app located at: C:\Users\nicky\Documents\PROYECTOS_OCTAVO_SEMESTRE\NARINO_CULTURA\wt\pruebas\narino_mobile\android\app\build.gradle.kts
+applies the Kotlin Gradle Plugin, which will cause build failures in future versions of Flutter. 
+Please migrate your app to Built-in Kotlin using this guide: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-app-developers
+
+WARNING: Your app uses the following plugins that apply Kotlin Gradle Plugin (KGP): share_plus
+Future versions of Flutter will fail to build if your app uses plugins that apply KGP.
+
+Please check the changelogs of these plugins and upgrade to a version that supports Built-in Kotlin.
+If no such version exists, report the issue to the plugin. If necessary, here is a guide on filing 
+an issue against a plugin: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-app-developers#report-incompatible-kotlin-gradle-plugin-usage-to-plugin-authors
+
+If you are a plugin author, please migrate your plugin to Built-in Kotlin using this guide: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-plugin-authors
+Running Gradle task 'assembleDebug'...                             75,1s
+√ Built build\app\outputs\flutter-apk\app-debug.apk
+Installing build\app\outputs\flutter-apk\app-debug.apk...           5,6s
+00:00 +0: Autenticación MO-IN-01: Login exitoso con credenciales válidas
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: at least one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "Iniciar sesión": []>
+   Which: means none were found but some were expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure>.<anonymous closure> (<repo>/narino_mobile/integration_test/integration_test.dart:92:9)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  <repo>/narino_mobile/integration_test/integration_test.dart line 92
+The test description was:
+  MO-IN-01: Login exitoso con credenciales válidas
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:09 +0 -1: Autenticación MO-IN-01: Login exitoso con credenciales válidas [E]
+  Test failed. See exception logs above.
+  The test description was: MO-IN-01: Login exitoso con credenciales válidas
+  
+00:09 +0 -1: Autenticación MO-IN-02: Login fallido con credenciales incorrectas muestra error
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following LateError was thrown running a test:
+LateInitializationError: Field '_dio@1018187702' has already been initialized.
+
+When the exception was thrown, this was the stack:
+#0      LateError._throwFieldAlreadyInitialized (dart:_internal-patch/internal_patch.dart:210:5)
+#1      ApiClient._dio= (package:narino_cultura/core/network/api_client.dart)
+#2      ApiClient.init (package:narino_cultura/core/network/api_client.dart:20:5)
+#3      prepararArranque (package:narino_cultura/bootstrap.dart:19:22)
+<asynchronous suspension>
+#4      main (package:narino_cultura/main.dart:8:3)
+<asynchronous suspension>
+
+The test description was:
+  MO-IN-02: Login fallido con credenciales incorrectas muestra error
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:09 +0 -2: Autenticación MO-IN-02: Login fallido con credenciales incorrectas muestra error [E]
+  Test failed. See exception logs above.
+  The test description was: MO-IN-02: Login fallido con credenciales incorrectas muestra error
+  
+  'package:flutter_test/src/binding.dart': Failed assertion: line 3081 pos 12: '_pendingFrame == null': is not true.
+  dart:core                                                                                                    _AssertionError._throwNew
+  package:flutter_test/src/binding.dart 3081:12                                                                LiveTestWidgetsFlutterBinding.postTest
+  ===== asynchronous gap ===========================
+  package:stream_channel                                                                                       _GuaranteeSink.add
+  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  
+00:09 +0 -2: Autenticación MO-IN-03: Registro de nuevo usuario navega al home
+00:09 +0 -3: Autenticación MO-IN-03: Registro de nuevo usuario navega al home [E]
+  'package:flutter_test/src/binding.dart': Failed assertion: line 3056 pos 12: '!inTest': is not true.
+  dart:core                                                                                                    _AssertionError._throwNew
+  package:flutter_test/src/binding.dart 3056:12                                                                LiveTestWidgetsFlutterBinding.runTest
+  package:integration_test/integration_test.dart 237:17                                                        IntegrationTestWidgetsFlutterBinding.runTest
+  package:flutter_test/src/widget_tester.dart 184:24                                                           testWidgets.<fn>
+  ===== asynchronous gap ===========================
+  package:stream_channel                                                                                       _GuaranteeSink.add
+  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  
+  'package:flutter_test/src/binding.dart': Failed assertion: line 3081 pos 12: '_pendingFrame == null': is not true.
+  dart:core                                                                                                    _AssertionError._throwNew
+  package:flutter_test/src/binding.dart 3081:12                                                                LiveTestWidgetsFlutterBinding.postTest
+  ===== asynchronous gap ===========================
+  package:stream_channel                                                                                       _GuaranteeSink.add
+  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  
+00:09 +0 -3: Funcionalidades autenticadas (setUpAll)
+✅ Login programático exitoso
+00:10 +0 -3: Funcionalidades autenticadas MO-IN-04: Catálogo de obras carga resultados del backend
+00:10 +0 -4: Funcionalidades autenticadas MO-IN-04: Catálogo de obras carga resultados del backend [E]
+  'package:flutter_test/src/binding.dart': Failed assertion: line 3056 pos 12: '!inTest': is not true.
+  dart:core                                                                                                    _AssertionError._throwNew
+  package:flutter_test/src/binding.dart 3056:12                                                                LiveTestWidgetsFlutterBinding.runTest
+  package:integration_test/integration_test.dart 237:17                                                        IntegrationTestWidgetsFlutterBinding.runTest
+  package:flutter_test/src/widget_tester.dart 184:24                                                           testWidgets.<fn>
+  ===== asynchronous gap ===========================
+  package:stream_channel                                                                                       _GuaranteeSink.add
+  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  
+  'package:flutter_test/src/binding.dart': Failed assertion: line 3081 pos 12: '_pendingFrame == null': is not true.
+  dart:core                                                                                                    _AssertionError._throwNew
+  package:flutter_test/src/binding.dart 3081:12                                                                LiveTestWidgetsFlutterBinding.postTest
+  ===== asynchronous gap ===========================
+  package:stream_channel                                                                                       _GuaranteeSink.add
+  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  
+00:10 +0 -4: Funcionalidades autenticadas MO-IN-05: Búsqueda en catálogo filtra por texto
+00:10 +0 -5: Funcionalidades autenticadas MO-IN-05: Búsqueda en catálogo filtra por texto [E]
+  'package:flutter_test/src/binding.dart': Failed assertion: line 3056 pos 12: '!inTest': is not true.
+  dart:core                                                                                                    _AssertionError._throwNew
+  package:flutter_test/src/binding.dart 3056:12                                                                LiveTestWidgetsFlutterBinding.runTest
+  package:integration_test/integration_test.dart 237:17                                                        IntegrationTestWidgetsFlutterBinding.runTest
+  package:flutter_test/src/widget_tester.dart 184:24                                                           testWidgets.<fn>
+  ===== asynchronous gap ===========================
+  package:stream_channel                                                                                       _GuaranteeSink.add
+  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  
+  'package:flutter_test/src/binding.dart': Failed assertion: line 3081 pos 12: '_pendingFrame == null': is not true.
+  dart:core                                                                                                    _AssertionError._throwNew
+  package:flutter_test/src/binding.dart 3081:12                                                                LiveTestWidgetsFlutterBinding.postTest
+  ===== asynchronous gap ===========================
+  package:stream_channel                                                                                       _GuaranteeSink.add
+  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  
+00:10 +0 -5: Funcionalidades autenticadas MO-IN-06: Filtro por categoría actualiza el listado
+00:10 +0 -6: Funcionalidades autenticadas MO-IN-06: Filtro por categoría actualiza el listado [E]
+  'package:flutter_test/src/binding.dart': Failed assertion: line 3056 pos 12: '!inTest': is not true.
+  dart:core                                                                                                    _AssertionError._throwNew
+  package:flutter_test/src/binding.dart 3056:12                                                                LiveTestWidgetsFlutterBinding.runTest
+  package:integration_test/integration_test.dart 237:17                                                        IntegrationTestWidgetsFlutterBinding.runTest
+  package:flutter_test/src/widget_tester.dart 184:24                                                           testWidgets.<fn>
+  ===== asynchronous gap ===========================
+  package:stream_channel                                                                                       _GuaranteeSink.add
+  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  
+  'package:flutter_test/src/binding.dart': Failed assertion: line 3081 pos 12: '_pendingFrame == null': is not true.
+  dart:core                                                                                                    _AssertionError._throwNew
+  package:flutter_test/src/binding.dart 3081:12                                                                LiveTestWidgetsFlutterBinding.postTest
+  ===== asynchronous gap ===========================
+  package:stream_channel                                                                                       _GuaranteeSink.add
+  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  
+00:10 +0 -6: Funcionalidades autenticadas MO-IN-07: Detalle de obra es accesible desde el catálogo
+00:10 +0 -7: Funcionalidades autenticadas MO-IN-07: Detalle de obra es accesible desde el catálogo [E]
+  'package:flutter_test/src/binding.dart': Failed assertion: line 3056 pos 12: '!inTest': is not true.
+  dart:core                                                                                                    _AssertionError._throwNew
+  package:flutter_test/src/binding.dart 3056:12                                                                LiveTestWidgetsFlutterBinding.runTest
+  package:integration_test/integration_test.dart 237:17                                                        IntegrationTestWidgetsFlutterBinding.runTest
+  package:flutter_test/src/widget_tester.dart 184:24                                                           testWidgets.<fn>
+  ===== asynchronous gap ===========================
+  package:stream_channel                                                                                       _GuaranteeSink.add
+  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  
+  'package:flutter_test/src/binding.dart': Failed assertion: line 3081 pos 12: '_pendingFrame == null': is not true.
+  dart:core                                                                                                    _AssertionError._throwNew
+  package:flutter_test/src/binding.dart 3081:12                                                                LiveTestWidgetsFlutterBinding.postTest
+  ===== asynchronous gap ===========================
+  package:stream_channel                                                                                       _GuaranteeSink.add
+  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  
+00:10 +0 -7: Funcionalidades autenticadas MO-IN-08: Marcar/desmarcar favorito en una obra
+00:10 +0 -8: Funcionalidades autenticadas MO-IN-08: Marcar/desmarcar favorito en una obra [E]
+  'package:flutter_test/src/binding.dart': Failed assertion: line 3056 pos 12: '!inTest': is not true.
+  dart:core                                                                                                    _AssertionError._throwNew
+  package:flutter_test/src/binding.dart 3056:12                                                                LiveTestWidgetsFlutterBinding.runTest
+  package:integration_test/integration_test.dart 237:17                                                        IntegrationTestWidgetsFlutterBinding.runTest
+  package:flutter_test/src/widget_tester.dart 184:24                                                           testWidgets.<fn>
+  ===== asynchronous gap ===========================
+  package:stream_channel                                                                                       _GuaranteeSink.add
+  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  
+  'package:flutter_test/src/binding.dart': Failed assertion: line 3081 pos 12: '_pendingFrame == null': is not true.
+  dart:core                                                                                                    _AssertionError._throwNew
+  package:flutter_test/src/binding.dart 3081:12                                                                LiveTestWidgetsFlutterBinding.postTest
+  ===== asynchronous gap ===========================
+  package:stream_channel                                                                                       _GuaranteeSink.add
+  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  
+00:10 +0 -8: Funcionalidades autenticadas MO-IN-09: Agregar obra al carrito desde el detalle
+00:10 +0 -9: Funcionalidades autenticadas MO-IN-09: Agregar obra al carrito desde el detalle [E]
+  'package:flutter_test/src/binding.dart': Failed assertion: line 3056 pos 12: '!inTest': is not true.
+  dart:core                                                                                                    _AssertionError._throwNew
+  package:flutter_test/src/binding.dart 3056:12                                                                LiveTestWidgetsFlutterBinding.runTest
+  package:integration_test/integration_test.dart 237:17                                                        IntegrationTestWidgetsFlutterBinding.runTest
+  package:flutter_test/src/widget_tester.dart 184:24                                                           testWidgets.<fn>
+  ===== asynchronous gap ===========================
+  package:stream_channel                                                                                       _GuaranteeSink.add
+  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  
+  'package:flutter_test/src/binding.dart': Failed assertion: line 3081 pos 12: '_pendingFrame == null': is not true.
+  dart:core                                                                                                    _AssertionError._throwNew
+  package:flutter_test/src/binding.dart 3081:12                                                                LiveTestWidgetsFlutterBinding.postTest
+  ===== asynchronous gap ===========================
+  package:stream_channel                                                                                       _GuaranteeSink.add
+  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  
+00:10 +0 -9: Funcionalidades autenticadas MO-IN-10: Carrito de compras es accesible desde la Tienda
+00:10 +0 -10: Funcionalidades autenticadas MO-IN-10: Carrito de compras es accesible desde la Tienda [E]
+  'package:flutter_test/src/binding.dart': Failed assertion: line 3056 pos 12: '!inTest': is not true.
+  dart:core                                                                                                    _AssertionError._throwNew
+  package:flutter_test/src/binding.dart 3056:12                                                                LiveTestWidgetsFlutterBinding.runTest
+  package:integration_test/integration_test.dart 237:17                                                        IntegrationTestWidgetsFlutterBinding.runTest
+  package:flutter_test/src/widget_tester.dart 184:24                                                           testWidgets.<fn>
+  ===== asynchronous gap ===========================
+  package:stream_channel                                                                                       _GuaranteeSink.add
+  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  
+  'package:flutter_test/src/binding.dart': Failed assertion: line 3081 pos 12: '_pendingFrame == null': is not true.
+  dart:core                                                                                                    _AssertionError._throwNew
+  package:flutter_test/src/binding.dart 3081:12                                                                LiveTestWidgetsFlutterBinding.postTest
+  ===== asynchronous gap ===========================
+  package:stream_channel                                                                                       _GuaranteeSink.add
+  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  
+00:11 +0 -10: Funcionalidades autenticadas MO-IN-11: Listado de eventos culturales carga desde el backend
+00:11 +0 -11: Funcionalidades autenticadas MO-IN-11: Listado de eventos culturales carga desde el backend [E]
+  'package:flutter_test/src/binding.dart': Failed assertion: line 3056 pos 12: '!inTest': is not true.
+  dart:core                                                                                                    _AssertionError._throwNew
+  package:flutter_test/src/binding.dart 3056:12                                                                LiveTestWidgetsFlutterBinding.runTest
+  package:integration_test/integration_test.dart 237:17                                                        IntegrationTestWidgetsFlutterBinding.runTest
+  package:flutter_test/src/widget_tester.dart 184:24                                                           testWidgets.<fn>
+  ===== asynchronous gap ===========================
+  package:stream_channel                                                                                       _GuaranteeSink.add
+  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  
+  'package:flutter_test/src/binding.dart': Failed assertion: line 3081 pos 12: '_pendingFrame == null': is not true.
+  dart:core                                                                                                    _AssertionError._throwNew
+  package:flutter_test/src/binding.dart 3081:12                                                                LiveTestWidgetsFlutterBinding.postTest
+  ===== asynchronous gap ===========================
+  package:stream_channel                                                                                       _GuaranteeSink.add
+  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  
+00:11 +0 -11: Funcionalidades autenticadas MO-IN-12: Detalle de evento es accesible desde la agenda
+00:11 +0 -12: Funcionalidades autenticadas MO-IN-12: Detalle de evento es accesible desde la agenda [E]
+  'package:flutter_test/src/binding.dart': Failed assertion: line 3056 pos 12: '!inTest': is not true.
+  dart:core                                                                                                    _AssertionError._throwNew
+  package:flutter_test/src/binding.dart 3056:12                                                                LiveTestWidgetsFlutterBinding.runTest
+  package:integration_test/integration_test.dart 237:17                                                        IntegrationTestWidgetsFlutterBinding.runTest
+  package:flutter_test/src/widget_tester.dart 184:24                                                           testWidgets.<fn>
+  ===== asynchronous gap ===========================
+  package:stream_channel                                                                                       _GuaranteeSink.add
+  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  
+  'package:flutter_test/src/binding.dart': Failed assertion: line 3081 pos 12: '_pendingFrame == null': is not true.
+  dart:core                                                                                                    _AssertionError._throwNew
+  package:flutter_test/src/binding.dart 3081:12                                                                LiveTestWidgetsFlutterBinding.postTest
+  ===== asynchronous gap ===========================
+  package:stream_channel                                                                                       _GuaranteeSink.add
+  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  
+00:11 +0 -12: Funcionalidades autenticadas MO-IN-13: Listado de subastas activas carga desde el backend
+00:11 +0 -13: Funcionalidades autenticadas MO-IN-13: Listado de subastas activas carga desde el backend [E]
+  'package:flutter_test/src/binding.dart': Failed assertion: line 3056 pos 12: '!inTest': is not true.
+  dart:core                                                                                                    _AssertionError._throwNew
+  package:flutter_test/src/binding.dart 3056:12                                                                LiveTestWidgetsFlutterBinding.runTest
+  package:integration_test/integration_test.dart 237:17                                                        IntegrationTestWidgetsFlutterBinding.runTest
+  package:flutter_test/src/widget_tester.dart 184:24                                                           testWidgets.<fn>
+  ===== asynchronous gap ===========================
+  package:stream_channel                                                                                       _GuaranteeSink.add
+  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  
+  'package:flutter_test/src/binding.dart': Failed assertion: line 3081 pos 12: '_pendingFrame == null': is not true.
+  dart:core                                                                                                    _AssertionError._throwNew
+  package:flutter_test/src/binding.dart 3081:12                                                                LiveTestWidgetsFlutterBinding.postTest
+  ===== asynchronous gap ===========================
+  package:stream_channel                                                                                       _GuaranteeSink.add
+  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  
+00:11 +0 -13: Funcionalidades autenticadas MO-IN-14: Perfil propio muestra nombre de usuario
+00:11 +0 -14: Funcionalidades autenticadas MO-IN-14: Perfil propio muestra nombre de usuario [E]
+  'package:flutter_test/src/binding.dart': Failed assertion: line 3056 pos 12: '!inTest': is not true.
+  dart:core                                                                                                    _AssertionError._throwNew
+  package:flutter_test/src/binding.dart 3056:12                                                                LiveTestWidgetsFlutterBinding.runTest
+  package:integration_test/integration_test.dart 237:17                                                        IntegrationTestWidgetsFlutterBinding.runTest
+  package:flutter_test/src/widget_tester.dart 184:24                                                           testWidgets.<fn>
+  ===== asynchronous gap ===========================
+  package:stream_channel                                                                                       _GuaranteeSink.add
+  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  
+  'package:flutter_test/src/binding.dart': Failed assertion: line 3081 pos 12: '_pendingFrame == null': is not true.
+  dart:core                                                                                                    _AssertionError._throwNew
+  package:flutter_test/src/binding.dart 3081:12                                                                LiveTestWidgetsFlutterBinding.postTest
+  ===== asynchronous gap ===========================
+  package:stream_channel                                                                                       _GuaranteeSink.add
+  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  
+00:11 +0 -14: Funcionalidades autenticadas MO-IN-15: Centro de notificaciones es accesible
+00:11 +0 -15: Funcionalidades autenticadas MO-IN-15: Centro de notificaciones es accesible [E]
+  'package:flutter_test/src/binding.dart': Failed assertion: line 3056 pos 12: '!inTest': is not true.
+  dart:core                                                                                                    _AssertionError._throwNew
+  package:flutter_test/src/binding.dart 3056:12                                                                LiveTestWidgetsFlutterBinding.runTest
+  package:integration_test/integration_test.dart 237:17                                                        IntegrationTestWidgetsFlutterBinding.runTest
+  package:flutter_test/src/widget_tester.dart 184:24                                                           testWidgets.<fn>
+  ===== asynchronous gap ===========================
+  package:stream_channel                                                                                       _GuaranteeSink.add
+  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  
+  'package:flutter_test/src/binding.dart': Failed assertion: line 3081 pos 12: '_pendingFrame == null': is not true.
+  dart:core                                                                                                    _AssertionError._throwNew
+  package:flutter_test/src/binding.dart 3081:12                                                                LiveTestWidgetsFlutterBinding.postTest
+  ===== asynchronous gap ===========================
+  package:stream_channel                                                                                       _GuaranteeSink.add
+  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  
+00:11 +0 -15: Funcionalidades autenticadas MO-IN-16: Cierre de sesión regresa a la pantalla de login
+00:11 +0 -16: Funcionalidades autenticadas MO-IN-16: Cierre de sesión regresa a la pantalla de login [E]
+  'package:flutter_test/src/binding.dart': Failed assertion: line 3056 pos 12: '!inTest': is not true.
+  dart:core                                                                                                    _AssertionError._throwNew
+  package:flutter_test/src/binding.dart 3056:12                                                                LiveTestWidgetsFlutterBinding.runTest
+  package:integration_test/integration_test.dart 237:17                                                        IntegrationTestWidgetsFlutterBinding.runTest
+  package:flutter_test/src/widget_tester.dart 184:24                                                           testWidgets.<fn>
+  ===== asynchronous gap ===========================
+  package:stream_channel                                                                                       _GuaranteeSink.add
+  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  
+  'package:flutter_test/src/binding.dart': Failed assertion: line 3081 pos 12: '_pendingFrame == null': is not true.
+  dart:core                                                                                                    _AssertionError._throwNew
+  package:flutter_test/src/binding.dart 3081:12                                                                LiveTestWidgetsFlutterBinding.postTest
+  ===== asynchronous gap ===========================
+  package:stream_channel                                                                                       _GuaranteeSink.add
+  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  
+00:11 +0 -16: Funcionalidades autenticadas (tearDownAll)
+00:11 +0 -16: (tearDownAll)
+00:11 +0 -16: Some tests failed.
+
+Failing tests:
+  <repo>/narino_mobile/integration_test/integration_test.dart: Autenticación MO-IN-01: Login exitoso con credenciales válidas
+  <repo>/narino_mobile/integration_test/integration_test.dart: Autenticación MO-IN-02: Login fallido con credenciales incorrectas muestra error
+  <repo>/narino_mobile/integration_test/integration_test.dart: Autenticación MO-IN-03: Registro de nuevo usuario navega al home
+  <repo>/narino_mobile/integration_test/integration_test.dart: Funcionalidades autenticadas MO-IN-04: Catálogo de obras carga resultados del backend
+  ... and 12 more
