@@ -148,6 +148,9 @@ npx vite build
   PowerShell con `Set-Location "C:\..."`, con la C mayúscula.
 - E2E: `npm run e2e`, o `npm run e2e:navegadores` para los 3 navegadores. Deben conservar las consultas por rol, con
   su nombre accesible, en la portada y en el panel de administración.
+- **Si cambias textos, etiquetas o nombres accesibles, corre `npm run e2e` antes del PR.** La CI de Playwright tarda
+  10 min y, si el login de `e2e/fixtures.ts` se rompe, fallan todas las pruebas. Así pasó en el PR #249, con
+  "Email" → "Correo electrónico".
 
 **App**, desde `narino_mobile`:
 ```
