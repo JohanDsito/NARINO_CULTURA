@@ -10,6 +10,7 @@ import { PageShell } from '@/components/layout/page-shell'
 import { ORDER_STATUS_LABELS, ORDER_TYPE_LABELS, PAYMENT_METHOD_LABELS } from '@/constants/labels'
 import { useStartPayment } from '@/hooks/useStartPayment'
 import { formatCurrency } from '@/utils'
+import { isHttpUrl } from '@/utils/safeUrl'
 
 export default function OrdersPage() {
   const { data: orders = [], isLoading } = useQuery({
@@ -49,7 +50,9 @@ export default function OrdersPage() {
               // La tarea del servidor cancela la orden unos minutos después; mientras tanto no se puede pagar
               const dueExpired = isPending && dueAt !== null && dueAt.getTime() <= now
               const method = order.payment?.payment_method
-              const receiptUrl = order.status === 'PAGADO' ? order.payment?.receipt_url : ''
+              // El comprobante es un enlace externo: solo se ofrece si es http(s)
+              const rawReceipt = order.status === 'PAGADO' ? order.payment?.receipt_url : ''
+              const receiptUrl = rawReceipt && isHttpUrl(rawReceipt) ? rawReceipt : ''
 
               return (
                 <Card key={order.id} className="p-5">

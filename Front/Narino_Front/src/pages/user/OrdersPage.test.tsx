@@ -106,4 +106,16 @@ describe('OrdersPage', () => {
     expect(await screen.findByText('Pagado con PSE')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /ver comprobante/i })).not.toBeInTheDocument()
   })
+
+  it('un comprobante que no es http(s) no se ofrece como enlace', async () => {
+    mockedGetOrders.mockResolvedValue([
+      order({
+        status: 'PAGADO',
+        payment: { transaction_id: 't1', status: 'APROBADO', payment_method: 'PSE', receipt_url: 'javascript:alert(1)', updated_at: '' },
+      }),
+    ])
+    renderPage()
+    expect(await screen.findByText('Pagado con PSE')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /ver comprobante/i })).not.toBeInTheDocument()
+  })
 })
