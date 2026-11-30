@@ -138,7 +138,7 @@ export default function ArtworkDetailPage() {
           {/* Galería */}
           <div className="space-y-3">
             <div className="aspect-[4/3] overflow-hidden rounded-card bg-bg-card">
-              <ArtworkImage src={images[selectedImage]} alt={artwork.title} accent="magenta" iconSize={56} width={1000} priority />
+              <ArtworkImage src={images[selectedImage]} alt={artwork.title} accent="magenta" iconSize={56} width={1000} priority sizes="(min-width: 1024px) 50vw, 100vw" />
             </div>
             {images.length > 1 && (
               <div className="flex gap-2 overflow-x-auto pb-1">

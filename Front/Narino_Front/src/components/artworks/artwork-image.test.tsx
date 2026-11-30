@@ -18,6 +18,14 @@ describe('ArtworkImage', () => {
     expect(img).toHaveAttribute('fetchpriority', 'high')
   })
 
+  it('con sizes ofrece varios tamaños para que el teléfono baje uno chico; sin sizes, uno solo', () => {
+    const { rerender } = render(<ArtworkImage src="https://res.cloudinary.com/demo/a" alt="Varias" sizes="100vw" />)
+    expect(screen.getByAltText('Varias')).toHaveAttribute('sizes', '100vw')
+    expect(screen.getByAltText('Varias').getAttribute('srcset')).toContain('w_400/a 400w')
+    rerender(<ArtworkImage src="https://res.cloudinary.com/demo/a" alt="Varias" />)
+    expect(screen.getByAltText('Varias')).not.toHaveAttribute('srcset')
+  })
+
   it('sin foto muestra el recuadro con la paleta', () => {
     render(<ArtworkImage src={null} alt="Sin foto" />)
     expect(screen.getByRole('img', { name: 'Sin foto' })).toBeInTheDocument()

@@ -5,6 +5,20 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+## [1.6.1] — 2026-11-30
+
+Corrige el alcance del asistente y acelera el detalle de una obra en la web. Sin migraciones.
+
+### Correcciones
+
+- **El asistente solo responde sobre Nariño Cultura (#308):** el mensaje de la persona viaja delimitado entre etiquetas y las instrucciones fijan qué temas atiende. Ante una pregunta mezclada responde solo la parte del alcance, y una etiqueta escrita dentro del mensaje no cierra el delimitador.
+
+### Rendimiento
+
+- **Detalle de una obra en la web (#309):**
+  - la obra se pide desde que arranca la página, antes de cargar el código de la ruta;
+  - la foto principal se sirve en 400, 800 o 1200 px según la pantalla.
+
 ## [1.6.0] — 2026-11-30
 
 Completa el backlog: los 39 requerimientos funcionales quedan implementados y la web y la app siguen iguales (55 funciones en la matriz de paridad). **Hay una migración** (ver Despliegue).
