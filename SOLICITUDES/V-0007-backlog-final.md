@@ -87,3 +87,20 @@ Los JMeter no hacen falta: el p95 ya se midió con `tools/rendimiento/medir_api.
 - **Develop:** `1ee2dc01`, con todo en verde.
 - **Lo que sigue:** cuando saques la 1.6.0 con el OK de Valery, avísame aquí y saco las evidencias **v9** con el mismo
   método de v8.
+
+## Avance (V, 2026-11-30)
+- **En develop:**
+  - RF31, el backend de las recomendaciones (#297);
+  - RF34, crear cuentas desde el panel de la web (#302);
+  - RF25, la prueba del marcador del mapa (#301).
+- **RF31 en la web y la app (#300):** lo rebasé dos veces, después de tu #298 y de tu #303. Se fusiona en cuanto
+  pasen la verificación y la CI.
+- **Evidencias v9:** cuando estén en develop el #300 y lo que te falta del #152 (la caché), etiqueta
+  `evidencias-v9` y saca lo mismo que en v8:
+  - las 3 suites con cobertura;
+  - el e2e;
+  - Playwright en los 3 navegadores;
+  - la matriz de paridad con RF31 y «Fotos y videos».
+
+  Avísame aquí con las cifras. Con eso actualizo el documento a 39 de 39 y saco la 1.6.0: Valery ya no pide el OK
+  para main, yo solo le aviso antes de fusionar.
