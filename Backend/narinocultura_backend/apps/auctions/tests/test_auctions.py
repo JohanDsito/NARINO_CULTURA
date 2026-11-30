@@ -1,5 +1,6 @@
 from datetime import timedelta
 from decimal import Decimal
+from unittest import mock
 
 from django.test import override_settings
 from django.utils import timezone
@@ -8,6 +9,7 @@ from rest_framework_simplejwt.tokens import AccessToken
 
 from apps.artworks.models import Artwork
 from apps.auctions.models import Auction, Bid
+from apps.marketplace.models import Order
 from services.auction_service import AuctionService
 from tests.factories import AdminUserFactory, ArtistProfileFactory, ArtistUserFactory, ArtworkFactory, UserFactory
 
@@ -100,6 +102,45 @@ class AuctionServiceTests(APITestCase):
         self.assertEqual(closed.status, Auction.Status.CERRADA)
         self.assertEqual(closed.winner_id, self.buyer.id)
 
+    def test_approve_fails_if_the_artwork_was_sold_meanwhile(self):
+        artwork = ArtworkFactory(artist=self.profile, status="DISPONIBLE")
+        auction = self._create_auction(artwork)
+        # Compra directa entre crear y aprobar: la obra ya no está a la venta
+        Artwork.objects.filter(id=artwork.id).update(status=Artwork.Status.VENDIDA)
+        with self.assertRaisesMessage(ValueError, "La obra ya no está disponible"):
+            AuctionService.approve_auction(auction=auction, actor=self.admin)
+        auction.refresh_from_db()
+        artwork.refresh_from_db()
+        self.assertEqual(auction.status, Auction.Status.PENDIENTE)
+        self.assertEqual(artwork.status, Artwork.Status.VENDIDA)
+
+    def test_approve_endpoint_answers_400_if_the_artwork_was_sold_meanwhile(self):
+        artwork = ArtworkFactory(artist=self.profile, status="DISPONIBLE")
+        auction = self._create_auction(artwork)
+        Artwork.objects.filter(id=artwork.id).update(status=Artwork.Status.VENDIDA)
+        self.client.force_authenticate(user=self.admin)
+        r = self.client.post(f"/api/v1/auctions/{auction.id}/approve/")
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("Recházala", r.json()["detail"])
+        artwork.refresh_from_db()
+        self.assertEqual(artwork.status, Artwork.Status.VENDIDA)
+
+    def test_close_cancels_without_order_if_the_artwork_left_en_subasta(self):
+        AuctionService.place_bid(auction=self.auction, bidder=self.buyer, amount=Decimal("150000.00"))
+        Artwork.objects.filter(id=self.artwork.id).update(status=Artwork.Status.VENDIDA)
+        with mock.patch.object(AuctionService, "_broadcast") as broadcast, self.captureOnCommitCallbacks(execute=True):
+            closed = AuctionService.close_auction(auction=self.auction, actor=self.artist_user)
+        self.artwork.refresh_from_db()
+        self.assertEqual(closed.status, Auction.Status.CANCELADA)
+        self.assertIsNone(closed.winner_id)
+        self.assertIsNone(closed.payment_order_id)
+        self.assertFalse(Order.objects.exists())
+        self.assertEqual(self.artwork.status, Artwork.Status.VENDIDA)
+        payload = broadcast.call_args.kwargs["payload"]
+        self.assertEqual(payload["type"], "auction_closed")
+        self.assertIsNone(payload["winner_id"])
+        self.assertEqual(payload["status"], Auction.Status.CANCELADA)
+
     def test_close_auction_without_bids_resets_artwork(self):
         closed = AuctionService.close_auction(auction=self.auction, actor=self.artist_user)
         self.artwork.refresh_from_db()
@@ -114,7 +155,7 @@ class AuctionExpiredTaskTests(APITestCase):
         artist.is_verified = True
         artist.save()
         profile = ArtistProfileFactory(user=artist)
-        artwork = ArtworkFactory(artist=profile, status="DISPONIBLE")
+        artwork = ArtworkFactory(artist=profile, status="EN_SUBASTA")
 
         auction = Auction.objects.create(
             artwork=artwork,
