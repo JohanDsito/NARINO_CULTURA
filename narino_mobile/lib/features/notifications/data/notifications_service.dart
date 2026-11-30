@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/network/paginado.dart';
 
 class NotificationsService {
   Dio get _dio => ApiClient.instance.dio;
@@ -12,12 +13,7 @@ class NotificationsService {
       if (onlyUnread == true) qp['unread'] = 'true';
       final res =
           await _dio.get(ApiConstants.notifications, queryParameters: qp);
-      final data = res.data;
-      if (data is List) return data;
-      if (data is Map && data['results'] is List) {
-        return data['results'] as List;
-      }
-      return const <dynamic>[];
+      return resultadosDe(res.data);
     } on DioException catch (e) {
       if (e.response?.statusCode == 404) return const <dynamic>[];
       rethrow;

@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/network/paginado.dart';
 
 class EventsService {
   Dio get _dio => ApiClient.instance.dio;
@@ -17,7 +18,7 @@ class EventsService {
     // El backend devuelve todos los eventos publicados; el filtrado de pasados
     // se aplica en el cliente con EventModel.esPasado.
     final r = await _dio.get(ApiConstants.events, queryParameters: params);
-    final raw = r.data is List ? r.data as List : (r.data['results'] as List? ?? []);
+    final raw = resultadosDe(r.data);
     if (mostrarPasados) return raw;
     final now = DateTime.now();
     return raw.where((e) {
