@@ -109,6 +109,7 @@ El worker trae Beat incluido. Las tareas periódicas están en `CELERY_BEAT_SCHE
 | Cancelar las órdenes de subasta sin pagar (`AUCTION_PAYMENT_HOURS`, 48 h por defecto) | Cada 15 min |
 | Liberar las obras de las compras directas sin pagar (`DIRECT_ORDER_PAYMENT_HOURS`, 2 h por defecto) | Cada 5 min |
 | Recordar los eventos a sus inscritos (`EVENT_REMINDER_HOURS`, 24 h antes por defecto) | Cada 15 min |
+| Recordar al artista que mantenga su perfil al día (RF40), tras `PROFILE_REMINDER_DAYS` sin actividad (30 por defecto) | Cada día, a las 10:00 |
 | Limpiar los refresh tokens vencidos | Cada día, a las 4:00 |
 | Borrar los datos que cumplieron su plazo de retención | Cada día, a las 3:30 |
 
