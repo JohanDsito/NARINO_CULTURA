@@ -156,6 +156,20 @@ export const eventsApi = {
     return axiosInstance.delete(`/api/v1/events/${id}/register/`)
   },
 
+  // Próximos eventos publicados desde un día (AAAA-MM-DD), para la vista de lista
+  getUpcomingEvents: (fromDate: string) => {
+    return axiosInstance.get<EventsResponse>('/api/v1/events/', {
+      params: { is_published: true, start_date__gte: fromDate, page_size: 100 },
+    })
+  },
+
+  // Eventos publicados hasta un día (AAAA-MM-DD), del más reciente al más antiguo
+  getPastEvents: (untilDate: string) => {
+    return axiosInstance.get<EventsResponse>('/api/v1/events/', {
+      params: { is_published: true, start_date__lte: untilDate, page_size: 100 },
+    })
+  },
+
   // Obtener eventos por mes (para el calendario)
   getEventsByDateRange: (startDate: string, endDate: string) => {
     return axiosInstance.get<EventsResponse>('/api/v1/events/', {

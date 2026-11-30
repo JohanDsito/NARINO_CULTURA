@@ -238,6 +238,20 @@ describe('artworks.api', () => {
   })
 })
 
+describe('eventsApi: próximos y pasados para la lista', () => {
+  it('pide los publicados desde o hasta un día, hasta 100', async () => {
+    http.get.mockReturnValue(ok([]))
+    await eventsApi.getUpcomingEvents('2026-06-10')
+    expect(http.get).toHaveBeenLastCalledWith('/api/v1/events/', {
+      params: { is_published: true, start_date__gte: '2026-06-10', page_size: 100 },
+    })
+    await eventsApi.getPastEvents('2026-06-10')
+    expect(http.get).toHaveBeenLastCalledWith('/api/v1/events/', {
+      params: { is_published: true, start_date__lte: '2026-06-10', page_size: 100 },
+    })
+  })
+})
+
 describe('eventsApi.updateEvent', () => {
   it('sin archivo manda JSON; con archivo, multipart con solo los campos enviados', async () => {
     http.patch.mockReturnValue(ok({ id: 'e1' }))
