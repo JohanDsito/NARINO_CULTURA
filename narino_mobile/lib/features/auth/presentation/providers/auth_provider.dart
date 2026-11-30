@@ -87,6 +87,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         errorMessage: _mapError(e),
         errorField: e is CampoInvalido ? e.campo : null,
         errorFields: e is CampoInvalido ? e.errores : null,
+        errorGeneral: e is CampoInvalido ? e.general : null,
         successMessage: null,
       );
     }
@@ -103,6 +104,24 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
   void clearError() {
     state = state.copyWith(errorMessage: null, errorField: null);
+  }
+
+  /// Limpia el error de un solo campo: los de los demás campos y el aviso general
+  /// siguen. Si el error no era de campos, se limpia todo como antes.
+  void clearFieldError(String campo) {
+    if (state.errorFields.isEmpty) return clearError();
+    if (!state.errorFields.containsKey(campo)) return;
+    final restantes = Map.of(state.errorFields)..remove(campo);
+    if (restantes.isEmpty && state.errorGeneral == null) return clearError();
+    state = state.copyWith(
+      status: state.status,
+      // Sin más campos con error, lo que queda por mostrar es el aviso general.
+      errorMessage: restantes.isEmpty ? state.errorGeneral : state.errorMessage,
+      errorField: restantes.isEmpty ? null : restantes.keys.first,
+      errorFields: restantes,
+      errorGeneral: state.errorGeneral,
+      errorCode: state.errorCode,
+    );
   }
 
   void clearMessages() {

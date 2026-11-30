@@ -530,6 +530,37 @@ void main() {
         );
       });
 
+      test('lo que no tiene campo en el formulario viaja como mensaje general',
+          () async {
+        when(() => service.register(
+              firstName: any(named: 'firstName'),
+              lastName: any(named: 'lastName'),
+              phone: any(named: 'phone'),
+              email: any(named: 'email'),
+              password: any(named: 'password'),
+              role: any(named: 'role'),
+            )).thenThrow(_httpError(400, data: {
+          'email': ['Ya existe un usuario con este correo.'],
+          'accept_privacy_policy': ['Debes aceptar la política.'],
+          'non_field_errors': ['Intenta más tarde.'],
+        }));
+
+        await expectLater(
+          repo.register(
+            firstName: 'Ana',
+            lastName: 'Pérez',
+            email: 'ana@test.com',
+            password: '12345678',
+            role: 'artista',
+          ),
+          throwsA(isA<CampoInvalido>()
+              .having((e) => e.errores,
+                  'errores', {'email': 'Ya existe un usuario con este correo.'})
+              .having((e) => e.general, 'general',
+                  'Debes aceptar la política. Intenta más tarde.')),
+        );
+      });
+
       test('un 400 sobre un campo que no está en el formulario muestra el primer mensaje',
           () async {
         when(() => service.register(

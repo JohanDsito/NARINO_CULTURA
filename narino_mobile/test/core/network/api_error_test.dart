@@ -130,4 +130,23 @@ void main() {
       expect(ApiError.fieldMessage(null, 'password'), isNull);
     });
   });
+
+  group('messagesOutside', () {
+    test('une los mensajes de los campos que no están en la lista', () {
+      final data = {
+        'email': ['Ya existe.'],
+        'accept_privacy_policy': ['Debes aceptar la política.'],
+        'non_field_errors': ['Algo general.'],
+      };
+      expect(ApiError.messagesOutside(data, {'email'}),
+          'Debes aceptar la política. Algo general.');
+    });
+
+    test('devuelve null si no queda nada o la respuesta no es un mapa', () {
+      expect(ApiError.messagesOutside({'email': ['x']}, {'email'}), isNull);
+      expect(ApiError.messagesOutside({'role': <String>[]}, {'email'}), isNull);
+      expect(ApiError.messagesOutside('texto', {'email'}), isNull);
+      expect(ApiError.messagesOutside(null, {'email'}), isNull);
+    });
+  });
 }

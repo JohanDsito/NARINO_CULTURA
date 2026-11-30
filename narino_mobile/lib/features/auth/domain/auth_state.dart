@@ -7,6 +7,8 @@ class AuthState {
   final String? errorField;
   /// Todos los errores por campo de la última respuesta (campo → mensaje).
   final Map<String, String> errorFields;
+  /// Mensaje de la respuesta que no pertenece a ningún campo del formulario.
+  final String? errorGeneral;
   /// Código que manda el servidor junto al mensaje (p. ej. `email_not_verified`).
   final String? errorCode;
   final String? successMessage;
@@ -17,6 +19,7 @@ class AuthState {
     this.errorMessage,
     this.errorField,
     this.errorFields = const {},
+    this.errorGeneral,
     this.errorCode,
     this.successMessage,
     this.role,
@@ -27,6 +30,7 @@ class AuthState {
     String? errorMessage,
     String? errorField,
     Map<String, String>? errorFields,
+    String? errorGeneral,
     String? errorCode,
     String? successMessage,
     String? role,
@@ -36,6 +40,7 @@ class AuthState {
         errorMessage: errorMessage,
         errorField: errorField,
         errorFields: errorFields ?? const {},
+        errorGeneral: errorGeneral,
         errorCode: errorCode,
         successMessage: successMessage,
         role: role ?? this.role,

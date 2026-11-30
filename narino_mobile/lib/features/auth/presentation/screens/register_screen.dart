@@ -68,7 +68,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     super.dispose();
   }
 
-  void _clearError() => ref.read(authProvider.notifier).clearError();
+  /// Al escribir en un campo se limpia solo el error de ese campo.
+  void _clearError(String campo) =>
+      ref.read(authProvider.notifier).clearFieldError(campo);
 
   // ─── Validadores ──────────────────────────────────────────────────────────
 
@@ -134,6 +136,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     // La regla de clave la dice el servidor: su mensaje va en el campo, no en un aviso general.
     String? errorDe(String campo) => auth.errorFields[campo];
     final errorEnCampo = auth.errorFields.isNotEmpty;
+    // Lo que el servidor dice y el formulario no tiene como campo va en el aviso.
+    final avisoGeneral =
+        errorEnCampo ? auth.errorGeneral : (auth.hasError ? auth.errorMessage : null);
 
     Widget label(String text) => Text(
           text,
@@ -193,7 +198,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.givenName],
                 enabled: !loading,
-                onChanged: (_) => _clearError(),
+                onChanged: (_) => _clearError('first_name'),
                 onFieldSubmitted: (_) => _lastNameFocus.requestFocus(),
                 decoration: const InputDecoration(
                   labelText: 'Nombre',
@@ -211,7 +216,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.familyName],
                 enabled: !loading,
-                onChanged: (_) => _clearError(),
+                onChanged: (_) => _clearError('last_name'),
                 onFieldSubmitted: (_) => _emailFocus.requestFocus(),
                 decoration: const InputDecoration(
                   labelText: 'Apellido',
@@ -228,7 +233,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.email],
                 enabled: !loading,
-                onChanged: (_) => _clearError(),
+                onChanged: (_) => _clearError('email'),
                 onFieldSubmitted: (_) => _phoneFocus.requestFocus(),
                 decoration: const InputDecoration(
                   labelText: 'Correo electrónico',
@@ -246,7 +251,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 autofillHints: const [AutofillHints.telephoneNumber],
                 enabled: !loading,
                 maxLength: 30,
-                onChanged: (_) => _clearError(),
+                onChanged: (_) => _clearError('phone'),
                 onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
                 decoration: const InputDecoration(
                   labelText: 'Teléfono (opcional)',
@@ -264,7 +269,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 enabled: !loading,
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.newPassword],
-                onChanged: (_) => _clearError(),
+                onChanged: (_) => _clearError('password'),
                 onSubmitted: (_) => _confirmFocus.requestFocus(),
                 validator: PasswordRules.validate,
                 forceErrorText: errorDe('password'),
@@ -278,7 +283,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 label: 'Confirmar contraseña',
                 enabled: !loading,
                 autofillHints: const [AutofillHints.newPassword],
-                onChanged: (_) => _clearError(),
+                onChanged: (_) => _clearError('confirm'),
                 onSubmitted: (_) => _submit(),
                 validator: _validateConfirm,
               ),
@@ -294,8 +299,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               aviso(_intentado && !_acceptedTerms,
                   'Debes aceptar los términos para registrarte'),
               const SizedBox(height: 20),
-              if (auth.hasError && !errorEnCampo) ...[
-                NcBanner.error(context, auth.errorMessage!),
+              if (avisoGeneral != null) ...[
+                NcBanner.error(context, avisoGeneral),
                 const SizedBox(height: 14),
               ],
               NcPrimaryButton(

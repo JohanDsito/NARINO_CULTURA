@@ -342,8 +342,41 @@ void main() {
     expect(find.text('Apellido no válido para el servidor.'), findsOneWidget);
     expect(find.byType(NcBanner), findsNothing);
 
+    // Escribir en un campo limpia solo el error de ese campo.
     await tester.enterText(campo('Correo electrónico'), 'otro@correo.co');
     await tester.pump();
+    expect(find.text('Ya existe un usuario con este correo.'), findsNothing);
+    expect(find.text('Teléfono no válido para el servidor.'), findsOneWidget);
+    expect(find.text('Apellido no válido para el servidor.'), findsOneWidget);
+  });
+
+  testWidgets('lo que el formulario no muestra sale en el aviso, junto a los campos',
+      (tester) async {
+    repo.error = const CampoInvalido('email', 'Ya existe un usuario con este correo.',
+        otros: {'phone': 'Teléfono no válido para el servidor.'},
+        general: 'Debes aceptar la política de privacidad.');
+    await abrir(tester);
+    await tester.tap(find.text('Crear y vender'));
+    await llenar(tester);
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
+    await crear(tester);
+
+    expect(find.text('Ya existe un usuario con este correo.'), findsOneWidget);
+    expect(find.text('Teléfono no válido para el servidor.'), findsOneWidget);
+    expect(find.text('Debes aceptar la política de privacidad.'), findsOneWidget);
+
+    // Escribir en un campo limpia solo el error de ese campo.
+    await tester.enterText(campo('Correo electrónico'), 'otro@correo.co');
+    await tester.pump();
+    expect(find.text('Ya existe un usuario con este correo.'), findsNothing);
+    expect(find.text('Teléfono no válido para el servidor.'), findsOneWidget);
+    expect(find.text('Debes aceptar la política de privacidad.'), findsOneWidget);
+
+    await tester.enterText(campo('Teléfono (opcional)'), '3001234567');
+    await tester.pump();
     expect(find.text('Teléfono no válido para el servidor.'), findsNothing);
+    // El aviso general no se va solo.
+    expect(find.text('Debes aceptar la política de privacidad.'), findsOneWidget);
   });
 }

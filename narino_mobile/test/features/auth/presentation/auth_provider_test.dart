@@ -137,6 +137,67 @@ void main() {
     });
   });
 
+  group('clearFieldError', () {
+    Future<void> conErrores({String? general}) async {
+      repo.error = CampoInvalido('email', 'Ya existe.',
+          otros: const {'phone': 'No válido.'}, general: general);
+      await notifier().register(
+          firstName: 'Ana',
+          lastName: 'Pérez',
+          email: 'a@a.co',
+          password: 'x',
+          role: 'COMPRADOR');
+    }
+
+    test('quita solo el error de ese campo', () async {
+      await conErrores();
+      notifier().clearFieldError('email');
+      expect(state().errorFields, {'phone': 'No válido.'});
+      expect(state().errorField, 'phone');
+      expect(state().errorMessage, 'Ya existe.');
+    });
+
+    test('un campo sin error no cambia nada', () async {
+      await conErrores();
+      notifier().clearFieldError('password');
+      expect(state().errorFields, {'email': 'Ya existe.', 'phone': 'No válido.'});
+    });
+
+    test('al quitar el último error de campo, el aviso general se queda',
+        () async {
+      await conErrores(general: 'Debes aceptar la política.');
+      notifier().clearFieldError('email');
+      notifier().clearFieldError('phone');
+      expect(state().errorFields, isEmpty);
+      expect(state().errorField, isNull);
+      expect(state().errorGeneral, 'Debes aceptar la política.');
+      expect(state().errorMessage, 'Debes aceptar la política.');
+      expect(state().hasError, isTrue);
+    });
+
+    test('al quitar el último error de campo sin aviso general, se limpia todo',
+        () async {
+      await conErrores();
+      notifier().clearFieldError('email');
+      notifier().clearFieldError('phone');
+      expect(state().hasError, isFalse);
+      expect(state().errorFields, isEmpty);
+    });
+
+    test('si el error no era de campos, escribir en cualquiera lo limpia',
+        () async {
+      repo.error = const FormatException('Sin conexión.');
+      await notifier().register(
+          firstName: 'Ana',
+          lastName: 'Pérez',
+          email: 'a@a.co',
+          password: 'x',
+          role: 'COMPRADOR');
+      notifier().clearFieldError('email');
+      expect(state().hasError, isFalse);
+    });
+  });
+
   group('otros', () {
     test('logout cierra la sesión en el repositorio y limpia el estado',
         () async {

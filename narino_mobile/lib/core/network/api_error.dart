@@ -85,6 +85,18 @@ abstract final class ApiError {
   static String? fieldMessage(Object? data, String campo) =>
       data is Map ? _first(data[campo]) : null;
 
+  /// Mensajes de los campos de [data] que NO están en [campos] (p. ej. los que el
+  /// formulario no muestra: `non_field_errors`, `detail`, `role`...), unidos por
+  /// un espacio; `null` si no hay ninguno.
+  static String? messagesOutside(Object? data, Set<String> campos) {
+    if (data is! Map) return null;
+    final partes = [
+      for (final e in data.entries)
+        if (!campos.contains(e.key)) _first(e.value),
+    ].whereType<String>().toList();
+    return partes.isEmpty ? null : partes.join(' ');
+  }
+
   /// Primer mensaje legible de una respuesta de error de DRF, o `null`.
   static String? extractMessage(Object? data) {
     if (data is! Map) return null;

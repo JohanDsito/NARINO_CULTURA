@@ -89,7 +89,9 @@ class AuthRepository {
         if (errores.isNotEmpty) {
           final primero = errores.entries.first;
           throw CampoInvalido(primero.key, primero.value,
-              otros: Map.of(errores)..remove(primero.key));
+              otros: Map.of(errores)..remove(primero.key),
+              general: ApiError.messagesOutside(
+                  e.response?.data, camposDeRegistro.toSet()));
         }
       }
       throw FormatException(_parseAuthError(e, isRegister: true));
