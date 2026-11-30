@@ -22,9 +22,11 @@ from apps.artworks.serializers import (
     ArtworkSerializer,
     CategorySerializer,
 )
+from apps.events.serializers import EventSerializer
 from apps.notifications.models import NotificationLog
 from services.ai_service import AIService
 from services.notification_service import NotificationService
+from services.recommendations import parse_recent_categories, recommend_artworks, recommend_events
 from utils.http import client_ip
 from utils.permissions import IsAdmin
 from utils.throttling import AIBurstThrottle
@@ -134,6 +136,24 @@ class ArtworkViewSet(viewsets.ModelViewSet):
             Artwork.objects.filter(id=instance.id).update(views_count=F("views_count") + 1)
             instance.views_count += 1
         return Response(self.get_serializer(instance).data)
+
+    @action(detail=False, methods=["get"], url_path="recommendations", permission_classes=[AllowAny])
+    def recommendations(self, request):
+        """RF31: obras y eventos recomendados por reglas (services/recommendations.py), con el motivo de cada uno.
+        ?categories=3,1 trae las categorías que la persona consultó hace poco: el cliente las recuerda en el
+        dispositivo y el servidor no las guarda."""
+        recent = parse_recent_categories(request.query_params.get("categories"))
+        context = self.get_serializer_context()
+        return Response({
+            "artworks": [
+                {**ArtworkSerializer(r.item, context=context).data, "recommendation_reason": r.reason}
+                for r in recommend_artworks(request.user, recent)
+            ],
+            "events": [
+                {**EventSerializer(r.item, context=context).data, "recommendation_reason": r.reason}
+                for r in recommend_events(request.user)
+            ],
+        })
 
     @action(detail=True, methods=["delete"], url_path="delete", permission_classes=[IsAdmin])
     def admin_delete(self, request, pk=None):
