@@ -73,6 +73,8 @@ class EventsService {
     List<String>? artistasRelacionados,
     bool isPublished = false,
     Duration duracion = const Duration(hours: 2),
+    List<int>? flyerBytes,
+    String? flyerNombre,
   }) async {
     // Mapear parámetros mobile → campos exactos del backend
     final startDate = DateTime.tryParse(fecha) ?? DateTime.now();
@@ -85,9 +87,7 @@ class EventsService {
     final eventType = tipo.toUpperCase();
     final safeType = validTypes.contains(eventType) ? eventType : 'OTRO';
 
-    final r = await _dio.post(
-      ApiConstants.events,
-      data: {
+    final campos = <String, dynamic>{
         'title': nombre,
         'event_type': safeType,
         'start_date': startDate.toUtc().toIso8601String(),
@@ -95,12 +95,28 @@ class EventsService {
         'location': lugar,
         if (descripcion != null && descripcion.isNotEmpty)
           'description': descripcion,
-        // El backend solo acepta una URL de imagen ya alojada (Event.image_url
-        // es un URLField, no hay endpoint para subir archivos de eventos).
         if (imageUrl != null && imageUrl.isNotEmpty) 'image_url': imageUrl,
         if (ticketUrl != null && ticketUrl.isNotEmpty) 'ticket_url': ticketUrl,
         'is_published': isPublished,
-      },
+    };
+    // Con la foto del afiche va como archivo (multipart) en `flyer`: el backend la guarda en Event.flyer y la
+    // entrega como image_url. Sin foto, el cuerpo es JSON como siempre.
+    final conFoto = flyerBytes != null && flyerBytes.isNotEmpty;
+    final r = await _dio.post(
+      ApiConstants.events,
+      data: conFoto
+          ? FormData.fromMap({
+              ...campos,
+              'flyer': MultipartFile.fromBytes(flyerBytes,
+                  filename: flyerNombre ?? 'afiche.jpg'),
+            })
+          : campos,
+      options: conFoto
+          ? Options(
+              contentType: 'multipart/form-data',
+              sendTimeout: const Duration(seconds: 60),
+            )
+          : null,
     );
     return r.data as Map<String, dynamic>;
   }

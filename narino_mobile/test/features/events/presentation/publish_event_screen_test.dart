@@ -589,6 +589,60 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets(
+        'sin enlace de imagen, la foto del afiche se sube como imagen del evento',
+        (tester) async {
+      installProfileFakeImagePicker(imagePath: rutaFoto);
+      repo.sugerencia = lecturaCompleta;
+      await abrir(tester, rol: 'gestor');
+      await leer(tester);
+      await tester.pumpAndSettle();
+      const aviso = 'La foto del afiche será la imagen del evento. Si pones un '
+          'enlace de imagen, se usa el enlace.';
+      expect(find.text(aviso), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Publicar en la agenda'));
+      await tester.tap(find.text('Publicar en la agenda'));
+      await tester.pumpAndSettle();
+
+      final p = repo.publicados.single;
+      expect(p['flyerBytes'], 64);
+      expect(p['flyerNombre'], XFile(rutaFoto).name);
+      expect(p['imageUrl'], '');
+    });
+
+    testWidgets('con un enlace de imagen, se usa el enlace y no la foto',
+        (tester) async {
+      installProfileFakeImagePicker(imagePath: rutaFoto);
+      repo.sugerencia = lecturaCompleta;
+      await abrir(tester, rol: 'gestor');
+      await leer(tester);
+      await tester.pumpAndSettle();
+      await tester.enterText(
+          find.widgetWithText(TextFormField, 'Enlace de la imagen'),
+          'https://img.test/a.jpg');
+      await tester.pump();
+      expect(find.textContaining('La foto del afiche será la imagen'), findsNothing);
+
+      await tester.ensureVisible(find.text('Publicar en la agenda'));
+      await tester.tap(find.text('Publicar en la agenda'));
+      await tester.pumpAndSettle();
+
+      final p = repo.publicados.single;
+      expect(p['imageUrl'], 'https://img.test/a.jpg');
+      expect(p['flyerBytes'], isNull);
+      expect(p['flyerNombre'], isNull);
+    });
+
+    testWidgets('si la lectura falla no se guarda la foto', (tester) async {
+      installProfileFakeImagePicker(imagePath: rutaFoto);
+      repo.errorAfiche = const ErrorAfiche('El afiche no puede pesar más de 5 MB.');
+      await abrir(tester, rol: 'gestor');
+      await leer(tester);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('La foto del afiche será la imagen'), findsNothing);
+    });
+
     testWidgets('un error que no es del afiche muestra un mensaje claro, no el técnico',
         (tester) async {
       installProfileFakeImagePicker(imagePath: rutaFoto);

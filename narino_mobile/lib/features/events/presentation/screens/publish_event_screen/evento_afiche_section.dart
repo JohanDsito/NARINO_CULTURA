@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/theme/nc_theme.dart';
 import '../../../../../shared/widgets/design/design.dart';
 import 'evento_cuando_section.dart';
@@ -22,6 +23,7 @@ class EventoAficheSection extends StatelessWidget {
     required this.onLeer,
     this.aviso,
     this.error,
+    this.usaFoto = false,
   });
 
   final bool leyendo;
@@ -30,6 +32,9 @@ class EventoAficheSection extends StatelessWidget {
   /// Qué pasó con la lectura (se llenó el formulario o la IA no estuvo disponible).
   final String? aviso;
   final String? error;
+
+  /// Hay una foto de afiche leída y no hay enlace de imagen: esa foto será la imagen del evento.
+  final bool usaFoto;
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +61,14 @@ class EventoAficheSection extends StatelessWidget {
         if (error != null) ...[
           const SizedBox(height: 12),
           NcBanner.error(context, error!),
+        ],
+        if (usaFoto) ...[
+          const SizedBox(height: 12),
+          Text(
+            'La foto del afiche será la imagen del evento. Si pones un enlace '
+            'de imagen, se usa el enlace.',
+            style: AppTypography.bodySmall(color: nc.textSecondary),
+          ),
         ],
       ],
     );

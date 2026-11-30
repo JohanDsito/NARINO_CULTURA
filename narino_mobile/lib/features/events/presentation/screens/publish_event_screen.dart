@@ -48,6 +48,9 @@ class _PublishEventScreenState extends ConsumerState<PublishEventScreen> {
   bool _leyendoAfiche = false;
   String? _avisoAfiche;
   String? _errorAfiche;
+  // La foto del último afiche leído: si no se pone otra imagen, se sube como imagen del evento.
+  List<int>? _aficheBytes;
+  String? _aficheNombre;
 
   @override
   void initState() {
@@ -102,6 +105,8 @@ class _PublishEventScreenState extends ConsumerState<PublishEventScreen> {
           .read(eventsRepositoryProvider)
           .extractFromFlyer(bytes: bytes, filename: foto.name);
       if (!mounted) return;
+      _aficheBytes = bytes;
+      _aficheNombre = foto.name;
       await _aplicar(sugerencia);
     } on ErrorAfiche catch (e) {
       _mostrarErrorAfiche(e.mensaje);
@@ -191,6 +196,9 @@ class _PublishEventScreenState extends ConsumerState<PublishEventScreen> {
     });
   }
 
+  bool get _usaFotoDelAfiche =>
+      _aficheBytes != null && _flyerCtrl.text.trim().isEmpty;
+
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
     setState(() => _intentado = true);
@@ -207,6 +215,9 @@ class _PublishEventScreenState extends ConsumerState<PublishEventScreen> {
           lugar: _lugarCtrl.text.trim(),
           descripcion: _descCtrl.text.trim(),
           imageUrl: _flyerCtrl.text.trim(),
+          // Con un enlace de imagen, ese manda; si no, la foto del afiche
+          flyerBytes: _usaFotoDelAfiche ? _aficheBytes : null,
+          flyerNombre: _usaFotoDelAfiche ? _aficheNombre : null,
           ticketUrl: _entradasCtrl.text.trim(),
           isPublished: publicar,
           duracion: _duracion,
@@ -262,6 +273,7 @@ class _PublishEventScreenState extends ConsumerState<PublishEventScreen> {
               onLeer: _leerAfiche,
               aviso: _avisoAfiche,
               error: _errorAfiche,
+              usaFoto: _usaFotoDelAfiche,
             ),
             const SizedBox(height: 16),
             EventoTipoSection(

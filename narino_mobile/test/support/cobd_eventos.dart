@@ -124,6 +124,8 @@ class CobdRepoEventos extends EventsRepository {
     List<String>? artistasRelacionados,
     bool isPublished = false,
     Duration duracion = const Duration(hours: 2),
+    List<int>? flyerBytes,
+    String? flyerNombre,
   }) async {
     if (puertaInscripcion != null) await puertaInscripcion;
     if (error != null) throw error!;
@@ -137,6 +139,8 @@ class CobdRepoEventos extends EventsRepository {
       'ticketUrl': ticketUrl,
       'isPublished': isPublished,
       'duracion': duracion,
+      'flyerBytes': flyerBytes?.length,
+      'flyerNombre': flyerNombre,
     });
     return cobdEvento(id: 'nuevo', nombre: nombre, tipo: tipo, lugar: lugar);
   }

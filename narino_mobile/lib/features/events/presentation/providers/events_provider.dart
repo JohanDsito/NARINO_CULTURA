@@ -80,6 +80,8 @@ class EventsNotifier extends StateNotifier<EventsState> {
     List<String>? artistas,
     bool isPublished = false,
     Duration duracion = const Duration(hours: 2),
+    List<int>? flyerBytes,
+    String? flyerNombre,
   }) async {
     try {
       final nuevo = await _repo.publishEvent(
@@ -93,6 +95,8 @@ class EventsNotifier extends StateNotifier<EventsState> {
         artistasRelacionados: artistas,
         isPublished: isPublished,
         duracion: duracion,
+        flyerBytes: flyerBytes,
+        flyerNombre: flyerNombre,
       );
       state = state.copyWith(events: [nuevo, ...state.events]);
       return true;

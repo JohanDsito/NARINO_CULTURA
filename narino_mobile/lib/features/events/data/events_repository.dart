@@ -79,6 +79,8 @@ class EventsRepository {
     List<String>? artistasRelacionados,
     bool isPublished = false,
     Duration duracion = const Duration(hours: 2),
+    List<int>? flyerBytes,
+    String? flyerNombre,
   }) async {
     try {
       return EventModel.fromJson(await _service.publishEvent(
@@ -92,6 +94,8 @@ class EventsRepository {
         artistasRelacionados: artistasRelacionados,
         isPublished: isPublished,
         duracion: duracion,
+        flyerBytes: flyerBytes,
+        flyerNombre: flyerNombre,
       ));
     } on DioException catch (e) {
       throw _parseError(e);
