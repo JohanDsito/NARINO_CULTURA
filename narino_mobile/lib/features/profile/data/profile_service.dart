@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/network/paginado.dart';
 
 class ProfileService {
   ProfileService({Dio? dio}) : _dio = dio ?? ApiClient.instance.dio;
@@ -31,7 +32,7 @@ class ProfileService {
     );
     final data = res.data;
     if (data is! Map) return (count: 0, slug: null);
-    final results = data['results'] as List? ?? const [];
+    final results = resultadosDe(data);
     final count = data['count'] is int ? data['count'] as int : results.length;
     final slug = results.isNotEmpty && results.first is Map
         ? (results.first as Map)['artist_slug']?.toString()
@@ -52,31 +53,14 @@ class ProfileService {
   /// Busca el perfil del artista en la lista paginada y devuelve su slug.
   Future<String?> _fetchArtistSlug(String? userId) async {
     if (userId == null || userId.isEmpty) return null;
-    String? pageUrl = '${ApiConstants.artists}?page_size=100';
-    while (pageUrl != null) {
-      final res = await _dio.get(pageUrl);
-      final List<dynamic> items;
-      String? next;
-      if (res.data is Map) {
-        final data = res.data as Map;
-        final raw = data['results'];
-        items = raw is List ? raw : [];
-        final n = data['next']?.toString();
-        next = (n != null && n.isNotEmpty) ? n : null;
-      } else if (res.data is List) {
-        items = res.data as List;
-        next = null;
-      } else {
-        break;
-      }
-      for (final a in items) {
-        if (a is Map && a['user_id']?.toString() == userId) {
-          return a['slug']?.toString();
-        }
-      }
-      pageUrl = next;
-    }
-    return null;
+    String? slug;
+    await recorrerPaginas(_dio, ApiConstants.artists, query: {'page_size': 100},
+        alElemento: (artista) {
+      if (artista['user_id']?.toString() != userId) return true;
+      slug = artista['slug']?.toString();
+      return false;
+    });
+    return slug;
   }
 
   // ─── API pública ──────────────────────────────────────────────────────────────
@@ -233,10 +217,7 @@ class ProfileService {
     Future<List<dynamic>> fetch(String url, String tipo) async {
       try {
         final r = await _dio.get(url);
-        final raw = r.data is List
-            ? r.data as List
-            : (r.data is Map ? (r.data['results'] as List?) ?? [] : []);
-        return raw
+        return resultadosDe(r.data)
             .whereType<Map>()
             .map((e) => {...e.cast<String, dynamic>(), '_tipo': tipo})
             .toList();

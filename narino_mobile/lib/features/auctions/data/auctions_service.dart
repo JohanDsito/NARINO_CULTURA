@@ -2,6 +2,8 @@ import 'package:dio/dio.dart';
 
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/network/paginado.dart';
+import '../../artworks/data/obras_por_id.dart';
 
 class AuctionsService {
   Dio get _dio => ApiClient.instance.dio;
@@ -22,9 +24,7 @@ class AuctionsService {
 
     final r = await _dio.get(ApiConstants.auctions, queryParameters: qp);
     final data = r.data;
-    final raw = data is List
-        ? data
-        : (data is Map ? (data['results'] as List? ?? const []) : const []);
+    final raw = resultadosDe(data);
     final subastas =
         raw.whereType<Map>().map((e) => e.cast<String, dynamic>()).toList();
 
@@ -60,42 +60,11 @@ class AuctionsService {
 
   /// Busca las obras por id en la LISTA (el detalle suma vistas). Primero las
   /// que están en subasta y, si falta alguna, recorre el catálogo general.
-  Future<Map<String, Map<String, dynamic>>> _artworksById(Set<String> ids) async {
-    final found = <String, Map<String, dynamic>>{};
-    if (ids.isEmpty) return found;
-
-    Future<void> recorrer(Map<String, dynamic> query, int maxPaginas) async {
-      String? nextUrl = ApiConstants.artworks;
-      Map<String, dynamic>? qp = query;
-      var paginas = 0;
-      while (nextUrl != null &&
-          found.length < ids.length &&
-          paginas < maxPaginas) {
-        final r = await _dio.get(nextUrl, queryParameters: qp);
-        qp = null; // `next` ya trae los parámetros
-        paginas++;
-        final data = r.data;
-        final results =
-            data is Map ? data['results'] as List? ?? const [] : const [];
-        for (final item in results.whereType<Map>()) {
-          final id = item['id']?.toString();
-          if (id != null && ids.contains(id)) {
-            found[id] = item.cast<String, dynamic>();
-          }
-        }
-        final next = data is Map ? data['next']?.toString() : null;
-        nextUrl = (next != null && next.isNotEmpty) ? next : null;
-      }
-    }
-
-    try {
-      await recorrer({'status': 'EN_SUBASTA', 'page_size': 100}, 3);
-      if (found.length < ids.length) await recorrer({'page_size': 100}, 3);
-    } catch (_) {
-      // Sin enriquecimiento: la tarjeta muestra los datos básicos.
-    }
-    return found;
-  }
+  Future<Map<String, Map<String, dynamic>>> _artworksById(Set<String> ids) =>
+      obrasPorId(_dio, ids, const [
+        (query: {'status': 'EN_SUBASTA', 'page_size': 100}, maxPaginas: 3),
+        (query: {'page_size': 100}, maxPaginas: 3),
+      ]);
 
   Future<Map<String, dynamic>> getAuctionDetail(String id) async {
     final r = await _dio.get('${ApiConstants.auctions}$id/');
@@ -106,9 +75,7 @@ class AuctionsService {
       final b = await _dio.get('${ApiConstants.auctions}$id/bids/',
           queryParameters: {'page_size': 20});
       final data = b.data;
-      final pujas = data is List
-          ? data
-          : (data is Map ? data['results'] as List? ?? const [] : const []);
+      final pujas = resultadosDe(data);
       subasta = {...subasta, 'bids': pujas};
     } catch (_) {
       // Sin historial: el detalle sigue con las pujas en vivo.

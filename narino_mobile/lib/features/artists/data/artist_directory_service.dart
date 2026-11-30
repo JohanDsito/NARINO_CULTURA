@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/network/paginado.dart';
 
 /// Una página del directorio: filas crudas, total y si hay otra página.
 typedef ArtistPageRaw = ({List<dynamic> results, int count, bool hasMore});
@@ -20,13 +21,11 @@ class ArtistDirectoryService {
     );
     final data = res.data;
     if (data is Map) {
-      final results = data['results'];
-      final lista = results is List ? results : const <dynamic>[];
-      final next = data['next']?.toString() ?? '';
+      final lista = resultadosDe(data);
       return (
         results: lista,
         count: (data['count'] as num?)?.toInt() ?? lista.length,
-        hasMore: next.isNotEmpty,
+        hasMore: siguienteDe(data) != null,
       );
     }
     final lista = data is List ? data : const <dynamic>[];
