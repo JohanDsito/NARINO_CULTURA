@@ -14,15 +14,7 @@ import { useAuthStore } from '@/store/authStore'
 import { ROUTES } from '@/constants/routes'
 import { getApiErrorMessage } from '@/utils/apiError'
 import { isHttpUrl } from '@/utils/safeUrl'
-
-const EVENT_TYPE_LABELS: Record<string, string> = {
-  CONCIERTO: 'Concierto',
-  EXPOSICION: 'Exposición',
-  TALLER: 'Taller',
-  FERIA: 'Feria',
-  ESPECTACULO: 'Espectáculo',
-  OTRO: 'Otro',
-}
+import { eventType } from '@/constants/labels'
 
 export default function EventDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -93,7 +85,7 @@ export default function EventDetailPage() {
 
   const startDate = new Date(event.start_date)
   const endDate = new Date(event.end_date)
-  const typeLabel = EVENT_TYPE_LABELS[event.event_type] ?? event.event_type
+  const typeLabel = eventType(event.event_type).label
   const hasEnded = endDate.getTime() < now
   const busy = registerMutation.isPending || unregisterMutation.isPending
   const isOrganizer = Boolean(userId) && event.organizer.id === userId

@@ -11,12 +11,8 @@ import { Card, CardContent } from '@/components/ui/card'
 import { PageShell } from '@/components/layout/page-shell'
 import { useAuthStore } from '@/store/authStore'
 import { EventCalendar } from '@/components/events'
-import { EVENT_TYPES } from '@/constants/labels'
+import { eventType } from '@/constants/labels'
 import { TableHeaderCells } from '@/components/data'
-
-const EVENT_TYPE_LABEL: Record<string, string> = Object.fromEntries(
-  EVENT_TYPES.map((t) => [t.value, t.label]),
-)
 
 export default function AdminEventsPage() {
   const user = useAuthStore((s) => s.user)
@@ -138,7 +134,7 @@ export default function AdminEventsPage() {
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="font-semibold text-text-primary">{ev.title}</p>
                         <Badge variant="secondary" className="text-[10px]">
-                          {EVENT_TYPE_LABEL[ev.event_type] ?? ev.event_type}
+                          {eventType(ev.event_type).label}
                         </Badge>
                       </div>
                       <div className="flex flex-wrap gap-3 text-xs text-text-secondary">
@@ -236,7 +232,7 @@ export default function AdminEventsPage() {
                         </div>
                       </td>
                       <td className="px-4 py-3 text-sm text-text-secondary">
-                        {EVENT_TYPE_LABEL[ev.event_type] ?? ev.event_type}
+                        {eventType(ev.event_type).label}
                       </td>
                       <td className="px-4 py-3 text-sm text-text-secondary">
                         <span className="flex items-center gap-1"><MapPin size={11} />{ev.location}</span>

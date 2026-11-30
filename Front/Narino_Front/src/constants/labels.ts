@@ -30,14 +30,27 @@ export function artworkStatus(status: string) {
   )
 }
 
+/**
+ * Tipos de evento del backend (`Event.Type`) con su nombre y su color. Agregar un tipo es una sola entrada aquí,
+ * como en la app (`TipoEventoUi`).
+ */
 export const EVENT_TYPES = [
-  { value: 'CONCIERTO', label: 'Concierto' },
-  { value: 'EXPOSICION', label: 'Exposición' },
-  { value: 'TALLER', label: 'Taller' },
-  { value: 'FERIA', label: 'Feria' },
-  { value: 'ESPECTACULO', label: 'Espectáculo' },
-  { value: 'OTRO', label: 'Otro' },
+  { value: 'CONCIERTO', label: 'Concierto', className: 'bg-azul-tint text-azul' },
+  { value: 'EXPOSICION', label: 'Exposición', className: 'bg-magenta-tint text-magenta' },
+  { value: 'TALLER', label: 'Taller', className: 'bg-verde-tint text-verde' },
+  { value: 'FERIA', label: 'Feria', className: 'bg-naranja-tint text-naranja' },
+  { value: 'ESPECTACULO', label: 'Espectáculo', className: 'bg-tomate-tint text-tomate' },
+  { value: 'OTRO', label: 'Otro', className: 'bg-bg-subtle text-text-secondary' },
 ] as const
+
+export type EventTypeInfo = (typeof EVENT_TYPES)[number]
+
+const OTHER_EVENT_TYPE = EVENT_TYPES[EVENT_TYPES.length - 1]
+
+/** Nombre y color de un tipo de evento. Uno que esta versión no conoce se muestra como "Otro", igual que en la app. */
+export function eventType(type: string): EventTypeInfo {
+  return EVENT_TYPES.find((t) => t.value === type) ?? OTHER_EVENT_TYPE
+}
 
 export const ORDER_STATUS_LABELS: Record<string, { label: string; plural: string; color: string }> = {
   PENDIENTE: { label: 'Pendiente', plural: 'Pendientes', color: 'bg-oro-pale text-oro' },

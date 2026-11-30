@@ -75,7 +75,7 @@ describe('AdminEventsPage', () => {
     renderWithProviders(<AdminEventsPage />)
     expect(await screen.findByText('Evento p2')).toBeInTheDocument()
     expect(screen.queryByAltText('Evento p2')).not.toBeInTheDocument()
-    expect(screen.getAllByText('RARO')).toHaveLength(2)
+    expect(screen.getAllByText('Otro')).toHaveLength(2)
     expect(screen.getAllByText('—')).toHaveLength(2)
   })
 
