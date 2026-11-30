@@ -106,11 +106,13 @@ void main() {
   });
 
   group('elegirOrigenFoto', () {
-    Future<void> abrir(WidgetTester tester, void Function(ImageSource?) alCerrar) async {
+    Future<void> abrir(WidgetTester tester, void Function(ImageSource?) alCerrar,
+        {bool video = false}) async {
       await tester.pumpWidget(covbApp(Scaffold(
         body: Builder(
           builder: (context) => TextButton(
-            onPressed: () async => alCerrar(await elegirOrigenFoto(context)),
+            onPressed: () async =>
+                alCerrar(await elegirOrigenFoto(context, video: video)),
             child: const Text('abrir'),
           ),
         ),
@@ -118,6 +120,15 @@ void main() {
       await tester.tap(find.text('abrir'));
       await tester.pumpAndSettle();
     }
+
+    testWidgets('para un video, la cámara dice "Grabar un video"', (tester) async {
+      ImageSource? r;
+      await abrir(tester, (v) => r = v, video: true);
+      expect(find.text('Tomar una foto'), findsNothing);
+      await tester.tap(find.text('Grabar un video'));
+      await tester.pumpAndSettle();
+      expect(r, ImageSource.camera);
+    });
 
     testWidgets('galería devuelve ImageSource.gallery', (tester) async {
       ImageSource? r;

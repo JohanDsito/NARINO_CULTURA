@@ -35,6 +35,14 @@ class ProfileContentSection extends StatelessWidget {
               subtitle: 'Publica, edita y subasta tus obras',
               onTap: () => context.push('/profile/my-artworks'),
             ),
+          if (!esMusico)
+            ProfileOptionTile(
+              icon: Icons.photo_library_outlined,
+              accent: nc.catalogo,
+              title: 'Fotos y videos',
+              subtitle: 'Tu proceso, exposiciones y presentaciones',
+              onTap: () => context.push('/profile/portfolio'),
+            ),
           ProfileOptionTile(
             icon: Icons.trending_up_rounded,
             accent: nc.oroA,

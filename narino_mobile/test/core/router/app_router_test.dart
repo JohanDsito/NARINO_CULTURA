@@ -187,6 +187,7 @@ void main() {
       '/profile/following',
       '/profile/password',
       '/profile/delete-account',
+      '/profile/portfolio',
       '/profile/stats',
       '/profile/privacy',
       '/artistas/5',
