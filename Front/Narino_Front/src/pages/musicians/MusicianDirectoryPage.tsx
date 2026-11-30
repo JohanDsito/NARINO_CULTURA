@@ -10,6 +10,7 @@ import { PageShell } from '@/components/layout/page-shell'
 import { ROUTES } from '@/constants/routes'
 import { AGGREGATION_TYPE_LABELS } from '@/constants/labels'
 import type { AggregationType } from '@/types'
+import { Escalonado } from '@/components/layout/escalonado'
 
 const AGGREGATION_OPTIONS: { value: AggregationType | ''; label: string }[] = [
   { value: '', label: 'Todos' },
@@ -108,7 +109,7 @@ export default function MusicianDirectoryPage() {
             <p className="font-body text-sm">No se encontraron músicos con esos criterios.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <Escalonado className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {musicians.map((musician) => (
               <Link
                 key={musician.id}
@@ -169,7 +170,7 @@ export default function MusicianDirectoryPage() {
                 </Card>
               </Link>
             ))}
-          </div>
+          </Escalonado>
         )}
       </main>
     </div>

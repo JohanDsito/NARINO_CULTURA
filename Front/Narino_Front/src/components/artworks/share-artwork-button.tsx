@@ -101,7 +101,7 @@ export function ShareArtworkButton({ artworkId, title, artistName }: ShareArtwor
           id={panelId}
           role="group"
           aria-label={SHARE_LABELS.menuTitle}
-          className="absolute left-0 right-0 z-10 mt-2 space-y-1 rounded-card border border-border bg-bg-card p-2 shadow-lg"
+          className="absolute left-0 right-0 z-10 mt-2 origin-top space-y-1 rounded-card border border-border bg-bg-card p-2 shadow-lg motion-safe:animate-escalar"
         >
           <a
             href={`https://wa.me/?text=${encodeURIComponent(text)}`}

@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge'
 import { AUCTION_STATUS } from '@/constants/labels'
 import { ROUTES } from '@/constants/routes'
 import { formatCurrency } from '@/utils'
+import { Escalonado } from '@/components/layout/escalonado'
 
 export default function MarketplacePage() {
   const { data: artworksData } = useQuery({
@@ -83,7 +84,7 @@ export default function MarketplacePage() {
               Ver todas →
             </Link>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <Escalonado className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {featuredArtworks.map((artwork) => {
               const mainImage =
                 artwork.main_image_url ||
@@ -111,7 +112,7 @@ export default function MarketplacePage() {
                 </Link>
               )
             })}
-          </div>
+          </Escalonado>
         </section>
       )}
 

@@ -3,7 +3,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import { RouterProvider, createMemoryRouter } from 'react-router-dom'
 
-import { router } from '@/router'
+import { router, routes } from '@/router'
+import { precargarRuta } from '@/router/precarga'
 import { useAuthStore } from '@/store/authStore'
 import type { User } from '@/types'
 
@@ -188,5 +189,21 @@ describe('router', () => {
   it('una URL desconocida abre la página 404', async () => {
     renderAt('/no-existe/para/nada')
     expect(await screen.findByText('pagina:NotFoundPage')).toBeInTheDocument()
+  })
+
+  it('al entrar directo a una ruta perezosa muestra el cargador hasta que llega su chunk', async () => {
+    renderAt('/artists')
+    expect(screen.getByRole('status')).toHaveTextContent('Cargando…')
+    expect(await screen.findByText('pagina:ArtistsPage')).toBeInTheDocument()
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('la precarga conoce el árbol de rutas: pide el chunk de la ruta del enlace', async () => {
+    const artistas = routes[0].children?.[0].children?.find((r) => r.path === 'artists')
+    const lazy = vi.spyOn(artistas as { lazy: () => Promise<unknown> }, 'lazy')
+    precargarRuta('/artists')
+    expect(lazy).toHaveBeenCalledTimes(1)
+    await expect(lazy.mock.results[0].value).resolves.toHaveProperty('element')
+    lazy.mockRestore()
   })
 })

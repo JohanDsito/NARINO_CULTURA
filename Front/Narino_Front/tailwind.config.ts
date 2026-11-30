@@ -86,6 +86,38 @@ export default {
         smooth: 'cubic-bezier(0.4, 0, 0.2, 1)',
         spring: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
       },
+      // Movimiento (V-0011): solo transform y opacity, más colores y sombra en hover. Nunca medidas ni posición.
+      transitionDuration: {
+        rapida: '150ms',
+        base: '250ms',
+        lenta: '400ms',
+      },
+      transitionProperty: {
+        interactiva: 'color, background-color, border-color, text-decoration-color, fill, stroke, box-shadow, transform, opacity',
+      },
+      keyframes: {
+        // Entrada de contenido: un desplazamiento corto. Hay dos copias para poder reiniciarla al cambiar de página
+        // alternando el nombre, sin volver a montar el contenido.
+        aparecer: { from: { opacity: '0', transform: 'translateY(8px)' }, to: { opacity: '1', transform: 'none' } },
+        'aparecer-otra': { from: { opacity: '0', transform: 'translateY(8px)' }, to: { opacity: '1', transform: 'none' } },
+        escalar: { from: { opacity: '0', transform: 'scale(0.96)' }, to: { opacity: '1', transform: 'none' } },
+        fundido: { from: { opacity: '0' }, to: { opacity: '1' } },
+        brillo: { '0%, 100%': { opacity: '1' }, '50%': { opacity: '0.55' } },
+        pulso: { '0%, 100%': { transform: 'scale(1)' }, '45%': { transform: 'scale(1.25)' } },
+        // Avanza rápido y se frena cerca del final: la barra nunca «termina» hasta que llega la página
+        progreso: { from: { transform: 'scaleX(0)' }, to: { transform: 'scaleX(0.9)' } },
+      },
+      // `backwards`: el primer cuadro se aplica durante el retraso, y al terminar no queda fijo ningún transform (así
+      // el hover de las tarjetas sigue funcionando)
+      animation: {
+        aparecer: 'aparecer 250ms cubic-bezier(0.4, 0, 0.2, 1) backwards',
+        'aparecer-otra': 'aparecer-otra 250ms cubic-bezier(0.4, 0, 0.2, 1) backwards',
+        escalar: 'escalar 200ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards',
+        fundido: 'fundido 200ms cubic-bezier(0.4, 0, 0.2, 1) backwards',
+        brillo: 'brillo 1.6s ease-in-out infinite',
+        pulso: 'pulso 400ms cubic-bezier(0.34, 1.56, 0.64, 1)',
+        progreso: 'progreso 4s cubic-bezier(0.1, 0.7, 0.3, 1) forwards',
+      },
     },
   },
   plugins: [],

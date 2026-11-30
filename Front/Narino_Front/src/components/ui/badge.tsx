@@ -40,7 +40,7 @@ export function Badge({ variant = 'tierra', className, children, ...props }: Bad
     <span
       className={cn(
         'inline-flex items-center text-[11px] font-semibold',
-        'px-[10px] py-[3px] rounded-tag',
+        'px-[10px] py-[3px] rounded-tag transition-colors duration-base ease-smooth',
         variants[variant],
         className,
       )}

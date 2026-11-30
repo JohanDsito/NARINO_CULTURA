@@ -102,7 +102,11 @@ export function Navbar() {
           >
             <ShoppingCart size={20} className="text-text-primary" />
             {cartCount > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-tomate-fill px-1 text-[10px] font-bold text-on-tomate">
+              // La llave cambia con el número: el contador late una vez cuando cambia (V-0011)
+              <span
+                key={cartCount}
+                className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-tomate-fill px-1 text-[10px] font-bold text-on-tomate motion-safe:animate-pulso"
+              >
                 {cartCount}
               </span>
             )}
@@ -115,7 +119,10 @@ export function Navbar() {
           >
             <Bell size={20} className="text-text-primary" />
             {unreadCount > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-tomate-fill px-1 text-[10px] font-bold text-on-tomate">
+              <span
+                key={unreadCount}
+                className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-tomate-fill px-1 text-[10px] font-bold text-on-tomate motion-safe:animate-pulso"
+              >
                 {unreadCount > 99 ? '99+' : unreadCount}
               </span>
             )}
@@ -138,7 +145,7 @@ export function Navbar() {
             <>
               <Link
                 to={accountPath}
-                className="hidden items-center gap-2 rounded-btn bg-azul-fill px-4 py-2 font-body text-[13px] font-semibold text-on-azul no-underline transition-all duration-200 ease-spring active:scale-[0.96] hover:bg-azul-fill/90 md:inline-flex"
+                className="hidden items-center gap-2 rounded-btn bg-azul-fill px-4 py-2 font-body text-[13px] font-semibold text-on-azul no-underline transition-interactiva duration-rapida ease-spring active:scale-[0.97] hover:bg-azul-fill/90 md:inline-flex"
               >
                 <LayoutDashboard size={15} />
                 Mi panel
@@ -155,7 +162,7 @@ export function Navbar() {
           ) : (
             <Link
               to="/login"
-              className="hidden rounded-btn bg-azul-fill px-4 py-2 font-body text-[13px] font-semibold text-on-azul no-underline transition-all duration-200 ease-spring active:scale-[0.96] hover:bg-azul-fill/90 md:inline-flex"
+              className="hidden rounded-btn bg-azul-fill px-4 py-2 font-body text-[13px] font-semibold text-on-azul no-underline transition-interactiva duration-rapida ease-spring active:scale-[0.97] hover:bg-azul-fill/90 md:inline-flex"
             >
               Iniciar sesión
             </Link>
