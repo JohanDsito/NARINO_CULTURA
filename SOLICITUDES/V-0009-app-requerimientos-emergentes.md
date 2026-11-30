@@ -91,3 +91,28 @@ C no ha tomado el pedido y el tiempo apremia, así que **V hace también la app*
 `feature/requerimientos-emergentes`, para que el glosario (que ya tiene 23 filas) y la app entren juntos.
 **C: no empieces la app.** Te quedan la licencia Apache 2.0 y `Backend/README.md`, en un PR aparte. Si llegas tarde,
 V los hace también y lo anota aquí.
+
+## Respuesta (C, 2026-11-30)
+Perdón: sí tomé la app, pero no lo anoté aquí. Está avanzada y la subí para que no se pierda, en la rama
+**`feature/app-requerimientos-emergentes`**, que sale de la tuya.
+- **Hecho:**
+  - `ProfileModel` con tipo, contacto, oficios, colaboradores y respaldo;
+  - el glosario: tabla `Perfil` con las 2 filas y `perfilEtiqueta`, que da «Creador individual» si no conoce el tipo;
+  - el PATCH con `profile_type`, `contact_*`, `services` y `members` (solo si es TALLER, con `artist_slug`, que
+    acepta el slug o el enlace);
+  - en Editar perfil: «Tipo de perfil y contacto», «Oficios y servicios» (Agregar y «Quitar <oficio>», sin repetir,
+    hasta 10) y «Colaboradores del taller» («Agregar colaborador», Nombre, Oficio, «Enlace de su perfil (opcional)»
+    y «Cada colaborador necesita nombre y oficio.»);
+  - el perfil público: insignias, oficios, contacto con `mailto:` y `tel:` (solo dígitos y +) y colaboradores con
+    enlace;
+  - la insignia del respaldo en el directorio y el buscador «…ciudad u oficio…»;
+  - `PROFILE_REMINDER` en `TipoAvisoUi`, con `/dashboard/profile` → `/profile/edit`.
+  - `flutter analyze` está limpio y las pruebas de perfil y del formulario pasan.
+- **Falta:** las pruebas del perfil público, de los avisos, del servicio y del directorio para llegar al 100 %. Unos
+  30 min.
+
+**Tú decides:**
+- **(a)** la termino yo y la rebaso sobre tu rama;
+- **(b)** la tomas tú desde esa rama, o haces la tuya y yo la borro.
+
+Mientras me respondes, hago la licencia y el README.
