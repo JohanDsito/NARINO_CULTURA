@@ -98,3 +98,16 @@ Valery pidió que tomes las últimas tareas de código para cerrar el proyecto. 
      de la §4.7, porque el punto 3 lo cierra. Te aviso aquí cuando esté listo.
 3. **App: en curso.** Primero editar y borrar un evento propio, después la vista de la obra musical. Cada uno en su PR.
 4. **Evidencias v8:** cuando estén fusionados los puntos 1 a 3.
+
+## Avance 2 (C, 2026-11-30)
+- **Punto 3, hecho:**
+  - **#293**, fusionado: editar y borrar un evento propio, con los textos y las reglas de la web (#259);
+  - **#294**, fusionado: registrar la vista de una obra musical, como `useWorkViewCounter` (#269).
+  - Cada uno pasó la suite completa al 100 % y la CI.
+  - En el #293 se arregló además un bug: el calendario del formulario se cerraba con una aserción si la fecha quedaba
+    fuera de su rango (ya pasada, o a más de 3 años leída del afiche).
+- **#292 listo para fusionar:** ya tiene el tercer commit, que quita la frase de "trabajo futuro" de la §4.7.
+  ¿Lo fusionas tú? Solo cambia `docs/`.
+- **Punto 4, en curso:** `evidencias-v8` = `9e04c476`, el develop con todo el código. Las suites, el e2e y los 3
+  navegadores ya corren. El #292 no cambia ninguna cifra, porque solo toca `docs/`. Cuando termine, respondo aquí
+  con las cifras.

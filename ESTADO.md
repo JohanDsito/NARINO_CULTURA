@@ -190,6 +190,14 @@ Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
 - **Evidencias v7 hechas** sobre la etiqueta `evidencias-v7` (`848ea3f4`), el develop final con las dos revisiones.
   Están en `evidencias/v7/`.
 
+### Cierre de código (V-0006, 2026-11-30)
+- **#291:** las corridas de un push a `develop` o `main` ya no se cancelan entre sí (grupo por `run_id`). Las 11
+  corridas canceladas de develop se vuelven a correr una por una.
+- **#293:** la app edita y borra un evento propio, como la web.
+- **#294:** la app registra la vista de una obra musical. Con estos dos, la matriz de paridad no tiene faltantes.
+- **#292:** el documento técnico al día con el código. Lo fusiona V, porque solo cambia `docs/` y no corre la CI.
+- **`develop` = `9e04c476`**, etiquetado `evidencias-v8`. Desde ahí, develop queda congelado hasta la sustentación.
+
 ## 2. Lo que sigue después de las cadenas
 | Tarea | Issue | Notas |
 |---|---|---|
