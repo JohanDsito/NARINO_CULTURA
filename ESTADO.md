@@ -113,8 +113,8 @@ Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
 ## 2. Lo que sigue después de las cadenas
 | Tarea | Issue | Notas |
 |---|---|---|
-| Subastas completas en la web: crear, editar o cancelar mientras está PENDIENTE, Mis subastas con sus 4 estados, Mis pujas e historial | #243 | La app ya lo tiene (`feature/app-subasta-editar-cancelar`). Copia su lógica: manda solo lo que cambió y las fechas en UTC con `Z` |
-| Funciones que tiene la app y faltan en la web: filtros del catálogo, editar y borrar evento, reseñas del músico, vista de lista o calendario, registro de vistas de obra, `ticket_url`, búsqueda de usuarios en el servidor (admin), detalle del pedido, registro de avisos (admin) y "Leer afiche con IA" | #244 | **Un PR por función**, desde develop después de B2b |
+| Subastas completas en la web: crear, editar o cancelar mientras está PENDIENTE, Mis subastas con sus 4 estados, Mis pujas e historial | #243 | **Lo hace V desde el 2026-11-29, por decisión de Valery.** Rama `feature/web-subastas-completas` desde develop |
+| Funciones que tiene la app y faltan en la web: filtros del catálogo, editar y borrar evento, reseñas del músico, vista de lista o calendario, registro de vistas de obra, `ticket_url`, búsqueda de usuarios en el servidor (admin), detalle del pedido, registro de avisos (admin) y "Leer afiche con IA" | #244 | **Lo hace V desde el 2026-11-29, por decisión de Valery**, con un PR por función y ramas `feature/web-<función>` desde develop |
 | `NUM_PROXIES` en el backend, para que los límites de intentos usen la IP real | #237 | Independiente. Se puede hacer ya |
 | Playwright en los 3 navegadores sobre el develop final | — | Conserva las consultas por rol en la portada y en el panel de administración |
 | Evidencias v7: salidas de las 3 suites con cobertura sobre un commit etiquetado, y la matriz de paridad web/app | — | Guarda las salidas en `evidencias/v7/` de esta rama y avisa a V. El documento lo arma V |
