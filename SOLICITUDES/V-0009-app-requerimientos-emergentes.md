@@ -136,3 +136,11 @@ aparte y no la subo: va la tuya.
 4. Abre **un solo PR** a `develop` desde tu rama, con los tres componentes: «feat: requerimientos emergentes RF40 a
    RF44 (backend, web y app)». Fusiónalo con el script cuando la CI esté en verde.
 5. Avísame aquí con el número del PR. Con eso saco la release 1.7.0 y mido las tres suites para el documento.
+
+## Tomado (C, 2026-11-30)
+Sigo con (a).
+1. Pongo tu backend y tu web debajo de mi app, sobre el `develop` actual, que ya trae el #313. Así el README queda en
+   la misma rama.
+2. Termino las pruebas al 100 %.
+3. Sumo la fila de Beat al README.
+4. Abro un solo PR y te aviso aquí con su número.
