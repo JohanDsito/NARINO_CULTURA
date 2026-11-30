@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:narino_cultura/core/providers/user_role_provider.dart';
+import 'package:narino_cultura/features/events/domain/error_afiche.dart';
 import 'package:narino_cultura/features/events/domain/event_suggestion.dart';
 import 'package:narino_cultura/features/events/presentation/providers/events_provider.dart';
 import 'package:narino_cultura/features/events/presentation/screens/publish_event_screen.dart';
@@ -421,7 +422,7 @@ void main() {
     ]) {
       testWidgets('si falla muestra el motivo: $motivo', (tester) async {
         installProfileFakeImagePicker(imagePath: rutaFoto);
-        repo.errorAfiche = motivo;
+        repo.errorAfiche = ErrorAfiche(motivo);
         await abrir(tester, rol: 'gestor');
         await leer(tester);
 
@@ -433,7 +434,7 @@ void main() {
 
     testWidgets('tras un error se puede volver a intentar', (tester) async {
       installProfileFakeImagePicker(imagePath: rutaFoto);
-      repo.errorAfiche = 'El servidor tuvo un problema.';
+      repo.errorAfiche = const ErrorAfiche('El servidor tuvo un problema.');
       await abrir(tester, rol: 'gestor');
       await leer(tester);
       expect(find.text('El servidor tuvo un problema.'), findsOneWidget);
@@ -472,15 +473,28 @@ void main() {
       expect(find.byType(LinearProgressIndicator), findsNothing);
     });
 
+    testWidgets('un error que no es del afiche muestra un mensaje claro, no el técnico',
+        (tester) async {
+      installProfileFakeImagePicker(imagePath: rutaFoto);
+      repo.errorAfiche = StateError('FileSystemException: no se pudo abrir');
+      await abrir(tester, rol: 'gestor');
+      await leer(tester);
+      expect(find.text('No pudimos leer la foto del afiche. Intenta con otra.'),
+          findsOneWidget);
+      expect(find.textContaining('FileSystemException'), findsNothing);
+      expect(find.text('Leer afiche con IA'), findsOneWidget);
+    });
+
     testWidgets('si se sale de la pantalla mientras se lee, no pasa nada',
         (tester) async {
       installProfileFakeImagePicker(imagePath: rutaFoto);
-      for (final falla in [false, true]) {
+      // Sin error, con el error del afiche y con un error cualquiera (p. ej. leer la foto)
+      for (final falla in <Object?>[null, const ErrorAfiche('Sin conexión.'), StateError('disco')]) {
         final puerta = Completer<void>();
         final visible = ValueNotifier(true);
         repo
           ..sugerencia = lecturaCompleta
-          ..errorAfiche = falla ? 'Sin conexión.' : null
+          ..errorAfiche = falla
           ..puertaAfiche = puerta.future;
         await abrir(tester, rol: 'gestor', visible: visible);
         await leer(tester);

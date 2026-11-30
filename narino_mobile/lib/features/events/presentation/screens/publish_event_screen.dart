@@ -7,6 +7,7 @@ import '../../../../core/providers/user_role_provider.dart';
 import '../../../../core/theme/nc_theme.dart';
 import '../../../../shared/widgets/design/design.dart';
 import '../../../../shared/widgets/dialogs/elegir_origen_foto.dart';
+import '../../domain/error_afiche.dart';
 import '../../domain/event_suggestion.dart';
 import '../providers/events_provider.dart';
 import 'publish_event_screen/evento_afiche_section.dart';
@@ -96,14 +97,20 @@ class _PublishEventScreenState extends ConsumerState<PublishEventScreen> {
           .extractFromFlyer(bytes: bytes, filename: foto.name);
       if (!mounted) return;
       _aplicar(sugerencia);
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _leyendoAfiche = false;
-          _errorAfiche = e.toString();
-        });
-      }
+    } on ErrorAfiche catch (e) {
+      _mostrarErrorAfiche(e.mensaje);
+    } catch (_) {
+      // Leer la foto del teléfono o la respuesta falló de otra forma: un mensaje claro, no el error técnico.
+      _mostrarErrorAfiche('No pudimos leer la foto del afiche. Intenta con otra.');
     }
+  }
+
+  void _mostrarErrorAfiche(String mensaje) {
+    if (!mounted) return;
+    setState(() {
+      _leyendoAfiche = false;
+      _errorAfiche = mensaje;
+    });
   }
 
   /// Pone en el formulario lo que la IA leyó (solo lo que encontró).

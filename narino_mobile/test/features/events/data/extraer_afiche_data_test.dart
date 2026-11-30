@@ -6,6 +6,7 @@ import 'package:narino_cultura/core/network/api_client.dart';
 import 'package:narino_cultura/core/network/api_error.dart';
 import 'package:narino_cultura/features/events/data/events_repository.dart';
 import 'package:narino_cultura/features/events/data/events_service.dart';
+import 'package:narino_cultura/features/events/domain/error_afiche.dart';
 
 import '../../../support/cobd_http_adapter.dart';
 
@@ -68,7 +69,9 @@ void main() {
         EventsRepository().extractFromFlyer(
             bytes: List.filled(EventsRepository.maxFlyerBytes + 1, 0),
             filename: 'grande.jpg'),
-        throwsA('El afiche no puede pesar más de 5 MB.'));
+        throwsA(isA<ErrorAfiche>()
+            .having((e) => e.mensaje, 'mensaje', 'El afiche no puede pesar más de 5 MB.')
+            .having((e) => e.toString(), 'toString', 'El afiche no puede pesar más de 5 MB.')));
     expect(http.peticiones, isEmpty);
 
     // Justo en el límite sí se envía.
@@ -80,13 +83,14 @@ void main() {
   });
 
   group('errores del backend', () {
-    Future<Object?> falla(int status, Object body) async {
+    /// El mensaje del [ErrorAfiche] que lanza el repositorio (con tipo, no un String suelto).
+    Future<String?> falla(int status, Object body) async {
       http.on('POST', ruta, status: status, body: body);
       try {
         await EventsRepository()
             .extractFromFlyer(bytes: [1, 2, 3], filename: 'a.jpg');
-      } catch (e) {
-        return e;
+      } on ErrorAfiche catch (e) {
+        return e.mensaje;
       }
       return null;
     }

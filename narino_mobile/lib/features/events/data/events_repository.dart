@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../../../core/network/api_error.dart';
+import '../domain/error_afiche.dart';
 import '../domain/event_model.dart';
 import '../domain/event_suggestion.dart';
 import 'events_service.dart';
@@ -57,13 +58,13 @@ class EventsRepository {
     required String filename,
   }) async {
     if (bytes.length > maxFlyerBytes) {
-      throw 'El afiche no puede pesar más de 5 MB.';
+      throw const ErrorAfiche('El afiche no puede pesar más de 5 MB.');
     }
     try {
       return EventSuggestion.fromJson(
           await _service.extractFromFlyer(bytes: bytes, filename: filename));
     } on DioException catch (e) {
-      throw _parseError(e);
+      throw ErrorAfiche(_parseError(e));
     }
   }
 
