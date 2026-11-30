@@ -160,7 +160,7 @@ export default function AdminArtworksPage() {
         }
       />
 
-      <main className="mx-auto max-w-5xl px-6 py-8 space-y-6">
+      <div className="mx-auto max-w-5xl px-6 py-8 space-y-6">
         {/* Tabs */}
         <div className="flex gap-2 border-b border-border">
           <button
@@ -219,7 +219,7 @@ export default function AdminArtworksPage() {
             ))}
           </div>
         )}
-      </main>
+      </div>
     </div>
   )
 }

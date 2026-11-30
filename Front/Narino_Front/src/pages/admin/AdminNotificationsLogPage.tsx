@@ -61,7 +61,7 @@ export default function AdminNotificationsLogPage() {
     <div className="min-h-screen pt-16">
       <PageShell title="Registro de avisos" subtitle="Cada aviso del sistema y si su correo salió" />
 
-      <main className="mx-auto max-w-6xl px-6 py-8">
+      <div className="mx-auto max-w-6xl px-6 py-8">
         {isLoading ? (
           <div className="space-y-3">
             {Array.from({ length: 5 }).map((_, i) => (
@@ -160,7 +160,7 @@ export default function AdminNotificationsLogPage() {
             )}
           </>
         )}
-      </main>
+      </div>
     </div>
   )
 }

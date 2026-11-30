@@ -154,7 +154,7 @@ export default function AdminUsersPage() {
         subtitle={`${total} usuario${total === 1 ? '' : 's'} ${hasFilters ? 'encontrado' : 'registrado'}${total === 1 ? '' : 's'}`}
       />
 
-      <main className="mx-auto max-w-6xl px-6 py-8">
+      <div className="mx-auto max-w-6xl px-6 py-8">
         {creating ? (
           <CreateAccountForm
             pending={createMutation.isPending}
@@ -238,7 +238,7 @@ export default function AdminUsersPage() {
           hasNext={Boolean(data?.next)}
           onChange={setPage}
         />
-      </main>
+      </div>
 
       <ConfirmDialog
         open={pending !== null}

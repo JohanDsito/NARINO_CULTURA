@@ -27,7 +27,7 @@ export default function OrdersPage() {
     <div className="min-h-screen pt-16">
       <PageShell eyebrow="Tienda" accent="naranja" title="Mis pedidos" subtitle="Historial de órdenes y estados de compra" />
 
-      <main className="mx-auto max-w-4xl px-6 py-8">
+      <div className="mx-auto max-w-4xl px-6 py-8">
         {isLoading ? (
           <div className="space-y-4">
             {Array.from({ length: 3 }).map((_, i) => (
@@ -95,7 +95,7 @@ export default function OrdersPage() {
             ))}
           </div>
         )}
-      </main>
+      </div>
     </div>
   )
 }

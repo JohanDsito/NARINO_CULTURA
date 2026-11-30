@@ -94,7 +94,7 @@ export default function MusicDiscoveryPage() {
       </section>
 
       {/* Resultados */}
-      <main className="mx-auto max-w-6xl px-6 py-10">
+      <div className="mx-auto max-w-6xl px-6 py-10">
         {discoveryMutation.isPending && (
           <div className="flex items-center justify-center gap-3 py-16 text-text-muted">
             <Sparkles size={20} className="motion-safe:animate-pulse text-azul" />
@@ -179,7 +179,7 @@ export default function MusicDiscoveryPage() {
             </p>
           </div>
         )}
-      </main>
+      </div>
     </div>
   )
 }
