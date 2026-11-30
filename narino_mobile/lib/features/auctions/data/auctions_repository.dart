@@ -59,8 +59,8 @@ class AuctionsRepository {
   Future<AuctionModel> updateAuction({
     required String id,
     required double precioBase,
-    required DateTime fechaInicio,
-    required DateTime fechaFin,
+    DateTime? fechaInicio,
+    DateTime? fechaFin,
   }) async {
     try {
       return AuctionModel.fromJson(await _service.updateAuction(

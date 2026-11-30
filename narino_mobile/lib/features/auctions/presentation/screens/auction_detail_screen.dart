@@ -194,7 +194,10 @@ class _AuctionDetailScreenState extends ConsumerState<AuctionDetailScreen> {
   // ─── Editar o cancelar (solo PENDIENTE) ──────────────────────────────────
 
   Future<void> _editar() async {
+    final contenedor = ProviderScope.containerOf(context, listen: false);
     await context.push('/auctions/${widget.auctionId}/edit', extra: _auction);
+    // "Mis subastas" debe mostrar el precio nuevo (aunque se haya salido de la pantalla).
+    contenedor.invalidate(auctionHistoryProvider);
     if (mounted) await _load();
   }
 

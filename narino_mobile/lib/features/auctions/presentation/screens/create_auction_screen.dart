@@ -45,15 +45,27 @@ class CreateAuctionScreen extends ConsumerStatefulWidget {
 class _CreateAuctionScreenState extends ConsumerState<CreateAuctionScreen> {
   final _precioCtrl = TextEditingController();
   ArtworkModel? _obra;
-  int _dias = 7;
+  /// Días elegidos. Al editar parte en `null`: la duración no cambia hasta que se elige otra.
+  int? _dias = 7;
   late DateTime _inicio = _manana18();
   bool _isSubmitting = false;
   String? _error;
 
   bool get _editando => widget.subasta != null;
 
-  /// Duraciones ofrecidas; al editar se suma la de la subasta si no es una de las usuales.
-  List<int> get _opcionesDuracion => {..._duraciones, _dias}.toList()..sort();
+  /// Duración exacta de la subasta que se edita (puede no ser de días enteros).
+  Duration get _duracionOriginal =>
+      widget.subasta!.fechaCierre.difference(widget.subasta!.fechaInicio);
+
+  DateTime get _fin =>
+      _inicio.add(_dias == null ? _duracionOriginal : Duration(days: _dias!));
+
+  static String _textoDuracion(Duration d) {
+    if (d.inHours >= 24 && d.inHours % 24 == 0) {
+      return d.inDays == 1 ? '1 día' : '${d.inDays} días';
+    }
+    return '${d.inHours} h';
+  }
 
   @override
   void initState() {
@@ -62,8 +74,7 @@ class _CreateAuctionScreenState extends ConsumerState<CreateAuctionScreen> {
     if (s == null) return;
     _precioCtrl.text = s.precioBase.toStringAsFixed(0);
     _inicio = s.fechaInicio;
-    final dias = s.fechaCierre.difference(s.fechaInicio).inDays;
-    _dias = dias < 1 ? 1 : dias;
+    _dias = null;
   }
 
   static DateTime _manana18() {
@@ -113,11 +124,14 @@ class _CreateAuctionScreenState extends ConsumerState<CreateAuctionScreen> {
     });
     try {
       if (_editando) {
+        // Solo se manda lo que cambió: editar el precio no toca las fechas.
+        final inicioCambio =
+            !_inicio.isAtSameMomentAs(widget.subasta!.fechaInicio);
         await ref.read(auctionsRepositoryProvider).updateAuction(
               id: widget.subasta!.id,
               precioBase: precio,
-              fechaInicio: _inicio,
-              fechaFin: _inicio.add(Duration(days: _dias)),
+              fechaInicio: inicioCambio ? _inicio : null,
+              fechaFin: (inicioCambio || _dias != null) ? _fin : null,
             );
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
@@ -128,7 +142,7 @@ class _CreateAuctionScreenState extends ConsumerState<CreateAuctionScreen> {
       final auction = await ref.read(auctionsRepositoryProvider).createAuction(
             obraId: _obra!.id,
             precioBase: precio,
-            duracionDias: _dias,
+            duracionDias: _dias!,
             fechaInicio: _inicio,
           );
       if (!mounted) return;
@@ -149,7 +163,7 @@ class _CreateAuctionScreenState extends ConsumerState<CreateAuctionScreen> {
   Widget build(BuildContext context) {
     final nc = context.nc;
     final obrasAsync = ref.watch(myArtworksForAuctionProvider);
-    final fin = _inicio.add(Duration(days: _dias));
+    final fin = _fin;
 
     Widget titulo(String t, {String? hint}) => Padding(
           padding: const EdgeInsets.only(bottom: 12),
@@ -286,7 +300,7 @@ class _CreateAuctionScreenState extends ConsumerState<CreateAuctionScreen> {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    for (final d in _opcionesDuracion)
+                    for (final d in _duraciones)
                       ChoiceChip(
                         label: Text(d == 1 ? '1 día' : '$d días'),
                         selected: _dias == d,
@@ -302,6 +316,14 @@ class _CreateAuctionScreenState extends ConsumerState<CreateAuctionScreen> {
                       ),
                   ],
                 ),
+                if (_editando && _dias == null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                        'Duración actual: ${_textoDuracion(_duracionOriginal)}. '
+                        'Elige otra solo si quieres cambiarla.',
+                        style: AppTypography.bodySmall(color: nc.textSecondary)),
+                  ),
                 const SizedBox(height: 14),
                 Row(
                   children: [

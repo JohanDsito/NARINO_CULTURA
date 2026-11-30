@@ -41,6 +41,44 @@ void main() {
     expect(http.de('DELETE', ruta), hasLength(1));
   });
 
+  test('sin fechas el cuerpo es solo el precio base', () async {
+    http.on('PATCH', ruta, body: {'id': 'a1'});
+    await AuctionsService().updateAuction(id: 'a1', precioBase: 450000);
+    expect(http.de('PATCH', ruta).single.data, {'base_price': 450000});
+  });
+
+  test('solo el fin: se manda ends_at y no starts_at', () async {
+    http.on('PATCH', ruta, body: {'id': 'a1'});
+    await AuctionsService()
+        .updateAuction(id: 'a1', precioBase: 450000, fechaFin: fin);
+    expect(http.de('PATCH', ruta).single.data,
+        {'base_price': 450000, 'ends_at': fin.toIso8601String()});
+  });
+
+  test('las fechas locales viajan en UTC, con la Z', () async {
+    http
+      ..on('PATCH', ruta, body: {'id': 'a1'})
+      ..on('POST', '/api/v1/auctions/', status: 201, body: {'id': 'a2'});
+    final local = DateTime(2030, 5, 1, 18);
+    await AuctionsService().updateAuction(
+        id: 'a1',
+        precioBase: 1,
+        fechaInicio: local,
+        fechaFin: local.add(const Duration(days: 7)));
+    await AuctionsService().createAuction(
+        obraId: 'o1', precioBase: 1, duracionDias: 7, fechaInicio: local);
+
+    for (final body in [
+      http.de('PATCH', ruta).single.data as Map,
+      http.de('POST', '/api/v1/auctions/').single.data as Map,
+    ]) {
+      expect(body['starts_at'], local.toUtc().toIso8601String());
+      expect(body['starts_at'], endsWith('Z'));
+      expect(body['ends_at'], endsWith('Z'));
+      expect(DateTime.parse(body['starts_at'] as String).isUtc, isTrue);
+    }
+  });
+
   test('el repositorio devuelve la subasta editada y cancela', () async {
     http
       ..on('PATCH', ruta, body: {

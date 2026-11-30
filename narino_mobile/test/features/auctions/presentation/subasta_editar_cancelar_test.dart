@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
@@ -76,6 +77,39 @@ void main() {
       verify(() => repo.getDetail('a1')).called(1);
     });
 
+    testWidgets('al volver de editar se refresca "Mis subastas"', (tester) async {
+      var cargas = 0;
+      final a = aucModel(estado: 'pendiente', artistaId: 'yo');
+      when(() => repo.getDetail(a.id)).thenAnswer((_) async => a);
+      await aucPumpApp(
+        tester,
+        AuctionDetailScreen(auctionId: a.id, ws: ws),
+        height: 2400,
+        overrides: [
+          auctionsRepositoryProvider.overrideWithValue(repo),
+          currentUserIdProvider.overrideWith((ref) async => 'yo'),
+          auctionHistoryProvider.overrideWith((ref, params) async {
+            cargas++;
+            return <AuctionModel>[];
+          }),
+        ],
+      );
+      final contenedor = ProviderScope.containerOf(
+          tester.element(find.byType(AuctionDetailScreen)));
+      const params = AuctionHistoryParams(mode: 'artista');
+      contenedor.listen(auctionHistoryProvider(params), (_, __) {});
+      await contenedor.read(auctionHistoryProvider(params).future);
+      expect(cargas, 1);
+
+      await tester.tap(find.text('Editar'));
+      await aucSettle(tester);
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await aucSettle(tester);
+      await contenedor.read(auctionHistoryProvider(params).future);
+
+      expect(cargas, 2);
+    });
+
     testWidgets('Cancelar pide confirmación, cancela y vuelve a la lista',
         (tester) async {
       when(() => repo.cancelAuction('a1')).thenAnswer((_) async {});
@@ -105,7 +139,7 @@ void main() {
     testWidgets('si el servidor no deja cancelar, avisa y se puede reintentar',
         (tester) async {
       when(() => repo.cancelAuction('a1'))
-          .thenThrow('Solo se pueden eliminar subastas PENDIENTES.');
+          .thenThrow('Solo se pueden modificar o eliminar subastas en estado PENDIENTE.');
       await abrir(tester, aucModel(estado: 'pendiente', artistaId: 'yo'));
 
       await tester.tap(find.text('Cancelar subasta'));
@@ -113,7 +147,7 @@ void main() {
       await tester.tap(find.text('Sí, cancelar'));
       await aucSettle(tester);
 
-      expect(find.text('Solo se pueden eliminar subastas PENDIENTES.'),
+      expect(find.text('Solo se pueden modificar o eliminar subastas en estado PENDIENTE.'),
           findsOneWidget);
       expect(find.text('Cancelar subasta'), findsOneWidget);
     });
@@ -137,7 +171,20 @@ void main() {
             inicio: const Duration(days: 1),
             cierre: const Duration(days: 1) + cierre);
 
-    testWidgets('trae el precio, la obra y la duración de la subasta',
+    void stubActualizar() => when(() => repo.updateAuction(
+          id: any(named: 'id'),
+          precioBase: any(named: 'precioBase'),
+          fechaInicio: any(named: 'fechaInicio'),
+          fechaFin: any(named: 'fechaFin'),
+        )).thenAnswer((_) async => aucModel(estado: 'pendiente'));
+
+    Future<void> guardar(WidgetTester tester) async {
+      await tester.ensureVisible(find.text('Guardar cambios'));
+      await tester.tap(find.text('Guardar cambios'));
+      await aucSettle(tester);
+    }
+
+    testWidgets('trae el precio, la obra y la duración actual de la subasta',
         (tester) async {
       await abrir(tester, pendiente());
       expect(find.text('Editar subasta'), findsOneWidget);
@@ -145,46 +192,107 @@ void main() {
       expect(find.text('Carnaval de Negros y Blancos'), findsOneWidget);
       expect(find.text('¿Qué obra vas a subastar?'), findsNothing);
       expect(find.widgetWithText(TextField, '400000'), findsOneWidget);
-      expect(find.text('6 días'), findsOneWidget);
+      expect(find.textContaining('Duración actual: 6 días'), findsOneWidget);
       expect(find.text('Guardar cambios'), findsOneWidget);
     });
 
-    testWidgets('guarda precio y fechas con PATCH y vuelve', (tester) async {
-      when(() => repo.updateAuction(
-            id: any(named: 'id'),
-            precioBase: any(named: 'precioBase'),
-            fechaInicio: any(named: 'fechaInicio'),
-            fechaFin: any(named: 'fechaFin'),
-          )).thenAnswer((_) async => aucModel(estado: 'pendiente'));
+    testWidgets('editar solo el precio manda solo el precio, sin fechas',
+        (tester) async {
+      stubActualizar();
+      await abrir(tester, pendiente());
+      await tester.enterText(find.widgetWithText(TextField, '400000'), '450000');
+      await guardar(tester);
+
+      verify(() => repo.updateAuction(
+            id: 'a1',
+            precioBase: 450000,
+            fechaInicio: null,
+            fechaFin: null,
+          )).called(1);
+      expect(find.text('Guardamos los cambios de tu subasta.'), findsOneWidget);
+      expect(find.text('inicio'), findsOneWidget);
+    });
+
+    for (final (horas, texto) in [(36, '36 h'), (12, '12 h')]) {
+      testWidgets('una subasta de $texto conserva su duración al editar',
+          (tester) async {
+        stubActualizar();
+        await abrir(tester, pendiente(cierre: Duration(hours: horas)));
+        expect(find.textContaining('Duración actual: $texto'), findsOneWidget);
+        await guardar(tester);
+
+        verify(() => repo.updateAuction(
+              id: 'a1',
+              precioBase: 400000,
+              fechaInicio: null,
+              fechaFin: null,
+            )).called(1);
+      });
+    }
+
+    testWidgets('un día exacto se muestra como 1 día', (tester) async {
+      await abrir(tester, pendiente(cierre: const Duration(days: 1)));
+      expect(find.textContaining('Duración actual: 1 día.'), findsOneWidget);
+    });
+
+    testWidgets('cambiar la duración manda un fin calculado y no el inicio',
+        (tester) async {
+      stubActualizar();
       final a = pendiente();
       await abrir(tester, a);
-
-      await tester.enterText(find.widgetWithText(TextField, '400000'), '450000');
       await tester.tap(find.text('14 días'));
       await tester.pump();
-      await tester.ensureVisible(find.text('Guardar cambios'));
-      await tester.tap(find.text('Guardar cambios'));
-      await aucSettle(tester);
+      expect(find.textContaining('Duración actual'), findsNothing);
+      await guardar(tester);
 
       final c = verify(() => repo.updateAuction(
             id: 'a1',
-            precioBase: 450000,
-            fechaInicio: a.fechaInicio,
+            precioBase: 400000,
+            fechaInicio: null,
             fechaFin: captureAny(named: 'fechaFin'),
-          ))..called(1);
+          ))
+        ..called(1);
       final fin = c.captured.single as DateTime;
-      expect(fin.difference(a.fechaInicio).inDays, 14);
-      expect(find.text('Guardamos los cambios de tu subasta.'), findsOneWidget);
-      expect(find.text('inicio'), findsOneWidget);
+      expect(fin.difference(a.fechaInicio), const Duration(days: 14));
+    });
+
+    testWidgets('cambiar el inicio mueve el fin con la misma duración',
+        (tester) async {
+      stubActualizar();
+      final a = pendiente(cierre: const Duration(hours: 36));
+      await abrir(tester, a);
+
+      // Mes siguiente: ahí todos los días se pueden elegir.
+      await tester.tap(find.textContaining('Empieza:'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Next month'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('15'));
+      await tester.pump();
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      await guardar(tester);
+
+      final c = verify(() => repo.updateAuction(
+            id: 'a1',
+            precioBase: 400000,
+            fechaInicio: captureAny(named: 'fechaInicio'),
+            fechaFin: captureAny(named: 'fechaFin'),
+          ))
+        ..called(1);
+      final inicio = c.captured[0] as DateTime;
+      final fin = c.captured[1] as DateTime;
+      expect(inicio.day, 15);
+      expect(fin.difference(inicio), const Duration(hours: 36));
     });
 
     testWidgets('sin precio pide escribirlo, pero no pide elegir obra',
         (tester) async {
       await abrir(tester, pendiente());
       await tester.enterText(find.widgetWithText(TextField, '400000'), '');
-      await tester.ensureVisible(find.text('Guardar cambios'));
-      await tester.tap(find.text('Guardar cambios'));
-      await aucSettle(tester);
+      await guardar(tester);
 
       expect(find.text('Para continuar, escribe un precio base.'),
           findsOneWidget);
@@ -202,20 +310,15 @@ void main() {
             precioBase: any(named: 'precioBase'),
             fechaInicio: any(named: 'fechaInicio'),
             fechaFin: any(named: 'fechaFin'),
-          )).thenThrow('Solo se pueden modificar subastas PENDIENTES.');
+          )).thenThrow(
+          'Solo se pueden modificar o eliminar subastas en estado PENDIENTE.');
       await abrir(tester, pendiente());
-      await tester.ensureVisible(find.text('Guardar cambios'));
-      await tester.tap(find.text('Guardar cambios'));
-      await aucSettle(tester);
+      await guardar(tester);
 
-      expect(find.text('Solo se pueden modificar subastas PENDIENTES.'),
+      expect(
+          find.text(
+              'Solo se pueden modificar o eliminar subastas en estado PENDIENTE.'),
           findsOneWidget);
-    });
-
-    testWidgets('una duración menor a un día se muestra como 1 día',
-        (tester) async {
-      await abrir(tester, pendiente(cierre: const Duration(hours: 6)));
-      expect(find.text('1 día'), findsOneWidget);
     });
 
     testWidgets('si se sale mientras guarda, no pasa nada', (tester) async {
