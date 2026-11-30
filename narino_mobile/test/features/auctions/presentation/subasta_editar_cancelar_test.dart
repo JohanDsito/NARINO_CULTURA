@@ -125,6 +125,37 @@ void main() {
       expect(find.text('ruta:/auctions'), findsOneWidget);
     });
 
+    testWidgets('si se sale mientras se cancela, no pasa nada más', (tester) async {
+      when(() => repo.cancelAuction('a1')).thenAnswer((_) async {
+        await Future<void>.delayed(const Duration(seconds: 2));
+      });
+      final sub = aucModel(estado: 'pendiente', artistaId: 'yo');
+      when(() => repo.getDetail(sub.id)).thenAnswer((_) async => sub);
+      await aucPumpApp(
+        tester,
+        AuctionDetailScreen(auctionId: sub.id, ws: ws),
+        pushed: true,
+        height: 2400,
+        overrides: [
+          auctionsRepositoryProvider.overrideWithValue(repo),
+          currentUserIdProvider.overrideWith((ref) async => 'yo'),
+        ],
+      );
+
+      await tester.tap(find.text('Cancelar subasta'));
+      await aucSettle(tester);
+      await tester.tap(find.text('Sí, cancelar'));
+      await tester.pump();
+      GoRouter.of(tester.element(find.byType(AuctionDetailScreen))).pop();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(AuctionDetailScreen), findsNothing);
+      await tester.pump(const Duration(seconds: 3));
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('ruta:/auctions'), findsNothing);
+    });
+
     testWidgets('si la persona se arrepiente no se cancela nada', (tester) async {
       await abrir(tester, aucModel(estado: 'pendiente', artistaId: 'yo'));
       await tester.tap(find.text('Cancelar subasta'));
@@ -329,7 +360,7 @@ void main() {
             fechaInicio: any(named: 'fechaInicio'),
             fechaFin: any(named: 'fechaFin'),
           )).thenAnswer((_) async {
-        await Future<void>.delayed(const Duration(milliseconds: 300));
+        await Future<void>.delayed(const Duration(seconds: 2));
         return aucModel(estado: 'pendiente');
       });
       await abrir(tester, a);
@@ -337,9 +368,13 @@ void main() {
       await tester.tap(find.text('Guardar cambios'));
       await tester.pump();
       GoRouter.of(tester.element(find.byType(CreateAuctionScreen))).pop();
+      // Primero termina la salida de la pantalla; después llega la respuesta.
+      await tester.pump();
       await tester.pump(const Duration(seconds: 1));
-      await aucSettle(tester);
+      expect(find.byType(CreateAuctionScreen), findsNothing);
+      await tester.pump(const Duration(seconds: 3));
       expect(tester.takeException(), isNull);
+      expect(find.text('Guardamos los cambios de tu subasta.'), findsNothing);
     });
   });
 }
