@@ -25,6 +25,7 @@ const SECTIONS: {
   icon: LucideIcon
   tint: string
   ink: string
+  fill: string
 }[] = [
   {
     to: '/artworks',
@@ -35,6 +36,7 @@ const SECTIONS: {
     icon: Palette,
     tint: 'bg-magenta-tint',
     ink: 'text-magenta',
+    fill: 'bg-magenta-fill',
   },
   {
     to: '/marketplace',
@@ -45,6 +47,7 @@ const SECTIONS: {
     icon: ShoppingBag,
     tint: 'bg-naranja-tint',
     ink: 'text-naranja',
+    fill: 'bg-naranja-fill',
   },
   {
     to: '/auctions',
@@ -55,6 +58,7 @@ const SECTIONS: {
     icon: Gavel,
     tint: 'bg-oro-tint',
     ink: 'text-oro',
+    fill: 'bg-oro-fill',
   },
   {
     to: '/events',
@@ -65,6 +69,7 @@ const SECTIONS: {
     icon: CalendarDays,
     tint: 'bg-tomate-tint',
     ink: 'text-tomate',
+    fill: 'bg-tomate-fill',
   },
 ]
 
@@ -88,58 +93,72 @@ export default function HomePage() {
         title="Nariño Cultura"
         description="Conecta con artistas, compra obras únicas, participa en subastas y descubre la agenda cultural de Nariño."
       >
-        <section className="grid gap-8 lg:grid-cols-2 lg:items-center">
-          <div className="space-y-5">
-            <h2 className="text-4xl font-extrabold leading-tight text-text-primary md:text-5xl">
-              Arte y tradición desde el corazón de Nariño
-            </h2>
-            <p className="max-w-2xl text-lg text-text-secondary">
-              Descubre artistas locales, explora obras originales, participa en subastas y sumérgete en la oferta cultural del departamento.
-            </p>
-            <div className="flex flex-wrap items-center gap-3">
-              {isAuthenticated ? (
-                <Button asChild>
-                  <Link to={accountPath}>Ir a mi panel</Link>
-                </Button>
-              ) : (
-                <>
-                  <Button asChild>
-                    <Link to="/login">Iniciar sesión</Link>
-                  </Button>
-                  <Button variant="outline" asChild>
-                    <Link to="/register">Crear cuenta</Link>
-                  </Button>
-                </>
-              )}
-              <Button variant="ghost" asChild>
-                <Link to="/artworks">Explorar obras</Link>
-              </Button>
-            </div>
+        {/* Portada con el lenguaje del carnaval: franjas diagonales y una ilustración geométrica propia de Nariño */}
+        <section className="relative overflow-hidden rounded-card border border-border bg-[#F2E9E6] shadow-card dark:bg-bg-card">
+          <div aria-hidden className="pointer-events-none absolute inset-0">
+            <div className="absolute -left-40 top-0 h-full w-[34rem] -skew-x-[24deg] bg-magenta-fill" />
+            <div className="absolute left-[21rem] top-0 h-full w-10 -skew-x-[24deg] bg-oro-fill" />
+            <div className="absolute left-[25rem] top-0 h-full w-4 -skew-x-[24deg] bg-azul-fill" />
           </div>
-          <div className="nc-card relative overflow-hidden rounded-card border border-border bg-bg-card shadow-card">
+          <div className="relative grid gap-6 p-5 sm:p-8 lg:grid-cols-2 lg:items-center">
+            <div className="space-y-5 rounded-card bg-bg-card/95 p-6 shadow-card">
+              <h2 className="text-4xl font-extrabold leading-tight text-text-primary md:text-5xl">
+                Arte y tradición desde el corazón de Nariño
+              </h2>
+              <p className="max-w-2xl text-lg text-text-secondary">
+                Descubre artistas locales, explora obras originales, participa en subastas y sumérgete en la oferta cultural del departamento.
+              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                {isAuthenticated ? (
+                  <Button asChild>
+                    <Link to={accountPath}>Ir a mi panel</Link>
+                  </Button>
+                ) : (
+                  <>
+                    <Button asChild>
+                      <Link to="/login">Iniciar sesión</Link>
+                    </Button>
+                    <Button variant="outline" asChild>
+                      <Link to="/register">Crear cuenta</Link>
+                    </Button>
+                  </>
+                )}
+                <Button variant="ghost" asChild>
+                  <Link to="/artworks">Explorar obras</Link>
+                </Button>
+              </div>
+            </div>
             <img
-              src="/carnaval-hero.webp"
-              alt="Carnaval de Negros y Blancos: máscara y colores tradicionales"
-              width={431}
-              height={575}
+              src="/nc-carnaval.svg"
+              alt="Careta del Carnaval de Negros y Blancos sobre el Sol de los Pastos, con una guacamaya y un colibrí"
+              width={1200}
+              height={900}
               // Es la imagen principal de la portada: se pide de inmediato y con prioridad (LCP)
               loading="eager"
               fetchPriority="high"
               decoding="async"
-              className="h-[320px] w-full object-cover sm:h-[360px]"
+              // En el celular va primero: la portada se reconoce sin bajar
+              className="order-first w-full rounded-card lg:order-none"
             />
           </div>
         </section>
+        <p aria-hidden className="mt-4 flex flex-wrap items-center gap-x-2 text-sm uppercase italic tracking-[0.16em] text-azul">
+          <span className="not-italic text-magenta">▲</span>
+          <span>Negros y Blancos</span>
+          <strong className="font-extrabold">Sol de los Pastos</strong>
+          <span>Nariño</span>
+        </p>
 
         <section className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Secciones">
-          {SECTIONS.map(({ to, eyebrow, title, text, cta, icon: Icon, tint, ink }) => (
+          {SECTIONS.map(({ to, eyebrow, title, text, cta, icon: Icon, tint, ink, fill }) => (
             <Link key={to} to={to} className="group no-underline">
-              <Card className="flex h-full flex-col gap-3">
+              <Card className="relative flex h-full flex-col gap-3 overflow-hidden">
+                <span aria-hidden className={`absolute inset-x-0 top-0 h-2 ${fill}`} style={{ clipPath: 'polygon(0 0, 100% 0, 92% 100%, 0 100%)' }} />
                 <span className={`flex h-11 w-11 items-center justify-center rounded-full ${tint} ${ink}`}>
                   <Icon size={20} aria-hidden />
                 </span>
                 <div>
-                  <p className={`nc-eyebrow ${ink}`}>{eyebrow}</p>
+                  <p className={`nc-eyebrow ${ink}`}>▲ {eyebrow}</p>
                   <h3 className="text-xl font-extrabold text-text-primary">{title}</h3>
                 </div>
                 <p className="flex-1 text-sm text-text-secondary">{text}</p>
