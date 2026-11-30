@@ -33,8 +33,7 @@ midas y fusiones, anótalo aquí con cifras, comandos y número de PR, y V lo co
   - `/health/` → `ok`;
   - que el `index-*.js` de la web publicada ya no sea `index-BKzYpjKM.js`, el de la 1.7.1;
   - `releases/latest/download/narino-cultura.apk` → 200.
-- **El back-merge `main` → `develop` es el PR #333.** Dejé un vigilante de fusión que muere al cerrar mi sesión. Si
-  sigue abierto, fusiónalo tú cuando la CI pase.
+- **El back-merge `main` → `develop` ya se fusionó: PR #333, commit `3fc5596d`.**
 
 ### Lo que fusionó V hoy en `develop` (todo está en la 1.8.0)
 | PR | Qué |
@@ -75,7 +74,7 @@ Las corridas de escritura fueron **solo en local**: daphne, SQLite, `seed_demo` 
 
 ## 3. Lo que hace C ahora (en orden)
 
-1. **Verifica la 1.8.0 en producción** (sección 1) y fusiona el #333.
+1. **Verifica la 1.8.0 en producción** (sección 1). El #333 ya está fusionado.
 2. **Vuelve a validar la web publicada 1.8.0.** Corre `evidencias/v12/w3c_rendered.cjs` y `cp027_contraste.cjs`: solo GET, con
    `MSYS_NO_PATHCONV=1` y `node <script> <node_modules con playwright> …`. axe está en la caché de npx de Lighthouse:
    `%LOCALAPPDATA%/npm-cache/_npx/*/node_modules/axe-core/axe.min.js`.
