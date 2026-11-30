@@ -18,6 +18,7 @@ import { useCartStore } from '@/store/cartStore'
 import { ROUTES } from '@/constants/routes'
 import { formatCurrency } from '@/utils'
 import { getApiErrorMessage } from '@/utils/apiError'
+import { optimizeImage } from '@/utils/cloudinary'
 import { rememberCategory } from '@/utils/recentCategories'
 import { artworkStatus } from '@/constants/labels'
 
@@ -137,7 +138,7 @@ export default function ArtworkDetailPage() {
           {/* Galería */}
           <div className="space-y-3">
             <div className="aspect-[4/3] overflow-hidden rounded-card bg-bg-card">
-              <ArtworkImage src={images[selectedImage]} alt={artwork.title} accent="magenta" iconSize={56} />
+              <ArtworkImage src={images[selectedImage]} alt={artwork.title} accent="magenta" iconSize={56} width={1000} priority />
             </div>
             {images.length > 1 && (
               <div className="flex gap-2 overflow-x-auto pb-1">
@@ -149,7 +150,7 @@ export default function ArtworkDetailPage() {
                       selectedImage === i ? 'border-magenta' : 'border-transparent'
                     }`}
                   >
-                    <img src={img} alt="" className="w-full h-full object-cover" />
+                    <img src={optimizeImage(img, 160)} alt="" loading="lazy" className="w-full h-full object-cover" />
                   </button>
                 ))}
               </div>
