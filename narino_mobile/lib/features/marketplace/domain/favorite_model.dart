@@ -1,3 +1,4 @@
+import '../../../core/utils/json_num.dart';
 /// Modelo de dominio que representa una obra marcada como favorita por el usuario.
 class FavoriteModel {
   const FavoriteModel({
@@ -43,15 +44,11 @@ class FavoriteModel {
             : json['precio'] != null
                 ? double.tryParse(json['precio'].toString())
                 : null,
-        imagenUrl: _nonEmpty(json['artwork_image_url']) ??
-            _nonEmpty(json['main_image_url']) ??
-            _nonEmpty(json['imagen_url']),
+        imagenUrl: textoNoVacio(json['artwork_image_url']) ??
+            textoNoVacio(json['main_image_url']) ??
+            textoNoVacio(json['imagen_url']),
       );
 
-  static String? _nonEmpty(Object? v) {
-    final s = v?.toString().trim();
-    return (s == null || s.isEmpty) ? null : s;
-  }
 
   bool get isDisponible => estado == 'disponible';
   bool get isVendida => estado == 'vendida';

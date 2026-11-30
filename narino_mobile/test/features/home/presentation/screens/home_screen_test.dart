@@ -25,9 +25,6 @@ void main() {
           homeUpcomingEventsProvider.overrideWith(
             (ref, limit) async => const <EventModel>[],
           ),
-          homeAiArtworkRecommendationsProvider.overrideWith(
-            (ref, limit) async => const <ArtworkModel>[],
-          ),
         ],
       ),
     );
@@ -43,9 +40,6 @@ void main() {
         unreadNotificationsCountProvider.overrideWith((ref) async => 0),
         homeFeaturedArtworksProvider.overrideWith((ref, limit) => featured()),
         homeUpcomingEventsProvider.overrideWith((ref, limit) => events()),
-        homeAiArtworkRecommendationsProvider.overrideWith(
-          (ref, limit) async => const <ArtworkModel>[],
-        ),
       ];
 
   // MO-DISP-01: sin red, Inicio dice por qué no hay contenido y deja reintentar.

@@ -35,6 +35,10 @@ export interface MusicianProfile {
   is_active: boolean
   followers_count: number
   popularity_score: number
+  is_following?: boolean
+  average_rating?: number
+  reviews_count?: number
+  works_count?: number
   created_at: string
   updated_at: string
 }
@@ -62,10 +66,12 @@ export interface MusicianReview {
   id: string
   musician: string
   reviewer: string
+  reviewer_name: string
+  /** `true` si la reseña es de quien la está viendo. */
+  is_mine: boolean
   rating: number
   comment: string
   created_at: string
-  updated_at: string
 }
 
 export interface MusicDiscoveryResult {

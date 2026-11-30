@@ -1,18 +1,22 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 
-import { login } from '@/api/auth.api'
+import { AxiosError, type AxiosResponse } from 'axios'
+
+import { login, resendVerification } from '@/api/auth.api'
 import { createArtistProfile } from '@/api/artists.api'
 import { LoginForm } from '@/components/auth/login-form'
 import { useAuthStore } from '@/store/authStore'
 import { renderWithProviders } from '@/test/render'
 import { setPendingArtistProfile } from '@/utils/pendingArtistProfile'
+import { getButton } from '@/test/queries'
 
 vi.mock('@/api/auth.api', () => ({
   login: vi.fn(),
+  resendVerification: vi.fn(),
 }))
 
 vi.mock('@/api/artists.api', () => ({
@@ -28,6 +32,7 @@ vi.mock('sonner', () => ({
 }))
 
 const mockedLogin = vi.mocked(login)
+const mockedResend = vi.mocked(resendVerification)
 const mockedCreateArtistProfile = vi.mocked(createArtistProfile)
 
 function renderLoginForm() {
@@ -72,9 +77,7 @@ describe('LoginForm', () => {
     renderLoginForm()
 
     await user.click(
-      screen.getByRole('button', {
-        name: /ingresar/i,
-      }),
+      getButton('Iniciar sesión'),
     )
 
     expect(
@@ -106,20 +109,12 @@ describe('LoginForm', () => {
 
     renderLoginForm()
 
-    await user.type(
-      screen.getByLabelText(/email/i),
-      'buyer@test.com',
-    )
+    fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'buyer@test.com' } })
 
-    await user.type(
-      screen.getByLabelText(/contraseña/i),
-      'secret',
-    )
+    fireEvent.change(screen.getByLabelText(/contraseña/i), { target: { value: 'secret' } })
 
     await user.click(
-      screen.getByRole('button', {
-        name: /ingresar/i,
-      }),
+      getButton('Iniciar sesión'),
     )
 
     await waitFor(() => {
@@ -167,20 +162,12 @@ describe('LoginForm', () => {
 
     renderWithProviders(<LoginForm />, { route: '/login', path: '/login' })
 
-    await user.type(
-      screen.getByLabelText(/email/i),
-      'artist@test.com',
-    )
+    fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'artist@test.com' } })
 
-    await user.type(
-      screen.getByLabelText(/contraseña/i),
-      'secret',
-    )
+    fireEvent.change(screen.getByLabelText(/contraseña/i), { target: { value: 'secret' } })
 
     await user.click(
-      screen.getByRole('button', {
-        name: /ingresar/i,
-      }),
+      getButton('Iniciar sesión'),
     )
 
     await waitFor(() => {
@@ -196,5 +183,41 @@ describe('LoginForm', () => {
       ),
     ).toBeNull()
     await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/dashboard'))
+  })
+
+  it('si el correo no está verificado ofrece reenviar el enlace a ese correo', async () => {
+    mockedLogin.mockRejectedValueOnce(
+      new AxiosError('x', '400', undefined, undefined, {
+        status: 400,
+        data: { non_field_errors: ['Debe verificar su email antes de iniciar sesión.'] },
+      } as AxiosResponse),
+    )
+    mockedResend.mockResolvedValueOnce({ message: 'Enviamos un nuevo enlace.' })
+    renderLoginForm()
+
+    fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'ana@test.com' } })
+    fireEvent.change(screen.getByLabelText(/contraseña/i), { target: { value: 'secreta123' } })
+    fireEvent.click(getButton('Iniciar sesión'))
+
+    expect(await screen.findByText(/tu correo aún no está verificado/i)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Reenviar correo de verificación' }))
+    await waitFor(() => expect(mockedResend).toHaveBeenCalledWith('ana@test.com'))
+  })
+
+  it('con otro error de acceso no ofrece reenviar la verificación', async () => {
+    mockedLogin.mockRejectedValueOnce(
+      new AxiosError('x', '400', undefined, undefined, {
+        status: 400,
+        data: { non_field_errors: ['Credenciales inválidas.'] },
+      } as AxiosResponse),
+    )
+    renderLoginForm()
+
+    fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'ana@test.com' } })
+    fireEvent.change(screen.getByLabelText(/contraseña/i), { target: { value: 'secreta123' } })
+    fireEvent.click(getButton('Iniciar sesión'))
+
+    await waitFor(() => expect(mockedLogin).toHaveBeenCalled())
+    expect(screen.queryByRole('button', { name: 'Reenviar correo de verificación' })).not.toBeInTheDocument()
   })
 })

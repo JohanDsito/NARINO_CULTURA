@@ -103,7 +103,7 @@ void main() {
 
   testWidgets('sigue el modo de tema elegido', (tester) async {
     await montar(tester);
-    expect(app(tester).themeMode, ThemeMode.dark);
+    expect(app(tester).themeMode, ThemeMode.system);
 
     await container.read(themeModeProvider.notifier).setMode(ThemeMode.light);
     await tester.pump();

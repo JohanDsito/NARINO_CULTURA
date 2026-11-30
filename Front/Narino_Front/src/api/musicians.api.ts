@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { listFrom, toPaginated } from './paginated'
 import axiosInstance from './axiosInstance'
 import type {
   MusicianProfile,
@@ -48,10 +49,7 @@ export async function listMusicians(
   const { data } = await axiosInstance.get<
     PaginatedResponse<MusicianProfile> | MusicianProfile[]
   >('/api/v1/musicians/', { params })
-  if (Array.isArray(data)) {
-    return { count: data.length, next: null, previous: null, results: data }
-  }
-  return data
+  return toPaginated(data)
 }
 
 export async function getMusicianBySlug(slug: string): Promise<MusicianProfile> {
@@ -95,8 +93,9 @@ export async function uploadMusicianProfileImage(slug: string, file: File): Prom
   return data
 }
 
-export async function followMusician(slug: string): Promise<{ detail: string }> {
-  const { data } = await axiosInstance.post<{ detail: string }>(
+/** `following` es el estado nuevo tras alternar el seguimiento. */
+export async function followMusician(slug: string): Promise<{ detail: string; following: boolean }> {
+  const { data } = await axiosInstance.post<{ detail: string; following: boolean }>(
     `/api/v1/musicians/${slug}/follow/`,
   )
   return data
@@ -106,14 +105,14 @@ export async function getMusicianFollowers(slug: string): Promise<FollowItem[]> 
   const { data } = await axiosInstance.get<FollowItem[] | { results?: FollowItem[] }>(
     `/api/v1/musicians/${slug}/followers/`,
   )
-  return Array.isArray(data) ? data : data.results ?? []
+  return listFrom(data)
 }
 
 export async function getMyMusicianFollowing(): Promise<FollowItem[]> {
   const { data } = await axiosInstance.get<FollowItem[] | { results?: FollowItem[] }>(
     '/api/v1/musicians/following/',
   )
-  return Array.isArray(data) ? data : data.results ?? []
+  return listFrom(data)
 }
 
 export async function getMusicianWorks(
@@ -124,14 +123,14 @@ export async function getMusicianWorks(
     `/api/v1/musicians/${slug}/works/`,
     { params: type ? { type } : undefined },
   )
-  return Array.isArray(data) ? data : data.results ?? []
+  return listFrom(data)
 }
 
 export async function getMusicianReviews(slug: string): Promise<MusicianReview[]> {
   const { data } = await axiosInstance.get<
     MusicianReview[] | PaginatedResponse<MusicianReview>
   >(`/api/v1/musicians/${slug}/reviews/`)
-  return Array.isArray(data) ? data : data.results ?? []
+  return listFrom(data)
 }
 
 export async function getMusicGenres(): Promise<MusicGenre[]> {
@@ -165,7 +164,7 @@ export async function listMyMusicalWorks(): Promise<MusicalWork[]> {
   const { data } = await axiosInstance.get<MusicalWork[] | PaginatedResponse<MusicalWork>>(
     '/api/v1/musicians/works/',
   )
-  return Array.isArray(data) ? data : data.results ?? []
+  return listFrom(data)
 }
 
 export async function createMusicalWork(payload: CreateMusicalWorkPayload): Promise<MusicalWork> {

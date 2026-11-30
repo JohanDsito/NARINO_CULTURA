@@ -5,6 +5,7 @@ from django.http import JsonResponse
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
+from apps.artworks.share import share_artwork
 from apps.system.views import HealthCheckAPIView
 
 
@@ -12,7 +13,7 @@ def api_root(request):
     return JsonResponse(
         {
             "message": "Bienvenido a Narino Cultura API",
-            "version": "1.4.1",
+            "version": "1.5.0",
             "docs": "/api/docs/",
             "health": "/health/",
             "endpoints": {
@@ -26,6 +27,8 @@ def api_root(request):
 urlpatterns = [
     path("", api_root, name="api-root"),
     path("health/", HealthCheckAPIView.as_view(), name="health-check"),
+    # Página pública para compartir una obra (Open Graph); la usan la web y la app
+    path("compartir/obras/<str:pk>/", share_artwork, name="share-artwork"),
     # OpenAPI schema + Swagger UI
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path(

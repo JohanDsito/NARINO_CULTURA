@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narino_cultura/core/network/api_client.dart';
+import 'package:narino_cultura/core/network/campo_invalido.dart';
+import 'package:narino_cultura/shared/widgets/design/design.dart';
 import 'package:narino_cultura/features/auth/presentation/providers/auth_provider.dart';
 import 'package:narino_cultura/features/auth/presentation/screens/register_screen.dart';
 
@@ -21,7 +23,7 @@ void main() {
   });
 
   Future<void> abrir(WidgetTester tester) async {
-    cobdPantalla(tester, alto: 2200);
+    cobdPantalla(tester, alto: 3200);
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(cobdApp(
       const RegisterScreen(),
@@ -34,12 +36,16 @@ void main() {
   Finder campo(String etiqueta) => find.widgetWithText(TextFormField, etiqueta);
 
   Future<void> llenar(WidgetTester tester,
-      {String nombre = 'Ana Pérez',
+      {String nombre = 'Ana',
+      String apellido = 'Pérez',
+      String telefono = '',
       String correo = 'ana@correo.co',
       String clave = 'Clave1234',
       String? confirma}) async {
-    await tester.enterText(campo('Nombre completo'), nombre);
+    await tester.enterText(campo('Nombre'), nombre);
+    await tester.enterText(campo('Apellido'), apellido);
     await tester.enterText(campo('Correo electrónico'), correo);
+    await tester.enterText(campo('Teléfono (opcional)'), telefono);
     await tester.enterText(campo('Contraseña'), clave);
     await tester.enterText(campo('Confirmar contraseña'), confirma ?? clave);
     await tester.pump();
@@ -64,39 +70,41 @@ void main() {
     expect(find.text('Debes aceptar los términos para registrarte'),
         findsOneWidget);
     expect(find.text('Ingresa tu nombre'), findsOneWidget);
+    expect(find.text('Ingresa tu apellido'), findsOneWidget);
     expect(find.text('Ingresa tu correo'), findsOneWidget);
     expect(find.text('Crea una contraseña'), findsOneWidget);
     expect(find.text('Repite tu contraseña'), findsOneWidget);
     expect(repo.registros, isEmpty);
   });
 
-  testWidgets('valida nombre corto, correo, contraseña débil y confirmación',
+  testWidgets('valida nombre y apellido cortos, correo, clave corta y confirmación',
       (tester) async {
     await abrir(tester);
     await llenar(tester,
-        nombre: 'An', correo: 'ana', clave: 'corta', confirma: 'otra');
+        nombre: 'A',
+        apellido: 'P',
+        correo: 'ana',
+        clave: 'corta',
+        confirma: 'otra');
     await crear(tester);
 
-    expect(find.text('Mínimo 3 caracteres'), findsOneWidget);
+    expect(find.text('Mínimo 2 caracteres'), findsNWidgets(2));
     expect(find.text('Revisa el formato del correo'), findsOneWidget);
-    expect(find.text('Cumple los tres requisitos de abajo'), findsOneWidget);
+    expect(find.text('La contraseña debe tener entre 8 y 128 caracteres.'),
+        findsOneWidget);
     expect(find.text('Las contraseñas no coinciden'), findsOneWidget);
   });
 
-  testWidgets('el medidor refleja las reglas de la contraseña', (tester) async {
+  testWidgets('la pista de clave solo pide el largo (8 a 128)',
+      (tester) async {
     await abrir(tester);
-    expect(find.text('8+ caracteres'), findsOneWidget);
+    expect(find.text('Entre 8 y 128 caracteres'), findsOneWidget);
+    expect(find.byIcon(Icons.check_circle_rounded), findsNothing);
 
-    Finder icono(IconData i) => find.byIcon(i);
-    expect(icono(Icons.check_circle_rounded), findsNothing);
-
+    // Sin mayúsculas ni números: con 8 caracteres basta.
     await tester.enterText(campo('Contraseña'), 'abcdefgh');
     await tester.pump();
-    expect(icono(Icons.check_circle_rounded), findsOneWidget);
-
-    await tester.enterText(campo('Contraseña'), 'Abcdefg1');
-    await tester.pump();
-    expect(icono(Icons.check_circle_rounded), findsNWidgets(3));
+    expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
   });
 
   testWidgets('un artista se registra y pasa a verificar el correo',
@@ -110,13 +118,58 @@ void main() {
     await crear(tester);
 
     expect(repo.registros.single, {
-      'nombre': 'Ana Pérez',
+      'nombre': 'Ana',
+      'apellido': 'Pérez',
+      'telefono': '',
       'email': 'ana@correo.co',
       'password': 'Clave1234',
       'rol': 'ARTISTA',
     });
     expect(find.text('DESTINO /verify-email-pending'), findsOneWidget);
     expect(find.text('EXTRA ana@correo.co'), findsOneWidget);
+  });
+
+  testWidgets('el teléfono opcional se envía cuando se escribe',
+      (tester) async {
+    await abrir(tester);
+    await tester.tap(find.text('Crear y vender'));
+    await llenar(tester, telefono: ' 3001234567 ');
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
+    await crear(tester);
+    expect(repo.registros.single['telefono'], '3001234567');
+  });
+
+  testWidgets('el teléfono, si se escribe, debe tener 7 a 15 dígitos válidos',
+      (tester) async {
+    await abrir(tester);
+    await tester.tap(find.text('Crear y vender'));
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
+    const mensaje = 'Escribe un teléfono válido (7 a 15 dígitos)';
+    for (final malo in [
+      '123456',
+      '1' * 21,
+      '1' * 16,
+      '-------',
+      '+++++++',
+      '       1',
+      '300abc4567',
+      '300.123.4567',
+      '${'1 ' * 13}1', // 27 caracteres
+    ]) {
+      await llenar(tester, telefono: malo);
+      await crear(tester);
+      expect(find.text(mensaje), findsOneWidget, reason: malo);
+      expect(repo.registros, isEmpty);
+    }
+    // 22 caracteres con espacios y 11 dígitos: válido (el tope es 25 caracteres).
+    const largoValido = '+3 0 0 1 2 3 4 5 6 7 8';
+    expect(largoValido.length, 22);
+    await llenar(tester, telefono: largoValido);
+    await crear(tester);
+    expect(find.text(mensaje), findsNothing);
+    expect(repo.registros.single['telefono'], largoValido);
   });
 
   testWidgets('un comprador se registra con el rol COMPRADOR', (tester) async {
@@ -160,9 +213,28 @@ void main() {
     await crear(tester);
     expect(find.text('Ya existe una cuenta con este correo.'), findsOneWidget);
 
-    await tester.enterText(campo('Nombre completo'), 'Ana María');
+    await tester.enterText(campo('Nombre'), 'Ana María');
     await tester.pump();
     expect(find.text('Ya existe una cuenta con este correo.'), findsNothing);
+  });
+
+  testWidgets('el mensaje del servidor sobre la clave sale en el campo, no en un aviso',
+      (tester) async {
+    repo.error = const CampoInvalido(
+        'password', 'Esta contraseña es demasiado común.');
+    await abrir(tester);
+    await tester.tap(find.text('Crear y vender'));
+    await llenar(tester, clave: 'password1');
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
+    await crear(tester);
+
+    expect(find.text('Esta contraseña es demasiado común.'), findsOneWidget);
+    expect(find.byType(NcBanner), findsNothing);
+
+    await tester.enterText(campo('Contraseña'), 'otraclave99');
+    await tester.pump();
+    expect(find.text('Esta contraseña es demasiado común.'), findsNothing);
   });
 
   testWidgets('mientras se registra se bloquean roles, campos y enlace',
@@ -186,12 +258,14 @@ void main() {
     expect(repo.registros.single['rol'], 'ARTISTA');
   });
 
-  testWidgets('"siguiente" recorre nombre, correo, contraseña y confirmación',
+  testWidgets('"siguiente" recorre nombre, apellido, correo, teléfono, contraseña y confirmación',
       (tester) async {
     await abrir(tester);
     for (final e in [
-      'Nombre completo',
+      'Nombre',
+      'Apellido',
       'Correo electrónico',
+      'Teléfono (opcional)',
       'Contraseña',
     ]) {
       await tester.tap(campo(e));
@@ -212,15 +286,97 @@ void main() {
     expect(repo.registros, hasLength(1));
   });
 
-  testWidgets('volver y "Inicia sesión" llevan al login', (tester) async {
+  testWidgets('volver y "Iniciar sesión" llevan al login', (tester) async {
     await abrir(tester);
     await tester.tap(find.byTooltip('Volver'));
     await cobdAsentar(tester);
     expect(find.text('DESTINO /login'), findsOneWidget);
 
     await abrir(tester);
-    await tester.tap(find.text('Inicia sesión'));
+    await tester.tap(find.text('Iniciar sesión'));
     await cobdAsentar(tester);
     expect(find.text('DESTINO /login'), findsOneWidget);
+  });
+
+  for (final c in <(String, String, String)>[
+    ('first_name', 'Nombre', 'Este campo no puede estar en blanco.'),
+    ('last_name', 'Apellido', 'Muy corto para el servidor.'),
+    ('email', 'Correo electrónico', 'Ya existe un usuario con este correo.'),
+    ('phone', 'Teléfono (opcional)', 'Teléfono no válido para el servidor.'),
+  ]) {
+    testWidgets('el error del servidor sobre ${c.$1} sale en su campo',
+        (tester) async {
+      repo.error = CampoInvalido(c.$1, c.$3);
+      await abrir(tester);
+      await tester.tap(find.text('Crear y vender'));
+      await llenar(tester);
+      await tester.tap(find.byType(Checkbox));
+      await tester.pump();
+      await crear(tester);
+
+      expect(find.text(c.$3), findsOneWidget);
+      expect(find.byType(NcBanner), findsNothing);
+
+      await tester.enterText(campo(c.$2), 'cambio');
+      await tester.pump();
+      expect(find.text(c.$3), findsNothing);
+    });
+  }
+
+  testWidgets('si el servidor rechaza varios campos, cada uno muestra su error',
+      (tester) async {
+    repo.error = const CampoInvalido('email', 'Ya existe un usuario con este correo.',
+        otros: {
+          'phone': 'Teléfono no válido para el servidor.',
+          'last_name': 'Apellido no válido para el servidor.',
+        });
+    await abrir(tester);
+    await tester.tap(find.text('Crear y vender'));
+    await llenar(tester);
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
+    await crear(tester);
+
+    expect(find.text('Ya existe un usuario con este correo.'), findsOneWidget);
+    expect(find.text('Teléfono no válido para el servidor.'), findsOneWidget);
+    expect(find.text('Apellido no válido para el servidor.'), findsOneWidget);
+    expect(find.byType(NcBanner), findsNothing);
+
+    // Escribir en un campo limpia solo el error de ese campo.
+    await tester.enterText(campo('Correo electrónico'), 'otro@correo.co');
+    await tester.pump();
+    expect(find.text('Ya existe un usuario con este correo.'), findsNothing);
+    expect(find.text('Teléfono no válido para el servidor.'), findsOneWidget);
+    expect(find.text('Apellido no válido para el servidor.'), findsOneWidget);
+  });
+
+  testWidgets('lo que el formulario no muestra sale en el aviso, junto a los campos',
+      (tester) async {
+    repo.error = const CampoInvalido('email', 'Ya existe un usuario con este correo.',
+        otros: {'phone': 'Teléfono no válido para el servidor.'},
+        general: 'Debes aceptar la política de privacidad.');
+    await abrir(tester);
+    await tester.tap(find.text('Crear y vender'));
+    await llenar(tester);
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
+    await crear(tester);
+
+    expect(find.text('Ya existe un usuario con este correo.'), findsOneWidget);
+    expect(find.text('Teléfono no válido para el servidor.'), findsOneWidget);
+    expect(find.text('Debes aceptar la política de privacidad.'), findsOneWidget);
+
+    // Escribir en un campo limpia solo el error de ese campo.
+    await tester.enterText(campo('Correo electrónico'), 'otro@correo.co');
+    await tester.pump();
+    expect(find.text('Ya existe un usuario con este correo.'), findsNothing);
+    expect(find.text('Teléfono no válido para el servidor.'), findsOneWidget);
+    expect(find.text('Debes aceptar la política de privacidad.'), findsOneWidget);
+
+    await tester.enterText(campo('Teléfono (opcional)'), '3001234567');
+    await tester.pump();
+    expect(find.text('Teléfono no válido para el servidor.'), findsNothing);
+    // El aviso general no se va solo.
+    expect(find.text('Debes aceptar la política de privacidad.'), findsOneWidget);
   });
 }

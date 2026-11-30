@@ -13,7 +13,8 @@ from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.utils import formats, timezone
 
-from services.notification_emails import format_price, parse_date_value
+from services.notification_emails import parse_date_value
+from utils.money import format_price
 
 logger = logging.getLogger("services.notifications")
 
@@ -51,10 +52,77 @@ def _auction_data(auction) -> dict:
     return {"auction_id": str(auction.id), "url": f"/auctions/{auction.id}"}
 
 
+def _follower_ids(artist):
+    """Ids de quienes siguen al artista, sin él mismo."""
+    from apps.artists.models import Follow
+
+    return Follow.objects.filter(artist=artist).exclude(follower_id=artist.user_id).values_list("follower_id", flat=True)
+
+
+def _artwork_data(artwork) -> dict:
+    """Solo ids y datos públicos de la obra: nada de correos ni de datos de terceros."""
+    return {"artwork_id": str(artwork.id), "url": f"/artworks/{artwork.id}"}
+
+
+def _artwork(payload):
+    from apps.artworks.models import Artwork
+
+    return _get(Artwork.objects.select_related("artist"), payload.get("artwork_id"))
+
+
+def _artwork_approved(payload):
+    """Avisa a los seguidores del artista que una obra suya ya está publicada (una sola vez por obra)."""
+    from apps.notifications.models import Notification
+
+    artwork = _artwork(payload)
+    if not artwork:
+        return []
+    followers = list(_follower_ids(artwork.artist))
+    already = set(
+        Notification.objects.filter(
+            notification_type="ARTWORK_APPROVED", data__artwork_id=str(artwork.id), recipient_id__in=followers
+        ).values_list("recipient_id", flat=True)
+    )
+    data = _artwork_data(artwork)
+    body = f"«{artwork.title}» ya está disponible en el catálogo."
+    return [
+        InboxItem(follower_id, "Nueva obra de un artista que sigues", body, data)
+        for follower_id in followers
+        if follower_id not in already
+    ]
+
+
+def _artwork_rejected(payload):
+    """Avisa al artista que la moderación no aprobó su obra, con el motivo si lo hay."""
+    artwork = _artwork(payload)
+    if not artwork:
+        return []
+    reason = str(payload.get("reason") or "").strip()
+    body = f"«{artwork.title}» no fue aprobada." + (f" Motivo: {reason}" if reason else "")
+    data = {"artwork_id": str(artwork.id), "reason": reason, "url": "/dashboard/artworks"}
+    return [InboxItem(artwork.artist.user_id, "Tu obra no fue aprobada", body, data)]
+
+
+def _artwork_price_drop(payload):
+    """Avisa a quienes tienen la obra en favoritos que bajó de precio."""
+    from apps.marketplace.models import Favorite
+
+    artwork = _artwork(payload)
+    if not artwork:
+        return []
+    data = {**_artwork_data(artwork), "old_price": str(payload.get("old_price")), "new_price": str(payload.get("new_price"))}
+    body = (
+        f"«{artwork.title}» bajó de {format_price(payload.get('old_price'))} "
+        f"a {format_price(payload.get('new_price'))}."
+    )
+    fans = Favorite.objects.filter(artwork=artwork).exclude(user_id=artwork.artist.user_id).values_list("user_id", flat=True)
+    return [InboxItem(user_id, "Una obra de tus favoritos bajó de precio", body, data) for user_id in fans]
+
+
 def _auction_pending(payload):
     title = payload.get("artwork_title", "una obra")
     admins = get_user_model().objects.filter(role="ADMINISTRADOR", is_active=True).values_list("id", flat=True)
-    data = {"auction_id": payload.get("auction_id"), "url": "/admin/dashboard"}
+    data = {"auction_id": payload.get("auction_id"), "url": "/admin/auctions"}
     return [
         InboxItem(admin_id, "Subasta pendiente de aprobación", f"«{title}» espera revisión para salir a subasta.", data)
         for admin_id in admins
@@ -67,7 +135,13 @@ def _auction_opened(payload):
         return []
     ends = _when(payload.get("ends_at"))
     body = f"La subasta de «{auction.artwork.title}» ya está activa" + (f" hasta el {ends}." if ends else ".")
-    return [InboxItem(auction.seller_id, "Tu subasta fue aprobada", body, _auction_data(auction))]
+    items = [InboxItem(auction.seller_id, "Tu subasta fue aprobada", body, _auction_data(auction))]
+    announcement = f"«{auction.artwork.title}» ya está en subasta" + (f" hasta el {ends}." if ends else ".")
+    items += [
+        InboxItem(follower_id, "Nueva subasta de un artista que sigues", announcement, _auction_data(auction))
+        for follower_id in _follower_ids(auction.artwork.artist)
+    ]
+    return items
 
 
 def _auction_rejected(payload):
@@ -105,10 +179,20 @@ def _auction_closed(payload):
     due = _when(payload.get("payment_due_at"))
     winner_body = f"Ganaste «{title}» por {price}." + (f" Paga antes del {due}." if due else "")
     winner_data = {**data, "order_id": payload.get("order_id"), "url": "/orders"} if payload.get("order_id") else data
-    return [
+    items = [
         InboxItem(winner_id, "¡Ganaste la subasta!", winner_body, winner_data),
         InboxItem(auction.seller_id, "Tu subasta cerró", f"«{title}» se adjudicó por {price}.", data),
     ]
+    # Quienes pujaron y no ganaron: un solo aviso por persona, sin el ganador ni el vendedor
+    losers = (
+        auction.bids.exclude(bidder_id__in=[winner_id, auction.seller_id])
+        .order_by().values_list("bidder_id", flat=True).distinct()
+    )
+    items += [
+        InboxItem(bidder_id, "La subasta terminó", f"«{title}» se adjudicó a otra persona por {price}.", data)
+        for bidder_id in losers
+    ]
+    return items
 
 
 def _auction_payment_expired(payload):
@@ -192,6 +276,9 @@ def _event_published(payload):
 
 
 BUILDERS = {
+    "ARTWORK_APPROVED": _artwork_approved,
+    "ARTWORK_REJECTED": _artwork_rejected,
+    "ARTWORK_PRICE_DROP": _artwork_price_drop,
     "AUCTION_PENDING": _auction_pending,
     "AUCTION_OPENED": _auction_opened,
     "AUCTION_REJECTED": _auction_rejected,

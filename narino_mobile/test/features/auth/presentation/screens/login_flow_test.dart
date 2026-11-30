@@ -8,6 +8,7 @@ import 'package:narino_cultura/core/network/api_client.dart';
 import 'package:narino_cultura/core/providers/theme_provider.dart';
 import 'package:narino_cultura/core/theme/app_theme.dart';
 import 'package:narino_cultura/features/auth/domain/user_model.dart';
+import 'package:narino_cultura/features/auth/domain/email_no_verificado.dart';
 import 'package:narino_cultura/features/auth/presentation/providers/auth_provider.dart';
 import 'package:narino_cultura/features/auth/presentation/screens/login_screen.dart';
 
@@ -189,12 +190,53 @@ void main() {
     await cobdAsentar(tester);
     final c =
         ProviderScope.containerOf(tester.element(find.byType(LoginScreen)));
-    expect(c.read(themeModeProvider), ThemeMode.dark);
+    expect(c.read(themeModeProvider), ThemeMode.system);
 
     await tester.tap(find.byTooltip('Cambiar a modo claro'));
     await cobdAsentar(tester);
     expect(c.read(themeModeProvider), ThemeMode.light);
     expect(await const FlutterSecureStorage().read(key: 'app_theme_mode'),
         'light');
+  });
+
+  testWidgets('con correo sin verificar ofrece reenviar la verificación',
+      (tester) async {
+    repo.error = const EmailNoVerificado('Primero confirma tu correo.');
+    await abrir(tester);
+    await escribir(tester, 'ana@correo.co', 'Clave123');
+    await tester.tap(find.text('Iniciar sesión').last);
+    await cobdAsentar(tester);
+    expect(find.text('Primero confirma tu correo.'), findsOneWidget);
+
+    repo.error = null;
+    await tester.tap(find.text('Reenviar verificación'));
+    await cobdAsentar(tester);
+    expect(repo.reenvios, ['ana@correo.co']);
+    expect(find.text('Te reenviamos el correo de verificación.'),
+        findsOneWidget);
+  });
+
+  testWidgets('si el reenvío falla se muestra el motivo', (tester) async {
+    repo.error = const EmailNoVerificado('Primero confirma tu correo.');
+    await abrir(tester);
+    await escribir(tester, 'ana@correo.co', 'Clave123');
+    await tester.tap(find.text('Iniciar sesión').last);
+    await cobdAsentar(tester);
+
+    repo.error = 'Sin conexión.';
+    await tester.tap(find.text('Reenviar verificación'));
+    await cobdAsentar(tester);
+    expect(find.text('Sin conexión.'), findsOneWidget);
+  });
+
+  testWidgets('un error común no ofrece reenviar la verificación',
+      (tester) async {
+    repo.error = const FormatException('Correo o contraseña incorrectos.');
+    await abrir(tester);
+    await escribir(tester, 'ana@correo.co', 'Clave123');
+    await tester.tap(find.text('Iniciar sesión').last);
+    await cobdAsentar(tester);
+    expect(find.text('Correo o contraseña incorrectos.'), findsOneWidget);
+    expect(find.text('Reenviar verificación'), findsNothing);
   });
 }

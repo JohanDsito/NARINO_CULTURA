@@ -149,7 +149,7 @@ class InboxRecipientsTests(TestCase):
         self.assertEqual(self.inbox(luis), [])
         self.assertEqual(self.inbox(self.seller).count("Nueva puja en tu subasta"), 2)
         outbid = Notification.objects.get(recipient=ana)
-        self.assertIn("$120.000 COP", outbid.body)
+        self.assertIn("$120.000", outbid.body)
         self.assertEqual(outbid.data["url"], f"/auctions/{self.auction.id}")
 
     def test_raising_own_bid_does_not_notify_yourself(self):
@@ -164,7 +164,7 @@ class InboxRecipientsTests(TestCase):
         AuctionService.close_auction(auction=self.auction, actor=self.seller)
         self.assertEqual(self.inbox(winner), ["¡Ganaste la subasta!"])
         self.assertIn("Tu subasta cerró", self.inbox(self.seller))
-        self.assertIn("$150.000 COP", Notification.objects.get(recipient=winner).body)
+        self.assertIn("$150.000", Notification.objects.get(recipient=winner).body)
 
     def test_close_without_bids_notifies_seller(self):
         AuctionService.close_auction(auction=self.auction, actor=self.seller)

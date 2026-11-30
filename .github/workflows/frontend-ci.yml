@@ -8,16 +8,22 @@ on:
     branches: [main, develop]
     paths:
       - "Front/Narino_Front/**"
+      # Las pruebas de estilos y del glosario se comparan con estos documentos (fuente común con la app)
+      - "docs/GLOSARIO.md"
+      - "docs/TOKENS_VISUALES.md"
       - ".github/workflows/frontend-ci.yml"
   push:
     branches: [main, develop]
     paths:
       - "Front/Narino_Front/**"
+      # Las pruebas de estilos y del glosario se comparan con estos documentos (fuente común con la app)
+      - "docs/GLOSARIO.md"
+      - "docs/TOKENS_VISUALES.md"
       - ".github/workflows/frontend-ci.yml"
 
 concurrency:
-  group: frontend-ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: frontend-ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 defaults:
   run:

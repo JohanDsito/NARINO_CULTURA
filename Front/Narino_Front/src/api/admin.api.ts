@@ -1,4 +1,5 @@
 import axiosInstance from './axiosInstance'
+import { listFrom } from './paginated'
 import { mapRoleToBackendRole, normalizeUser, type Artwork, type User, type UserRole } from '@/types'
 import type { Event } from './events.api'
 
@@ -7,7 +8,7 @@ export interface AdminMetrics {
   total_artworks: number
   total_transactions: number
   new_users_last_30_days: number
-  revenue_last_30_days: number
+  revenue_last_30_days: string           // el backend lo envía como texto
 }
 
 export interface AdminUserListItem extends User {
@@ -50,12 +51,15 @@ export async function getAdminMetrics() {
 export interface AdminUserFilters {
   role?: UserRole
   is_active?: boolean
+  /** Palabras a buscar en el correo, el nombre o el apellido (en el servidor). */
+  search?: string
 }
 
 export async function listAdminUsers(filters: AdminUserFilters = {}): Promise<AdminUserListItem[]> {
   const params: Record<string, string> = {}
   if (filters.role) params.role = mapRoleToBackendRole(filters.role)
   if (filters.is_active !== undefined) params.is_active = String(filters.is_active)
+  if (filters.search?.trim()) params.search = filters.search.trim()
   const { data } = await axiosInstance.get<AdminUserListItem[]>('/api/v1/admin/users/', { params })
   // El backend envía roles en mayúsculas (ARTISTA, ADMINISTRADOR...): se normalizan
   return data.map((user) => normalizeUser(user) as AdminUserListItem)
@@ -89,8 +93,12 @@ export async function getPendingArtworks(): Promise<PendingArtwork[]> {
   return data
 }
 
-export async function moderateArtwork(uuid: string, payload: { status: string; reason?: string }) {
-  const { data } = await axiosInstance.post<Artwork>(
+/** Responde `{ detail }`, no la obra. */
+export async function moderateArtwork(
+  uuid: string,
+  payload: { status: string; reason?: string },
+): Promise<{ detail: string }> {
+  const { data } = await axiosInstance.post<{ detail: string }>(
     `/api/v1/admin/artworks/${uuid}/moderate/`,
     payload,
   )
@@ -106,7 +114,7 @@ export async function getAllArtworks(params?: { status?: string; page?: number }
     '/api/v1/artworks/',
     { params },
   )
-  return Array.isArray(data) ? data : data.results ?? []
+  return listFrom(data)
 }
 
 // ── Events ────────────────────────────────────────────────────────────────────
@@ -115,14 +123,14 @@ export async function getPendingEvents(): Promise<Event[]> {
   const { data } = await axiosInstance.get<Event[] | { results: Event[] }>('/api/v1/events/', {
     params: { is_published: false },
   })
-  return Array.isArray(data) ? data : data.results ?? []
+  return listFrom(data)
 }
 
 export async function getApprovedEvents(): Promise<Event[]> {
   const { data } = await axiosInstance.get<Event[] | { results: Event[] }>('/api/v1/events/', {
     params: { is_published: true },
   })
-  return Array.isArray(data) ? data : data.results ?? []
+  return listFrom(data)
 }
 
 // Acciones dedicadas: además de publicar, notifican; y `reject` se niega a borrar
@@ -137,6 +145,19 @@ export async function rejectEvent(id: string): Promise<{ detail: string }> {
   return data
 }
 
+// ── Subastas ──────────────────────────────────────────────────────────────────
+// El listado de pendientes sale de `getAuctions({ status: 'PENDIENTE' })` (auctions.api): el admin ve todas.
+
+export async function approveAuction(id: string): Promise<{ detail: string }> {
+  const { data } = await axiosInstance.post<{ detail: string }>(`/api/v1/auctions/${id}/approve/`)
+  return data
+}
+
+export async function rejectAuction(id: string): Promise<{ detail: string }> {
+  const { data } = await axiosInstance.post<{ detail: string }>(`/api/v1/auctions/${id}/reject/`)
+  return data
+}
+
 // ── Transactions ──────────────────────────────────────────────────────────────
 
 export async function getAdminTransactions(): Promise<AdminTransaction[]> {
@@ -144,9 +165,17 @@ export async function getAdminTransactions(): Promise<AdminTransaction[]> {
   return data
 }
 
-export async function getAdminNotificationsLog() {
-  const { data } = await axiosInstance.get<Record<string, unknown>[]>(
-    '/api/v1/admin/notifications/log/',
-  )
+/** Fila de `GET /admin/notifications/log/`: un evento del sistema y si su correo salió. */
+export interface AdminNotificationLogEntry {
+  id: string
+  notification_type: string               // p. ej. ARTWORK_SOLD, PAYMENT_WEBHOOK, AUCTION_BID
+  status: string                          // PENDIENTE | ENVIADO | FALLIDO | SIN_CORREO (NotificationLog.Status)
+  user_email: string | null               // null: sin destinatario o la cuenta se eliminó
+  sent_at: string
+}
+
+/** Registro completo (el backend no lo pagina), del más reciente al más antiguo. */
+export async function getAdminNotificationsLog(): Promise<AdminNotificationLogEntry[]> {
+  const { data } = await axiosInstance.get<AdminNotificationLogEntry[]>('/api/v1/admin/notifications/log/')
   return data
 }

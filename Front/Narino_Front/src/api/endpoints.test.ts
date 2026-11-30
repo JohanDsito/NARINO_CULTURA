@@ -8,7 +8,7 @@ import * as artworks from '@/api/artworks.api'
 import * as auctions from '@/api/auctions.api'
 import * as auth from '@/api/auth.api'
 import { sendChatMessage } from '@/api/chat.api'
-import { eventsApi, normalizeEventsResponse, type Event } from '@/api/events.api'
+import { eventsApi, normalizeEventsResponse, parseFlyerSuggestion, type Event } from '@/api/events.api'
 import * as market from '@/api/marketplace.api'
 import * as musicians from '@/api/musicians.api'
 import * as notifications from '@/api/notifications.api'
@@ -238,6 +238,89 @@ describe('artworks.api', () => {
   })
 })
 
+describe('eventsApi: próximos y pasados para la lista', () => {
+  it('pide los publicados desde o hasta un día, hasta 100', async () => {
+    http.get.mockReturnValue(ok([]))
+    await eventsApi.getUpcomingEvents('2026-06-10')
+    expect(http.get).toHaveBeenLastCalledWith('/api/v1/events/', {
+      params: { is_published: true, start_date__gte: '2026-06-10', page_size: 100 },
+    })
+    await eventsApi.getPastEvents('2026-06-10')
+    expect(http.get).toHaveBeenLastCalledWith('/api/v1/events/', {
+      params: { is_published: true, start_date__lte: '2026-06-10', page_size: 100 },
+    })
+  })
+})
+
+describe('eventsApi: leer un afiche con IA', () => {
+  it('manda el afiche como multipart en el campo flyer, con 60 s de espera, e interpreta la respuesta', async () => {
+    const flyer = new File(['x'], 'afiche.png', { type: 'image/png' })
+    http.post.mockReturnValueOnce(ok({ suggested_event: { title: 'Feria', source: 'ai_service' }, draft_created: false }))
+    expect(await eventsApi.extractFromFlyer(flyer)).toEqual({
+      readByAi: true,
+      title: 'Feria',
+      description: undefined,
+      event_type: undefined,
+      location: undefined,
+      start: undefined,
+      end: undefined,
+    })
+    const [url, body, config] = http.post.mock.calls[0]
+    expect(url).toBe('/api/v1/events/extract-from-flyer/')
+    expect((body as FormData).get('flyer')).toBe(flyer)
+    expect(config).toEqual({ headers: { 'Content-Type': 'multipart/form-data' }, timeout: 60_000 })
+  })
+
+  it('parseFlyerSuggestion: textos recortados, tipo del backend, fechas válidas y solo lo que vino', () => {
+    expect(
+      parseFlyerSuggestion({
+        suggested_event: {
+          title: '  Noche de Marimba ',
+          description: 'Con invitados',
+          event_type: 'concierto',
+          location: 'Teatro Imperial',
+          start_date: '2031-05-01T19:00:00Z',
+          end_date: '2031-05-01T22:00:00Z',
+          source: 'ai_service',
+        },
+      }),
+    ).toEqual({
+      readByAi: true,
+      title: 'Noche de Marimba',
+      description: 'Con invitados',
+      event_type: 'CONCIERTO',
+      location: 'Teatro Imperial',
+      start: new Date('2031-05-01T19:00:00Z'),
+      end: new Date('2031-05-01T22:00:00Z'),
+    })
+    // Heurística sin IA, tipo desconocido, vacíos, fechas inválidas y valores que no son texto
+    expect(
+      parseFlyerSuggestion({
+        suggested_event: { title: '   ', event_type: 'CARNAVAL', location: 7, start_date: 'mañana', end_date: null, source: 'heuristic' },
+      }),
+    ).toEqual({ readByAi: false })
+    for (const raro of [null, undefined, {}, { suggested_event: 'texto' }]) {
+      expect(parseFlyerSuggestion(raro)).toEqual({ readByAi: false })
+    }
+  })
+})
+
+describe('eventsApi.updateEvent', () => {
+  it('sin archivo manda JSON; con archivo, multipart con solo los campos enviados', async () => {
+    http.patch.mockReturnValue(ok({ id: 'e1' }))
+    await eventsApi.updateEvent('e1', { title: 'Nuevo' })
+    expect(http.patch).toHaveBeenLastCalledWith('/api/v1/events/e1/', { title: 'Nuevo' })
+    const flyer = new File(['x'], 'a.png', { type: 'image/png' })
+    await eventsApi.updateEvent('e1', { flyer, location: 'Pasto', ticket_url: undefined })
+    const [url, body, config] = http.patch.mock.calls[1]
+    expect(url).toBe('/api/v1/events/e1/')
+    expect((body as FormData).get('flyer')).toBe(flyer)
+    expect((body as FormData).get('location')).toBe('Pasto')
+    expect((body as FormData).has('ticket_url')).toBe(false)
+    expect(config).toEqual({ headers: { 'Content-Type': 'multipart/form-data' } })
+  })
+})
+
 describe('auctions.api', () => {
   it('lista, detalle, pujar y cerrar', async () => {
     http.get.mockReturnValueOnce(ok([{ id: 1 }]))
@@ -251,6 +334,35 @@ describe('auctions.api', () => {
     http.post.mockReturnValueOnce(ok({ detail: 'ok' }))
     await auctions.closeAuction(7)
     expect(http.post).toHaveBeenLastCalledWith('/api/v1/auctions/7/close/')
+  })
+
+  it('mis subastas y mis pujas: mine y participating solo viajan cuando son true', async () => {
+    http.get.mockReturnValue(ok([]))
+    await auctions.getAuctions({ mine: true, status: 'PENDIENTE' })
+    expect(http.get).toHaveBeenLastCalledWith('/api/v1/auctions/', { params: { status: 'PENDIENTE', mine: 'true' } })
+    await auctions.getAuctions({ participating: true, mine: false })
+    expect(http.get).toHaveBeenLastCalledWith('/api/v1/auctions/', { params: { participating: 'true' } })
+    await auctions.getAuctions()
+    expect(http.get).toHaveBeenLastCalledWith('/api/v1/auctions/', { params: {} })
+  })
+
+  it('crear, editar, cancelar e historial de pujas (paginado o lista)', async () => {
+    const body = { artwork: 'o1', base_price: '300000', starts_at: '2030-01-01T15:00:00.000Z', ends_at: '2030-01-04T15:00:00.000Z' }
+    http.post.mockReturnValueOnce(ok({ id: 'n1' }))
+    expect(await auctions.createAuction(body)).toEqual({ id: 'n1' })
+    expect(http.post).toHaveBeenLastCalledWith('/api/v1/auctions/', body)
+    http.patch.mockReturnValueOnce(ok({ id: 'n1', base_price: '350000' }))
+    expect(await auctions.updateAuction('n1', { base_price: '350000' })).toEqual({ id: 'n1', base_price: '350000' })
+    expect(http.patch).toHaveBeenLastCalledWith('/api/v1/auctions/n1/', { base_price: '350000' })
+    http.delete.mockReturnValueOnce(ok(undefined))
+    await auctions.deleteAuction('n1')
+    expect(http.delete).toHaveBeenLastCalledWith('/api/v1/auctions/n1/')
+    const puja = { id: 'b1', amount: '310000', bidder_name: 'Ana', is_mine: false, created_at: '2030-01-02T10:00:00Z' }
+    http.get.mockReturnValueOnce(ok({ count: 1, next: null, previous: null, results: [puja] }))
+    expect(await auctions.getAuctionBids('n1')).toEqual([puja])
+    expect(http.get).toHaveBeenLastCalledWith('/api/v1/auctions/n1/bids/')
+    http.get.mockReturnValueOnce(ok([puja]))
+    expect(await auctions.getAuctionBids('n1')).toEqual([puja])
   })
 })
 
@@ -304,9 +416,20 @@ describe('auth.api', () => {
     expect(await auth.confirmPasswordReset('tok', 'nueva')).toEqual({ message: 'Contraseña actualizada.' })
     expect(http.post).toHaveBeenLastCalledWith('/api/v1/auth/password-reset/confirm/', { token: 'tok', new_password: 'nueva' })
 
-    http.post.mockReturnValueOnce(ok({ message: 'hecho' }))
-    expect(await auth.changePassword('vieja', 'nueva')).toEqual({ message: 'hecho' })
-    expect(http.post).toHaveBeenLastCalledWith('/api/v1/users/me/password/', { current_password: 'vieja', new_password: 'nueva' })
+    http.patch.mockReturnValueOnce(ok({ detail: 'hecho', access: 'a', refresh: 'r' }))
+    expect(await auth.changePassword('vieja', 'nueva')).toEqual({ message: 'hecho', access: 'a', refresh: 'r' })
+    expect(http.patch).toHaveBeenLastCalledWith('/api/v1/users/me/password/', { current_password: 'vieja', new_password: 'nueva' })
+
+    // Sin los tokens nuevos la sesión de este dispositivo no se puede conservar
+    http.patch.mockReturnValueOnce(ok({ detail: 'hecho' }))
+    await expect(auth.changePassword('vieja', 'nueva')).rejects.toThrow('Respuesta de autenticación inválida.')
+    http.post.mockReturnValueOnce(ok({ detail: 'enviado' }))
+    expect(await auth.resendVerification('a@b.c')).toEqual({ message: 'enviado' })
+    expect(http.post).toHaveBeenLastCalledWith('/api/v1/auth/resend-verification/', { email: 'a@b.c' })
+    http.post.mockReturnValueOnce(ok({ message: 'm' }))
+    expect((await auth.resendVerification('a@b.c')).message).toBe('m')
+    http.post.mockReturnValueOnce(ok({}))
+    expect((await auth.resendVerification('a@b.c')).message).toBe('Si la cuenta existe, enviamos un nuevo enlace a tu correo.')
   })
 
   it('actualizar perfil, subir avatar y eliminar cuenta', async () => {
@@ -435,8 +558,6 @@ describe('marketplace.api', () => {
     http.post.mockReturnValue(ok({ order_id: 'o', total_amount: '1' }))
     await market.checkout()
     expect(http.post).toHaveBeenLastCalledWith('/api/v1/marketplace/checkout/', { order_type: 'COMPRA_DIRECTA' })
-    await market.checkout('SUBASTA')
-    expect(http.post).toHaveBeenLastCalledWith('/api/v1/marketplace/checkout/', { order_type: 'SUBASTA' })
   })
 
   it('pedidos y ventas en arreglo, paginado o vacío', async () => {
@@ -447,6 +568,17 @@ describe('marketplace.api', () => {
     expect(await market.getOrders()).toEqual([{ id: 2 }])
     http.get.mockReturnValueOnce(ok({}))
     expect(await market.getOrders()).toEqual([])
+
+    http.get.mockReturnValueOnce(ok({ id: 'o1' }))
+    expect(await market.getOrder('o1')).toEqual({ id: 'o1' })
+    expect(http.get).toHaveBeenLastCalledWith('/api/v1/marketplace/orders/o1/')
+    // 404: no existe o no es del comprador; cualquier otro error sigue hacia la pantalla
+    http.get.mockRejectedValueOnce(new AxiosError('x', 'ERR', undefined, undefined, { status: 404 } as AxiosResponse))
+    expect(await market.getOrder('otra')).toBeNull()
+    http.get.mockRejectedValueOnce(new AxiosError('x', 'ERR', undefined, undefined, { status: 500 } as AxiosResponse))
+    await expect(market.getOrder('o1')).rejects.toBeInstanceOf(AxiosError)
+    http.get.mockRejectedValueOnce(new Error('red'))
+    await expect(market.getOrder('o1')).rejects.toThrow('red')
 
     http.get.mockReturnValueOnce(ok([{ id: 3 }]))
     expect(await market.getSales()).toEqual([{ id: 3 }])

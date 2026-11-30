@@ -8,6 +8,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.utils import timezone
 from PIL import Image
 from rest_framework.test import APITestCase
+from rest_framework_simplejwt.token_blacklist.models import OutstandingToken
 from rest_framework_simplejwt.tokens import AccessToken, RefreshToken
 
 from apps.marketplace.models import Order, OrderItem
@@ -31,7 +32,7 @@ class RegisterEmailFailureTests(APITestCase):
         with self.assertLogs("apps.users.views", level="ERROR"):
             r = self.client.post(
                 "/api/v1/auth/register/",
-                {"email": "nuevo@test.com", "password": "StrongPass123!", "role": "ARTISTA", "accept_privacy_policy": True},
+                {"email": "nuevo@test.com", "password": "StrongPass123!", "first_name": "Nuevo", "last_name": "Usuario", "role": "ARTISTA", "accept_privacy_policy": True},
                 format="json",
             )
         self.assertEqual(r.status_code, 201)
@@ -56,7 +57,7 @@ class VerifyEmailLinkTests(APITestCase):
     def test_link_with_invalid_token_shows_error_page(self):
         r = self.client.get(f"{self.URL}?token=no-existe")
         self.assertEqual(r.status_code, 400)
-        self.assertIn(b"Token invalido o expirado.", r.content)
+        self.assertIn("Token inválido o expirado.", r.content.decode())
 
     def test_token_cannot_be_used_twice(self):
         self.assertEqual(self.client.get(f"{self.URL}?token={self.verification.token}").status_code, 200)
@@ -99,7 +100,7 @@ class TokenRefreshTests(APITestCase):
         self.assertEqual(first.status_code, 200)
         reuse = self.client.post(self.URL, {"refresh": old}, format="json")
         self.assertEqual(reuse.status_code, 400)
-        self.assertEqual(reuse.data["detail"], "Refresh token invalido.")
+        self.assertEqual(reuse.data["detail"], "Refresh token inválido.")
         second = self.client.post(self.URL, {"refresh": first.data["refresh"]}, format="json")
         self.assertEqual(second.status_code, 200)
         self.assertNotEqual(second.data["refresh"], first.data["refresh"])
@@ -110,7 +111,7 @@ class TokenRefreshTests(APITestCase):
         User.objects.filter(pk=user.pk).update(is_active=False)
         r = self.client.post(self.URL, {"refresh": refresh}, format="json")
         self.assertEqual(r.status_code, 400)
-        self.assertEqual(r.data["detail"], "Refresh token invalido.")
+        self.assertEqual(r.data["detail"], "Refresh token inválido.")
 
     def test_deleted_user_cannot_refresh(self):
         user = UserFactory()
@@ -118,7 +119,7 @@ class TokenRefreshTests(APITestCase):
         User.objects.filter(pk=user.pk).delete()
         r = self.client.post(self.URL, {"refresh": refresh}, format="json")
         self.assertEqual(r.status_code, 400)
-        self.assertEqual(r.data["detail"], "Refresh token invalido.")
+        self.assertEqual(r.data["detail"], "Refresh token inválido.")
 
     def test_rotation_keeps_role_claim_in_access_and_refresh(self):
         from apps.users.token_serializers import CustomRefreshToken
@@ -140,7 +141,7 @@ class TokenRefreshTests(APITestCase):
             second = self.client.post(self.URL, {"refresh": old}, format="json")
         self.assertEqual(first.status_code, 200)
         self.assertEqual(second.status_code, 400)
-        self.assertEqual(second.data["detail"], "Refresh token invalido.")
+        self.assertEqual(second.data["detail"], "Refresh token inválido.")
         self.assertNotIn("refresh", second.data)
 
     def test_missing_refresh_returns_400(self):
@@ -151,7 +152,7 @@ class TokenRefreshTests(APITestCase):
     def test_invalid_refresh_returns_400(self):
         r = self.client.post(self.URL, {"refresh": "basura"}, format="json")
         self.assertEqual(r.status_code, 400)
-        self.assertEqual(r.data["detail"], "Refresh token invalido.")
+        self.assertEqual(r.data["detail"], "Refresh token inválido.")
 
 
 class RoleClaimTokenTests(APITestCase):
@@ -177,7 +178,7 @@ class LogoutTests(APITestCase):
     def test_invalid_refresh_returns_400(self):
         r = self.client.post("/api/v1/auth/logout/", {"refresh": "basura"}, format="json")
         self.assertEqual(r.status_code, 400)
-        self.assertEqual(r.data["detail"], "No fue posible cerrar sesion con este token.")
+        self.assertEqual(r.data["detail"], "No fue posible cerrar sesión con este token.")
 
     def test_logout_requires_authentication(self):
         self.client.force_authenticate(user=None)
@@ -261,7 +262,7 @@ class ChangePasswordTests(APITestCase):
     def test_wrong_current_password_is_rejected(self):
         r = self.client.patch(self.URL, {"current_password": "mala", "new_password": "NuevaClave123"}, format="json")
         self.assertEqual(r.status_code, 400)
-        self.assertEqual(r.data["detail"], "La contrasena actual no es correcta.")
+        self.assertEqual(r.data["detail"], "La contraseña actual no es correcta.")
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password(PASSWORD))
 
@@ -315,3 +316,320 @@ class DeleteAccountWithSalesTests(APITestCase):
         self.assertEqual(r.status_code, 500)
         self.assertTrue(User.objects.filter(id=self.artist.id).exists())
 
+
+
+class SessionRevocationTests(APITestCase):
+    """Cambiar o restablecer la clave cierra todas las sesiones: un refresh viejo deja de servir."""
+
+    REFRESH_URL = "/api/v1/auth/token/refresh/"
+
+    def setUp(self):
+        self.user = UserFactory()
+        self.other = UserFactory()
+        # Dos dispositivos con sesión abierta, uno de ellos ya rotado, y la sesión de otra persona
+        self.phone = str(RefreshToken.for_user(self.user))
+        self.laptop = str(RefreshToken.for_user(self.user))
+        self.rotated = self.client.post(self.REFRESH_URL, {"refresh": self.laptop}, format="json").data["refresh"]
+        self.foreign = str(RefreshToken.for_user(self.other))
+
+    def refresh_status(self, token):
+        return self.client.post(self.REFRESH_URL, {"refresh": token}, format="json").status_code
+
+    def test_changing_the_password_invalidates_every_refresh(self):
+        self.client.force_authenticate(user=self.user)
+        r = self.client.patch(
+            "/api/v1/users/me/password/", {"current_password": PASSWORD, "new_password": "NuevaClave123"}, format="json"
+        )
+        self.assertEqual(r.status_code, 200)
+        self.client.force_authenticate(user=None)
+        self.assertEqual(self.refresh_status(self.phone), 400)
+        self.assertEqual(self.refresh_status(self.rotated), 400)
+        self.assertEqual(self.refresh_status(self.foreign), 200)
+
+    def test_resetting_the_password_invalidates_every_refresh(self):
+        reset = PasswordReset.issue_for_user(self.user)
+        r = self.client.post(
+            "/api/v1/auth/password-reset/confirm/", {"token": reset.token, "new_password": "NuevaClave123"}, format="json"
+        )
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(self.refresh_status(self.phone), 400)
+        self.assertEqual(self.refresh_status(self.rotated), 400)
+        self.assertEqual(self.refresh_status(self.foreign), 200)
+
+    def test_new_login_after_the_change_works(self):
+        reset = PasswordReset.issue_for_user(self.user)
+        self.client.post(
+            "/api/v1/auth/password-reset/confirm/", {"token": reset.token, "new_password": "NuevaClave123"}, format="json"
+        )
+        r = self.client.post("/api/v1/auth/login/", {"email": self.user.email, "password": "NuevaClave123"}, format="json")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(self.refresh_status(r.data["refresh"]), 200)
+
+
+class AccessRevocationTests(APITestCase):
+    """CHECK_REVOKE_TOKEN: los tokens llevan el hash de la clave; al cambiarla, access y refresh anteriores mueren."""
+
+    ME_URL = "/api/v1/users/me/"
+    REFRESH_URL = "/api/v1/auth/token/refresh/"
+    CHANGE_URL = "/api/v1/users/me/password/"
+
+    def setUp(self):
+        self.user = UserFactory()
+        self.old_access = str(RefreshToken.for_user(self.user).access_token)
+        self.old_refresh = str(RefreshToken.for_user(self.user))
+
+    def me_status(self, access):
+        return self.client.get(self.ME_URL, HTTP_AUTHORIZATION=f"Bearer {access}").status_code
+
+    def refresh_status(self, refresh):
+        return self.client.post(self.REFRESH_URL, {"refresh": refresh}, format="json").status_code
+
+    def change_password(self):
+        self.client.force_authenticate(user=self.user)
+        r = self.client.patch(
+            self.CHANGE_URL, {"current_password": PASSWORD, "new_password": "NuevaClave123"}, format="json"
+        )
+        self.client.force_authenticate(user=None)
+        return r
+
+    def test_tokens_carry_the_password_hash_claim(self):
+        self.assertEqual(self.me_status(self.old_access), 200)
+        self.assertIn("hash_password", AccessToken(self.old_access))
+        self.assertIn("hash_password", RefreshToken(self.old_refresh))
+
+    def test_changing_the_password_kills_the_access_token_issued_before(self):
+        self.assertEqual(self.change_password().status_code, 200)
+        self.assertEqual(self.me_status(self.old_access), 401)
+        self.assertEqual(self.refresh_status(self.old_refresh), 400)
+
+    def test_the_tokens_returned_by_the_change_keep_this_device_signed_in(self):
+        data = self.change_password().data
+        self.assertEqual(self.me_status(data["access"]), 200)
+        rotated = self.client.post(self.REFRESH_URL, {"refresh": data["refresh"]}, format="json")
+        self.assertEqual(rotated.status_code, 200)
+        # La rotación conserva el claim: el access y el refresh nuevos siguen valiendo
+        self.assertEqual(self.me_status(rotated.data["access"]), 200)
+        self.assertEqual(self.refresh_status(rotated.data["refresh"]), 200)
+
+    def test_resetting_the_password_kills_the_access_token_issued_before(self):
+        reset = PasswordReset.issue_for_user(self.user)
+        r = self.client.post(
+            "/api/v1/auth/password-reset/confirm/", {"token": reset.token, "new_password": "NuevaClave123"}, format="json"
+        )
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(self.me_status(self.old_access), 401)
+        self.assertEqual(self.refresh_status(self.old_refresh), 400)
+
+    def test_login_and_rotation_issue_tokens_with_the_current_hash(self):
+        r = self.client.post("/api/v1/auth/login/", {"email": self.user.email, "password": PASSWORD}, format="json")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(self.me_status(r.data["access"]), 200)
+        rotated = self.client.post(self.REFRESH_URL, {"refresh": r.data["refresh"]}, format="json")
+        self.assertEqual(rotated.status_code, 200)
+        self.assertEqual(self.me_status(rotated.data["access"]), 200)
+
+    def test_another_user_is_not_affected_by_the_change(self):
+        other = UserFactory()
+        other_access = str(RefreshToken.for_user(other).access_token)
+        self.change_password()
+        self.assertEqual(self.me_status(other_access), 200)
+
+    def test_a_refresh_that_is_not_registered_as_current_is_rejected(self):
+        """Con la clave vigente pero sin figurar como vigente del usuario (p. ej. purgado): no rota."""
+        orphan = RefreshToken.for_user(self.user)
+        OutstandingToken.objects.filter(jti=orphan["jti"]).delete()
+        self.assertEqual(self.refresh_status(str(orphan)), 400)
+
+    def test_tokens_without_the_claim_are_rejected(self):
+        """Los emitidos antes de activar CHECK_REVOKE_TOKEN no valen: cada persona inicia sesión una vez."""
+        legacy = RefreshToken.for_user(self.user)
+        del legacy["hash_password"]
+        self.assertEqual(self.me_status(str(legacy.access_token)), 401)
+        self.assertEqual(self.refresh_status(str(legacy)), 400)
+
+
+class PasswordStrengthTests(APITestCase):
+    """Las dos rutas de cambio aplican los validadores de Django, no solo el largo mínimo."""
+
+    WEAK = ("12345678", "password", "qwertyuiop")
+
+    def test_change_rejects_weak_passwords(self):
+        user = UserFactory()
+        self.client.force_authenticate(user=user)
+        for weak in (*self.WEAK, user.email):
+            r = self.client.patch(
+                "/api/v1/users/me/password/", {"current_password": PASSWORD, "new_password": weak}, format="json"
+            )
+            self.assertEqual(r.status_code, 400, weak)
+            self.assertIn("new_password", r.data)
+        user.refresh_from_db()
+        self.assertTrue(user.check_password(PASSWORD))
+
+    def test_reset_rejects_weak_passwords_and_keeps_the_token_usable(self):
+        user = UserFactory()
+        reset = PasswordReset.issue_for_user(user)
+        for weak in (*self.WEAK, user.email):
+            r = self.client.post(
+                "/api/v1/auth/password-reset/confirm/", {"token": reset.token, "new_password": weak}, format="json"
+            )
+            self.assertEqual(r.status_code, 400, weak)
+            self.assertIn("new_password", r.data)
+        reset.refresh_from_db()
+        self.assertFalse(reset.used)
+        user.refresh_from_db()
+        self.assertTrue(user.check_password(PASSWORD))
+
+
+class ChangePasswordTokensTests(APITestCase):
+    """Al cambiar la clave estando dentro, ese dispositivo recibe tokens nuevos y los demás quedan fuera."""
+
+    REFRESH_URL = "/api/v1/auth/token/refresh/"
+
+    def setUp(self):
+        self.user = UserFactory()
+        self.old_refresh = str(RefreshToken.for_user(self.user))
+        self.client.force_authenticate(user=self.user)
+
+    def change(self):
+        return self.client.patch(
+            "/api/v1/users/me/password/", {"current_password": PASSWORD, "new_password": "NuevaClave123"}, format="json"
+        )
+
+    def test_response_carries_new_working_tokens_and_old_ones_fail(self):
+        r = self.change()
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(set(r.data), {"detail", "access", "refresh"})
+        self.assertEqual(AccessToken(r.data["access"])["role"], self.user.role)
+        self.assertEqual(RefreshToken(r.data["refresh"])["role"], self.user.role)
+        self.client.force_authenticate(user=None)
+        self.assertEqual(self.client.post(self.REFRESH_URL, {"refresh": self.old_refresh}, format="json").status_code, 400)
+        again = self.client.post(self.REFRESH_URL, {"refresh": r.data["refresh"]}, format="json")
+        self.assertEqual(again.status_code, 200)
+        # El access nuevo sirve para llamar a la API
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {r.data['access']}")
+        self.assertEqual(self.client.get("/api/v1/users/me/").status_code, 200)
+
+    def test_reset_does_not_return_tokens(self):
+        reset = PasswordReset.issue_for_user(self.user)
+        r = self.client.post(
+            "/api/v1/auth/password-reset/confirm/", {"token": reset.token, "new_password": "NuevaClave123"}, format="json"
+        )
+        self.assertEqual(r.status_code, 200)
+        self.assertNotIn("refresh", r.data)
+        self.assertNotIn("access", r.data)
+
+    def test_wrong_current_password_keeps_sessions(self):
+        r = self.client.patch(
+            "/api/v1/users/me/password/", {"current_password": "mala", "new_password": "NuevaClave123"}, format="json"
+        )
+        self.assertEqual(r.status_code, 400)
+        self.client.force_authenticate(user=None)
+        self.assertEqual(self.client.post(self.REFRESH_URL, {"refresh": self.old_refresh}, format="json").status_code, 200)
+
+
+class RefreshRegistryTests(APITestCase):
+    URL = "/api/v1/auth/token/refresh/"
+
+    def test_refresh_not_registered_as_outstanding_is_rejected(self):
+        user = UserFactory()
+        token = RefreshToken()
+        token["user_id"] = str(user.id)
+        r = self.client.post(self.URL, {"refresh": str(token)}, format="json")
+        self.assertEqual(r.status_code, 400)
+
+    def test_refresh_registered_for_another_user_is_rejected(self):
+        user, other = UserFactory(), UserFactory()
+        token = RefreshToken.for_user(other)
+        token["user_id"] = str(user.id)
+        self.assertEqual(self.client.post(self.URL, {"refresh": str(token)}, format="json").status_code, 400)
+
+    def test_expired_outstanding_tokens_are_not_touched_by_revocation(self):
+        from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
+
+        user = UserFactory()
+        RefreshToken.for_user(user)
+        old = OutstandingToken.objects.create(
+            user=user, jti="viejo", token="x", expires_at=timezone.now() - timedelta(days=1)
+        )
+        self.client.force_authenticate(user=user)
+        self.client.patch(
+            "/api/v1/users/me/password/", {"current_password": PASSWORD, "new_password": "NuevaClave123"}, format="json"
+        )
+        self.assertFalse(BlacklistedToken.objects.filter(token=old).exists())
+
+    def test_flush_task_removes_only_expired_tokens_and_is_scheduled_daily(self):
+        from django.conf import settings
+        from rest_framework_simplejwt.token_blacklist.models import OutstandingToken
+
+        from apps.users.tasks import flush_expired_tokens
+
+        user = UserFactory()
+        RefreshToken.for_user(user)
+        OutstandingToken.objects.create(user=user, jti="viejo", token="x", expires_at=timezone.now() - timedelta(days=1))
+        flush_expired_tokens()
+        self.assertEqual(list(OutstandingToken.objects.values_list("user_id", flat=True)), [user.id])
+        entry = settings.CELERY_BEAT_SCHEDULE["flush-expired-tokens"]
+        self.assertEqual(entry["task"], "apps.users.tasks.flush_expired_tokens")
+        self.assertEqual((entry["schedule"].hour, entry["schedule"].minute), ({4}, {0}))
+
+
+class ProductPasswordRuleTests(APITestCase):
+    MESSAGE = "La contraseña debe tener entre 8 y 128 caracteres."
+
+    def test_validator_accepts_and_rejects(self):
+        from django.contrib.auth.password_validation import validate_password
+        from django.core.exceptions import ValidationError
+
+        validate_password("Zafiro2468x")
+        validate_password("frase larga de prueba")  # sin mayúsculas ni números: se acepta
+        validate_password("x7Qp" * 2)  # 8
+        validate_password("zafiro" + "q" * 122)  # 128
+        for bad in ("zafiro7", "zafiro" + "q" * 123):  # 7 y 129
+            with self.assertRaises(ValidationError) as ctx:
+                validate_password(bad)
+            self.assertEqual(ctx.exception.messages, [self.MESSAGE])
+        with self.assertRaises(ValidationError):
+            validate_password("password")  # común
+
+    def test_help_text_is_the_rule(self):
+        from utils.password_validators import ProductPasswordValidator
+
+        self.assertEqual(ProductPasswordValidator().get_help_text(), self.MESSAGE)
+
+    def test_register_rejects_weak_passwords(self):
+        payload = {"email": "nueva@test.com", "first_name": "Ana", "last_name": "Mora", "role": "COMPRADOR",
+                   "accept_privacy_policy": True}
+        for weak in ("corta", "password", "12345678", "a" * 129):
+            r = self.client.post("/api/v1/auth/register/", {**payload, "password": weak}, format="json")
+            self.assertEqual(r.status_code, 400, weak)
+            self.assertIn("password", r.data)
+        self.assertFalse(User.objects.filter(email="nueva@test.com").exists())
+
+    def test_register_rejects_password_similar_to_the_email(self):
+        payload = {"email": "carolina.mora@test.com", "first_name": "Carolina", "last_name": "Mora",
+                   "role": "COMPRADOR", "accept_privacy_policy": True, "password": "Carolina.Mora1"}
+        self.assertEqual(self.client.post("/api/v1/auth/register/", payload, format="json").status_code, 400)
+
+    def test_change_and_reset_show_the_rule_message(self):
+        user = UserFactory()
+        self.client.force_authenticate(user=user)
+        r = self.client.patch(
+            "/api/v1/users/me/password/", {"current_password": PASSWORD, "new_password": "corta"}, format="json"
+        )
+        self.assertEqual(r.data["new_password"], [self.MESSAGE])  # un solo mensaje para la clave corta
+
+    def test_reset_rejects_password_similar_to_the_users_email_and_keeps_the_token(self):
+        user = UserFactory(email="carolina.mora@test.com", first_name="Carolina")
+        reset = PasswordReset.issue_for_user(user)
+        r = self.client.post(
+            "/api/v1/auth/password-reset/confirm/", {"token": reset.token, "new_password": "Carolina.Mora1"}, format="json"
+        )
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("new_password", r.data)
+        reset.refresh_from_db()
+        self.assertFalse(reset.used)
+
+    def test_register_accepts_a_long_passphrase_without_capitals_or_digits(self):
+        payload = {"email": "frase@test.com", "first_name": "Ana", "last_name": "Mora", "role": "COMPRADOR",
+                   "accept_privacy_policy": True, "password": "frase larga de prueba"}
+        self.assertEqual(self.client.post("/api/v1/auth/register/", payload, format="json").status_code, 201)

@@ -8,6 +8,7 @@ import { ArtistProfileForm } from '@/components/artist/artist-profile-form'
 import { MusicianProfileForm } from '@/components/musician/musician-profile-form'
 import { renderWithProviders } from '@/test/render'
 import type { ArtistProfile, MusicianProfile, User } from '@/types'
+import { findButton, getButton } from '@/test/queries'
 
 vi.mock('@/api/artists.api', () => ({ createArtistProfile: vi.fn(), updateArtistProfile: vi.fn() }))
 vi.mock('@/api/musicians.api', () => ({
@@ -32,7 +33,7 @@ describe('ArtistProfileForm', () => {
     fireEvent.change(screen.getByLabelText('Ciudad'), { target: { value: ' Pasto ' } })
     fireEvent.change(screen.getByLabelText('Disciplina'), { target: { value: ' Música ' } })
     fireEvent.change(screen.getByLabelText('Biografía'), { target: { value: ' Hola ' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar perfil' }))
+    fireEvent.click(getButton('Guardar perfil'))
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Perfil de artista guardado.'))
     expect(createArtistProfile).toHaveBeenCalledWith({ artistic_name: 'Ana Paz', city: 'Pasto', discipline: 'Música', bio: 'Hola' })
   })
@@ -40,7 +41,7 @@ describe('ArtistProfileForm', () => {
   it('sin perfil ni usuario deja el nombre vacío y no deja guardar', async () => {
     renderWithProviders(<ArtistProfileForm profile={null} user={null} />)
     expect(screen.getByLabelText('Nombre artístico')).toHaveValue('')
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar perfil' }))
+    fireEvent.click(getButton('Guardar perfil'))
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('El nombre artístico es obligatorio.'))
     expect(createArtistProfile).not.toHaveBeenCalled()
   })
@@ -51,11 +52,11 @@ describe('ArtistProfileForm', () => {
     expect(screen.getByText('Editar perfil')).toBeInTheDocument()
     expect(screen.getByLabelText('Disciplina')).toHaveValue('Pintura')
     fireEvent.change(screen.getByLabelText('Nombre artístico'), { target: { value: 'Nuevo' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar perfil' }))
+    fireEvent.click(getButton('Guardar perfil'))
     await waitFor(() => expect(updateArtistProfile).toHaveBeenCalledWith('ana', expect.objectContaining({ artistic_name: 'Nuevo' })))
 
     vi.mocked(updateArtistProfile).mockRejectedValueOnce(new Error('Falló'))
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar perfil' }))
+    fireEvent.click(getButton('Guardar perfil'))
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Falló'))
   })
 
@@ -99,8 +100,8 @@ describe('MusicianProfileForm', () => {
   it('muestra "Cargando géneros…" y luego los géneros con su icono', async () => {
     renderWithProviders(<MusicianProfileForm profile={null} user={USER} />)
     expect(screen.getByText('Cargando géneros…')).toBeInTheDocument()
-    expect(await screen.findByRole('button', { name: /Rock/ })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Folclor' })).toBeInTheDocument()
+    expect(await findButton(/Rock/)).toBeInTheDocument()
+    expect(getButton('Folclor')).toBeInTheDocument()
     expect(screen.getByText('Crear perfil')).toBeInTheDocument()
     expect(screen.getByLabelText('Nombre artístico')).toHaveValue('Ana Paz')
     expect(screen.getByLabelText('Tipo de agrupación')).toHaveValue('SOLISTA')
@@ -109,11 +110,11 @@ describe('MusicianProfileForm', () => {
   it('selecciona y quita géneros con su contador en singular y plural, y crea el perfil', async () => {
     vi.mocked(createMusicianProfile).mockResolvedValue(profile)
     renderWithProviders(<MusicianProfileForm profile={null} user={USER} />)
-    fireEvent.click(await screen.findByRole('button', { name: /Rock/ }))
+    fireEvent.click(await findButton(/Rock/))
     expect(screen.getByText('1 género seleccionado')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Folclor' }))
+    fireEvent.click(getButton('Folclor'))
     expect(screen.getByText('2 géneros seleccionados')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Folclor' }))
+    fireEvent.click(getButton('Folclor'))
     expect(screen.getByText('1 género seleccionado')).toBeInTheDocument()
 
     fireEvent.change(screen.getByLabelText('Tipo de agrupación'), { target: { value: 'BANDA' } })
@@ -124,7 +125,7 @@ describe('MusicianProfileForm', () => {
     fireEvent.change(screen.getByLabelText('YouTube'), { target: { value: 'y' } })
     fireEvent.change(screen.getByLabelText('SoundCloud'), { target: { value: 'c' } })
     fireEvent.change(screen.getByLabelText('Instagram'), { target: { value: '@x' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar perfil' }))
+    fireEvent.click(getButton('Guardar perfil'))
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Perfil de músico guardado.'))
     expect(createMusicianProfile).toHaveBeenCalledWith({
       artistic_name: 'Ana Paz', aggregation_type: 'BANDA', city: 'Pasto', region: 'Nariño', bio: 'b',
@@ -139,18 +140,18 @@ describe('MusicianProfileForm', () => {
     expect(screen.getByLabelText('Ciudad')).toHaveValue('Ipiales')
     expect(screen.getByLabelText('Tipo de agrupación')).toHaveValue('DUO')
     expect(await screen.findByText('1 género seleccionado')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar perfil' }))
+    fireEvent.click(getButton('Guardar perfil'))
     await waitFor(() => expect(updateMusicianProfile).toHaveBeenCalledWith('duo-andino', expect.objectContaining({ genre_ids: [2] })))
 
     vi.mocked(updateMusicianProfile).mockRejectedValueOnce(new Error('Falló'))
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar perfil' }))
+    fireEvent.click(getButton('Guardar perfil'))
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Falló'))
   })
 
   it('sin nombre artístico avisa y no llama al servicio; sin géneros del servidor no lista ninguno', async () => {
     vi.mocked(getMusicGenres).mockResolvedValue([])
     renderWithProviders(<MusicianProfileForm profile={null} user={null} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar perfil' }))
+    fireEvent.click(getButton('Guardar perfil'))
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('El nombre artístico es obligatorio.'))
     expect(createMusicianProfile).not.toHaveBeenCalled()
     await waitFor(() => expect(screen.queryByText('Cargando géneros…')).not.toBeInTheDocument())
@@ -171,16 +172,16 @@ describe('Formularios de perfil: guardado en curso', () => {
   it('el formulario de artista dice "Guardando..." mientras espera', async () => {
     vi.mocked(createArtistProfile).mockReturnValue(new Promise(() => {}))
     renderWithProviders(<ArtistProfileForm profile={null} user={USER} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar perfil' }))
-    expect(await screen.findByRole('button', { name: 'Guardando...' })).toBeDisabled()
+    fireEvent.click(getButton('Guardar perfil'))
+    expect(await findButton('Guardando...')).toBeDisabled()
   })
 
   it('el formulario de músico dice "Guardando..." mientras espera, y el nombre artístico se puede editar', async () => {
     vi.mocked(createMusicianProfile).mockReturnValue(new Promise(() => {}))
     renderWithProviders(<MusicianProfileForm profile={null} user={USER} />)
     fireEvent.change(screen.getByLabelText('Nombre artístico'), { target: { value: ' Trío Nuevo ' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar perfil' }))
-    expect(await screen.findByRole('button', { name: 'Guardando...' })).toBeDisabled()
+    fireEvent.click(getButton('Guardar perfil'))
+    expect(await findButton('Guardando...')).toBeDisabled()
     expect(createMusicianProfile).toHaveBeenCalledWith(expect.objectContaining({ artistic_name: 'Trío Nuevo' }))
   })
 })

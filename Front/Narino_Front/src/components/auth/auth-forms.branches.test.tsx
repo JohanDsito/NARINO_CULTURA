@@ -12,6 +12,7 @@ import { useAuthStore } from '@/store/authStore'
 import { renderWithProviders } from '@/test/render'
 import type { User } from '@/types'
 import { getPendingArtistProfile, setPendingArtistProfile } from '@/utils/pendingArtistProfile'
+import { findButton, getButton } from '@/test/queries'
 
 vi.mock('@/api/auth.api', () => ({ login: vi.fn(), register: vi.fn(), me: vi.fn() }))
 vi.mock('@/api/artists.api', () => ({ createArtistProfile: vi.fn() }))
@@ -27,9 +28,9 @@ function loginResponse(role: string, id?: string) {
 }
 
 async function submitLogin() {
-  fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ana@test.com' } })
+  fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'ana@test.com' } })
   fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: 'secreta' } })
-  fireEvent.click(screen.getByRole('button', { name: 'Ingresar' }))
+  fireEvent.click(getButton('Iniciar sesión'))
 }
 
 describe('LoginForm: destinos por rol y errores', () => {
@@ -80,12 +81,12 @@ describe('LoginForm: destinos por rol y errores', () => {
     expect(getPendingArtistProfile()).toBeNull()
   })
 
-  it('credenciales rechazadas muestran el error, y mientras espera dice "Ingresando…"', async () => {
+  it('credenciales rechazadas muestran el error, y mientras espera dice "Iniciando sesión…"', async () => {
     let reject!: (e: Error) => void
     mockedLogin.mockReturnValueOnce(new Promise((_, r) => { reject = r }))
     renderWithProviders(<LoginForm />, { route: '/login', path: '/login' })
     await submitLogin()
-    expect(await screen.findByRole('button', { name: 'Ingresar' })).toHaveTextContent('Ingresando…')
+    expect(await findButton('Iniciar sesión')).toHaveTextContent('Iniciando sesión…')
     reject(new Error('Credenciales inválidas'))
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Credenciales inválidas'))
   })
@@ -147,7 +148,7 @@ describe('RegisterForm: validaciones y perfil de artista', () => {
   function fillBase() {
     fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Ana' } })
     fireEvent.change(screen.getByLabelText('Apellido'), { target: { value: 'Paz' } })
-    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ana@test.com' } })
+    fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'ana@test.com' } })
     fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: 'Clave1234' } })
     fireEvent.change(screen.getByLabelText('Confirmar contraseña'), { target: { value: 'Clave1234' } })
     fireEvent.click(screen.getByRole('checkbox'))
@@ -155,10 +156,10 @@ describe('RegisterForm: validaciones y perfil de artista', () => {
 
   it('muestra los errores de cada campo obligatorio', async () => {
     renderWithProviders(<RegisterForm />)
-    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'mal' } })
+    fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'mal' } })
     fireEvent.submit(screen.getByRole('form', { name: 'Formulario de registro' }))
-    expect(await screen.findByText('El nombre es obligatorio.')).toBeInTheDocument()
-    expect(screen.getByText('El apellido es obligatorio.')).toBeInTheDocument()
+    expect(await screen.findByText('El nombre debe tener al menos 2 caracteres.')).toBeInTheDocument()
+    expect(screen.getByText('El apellido debe tener al menos 2 caracteres.')).toBeInTheDocument()
     expect(screen.getByText('Ingresa un email válido.')).toBeInTheDocument()
     expect(screen.getByText('Debes aceptar los términos y la política de privacidad.')).toBeInTheDocument()
     expect(mockedRegister).not.toHaveBeenCalled()
@@ -174,7 +175,7 @@ describe('RegisterForm: validaciones y perfil de artista', () => {
     expect(mockedRegister).not.toHaveBeenCalled()
   })
 
-  it('una artista queda con su perfil pendiente (recortado, con categoría y ciudad) y vuelve al login', async () => {
+  it('una artista queda con su perfil pendiente (recortado, con categoría y ciudad) y muestra la pantalla de cuenta creada', async () => {
     mockedRegister.mockResolvedValue({ message: 'Revisa tu correo' })
     renderWithProviders(<RegisterForm />, { route: '/register', path: '/register' })
     fillBase()
@@ -182,18 +183,19 @@ describe('RegisterForm: validaciones y perfil de artista', () => {
     fireEvent.change(screen.getByLabelText('Nombre artístico*'), { target: { value: '  Ana Art ' } })
     fireEvent.change(screen.getByLabelText('Ciudad*'), { target: { value: ' Pasto ' } })
     fireEvent.change(screen.getByLabelText('Categoría (opt.)'), { target: { value: ' Pintura ' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }))
+    fireEvent.click(getButton('Crear cuenta'))
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Registro exitoso.', { description: 'Revisa tu correo' }))
     expect(getPendingArtistProfile()).toEqual({ artistic_name: 'Ana Art', discipline: 'Pintura', city: 'Pasto' })
     expect(mockedRegister.mock.calls[0][0]).toMatchObject({ role: 'ARTISTA', first_name: 'Ana', last_name: 'Paz' })
-    await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/login'))
+    expect(await screen.findByText('Cuenta creada')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Ir a iniciar sesión' })).toHaveAttribute('href', '/login')
   })
 
   it('una visitante no deja perfil pendiente', async () => {
     mockedRegister.mockResolvedValue({ message: 'ok' })
     renderWithProviders(<RegisterForm />)
     fillBase()
-    fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }))
+    fireEvent.click(getButton('Crear cuenta'))
     await waitFor(() => expect(mockedRegister).toHaveBeenCalled())
     expect(getPendingArtistProfile()).toBeNull()
     expect(mockedRegister.mock.calls[0][0]).toMatchObject({ role: 'COMPRADOR' })
@@ -213,8 +215,8 @@ describe('RegisterForm: validaciones y perfil de artista', () => {
     mockedRegister.mockReturnValueOnce(new Promise((_, r) => { reject = r }))
     renderWithProviders(<RegisterForm />)
     fillBase()
-    fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }))
-    expect(await screen.findByRole('button', { name: 'Crear cuenta' })).toHaveTextContent('Creando…')
+    fireEvent.click(getButton('Crear cuenta'))
+    expect(await findButton('Crear cuenta')).toHaveTextContent('Creando…')
     reject(new Error('Correo en uso'))
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Correo en uso'))
   })
@@ -237,14 +239,14 @@ describe('RegisterForm: tipo de usuario inválido', () => {
     renderWithProviders(<RegisterForm />)
     fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Ana' } })
     fireEvent.change(screen.getByLabelText('Apellido'), { target: { value: 'Paz' } })
-    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ana@test.com' } })
+    fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'ana@test.com' } })
     fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: 'Clave1234' } })
     fireEvent.change(screen.getByLabelText('Confirmar contraseña'), { target: { value: 'Clave1234' } })
     fireEvent.click(screen.getByRole('checkbox'))
     fireEvent.change(screen.getByLabelText('Seleccionar tipo de usuario'), { target: { value: 'artist' } })
     fireEvent.change(screen.getByLabelText('Nombre artístico*'), { target: { value: 'Ana Art' } })
     fireEvent.change(screen.getByLabelText('Ciudad*'), { target: { value: 'Pasto' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }))
+    fireEvent.click(getButton('Crear cuenta'))
     await waitFor(() => expect(mockedRegister).toHaveBeenCalled())
     expect(getPendingArtistProfile()).toEqual({ artistic_name: 'Ana Art', city: 'Pasto' })
   })

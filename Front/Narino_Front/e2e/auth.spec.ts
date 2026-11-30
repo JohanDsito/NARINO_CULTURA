@@ -8,20 +8,28 @@ test.describe('Registro e inicio de sesión', () => {
     await page.goto('/register')
     await page.getByLabel('Nombre', { exact: true }).fill('Camila')
     await page.getByLabel('Apellido').fill('Prueba')
-    await page.getByLabel('Email').fill(email)
+    await page.getByLabel('Correo electrónico').fill(email)
     await page.getByLabel('Contraseña', { exact: true }).fill(DEMO_PASSWORD)
     await page.getByLabel('Confirmar contraseña').fill(DEMO_PASSWORD)
     await page.getByRole('checkbox').check()
     await page.getByRole('button', { name: 'Crear cuenta' }).click()
 
-    // El registro lleva al login
+    // Con la cuenta creada, la pantalla pide revisar el correo y ofrece reenviar el enlace de verificación
+    await expect(page.getByRole('status')).toContainText('Cuenta creada')
+    await expect(page.getByRole('button', { name: 'Reenviar correo de verificación' })).toBeVisible()
+    await page.getByRole('link', { name: 'Ir a iniciar sesión' }).click()
     await expect(page).toHaveURL(/\/login/)
+    // Se espera el botón del login antes de escribir: la URL cambia un instante antes de que se pinte el formulario
+    await expect(page.getByRole('button', { name: 'Iniciar sesión' })).toBeVisible()
 
     // Sin verificar el correo el acceso se rechaza (el enlace llega por correo, que aquí no sale a la red)
-    await page.getByLabel('Email').fill(email)
-    await page.getByLabel('Contraseña').fill(DEMO_PASSWORD)
-    await page.getByRole('button', { name: 'Ingresar' }).click()
+    await page.getByLabel('Correo electrónico').fill(email)
+    await page.getByLabel('Contraseña', { exact: true }).fill(DEMO_PASSWORD)
+    await page.getByRole('button', { name: 'Iniciar sesión' }).click()
     await expect(page.locator('[data-sonner-toast][data-type="error"]')).toBeVisible()
+    // El servidor responde email_not_verified: el login ofrece pedir un enlace nuevo
+    await expect(page.getByText('Tu correo aún no está verificado. Revisa tu bandeja o pide un enlace nuevo.')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Reenviar correo de verificación' })).toBeVisible()
     await expect(page).toHaveURL(/\/login/)
   })
 
@@ -33,9 +41,9 @@ test.describe('Registro e inicio de sesión', () => {
 
   test('una contraseña incorrecta no inicia sesión', async ({ page }) => {
     await page.goto('/login')
-    await page.getByLabel('Email').fill(BUYER.email)
-    await page.getByLabel('Contraseña').fill('Equivocada1!')
-    await page.getByRole('button', { name: 'Ingresar' }).click()
+    await page.getByLabel('Correo electrónico').fill(BUYER.email)
+    await page.getByLabel('Contraseña', { exact: true }).fill('Equivocada1!')
+    await page.getByRole('button', { name: 'Iniciar sesión' }).click()
 
     await expect(page.locator('[data-sonner-toast][data-type="error"]')).toBeVisible()
     await expect(page).toHaveURL(/\/login/)

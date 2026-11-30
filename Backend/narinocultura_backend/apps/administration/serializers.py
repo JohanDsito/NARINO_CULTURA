@@ -2,6 +2,7 @@ from rest_framework import serializers
 
 from apps.artworks.models import Artwork
 from apps.users.models import User
+from utils.phone import validate_optional_phone
 
 
 class AdminUserSerializer(serializers.ModelSerializer):
@@ -24,6 +25,9 @@ class AdminUserSerializer(serializers.ModelSerializer):
         )
         read_only_fields = ("id", "email", "created_at", "last_login")
 
+    def validate_phone(self, value):
+        return validate_optional_phone(value)
+
     def get_avatar_url(self, obj):
         if not obj.avatar:
             return ""
@@ -38,6 +42,9 @@ class AdminCreateUserSerializer(serializers.Serializer):
     role = serializers.ChoiceField(choices=User.Role.choices)
     phone = serializers.CharField(max_length=30, required=False, allow_blank=True, default="")
 
+    def validate_phone(self, value):
+        return validate_optional_phone(value)
+
     def validate_email(self, value):
         if User.objects.filter(email=value).exists():
             raise serializers.ValidationError("Ya existe un usuario con este correo.")
@@ -46,7 +53,7 @@ class AdminCreateUserSerializer(serializers.Serializer):
 
 class ArtworkModerationSerializer(serializers.Serializer):
     status = serializers.ChoiceField(choices=Artwork.Status.choices)
-    reason = serializers.CharField(required=False, allow_blank=True)
+    reason = serializers.CharField(required=False, allow_blank=True, max_length=500)
 
     def validate_status(self, value):
         if value not in {Artwork.Status.DISPONIBLE, Artwork.Status.INACTIVA}:

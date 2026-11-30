@@ -7,6 +7,7 @@ import { toast } from 'sonner'
 import { addFavorite, getFavorites, removeFavorite } from '@/api/marketplace.api'
 import { FavoriteButton } from '@/components/artworks/favorite-button'
 import { useAuthStore } from '@/store/authStore'
+import { findButton, getButton } from '@/test/queries'
 
 vi.mock('@/api/marketplace.api', () => ({
   getFavorites: vi.fn(),
@@ -50,20 +51,20 @@ describe('FavoriteButton', () => {
   it('sin sesión lleva al login y recuerda la obra para volver', async () => {
     useAuthStore.setState({ isAuthenticated: false, accessToken: null, refreshToken: null })
     renderButton()
-    fireEvent.click(screen.getByRole('button', { name: /guardar en favoritos/i }))
+    fireEvent.click(getButton(/guardar en favoritos/i))
     expect(await screen.findByText('Login (volver a /artworks/a1)')).toBeInTheDocument()
     expect(mockedGet).not.toHaveBeenCalled()
   })
 
   it('agrega a favoritos y el corazón cambia al instante', async () => {
     renderButton()
-    const boton = await screen.findByRole('button', { name: /guardar en favoritos/i })
+    const boton = await findButton(/guardar en favoritos/i)
     await waitFor(() => expect(mockedGet).toHaveBeenCalled())
     mockedGet.mockResolvedValue([
       { id: 'f1', artwork_id: 'a1', title: 'Obra', artwork_price: '1', artwork_image_url: '' },
     ])
     fireEvent.click(boton)
-    expect(await screen.findByRole('button', { name: /en tus favoritos/i })).toHaveAttribute(
+    expect(await findButton(/en tus favoritos/i)).toHaveAttribute(
       'aria-pressed',
       'true',
     )
@@ -75,18 +76,18 @@ describe('FavoriteButton', () => {
       { id: 'f1', artwork_id: 'a1', title: 'Obra', artwork_price: '1', artwork_image_url: '' },
     ])
     renderButton()
-    fireEvent.click(await screen.findByRole('button', { name: /en tus favoritos/i }))
+    fireEvent.click(await findButton(/en tus favoritos/i))
     await waitFor(() => expect(mockedRemove).toHaveBeenCalledWith('a1'))
   })
 
   it('si el servidor falla vuelve al estado anterior y avisa', async () => {
     mockedAdd.mockRejectedValue(new Error('sin red'))
     renderButton()
-    const boton = await screen.findByRole('button', { name: /guardar en favoritos/i })
+    const boton = await findButton(/guardar en favoritos/i)
     await waitFor(() => expect(mockedGet).toHaveBeenCalled())
     fireEvent.click(boton)
     await waitFor(() => expect(toast.error).toHaveBeenCalled())
-    expect(await screen.findByRole('button', { name: /guardar en favoritos/i })).toHaveAttribute(
+    expect(await findButton(/guardar en favoritos/i)).toHaveAttribute(
       'aria-pressed',
       'false',
     )

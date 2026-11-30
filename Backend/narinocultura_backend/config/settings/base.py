@@ -106,9 +106,9 @@ else:
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
-    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+    {"NAME": "utils.password_validators.ProductPasswordValidator"},
 ]
 
 PASSWORD_HASHERS = [
@@ -158,7 +158,8 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "anon": "200/hour",
         "user": "2000/hour",
-        "auth_anon": "5/minute",
+        "auth_anon": "20/minute",
+        "password_reset_confirm": "10/minute",
         "password_reset": "3/hour",
         "resend_verification": "3/hour",
         "chat": "10/minute",
@@ -173,7 +174,7 @@ SPECTACULAR_SETTINGS = {
         "Permite a artistas exhibir y subastar obras, gestores culturales organizar eventos "
         "y compradores adquirir arte de forma segura."
     ),
-    "VERSION": "1.4.1",
+    "VERSION": "1.5.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
     "TAGS": [
@@ -198,6 +199,9 @@ SIMPLE_JWT = {
     "ROTATE_REFRESH_TOKENS": True,
     "BLACKLIST_AFTER_ROTATION": True,
     "UPDATE_LAST_LOGIN": True,
+    # Cada token lleva un hash de la clave del usuario: al cambiarla o restablecerla, los access y refresh
+    # emitidos antes dejan de valer al instante (simplejwt los compara en cada petición)
+    "CHECK_REVOKE_TOKEN": True,
     "TOKEN_OBTAIN_SERIALIZER": "apps.users.token_serializers.CustomTokenObtainPairSerializer",
 }
 
@@ -268,6 +272,8 @@ FRONTEND_URL = config(
     default=config("FRONTEND_BASE_URL", default="http://localhost:5173"),
 )
 API_BASE_URL = config("API_BASE_URL", default="http://localhost:8000")
+# Enlace de descarga del APK de la app: botón "Descargar la app" de la página de compartir (vacío = sin botón)
+APK_DOWNLOAD_URL = config("APK_DOWNLOAD_URL", default="")
 
 WOMPI_BASE_URL = config("WOMPI_BASE_URL", default="https://sandbox.wompi.co/v1")
 WOMPI_PUBLIC_KEY = config("WOMPI_PUBLIC_KEY", default="")
@@ -312,6 +318,11 @@ CELERY_BEAT_SCHEDULE = {
     },
     # A una hora fija y no cada 86400 s: Beat guarda su calendario en un archivo que se pierde en cada despliegue
     # (Railway), y con despliegues diarios una tarea "cada 24 h" nunca llegaría a correr.
+    # Limpia las filas vencidas de la lista de refresh tokens (OutstandingToken/BlacklistedToken)
+    "flush-expired-tokens": {
+        "task": "apps.users.tasks.flush_expired_tokens",
+        "schedule": crontab(hour=4, minute=0),
+    },
     "purge-expired-data": {
         "task": "apps.system.tasks.purge_expired_data",
         "schedule": crontab(hour=3, minute=30),

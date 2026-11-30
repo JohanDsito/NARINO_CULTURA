@@ -1,9 +1,11 @@
+import uuid
+
 from django.db import transaction
 from django.db.models import Avg, Count, Exists, F, OuterRef
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters, status, viewsets
 from rest_framework.decorators import action
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
@@ -147,7 +149,7 @@ class MusicianProfileViewSet(viewsets.ModelViewSet):
         profile = self.get_object()
         if request.method == "GET":
             qs = profile.reviews.select_related("reviewer").all()
-            serializer = MusicianReviewSerializer(qs, many=True)
+            serializer = MusicianReviewSerializer(qs, many=True, context={"request": request})
             return Response(serializer.data)
         if not request.user.is_authenticated:
             return Response({"detail": "Autenticación requerida."}, status=status.HTTP_401_UNAUTHORIZED)
@@ -190,5 +192,12 @@ class MusicalWorkViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=["post"], url_path="view")
     def register_view(self, request, pk=None):
-        MusicalWork.objects.filter(pk=pk).update(views_count=F("views_count") + 1)
+        # Cualquier persona con sesión puede sumar una vista a la obra de otro músico (por eso no usa get_object,
+        # que solo ve las propias). Un id que no es UUID o que no existe es 404, no un 500 ni un falso "registrada".
+        try:
+            work_id = uuid.UUID(str(pk))
+        except ValueError:
+            raise NotFound("Obra no encontrada.") from None
+        if not MusicalWork.objects.filter(pk=work_id).update(views_count=F("views_count") + 1):
+            raise NotFound("Obra no encontrada.")
         return Response({"detail": "Vista registrada."})

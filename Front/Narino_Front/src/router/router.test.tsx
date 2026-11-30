@@ -12,7 +12,9 @@ import type { User } from '@/types'
 vi.mock('@/pages/admin/AdminArtworksPage', () => ({ default: () => <div>pagina:AdminArtworksPage</div> }))
 vi.mock('@/pages/admin/AdminDashboardPage', () => ({ default: () => <div>pagina:AdminDashboardPage</div> }))
 vi.mock('@/pages/admin/AdminEventsPage', () => ({ default: () => <div>pagina:AdminEventsPage</div> }))
+vi.mock('@/pages/admin/AdminAuctionsPage', () => ({ default: () => <div>pagina:AdminAuctionsPage</div> }))
 vi.mock('@/pages/admin/AdminTransactionsPage', () => ({ default: () => <div>pagina:AdminTransactionsPage</div> }))
+vi.mock('@/pages/admin/AdminNotificationsLogPage', () => ({ default: () => <div>pagina:AdminNotificationsLogPage</div> }))
 vi.mock('@/pages/admin/AdminUsersPage', () => ({ default: () => <div>pagina:AdminUsersPage</div> }))
 vi.mock('@/pages/artist/ArtistAnalyticsPage', () => ({ default: () => <div>pagina:ArtistAnalyticsPage</div> }))
 vi.mock('@/pages/artist/ArtistArtworksPage', () => ({ default: () => <div>pagina:ArtistArtworksPage</div> }))
@@ -24,6 +26,8 @@ vi.mock('@/pages/artist/ArtworkEditPage', () => ({ default: () => <div>pagina:Ar
 vi.mock('@/pages/artists/ArtistsPage', () => ({ default: () => <div>pagina:ArtistsPage</div> }))
 vi.mock('@/pages/artworks/ArtworkDetailPage', () => ({ default: () => <div>pagina:ArtworkDetailPage</div> }))
 vi.mock('@/pages/artworks/ArtworksCatalogPage', () => ({ default: () => <div>pagina:ArtworksCatalogPage</div> }))
+vi.mock('@/pages/auctions/AuctionFormPage', () => ({ default: () => <div>pagina:AuctionFormPage</div> }))
+vi.mock('@/pages/auctions/AuctionHistoryPage', () => ({ default: () => <div>pagina:AuctionHistoryPage</div> }))
 vi.mock('@/pages/auctions/AuctionRoomPage', () => ({ default: () => <div>pagina:AuctionRoomPage</div> }))
 vi.mock('@/pages/auctions/AuctionsPage', () => ({ default: () => <div>pagina:AuctionsPage</div> }))
 vi.mock('@/pages/auth/ForgotPasswordPage', () => ({ default: () => <div>pagina:ForgotPasswordPage</div> }))
@@ -52,6 +56,7 @@ vi.mock('@/pages/payment/PaymentSuccessPage', () => ({ default: () => <div>pagin
 vi.mock('@/pages/user/FavoritesPage', () => ({ default: () => <div>pagina:FavoritesPage</div> }))
 vi.mock('@/pages/user/NotificationsPage', () => ({ default: () => <div>pagina:NotificationsPage</div> }))
 vi.mock('@/pages/user/OrdersPage', () => ({ default: () => <div>pagina:OrdersPage</div> }))
+vi.mock('@/pages/user/OrderDetailPage', () => ({ default: () => <div>pagina:OrderDetailPage</div> }))
 vi.mock('@/pages/user/UserProfilePage', () => ({ default: () => <div>pagina:UserProfilePage</div> }))
 vi.mock('@/components/layout/app-layout', async () => {
   const { Outlet } = await import('react-router-dom')
@@ -79,10 +84,14 @@ const ROUTES: [string, string, Access][] = [
   ['/marketplace', 'MarketplacePage', 'none'],
   ['/auctions', 'AuctionsPage', 'none'],
   ['/auctions/7', 'AuctionRoomPage', 'any'],
+  ['/auctions/new', 'AuctionFormPage', 'artist'],
+  ['/auctions/7/edit', 'AuctionFormPage', 'artist'],
+  ['/auctions/history', 'AuctionHistoryPage', 'any'],
   ['/events', 'EventsPage', 'none'],
   ['/events/7', 'EventDetailPage', 'none'],
   ['/checkout', 'CheckoutPage', 'any'],
   ['/orders', 'OrdersPage', 'any'],
+  ['/orders/a1b2c3d4-0000-0000-0000-000000000000', 'OrderDetailPage', 'any'],
   ['/favorites', 'FavoritesPage', 'any'],
   ['/notifications', 'NotificationsPage', 'any'],
   ['/profile', 'UserProfilePage', 'any'],
@@ -97,6 +106,7 @@ const ROUTES: [string, string, Access][] = [
   ['/dashboard/sales', 'ArtistAnalyticsPage', 'artist'],
   ['/dashboard/analytics', 'ArtistAnalyticsPage', 'artist'],
   ['/dashboard/events/new', 'ArtistEventCreatePage', 'artist'],
+  ['/dashboard/events/e1/edit', 'ArtistEventCreatePage', 'artist'],
   ['/dashboard/musician/profile', 'MusicianDashboardPage', 'artist'],
   ['/dashboard/musician/works', 'MusicianWorksPage', 'artist'],
   ['/dashboard/musician/works/new', 'MusicianWorkCreatePage', 'artist'],
@@ -105,7 +115,9 @@ const ROUTES: [string, string, Access][] = [
   ['/admin/users', 'AdminUsersPage', 'admin'],
   ['/admin/artworks', 'AdminArtworksPage', 'admin'],
   ['/admin/events', 'AdminEventsPage', 'admin'],
+  ['/admin/auctions', 'AdminAuctionsPage', 'admin'],
   ['/admin/transactions', 'AdminTransactionsPage', 'admin'],
+  ['/admin/notifications', 'AdminNotificationsLogPage', 'admin'],
 ]
 
 function renderAt(url: string) {

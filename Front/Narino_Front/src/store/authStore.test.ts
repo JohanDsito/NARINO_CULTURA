@@ -51,6 +51,21 @@ describe('authStore', () => {
     ).toBe('refresh-token')
   })
 
+  it('setTokens reemplaza solo los tokens y deja al usuario', () => {
+    useAuthStore.getState().setAuth(user, 'access-token', 'refresh-token')
+
+    useAuthStore.getState().setTokens('access-nuevo', 'refresh-nuevo')
+
+    expect(useAuthStore.getState()).toMatchObject({
+      user,
+      accessToken: 'access-nuevo',
+      refreshToken: 'refresh-nuevo',
+      isAuthenticated: true,
+    })
+    expect(localStorage.getItem('access_token')).toBe('access-nuevo')
+    expect(localStorage.getItem('refresh_token')).toBe('refresh-nuevo')
+  })
+
   it('clears state and tokens on logout', () => {
     useAuthStore.getState().setAuth(
       user,
@@ -74,6 +89,21 @@ describe('authStore', () => {
     expect(
       localStorage.getItem('refresh_token'),
     ).toBeNull()
+  })
+
+  it('replaces the tokens without touching the user (state and localStorage)', () => {
+    useAuthStore.getState().setAuth(user, 'access-token', 'refresh-token')
+
+    useAuthStore.getState().setTokens('new-access', 'new-refresh')
+
+    expect(useAuthStore.getState()).toMatchObject({
+      accessToken: 'new-access',
+      refreshToken: 'new-refresh',
+      isAuthenticated: true,
+      user: { email: 'ana@test.com' },
+    })
+    expect(localStorage.getItem('access_token')).toBe('new-access')
+    expect(localStorage.getItem('refresh_token')).toBe('new-refresh')
   })
 
   it('updates and normalizes the current user', () => {

@@ -147,6 +147,60 @@ void main() {
     });
   });
 
+  group('updateEvent', () {
+    test('reenvía los cambios y la foto, y mapea el evento guardado', () async {
+      when(() => service.updateEvent('1', {'title': 'Nuevo'},
+              flyerBytes: [1], flyerNombre: 'a.png'))
+          .thenAnswer((_) async => {..._eventJson(), 'title': 'Nuevo'});
+
+      final e = await repo.updateEvent('1', {'title': 'Nuevo'},
+          flyerBytes: [1], flyerNombre: 'a.png');
+
+      expect(e.nombre, 'Nuevo');
+    });
+
+    test('muestra el motivo del servidor (evento ya publicado)', () async {
+      when(() => service.updateEvent('1', any())).thenThrow(_httpError(400,
+          data: {
+            'non_field_errors': [
+              'Solo puedes editar tus eventos mientras están en revisión.'
+            ]
+          }));
+
+      await expectLater(repo.updateEvent('1', {'title': 'X'}),
+          throwsA('Solo puedes editar tus eventos mientras están en revisión.'));
+    });
+
+    test('un 404 dice que el evento ya no existe y un 401 pide iniciar sesión',
+        () async {
+      when(() => service.updateEvent('1', any())).thenThrow(_httpError(404));
+      await expectLater(repo.updateEvent('1', {'title': 'X'}),
+          throwsA('Este evento ya no existe.'));
+
+      when(() => service.updateEvent('1', any())).thenThrow(_httpError(401));
+      await expectLater(repo.updateEvent('1', {'title': 'X'}),
+          throwsA('Inicia sesión para continuar.'));
+    });
+  });
+
+  group('deleteEvent', () {
+    test('llama al servicio sin lanzar error en caso de éxito', () async {
+      when(() => service.deleteEvent('1')).thenAnswer((_) async {});
+
+      await repo.deleteEvent('1');
+
+      verify(() => service.deleteEvent('1')).called(1);
+    });
+
+    test('un 403 muestra el mensaje del servidor', () async {
+      when(() => service.deleteEvent('1')).thenThrow(_httpError(403,
+          data: {'detail': 'No tienes permiso para realizar esta acción.'}));
+
+      await expectLater(repo.deleteEvent('1'),
+          throwsA('No tienes permiso para realizar esta acción.'));
+    });
+  });
+
   group('publishEvent', () {
     test('reenvía imageUrl al servicio cuando se proporciona', () async {
       when(() => service.publishEvent(
@@ -156,6 +210,7 @@ void main() {
             lugar: any(named: 'lugar'),
             descripcion: any(named: 'descripcion'),
             imageUrl: any(named: 'imageUrl'),
+            ticketUrl: any(named: 'ticketUrl'),
             artistasRelacionados: any(named: 'artistasRelacionados'),
             isPublished: any(named: 'isPublished'),
           )).thenAnswer((_) async => _eventJson(id: '1'));
@@ -175,8 +230,38 @@ void main() {
             lugar: 'Pasto',
             descripcion: null,
             imageUrl: 'https://cdn.test/flyer.jpg',
+            ticketUrl: null,
             artistasRelacionados: null,
             isPublished: false,
+          )).called(1);
+    });
+
+    test('reenvía la foto del afiche al servicio', () async {
+      when(() => service.publishEvent(
+            nombre: any(named: 'nombre'),
+            tipo: any(named: 'tipo'),
+            fecha: any(named: 'fecha'),
+            lugar: any(named: 'lugar'),
+            flyerBytes: any(named: 'flyerBytes'),
+            flyerNombre: any(named: 'flyerNombre'),
+          )).thenAnswer((_) async => _eventJson(id: '2'));
+
+      await repo.publishEvent(
+        nombre: 'Feria',
+        tipo: 'feria',
+        fecha: '2025-01-01T00:00:00.000Z',
+        lugar: 'Pasto',
+        flyerBytes: [1, 2],
+        flyerNombre: 'afiche.png',
+      );
+
+      verify(() => service.publishEvent(
+            nombre: 'Feria',
+            tipo: 'feria',
+            fecha: '2025-01-01T00:00:00.000Z',
+            lugar: 'Pasto',
+            flyerBytes: [1, 2],
+            flyerNombre: 'afiche.png',
           )).called(1);
     });
 
@@ -188,6 +273,7 @@ void main() {
             lugar: any(named: 'lugar'),
             descripcion: any(named: 'descripcion'),
             imageUrl: any(named: 'imageUrl'),
+            ticketUrl: any(named: 'ticketUrl'),
             artistasRelacionados: any(named: 'artistasRelacionados'),
             isPublished: any(named: 'isPublished'),
           )).thenAnswer((_) async => _eventJson(id: '1'));
@@ -206,6 +292,41 @@ void main() {
             lugar: 'Pasto',
             descripcion: null,
             imageUrl: null,
+            ticketUrl: null,
+            artistasRelacionados: null,
+            isPublished: false,
+          )).called(1);
+    });
+
+    test('reenvía el enlace de entradas al servicio', () async {
+      when(() => service.publishEvent(
+            nombre: any(named: 'nombre'),
+            tipo: any(named: 'tipo'),
+            fecha: any(named: 'fecha'),
+            lugar: any(named: 'lugar'),
+            descripcion: any(named: 'descripcion'),
+            imageUrl: any(named: 'imageUrl'),
+            ticketUrl: any(named: 'ticketUrl'),
+            artistasRelacionados: any(named: 'artistasRelacionados'),
+            isPublished: any(named: 'isPublished'),
+          )).thenAnswer((_) async => _eventJson(id: '1'));
+
+      await repo.publishEvent(
+        nombre: 'Feria',
+        tipo: 'feria',
+        fecha: '2025-01-01T00:00:00.000Z',
+        lugar: 'Pasto',
+        ticketUrl: 'https://entradas.test/feria',
+      );
+
+      verify(() => service.publishEvent(
+            nombre: 'Feria',
+            tipo: 'feria',
+            fecha: '2025-01-01T00:00:00.000Z',
+            lugar: 'Pasto',
+            descripcion: null,
+            imageUrl: null,
+            ticketUrl: 'https://entradas.test/feria',
             artistasRelacionados: null,
             isPublished: false,
           )).called(1);
@@ -220,6 +341,7 @@ void main() {
             lugar: any(named: 'lugar'),
             descripcion: any(named: 'descripcion'),
             imageUrl: any(named: 'imageUrl'),
+            ticketUrl: any(named: 'ticketUrl'),
             artistasRelacionados: any(named: 'artistasRelacionados'),
             isPublished: any(named: 'isPublished'),
           )).thenAnswer((_) async => _eventJson(id: '42'));
@@ -243,6 +365,7 @@ void main() {
             lugar: any(named: 'lugar'),
             descripcion: any(named: 'descripcion'),
             imageUrl: any(named: 'imageUrl'),
+            ticketUrl: any(named: 'ticketUrl'),
             artistasRelacionados: any(named: 'artistasRelacionados'),
             isPublished: any(named: 'isPublished'),
           )).thenThrow(_httpError(403));
@@ -266,6 +389,7 @@ void main() {
             lugar: any(named: 'lugar'),
             descripcion: any(named: 'descripcion'),
             imageUrl: any(named: 'imageUrl'),
+            ticketUrl: any(named: 'ticketUrl'),
             artistasRelacionados: any(named: 'artistasRelacionados'),
             isPublished: any(named: 'isPublished'),
           )).thenThrow(_httpError(400, data: {

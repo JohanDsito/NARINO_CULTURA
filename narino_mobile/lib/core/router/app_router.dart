@@ -4,18 +4,21 @@ import '../../core/network/session_expiry.dart';
 import '../../core/utils/storage_utils.dart';
 import '../../features/auctions/presentation/screens/auctions_screen.dart';
 import '../../features/auctions/presentation/screens/auction_detail_screen.dart';
+import '../../features/auctions/domain/auction_model.dart';
 import '../../features/auctions/presentation/screens/auction_history_screen.dart';
 import '../../features/auctions/presentation/screens/create_auction_screen.dart';
 import '../../features/auth/presentation/providers/auth_guard_provider.dart';
 import '../../features/auth/presentation/screens/artistic_profile_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
+import '../../features/artists/presentation/screens/artists_screen.dart';
 import '../../features/auth/presentation/screens/forgot_password_screen.dart';
+import '../../features/auth/presentation/screens/reset_password_screen.dart';
 import '../../features/auth/presentation/screens/verify_email_pending_screen.dart';
 import '../../features/events/presentation/screens/events_screen.dart';
 import '../../features/events/presentation/screens/event_detail_screen.dart';
 import '../../features/events/presentation/screens/publish_event_screen.dart';
-import '../../features/events/presentation/screens/event_notification_preferences_screen.dart';
+import '../../features/events/domain/event_model.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/marketplace/presentation/screens/marketplace_screen.dart';
 import '../../features/marketplace/presentation/screens/cart_screen.dart';
@@ -29,8 +32,6 @@ import '../../features/profile/presentation/screens/my_profile_screen.dart';
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
 import '../../features/profile/presentation/screens/artist_public_profile_screen.dart';
 import '../../features/profile/presentation/screens/following_screen.dart';
-import '../../features/profile/presentation/screens/change_email_screen.dart';
-import '../../features/profile/presentation/screens/active_sessions_screen.dart';
 import '../../features/profile/presentation/screens/change_password_screen.dart';
 import '../../features/profile/presentation/screens/delete_account_screen.dart';
 import '../../features/profile/presentation/screens/artist_stats_screen.dart';
@@ -41,6 +42,7 @@ import '../../features/artworks/presentation/screens/artwork_detail_screen.dart'
 import '../../features/artworks/presentation/screens/my_artworks_screen.dart';
 import '../../features/artworks/presentation/screens/publish_artwork_screen.dart';
 import '../../features/ai/presentation/screens/chatbot_screen.dart';
+import '../../features/musicians/domain/musical_work_model.dart';
 import '../../features/musicians/presentation/screens/musicians_screen.dart';
 import '../../features/musicians/presentation/screens/musician_detail_screen.dart';
 import '../../features/musicians/presentation/screens/publish_musical_work_screen.dart';
@@ -55,6 +57,7 @@ const kPublicRoutes = [
   '/login',
   '/register',
   '/forgot-password',
+  '/reset-password',
   '/verify-email-pending'
 ];
 
@@ -84,6 +87,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               '/auctions',
               '/artworks/',
               '/artistas/',
+              '/artists',
               '/musicians',
               '/music-discovery',
               '/artistic-profile',
@@ -108,6 +112,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/forgot-password',
         builder: (_, __) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: '/reset-password',
+        builder: (_, __) => const ResetPasswordScreen(),
       ),
       GoRoute(
         path: '/artistic-profile',
@@ -211,6 +219,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             builder: (_, __) => const AuctionHistoryScreen(),
           ),
           GoRoute(
+            path: '/auctions/:id/edit',
+            // La subasta llega por `extra`; sin ella (enlace directo) no hay qué editar.
+            redirect: (_, state) =>
+                state.extra is AuctionModel ? null : '/auctions',
+            builder: (_, state) =>
+                CreateAuctionScreen(subasta: state.extra as AuctionModel),
+          ),
+          GoRoute(
             path: '/auctions/:id',
             builder: (_, state) {
               final id = state.pathParameters['id']!;
@@ -223,8 +239,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             builder: (_, __) => const PublishEventScreen(),
           ),
           GoRoute(
-            path: '/events/notification-preferences',
-            builder: (_, __) => const EventNotificationPreferencesScreen(),
+            path: '/events/:id/edit',
+            // El evento llega por `extra`; sin él (enlace directo) no hay qué editar.
+            redirect: (_, state) =>
+                state.extra is EventModel ? null : '/events',
+            builder: (_, state) =>
+                PublishEventScreen(evento: state.extra as EventModel),
           ),
           GoRoute(
             path: '/events/:id',
@@ -232,6 +252,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               eventId: state.pathParameters['id']!,
             ),
           ),
+          GoRoute(path: '/artists', builder: (_, __) => const ArtistsScreen()),
           GoRoute(path: '/chatbot', builder: (_, __) => const ChatbotScreen()),
           GoRoute(
             path: '/musicians',
@@ -240,6 +261,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/musicians/works/publish',
             builder: (_, __) => const PublishMusicalWorkScreen(),
+          ),
+          GoRoute(
+            path: '/musicians/works/:id/edit',
+            // La obra llega por `extra`; sin ella (enlace directo) no hay qué editar.
+            redirect: (_, state) =>
+                state.extra is MusicalWorkModel ? null : '/musicians',
+            builder: (_, state) =>
+                PublishMusicalWorkScreen(obra: state.extra as MusicalWorkModel),
           ),
           GoRoute(
             path: '/musicians/:slug',
@@ -264,14 +293,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/profile/following',
             builder: (_, __) => const FollowingScreen(),
-          ),
-          GoRoute(
-            path: '/profile/change-email',
-            builder: (_, __) => const ChangeEmailScreen(),
-          ),
-          GoRoute(
-            path: '/profile/sessions',
-            builder: (_, __) => const ActiveSessionsScreen(),
           ),
           GoRoute(
             path: '/profile/password',

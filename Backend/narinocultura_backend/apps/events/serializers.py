@@ -1,3 +1,4 @@
+from django.core.validators import URLValidator
 from rest_framework import serializers
 
 from apps.events.models import Event, EventRegistration
@@ -32,6 +33,10 @@ class EventSerializer(serializers.ModelSerializer):
     is_registered = serializers.SerializerMethodField()
     # Archivo opcional (multipart): se guarda en Event.flyer y image_url entrega su URL
     flyer = serializers.FileField(write_only=True, required=False)
+    # Solo http(s): el enlace se abre desde los clientes y no debe admitir ftp:// ni otros esquemas
+    ticket_url = serializers.URLField(
+        max_length=500, required=False, allow_blank=True, validators=[URLValidator(schemes=["http", "https"])]
+    )
 
     class Meta:
         model = Event
@@ -47,6 +52,7 @@ class EventSerializer(serializers.ModelSerializer):
             "latitude",
             "longitude",
             "image_url",
+            "ticket_url",
             "flyer",
             "is_published",
             "is_registered",
@@ -101,8 +107,11 @@ class EventSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("La fecha fin no puede ser anterior a la fecha inicio.")
 
         if request and getattr(request.user, "role", None) == "ARTISTA":
-            desired_published = attrs.get("is_published", getattr(self.instance, "is_published", False))
-            if desired_published:
+            # Un evento ya aprobado no vuelve a moderarse: el artista lo edita solo mientras está en revisión
+            # (igual que una subasta). Antes la edición de un evento publicado caía en el error de "publicar".
+            if self.instance is not None and self.instance.is_published:
+                raise serializers.ValidationError("Solo puedes editar tus eventos mientras están en revisión.")
+            if attrs.get("is_published"):
                 raise serializers.ValidationError(
                     {"is_published": "Los artistas no pueden publicar eventos directamente."}
                 )

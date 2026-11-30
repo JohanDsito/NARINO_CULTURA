@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { CalendarPlus, ImagePlus, Palette } from 'lucide-react'
-import { toast } from 'sonner'
 
 import {
   getArtistFollowers,
@@ -13,14 +12,14 @@ import { ArtistProfileForm } from '@/components/artist/artist-profile-form'
 import { FollowStatsCard } from '@/components/profile/follow-stats-card'
 import { ProfileImageUpload } from '@/components/profile/profile-image-upload'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAuthStore } from '@/store/authStore'
-import { getApiErrorMessage } from '@/utils/apiError'
+import { DashboardActionCard } from '@/components/profile/dashboard-action-card'
+import { ROUTES } from '@/constants/routes'
+import { useProfileImageUpload } from '@/hooks/useProfileImageUpload'
 
 export default function ArtistDashboardPage() {
   const user = useAuthStore((s) => s.user)
-  const queryClient = useQueryClient()
 
   const profileQuery = useQuery({
     queryKey: ['artist-profile', 'me'],
@@ -29,16 +28,10 @@ export default function ArtistDashboardPage() {
   })
   const profile = profileQuery.data ?? null
 
-  const uploadImageMutation = useMutation({
-    mutationFn: (file: File) => {
-      if (!profile?.slug) throw new Error('Guarda el perfil antes de subir una foto.')
-      return uploadArtistProfileImage(profile.slug, file)
-    },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['artist-profile', 'me'] })
-      toast.success('Foto de perfil actualizada.')
-    },
-    onError: (error) => toast.error(getApiErrorMessage(error)),
+  const uploadImageMutation = useProfileImageUpload({
+    slug: profile?.slug,
+    profileQueryKey: ['artist-profile', 'me'],
+    upload: uploadArtistProfileImage,
   })
 
   return (
@@ -52,7 +45,7 @@ export default function ArtistDashboardPage() {
             </h1>
           </div>
           <Button asChild>
-            <Link to="/dashboard/artworks/new" className="gap-2">
+            <Link to={ROUTES.DASHBOARD.ARTWORKS_NEW} className="gap-2">
               <ImagePlus size={16} />
               Añadir obra
             </Link>
@@ -70,45 +63,22 @@ export default function ArtistDashboardPage() {
 
             {/* Action cards */}
             <div className="grid gap-5 sm:grid-cols-2">
-              <Card className="flex flex-col">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-lg">
-                    <Palette size={18} />
-                    Obras
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="flex flex-1 flex-col justify-between gap-4">
-                  <p className="text-sm text-text-secondary">
-                    Administra tus obras publicadas, crea una nueva pieza o edita las existentes.
-                  </p>
-                  <div className="grid gap-2">
-                    <Button asChild variant="outline">
-                      <Link to="/dashboard/artworks">Ver mis obras</Link>
-                    </Button>
-                    <Button asChild>
-                      <Link to="/dashboard/artworks/new">Añadir obra</Link>
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="flex flex-col">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-lg">
-                    <CalendarPlus size={18} />
-                    Eventos
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="flex flex-1 flex-col justify-between gap-4">
-                  <p className="text-sm text-text-secondary">
-                    Publica exposiciones, talleres o presentaciones. Será revisado por el
-                    administrador antes de aparecer en el calendario.
-                  </p>
-                  <Button asChild className="w-full">
-                    <Link to="/dashboard/events/new">Crear evento</Link>
+              <DashboardActionCard icon={Palette} title="Obras" description="Administra tus obras publicadas, crea una nueva pieza o edita las existentes.">
+                <div className="grid gap-2">
+                  <Button asChild variant="outline">
+                    <Link to={ROUTES.DASHBOARD.ARTWORKS}>Ver mis obras</Link>
                   </Button>
-                </CardContent>
-              </Card>
+                  <Button asChild>
+                    <Link to={ROUTES.DASHBOARD.ARTWORKS_NEW}>Añadir obra</Link>
+                  </Button>
+                </div>
+              </DashboardActionCard>
+
+              <DashboardActionCard icon={CalendarPlus} title="Eventos" description="Publica exposiciones, talleres o presentaciones. Será revisado por el administrador antes de aparecer en el calendario.">
+                <Button asChild className="w-full">
+                  <Link to={ROUTES.DASHBOARD.EVENTS_NEW}>Crear evento</Link>
+                </Button>
+              </DashboardActionCard>
             </div>
           </div>
 

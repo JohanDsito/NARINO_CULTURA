@@ -37,12 +37,6 @@ void main() {
     return c;
   }
 
-  test('formatCOP separa los miles con punto', () {
-    expect(formatCOP(0), r'$0');
-    expect(formatCOP(999), r'$999');
-    expect(formatCOP(1000), r'$1.000');
-    expect(formatCOP(2500000), r'$2.500.000');
-  });
 
   group('homeFeaturedArtworksProvider', () {
     test('pide el catálogo por relevancia y recorta al límite', () async {
@@ -90,29 +84,6 @@ void main() {
       final c = contenedor();
       final eventos = await c.read(homeUpcomingEventsProvider(2).future);
       expect(eventos.map((e) => e.id), ['pronto', 'medio']);
-    });
-  });
-
-  group('homeAiArtworkRecommendationsProvider', () {
-    test('usa las obras más vistas y recorta al límite', () async {
-      handler = (_) => (
-            status: 200,
-            data: {
-              'results': [for (var i = 0; i < 5; i++) _obra(i, vistas: 10 - i)],
-            }
-          );
-      final c = contenedor();
-      final obras = await c.read(homeAiArtworkRecommendationsProvider(2).future);
-      expect(obras, hasLength(2));
-      expect(api.pedidas.single.queryParameters,
-          {'page_size': 10, 'ordering': '-views_count'});
-    });
-
-    test('si el servidor falla devuelve una lista vacía', () async {
-      handler = (_) => (status: 500, data: null);
-      final c = contenedor();
-      expect(await c.read(homeAiArtworkRecommendationsProvider(2).future),
-          isEmpty);
     });
   });
 }

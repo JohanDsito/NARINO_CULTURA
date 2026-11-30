@@ -1,43 +1,62 @@
 import type { BadgeVariant } from '@/components/ui/badge'
 import type { UserRole } from '@/types'
 
-// Etiquetas en español de los valores que envía el backend. Los colores usan
-// los tokens del design system para que funcionen en modo claro y oscuro.
+// Etiquetas en español de los valores que envía el backend. Los estados y roles siguen el glosario
+// (docs/GLOSARIO.md): una sola etiqueta por valor, igual que en la app. Los colores usan los tokens del
+// design system para que funcionen en modo claro y oscuro.
 
+/** Rol: la etiqueta del glosario (los valores `UserRole` de la web se traducen del backend en `types/auth`). */
 export const ROLE_LABELS: Record<UserRole, string> = {
   artist: 'Artista',
-  buyer: 'Visitante',
+  buyer: 'Comprador',
   cultural_manager: 'Gestor cultural',
   admin: 'Administrador',
 }
 
-/** Estado de una obra: etiqueta y variante de `Badge`. */
-export const ARTWORK_STATUS: Record<string, { label: string; variant: BadgeVariant }> = {
-  PENDIENTE: { label: 'Pendiente', variant: 'oro' },
-  DISPONIBLE: { label: 'Disponible', variant: 'verde' },
-  EN_SUBASTA: { label: 'En subasta', variant: 'oro' },
-  VENDIDA: { label: 'Vendida', variant: 'secondary' },
-  INACTIVA: { label: 'Inactiva', variant: 'secondary' },
+/** Estado de una obra: etiqueta, plural (pestañas y filtros) y variante de `Badge`. */
+export const ARTWORK_STATUS: Record<
+  string,
+  { label: string; plural: string; variant: BadgeVariant }
+> = {
+  DISPONIBLE: { label: 'Disponible', plural: 'Disponibles', variant: 'verde' },
+  EN_SUBASTA: { label: 'En subasta', plural: 'En subasta', variant: 'oro' },
+  VENDIDA: { label: 'Vendida', plural: 'Vendidas', variant: 'secondary' },
+  INACTIVA: { label: 'Inactiva', plural: 'Inactivas', variant: 'secondary' },
 }
 
 export function artworkStatus(status: string) {
-  return ARTWORK_STATUS[status] ?? { label: status, variant: 'secondary' as BadgeVariant }
+  return (
+    ARTWORK_STATUS[status] ?? { label: status, plural: status, variant: 'secondary' as BadgeVariant }
+  )
 }
 
+/**
+ * Tipos de evento del backend (`Event.Type`) con su nombre y su color. Agregar un tipo es una sola entrada aquí,
+ * como en la app (`TipoEventoUi`).
+ */
 export const EVENT_TYPES = [
-  { value: 'CONCIERTO', label: 'Concierto' },
-  { value: 'EXPOSICION', label: 'Exposición' },
-  { value: 'TALLER', label: 'Taller' },
-  { value: 'FERIA', label: 'Feria' },
-  { value: 'ESPECTACULO', label: 'Espectáculo' },
-  { value: 'OTRO', label: 'Otro' },
+  { value: 'CONCIERTO', label: 'Concierto', className: 'bg-azul-tint text-azul' },
+  { value: 'EXPOSICION', label: 'Exposición', className: 'bg-magenta-tint text-magenta' },
+  { value: 'TALLER', label: 'Taller', className: 'bg-verde-tint text-verde' },
+  { value: 'FERIA', label: 'Feria', className: 'bg-naranja-tint text-naranja' },
+  { value: 'ESPECTACULO', label: 'Espectáculo', className: 'bg-tomate-tint text-tomate' },
+  { value: 'OTRO', label: 'Otro', className: 'bg-bg-subtle text-text-secondary' },
 ] as const
 
-export const ORDER_STATUS_LABELS: Record<string, { label: string; color: string }> = {
-  PENDIENTE: { label: 'Pendiente', color: 'bg-oro-pale text-oro' },
-  PAGADO: { label: 'Pagado', color: 'bg-selva-pale text-selva' },
-  CANCELADO: { label: 'Cancelado', color: 'bg-error/10 text-error' },
-  REEMBOLSADO: { label: 'Reembolsado', color: 'bg-indigo-pale text-indigo' },
+export type EventTypeInfo = (typeof EVENT_TYPES)[number]
+
+const OTHER_EVENT_TYPE = EVENT_TYPES[EVENT_TYPES.length - 1]
+
+/** Nombre y color de un tipo de evento. Uno que esta versión no conoce se muestra como "Otro", igual que en la app. */
+export function eventType(type: string): EventTypeInfo {
+  return EVENT_TYPES.find((t) => t.value === type) ?? OTHER_EVENT_TYPE
+}
+
+export const ORDER_STATUS_LABELS: Record<string, { label: string; plural: string; color: string }> = {
+  PENDIENTE: { label: 'Pendiente', plural: 'Pendientes', color: 'bg-oro-pale text-oro' },
+  PAGADO: { label: 'Pagado', plural: 'Pagados', color: 'bg-selva-pale text-selva' },
+  CANCELADO: { label: 'Cancelado', plural: 'Cancelados', color: 'bg-error/10 text-error' },
+  REEMBOLSADO: { label: 'Reembolsado', plural: 'Reembolsados', color: 'bg-indigo-pale text-indigo' },
 }
 
 export const ORDER_TYPE_LABELS: Record<string, string> = {
@@ -52,11 +71,25 @@ export const TRANSACTION_STATUS_LABELS: Record<string, { label: string; color: s
   REEMBOLSADO: { label: 'Reembolsado', color: 'bg-indigo-pale text-indigo' },
 }
 
-export const AUCTION_STATUS_LABELS: Record<string, string> = {
-  PENDIENTE: 'Por aprobar',
-  ACTIVA: 'En curso',
-  CERRADA: 'Finalizada',
-  CANCELADA: 'Cancelada',
+/** Estado del envío de un aviso (NotificationLog.Status del backend, con sus mismas etiquetas). */
+export const NOTIFICATION_LOG_STATUS: Record<string, { label: string; color: string }> = {
+  PENDIENTE: { label: 'Pendiente', color: 'bg-oro-pale text-oro' },
+  ENVIADO: { label: 'Enviado', color: 'bg-selva-pale text-selva' },
+  FALLIDO: { label: 'Fallido', color: 'bg-error/10 text-error' },
+  SIN_CORREO: { label: 'Sin correo', color: 'bg-bg-subtle text-text-muted' },
+}
+
+/** Estado de una subasta: etiqueta y plural (pestañas). */
+export const AUCTION_STATUS: Record<string, { label: string; plural: string }> = {
+  PENDIENTE: { label: 'En revisión', plural: 'En revisión' },
+  ACTIVA: { label: 'En curso', plural: 'En curso' },
+  CERRADA: { label: 'Finalizada', plural: 'Finalizadas' },
+  CANCELADA: { label: 'Cancelada', plural: 'Canceladas' },
+}
+
+/** Etiqueta y plural de una subasta; con un estado desconocido devuelve el valor tal cual (no se cae). */
+export function auctionStatus(status: string) {
+  return AUCTION_STATUS[status] ?? { label: status, plural: status }
 }
 
 export const AGGREGATION_TYPE_LABELS: Record<string, string> = {
@@ -85,3 +118,43 @@ export const PAYMENT_METHOD_LABELS: Record<string, string> = {
   BANCOLOMBIA_QR: 'QR Bancolombia',
   DAVIPLATA: 'Daviplata',
 }
+
+/** Textos del botón Compartir de la obra (mismos que la hoja de la app móvil). */
+export const SHARE_LABELS = {
+  button: 'Compartir',
+  menuTitle: 'Compartir obra',
+  whatsapp: 'WhatsApp',
+  facebook: 'Facebook',
+  copyLink: 'Copiar enlace',
+  copied: 'Enlace copiado al portapapeles',
+  copyFailed: 'No se pudo copiar el enlace.',
+  invite: 'Descubre esta obra en Nariño Cultura:',
+} as const
+
+/** Técnicas del filtro del catálogo: la misma lista de la app (kTecnicasNarino). */
+export const ARTWORK_TECHNIQUES = [
+  'Barniz de Pasto',
+  'Tamo',
+  'Talla en madera',
+  'Acuarela',
+  'Óleo',
+  'Acrílico',
+  'Lápiz',
+  'Carboncillo',
+  'Serigrafía',
+  'Tejido',
+  'Cerámica a mano',
+  'Fundición',
+  'Fotografía análoga',
+  'Fotografía digital',
+  'Otra',
+] as const
+
+/** Orden del catálogo, igual que la app: valor de ?ordering= y su nombre. */
+export const ARTWORK_ORDERINGS = [
+  { value: '-created_at', label: 'Más recientes' },
+  { value: '-views_count', label: 'Más vistas' },
+  { value: 'price', label: 'Menor precio' },
+  { value: '-price', label: 'Mayor precio' },
+] as const
+

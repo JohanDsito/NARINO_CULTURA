@@ -104,6 +104,30 @@ export const router = createBrowserRouter([
         element: lazyPage(() => import('@/pages/auctions/AuctionsPage'), 'Cargando subastas…'),
       },
       {
+        path: 'auctions/new',
+        element: (
+          <ProtectedRoute allowedRoles={[ROLE.artist]}>
+            {lazyPage(() => import('@/pages/auctions/AuctionFormPage'), 'Cargando…')}
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'auctions/history',
+        element: (
+          <ProtectedRoute allowedRoles={ANY_AUTH}>
+            {lazyPage(() => import('@/pages/auctions/AuctionHistoryPage'), 'Cargando tu historial…')}
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'auctions/:id/edit',
+        element: (
+          <ProtectedRoute allowedRoles={[ROLE.artist]}>
+            {lazyPage(() => import('@/pages/auctions/AuctionFormPage'), 'Cargando…')}
+          </ProtectedRoute>
+        ),
+      },
+      {
         path: 'auctions/:id',
         element: (
           <ProtectedRoute allowedRoles={ANY_AUTH}>
@@ -136,6 +160,14 @@ export const router = createBrowserRouter([
         element: (
           <ProtectedRoute allowedRoles={ANY_AUTH}>
             {lazyPage(() => import('@/pages/user/OrdersPage'), 'Cargando pedidos…')}
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'orders/:id',
+        element: (
+          <ProtectedRoute allowedRoles={ANY_AUTH}>
+            {lazyPage(() => import('@/pages/user/OrderDetailPage'), 'Cargando pedido…')}
           </ProtectedRoute>
         ),
       },
@@ -257,6 +289,14 @@ export const router = createBrowserRouter([
           </ProtectedRoute>
         ),
       },
+      {
+        path: 'dashboard/events/:id/edit',
+        element: (
+          <ProtectedRoute allowedRoles={[ROLE.artist]}>
+            {lazyPage(() => import('@/pages/events/ArtistEventCreatePage'), 'Cargando formulario…')}
+          </ProtectedRoute>
+        ),
+      },
 
       // ── Dashboard del músico ──────────────────────────────────────────────
       {
@@ -322,10 +362,26 @@ export const router = createBrowserRouter([
         ),
       },
       {
+        path: 'admin/notifications',
+        element: (
+          <ProtectedRoute allowedRoles={[ROLE.admin]}>
+            {lazyPage(() => import('@/pages/admin/AdminNotificationsLogPage'), 'Cargando registro de avisos…')}
+          </ProtectedRoute>
+        ),
+      },
+      {
         path: 'admin/events',
         element: (
           <ProtectedRoute allowedRoles={[ROLE.admin]}>
             {lazyPage(() => import('@/pages/admin/AdminEventsPage'), 'Cargando eventos…')}
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'admin/auctions',
+        element: (
+          <ProtectedRoute allowedRoles={[ROLE.admin]}>
+            {lazyPage(() => import('@/pages/admin/AdminAuctionsPage'), 'Cargando subastas…')}
           </ProtectedRoute>
         ),
       },

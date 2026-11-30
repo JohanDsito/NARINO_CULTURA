@@ -23,6 +23,8 @@ class AuthService {
 
   Future<Map<String, dynamic>> register({
     required String firstName,
+    required String lastName,
+    String? phone,
     required String email,
     required String password,
     required String role,
@@ -31,6 +33,8 @@ class AuthService {
       ApiConstants.register,
       data: {
         'first_name': firstName,
+        'last_name': lastName,
+        if (phone != null && phone.isNotEmpty) 'phone': phone,
         'email': email,
         'password': password,
         'role': role,

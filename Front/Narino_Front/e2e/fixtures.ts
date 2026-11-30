@@ -26,9 +26,9 @@ export async function nuevaSesion(browser: Browser): Promise<{ context: BrowserC
 /** Inicia sesión por el formulario y espera a salir de /login. */
 export async function iniciarSesion(page: Page, { email, password }: { email: string; password: string }) {
   await page.goto('/login')
-  await page.getByLabel('Email').fill(email)
-  await page.getByLabel('Contraseña').fill(password)
-  await page.getByRole('button', { name: 'Ingresar' }).click()
+  await page.getByLabel('Correo electrónico').fill(email)
+  await page.getByLabel('Contraseña', { exact: true }).fill(password)
+  await page.getByRole('button', { name: 'Iniciar sesión' }).click()
   await expect(page).not.toHaveURL(/\/login/)
 }
 

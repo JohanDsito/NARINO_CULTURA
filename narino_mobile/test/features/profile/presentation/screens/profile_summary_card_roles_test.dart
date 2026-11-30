@@ -11,8 +11,8 @@ void main() {
   const roles = {
     'artista': 'Artista',
     'gestor': 'Gestor cultural',
-    'admin': 'Administración',
-    'comprador': 'Amante del arte',
+    'admin': 'Administrador',
+    'comprador': 'Comprador',
     null: 'Visitante',
   };
   for (final r in roles.entries) {

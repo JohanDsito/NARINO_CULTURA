@@ -8,17 +8,18 @@ import { toast } from 'sonner'
 import { confirmPasswordReset } from '@/api/auth.api'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { getApiErrorMessage } from '@/utils/apiError'
+import { PASSWORD_MISMATCH_MESSAGE, passwordField } from '@/utils/passwordRules'
+import { FormField } from '@/components/forms'
 
 const schema = z
   .object({
     token: z.string().min(10, 'El token es obligatorio.'),
-    newPassword: z.string().min(8, 'Mínimo 8 caracteres.'),
-    confirmPassword: z.string().min(8, 'Confirma tu contraseña.'),
+    newPassword: passwordField,
+    confirmPassword: z.string().min(1, 'Confirma tu contraseña.'),
   })
   .refine((v) => v.newPassword === v.confirmPassword, {
-    message: 'Las contraseñas no coinciden.',
+    message: PASSWORD_MISMATCH_MESSAGE,
     path: ['confirmPassword'],
   })
 
@@ -57,32 +58,17 @@ export function ResetPasswordForm({ initialToken }: { initialToken?: string }) {
       onSubmit={handleSubmit((values) => mutation.mutate(values))}
       aria-label="Formulario para restablecer contraseña"
     >
-      <div className="space-y-2">
-        <Label htmlFor="token">Token</Label>
+      <FormField id="token" label="Token" error={errors.token?.message}>
         <Input id="token" autoComplete="one-time-code" {...register('token')} />
-        {errors.token ? <p className="text-sm text-error">{errors.token.message}</p> : null}
-      </div>
+      </FormField>
 
-      <div className="space-y-2">
-        <Label htmlFor="newPassword">Nueva contraseña</Label>
+      <FormField id="newPassword" label="Nueva contraseña" error={errors.newPassword?.message}>
         <Input id="newPassword" type="password" autoComplete="new-password" {...register('newPassword')} />
-        {errors.newPassword ? (
-          <p className="text-sm text-error">{errors.newPassword.message}</p>
-        ) : null}
-      </div>
+      </FormField>
 
-      <div className="space-y-2">
-        <Label htmlFor="confirmPassword">Confirmar contraseña</Label>
-        <Input
-          id="confirmPassword"
-          type="password"
-          autoComplete="new-password"
-          {...register('confirmPassword')}
-        />
-        {errors.confirmPassword ? (
-          <p className="text-sm text-error">{errors.confirmPassword.message}</p>
-        ) : null}
-      </div>
+      <FormField id="confirmPassword" label="Confirmar contraseña" error={errors.confirmPassword?.message}>
+        <Input id="confirmPassword" type="password" autoComplete="new-password" {...register('confirmPassword')} />
+      </FormField>
 
       <Button type="submit" className="w-full" disabled={mutation.isPending} aria-label="Actualizar contraseña">
         {mutation.isPending ? 'Actualizando…' : 'Actualizar contraseña'}

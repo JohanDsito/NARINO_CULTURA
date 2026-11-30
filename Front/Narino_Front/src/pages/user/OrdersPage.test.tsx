@@ -6,6 +6,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { getOrders } from '@/api/marketplace.api'
 import OrdersPage from '@/pages/user/OrdersPage'
 import type { Order } from '@/types'
+import { getButton, getLink } from '@/test/queries'
 
 vi.mock('@/api/marketplace.api', () => ({ getOrders: vi.fn() }))
 vi.mock('@/hooks/useStartPayment', () => ({
@@ -61,7 +62,7 @@ describe('OrdersPage', () => {
     ])
     renderPage()
     expect(await screen.findByText(/paga antes del .* o las obras volverán al catálogo/i)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /pagar ahora/i })).toBeInTheDocument()
+    expect(getButton(/pagar ahora/i)).toBeInTheDocument()
   })
 
   it('con el plazo vencido no deja pagar y explica qué pasó', async () => {
@@ -88,10 +89,17 @@ describe('OrdersPage', () => {
     ])
     renderPage()
     expect(await screen.findByText('Pagado con tarjeta')).toBeInTheDocument()
-    const link = screen.getByRole('link', { name: /ver comprobante/i })
+    const link = getLink(/ver comprobante/i)
     expect(link).toHaveAttribute('href', 'https://comprobantes.wompi.test/r/1')
     expect(link).toHaveAttribute('target', '_blank')
     expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+  })
+
+  it('cada orden enlaza a su detalle', async () => {
+    mockedGetOrders.mockResolvedValue([order({})])
+    renderPage()
+    expect(await screen.findByText('Volcán Galeras')).toBeInTheDocument()
+    expect(getLink('Ver detalle')).toHaveAttribute('href', '/orders/a1b2c3d4-0000-0000-0000-000000000000')
   })
 
   it('sin comprobante todavía no muestra el enlace', async () => {
@@ -99,6 +107,18 @@ describe('OrdersPage', () => {
       order({
         status: 'PAGADO',
         payment: { transaction_id: 't1', status: 'APROBADO', payment_method: 'PSE', receipt_url: '', updated_at: '' },
+      }),
+    ])
+    renderPage()
+    expect(await screen.findByText('Pagado con PSE')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /ver comprobante/i })).not.toBeInTheDocument()
+  })
+
+  it('un comprobante que no es http(s) no se ofrece como enlace', async () => {
+    mockedGetOrders.mockResolvedValue([
+      order({
+        status: 'PAGADO',
+        payment: { transaction_id: 't1', status: 'APROBADO', payment_method: 'PSE', receipt_url: 'javascript:alert(1)', updated_at: '' },
       }),
     ])
     renderPage()

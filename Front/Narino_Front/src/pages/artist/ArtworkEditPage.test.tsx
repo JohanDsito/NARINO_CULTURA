@@ -6,6 +6,7 @@ import { deleteArtwork, getArtworkById, getArtworkCategories, updateArtwork } fr
 import ArtworkEditPage from '@/pages/artist/ArtworkEditPage'
 import { makeArtwork } from '@/test/fixtures'
 import { renderWithProviders } from '@/test/render'
+import { findButton, getButton } from '@/test/queries'
 
 vi.mock('@/api/artworks.api', () => ({
   getArtworkById: vi.fn(),
@@ -24,6 +25,18 @@ function renderPage() {
   return renderWithProviders(<ArtworkEditPage />, { route: '/dashboard/artworks/art-1/edit', path: '/dashboard/artworks/:id/edit' })
 }
 
+/**
+ * El formulario se pinta antes de que `reset` le ponga los datos de la obra.
+ * Si la prueba edita el campo en ese instante, `fireEvent.change` con el mismo
+ * valor ('' → '') no dispara nada, el formulario no queda "sucio" y el botón
+ * sigue deshabilitado. Por eso se espera a que traiga los datos.
+ */
+async function tituloCargado() {
+  const titulo = await screen.findByLabelText('Título *')
+  await waitFor(() => expect(titulo).toHaveValue('Volcán Galeras'))
+  return titulo
+}
+
 describe('ArtworkEditPage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -35,7 +48,7 @@ describe('ArtworkEditPage', () => {
   it('carga la obra en el formulario', async () => {
     renderPage()
     expect(screen.getByText('Cargando obra…')).toBeInTheDocument()
-    expect(await screen.findByLabelText('Título *')).toHaveValue('Volcán Galeras')
+    expect(await tituloCargado()).toHaveValue('Volcán Galeras')
     expect(screen.getByLabelText('Descripción *')).toHaveValue('Óleo sobre lienzo')
     expect(screen.getByLabelText('Precio (COP)')).toHaveValue(350000)
     await waitFor(() => expect(screen.getByLabelText('Categoría')).toHaveValue('1'))
@@ -43,7 +56,7 @@ describe('ArtworkEditPage', () => {
     expect(screen.getByLabelText('Dimensiones')).toHaveValue('50x70')
     expect(screen.getByLabelText('Material')).toHaveValue('Lienzo')
     expect(mockedGet).toHaveBeenCalledWith('art-1')
-    expect(screen.getByRole('button', { name: 'Guardar cambios' })).toBeDisabled()
+    expect(getButton('Guardar cambios')).toBeDisabled()
   })
 
   it('una obra sin categoría deja el selector en "Sin categoría"', async () => {
@@ -57,8 +70,8 @@ describe('ArtworkEditPage', () => {
   it('guarda los cambios y vuelve a mis obras', async () => {
     mockedUpdate.mockResolvedValue(makeArtwork())
     renderPage()
-    fireEvent.change(await screen.findByLabelText('Título *'), { target: { value: 'Nuevo título' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }))
+    fireEvent.change(await tituloCargado(), { target: { value: 'Nuevo título' } })
+    fireEvent.click(getButton('Guardar cambios'))
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Obra actualizada correctamente'))
     expect(mockedUpdate.mock.calls[0][0]).toBe('art-1')
     expect(mockedUpdate.mock.calls[0][1]).toMatchObject({ title: 'Nuevo título', category: 1, price: 350000 })
@@ -69,18 +82,18 @@ describe('ArtworkEditPage', () => {
     mockedGet.mockResolvedValue(makeArtwork({ category: null }))
     mockedUpdate.mockResolvedValue(makeArtwork())
     renderPage()
-    fireEvent.change(await screen.findByLabelText('Título *'), { target: { value: 'Otro' } })
+    fireEvent.change(await tituloCargado(), { target: { value: 'Otro' } })
     fireEvent.change(screen.getByLabelText('Precio (COP)'), { target: { value: '' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }))
+    fireEvent.click(getButton('Guardar cambios'))
     await waitFor(() => expect(mockedUpdate).toHaveBeenCalled())
     expect(mockedUpdate.mock.calls[0][1]).toMatchObject({ title: 'Otro', category: undefined, price: undefined })
   })
 
   it('valida título y descripción', async () => {
     renderPage()
-    fireEvent.change(await screen.findByLabelText('Título *'), { target: { value: '' } })
+    fireEvent.change(await tituloCargado(), { target: { value: '' } })
     fireEvent.change(screen.getByLabelText('Descripción *'), { target: { value: 'corta' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }))
+    fireEvent.click(getButton('Guardar cambios'))
     expect(await screen.findByText('El título es requerido')).toBeInTheDocument()
     expect(screen.getByText('La descripción debe tener al menos 10 caracteres')).toBeInTheDocument()
     expect(mockedUpdate).not.toHaveBeenCalled()
@@ -89,8 +102,8 @@ describe('ArtworkEditPage', () => {
   it('si guardar falla avisa', async () => {
     mockedUpdate.mockRejectedValue(new Error('x'))
     renderPage()
-    fireEvent.change(await screen.findByLabelText('Título *'), { target: { value: 'Otro' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }))
+    fireEvent.change(await tituloCargado(), { target: { value: 'Otro' } })
+    fireEvent.click(getButton('Guardar cambios'))
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('No se pudo actualizar la obra.'))
   })
 
@@ -98,7 +111,7 @@ describe('ArtworkEditPage', () => {
     mockedDelete.mockResolvedValue(undefined)
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
     renderPage()
-    const button = await screen.findByRole('button', { name: 'Eliminar obra' })
+    const button = await findButton('Eliminar obra')
     fireEvent.click(button)
     expect(mockedDelete).not.toHaveBeenCalled()
     confirm.mockReturnValue(true)
@@ -112,7 +125,7 @@ describe('ArtworkEditPage', () => {
     mockedDelete.mockRejectedValue(new Error('x'))
     vi.spyOn(window, 'confirm').mockReturnValue(true)
     renderPage()
-    fireEvent.click(await screen.findByRole('button', { name: 'Eliminar obra' }))
+    fireEvent.click(await findButton('Eliminar obra'))
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('No se pudo eliminar la obra.'))
   })
 

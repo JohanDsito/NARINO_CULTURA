@@ -179,15 +179,4 @@ void main() {
     verify(() => service.markRead('1')).called(1);
     expect(find.textContaining('RUTA'), findsNothing);
   });
-
-  testWidgets('el botón de avisos lleva a las preferencias de eventos',
-      (tester) async {
-    when(() => service.list()).thenAnswer((_) async => []);
-
-    await pump(tester);
-    await tester.tap(find.byTooltip('Avisos de eventos'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('RUTA /events/notification-preferences'), findsOneWidget);
-  });
 }

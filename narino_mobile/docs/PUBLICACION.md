@@ -1,10 +1,12 @@
-# Publicar la app en Google Play
+# Firmar y compilar la app (y, a futuro, publicarla en Google Play)
+
+> La app se distribuye como APK; la publicación en Google Play queda como trabajo futuro. Las secciones 1 y 2 sirven hoy para firmar y compilar el APK; la sección 3 queda como guía para cuando se decida publicar.
 
 | Dato | Valor |
 |---|---|
 | Identificador (`applicationId`) | **`uk.narinocultura.app`**: no se puede cambiar después de publicar |
 | Nombre | Nariño Cultura |
-| Versión | `version:` de `pubspec.yaml` (hoy `1.4.1+5`: nombre `1.4.1`, código `5`) |
+| Versión | `version:` de `pubspec.yaml` (hoy `1.5.0+6`: nombre `1.5.0`, código `6`) |
 | Android mínimo / objetivo | 7.0 (SDK 24) / SDK 36 |
 
 ## 1. Llave de firma

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../../core/constants/api_constants.dart';
 import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/theme/nc_theme.dart';
 import '../../../domain/artwork_model.dart';
@@ -13,7 +14,7 @@ import 'share_option.dart';
 /// Hoja para compartir una obra: WhatsApp, Facebook, X o el menú del sistema.
 Future<void> mostrarCompartirObra(
     BuildContext context, ArtworkModel artwork) async {
-  final url = 'https://narinocultura.app/artworks/${artwork.id}';
+  final url = ApiConstants.compartirObra(artwork.id);
   final texto =
       '🎨 ${artwork.titulo} — por ${artwork.artistaNombre}\n\nDescubre esta obra en Nariño Cultura:\n$url';
 

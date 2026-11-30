@@ -6,41 +6,17 @@ import '../../../core/network/api_client.dart';
 class AccountSecurityService {
   Dio get _dio => ApiClient.instance.dio;
 
-  Future<void> changeEmail({
-    required String newEmail,
-    required String password,
-  }) async {
-    await _dio.post(
-      ApiConstants.changeEmail,
-      data: {'new_email': newEmail, 'password': password},
-    );
-  }
-
-  Future<List<dynamic>> getActiveSessions() async {
-    final res = await _dio.get(ApiConstants.activeSessions);
-    final data = res.data;
-    if (data is List) return data;
-    if (data is Map && data['results'] is List) return data['results'] as List;
-    return const <dynamic>[];
-  }
-
-  Future<void> revokeSession(String id) async {
-    final path = ApiConstants.sessionDetail.replaceAll('{id}', id);
-    await _dio.delete(path);
-  }
-
-  Future<void> revokeOtherSessions() async {
-    await _dio.delete(ApiConstants.activeSessions);
-  }
-
-  Future<void> changePassword({
+  /// Devuelve `{detail, access, refresh}`: el servidor revoca las demás sesiones
+  /// y entrega tokens nuevos para esta.
+  Future<Map<String, dynamic>> changePassword({
     required String current,
     required String nueva,
   }) async {
-    await _dio.patch(
+    final r = await _dio.patch(
       ApiConstants.mePassword,
       data: {'current_password': current, 'new_password': nueva},
     );
+    return r.data is Map ? (r.data as Map).cast<String, dynamic>() : const {};
   }
 
   Future<void> deleteAccount({required String password}) async {

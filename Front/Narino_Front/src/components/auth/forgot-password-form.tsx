@@ -7,8 +7,8 @@ import { toast } from 'sonner'
 import { requestPasswordReset } from '@/api/auth.api'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { getApiErrorMessage } from '@/utils/apiError'
+import { FormField } from '@/components/forms'
 
 const schema = z.object({
   email: z.string().email('Ingresa un email válido.'),
@@ -46,11 +46,9 @@ export function ForgotPasswordForm() {
       onSubmit={handleSubmit((values) => mutation.mutate(values))}
       aria-label="Formulario de recuperación de contraseña"
     >
-      <div className="space-y-2">
-        <Label htmlFor="email">Email</Label>
+      <FormField id="email" label="Correo electrónico" error={errors.email?.message}>
         <Input id="email" type="email" autoComplete="email" {...register('email')} />
-        {errors.email ? <p className="text-sm text-error">{errors.email.message}</p> : null}
-      </div>
+      </FormField>
 
       <Button type="submit" className="w-full" disabled={mutation.isPending} aria-label="Enviar solicitud">
         {mutation.isPending ? 'Enviando…' : 'Enviar'}

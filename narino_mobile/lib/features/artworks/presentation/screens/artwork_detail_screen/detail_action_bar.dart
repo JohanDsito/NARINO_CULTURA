@@ -1,3 +1,4 @@
+import '../../../../../core/utils/money.dart';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,7 +8,6 @@ import '../../../../../core/theme/nc_theme.dart';
 import '../../../../../shared/widgets/design/design.dart';
 import '../../../../marketplace/presentation/providers/cart_provider.dart';
 import '../../../domain/artwork_model.dart';
-import '../catalog_screen/artwork_card.dart' show formatPrecioCOP;
 
 /// Barra inferior fija con la acción principal según el estado de la obra.
 class DetailActionBar extends ConsumerStatefulWidget {
@@ -115,7 +115,7 @@ class _DetailActionBarState extends ConsumerState<DetailActionBar> {
                     Text('Precio',
                         style:
                             AppTypography.bodySmall(color: nc.textSecondary)),
-                    Text(formatPrecioCOP(a.precio!),
+                    Text(formatCOP(a.precio!),
                         style: AppTypography.price(color: nc.tienda.ink)
                             .copyWith(fontSize: 19)),
                   ],

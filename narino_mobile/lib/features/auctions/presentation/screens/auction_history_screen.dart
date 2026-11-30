@@ -2,15 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/nc_theme.dart';
+import '../../../../core/utils/glosario.dart';
 import '../providers/auctions_provider.dart';
 import 'auction_history_screen/historial_subastas_lista.dart';
 
-const _estados = <(String?, String)>[
+final _estados = <(String?, String)>[
   (null, 'Todas'),
-  ('activa', 'Activas'),
-  ('pendiente', 'En revisión'),
-  ('cerrada', 'Finalizadas'),
-  ('cancelada', 'Canceladas'),
+  ('activa', Glosario.subastaPlural('activa')),
+  ('pendiente', Glosario.subastaPlural('pendiente')),
+  ('cerrada', Glosario.subastaPlural('cerrada')),
+  ('cancelada', Glosario.subastaPlural('cancelada')),
 ];
 
 /// Historial: "Mis pujas" (voy ganando o gané) y "Mis subastas" (las que abrí).

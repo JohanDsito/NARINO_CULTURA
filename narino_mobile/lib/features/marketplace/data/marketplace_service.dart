@@ -2,43 +2,17 @@ import 'package:dio/dio.dart';
 
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/network/paginado.dart';
+import '../../artworks/data/obras_por_id.dart';
 
 class MarketplaceService {
   Dio get _dio => ApiClient.instance.dio;
 
   // ── helpers ──────────────────────────────────────────────────────────────
 
-  /// Obras del catálogo indexadas por id, buscando solo las de [ids].
-  ///
-  /// Usa la LISTA paginada (no `GET /artworks/{id}/`, que suma una vista cada
-  /// vez) y se detiene apenas encuentra todas o se acaban las páginas.
-  Future<Map<String, Map<String, dynamic>>> _artworksById(Set<String> ids) async {
-    final found = <String, Map<String, dynamic>>{};
-    if (ids.isEmpty) return found;
-    String? nextUrl = ApiConstants.artworks;
-    Map<String, dynamic>? query = {'page_size': 100};
-    var pages = 0;
-    try {
-      while (nextUrl != null && found.length < ids.length && pages < 5) {
-        final r = await _dio.get(nextUrl, queryParameters: query);
-        query = null; // `next` ya trae los parámetros
-        pages++;
-        final data = r.data;
-        final results = data is Map ? data['results'] as List? ?? const [] : const [];
-        for (final item in results.whereType<Map>()) {
-          final id = item['id']?.toString();
-          if (id != null && ids.contains(id)) {
-            found[id] = item.cast<String, dynamic>();
-          }
-        }
-        final next = data is Map ? data['next']?.toString() : null;
-        nextUrl = (next != null && next.isNotEmpty) ? next : null;
-      }
-    } catch (_) {
-      // Sin enriquecimiento: la lista se muestra con los datos básicos.
-    }
-    return found;
-  }
+  /// Obras del catálogo indexadas por id, buscando solo las de [ids] (hasta 5 páginas).
+  Future<Map<String, Map<String, dynamic>>> _artworksById(Set<String> ids) =>
+      obrasPorId(_dio, ids, const [(query: {'page_size': 100}, maxPaginas: 5)]);
 
   String _nameFromSlug(String? slug) {
     if (slug == null || slug.isEmpty) return '';
@@ -106,36 +80,11 @@ class MarketplaceService {
     }
   }
 
-  /// Favoritos. El backend solo trae `artwork` (id) y `artwork_title`; el
-  /// resto (imagen, precio, estado, artista) se completa con la lista.
+  /// Favoritos. El backend ya manda título, precio, estado, imagen y artista de
+  /// cada obra: no hace falta volver a consultar el catálogo.
   Future<List<dynamic>> getFavorites() async {
     final r = await _dio.get(ApiConstants.favorites);
-    final List<dynamic> raw = r.data is List
-        ? r.data as List
-        : (r.data['results'] as List? ?? []);
-    final favs = raw.whereType<Map>().map((e) => e.cast<String, dynamic>()).toList();
-
-    String idDe(Map<String, dynamic> f) =>
-        (f['artwork'] ?? f['artwork_id'] ?? '').toString();
-
-    final obras = await _artworksById(
-      favs.map(idDe).where((id) => id.isNotEmpty).toSet(),
-    );
-    return favs.map((fav) {
-      final base = Map<String, dynamic>.from(fav);
-      final obra = obras[idDe(fav)];
-      if (obra != null) {
-        base['artista_nombre'] = obra['artista_nombre']?.toString() ??
-            _nameFromSlug(obra['artist_slug']?.toString());
-        base['status'] = obra['status'];
-        base['price'] = obra['price'];
-        base['main_image_url'] = obra['main_image_url'];
-        if ((base['artwork_title']?.toString() ?? '').isEmpty) {
-          base['title'] = obra['title'];
-        }
-      }
-      return base;
-    }).toList();
+    return resultadosDe(r.data);
   }
 
   Future<void> addFavorite(String obraId) async {
@@ -163,9 +112,7 @@ class MarketplaceService {
 
   Future<List<dynamic>> getOrders() async {
     final r = await _dio.get(ApiConstants.orders);
-    return r.data is List
-        ? r.data as List
-        : (r.data['results'] as List? ?? []);
+    return resultadosDe(r.data);
   }
 
   Future<Map<String, dynamic>> getOrderDetail(String id) async {
@@ -219,8 +166,6 @@ class MarketplaceService {
 
   Future<List<dynamic>> getSalesHistory() async {
     final r = await _dio.get(ApiConstants.salesHistory);
-    return r.data is List
-        ? r.data as List
-        : (r.data['results'] as List? ?? []);
+    return resultadosDe(r.data);
   }
 }

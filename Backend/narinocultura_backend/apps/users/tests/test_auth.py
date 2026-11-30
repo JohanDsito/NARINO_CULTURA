@@ -212,7 +212,7 @@ class GestorCulturalRegistrationRestrictionTests(APITestCase):
     def _register(self, role):
         return self.client.post(
             "/api/v1/auth/register/",
-            {"email": f"{role.lower()}@test.com", "password": "StrongPass123!", "first_name": "X", "last_name": "Y", "role": role, "accept_privacy_policy": True},
+            {"email": f"{role.lower()}@test.com", "password": "StrongPass123!", "first_name": "Xavier", "last_name": "Yepes", "role": role, "accept_privacy_policy": True},
             format="json",
         )
 
@@ -294,7 +294,7 @@ class FullAuthFlowTests(APITestCase):
         # 1. Register
         r = self.client.post(
             "/api/v1/auth/register/",
-            {"email": "flow@test.com", "password": "Flow1234!", "first_name": "F", "last_name": "L", "role": "COMPRADOR", "accept_privacy_policy": True},
+            {"email": "flow@test.com", "password": "Flow1234!", "first_name": "Flor", "last_name": "Lopez", "role": "COMPRADOR", "accept_privacy_policy": True},
             format="json",
         )
         self.assertEqual(r.status_code, 201)
@@ -482,3 +482,124 @@ class ChangePasswordTests(APITestCase):
         self.assertEqual(r.status_code, 400)
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password("Test1234!"))
+
+
+class RegisterNamesTests(APITestCase):
+    URL = "/api/v1/auth/register/"
+
+    def payload(self, **overrides):
+        data = {"email": "nombres@test.com", "password": "StrongPass123!", "first_name": "Ana", "last_name": "Mora",
+                "role": "COMPRADOR", "accept_privacy_policy": True}
+        data.update(overrides)
+        return {k: v for k, v in data.items() if v is not None}
+
+    def test_missing_last_name_asks_old_apps_to_update(self):
+        r = self.client.post(self.URL, self.payload(last_name=None), format="json")
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual([str(m) for m in r.data["last_name"]], ["Actualiza la app para registrarte: falta el apellido."])
+        r = self.client.post(self.URL, {**self.payload(), "last_name": None}, format="json")
+        self.assertEqual([str(m) for m in r.data["last_name"]], ["Actualiza la app para registrarte: falta el apellido."])
+
+    def test_missing_first_name_asks_old_apps_to_update(self):
+        r = self.client.post(self.URL, self.payload(first_name=None), format="json")
+        self.assertEqual([str(m) for m in r.data["first_name"]], ["Actualiza la app para registrarte: falta el nombre."])
+
+    def test_names_need_at_least_two_characters(self):
+        for field, label in (("first_name", "nombre"), ("last_name", "apellido")):
+            for value in ("A", "", "  "):
+                r = self.client.post(self.URL, self.payload(**{field: value}), format="json")
+                self.assertEqual(r.status_code, 400, (field, value))
+                self.assertEqual([str(m) for m in r.data[field]], [f"El {label} debe tener al menos 2 caracteres."])
+        self.assertFalse(User.objects.filter(email="nombres@test.com").exists())
+
+    def test_two_character_names_are_accepted(self):
+        r = self.client.post(self.URL, self.payload(first_name="Al", last_name="Wu"), format="json")
+        self.assertEqual(r.status_code, 201)
+
+
+class LoginUnverifiedCodeTests(APITestCase):
+    def test_unverified_login_keeps_the_message_and_adds_a_stable_code(self):
+        from tests.factories import UserFactory
+
+        user = UserFactory(is_verified=False)
+        r = self.client.post("/api/v1/auth/login/", {"email": user.email, "password": "Test1234!"}, format="json")
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual([str(m) for m in r.data["non_field_errors"]], ["Debe verificar su email antes de iniciar sesión."])
+        self.assertEqual(r.data["code"], "email_not_verified")
+
+    def test_other_login_errors_have_no_code(self):
+        from tests.factories import UserFactory
+
+        user = UserFactory()
+        r = self.client.post("/api/v1/auth/login/", {"email": user.email, "password": "mala"}, format="json")
+        self.assertEqual(r.status_code, 400)
+        self.assertNotIn("code", r.data)
+
+
+class PhoneValidationTests(APITestCase):
+    MESSAGE = "Escribe un teléfono válido (7 a 15 dígitos)"
+
+    def payload(self, **overrides):
+        data = {"email": "tel@test.com", "password": "StrongPass123!", "first_name": "Ana", "last_name": "Mora",
+                "role": "COMPRADOR", "accept_privacy_policy": True}
+        data.update(overrides)
+        return data
+
+    def test_register_accepts_valid_or_missing_phone(self):
+        for i, phone in enumerate(("3001234567", "+57 300 123-4567", "1234567", "1" * 15, "")):
+            r = self.client.post("/api/v1/auth/register/", self.payload(email=f"ok{i}@test.com", phone=phone), format="json")
+            self.assertEqual(r.status_code, 201, phone)
+        r = self.client.post("/api/v1/auth/register/", self.payload(email="sin@test.com"), format="json")
+        self.assertEqual(r.status_code, 201)
+
+    def test_register_rejects_invalid_phone(self):
+        for phone in ("123456", "1" * 16, "abc12345", "300(123)4567", "300.123.4567", "-------", "+++++++", "+57 300 123 4567 8901"):
+            r = self.client.post("/api/v1/auth/register/", self.payload(phone=phone), format="json")
+            self.assertEqual(r.status_code, 400, phone)
+            self.assertEqual([str(m) for m in r.data["phone"]], [self.MESSAGE])
+
+    def test_profile_validates_phone_too(self):
+        from tests.factories import UserFactory
+
+        user = UserFactory()
+        self.client.force_authenticate(user=user)
+        self.assertEqual(self.client.patch("/api/v1/users/me/", {"phone": "3001234567"}, format="json").status_code, 200)
+        self.assertEqual(self.client.patch("/api/v1/users/me/", {"phone": ""}, format="json").status_code, 200)
+        r = self.client.patch("/api/v1/users/me/", {"phone": "12"}, format="json")
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual([str(m) for m in r.data["phone"]], [self.MESSAGE])
+        user.refresh_from_db()
+        self.assertEqual(user.phone, "")
+
+
+class PhoneRuleTests(APITestCase):
+    def test_validator_needs_between_7_and_15_digits(self):
+        from rest_framework import serializers
+
+        from utils.phone import PHONE_MESSAGE, validate_optional_phone
+
+        for ok in ("", "1234567", "+57 300 123 4567", "1" * 15, "123-456-7"):
+            self.assertEqual(validate_optional_phone(ok), ok)
+        for bad in ("-------", "       ", "+++++++", "123456", "1" * 16, "12 34 56 -+", "a1234567"):
+            with self.assertRaises(serializers.ValidationError, msg=bad) as ctx:
+                validate_optional_phone(bad)
+            self.assertEqual([str(m) for m in ctx.exception.detail], [PHONE_MESSAGE])
+
+    def test_admin_serializers_validate_phone_too(self):
+        from tests.factories import AdminUserFactory, UserFactory
+
+        admin = AdminUserFactory()
+        target = UserFactory()
+        self.client.force_authenticate(user=admin)
+        create = {"email": "nuevo.admin@test.com", "first_name": "Ana", "last_name": "Mora", "role": "COMPRADOR"}
+        for bad in ("-------", "+++++++", "123"):
+            r = self.client.post("/api/v1/admin/users/", {**create, "phone": bad}, format="json")
+            self.assertEqual(r.status_code, 400, bad)
+            self.assertEqual([str(m) for m in r.data["phone"]], ["Escribe un teléfono válido (7 a 15 dígitos)"])
+            r = self.client.patch(f"/api/v1/admin/users/{target.id}/", {"phone": bad}, format="json")
+            self.assertEqual(r.status_code, 400, bad)
+            self.assertIn("phone", r.data)
+        target.refresh_from_db()
+        self.assertEqual(target.phone, "")
+        ok = self.client.patch(f"/api/v1/admin/users/{target.id}/", {"phone": "+57 300 123 4567"}, format="json")
+        self.assertEqual(ok.status_code, 200)

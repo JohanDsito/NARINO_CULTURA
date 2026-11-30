@@ -36,6 +36,7 @@ class PublicNameTests(TestCase):
 
     def test_anonymous_fallback_when_no_names(self):
         self.assertEqual(public_name(UserFactory.build(first_name="", last_name="")), "Postor")
+        self.assertEqual(public_name(UserFactory.build(first_name="", last_name=""), fallback="Anónimo"), "Anónimo")
 
 
 class ArtworkStrTests(TestCase):

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narino_cultura/features/musicians/domain/agrupaciones.dart';
-import 'package:narino_cultura/features/musicians/domain/json_parsing.dart';
+import 'package:narino_cultura/core/utils/json_num.dart';
 import 'package:narino_cultura/features/musicians/domain/musician_list_state.dart';
 import 'package:narino_cultura/features/musicians/domain/seguidos_state.dart';
 

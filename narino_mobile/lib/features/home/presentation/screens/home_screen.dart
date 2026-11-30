@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../shared/widgets/design/design.dart';
-import '../../../ai/data/ai_service.dart';
 import '../../../artworks/data/artwork_repository.dart';
 import '../../../artworks/domain/artwork_model.dart';
 import '../../../events/data/events_repository.dart';
@@ -36,25 +35,6 @@ final homeUpcomingEventsProvider =
     return upcoming.take(limit).toList();
   },
 );
-
-/// Recomendaciones IA. El backend aún no expone `/ai/recommendations/`;
-/// se conserva para cuando exista.
-final homeAiArtworkRecommendationsProvider =
-    FutureProvider.autoDispose.family<List<ArtworkModel>, int>(
-  (ref, limit) async {
-    final list = await AiService().getArtworkRecommendations();
-    return list.take(limit).toList();
-  },
-);
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-String formatCOP(double value) {
-  final n = value
-      .toStringAsFixed(0)
-      .replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]}.');
-  return '\$$n';
-}
 
 // ─── Pantalla principal ───────────────────────────────────────────────────────
 

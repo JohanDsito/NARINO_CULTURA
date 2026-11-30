@@ -11,6 +11,12 @@ interface AuthState {
   refreshToken: string | null
   isAuthenticated: boolean
   setAuth: (user: User, access: string, refresh: string) => void
+  /**
+   * Reemplaza solo los tokens (p. ej. los que entrega el cambio de contraseña); el usuario sigue igual.
+   * Limitación conocida: si una renovación del access ya estaba en curso con el refresh viejo mientras se cambia la
+   * clave, esa renovación falla (el servidor ya revocó ese refresh) y se cierra la sesión.
+   */
+  setTokens: (access: string, refresh: string) => void
   logout: () => void
   updateUser: (data: Partial<User>) => void
 }
@@ -27,6 +33,12 @@ export const useAuthStore = create<AuthState>()(
         localStorage.setItem('access_token', access)
         localStorage.setItem('refresh_token', refresh)
         set({ user: normalizeUser(user), accessToken: access, refreshToken: refresh, isAuthenticated: true })
+      },
+
+      setTokens: (access, refresh) => {
+        localStorage.setItem('access_token', access)
+        localStorage.setItem('refresh_token', refresh)
+        set({ accessToken: access, refreshToken: refresh })
       },
 
       logout: () => {

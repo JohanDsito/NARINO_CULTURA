@@ -25,7 +25,7 @@ void main() {
       when(() => service.changePassword(
             current: any(named: 'current'),
             nueva: any(named: 'nueva'),
-          )).thenAnswer((_) async {});
+          )).thenAnswer((_) async => <String, dynamic>{});
 
       await repo.changePassword(current: 'vieja', nueva: 'nueva123');
 
@@ -47,17 +47,5 @@ void main() {
         throwsA(ApiError.sinConexion),
       );
     });
-  });
-
-  test('revokeOtherSessions traduce un 500 al mensaje de servidor', () async {
-    when(() => service.revokeOtherSessions()).thenThrow(DioException(
-      requestOptions: RequestOptions(path: '/x'),
-      type: DioExceptionType.badResponse,
-      response: Response(
-          requestOptions: RequestOptions(path: '/x'), statusCode: 500),
-    ));
-
-    await expectLater(
-        repo.revokeOtherSessions(), throwsA(ApiError.errorServidor));
   });
 }

@@ -9,10 +9,13 @@ import runpy
 import sys
 from unittest import mock
 
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, override_settings
 from django.urls import resolve
+from rest_framework.request import Request
+from rest_framework.test import APIRequestFactory
 
 import config.settings.base as base_settings
+from utils.throttling import AuthAnonThrottle
 
 SEGURO = {
     "SECRET_KEY": "una-llave-de-produccion-de-prueba",
@@ -61,6 +64,61 @@ class ProductionSettingsTests(SimpleTestCase):
         self.assertEqual(
             prod.STORAGES["staticfiles"]["BACKEND"], "whitenoise.storage.CompressedManifestStaticFilesStorage"
         )
+
+
+def produccion_con_proxies(valor):
+    """Carga producción con NUM_PROXIES en el entorno (None = sin la variable)."""
+    entorno = {k: v for k, v in os.environ.items() if k != "NUM_PROXIES"}
+    if valor is not None:
+        entorno["NUM_PROXIES"] = valor
+    with mock.patch.dict(os.environ, entorno, clear=True):
+        return cargar_produccion()
+
+
+class NumProxiesSettingsTests(SimpleTestCase):
+    """#237: los límites de intentos usan la IP real cuando NUM_PROXIES dice cuántos proxies hay delante."""
+
+    def test_sin_la_variable_o_vacia_usa_un_proxy(self):
+        # Delante de Daphne solo está el edge de Railway (C-0001): no depende de que alguien ponga la variable
+        for valor in (None, "", "  "):
+            with self.subTest(valor=valor):
+                self.assertEqual(produccion_con_proxies(valor).REST_FRAMEWORK["NUM_PROXIES"], 1)
+
+    def test_la_variable_cambia_el_valor_sin_tocar_lo_demas(self):
+        prod = produccion_con_proxies(" 2 ")
+        self.assertEqual(prod.REST_FRAMEWORK["NUM_PROXIES"], 2)
+        self.assertEqual({k: v for k, v in prod.REST_FRAMEWORK.items() if k != "NUM_PROXIES"}, base_settings.REST_FRAMEWORK)
+        # base no cambia: la configuración de pruebas y de desarrollo sigue igual
+        self.assertNotIn("NUM_PROXIES", base_settings.REST_FRAMEWORK)
+
+    def test_un_valor_invalido_no_deja_arrancar(self):
+        for malo in ("0", "-1", "dos", "1.5"):
+            with self.subTest(malo=malo), self.assertRaisesMessage(RuntimeError, "NUM_PROXIES"):
+                produccion_con_proxies(malo)
+
+
+class ThrottleIdentTests(SimpleTestCase):
+    """El identificador de los límites de intentos con X-Forwarded-For falsificado."""
+
+    def peticion(self, xff):
+        return Request(APIRequestFactory().post("/api/v1/auth/login/", HTTP_X_FORWARDED_FOR=xff, REMOTE_ADDR="10.0.0.1"))
+
+    def test_con_num_proxies_una_ip_falsificada_no_cambia_el_identificador(self):
+        rest = {**base_settings.REST_FRAMEWORK, "NUM_PROXIES": 1}
+        with override_settings(REST_FRAMEWORK=rest):
+            # El proxy agrega la IP real al final; lo que el cliente mande antes no cuenta
+            limpia = AuthAnonThrottle().get_ident(self.peticion("203.0.113.7"))
+            falsa = AuthAnonThrottle().get_ident(self.peticion("6.6.6.6, 203.0.113.7"))
+            otra = AuthAnonThrottle().get_ident(self.peticion("1.1.1.1, 2.2.2.2, 203.0.113.7"))
+        self.assertEqual(limpia, "203.0.113.7")
+        self.assertEqual(falsa, "203.0.113.7")
+        self.assertEqual(otra, "203.0.113.7")
+
+    def test_sin_num_proxies_la_cabecera_falsificada_si_cambia_el_identificador(self):
+        # El problema del #237, fijado: por eso producción debe configurar NUM_PROXIES
+        limpia = AuthAnonThrottle().get_ident(self.peticion("203.0.113.7"))
+        falsa = AuthAnonThrottle().get_ident(self.peticion("6.6.6.6, 203.0.113.7"))
+        self.assertNotEqual(limpia, falsa)
 
 
 class SettingsSelectorTests(SimpleTestCase):

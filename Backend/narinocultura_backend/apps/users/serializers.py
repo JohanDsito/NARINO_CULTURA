@@ -1,16 +1,57 @@
 from django.conf import settings
 from django.contrib.auth import authenticate
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.utils import timezone
 from rest_framework import serializers
+from rest_framework.exceptions import APIException
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.users.models import User
+from utils.phone import validate_optional_phone
+
+EMAIL_NOT_VERIFIED_MESSAGE = "Debe verificar su email antes de iniciar sesión."
+
+
+class EmailNotVerifiedError(APIException):
+    """400 con el mensaje de siempre en non_field_errors (la 1.4.1 lo lee) y un código estable para los clientes."""
+
+    status_code = 400
+    default_code = "email_not_verified"
+
+    def __init__(self):
+        super().__init__({"non_field_errors": [EMAIL_NOT_VERIFIED_MESSAGE], "code": self.default_code})
+
 
 PRIVACY_REQUIRED_MESSAGE = "Actualiza la app para registrarte: falta aceptar la política de privacidad."
+LAST_NAME_REQUIRED_MESSAGE = "Actualiza la app para registrarte: falta el apellido."
+FIRST_NAME_REQUIRED_MESSAGE = "Actualiza la app para registrarte: falta el nombre."
 
 
 class RegisterSerializer(serializers.ModelSerializer):
-    password = serializers.CharField(write_only=True, min_length=8)
+    password = serializers.CharField(write_only=True)
+    # Nombre y apellido: obligatorios y de 2 caracteres como mínimo. Las apps que no los envían reciben el aviso
+    # de actualizar, igual que con la política de privacidad
+    first_name = serializers.CharField(
+        min_length=2,
+        max_length=150,
+        error_messages={
+            "required": FIRST_NAME_REQUIRED_MESSAGE,
+            "null": FIRST_NAME_REQUIRED_MESSAGE,
+            "blank": "El nombre debe tener al menos 2 caracteres.",
+            "min_length": "El nombre debe tener al menos 2 caracteres.",
+        },
+    )
+    last_name = serializers.CharField(
+        min_length=2,
+        max_length=150,
+        error_messages={
+            "required": LAST_NAME_REQUIRED_MESSAGE,
+            "null": LAST_NAME_REQUIRED_MESSAGE,
+            "blank": "El apellido debe tener al menos 2 caracteres.",
+            "min_length": "El apellido debe tener al menos 2 caracteres.",
+        },
+    )
     # Consentimiento expreso: sin él no se crea la cuenta (la casilla de los clientes no basta, la API lo exige)
     # El mensaje sirve también a las apps ya publicadas (1.4.0), que no envían el campo: les dice qué hacer
     accept_privacy_policy = serializers.BooleanField(
@@ -26,6 +67,18 @@ class RegisterSerializer(serializers.ModelSerializer):
         if value is not True:
             raise serializers.ValidationError(PRIVACY_REQUIRED_MESSAGE)
         return value
+
+    def validate(self, attrs):
+        # Con un usuario provisional, para que la similitud con el correo y el nombre también cuente
+        candidate = User(email=attrs.get("email", ""), first_name=attrs.get("first_name", ""), last_name=attrs.get("last_name", ""))
+        try:
+            validate_password(attrs["password"], user=candidate)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError({"password": list(exc.messages)}) from exc
+        return attrs
+
+    def validate_phone(self, value):
+        return validate_optional_phone(value)
 
     def validate_role(self, value):
         roles = {c for c, _ in User.Role.choices}
@@ -70,7 +123,7 @@ class LoginSerializer(serializers.Serializer):
         if not user.is_active:
             raise serializers.ValidationError("Usuario inactivo.")
         if not user.is_verified:
-            raise serializers.ValidationError("Debe verificar su email antes de iniciar sesión.")
+            raise EmailNotVerifiedError
         refresh = RefreshToken.for_user(user)
         refresh['role'] = user.role
         access_token = refresh.access_token
@@ -87,7 +140,8 @@ class PasswordResetRequestSerializer(serializers.Serializer):
 
 class PasswordResetConfirmSerializer(serializers.Serializer):
     token = serializers.CharField()
-    new_password = serializers.CharField(write_only=True, min_length=8)
+    # La vista valida la clave con el usuario (similitud con sus datos): aquí no se repite
+    new_password = serializers.CharField(write_only=True)
 
 
 class UserMeSerializer(serializers.ModelSerializer):
@@ -98,6 +152,9 @@ class UserMeSerializer(serializers.ModelSerializer):
         model = User
         fields = ("id", "email", "first_name", "last_name", "role", "phone", "avatar_url", "avatar", "is_verified")
         read_only_fields = ("id", "email", "role", "is_verified")
+
+    def validate_phone(self, value):
+        return validate_optional_phone(value)
 
     def get_avatar_url(self, obj):
         if not obj.avatar:
@@ -116,5 +173,10 @@ class PublicUserSummarySerializer(UserMeSerializer):
 
 class PasswordChangeSerializer(serializers.Serializer):
     current_password = serializers.CharField(write_only=True)
-    new_password = serializers.CharField(write_only=True, min_length=8)
+    new_password = serializers.CharField(write_only=True)
+
+    def validate_new_password(self, value):
+        # Con el usuario, para rechazar claves parecidas a su correo o nombre
+        validate_password(value, user=self.context.get("user"))
+        return value
 

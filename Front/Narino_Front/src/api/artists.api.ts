@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { listFrom } from './paginated'
 
 import axiosInstance from '@/api/axiosInstance'
 import type { ArtistProfile, PaginatedResponse } from '@/types'
@@ -27,7 +28,7 @@ export async function listArtistProfiles(
   const { data } = await axiosInstance.get<
     ArtistProfile[] | PaginatedResponse<ArtistProfile>
   >('/api/v1/artists/', { params })
-  return Array.isArray(data) ? data : data.results ?? []
+  return listFrom(data)
 }
 
 /** Perfil de artista del usuario autenticado, o `null` si todavía no lo ha creado. */
@@ -91,12 +92,12 @@ export async function getArtistFollowers(slug: string): Promise<FollowItem[]> {
   const { data } = await axiosInstance.get<FollowItem[] | { results?: FollowItem[] }>(
     `/api/v1/artists/${slug}/followers/`,
   )
-  return Array.isArray(data) ? data : data.results ?? []
+  return listFrom(data)
 }
 
 export async function getMyFollowing(): Promise<FollowItem[]> {
   const { data } = await axiosInstance.get<FollowItem[] | { results?: FollowItem[] }>(
     '/api/v1/artists/following/',
   )
-  return Array.isArray(data) ? data : data.results ?? []
+  return listFrom(data)
 }

@@ -1,4 +1,5 @@
 import axiosInstance from './axiosInstance'
+import { listFrom, toPaginated } from './paginated'
 import type { Artwork, PaginatedResponse } from '@/types'
 
 export interface ArtworkCategoryItem {
@@ -14,6 +15,10 @@ export interface GetArtworksParams {
   search?: string
   ordering?: string
   status?: string
+  /** Contiene (sin distinguir mayúsculas). */
+  technique?: string
+  price_min?: number
+  price_max?: number
   page?: number
   page_size?: number
 }
@@ -36,10 +41,7 @@ export async function getArtworks(
     '/api/v1/artworks/',
     { params },
   )
-  if (Array.isArray(data)) {
-    return { count: data.length, next: null, previous: null, results: data }
-  }
-  return data
+  return toPaginated(data)
 }
 
 export async function createArtwork(payload: CreateArtworkPayload): Promise<Artwork> {
@@ -105,6 +107,5 @@ export async function getArtworkCategories(): Promise<ArtworkCategoryItem[]> {
   const { data } = await axiosInstance.get<
     ArtworkCategoryItem[] | { results?: ArtworkCategoryItem[] }
   >('/api/v1/artworks/categories/')
-  if (Array.isArray(data)) return data
-  return data.results ?? []
+  return listFrom(data)
 }

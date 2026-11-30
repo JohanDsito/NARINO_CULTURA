@@ -1,8 +1,10 @@
+import '../../../../../core/utils/money.dart';
 import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/theme/nc_theme.dart';
+import '../../../../../core/utils/glosario.dart';
 import '../../../domain/artwork_model.dart';
-import '../catalog_screen/artwork_card.dart' show formatPrecioCOP;
+import '../../widgets/obra_ui/acento_estado_obra.dart';
 
 /// Chips de categoría/estado, título, vistas y precio.
 class DetailHeader extends StatelessWidget {
@@ -13,14 +15,8 @@ class DetailHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nc = context.nc;
-    final estadoInfo = switch (artwork.estado) {
-      'en_subasta' => ('En subasta', nc.subastas),
-      'vendida' => ('Vendida', nc.tomateA),
-      'inactiva' => ('Inactiva', nc.azulA),
-      _ => ('Disponible', nc.successA),
-    };
-    final String estado = estadoInfo.$1;
-    final NcAccent estadoAccent = estadoInfo.$2;
+    final String estado = Glosario.obraEtiqueta(artwork.estado);
+    final NcAccent estadoAccent = acentoEstadoObra(nc, artwork.estado);
 
     Widget pill(String text, NcAccent a, {bool filled = false}) => Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -79,7 +75,7 @@ class DetailHeader extends StatelessWidget {
             TextSpan(
               children: [
                 TextSpan(
-                  text: formatPrecioCOP(artwork.precio!),
+                  text: formatCOP(artwork.precio!),
                   style: AppTypography.price(color: nc.tienda.ink)
                       .copyWith(fontSize: 26),
                 ),

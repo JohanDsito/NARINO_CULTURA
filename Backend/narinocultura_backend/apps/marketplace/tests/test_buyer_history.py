@@ -96,7 +96,8 @@ class BuyerDeletesAccountTests(APITestCase):
     def test_la_cuenta_se_elimina_y_la_orden_y_su_pago_se_conservan(self):
         r = self._delete_buyer_account()
         self.assertEqual(r.status_code, 204)
-        self.assertIn("se conservan", r.data["message"])
+        self.assertIsNone(r.data)
+        self.assertEqual(r.content, b"")
         self.order.refresh_from_db()
         self.assertIsNone(self.order.buyer_id)
         self.assertEqual((self.order.buyer_name, self.order.buyer_email), ("Ana Pérez", "ana@narino.test"))

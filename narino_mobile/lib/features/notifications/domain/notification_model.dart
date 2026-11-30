@@ -1,3 +1,4 @@
+import '../../../core/utils/json_num.dart';
 /// Modelo de dominio de una notificación de la bandeja (HU-B09).
 ///
 /// Contrato del backend (`NotificationSerializer`):
@@ -31,7 +32,7 @@ class NotificationModel {
       'artwork_id',
       'order_id',
     ]) {
-      final v = _nonEmpty(data[key]);
+      final v = _idOTexto(data[key]);
       if (v != null) return v;
     }
     return null;
@@ -39,17 +40,17 @@ class NotificationModel {
 
   /// Ruta de la app móvil a la que lleva la notificación, o `null`.
   String? get ruta {
-    final auction = _nonEmpty(data['auction_id']);
+    final auction = _idOTexto(data['auction_id']);
     if (auction != null) return '/auctions/$auction';
-    final event = _nonEmpty(data['event_id']);
+    final event = _idOTexto(data['event_id']);
     if (event != null) return '/events/$event';
-    final artwork = _nonEmpty(data['artwork_id']);
+    final artwork = _idOTexto(data['artwork_id']);
     if (artwork != null) return '/artworks/$artwork';
-    final order = _nonEmpty(data['order_id']);
+    final order = _idOTexto(data['order_id']);
     if (order != null) return '/marketplace/order/$order';
     // Sin ids, el backend manda la ruta de la web: se traduce a la de la app
     // (p. ej. la venta de una obra solo trae `/dashboard/sales`).
-    return switch (_nonEmpty(data['url'])) {
+    return switch (_idOTexto(data['url'])) {
       '/dashboard/sales' => '/marketplace/sales',
       '/orders' => '/marketplace/purchases',
       _ => null,
@@ -86,8 +87,9 @@ class NotificationModel {
     );
   }
 
-  static String? _nonEmpty(Object? v) {
-    final s = v?.toString().trim();
-    return (s == null || s.isEmpty || s == 'null') ? null : s;
+  /// Como [textoNoVacio], pero el texto "null" también cuenta como vacío: hay ids que llegan así en `data`.
+  static String? _idOTexto(Object? v) {
+    final s = textoNoVacio(v);
+    return s == 'null' ? null : s;
   }
 }

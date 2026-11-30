@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/network/paginado.dart';
 
 class MusicianService {
   Dio get _dio => ApiClient.instance.dio;
@@ -55,22 +56,36 @@ class MusicianService {
     return (res.data as Map).cast<String, dynamic>();
   }
 
+  /// Edita una obra musical propia (`PATCH musicians/works/{id}/`).
+  Future<Map<String, dynamic>> updateWork(
+    String id,
+    Map<String, dynamic> payload,
+  ) async {
+    final path = ApiConstants.musicianWorkDetail.replaceAll('{id}', id);
+    final res = await _dio.patch(path, data: payload);
+    return (res.data as Map).cast<String, dynamic>();
+  }
+
+  /// Borra una obra musical propia (`DELETE musicians/works/{id}/`).
+  Future<void> deleteWork(String id) async {
+    await _dio.delete(ApiConstants.musicianWorkDetail.replaceAll('{id}', id));
+  }
+
+  /// Suma una vista a una obra musical (`POST musicians/works/{id}/view/`, con sesión).
+  Future<void> registerWorkView(String id) async {
+    await _dio.post(ApiConstants.musicianWorkView.replaceAll('{id}', id));
+  }
+
   Future<List<dynamic>> getMusicianWorks(String slug) async {
     final path = ApiConstants.musicianWorks.replaceAll('{slug}', slug);
     final res = await _dio.get(path);
-    final data = res.data;
-    if (data is List) return data;
-    if (data is Map && data['results'] is List) return data['results'] as List;
-    return const [];
+    return resultadosDe(res.data);
   }
 
   Future<List<dynamic>> getMusicianReviews(String slug) async {
     final path = ApiConstants.musicianReviews.replaceAll('{slug}', slug);
     final res = await _dio.get(path);
-    final data = res.data;
-    if (data is List) return data;
-    if (data is Map && data['results'] is List) return data['results'] as List;
-    return const [];
+    return resultadosDe(res.data);
   }
 
   /// Slugs de los músicos que sigue el usuario (`musicians/following/`).
@@ -78,10 +93,7 @@ class MusicianService {
   Future<List<String>> getFollowingSlugs() async {
     final res = await _dio.get(ApiConstants.musiciansFollowing);
     final data = res.data;
-    final raw = data is List
-        ? data
-        : (data is Map ? (data['results'] as List? ?? const []) : const []);
-    return raw
+    return resultadosDe(data)
         .whereType<Map>()
         .map((e) => e['slug']?.toString() ?? '')
         .where((s) => s.isNotEmpty)
@@ -101,10 +113,7 @@ class MusicianService {
 
   Future<List<dynamic>> getGenres() async {
     final res = await _dio.get(ApiConstants.musicianGenres);
-    final data = res.data;
-    if (data is List) return data;
-    if (data is Map && data['results'] is List) return data['results'] as List;
-    return const [];
+    return resultadosDe(res.data);
   }
 
   /// Perfil de músico del usuario autenticado, o `null` si aún no tiene uno.

@@ -1,16 +1,14 @@
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Save, UserRound } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { createArtistProfile, updateArtistProfile } from '@/api/artists.api'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import type { ArtistProfile, User } from '@/types'
 import { getApiErrorMessage } from '@/utils/apiError'
+import { ProfileFormCard } from '@/components/profile/profile-form-card'
 
 interface ArtistProfileFormProps {
   /** Perfil existente; `null` si el artista aún no lo ha creado. */
@@ -62,21 +60,7 @@ export function ArtistProfileForm({ profile, user }: ArtistProfileFormProps) {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-lg">
-          <UserRound size={18} />
-          {profile ? 'Editar perfil' : 'Crear perfil'}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <form
-          className="grid gap-4 md:grid-cols-2"
-          onSubmit={(event) => {
-            event.preventDefault()
-            saveMutation.mutate()
-          }}
-        >
+    <ProfileFormCard isEditing={Boolean(profile)} isPending={saveMutation.isPending} onSubmit={() => saveMutation.mutate()}>
           <div className="space-y-1">
             <Label htmlFor="artisticName">Nombre artístico</Label>
             <Input
@@ -111,14 +95,6 @@ export function ArtistProfileForm({ profile, user }: ArtistProfileFormProps) {
               onChange={(event) => updateField('bio', event.target.value)}
             />
           </div>
-          <div className="md:col-span-2">
-            <Button type="submit" className="gap-2" disabled={saveMutation.isPending}>
-              <Save size={16} />
-              {saveMutation.isPending ? 'Guardando...' : 'Guardar perfil'}
-            </Button>
-          </div>
-        </form>
-      </CardContent>
-    </Card>
+    </ProfileFormCard>
   )
 }

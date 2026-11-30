@@ -69,24 +69,40 @@ abstract final class ApiError {
     return extractMessage(e.response?.data) ?? fallback;
   }
 
+  static String? _clean(Object? value) {
+    final text = value?.toString().trim();
+    if (text == null || text.isEmpty || text.length > _maxLength) return null;
+    return text;
+  }
+
+  static String? _first(Object? value) {
+    if (value is List && value.isNotEmpty) return _clean(value.first);
+    if (value is String) return _clean(value);
+    return null;
+  }
+
+  /// Mensaje que el servidor asocia al campo [campo] (`{"campo": ["mensaje"]}`), o `null`.
+  static String? fieldMessage(Object? data, String campo) =>
+      data is Map ? _first(data[campo]) : null;
+
+  /// Mensajes de los campos de [data] que NO están en [campos] (p. ej. los que el
+  /// formulario no muestra: `non_field_errors`, `detail`, `role`...), unidos por
+  /// un espacio; `null` si no hay ninguno.
+  static String? messagesOutside(Object? data, Set<String> campos) {
+    if (data is! Map) return null;
+    final partes = [
+      for (final e in data.entries)
+        if (!campos.contains(e.key)) _first(e.value),
+    ].whereType<String>().toList();
+    return partes.isEmpty ? null : partes.join(' ');
+  }
+
   /// Primer mensaje legible de una respuesta de error de DRF, o `null`.
   static String? extractMessage(Object? data) {
     if (data is! Map) return null;
 
-    String? clean(Object? value) {
-      final text = value?.toString().trim();
-      if (text == null || text.isEmpty || text.length > _maxLength) return null;
-      return text;
-    }
-
-    String? first(Object? value) {
-      if (value is List && value.isNotEmpty) return clean(value.first);
-      if (value is String) return clean(value);
-      return null;
-    }
-
-    return first(data['detail']) ??
-        first(data['non_field_errors']) ??
-        data.values.map(first).firstWhere((m) => m != null, orElse: () => null);
+    return _first(data['detail']) ??
+        _first(data['non_field_errors']) ??
+        data.values.map(_first).firstWhere((m) => m != null, orElse: () => null);
   }
 }

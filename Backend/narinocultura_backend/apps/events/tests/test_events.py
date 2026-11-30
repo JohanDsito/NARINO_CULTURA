@@ -80,6 +80,27 @@ class EventCrudTests(EventTestCase):
         self.assertEqual(r.status_code, 400)
         r = self.as_user(self.artist).patch(f"{URL}{self.pending.id}/", {"is_published": True}, format="json")
         self.assertEqual(r.status_code, 400)
+        self.assertEqual(r.data["is_published"], ["Los artistas no pueden publicar eventos directamente."])
+
+    def test_artist_edits_own_pending_event(self):
+        r = self.as_user(self.artist).patch(f"{URL}{self.pending.id}/", {"title": "Nuevo nombre"}, format="json")
+        self.assertEqual(r.status_code, 200)
+        self.pending.refresh_from_db()
+        self.assertEqual(self.pending.title, "Nuevo nombre")
+        self.assertFalse(self.pending.is_published)
+
+    def test_artist_cannot_edit_own_published_event(self):
+        approved = EventFactory(organizer=self.artist, is_published=True)
+        r = self.as_user(self.artist).patch(f"{URL}{approved.id}/", {"title": "Otro"}, format="json")
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(r.data["non_field_errors"], ["Solo puedes editar tus eventos mientras están en revisión."])
+        approved.refresh_from_db()
+        self.assertNotEqual(approved.title, "Otro")
+
+    def test_artist_deletes_own_published_event(self):
+        approved = EventFactory(organizer=self.artist, is_published=True)
+        self.assertEqual(self.as_user(self.artist).delete(f"{URL}{approved.id}/").status_code, 204)
+        self.assertFalse(Event.objects.filter(id=approved.id).exists())
 
     def test_buyer_cannot_create_event(self):
         self.assertEqual(self.as_user(self.buyer).post(URL, self.payload(), format="json").status_code, 403)

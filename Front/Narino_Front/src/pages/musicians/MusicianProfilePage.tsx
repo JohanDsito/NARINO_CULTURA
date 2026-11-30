@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { UserPlus, UserCheck, Globe, ArrowLeft, ExternalLink, Music2 } from 'lucide-react'
@@ -9,15 +9,19 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { PageLoader } from '@/components/layout/page-loader'
+import { MusicianReviews } from '@/components/musician/musician-reviews'
+import type { MusicianProfile } from '@/types'
 import { useAuthStore } from '@/store/authStore'
+import { useWorkViewCounter } from '@/hooks/useWorkViewCounter'
 import { ROUTES } from '@/constants/routes'
 import { AGGREGATION_TYPE_LABELS, MUSICAL_WORK_TYPE_LABELS } from '@/constants/labels'
+import { ProfileStat, SocialLinks } from '@/components/profile/public-profile'
 
 export default function MusicianProfilePage() {
   const { slug } = useParams<{ slug: string }>()
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
   const queryClient = useQueryClient()
-  const [isFollowing, setIsFollowing] = useState(false)
+  const countView = useWorkViewCounter()
 
   const { data: musician, isLoading, isError } = useQuery({
     queryKey: ['musician', slug],
@@ -32,11 +36,15 @@ export default function MusicianProfilePage() {
   })
 
   const followMutation = useMutation({
-    mutationFn: () => followMusician(slug!),
-    onSuccess: (res) => {
-      setIsFollowing((v) => !v)
+    // El slug viaja con la petición: si se cambia de músico mientras responde, el resultado se guarda en el músico correcto
+    mutationFn: (target: string) => followMusician(target),
+    onSuccess: (res, target) => {
+      // El estado nuevo lo dice el servidor (`following`) y se guarda en el perfil de ESTE músico (por slug)
+      queryClient.setQueryData<MusicianProfile>(['musician', target], (old) =>
+        old && { ...old, is_following: res.following },
+      )
       toast.success(res.detail)
-      void queryClient.invalidateQueries({ queryKey: ['musician', slug] })
+      void queryClient.invalidateQueries({ queryKey: ['musician', target] })
     },
     onError: () => toast.error('No se pudo actualizar el seguimiento.'),
   })
@@ -54,6 +62,7 @@ export default function MusicianProfilePage() {
     )
   }
 
+  const isFollowing = musician.is_following ?? false
   const youtubeWorks = works.filter((w) => w.youtube_url && w.work_type === 'VIDEO')
   const audioWorks = works.filter((w) => w.work_type !== 'VIDEO')
   const hasWorks = works.length > 0
@@ -90,13 +99,7 @@ export default function MusicianProfilePage() {
       hover: 'hover:text-azul',
       extra: <ExternalLink size={11} className="opacity-60" />,
     },
-  ].filter(Boolean) as {
-    href: string
-    label: string
-    icon: ReactNode
-    hover: string
-    extra?: ReactNode
-  }[]
+  ]
 
   return (
     <div className="min-h-screen pt-16">
@@ -176,29 +179,13 @@ export default function MusicianProfilePage() {
             )}
 
             {/* Social links */}
-            {socialLinks.length > 0 && (
-              <div className="flex flex-wrap gap-x-5 gap-y-2.5 mb-6">
-                {socialLinks.map((link) => (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`flex items-center gap-1.5 no-underline text-text-secondary font-body text-[13px] transition-colors ${link.hover}`}
-                  >
-                    {link.icon}
-                    {link.label}
-                    {link.extra}
-                  </a>
-                ))}
-              </div>
-            )}
+            <SocialLinks links={socialLinks} />
 
             {/* Actions */}
             {isAuthenticated && (
               <Button
                 variant={isFollowing ? 'secondary' : 'primary'}
-                onClick={() => followMutation.mutate()}
+                onClick={() => followMutation.mutate(slug!)}
                 disabled={followMutation.isPending}
                 className="gap-2"
               >
@@ -211,24 +198,8 @@ export default function MusicianProfilePage() {
 
           {/* Stats column */}
           <div className="flex md:flex-col gap-6 md:gap-4 md:text-right text-center flex-none">
-            <div>
-              <p className="font-display font-bold text-azul leading-none" style={{ fontSize: '2rem' }}>
-                {musician.followers_count}
-              </p>
-              <p className="font-body text-text-muted text-[11px] mt-0.5 uppercase tracking-wide">
-                Seguidores
-              </p>
-            </div>
-            {hasWorks && (
-              <div>
-                <p className="font-display font-bold text-azul leading-none" style={{ fontSize: '2rem' }}>
-                  {works.length}
-                </p>
-                <p className="font-body text-text-muted text-[11px] mt-0.5 uppercase tracking-wide">
-                  Obras
-                </p>
-              </div>
-            )}
+            <ProfileStat value={musician.followers_count} label="Seguidores" colorClass="text-azul" />
+            {hasWorks && <ProfileStat value={works.length} label="Obras" colorClass="text-azul" />}
           </div>
         </div>
       </section>
@@ -293,6 +264,7 @@ export default function MusicianProfilePage() {
                             href={work.youtube_url}
                             target="_blank"
                             rel="noopener noreferrer"
+                            onClick={() => countView(work.id)}
                             className="flex items-center gap-2 p-4 text-azul hover:underline font-body text-sm"
                           >
                             <FaYoutube size={18} /> {work.title}
@@ -411,6 +383,7 @@ export default function MusicianProfilePage() {
                                     href={link.href}
                                     target="_blank"
                                     rel="noopener noreferrer"
+                                    onClick={() => countView(work.id)}
                                     className={`flex items-center gap-1 font-body text-[12px] text-text-muted no-underline transition-colors ${link.color}`}
                                   >
                                     {link.icon}
@@ -429,6 +402,10 @@ export default function MusicianProfilePage() {
             )}
           </div>
         )}
+
+        <div className="mt-14">
+          <MusicianReviews slug={slug!} musicianName={musician.artistic_name} average={musician.average_rating} />
+        </div>
       </div>
     </div>
   )

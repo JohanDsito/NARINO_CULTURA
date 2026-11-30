@@ -9,6 +9,9 @@ import 'package:narino_cultura/core/router/app_router.dart';
 import 'package:narino_cultura/core/router/main_shell.dart';
 import 'package:narino_cultura/core/theme/app_theme.dart';
 import 'package:narino_cultura/features/auth/presentation/providers/auth_guard_provider.dart';
+import 'package:narino_cultura/features/auctions/domain/auction_model.dart';
+import 'package:narino_cultura/features/events/domain/event_model.dart';
+import 'package:narino_cultura/features/musicians/domain/musical_work_model.dart';
 import 'package:narino_cultura/shared/widgets/design/design.dart';
 
 import '../../support/cobd_harness.dart';
@@ -77,6 +80,7 @@ void main() {
       final r = await abrir(tester);
       expect(await ir(tester, r, '/register'), '/register');
       expect(await ir(tester, r, '/forgot-password'), '/forgot-password');
+      expect(await ir(tester, r, '/reset-password'), '/reset-password');
       r.go('/verify-email-pending', extra: 'ana@correo.co');
       await cobdAsentar(tester, pasos: 12);
       expect(ruta(r), '/verify-email-pending');
@@ -171,7 +175,6 @@ void main() {
       '/auctions/9',
       '/events',
       '/events/new',
-      '/events/notification-preferences',
       '/events/3',
       '/chatbot',
       '/musicians',
@@ -182,13 +185,12 @@ void main() {
       '/profile',
       '/profile/edit',
       '/profile/following',
-      '/profile/change-email',
-      '/profile/sessions',
       '/profile/password',
       '/profile/delete-account',
       '/profile/stats',
       '/profile/privacy',
       '/artistas/5',
+      '/artists',
     ];
 
     for (final destino in rutas) {
@@ -198,6 +200,80 @@ void main() {
         expect(await ir(tester, r, destino), Uri.parse(destino).path);
       });
     }
+
+    testWidgets('editar una obra musical recibe la obra por extra', (tester) async {
+      conSesion();
+      final r = await abrir(tester);
+      r.go('/musicians/works/w1/edit',
+          extra: MusicalWorkModel(
+              id: 'w1', title: 'Mi obra', createdAt: DateTime(2025, 1, 1)));
+      await cobdAsentar(tester, pasos: 12);
+      expect(ruta(r), '/musicians/works/w1/edit');
+    });
+
+    testWidgets('editar una subasta recibe la subasta por extra', (tester) async {
+      conSesion();
+      final r = await abrir(tester);
+      r.go('/auctions/a1/edit',
+          extra: AuctionModel(
+            id: 'a1',
+            obraId: 'o1',
+            obraTitulo: 'Obra',
+            artistaNombre: 'Ana',
+            imagenUrl: null,
+            precioBase: 1000,
+            precioActual: 1000,
+            totalPujas: 0,
+            fechaInicio: DateTime(2030, 1, 1),
+            fechaCierre: DateTime(2030, 1, 8),
+            estado: 'pendiente',
+            ganadorNombre: null,
+            ultimasPujas: const [],
+          ));
+      await cobdAsentar(tester, pasos: 12);
+      expect(ruta(r), '/auctions/a1/edit');
+    });
+
+    testWidgets('editar una subasta sin la subasta vuelve a Subastas',
+        (tester) async {
+      conSesion();
+      final r = await abrir(tester);
+      expect(await ir(tester, r, '/auctions/a1/edit'), '/auctions');
+    });
+
+    testWidgets('editar un evento recibe el evento por extra', (tester) async {
+      conSesion();
+      final r = await abrir(tester);
+      r.go('/events/e1/edit',
+          extra: EventModel(
+            id: 'e1',
+            nombre: 'Noche de Sones',
+            tipo: 'concierto',
+            fecha: DateTime(2030, 1, 1, 19),
+            lugar: 'Teatro Imperial',
+            artistasRelacionados: const [],
+            esDestacado: false,
+            esPasado: false,
+            estaSuscrito: false,
+            publicado: false,
+          ));
+      await cobdAsentar(tester, pasos: 12);
+      expect(ruta(r), '/events/e1/edit');
+    });
+
+    testWidgets('editar un evento sin el evento vuelve a Eventos',
+        (tester) async {
+      conSesion();
+      final r = await abrir(tester);
+      expect(await ir(tester, r, '/events/e1/edit'), '/events');
+    });
+
+    testWidgets('editar una obra musical sin la obra vuelve a Músicos',
+        (tester) async {
+      conSesion();
+      final r = await abrir(tester);
+      expect(await ir(tester, r, '/musicians/works/w1/edit'), '/musicians');
+    });
 
     testWidgets('el detalle de obra recibe la obra por extra', (tester) async {
       conSesion();

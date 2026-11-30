@@ -102,6 +102,8 @@ class CobdRepoMusicos extends MusicianRepository {
   Object? errorSeguir;
   Object? errorResena;
   Object? errorObra;
+  Object? errorEditarObra;
+  Object? errorBorrarObra;
   Object? errorGuardarPerfil;
   Object? errorGeneros;
 
@@ -119,6 +121,12 @@ class CobdRepoMusicos extends MusicianRepository {
   final List<String> seguidos = [];
   final List<({String slug, int rating, String? comment})> resenasEnviadas = [];
   final List<Map<String, dynamic>> obrasEnviadas = [];
+  final List<Map<String, dynamic>> obrasEditadas = [];
+  final List<String> obrasBorradas = [];
+
+  /// Vistas registradas, y el error con que falla registrarlas (null = funciona).
+  final List<String> vistas = [];
+  Object? errorVista;
   final List<Map<String, Object?>> perfilesGuardados = [];
 
   @override
@@ -154,6 +162,27 @@ class CobdRepoMusicos extends MusicianRepository {
     if (errorObra != null) throw errorObra!;
     obrasEnviadas.add({'slug': slug, ...payload});
     return cobdObra(title: payload['title'] as String);
+  }
+
+  @override
+  Future<MusicalWorkModel> updateWork(
+      String id, Map<String, dynamic> payload) async {
+    if (errorEditarObra != null) throw errorEditarObra!;
+    obrasEditadas.add({'id': id, ...payload});
+    return cobdObra(id: id, title: payload['title'] as String);
+  }
+
+  @override
+  Future<void> registerWorkView(String id) async {
+    vistas.add(id);
+    if (errorVista != null) throw errorVista!;
+  }
+
+  @override
+  Future<void> deleteWork(String id) async {
+    if (errorBorrarObra != null) throw errorBorrarObra!;
+    obrasBorradas.add(id);
+    obras = [for (final o in obras) if (o.id != id) o];
   }
 
   @override

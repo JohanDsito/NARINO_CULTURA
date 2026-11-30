@@ -10,9 +10,8 @@ abstract final class ApiConstants {
   static const String logout = '/api/v1/auth/logout/';
   static const String resendVerification = '/api/v1/auth/resend-verification/';
   static const String forgotPassword = '/api/v1/auth/password-reset/';
-  static const String changeEmail = '/api/v1/auth/change-email/';
-  static const String activeSessions = '/api/v1/auth/sessions/';
-  static const String sessionDetail = '/api/v1/auth/sessions/{id}/';
+  static const String passwordResetConfirm =
+      '/api/v1/auth/password-reset/confirm/';
   static const String deleteAccount = '/api/v1/auth/delete-account/';
   static const String mePassword = '/api/v1/users/me/password/';
 
@@ -26,9 +25,13 @@ abstract final class ApiConstants {
   // Artistas
   static const String artists = '/api/v1/artists/';
   static const String artistMe = '/api/v1/artists/me/';
-  static const String artistDetail = '/api/v1/artists/{id}/';
-  static const String profileById = '/api/v1/artists/{id}/';
-  static const String artistFollow = '/api/v1/artists/{id}/follow/';
+  static const String artistDetail = '/api/v1/artists/{slug}/';
+  static const String profileById = '/api/v1/artists/{slug}/';
+  static const String artistFollow = '/api/v1/artists/{slug}/follow/';
+
+  /// Página pública para compartir una obra (la sirve el backend, con vista previa para redes).
+  static String compartirObra(String id) =>
+      '${EnvConstants.backendOrigin}/compartir/obras/$id/';
 
   // Obras
   static const String artworks = '/api/v1/artworks/';
@@ -53,11 +56,13 @@ abstract final class ApiConstants {
   static const String auctions = '/api/v1/auctions/';
   static const String auctionBid = '/api/v1/auctions/{id}/bid/';
   static const String auctionDetail = '/api/v1/auctions/{id}/';
-  static const String auctionCancel = '/api/v1/auctions/{id}/cancel/';
 
   // Eventos
   static const String events = '/api/v1/events/';
   static const String eventDetail = '/api/v1/events/{id}/';
+  /// Lee un afiche con IA (multipart, campo `flyer`) y devuelve una sugerencia.
+  static const String eventExtractFromFlyer =
+      '/api/v1/events/extract-from-flyer/';
   static const String eventRegister = '/api/v1/events/{id}/register/';
 
   // Músicos
@@ -68,6 +73,9 @@ abstract final class ApiConstants {
   static const String musicianFollow = '/api/v1/musicians/{slug}/follow/';
   static const String musicianWorks = '/api/v1/musicians/{slug}/works/';
   static const String musicianAddWork = '/api/v1/musicians/{slug}/works/add/';
+  /// Obra musical propia: `PATCH` para editarla y `DELETE` para borrarla.
+  static const String musicianWorkDetail = '/api/v1/musicians/works/{id}/';
+  static const String musicianWorkView = '/api/v1/musicians/works/{id}/view/';
   static const String musicianReviews = '/api/v1/musicians/{slug}/reviews/';
 
   // Descubrimiento musical
@@ -76,10 +84,6 @@ abstract final class ApiConstants {
 
   // Inteligencia Artificial
   static const String aiChat = '/api/v1/chat/';
-  static const String aiRecommendations = '/api/v1/ai/recommendations/';
-  static const String aiEventRecommendations =
-      '/api/v1/ai/event-recommendations/';
-  static const String aiArtistStats = '/api/v1/ai/artist-stats/';
 
   // Notificaciones
   static const String notifications = '/api/v1/notifications/';
@@ -88,8 +92,6 @@ abstract final class ApiConstants {
       '/api/v1/notifications/read-all/';
   static const String notificationsUnreadCount =
       '/api/v1/notifications/unread-count/';
-  static const String eventNotificationPreferences =
-      '/api/v1/notifications/event-preferences/';
 
   // WebSocket
   static String get auctionWsBase => EnvConstants.auctionWsBaseUrl;

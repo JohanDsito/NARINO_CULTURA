@@ -13,7 +13,7 @@ void main() {
     addTearDown(c.dispose);
     c.read(themeModeProvider);
     await Future<void>.delayed(Duration.zero);
-    expect(c.read(themeModeProvider), ThemeMode.dark);
+    expect(c.read(themeModeProvider), ThemeMode.system);
   });
 
   test('si el llavero falla al guardar, el cambio aplica igual en la sesión',

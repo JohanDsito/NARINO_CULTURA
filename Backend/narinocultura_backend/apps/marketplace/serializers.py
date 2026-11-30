@@ -132,13 +132,8 @@ class SaleSerializer(serializers.ModelSerializer):
 
 
 class CheckoutSerializer(serializers.Serializer):
-    order_type = serializers.ChoiceField(choices=Order.Type.choices, default=Order.Type.COMPRA_DIRECTA)
-
-    def validate(self, attrs):
-        order_type = attrs["order_type"]
-        if order_type not in {Order.Type.COMPRA_DIRECTA, Order.Type.SUBASTA}:
-            raise serializers.ValidationError("Tipo de orden inválido.")
-        return attrs
+    # El carrito solo compra directo: las órdenes de subasta las crea el cierre de la subasta, con su plazo de pago
+    order_type = serializers.ChoiceField(choices=[Order.Type.COMPRA_DIRECTA], default=Order.Type.COMPRA_DIRECTA)
 
 
 class CheckoutResultSerializer(serializers.Serializer):

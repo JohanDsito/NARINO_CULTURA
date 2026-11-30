@@ -9,17 +9,23 @@ on:
     branches: [main, develop]
     paths:
       - "narino_mobile/**"
+      # Las pruebas del glosario y de los tokens leen estos documentos (fuente común con la web)
+      - "docs/GLOSARIO.md"
+      - "docs/TOKENS_VISUALES.md"
       - ".github/workflows/mobile-ci.yml"
   push:
     branches: [main, develop]
     paths:
       - "narino_mobile/**"
+      # Las pruebas del glosario y de los tokens leen estos documentos (fuente común con la web)
+      - "docs/GLOSARIO.md"
+      - "docs/TOKENS_VISUALES.md"
       - ".github/workflows/mobile-ci.yml"
   workflow_dispatch:
 
 concurrency:
-  group: mobile-ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: mobile-ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 defaults:
   run:
@@ -43,7 +49,9 @@ jobs:
       - name: flutter analyze
         run: flutter analyze
       - name: flutter test
-        # Los generadores de capturas de test/_preview se saltan solos sin --dart-define=OUT
+        # Las capturas de diseño viven en test/_preview/*_captura.dart: `flutter test` no las
+        # descubre (no terminan en _test.dart); se generan a mano con
+        # `flutter test test/_preview/<pantalla>_captura.dart --dart-define=OUT=...`
         run: flutter test
 
   apk:

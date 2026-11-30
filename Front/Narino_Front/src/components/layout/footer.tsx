@@ -31,8 +31,7 @@ export function Footer() {
               Nariño Cultura
             </p>
             <p className="max-w-md text-sm text-text-secondary">
-              Ecosistema cultural y artístico del departamento de Nariño,
-              Colombia.
+              Plataforma cultural de Nariño: obras, subastas, eventos y música de artistas nariñenses.
             </p>
           </div>
 
@@ -44,7 +43,7 @@ export function Footer() {
               Artistas
             </Link>
             <Link to="/artworks" className="text-text-secondary hover:text-azul">
-              Obras
+              Catálogo
             </Link>
             <Link to="/events" className="text-text-secondary hover:text-azul">
               Eventos
@@ -53,7 +52,7 @@ export function Footer() {
               to="/marketplace"
               className="text-text-secondary hover:text-azul"
             >
-              Marketplace
+              Tienda
             </Link>
             <Link to="/privacidad" className="text-text-secondary hover:text-azul">
               Política de privacidad

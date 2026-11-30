@@ -1,12 +1,14 @@
+import '../../../../../core/utils/money.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/theme/nc_theme.dart';
+import '../../../../../core/utils/glosario.dart';
 import '../../../../../shared/widgets/design/design.dart';
 import '../../../domain/artwork_model.dart';
-import '../catalog_screen/artwork_card.dart' show formatPrecioCOP;
 import 'my_artwork_menu.dart';
+import '../../widgets/obra_ui/acento_estado_obra.dart';
 
 /// Tarjeta de una obra propia con menú de acciones (editar, subastar,
 /// eliminar). Subastar solo aplica a obras disponibles; eliminar, a disponibles e
@@ -31,14 +33,8 @@ class MyArtworkCard extends StatelessWidget {
     final image = artwork.imagenes.isNotEmpty ? artwork.imagenes.first : null;
     final puedeSubastar = artwork.estado == 'disponible';
     final puedeEliminar = puedeSubastar || artwork.estado == 'inactiva';
-    final labelInfo = switch (artwork.estado) {
-      'en_subasta' => ('En subasta', nc.subastas),
-      'vendida' => ('Vendida', nc.tomateA),
-      'inactiva' => ('Inactiva', nc.azulA),
-      _ => ('Disponible', nc.successA),
-    };
-    final String label = labelInfo.$1;
-    final NcAccent accent = labelInfo.$2;
+    final String label = Glosario.obraEtiqueta(artwork.estado);
+    final NcAccent accent = acentoEstadoObra(nc, artwork.estado);
 
     final fallback = DecoratedBox(
       decoration: BoxDecoration(
@@ -134,7 +130,7 @@ class MyArtworkCard extends StatelessWidget {
                   const SizedBox(height: 6),
                   Text(
                     artwork.precio != null
-                        ? formatPrecioCOP(artwork.precio!)
+                        ? formatCOP(artwork.precio!)
                         : 'En exhibición',
                     style: artwork.precio != null
                         ? AppTypography.labelSemiBold(color: nc.tienda.ink)

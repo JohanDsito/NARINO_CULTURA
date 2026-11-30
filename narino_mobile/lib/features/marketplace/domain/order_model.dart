@@ -1,3 +1,4 @@
+import '../../../core/utils/money.dart';
 import 'order_item_model.dart';
 
 export 'order_item_model.dart';
@@ -64,9 +65,6 @@ class OrderModel {
   bool get isReembolsado => estado == 'reembolsado';
 
   String get totalFormateado {
-    final n = total
-        .toStringAsFixed(0)
-        .replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]}.');
-    return '\$$n COP';
+    return '${formatCOP(total)} COP';
   }
 }

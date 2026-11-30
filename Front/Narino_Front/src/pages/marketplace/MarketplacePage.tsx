@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/card'
 import { ArtworkImage } from '@/components/artworks/artwork-image'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { AUCTION_STATUS } from '@/constants/labels'
 import { ROUTES } from '@/constants/routes'
 import { formatCurrency } from '@/utils'
 
@@ -128,7 +129,7 @@ export default function MarketplacePage() {
               <Link key={auction.id} to={ROUTES.AUCTION_DETAIL(auction.id)} className="no-underline">
                 <Card className="p-5 hover:shadow-card transition-shadow group">
                   <div className="flex items-center justify-between mb-3">
-                    <Badge variant="tomate">En curso</Badge>
+                    <Badge variant="tomate">{AUCTION_STATUS.ACTIVA.label}</Badge>
                     <Gavel size={18} className="text-text-muted group-hover:text-oro transition-colors" />
                   </div>
                   <p className="font-body text-text-muted text-[11px] uppercase tracking-widest mb-1">Puja actual</p>

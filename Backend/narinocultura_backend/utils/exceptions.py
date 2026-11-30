@@ -21,3 +21,14 @@ class PaymentInProgressError(APIException):
         "Intenta de nuevo en unas horas, cuando el pago se confirme o venza el plazo para pagar."
     )
     default_code = "payment_in_progress"
+
+
+class AuctionInProgressError(APIException):
+    """La obra tiene una subasta viva (activa, o adjudicada sin pagar): no se puede eliminar todavía."""
+
+    status_code = 409
+    default_detail = (
+        "La obra tiene una subasta activa o adjudicada sin pagar: ciérrala o espera a que se resuelva "
+        "antes de eliminarla."
+    )
+    default_code = "auction_in_progress"

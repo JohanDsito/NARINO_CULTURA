@@ -41,7 +41,7 @@ void main() {
   group('faseLabel', () {
     test('cada fase tiene su etiqueta en español', () {
       expect({for (final f in FaseSubasta.values) f: faseLabel(f)}, {
-        FaseSubasta.pendiente: 'Esperando aprobación',
+        FaseSubasta.pendiente: 'En revisión',
         FaseSubasta.programada: 'Próximamente',
         FaseSubasta.enVivo: 'En vivo',
         FaseSubasta.cerrada: 'Finalizada',

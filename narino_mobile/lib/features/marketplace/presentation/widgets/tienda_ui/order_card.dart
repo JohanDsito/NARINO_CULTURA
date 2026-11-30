@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/theme/nc_theme.dart';
+import '../../../../../core/utils/glosario.dart';
 import '../../../../../core/utils/money.dart';
 import '../../../../../shared/widgets/design/design.dart';
 import '../../../domain/order_model.dart';
@@ -34,13 +35,7 @@ const _meses = [
 String fechaCorta(DateTime d) => '${d.day} ${_meses[d.month - 1]} ${d.year}';
 
 /// Etiqueta en lenguaje claro para el estado interno de la orden.
-String estadoOrdenLabel(String estado) => switch (estado) {
-      'completado' => 'Pagada',
-      'pendiente' => 'Pendiente de pago',
-      'fallido' => 'Cancelada',
-      'reembolsado' => 'Reembolsada',
-      _ => 'Pendiente',
-    };
+String estadoOrdenLabel(String estado) => Glosario.pedidoEtiqueta(estado);
 
 IconData estadoOrdenIcon(String estado) => switch (estado) {
       'completado' => Icons.check_circle_rounded,

@@ -120,6 +120,18 @@ class OwnMusicalWorksTests(APITestCase):
         work.refresh_from_db()
         self.assertEqual(work.views_count, 3)
 
+    def test_register_view_counts_works_of_other_musicians(self):
+        other = MusicalWorkFactory(views_count=0)
+        self.assertEqual(self.client.post(f"{self.URL}{other.id}/view/").status_code, 200)
+        other.refresh_from_db()
+        self.assertEqual(other.views_count, 1)
+
+    def test_register_view_unknown_or_invalid_id_is_404(self):
+        for pk in ("00000000-0000-0000-0000-000000000000", "no-es-un-uuid"):
+            response = self.client.post(f"{self.URL}{pk}/view/")
+            self.assertEqual(response.status_code, 404, pk)
+            self.assertEqual(response.data["detail"], "Obra no encontrada.")
+
     def test_requires_authentication(self):
         self.client.force_authenticate(user=None)
         self.assertEqual(self.client.get(self.URL).status_code, 401)
@@ -135,11 +147,29 @@ class MusicianReviewApiTests(APITestCase):
         self.assertEqual(response.status_code, 401)
         self.assertFalse(MusicianReview.objects.exists())
 
-    def test_reviewer_name_falls_back_to_email(self):
+    def test_reviewer_name_never_exposes_the_email(self):
         reviewer = UserFactory(first_name="", last_name="")
         MusicianReview.objects.create(musician=self.profile, reviewer=reviewer, rating=4)
         response = self.client.get(self.url)
-        self.assertEqual(response.data[0]["reviewer_name"], reviewer.email)
+        self.assertEqual(response.data[0]["reviewer_name"], "Persona de la comunidad")
+        self.assertNotIn(reviewer.email, str(response.data))
+
+    def test_reviewer_name_is_first_name_and_initial(self):
+        reviewer = UserFactory(first_name="Ana", last_name="Pérez Rosero")
+        MusicianReview.objects.create(musician=self.profile, reviewer=reviewer, rating=5)
+        response = self.client.get(self.url)
+        self.assertEqual(response.data[0]["reviewer_name"], "Ana P.")
+        self.assertNotIn("Rosero", str(response.data))
+
+    def test_is_mine_marks_the_reviews_of_the_current_user(self):
+        mine = UserFactory()
+        MusicianReview.objects.create(musician=self.profile, reviewer=mine, rating=5)
+        MusicianReview.objects.create(musician=self.profile, reviewer=UserFactory(), rating=3)
+        self.client.force_authenticate(mine)
+        flags = sorted(r["is_mine"] for r in self.client.get(self.url).data)
+        self.assertEqual(flags, [False, True])
+        self.client.force_authenticate(None)
+        self.assertEqual([r["is_mine"] for r in self.client.get(self.url).data], [False, False])
 
     def test_social_stats_are_computed_without_annotations(self):
         reviewer = UserFactory()

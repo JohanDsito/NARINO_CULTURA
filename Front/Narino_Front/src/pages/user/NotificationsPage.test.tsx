@@ -13,6 +13,7 @@ import NotificationsPage from '@/pages/user/NotificationsPage'
 import { useAuthStore } from '@/store/authStore'
 import { renderWithProviders } from '@/test/render'
 import type { AppNotification, PaginatedResponse } from '@/types'
+import { findButton, getButton } from '@/test/queries'
 
 vi.mock('@/api/notifications.api', () => ({
   listNotifications: vi.fn(),
@@ -116,7 +117,7 @@ describe('NotificationsPage', () => {
 
   it('marca todas como leídas', async () => {
     renderPage()
-    const boton = await screen.findByRole('button', { name: /marcar todas como leídas/i })
+    const boton = await findButton(/marcar todas como leídas/i)
     await waitFor(() => expect(boton).toBeEnabled())
     fireEvent.click(boton)
     await waitFor(() => expect(mockedMarkAll).toHaveBeenCalled())
@@ -126,7 +127,7 @@ describe('NotificationsPage', () => {
     mockedUnread.mockResolvedValue(0)
     renderPage()
     await screen.findByText('Pago confirmado')
-    expect(screen.getByRole('button', { name: /marcar todas como leídas/i })).toBeDisabled()
+    expect(getButton(/marcar todas como leídas/i)).toBeDisabled()
   })
 
   it('carga más avisos cuando hay otra página', async () => {
@@ -135,7 +136,7 @@ describe('NotificationsPage', () => {
       params?.page === 2 ? page([otra]) : page([SIN_LEER], 'http://api/notifications/?page=2'),
     )
     renderPage()
-    fireEvent.click(await screen.findByRole('button', { name: 'Cargar más' }))
+    fireEvent.click(await findButton('Cargar más'))
     expect(await screen.findByText('Te superaron en una subasta')).toBeInTheDocument()
     expect(mockedList).toHaveBeenLastCalledWith({ unread: false, page: 2 })
   })
@@ -149,7 +150,51 @@ describe('NotificationsPage', () => {
   it('permite reintentar si falla la carga', async () => {
     mockedList.mockRejectedValueOnce(new Error('sin red'))
     renderPage()
-    fireEvent.click(await screen.findByRole('button', { name: 'Reintentar' }))
+    fireEvent.click(await findButton('Reintentar'))
     expect(await screen.findByText('Tu evento está por empezar')).toBeInTheDocument()
+  })
+
+  it('muestra los avisos de obra con su etiqueta y los enlaces que manda el backend', async () => {
+    mockedList.mockResolvedValue(
+      page([
+        notification({
+          id: 'a1',
+          type: 'ARTWORK_APPROVED',
+          title: 'Nueva obra de un artista que sigues',
+          body: '«Volcán» ya está disponible en el catálogo.',
+          data: { artwork_id: 'o1', url: '/artworks/o1' },
+        }),
+        notification({
+          id: 'a2',
+          type: 'ARTWORK_PRICE_DROP',
+          title: 'Una obra de tus favoritos bajó de precio',
+          body: '«Volcán» bajó de $500.000 a $410.000.',
+          data: { artwork_id: 'o1', old_price: '500000', new_price: '410000', url: '/artworks/o1' },
+        }),
+        notification({
+          id: 'a3',
+          type: 'ARTWORK_REJECTED',
+          title: 'Tu obra no fue aprobada',
+          body: '«Volcán» no fue aprobada. Motivo: foto borrosa',
+          data: { artwork_id: 'o1', reason: 'foto borrosa', url: '/dashboard/artworks' },
+        }),
+      ]),
+    )
+    renderPage()
+    expect(await screen.findByText('Nueva obra de un artista que sigues')).toBeInTheDocument()
+    expect(screen.getByText('Obra nueva')).toBeInTheDocument()
+    expect(screen.getByText('Bajada de precio')).toBeInTheDocument()
+    expect(screen.getByText('Obra no aprobada')).toBeInTheDocument()
+    expect(screen.getByText('«Volcán» bajó de $500.000 a $410.000.')).toBeInTheDocument()
+    expect(screen.getByText('«Volcán» no fue aprobada. Motivo: foto borrosa')).toBeInTheDocument()
+  })
+
+  it('un tipo de aviso desconocido usa la etiqueta genérica y no rompe la página', async () => {
+    mockedList.mockResolvedValue(
+      page([notification({ id: 'x1', type: 'TIPO_NUEVO', title: 'Algo nuevo', body: 'Un aviso de una versión futura.' })]),
+    )
+    renderPage()
+    expect(await screen.findByText('Algo nuevo')).toBeInTheDocument()
+    expect(screen.getByText('Aviso')).toBeInTheDocument()
   })
 })

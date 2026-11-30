@@ -1,11 +1,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { AxiosError, type AxiosResponse } from 'axios'
 
 import { deleteAdminUser, listAdminUsers, updateAdminUser, type AdminUserListItem } from '@/api/admin.api'
 import AdminUsersPage from '@/pages/admin/AdminUsersPage'
 import { useAuthStore } from '@/store/authStore'
 import { renderWithProviders } from '@/test/render'
+import { findButton, getButton } from '@/test/queries'
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }))
 vi.mock('sonner', () => ({ toast }))
@@ -43,7 +44,7 @@ describe('AdminUsersPage: eliminación, búsqueda y estados', () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true)
     renderWithProviders(<AdminUsersPage />)
     await screen.findByText('Ana Mora')
-    fireEvent.click(screen.getByRole('button', { name: /Eliminar/ }))
+    fireEvent.click(getButton(/Eliminar/))
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Hay un pago en curso por una de las obras: no se puede eliminar todavía. Intenta de nuevo en unas horas.'))
     expect(toast.success).not.toHaveBeenCalled()
   })
@@ -53,7 +54,7 @@ describe('AdminUsersPage: eliminación, búsqueda y estados', () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
     renderWithProviders(<AdminUsersPage />)
     await screen.findByText('Ana Mora')
-    const deleteButton = screen.getByRole('button', { name: /Eliminar/ })
+    const deleteButton = getButton(/Eliminar/)
     fireEvent.click(deleteButton)
     expect(confirm).toHaveBeenCalled()
     expect(mockedDelete).not.toHaveBeenCalled()
@@ -68,22 +69,38 @@ describe('AdminUsersPage: eliminación, búsqueda y estados', () => {
     mockedDelete.mockRejectedValue(new Error('El usuario tiene ventas'))
     vi.spyOn(window, 'confirm').mockReturnValue(true)
     renderWithProviders(<AdminUsersPage />)
-    fireEvent.click(await screen.findByRole('button', { name: /Eliminar/ }))
+    fireEvent.click(await findButton(/Eliminar/))
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('El usuario tiene ventas'))
   })
 
-  it('busca por correo o por nombre y avisa cuando no hay resultados', async () => {
+  it('la búsqueda va al servidor (recortada y sin una petición por tecla) y avisa cuando no hay resultados', async () => {
+    const all = await mockedList()
+    // El servidor responde solo con quienes coinciden; aquí se imita su búsqueda por palabras
+    mockedList.mockImplementation(async (filters = {}) => {
+      const words = (filters.search ?? '').toLowerCase().split(/\s+/).filter(Boolean)
+      return all.filter((u) =>
+        words.every((w) => [u.email, u.first_name, u.last_name].some((f) => f.toLowerCase().includes(w))),
+      )
+    })
     renderWithProviders(<AdminUsersPage />)
     await screen.findByText('Ana Mora')
     const search = screen.getByLabelText('Buscar usuarios')
-    fireEvent.change(search, { target: { value: 'ANA@' } })
+    fireEvent.change(search, { target: { value: 'A' } })
+    fireEvent.change(search, { target: { value: '  ANA@ ' } })
+    await waitFor(() => expect(screen.getByText('1 usuario encontrado')).toBeInTheDocument())
+    expect(mockedList).toHaveBeenLastCalledWith({ role: undefined, is_active: undefined, search: 'ANA@' })
+    // La letra suelta "A" nunca llegó al servidor: se esperó a que dejara de escribir
+    expect(mockedList.mock.calls.some(([f]) => f?.search === 'A')).toBe(false)
     expect(screen.queryByText('Yo Admin')).not.toBeInTheDocument()
-    expect(screen.getByText('1 usuario encontrado')).toBeInTheDocument()
     fireEvent.change(search, { target: { value: 'yo adm' } })
-    expect(screen.getByText('(tú)')).toBeInTheDocument()
+    expect(await screen.findByText('(tú)')).toBeInTheDocument()
     expect(screen.getByText('yo@test.com', { selector: 'td' })).toBeInTheDocument()
     fireEvent.change(search, { target: { value: 'nadie' } })
-    expect(screen.getByText('Sin resultados para tu búsqueda.')).toBeInTheDocument()
+    expect(await screen.findByText('Sin resultados para tu búsqueda.')).toBeInTheDocument()
+    // Sin búsqueda vuelve la lista completa (la consulta inicial, que ya estaba en caché)
+    fireEvent.change(search, { target: { value: '' } })
+    expect(await screen.findByText('Ana Mora')).toBeInTheDocument()
+    expect(screen.getByText('(tú)')).toBeInTheDocument()
   })
 
   it('sin usuarios registrados muestra el mensaje de vacío y el plural', async () => {
@@ -93,10 +110,24 @@ describe('AdminUsersPage: eliminación, búsqueda y estados', () => {
     expect(screen.getByText('0 usuarios registrados')).toBeInTheDocument()
   })
 
-  it('si no carga el listado lo avisa', async () => {
-    mockedList.mockRejectedValue(new Error('x'))
-    renderWithProviders(<AdminUsersPage />)
-    expect(await screen.findByText(/No se pudo cargar el listado de usuarios/, undefined, { timeout: 8000 })).toBeInTheDocument()
+  it('si no carga el listado lo reintenta una vez y después lo avisa', async () => {
+    // La página reintenta una vez (retry: 1) y TanStack Query espera 1 s antes del reintento: el reloj es falso
+    vi.useFakeTimers()
+    try {
+      mockedList.mockRejectedValue(new Error('x'))
+      renderWithProviders(<AdminUsersPage />)
+      await act(() => vi.advanceTimersByTimeAsync(0))
+      expect(mockedList).toHaveBeenCalledTimes(1)
+      expect(screen.queryByText(/No se pudo cargar el listado de usuarios/)).not.toBeInTheDocument()
+
+      await act(() => vi.advanceTimersByTimeAsync(1000))
+      expect(mockedList).toHaveBeenCalledTimes(2)
+      // TanStack Query avisa a la pantalla con un setTimeout(0) (notifyManager); el reloj falso lo corre 1 ms después
+      await act(() => vi.advanceTimersByTimeAsync(1))
+      expect(screen.getByText(/No se pudo cargar el listado de usuarios/)).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('cambiar al mismo rol no abre confirmación', async () => {
@@ -119,14 +150,14 @@ describe('AdminUsersPage: eliminación, búsqueda y estados', () => {
     mockedUpdate.mockReturnValue(new Promise(() => {}))
     renderWithProviders(<AdminUsersPage />)
     fireEvent.change(await screen.findByLabelText('Rol de ana@test.com'), { target: { value: 'artist' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Cambiar rol' }))
-    expect(await screen.findByRole('button', { name: 'Guardando…' })).toBeDisabled()
+    fireEvent.click(getButton('Cambiar rol'))
+    expect(await findButton('Guardando…')).toBeDisabled()
   })
 
   it('el diálogo cierra con "Cancelar"', async () => {
     renderWithProviders(<AdminUsersPage />)
     fireEvent.change(await screen.findByLabelText('Rol de ana@test.com'), { target: { value: 'artist' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+    fireEvent.click(getButton('Cancelar'))
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
   })
 
@@ -134,10 +165,10 @@ describe('AdminUsersPage: eliminación, búsqueda y estados', () => {
     renderWithProviders(<AdminUsersPage />)
     await screen.findByText('Ana Mora')
     fireEvent.change(screen.getByLabelText('Filtrar por rol'), { target: { value: 'artist' } })
-    await waitFor(() => expect(mockedList).toHaveBeenLastCalledWith({ role: 'artist', is_active: undefined }))
+    await waitFor(() => expect(mockedList).toHaveBeenLastCalledWith({ role: 'artist', is_active: undefined, search: undefined }))
     fireEvent.change(screen.getByLabelText('Filtrar por estado'), { target: { value: 'active' } })
-    await waitFor(() => expect(mockedList).toHaveBeenLastCalledWith({ role: 'artist', is_active: true }))
+    await waitFor(() => expect(mockedList).toHaveBeenLastCalledWith({ role: 'artist', is_active: true, search: undefined }))
     fireEvent.change(screen.getByLabelText('Filtrar por estado'), { target: { value: 'suspended' } })
-    await waitFor(() => expect(mockedList).toHaveBeenLastCalledWith({ role: 'artist', is_active: false }))
+    await waitFor(() => expect(mockedList).toHaveBeenLastCalledWith({ role: 'artist', is_active: false, search: undefined }))
   })
 })

@@ -14,9 +14,9 @@ TEMPLATES = {
     "emails/welcome.html": {"features": ["Descubre artistas"]},
     "emails/notifications/auction_opened.html": {"artwork_title": "Carnaval", "details": [("Obra", "Carnaval")], "auction_url": f"{FRONTEND}/auctions/1"},
     "emails/notifications/auction_rejected.html": {"artwork_title": "Carnaval"},
-    "emails/notifications/auction_won.html": {"artwork_title": "Carnaval", "final_price": "$180.000 COP", "payment_due": "17 de diciembre", "details": [("Precio final", "$180.000 COP")], "orders_url": f"{FRONTEND}/orders"},
-    "emails/notifications/auction_payment_expired.html": {"details": [("Valor de la orden", "$50.000 COP")]},
-    "emails/notifications/payment_approved.html": {"amount": "$75.000 COP", "details": [("Valor pagado", "$75.000 COP")], "orders_url": f"{FRONTEND}/orders"},
+    "emails/notifications/auction_won.html": {"artwork_title": "Carnaval", "final_price": "$180.000", "payment_due": "17 de diciembre", "details": [("Precio final", "$180.000")], "orders_url": f"{FRONTEND}/orders"},
+    "emails/notifications/auction_payment_expired.html": {"details": [("Valor de la orden", "$50.000")]},
+    "emails/notifications/payment_approved.html": {"amount": "$75.000", "details": [("Valor pagado", "$75.000")], "orders_url": f"{FRONTEND}/orders"},
     "emails/notifications/event_registration.html": {"event_title": "Noche andina", "details": [("Lugar", "Teatro Imperial")], "event_url": f"{FRONTEND}/events/1"},
 }
 
@@ -58,7 +58,7 @@ class EmailDesignTests(SimpleTestCase):
     def test_plain_text_version_is_readable(self):
         text = plain_text(render("emails/notifications/payment_approved.html", name="Ana"))
         self.assertIn("Hola Ana,", text)
-        self.assertIn("Valor pagado: $75.000 COP", text)
+        self.assertIn("Valor pagado: $75.000", text)
         self.assertNotIn("<", text)
         self.assertNotIn("&nbsp;", text)
         self.assertNotIn("\n\n\n", text)

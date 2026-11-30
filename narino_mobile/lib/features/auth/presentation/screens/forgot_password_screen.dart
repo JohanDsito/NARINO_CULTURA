@@ -117,10 +117,18 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             loading: _loading,
             onPressed: _submit,
           ),
+          const SizedBox(height: 10),
+          _tengoCodigo(),
         ],
       ),
     );
   }
+
+  /// Para quien ya tiene el código del correo y no abre el enlace.
+  Widget _tengoCodigo() => TextButton(
+        onPressed: _loading ? null : () => context.go('/reset-password'),
+        child: const Text('Tengo un código'),
+      );
 
   Widget _sentState(NcColors nc) {
     return Column(
@@ -162,6 +170,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           onPressed: () => context.go('/login'),
         ),
         const SizedBox(height: 10),
+        _tengoCodigo(),
         TextButton(
           onPressed: () => setState(() => _sent = false),
           child: const Text('Usar otro correo'),

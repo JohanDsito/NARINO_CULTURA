@@ -26,7 +26,7 @@ function event(overrides: Partial<Event> = {}): Event {
     location: 'Teatro Imperial',
     is_published: true,
     is_registered: false,
-    organizer: { id: 1, email: 'g@test.com', first_name: 'Gestor', last_name: 'Cultural' },
+    organizer: { id: 'u1', email: 'g@test.com', first_name: 'Gestor', last_name: 'Cultural' },
     created_at: '',
     updated_at: '',
     ...overrides,
@@ -52,11 +52,11 @@ describe('EventDetailPage: casos de borde', () => {
 
   it('un borrador con imagen, mapa y tipo desconocido muestra todo y no permite inscribirse', async () => {
     api.getEventById.mockResolvedValue({
-      data: event({ is_published: false, image_url: 'https://img.test/e.jpg', latitude: 1.2, longitude: -77.3, event_type: 'RARO' as Event['event_type'] }),
+      data: event({ is_published: false, image_url: 'https://img.test/e.jpg', latitude: '1.2', longitude: '-77.3', event_type: 'RARO' as Event['event_type'] }),
     } as never)
     renderPage()
     expect(await screen.findByText('Borrador')).toBeInTheDocument()
-    expect(screen.getByText('RARO')).toBeInTheDocument()
+    expect(screen.getByText('Otro')).toBeInTheDocument()
     expect(screen.getByAltText('Concierto andino')).toHaveAttribute('src', 'https://img.test/e.jpg')
     expect(screen.getByRole('link', { name: 'Ver en el mapa →' })).toHaveAttribute('href', 'https://www.google.com/maps?q=1.2,-77.3')
     expect(screen.queryByRole('button', { name: /Inscribirme/ })).not.toBeInTheDocument()
@@ -64,17 +64,17 @@ describe('EventDetailPage: casos de borde', () => {
 
   it('sin ubicación, descripción, organizador ni coordenadas no pinta esos bloques', async () => {
     api.getEventById.mockResolvedValue({
-      data: event({ location: '', description: '', organizer: undefined as never, latitude: 1.2 }),
+      data: event({ location: '', description: '', organizer: undefined as never, latitude: '1.2' }),
     } as never)
     renderPage()
-    await screen.findByRole('heading', { name: 'Concierto andino' })
+    await screen.findByText('Concierto andino', { selector: 'h1' })
     expect(screen.queryByText('Organizador')).not.toBeInTheDocument()
     expect(screen.queryByText('Música de los Andes')).not.toBeInTheDocument()
     expect(screen.queryByText('Ver en el mapa →')).not.toBeInTheDocument()
   })
 
   it('con ubicación pero sin coordenadas no ofrece el mapa', async () => {
-    api.getEventById.mockResolvedValue({ data: event({ latitude: 1.2 }) } as never)
+    api.getEventById.mockResolvedValue({ data: event({ latitude: '1.2' }) } as never)
     renderPage()
     expect(await screen.findByText('Teatro Imperial')).toBeInTheDocument()
     expect(screen.queryByText('Ver en el mapa →')).not.toBeInTheDocument()

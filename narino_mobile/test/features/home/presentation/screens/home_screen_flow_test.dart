@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narino_cultura/core/providers/user_role_provider.dart';
-import 'package:narino_cultura/features/artworks/domain/artwork_model.dart';
 import 'package:narino_cultura/features/artworks/domain/artwork_state.dart';
 import 'package:narino_cultura/features/artworks/presentation/providers/artwork_provider.dart';
 import 'package:narino_cultura/features/events/domain/event_model.dart';
@@ -48,8 +47,6 @@ void main() {
           if (errores) throw 'falló';
           return const <EventModel>[];
         }),
-        homeAiArtworkRecommendationsProvider
-            .overrideWith((ref, limit) async => const <ArtworkModel>[]),
       ],
     );
     if (sinAnimaciones) {
@@ -90,12 +87,12 @@ void main() {
     expect(find.text('Reintentar'), findsOneWidget);
   });
 
-  testWidgets('"Ver la agenda cultural" desplaza hasta la agenda',
+  testWidgets('"Ver eventos" desplaza hasta la agenda',
       (tester) async {
     await abrir(tester, alto: 2000);
     final lista = tester.state<ScrollableState>(find.byType(Scrollable).first);
     expect(lista.position.pixels, 0);
-    await tester.tap(find.text('Ver la agenda cultural'));
+    await tester.tap(find.text('Ver eventos'));
     await tester.pumpAndSettle();
     expect(lista.position.pixels, greaterThan(0));
   });
@@ -104,7 +101,7 @@ void main() {
       (tester) async {
     await abrir(tester, alto: 2000, sinAnimaciones: true);
     final lista = tester.state<ScrollableState>(find.byType(Scrollable).first);
-    await tester.tap(find.text('Ver la agenda cultural'));
+    await tester.tap(find.text('Ver eventos'));
     await tester.pump();
     await tester.pump();
     expect(lista.position.pixels, greaterThan(0));
@@ -115,7 +112,7 @@ void main() {
     await abrir(tester, alto: 900);
     expect(find.text('Agenda & Eventos'), findsNothing);
     final lista = tester.state<ScrollableState>(find.byType(Scrollable).first);
-    await tester.tap(find.text('Ver la agenda cultural'));
+    await tester.tap(find.text('Ver eventos'));
     await tester.pumpAndSettle();
     expect(lista.position.pixels, 0);
   });

@@ -7,9 +7,13 @@ import '../../../../../shared/widgets/design/design.dart';
 
 /// "Flyer (opcional)": enlace a una imagen y su vista previa.
 class EventoFlyerSection extends StatelessWidget {
-  const EventoFlyerSection({super.key, required this.flyer});
+  const EventoFlyerSection(
+      {super.key, required this.flyer, this.editando = false});
 
   final TextEditingController flyer;
+
+  /// Al editar, sin enlace ni afiche nuevo el evento conserva su imagen.
+  final bool editando;
 
   @override
   Widget build(BuildContext context) {
@@ -18,8 +22,11 @@ class EventoFlyerSection extends StatelessWidget {
     final valido = Uri.tryParse(url)?.hasScheme == true;
     return NcFormSection(
       title: 'Flyer (opcional)',
-      hint: 'Pega el enlace de una imagen ya publicada (el backend aún no '
-          'permite subir archivos).',
+      hint: editando
+          ? 'Pega el enlace de una imagen nueva o lee otro afiche. Si no, el '
+              'evento conserva su imagen.'
+          : 'Pega el enlace de una imagen ya publicada. Si leíste el afiche '
+              'con IA y no pones enlace, usamos la foto del afiche.',
       children: [
         TextFormField(
           controller: flyer,

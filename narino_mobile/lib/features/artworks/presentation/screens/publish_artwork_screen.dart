@@ -13,7 +13,6 @@ import 'publish_artwork_screen/obra_clasificacion_section.dart';
 import 'publish_artwork_screen/obra_datos_section.dart';
 import 'publish_artwork_screen/obra_precio_section.dart';
 import 'publish_artwork_screen/portada_obra.dart';
-import 'publish_artwork_screen/publicar_obra_bottom_bar.dart';
 
 /// Publicar o editar una obra (acento magenta).
 class PublishArtworkScreen extends ConsumerStatefulWidget {
@@ -265,7 +264,7 @@ class _PublishArtworkScreenState extends ConsumerState<PublishArtworkScreen> {
             ),
       bottomNavigationBar: _cargandoObra || _isVendida
           ? null
-          : PublicarObraBottomBar(
+          : NcGlassBottomBar(
               child: NcPrimaryButton(
                 label: _modoEdicion ? 'Guardar cambios' : 'Publicar obra',
                 icon: _modoEdicion

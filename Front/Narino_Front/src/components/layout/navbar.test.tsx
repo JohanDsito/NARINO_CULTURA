@@ -92,12 +92,17 @@ describe('Navbar', () => {
 
     expect(
       screen.getByRole('link', {
-        name: /ingresar/i,
+        name: 'Iniciar sesión',
       }),
     ).toHaveAttribute(
       'href',
       '/login',
     )
+
+    // Nombres de sección iguales a los de la app
+    expect(screen.getByRole('link', { name: 'Catálogo' })).toHaveAttribute('href', '/artworks')
+    expect(screen.getByRole('link', { name: 'Tienda' })).toHaveAttribute('href', '/marketplace')
+    expect(screen.queryByRole('link', { name: 'Marketplace' })).not.toBeInTheDocument()
   })
 
   it('shows the guest cart count from the local cart', () => {

@@ -26,6 +26,12 @@ class ArtistProfileViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         return self._with_stats(self._visible_profiles())
 
+    def perform_destroy(self, instance):
+        # El savepoint deja utilizable la transacción que envuelva esta llamada (llamadas anidadas, pruebas) si una
+        # subasta viva o un pago en curso lo impide (409); en producción no hay transacción exterior
+        with transaction.atomic():
+            instance.delete()
+
     def _with_stats(self, qs):
         # Obras públicas, artistas que sigue y si el usuario lo sigue, en la misma consulta
         qs = qs.annotate(

@@ -1,0 +1,82 @@
+/// Glosario de estados y roles: una sola etiqueta por valor del backend, la
+/// misma en la web y en la app (tabla de `docs/GLOSARIO.md`).
+///
+/// Las tablas van por valor del backend (`DISPONIBLE`, `PAGADO`...). La app guarda
+/// algunos estados con otro nombre interno (`completado` para PAGADO, `fallido`
+/// para CANCELADO); [pedidoValor] hace la traducción sin tocar el valor interno.
+class EtiquetaGlosario {
+  const EtiquetaGlosario(this.etiqueta, this.plural);
+
+  /// Para una insignia o un campo: "Disponible".
+  final String etiqueta;
+
+  /// Para pestañas y filtros: "Disponibles".
+  final String plural;
+}
+
+abstract final class Glosario {
+  static const Map<String, EtiquetaGlosario> obra = {
+    'DISPONIBLE': EtiquetaGlosario('Disponible', 'Disponibles'),
+    'EN_SUBASTA': EtiquetaGlosario('En subasta', 'En subasta'),
+    'VENDIDA': EtiquetaGlosario('Vendida', 'Vendidas'),
+    'INACTIVA': EtiquetaGlosario('Inactiva', 'Inactivas'),
+  };
+
+  static const Map<String, EtiquetaGlosario> subasta = {
+    'PENDIENTE': EtiquetaGlosario('En revisión', 'En revisión'),
+    'ACTIVA': EtiquetaGlosario('En curso', 'En curso'),
+    'CERRADA': EtiquetaGlosario('Finalizada', 'Finalizadas'),
+    'CANCELADA': EtiquetaGlosario('Cancelada', 'Canceladas'),
+  };
+
+  static const Map<String, EtiquetaGlosario> pedido = {
+    'PENDIENTE': EtiquetaGlosario('Pendiente', 'Pendientes'),
+    'PAGADO': EtiquetaGlosario('Pagado', 'Pagados'),
+    'CANCELADO': EtiquetaGlosario('Cancelado', 'Cancelados'),
+    'REEMBOLSADO': EtiquetaGlosario('Reembolsado', 'Reembolsados'),
+  };
+
+  /// Los roles no tienen plural (la tabla lo marca con "—"); se repite la etiqueta.
+  static const Map<String, EtiquetaGlosario> rol = {
+    'ARTISTA': EtiquetaGlosario('Artista', 'Artista'),
+    'COMPRADOR': EtiquetaGlosario('Comprador', 'Comprador'),
+    'GESTOR_CULTURAL': EtiquetaGlosario('Gestor cultural', 'Gestor cultural'),
+    'ADMINISTRADOR': EtiquetaGlosario('Administrador', 'Administrador'),
+  };
+
+  /// Valor del backend para el estado interno de un pedido.
+  static String pedidoValor(String interno) => switch (interno) {
+        'completado' => 'PAGADO',
+        'fallido' => 'CANCELADO',
+        _ => interno.toUpperCase(),
+      };
+
+  /// Valor del backend para el rol interno de la app.
+  static String rolValor(String interno) => switch (interno) {
+        'gestor' => 'GESTOR_CULTURAL',
+        'admin' => 'ADMINISTRADOR',
+        _ => interno.toUpperCase(),
+      };
+
+  static String obraEtiqueta(String estado) =>
+      (obra[estado.toUpperCase()] ?? obra['DISPONIBLE']!).etiqueta;
+
+  static String obraPlural(String estado) =>
+      (obra[estado.toUpperCase()] ?? obra['DISPONIBLE']!).plural;
+
+  static String subastaEtiqueta(String estado) =>
+      (subasta[estado.toUpperCase()] ?? subasta['PENDIENTE']!).etiqueta;
+
+  static String subastaPlural(String estado) =>
+      (subasta[estado.toUpperCase()] ?? subasta['PENDIENTE']!).plural;
+
+  static String pedidoEtiqueta(String interno) =>
+      (pedido[pedidoValor(interno)] ?? pedido['PENDIENTE']!).etiqueta;
+
+  static String pedidoPlural(String interno) =>
+      (pedido[pedidoValor(interno)] ?? pedido['PENDIENTE']!).plural;
+
+  /// Etiqueta de un rol interno; un rol desconocido se muestra como "Visitante".
+  static String rolEtiqueta(String? interno) =>
+      rol[rolValor(interno ?? '')]?.etiqueta ?? 'Visitante';
+}

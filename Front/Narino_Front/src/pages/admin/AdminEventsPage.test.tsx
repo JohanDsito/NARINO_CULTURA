@@ -35,7 +35,7 @@ function ev(id: string, overrides: Partial<Event> = {}): Event {
     location: 'Pasto',
     image_url: 'https://img.test/flyer.jpg',
     is_published: false,
-    organizer: { id: 1, email: 'o@test.com', first_name: 'Olga', last_name: 'Paz' },
+    organizer: { id: 'u1', email: 'o@test.com', first_name: 'Olga', last_name: 'Paz' },
     created_at: '',
     updated_at: '',
     ...overrides,
@@ -75,7 +75,7 @@ describe('AdminEventsPage', () => {
     renderWithProviders(<AdminEventsPage />)
     expect(await screen.findByText('Evento p2')).toBeInTheDocument()
     expect(screen.queryByAltText('Evento p2')).not.toBeInTheDocument()
-    expect(screen.getAllByText('RARO')).toHaveLength(2)
+    expect(screen.getAllByText('Otro')).toHaveLength(2)
     expect(screen.getAllByText('—')).toHaveLength(2)
   })
 

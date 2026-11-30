@@ -1,4 +1,4 @@
-import 'json_parsing.dart';
+import '../../../core/utils/json_num.dart';
 
 export 'music_genre_model.dart';
 export 'musical_work_model.dart';

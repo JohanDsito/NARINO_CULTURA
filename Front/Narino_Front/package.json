@@ -1,7 +1,7 @@
 {
   "name": "narino-front",
   "private": true,
-  "version": "1.4.1",
+  "version": "1.5.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -13,6 +13,7 @@
     "test:watch": "vitest --watch",
     "test:coverage": "vitest run --coverage",
     "e2e": "playwright test",
+    "e2e:navegadores": "playwright test --config playwright.navegadores.config.ts",
     "e2e:typecheck": "tsc -p e2e/tsconfig.json"
   },
   "dependencies": {

@@ -7,12 +7,12 @@ import {
   LogOut,
   Menu,
   Moon,
-  Mountain,
   ShoppingCart,
   Sun,
   X,
 } from 'lucide-react'
 
+import { BrandMark } from '@/components/layout/brand-mark'
 import { useLogout } from '@/hooks/useAuth'
 import { useAuthStore } from '@/store/authStore'
 import { useCartCount } from '@/hooks/useCartCount'
@@ -22,9 +22,9 @@ import { getArtistDashboardPath } from '@/utils/artistDiscipline'
 
 const links = [
   { to: '/artists', label: 'Artistas' },
-  { to: '/artworks', label: 'Obras' },
+  { to: '/artworks', label: 'Catálogo' },
   { to: '/musicians', label: 'Músicos' },
-  { to: '/marketplace', label: 'Marketplace' },
+  { to: '/marketplace', label: 'Tienda' },
   { to: '/auctions', label: 'Subastas' },
   { to: '/events', label: 'Eventos' },
 ]
@@ -75,9 +75,7 @@ export function Navbar() {
     <nav className="nc-glass fixed inset-x-0 top-0 z-50 border-b border-border px-4 md:px-10">
       <div className="flex h-16 items-center justify-between gap-4">
         <Link to="/" className="flex items-center gap-2 no-underline" onClick={closeMenu}>
-          <div className="nc-brand flex h-8 w-8 items-center justify-center rounded-[10px]">
-            <Mountain size={16} className="text-white" />
-          </div>
+          <BrandMark />
           {/* En pantallas angostas solo queda el logo (el nombre sigue disponible para lectores de pantalla) */}
           <span className="sr-only whitespace-nowrap font-display text-lg font-extrabold text-text-primary min-[430px]:not-sr-only">
             Nariño Cultura
@@ -159,7 +157,7 @@ export function Navbar() {
               to="/login"
               className="hidden rounded-btn bg-azul-fill px-4 py-2 font-body text-[13px] font-semibold text-on-azul no-underline transition-all duration-200 ease-spring active:scale-[0.96] hover:bg-azul-fill/90 md:inline-flex"
             >
-              Ingresar
+              Iniciar sesión
             </Link>
           )}
 
@@ -206,7 +204,7 @@ export function Navbar() {
               onClick={closeMenu}
               className="rounded-btn bg-azul-fill px-3 py-2 text-center font-body text-sm font-semibold text-on-azul no-underline transition-colors duration-300 hover:bg-azul-fill/90"
             >
-              Ingresar
+              Iniciar sesión
             </Link>
           )}
         </div>

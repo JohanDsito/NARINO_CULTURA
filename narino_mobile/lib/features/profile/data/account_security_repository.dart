@@ -1,66 +1,37 @@
 import 'package:dio/dio.dart';
 
 import '../../../core/network/api_error.dart';
-import '../domain/active_session_model.dart';
+import '../../../core/network/campo_invalido.dart';
+import '../../../core/utils/storage_utils.dart';
 import 'account_security_service.dart';
 
-export '../domain/active_session_model.dart';
-
-/// Repositorio de seguridad de cuenta: cambio de correo, sesiones activas y eliminación de cuenta.
+/// Repositorio de seguridad de cuenta: cambio de contraseña y eliminación de cuenta.
 class AccountSecurityRepository {
   AccountSecurityRepository({AccountSecurityService? service})
       : _service = service ?? AccountSecurityService();
 
   final AccountSecurityService _service;
 
-  Future<void> changeEmail({
-    required String newEmail,
-    required String password,
-  }) async {
-    try {
-      await _service.changeEmail(newEmail: newEmail, password: password);
-    } on DioException catch (e) {
-      throw _parseDioError(e);
-    }
-  }
-
-  Future<List<ActiveSessionModel>> getActiveSessions() async {
-    try {
-      final list = await _service.getActiveSessions();
-      return list
-          .whereType<Map>()
-          .map((e) => ActiveSessionModel.fromJson(e.cast<String, dynamic>()))
-          .toList()
-        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-    } on DioException catch (e) {
-      throw _parseDioError(e);
-    }
-  }
-
-  Future<void> revokeSession(String id) async {
-    try {
-      await _service.revokeSession(id);
-    } on DioException catch (e) {
-      throw _parseDioError(e);
-    }
-  }
-
-  Future<void> revokeOtherSessions() async {
-    try {
-      await _service.revokeOtherSessions();
-    } on DioException catch (e) {
-      throw _parseDioError(e);
-    }
-  }
-
   Future<void> changePassword({
     required String current,
     required String nueva,
   }) async {
+    final Map<String, dynamic> respuesta;
     try {
-      await _service.changePassword(current: current, nueva: nueva);
+      respuesta = await _service.changePassword(current: current, nueva: nueva);
     } on DioException catch (e) {
+      // La regla de clave la dice el servidor: su mensaje va en el campo.
+      final clave = e.response?.statusCode == 400
+          ? ApiError.fieldMessage(e.response?.data, 'new_password')
+          : null;
+      if (clave != null) throw CampoInvalido('new_password', clave);
       throw _parseDioError(e);
+    }
+    // Las demás sesiones quedaron revocadas: se guardan los tokens nuevos de esta.
+    final access = respuesta['access']?.toString();
+    final refresh = respuesta['refresh']?.toString();
+    if (access != null && access.isNotEmpty && refresh != null && refresh.isNotEmpty) {
+      await StorageUtils.saveTokens(accessToken: access, refreshToken: refresh);
     }
   }
 

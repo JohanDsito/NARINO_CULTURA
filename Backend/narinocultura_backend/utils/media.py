@@ -13,10 +13,10 @@ def artwork_image_url(artwork, request=None) -> str:
     return artwork.main_image_url or ""
 
 
-def public_name(user) -> str:
-    """Nombre visible para otros usuarios: nombre e inicial del apellido ("Ana P.")."""
+def public_name(user, fallback: str = "Postor") -> str:
+    """Nombre visible para otros usuarios: nombre e inicial del apellido ("Ana P."). Nunca el correo."""
     initial = f" {user.last_name[:1]}." if user.last_name else ""
-    return f"{user.first_name}{initial}".strip() or "Postor"
+    return f"{user.first_name}{initial}".strip() or fallback
 
 
 IMAGE_EXTENSIONS = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/heic": ".heic"}

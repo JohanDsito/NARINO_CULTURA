@@ -11,6 +11,7 @@ import {
 import type { Event } from '@/api/events.api'
 import AdminDashboardPage from '@/pages/admin/AdminDashboardPage'
 import { renderWithProviders } from '@/test/render'
+import { getButton } from '@/test/queries'
 
 vi.mock('@/api/admin.api', () => ({
   getAdminMetrics: vi.fn(),
@@ -34,7 +35,7 @@ function ev(i: number): Event {
     end_date: '2026-05-10T12:00:00Z',
     location: 'Pasto',
     is_published: false,
-    organizer: { id: 1, email: 'o@test.com', first_name: 'O', last_name: 'P' },
+    organizer: { id: 'u1', email: 'o@test.com', first_name: 'O', last_name: 'P' },
     created_at: '',
     updated_at: '',
   }
@@ -65,7 +66,7 @@ describe('AdminDashboardPage', () => {
       total_artworks: 45,
       total_transactions: 9,
       new_users_last_30_days: 7,
-      revenue_last_30_days: 1500000,
+      revenue_last_30_days: '1500000',
     })
     mockedArtworks.mockResolvedValue([art(1)])
     mockedEvents.mockResolvedValue([ev(1)])
@@ -79,9 +80,11 @@ describe('AdminDashboardPage', () => {
     expect(screen.getByText('9')).toBeInTheDocument()
     expect(screen.getByText('7')).toBeInTheDocument()
     expect(screen.getByText(/1\.500\.000/)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Usuarios totales/ })).toHaveAttribute('href', '/admin/users')
-    expect(screen.getByRole('link', { name: /Obras publicadas/ })).toHaveAttribute('href', '/admin/artworks')
-    expect(screen.getByRole('link', { name: /Transacciones 9/ })).toHaveAttribute('href', '/admin/transactions')
+    // closest('a') en vez de getByRole('link'): calcular el nombre accesible de toda la página tardaba más de 20 s con carga
+    expect(screen.getByText('Usuarios totales').closest('a')).toHaveAttribute('href', '/admin/users')
+    expect(screen.getByText('Obras publicadas').closest('a')).toHaveAttribute('href', '/admin/artworks')
+    expect(screen.getByText('Transacciones').closest('a')).toHaveAttribute('href', '/admin/transactions')
+    expect(screen.getByText('Registro de avisos').closest('a')).toHaveAttribute('href', '/admin/notifications')
     expect(screen.getAllByText('Operativo')).toHaveLength(3)
   })
 
@@ -94,7 +97,7 @@ describe('AdminDashboardPage', () => {
   it('ingresos con valor no numérico o nulo se muestran como guion', async () => {
     mockedMetrics.mockResolvedValue({
       total_users: 1, total_artworks: 1, total_transactions: 1, new_users_last_30_days: 1,
-      revenue_last_30_days: 'n/a' as unknown as number,
+      revenue_last_30_days: 'n/a',
     })
     renderWithProviders(<AdminDashboardPage />)
     const card = (await screen.findByText('Ingresos (30d)')).closest('div')!.parentElement!
@@ -142,8 +145,8 @@ describe('AdminDashboardPage', () => {
   it('"Actualizar" vuelve a consultar todo', async () => {
     renderWithProviders(<AdminDashboardPage />)
     await screen.findByText('120')
-    await waitFor(() => expect(screen.getByRole('button', { name: /Actualizar/ })).toBeEnabled())
-    fireEvent.click(screen.getByRole('button', { name: /Actualizar/ }))
+    await waitFor(() => expect(getButton(/Actualizar/)).toBeEnabled())
+    fireEvent.click(getButton(/Actualizar/))
     await waitFor(() => expect(mockedMetrics).toHaveBeenCalledTimes(2))
     expect(mockedArtworks).toHaveBeenCalledTimes(2)
     expect(mockedEvents).toHaveBeenCalledTimes(2)

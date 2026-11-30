@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/network/paginado.dart';
 
 class EventsService {
   Dio get _dio => ApiClient.instance.dio;
@@ -17,7 +18,7 @@ class EventsService {
     // El backend devuelve todos los eventos publicados; el filtrado de pasados
     // se aplica en el cliente con EventModel.esPasado.
     final r = await _dio.get(ApiConstants.events, queryParameters: params);
-    final raw = r.data is List ? r.data as List : (r.data['results'] as List? ?? []);
+    final raw = resultadosDe(r.data);
     if (mostrarPasados) return raw;
     final now = DateTime.now();
     return raw.where((e) {
@@ -43,6 +44,58 @@ class EventsService {
     await _dio.delete(ApiConstants.eventRegister.replaceFirst('{id}', id));
   }
 
+  /// `POST events/extract-from-flyer/` con el afiche como archivo (`flyer`).
+  /// La IA puede tardar: se da más tiempo que en una consulta normal.
+  Future<Map<String, dynamic>> extractFromFlyer({
+    required List<int> bytes,
+    required String filename,
+  }) async {
+    final r = await _dio.post(
+      ApiConstants.eventExtractFromFlyer,
+      data: FormData.fromMap(
+          {'flyer': MultipartFile.fromBytes(bytes, filename: filename)}),
+      options: Options(
+        contentType: 'multipart/form-data',
+        sendTimeout: const Duration(seconds: 60),
+        receiveTimeout: const Duration(seconds: 60),
+      ),
+    );
+    return (r.data as Map).cast<String, dynamic>();
+  }
+
+  /// `PATCH events/{id}/` con solo los campos que cambiaron. Con la foto de un afiche nuevo va en multipart, con
+  /// la foto en `flyer`.
+  Future<Map<String, dynamic>> updateEvent(
+    String id,
+    Map<String, String> cambios, {
+    List<int>? flyerBytes,
+    String? flyerNombre,
+  }) async {
+    final conFoto = flyerBytes != null && flyerBytes.isNotEmpty;
+    final r = await _dio.patch(
+      ApiConstants.eventDetail.replaceFirst('{id}', id),
+      data: conFoto
+          ? FormData.fromMap({
+              ...cambios,
+              'flyer': MultipartFile.fromBytes(flyerBytes,
+                  filename: flyerNombre ?? 'afiche.jpg'),
+            })
+          : cambios,
+      options: conFoto
+          ? Options(
+              contentType: 'multipart/form-data',
+              sendTimeout: const Duration(seconds: 60),
+            )
+          : null,
+    );
+    return r.data as Map<String, dynamic>;
+  }
+
+  /// `DELETE events/{id}/`.
+  Future<void> deleteEvent(String id) async {
+    await _dio.delete(ApiConstants.eventDetail.replaceFirst('{id}', id));
+  }
+
   Future<Map<String, dynamic>> publishEvent({
     required String nombre,
     required String tipo,
@@ -50,9 +103,12 @@ class EventsService {
     required String lugar,
     String? descripcion,
     String? imageUrl,
+    String? ticketUrl,
     List<String>? artistasRelacionados,
     bool isPublished = false,
     Duration duracion = const Duration(hours: 2),
+    List<int>? flyerBytes,
+    String? flyerNombre,
   }) async {
     // Mapear parámetros mobile → campos exactos del backend
     final startDate = DateTime.tryParse(fecha) ?? DateTime.now();
@@ -65,9 +121,7 @@ class EventsService {
     final eventType = tipo.toUpperCase();
     final safeType = validTypes.contains(eventType) ? eventType : 'OTRO';
 
-    final r = await _dio.post(
-      ApiConstants.events,
-      data: {
+    final campos = <String, dynamic>{
         'title': nombre,
         'event_type': safeType,
         'start_date': startDate.toUtc().toIso8601String(),
@@ -75,11 +129,28 @@ class EventsService {
         'location': lugar,
         if (descripcion != null && descripcion.isNotEmpty)
           'description': descripcion,
-        // El backend solo acepta una URL de imagen ya alojada (Event.image_url
-        // es un URLField, no hay endpoint para subir archivos de eventos).
         if (imageUrl != null && imageUrl.isNotEmpty) 'image_url': imageUrl,
+        if (ticketUrl != null && ticketUrl.isNotEmpty) 'ticket_url': ticketUrl,
         'is_published': isPublished,
-      },
+    };
+    // Con la foto del afiche va como archivo (multipart) en `flyer`: el backend la guarda en Event.flyer y la
+    // entrega como image_url. Sin foto, el cuerpo es JSON como siempre.
+    final conFoto = flyerBytes != null && flyerBytes.isNotEmpty;
+    final r = await _dio.post(
+      ApiConstants.events,
+      data: conFoto
+          ? FormData.fromMap({
+              ...campos,
+              'flyer': MultipartFile.fromBytes(flyerBytes,
+                  filename: flyerNombre ?? 'afiche.jpg'),
+            })
+          : campos,
+      options: conFoto
+          ? Options(
+              contentType: 'multipart/form-data',
+              sendTimeout: const Duration(seconds: 60),
+            )
+          : null,
     );
     return r.data as Map<String, dynamic>;
   }

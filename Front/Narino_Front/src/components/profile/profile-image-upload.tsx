@@ -72,6 +72,7 @@ export function ProfileImageUpload({
             type="button"
             disabled={disabled || isPending}
             onClick={() => inputRef.current?.click()}
+            aria-label="Elegir foto"
             className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full border border-border bg-bg shadow-sm transition-colors hover:bg-bg-subtle disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Camera size={13} />

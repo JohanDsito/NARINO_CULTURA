@@ -1,0 +1,51 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/theme/nc_theme.dart';
+
+/// Cómo se muestra un tipo de aviso: ícono y acento de carnaval.
+///
+/// Es una tabla, como `NOTIFICATION_TYPES` en la web y `TipoEventoUi` en eventos: agregar un tipo es una sola
+/// entrada aquí, no una rama más en un `switch`.
+class TipoAvisoUi {
+  const TipoAvisoUi(this.icono, this.acento);
+
+  final IconData icono;
+  final NcAccent Function(NcColors nc) acento;
+
+  /// Tipos con estilo propio (`type` del backend: ARTWORK_*, AUCTION_*, EVENT_*, ORDER_*, PAYMENT_*).
+  static final Map<String, TipoAvisoUi> registro = {
+    'AUCTION_BID': TipoAvisoUi(Icons.gavel_rounded, (nc) => nc.oroA),
+    'AUCTION_CLOSED': TipoAvisoUi(Icons.emoji_events_outlined, (nc) => nc.oroA),
+    'AUCTION_OPENED': TipoAvisoUi(Icons.campaign_outlined, (nc) => nc.oroA),
+    'AUCTION_PENDING': TipoAvisoUi(Icons.hourglass_top_rounded, (nc) => nc.oroA),
+    'AUCTION_REJECTED': TipoAvisoUi(Icons.block_rounded, (nc) => nc.tomateA),
+    'AUCTION_PAYMENT_EXPIRED': TipoAvisoUi(Icons.timer_off_outlined, (nc) => nc.tomateA),
+    // Nueva obra de un artista que sigues.
+    'ARTWORK_APPROVED': TipoAvisoUi(Icons.new_releases_outlined, (nc) => nc.catalogo),
+    'ARTWORK_PRICE_DROP': TipoAvisoUi(Icons.trending_down_rounded, (nc) => nc.tienda),
+    'ARTWORK_REJECTED': TipoAvisoUi(Icons.cancel_outlined, (nc) => nc.tomateA),
+    'EVENT_REGISTRATION': TipoAvisoUi(Icons.event_available_rounded, (nc) => nc.eventos),
+  };
+
+  /// Los demás tipos toman el estilo de su familia, según el prefijo.
+  static final Map<String, TipoAvisoUi> familias = {
+    'EVENT': TipoAvisoUi(Icons.event_rounded, (nc) => nc.eventos),
+    'ORDER': TipoAvisoUi(Icons.shopping_bag_outlined, (nc) => nc.tienda),
+    'PAYMENT': TipoAvisoUi(Icons.shopping_bag_outlined, (nc) => nc.tienda),
+    'ARTWORK': TipoAvisoUi(Icons.palette_outlined, (nc) => nc.catalogo),
+    'AUCTION': TipoAvisoUi(Icons.gavel_rounded, (nc) => nc.oroA),
+  };
+
+  /// Cualquier tipo que esta versión no conozca: un aviso genérico que no rompe la bandeja.
+  static final TipoAvisoUi generico = TipoAvisoUi(Icons.notifications_none_rounded, (nc) => nc.azulA);
+
+  static TipoAvisoUi de(String tipo) {
+    final t = tipo.toUpperCase();
+    final propio = registro[t];
+    if (propio != null) return propio;
+    for (final MapEntry(key: prefijo, value: estilo) in familias.entries) {
+      if (t.startsWith(prefijo)) return estilo;
+    }
+    return generico;
+  }
+}

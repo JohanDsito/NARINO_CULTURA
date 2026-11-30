@@ -1,5 +1,6 @@
 import logging
 
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from django.http import HttpResponse
 from rest_framework import generics, status
@@ -11,6 +12,7 @@ from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.users.models import EmailVerification, PasswordReset, User
+from apps.users.password_reset import InvalidResetTokenError, confirm_password_reset
 from apps.users.serializers import (
     EmailVerificationSerializer,
     LoginSerializer,
@@ -22,11 +24,17 @@ from apps.users.serializers import (
     ResendVerificationSerializer,
     UserMeSerializer,
 )
-from apps.users.token_serializers import ActiveUserTokenRefreshSerializer
+from apps.users.sessions import revoke_all_sessions
+from apps.users.token_serializers import ActiveUserTokenRefreshSerializer, CustomTokenObtainPairSerializer
 from services.email_service import EmailService
 from services.notification_service import NotificationService
-from utils.exceptions import PaymentInProgressError
-from utils.throttling import AuthAnonThrottle, PasswordResetThrottle, ResendVerificationThrottle
+from utils.exceptions import AuctionInProgressError, PaymentInProgressError
+from utils.throttling import (
+    AuthAnonThrottle,
+    PasswordResetConfirmThrottle,
+    PasswordResetThrottle,
+    ResendVerificationThrottle,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -47,7 +55,7 @@ class RegisterAPIView(APIView):
             user.first_name,
         )
         if not email_result.ok:
-            logger.error(f"Error al enviar email de verificacion a {user.email}: {email_result.error_message}")
+            logger.error(f"Error al enviar email de verificación a {user.email}: {email_result.error_message}")
             return Response(
                 {"detail": f"Registro creado pero hubo un error al enviar el correo: {email_result.error_message}"},
                 status=status.HTTP_201_CREATED,
@@ -69,7 +77,7 @@ class VerifyEmailAPIView(APIView):
             .first()
         )
         if not verification or not verification.is_valid():
-            return False, "Token invalido o expirado."
+            return False, "Token inválido o expirado."
 
         verification.used = True
         verification.save(update_fields=["used", "updated_at"])
@@ -82,7 +90,7 @@ class VerifyEmailAPIView(APIView):
         token = request.query_params.get("token", "").strip()
         if not token:
             return HttpResponse(
-                "<h1>Enlace invalido</h1><p>Falta el token de verificacion.</p>",
+                "<h1>Enlace inválido</h1><p>Falta el token de verificación.</p>",
                 status=400,
             )
 
@@ -94,7 +102,7 @@ class VerifyEmailAPIView(APIView):
             )
 
         return HttpResponse(
-            "<h1>Correo verificado</h1><p>Tu cuenta fue activada correctamente. Ya puedes iniciar sesion.</p>",
+            "<h1>Correo verificado</h1><p>Tu cuenta fue activada correctamente. Ya puedes iniciar sesión.</p>",
             status=200,
         )
 
@@ -162,7 +170,7 @@ class TokenRefreshAPIView(APIView):
         except (TokenError, ValidationError):
             # Contrato histórico de los clientes (web y app): 400 con este mensaje
             # para token inválido, expirado, en lista negra o de usuario inactivo.
-            return Response({"detail": "Refresh token invalido."}, status=400)
+            return Response({"detail": "Refresh token inválido."}, status=400)
         return Response({"access": serializer.validated_data["access"], "refresh": serializer.validated_data["refresh"]})
 
 
@@ -176,10 +184,10 @@ class LogoutAPIView(APIView):
             token.blacklist()
         except Exception:
             return Response(
-                {"detail": "No fue posible cerrar sesion con este token."},
+                {"detail": "No fue posible cerrar sesión con este token."},
                 status=400,
             )
-        return Response({"detail": "Sesion cerrada correctamente."})
+        return Response({"detail": "Sesión cerrada correctamente."})
 
 
 class PasswordResetRequestAPIView(APIView):
@@ -206,26 +214,19 @@ class PasswordResetRequestAPIView(APIView):
 
 class PasswordResetConfirmAPIView(APIView):
     permission_classes = [AllowAny]
+    # Sin límite se podrían probar tokens a ritmo de máquina; cupo propio, aparte del de login y registro
+    throttle_classes = [PasswordResetConfirmThrottle]
 
-    @transaction.atomic
     def post(self, request):
         serializer = PasswordResetConfirmSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        token = serializer.validated_data["token"]
-        new_password = serializer.validated_data["new_password"]
-        reset = (
-            PasswordReset.objects.select_related("user")
-            .filter(token=token, used=False)
-            .first()
-        )
-        if not reset or not reset.is_valid():
-            return Response({"detail": "Token invalido o expirado."}, status=400)
-        reset.used = True
-        reset.save(update_fields=["used", "updated_at"])
-        user = reset.user
-        user.set_password(new_password)
-        user.save(update_fields=["password", "updated_at"])
-        return Response({"detail": "Contrasena actualizada correctamente."})
+        try:
+            confirm_password_reset(serializer.validated_data["token"], serializer.validated_data["new_password"])
+        except InvalidResetTokenError as exc:
+            return Response({"detail": str(exc)}, status=400)
+        except DjangoValidationError as exc:
+            raise ValidationError({"new_password": list(exc.messages)}) from exc
+        return Response({"detail": "Contraseña actualizada correctamente."})
 
 
 class MeAPIView(generics.RetrieveUpdateAPIView):
@@ -236,19 +237,29 @@ class MeAPIView(generics.RetrieveUpdateAPIView):
 
 
 class MePasswordAPIView(APIView):
+    @transaction.atomic
     def patch(self, request):
-        serializer = PasswordChangeSerializer(data=request.data)
+        serializer = PasswordChangeSerializer(data=request.data, context={"user": request.user})
         serializer.is_valid(raise_exception=True)
         current_password = serializer.validated_data["current_password"]
         new_password = serializer.validated_data["new_password"]
         if not request.user.check_password(current_password):
             return Response(
-                {"detail": "La contrasena actual no es correcta."},
+                {"detail": "La contraseña actual no es correcta."},
                 status=400,
             )
         request.user.set_password(new_password)
         request.user.save(update_fields=["password", "updated_at"])
-        return Response({"detail": "Contrasena actualizada correctamente."})
+        revoke_all_sessions(request.user)
+        # Este dispositivo sigue con sesión: recibe tokens nuevos (el refresh queda registrado como vigente)
+        refresh = CustomTokenObtainPairSerializer.get_token(request.user)
+        return Response(
+            {
+                "detail": "Contraseña actualizada correctamente.",
+                "access": str(refresh.access_token),
+                "refresh": str(refresh),
+            }
+        )
 
     # El frontend envía POST; se aceptan ambos métodos.
     post = patch
@@ -298,19 +309,13 @@ class DeleteAccountAPIView(APIView):
 
             logger.info(f"Usuario {user_email} (ID: {user_id}) eliminó su cuenta exitosamente.")
 
-            return Response(
-                {
-                    "detail": "Tu cuenta ha sido eliminada permanentemente.",
-                    "message": (
-                        "Los datos de tu perfil fueron eliminados. Las órdenes de compra se conservan, con tu "
-                        "nombre y correo cuando eres el comprador, como soporte de los pagos."
-                    ),
-                },
-                status=status.HTTP_204_NO_CONTENT,
+            return Response(status=status.HTTP_204_NO_CONTENT)
+        except (PaymentInProgressError, AuctionInProgressError) as exc:
+            # Una obra tiene un pago en curso o una subasta viva: la cuenta no se toca (la transacción se revirtió)
+            logger.info(
+                f"Usuario {user_email} (ID: {user_id}) no puede eliminar su cuenta aún: "
+                "hay un pago en curso o una subasta viva."
             )
-        except PaymentInProgressError as exc:
-            # Una obra tiene un pago en curso: la cuenta no se toca (la transacción se revirtió); reintentar luego
-            logger.info(f"Usuario {user_email} (ID: {user_id}) no puede eliminar su cuenta aún: hay un pago en curso.")
             return Response(
                 {"detail": str(exc.detail), "code": exc.default_code},
                 status=status.HTTP_409_CONFLICT,

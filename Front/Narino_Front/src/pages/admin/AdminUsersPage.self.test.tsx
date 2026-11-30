@@ -5,6 +5,7 @@ import { listAdminUsers, type AdminUserListItem } from '@/api/admin.api'
 import AdminUsersPage from '@/pages/admin/AdminUsersPage'
 import { useAuthStore } from '@/store/authStore'
 import { renderWithProviders } from '@/test/render'
+import { findButton } from '@/test/queries'
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }))
 vi.mock('sonner', () => ({ toast }))
@@ -32,14 +33,14 @@ describe('AdminUsersPage: protección de la propia cuenta', () => {
 
   it('no deja suspender la propia cuenta aunque se invoque', async () => {
     renderWithProviders(<AdminUsersPage />)
-    fireEvent.click(await screen.findByRole('button', { name: 'suspender-admin1' }))
+    fireEvent.click(await findButton('suspender-admin1'))
     expect(toast.error).toHaveBeenCalledWith('No puedes suspender tu propia cuenta.')
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
   })
 
   it('a otra cuenta sí le abre la confirmación de suspensión', async () => {
     renderWithProviders(<AdminUsersPage />)
-    fireEvent.click(await screen.findByRole('button', { name: 'suspender-u2' }))
+    fireEvent.click(await findButton('suspender-u2'))
     expect(screen.getByRole('alertdialog')).toHaveTextContent('Suspender cuenta')
   })
 })

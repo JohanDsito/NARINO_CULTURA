@@ -34,7 +34,7 @@ function ArtworkRow({
 }) {
   const full = 'status' in artwork ? artwork : null
   const mainImage = full ? full.main_image_url || full.images?.[0]?.image_url || '' : ''
-  const status = full?.status ?? 'PENDIENTE'
+  const status = full?.status ?? 'INACTIVA'
   return (
     <div className="flex items-center gap-4 rounded-card border border-border bg-bg-card p-4">
       {mainImage && (

@@ -145,8 +145,8 @@ void main() {
 
     final roles = <String?, String>{
       'gestor': 'Gestor cultural',
-      'admin': 'Administración',
-      'comprador': 'Amante del arte',
+      'admin': 'Administrador',
+      'comprador': 'Comprador',
       null: 'Visitante',
     };
     roles.forEach((rol, etiqueta) {
@@ -402,7 +402,6 @@ void main() {
 
   group('configuración', () {
     final destinos = <String, String>{
-      'Avisos de eventos': '/events/notification-preferences',
       'Privacidad': '/profile/privacy',
       'Cambiar contraseña': '/profile/password',
       'Eliminar cuenta': '/profile/delete-account',
@@ -417,18 +416,12 @@ void main() {
       });
     });
 
-    testWidgets('cambiar el correo y ver sesiones están "próximamente"',
-        (tester) async {
+    testWidgets('no ofrece lo que el servidor no tiene', (tester) async {
       await abrir(tester, perfil: _perfil(), rol: 'comprador');
 
-      await irA(tester, 'Cambiar correo');
-      expect(find.textContaining('Cambiar el correo estará disponible'),
-          findsOneWidget);
-
-      await irA(tester, 'Sesiones activas');
-      expect(find.textContaining('Ver las sesiones activas estará disponible'),
-          findsOneWidget);
-      expect(find.textContaining('RUTA'), findsNothing);
+      expect(find.text('Cambiar correo'), findsNothing);
+      expect(find.text('Sesiones activas'), findsNothing);
+      expect(find.text('Avisos de eventos'), findsNothing);
     });
 
     testWidgets('el selector de apariencia cambia el tema', (tester) async {

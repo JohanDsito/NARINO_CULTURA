@@ -1,3 +1,6 @@
+import axios from 'axios'
+import { listFrom } from './paginated'
+
 import axiosInstance from './axiosInstance'
 import type { Order, PaginatedResponse, Sale } from '@/types'
 
@@ -65,7 +68,7 @@ export async function getFavorites(): Promise<FavoriteItem[]> {
   const { data } = await axiosInstance.get<FavoriteItem[] | { results: FavoriteItem[] }>(
     '/api/v1/marketplace/favorites/',
   )
-  return Array.isArray(data) ? data : data.results ?? []
+  return listFrom(data)
 }
 
 export async function addFavorite(artworkId: string): Promise<{ detail: string }> {
@@ -87,7 +90,7 @@ export async function removeFavorite(artworkId: string): Promise<{ detail: strin
 // ─── Checkout ─────────────────────────────────────────────────────────────────
 // Backend: POST /api/v1/marketplace/checkout/ → { order_id, total_amount }
 export async function checkout(
-  orderType: 'COMPRA_DIRECTA' | 'SUBASTA' = 'COMPRA_DIRECTA',
+  orderType: 'COMPRA_DIRECTA' = 'COMPRA_DIRECTA',
 ): Promise<{ order_id: string; total_amount: string }> {
   const { data } = await axiosInstance.post<{ order_id: string; total_amount: string }>(
     '/api/v1/marketplace/checkout/',
@@ -103,12 +106,26 @@ export async function getOrders(): Promise<Order[]> {
     '/api/v1/marketplace/orders/',
     { params: { page_size: 100 } },
   )
-  return Array.isArray(data) ? data : data.results ?? []
+  return listFrom(data)
+}
+
+/**
+ * Una orden del comprador autenticado (el administrador ve cualquiera), o `null` si no existe o no es suya: el
+ * backend responde 404 en los dos casos.
+ */
+export async function getOrder(id: string): Promise<Order | null> {
+  try {
+    const { data } = await axiosInstance.get<Order>(`/api/v1/marketplace/orders/${id}/`)
+    return data
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response?.status === 404) return null
+    throw error
+  }
 }
 
 export async function getSales(): Promise<Sale[]> {
   const { data } = await axiosInstance.get<Sale[] | PaginatedResponse<Sale>>(
     '/api/v1/marketplace/sales/',
   )
-  return Array.isArray(data) ? data : data.results ?? []
+  return listFrom(data)
 }

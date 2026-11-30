@@ -28,3 +28,23 @@ export interface Bid {
   amount: string                          // DecimalField → string
   created_at: string
 }
+
+/** Puja del historial público (`GET auctions/{id}/bids/`): nombre visible del postor, sin datos personales. */
+export interface BidHistoryItem {
+  id: string
+  amount: string                          // DecimalField → string
+  bidder_name: string
+  is_mine: boolean
+  created_at: string
+}
+
+/** Cuerpo para crear una subasta. Las fechas van en ISO con zona (UTC, terminadas en Z). */
+export interface AuctionCreatePayload {
+  artwork: string
+  base_price: string
+  starts_at: string
+  ends_at: string
+}
+
+/** Edición de una subasta PENDIENTE: solo viaja lo que cambió (la obra no se cambia). */
+export type AuctionUpdatePayload = Partial<Omit<AuctionCreatePayload, 'artwork'>>

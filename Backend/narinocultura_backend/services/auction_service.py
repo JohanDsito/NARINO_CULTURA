@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from datetime import timedelta
 from decimal import Decimal
 
@@ -14,6 +15,8 @@ from apps.auctions.models import Auction, Bid
 from apps.marketplace.models import Order, OrderItem
 from services.notification_service import NotificationService
 from utils.media import public_name
+
+logger = logging.getLogger(__name__)
 
 
 class AuctionService:
@@ -54,6 +57,14 @@ class AuctionService:
         locked = Auction.objects.select_for_update().select_related("artwork", "seller").get(id=auction.id)
         if locked.status != Auction.Status.PENDIENTE:
             raise ValueError("Solo se pueden aprobar subastas en estado PENDIENTE.")
+        if locked.ends_at <= timezone.now():
+            raise ValueError("La subasta ya venció: su fecha de cierre pasó y no se puede aprobar.")
+        # select_related("artwork") deja la obra bloqueada junto a la subasta (FOR UPDATE sobre el join interno):
+        # una compra directa que la reserve a la vez espera a que esta aprobación termine
+        if locked.artwork.status != Artwork.Status.DISPONIBLE:
+            raise ValueError(
+                "La obra ya no está disponible: no se puede aprobar la subasta. Recházala para avisar al vendedor."
+            )
         locked.status = Auction.Status.ACTIVA
         locked.save(update_fields=["status", "updated_at"])
         locked.artwork.status = Artwork.Status.EN_SUBASTA
@@ -168,9 +179,12 @@ class AuctionService:
     def _finalize(locked: Auction, *, actor) -> None:
         """Cierra una subasta ACTIVA ya bloqueada: fija el ganador, libera o reserva la obra,
         avisa a los clientes conectados y notifica. Lo usan el cierre manual y el automático."""
+        artwork = locked.artwork
+        if artwork.status != Artwork.Status.EN_SUBASTA:
+            AuctionService._cancel_orphaned(locked, actor=actor)
+            return
         locked.status = Auction.Status.CERRADA
         locked.winner_id = locked.highest_bidder_id
-        artwork = locked.artwork
         order = AuctionService._create_winner_order(locked) if locked.winner_id else None
         locked.payment_order = order
         locked.save(update_fields=["status", "winner", "payment_order", "updated_at"])
@@ -202,6 +216,29 @@ class AuctionService:
             "order_id": str(order.id) if order else None,
             "payment_due_at": order.payment_due_at.isoformat() if order else None,
         }, user=actor)
+
+    @staticmethod
+    def _cancel_orphaned(locked: Auction, *, actor) -> None:
+        """La obra ya no está EN_SUBASTA (se vendió o cambió de estado por otra vía): no hay nada que adjudicar.
+        La subasta se cancela sin ganador ni orden y no se toca la obra: reservarla o liberarla pisaría su estado real."""
+        logger.warning(
+            "Subasta %s cerrada sin adjudicar: la obra %s está en estado %s y no EN_SUBASTA.",
+            locked.id, locked.artwork_id, locked.artwork.status,
+        )
+        locked.status = Auction.Status.CANCELADA
+        locked.winner_id = None
+        locked.save(update_fields=["status", "winner", "updated_at"])
+        AuctionService._broadcast_on_commit(
+            auction_id=str(locked.id),
+            payload={
+                "type": "auction_closed",
+                "auction_id": str(locked.id),
+                "winner_id": None,
+                "status": Auction.Status.CANCELADA,
+                "current_price": str(locked.current_price),
+                "ends_at": locked.ends_at.isoformat(),
+            },
+        )
 
     @staticmethod
     def _create_winner_order(locked: Auction) -> Order:

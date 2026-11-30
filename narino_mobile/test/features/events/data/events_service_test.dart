@@ -120,7 +120,85 @@ void main() {
     expect(http.de('DELETE', '/api/v1/events/7/register/'), hasLength(1));
   });
 
+  group('updateEvent', () {
+    test('manda PATCH con solo los cambios, como JSON', () async {
+      http.on('PATCH', '/api/v1/events/7/', body: {'id': 7});
+
+      final r = await service.updateEvent('7', {'title': 'Nuevo'});
+
+      expect(r['id'], 7);
+      final o = http.de('PATCH', '/api/v1/events/7/').single;
+      expect(o.data, {'title': 'Nuevo'});
+    });
+
+    test('con la foto de un afiche nuevo manda multipart con el archivo en flyer', () async {
+      http.on('PATCH', '/api/v1/events/7/', body: {'id': 7});
+
+      await service.updateEvent('7', {'location': 'Pasto'},
+          flyerBytes: [1, 2], flyerNombre: 'nuevo.png');
+      final o = http.peticiones.last;
+      expect(o.contentType, startsWith('multipart/form-data'));
+      final form = o.data as FormData;
+      expect(Map.fromEntries(form.fields), {'location': 'Pasto'});
+      expect(form.files.single.key, 'flyer');
+      expect(form.files.single.value.filename, 'nuevo.png');
+
+      await service.updateEvent('7', const {}, flyerBytes: [3]);
+      expect((http.peticiones.last.data as FormData).files.single.value.filename,
+          'afiche.jpg');
+
+      await service.updateEvent('7', {'title': 'X'}, flyerBytes: []);
+      expect(http.peticiones.last.data, {'title': 'X'});
+    });
+  });
+
+  test('deleteEvent hace DELETE al evento', () async {
+    http.on('DELETE', '/api/v1/events/7/', status: 204, body: null);
+    await service.deleteEvent('7');
+    expect(http.de('DELETE', '/api/v1/events/7/'), hasLength(1));
+  });
+
   group('publishEvent', () {
+    test('con la foto del afiche manda multipart: el archivo en flyer y los campos como texto', () async {
+      http.on('POST', '/api/v1/events/', status: 201, body: {'id': 10});
+
+      await service.publishEvent(
+        nombre: 'Concierto',
+        tipo: 'concierto',
+        fecha: '2030-05-01T19:00:00Z',
+        lugar: 'Pasto',
+        imageUrl: '',
+        isPublished: true,
+        flyerBytes: [1, 2, 3],
+        flyerNombre: 'afiche.png',
+      );
+
+      final o = http.peticiones.single;
+      expect(o.contentType, startsWith('multipart/form-data'));
+      final form = o.data as FormData;
+      final campos = Map.fromEntries(form.fields);
+      expect(campos['title'], 'Concierto');
+      expect(campos['start_date'], '2030-05-01T19:00:00.000Z');
+      expect(campos['end_date'], '2030-05-01T21:00:00.000Z');
+      expect(campos['is_published'], 'true');
+      expect(campos.containsKey('image_url'), isFalse);
+      expect(form.files.single.key, 'flyer');
+      expect(form.files.single.value.filename, 'afiche.png');
+      expect(form.files.single.value.length, 3);
+    });
+
+    test('sin nombre de archivo usa afiche.jpg, y una foto vacía se manda como JSON', () async {
+      http.on('POST', '/api/v1/events/', status: 201, body: {'id': 11});
+
+      await service.publishEvent(
+          nombre: 'A', tipo: 'otro', fecha: '2030-05-01T19:00:00Z', lugar: 'Pasto', flyerBytes: [9]);
+      expect((http.peticiones.last.data as FormData).files.single.value.filename, 'afiche.jpg');
+
+      await service.publishEvent(
+          nombre: 'A', tipo: 'otro', fecha: '2030-05-01T19:00:00Z', lugar: 'Pasto', flyerBytes: []);
+      expect(http.peticiones.last.data, isA<Map>());
+    });
+
     test('arma el cuerpo del backend con fin = inicio + duración', () async {
       http.on('POST', '/api/v1/events/', status: 201, body: {'id': 9});
 
@@ -131,6 +209,7 @@ void main() {
         lugar: 'Pasto',
         descripcion: 'Una noche',
         imageUrl: 'https://img/x.png',
+        ticketUrl: 'https://entradas.test/x',
         isPublished: true,
         duracion: const Duration(hours: 3),
       );
@@ -144,6 +223,7 @@ void main() {
       expect(body['location'], 'Pasto');
       expect(body['description'], 'Una noche');
       expect(body['image_url'], 'https://img/x.png');
+      expect(body['ticket_url'], 'https://entradas.test/x');
       expect(body['is_published'], isTrue);
     });
 
@@ -158,12 +238,14 @@ void main() {
         lugar: 'Pasto',
         descripcion: '',
         imageUrl: '',
+        ticketUrl: '',
       );
 
       final body = http.peticiones.single.data as Map;
       expect(body['event_type'], 'OTRO');
       expect(body.containsKey('description'), isFalse);
       expect(body.containsKey('image_url'), isFalse);
+      expect(body.containsKey('ticket_url'), isFalse);
       expect(body['is_published'], isFalse);
     });
 

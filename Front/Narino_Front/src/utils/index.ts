@@ -6,15 +6,11 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
-const currencyFormatter = new Intl.NumberFormat('es-CO', {
-  style: 'currency',
-  currency: 'COP',
-  maximumFractionDigits: 0,
-})
-
 /**
- * Formatea un valor en pesos colombianos. Acepta números o los strings que
- * DRF envía para los DecimalField; devuelve `fallback` si no es un número.
+ * Formatea un valor en pesos colombianos como "$410.000": sin espacio, sin decimales y con punto de miles, igual que
+ * `format_price` del backend y `formatCOP` de la app. No usa `Intl` (su resultado cambia con el navegador y mete un
+ * espacio). Acepta números o los strings que DRF envía para los DecimalField; devuelve `fallback` si no es un número.
+ * "COP" va aparte, solo donde haga falta.
  */
 export function formatCurrency(
   amount: number | string | null | undefined,
@@ -22,7 +18,15 @@ export function formatCurrency(
 ): string {
   if (amount === null || amount === undefined || amount === '') return fallback
   const value = typeof amount === 'number' ? amount : parseFloat(amount)
-  return Number.isFinite(value) ? currencyFormatter.format(value) : fallback
+  if (!Number.isFinite(value)) return fallback
+  // La mitad exacta va al par (ROUND_HALF_EVEN), igual que `Decimal` en `format_price` del backend: 2,5 → 2 y 3,5 → 4.
+  // Los precios traen a lo sumo 2 decimales y ,50 es exacto en binario, así que la comparación con 0,5 es exacta.
+  const abs = Math.abs(value)
+  const whole = Math.floor(abs)
+  const fraction = abs - whole
+  const rounded = fraction > 0.5 || (fraction === 0.5 && whole % 2 === 1) ? whole + 1 : whole
+  const digits = String(rounded).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+  return `${value < 0 && rounded > 0 ? '-' : ''}$${digits}`
 }
 
 const relativeFormatter = new Intl.RelativeTimeFormat('es-CO', { numeric: 'auto' })

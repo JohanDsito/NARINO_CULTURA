@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/theme/nc_theme.dart';
+import '../../../../../core/utils/glosario.dart';
 import '../../../../../shared/widgets/design/design.dart';
 import '../../../domain/profile_model.dart';
 import 'profile_stat.dart';
@@ -31,15 +32,13 @@ class ProfileSummaryCard extends StatelessWidget {
         ? p!.nombreArtistico
         : 'Tu perfil';
     final foto = p?.fotoUrl;
-    final rolLabelInfo = switch (role) {
-      'artista' => ('Artista', nc.catalogo),
-      'gestor' => ('Gestor cultural', nc.eventos),
-      'admin' => ('Administración', nc.azulA),
-      'comprador' => ('Amante del arte', nc.tienda),
-      _ => ('Visitante', nc.azulA),
+    final String rolLabel = Glosario.rolEtiqueta(role);
+    final NcAccent rolAccent = switch (role) {
+      'artista' => nc.catalogo,
+      'gestor' => nc.eventos,
+      'comprador' => nc.tienda,
+      _ => nc.azulA,
     };
-    final String rolLabel = rolLabelInfo.$1;
-    final NcAccent rolAccent = rolLabelInfo.$2;
     final esArtista = role == 'artista';
 
     return NcCard(

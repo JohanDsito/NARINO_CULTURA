@@ -3,27 +3,7 @@ import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/theme/nc_theme.dart';
 import '../../../../../shared/widgets/design/design.dart';
 import '../../../domain/notification_model.dart';
-
-/// Ícono y color según `type` (AUCTION_*, EVENT_*, ORDER_*, PAYMENT_*).
-(IconData, NcAccent) _estilo(NcColors nc, String tipo) {
-  final t = tipo.toUpperCase();
-  return switch (t) {
-    'AUCTION_BID' => (Icons.gavel_rounded, nc.oroA),
-    'AUCTION_CLOSED' => (Icons.emoji_events_outlined, nc.oroA),
-    'AUCTION_OPENED' => (Icons.campaign_outlined, nc.oroA),
-    'AUCTION_PENDING' => (Icons.hourglass_top_rounded, nc.oroA),
-    'AUCTION_REJECTED' => (Icons.block_rounded, nc.tomateA),
-    'AUCTION_PAYMENT_EXPIRED' => (Icons.timer_off_outlined, nc.tomateA),
-    'EVENT_REGISTRATION' => (Icons.event_available_rounded, nc.eventos),
-    _ when t.startsWith('EVENT') => (Icons.event_rounded, nc.eventos),
-    _ when t.startsWith('ORDER') || t.startsWith('PAYMENT') => (
-        Icons.shopping_bag_outlined,
-        nc.tienda
-      ),
-    _ when t.startsWith('AUCTION') => (Icons.gavel_rounded, nc.oroA),
-    _ => (Icons.notifications_none_rounded, nc.azulA),
-  };
-}
+import '../../widgets/tipo_aviso_ui.dart';
 
 String _cuando(DateTime d) {
   final diff = DateTime.now().difference(d);
@@ -44,7 +24,9 @@ class NotificationTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nc = context.nc;
-    final (icon, accent) = _estilo(nc, n.tipo);
+    final estilo = TipoAvisoUi.de(n.tipo);
+    final icon = estilo.icono;
+    final accent = estilo.acento(nc);
     final nueva = !n.leida;
     return Semantics(
       button: true,

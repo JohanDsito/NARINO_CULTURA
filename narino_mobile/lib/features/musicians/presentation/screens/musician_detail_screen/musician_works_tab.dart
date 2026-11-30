@@ -1,16 +1,51 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../../core/theme/nc_theme.dart';
 import '../../../../../shared/widgets/design/design.dart';
+import '../../../domain/musical_work_model.dart';
 import '../../providers/musician_provider.dart';
+import '../../providers/vistas_obra_provider.dart';
+import 'musical_work_acciones.dart';
 import 'musical_work_card.dart';
 
 // ─── Obras ──────────────────────────────────────────────────────────────────
 
+/// Obras del músico. [esMio]: el dueño puede editar y borrar cada obra.
 class MusicianWorksTab extends ConsumerWidget {
-  const MusicianWorksTab({super.key, required this.slug});
+  const MusicianWorksTab({super.key, required this.slug, this.esMio = false});
 
   final String slug;
+  final bool esMio;
+
+  Future<void> _borrar(
+      BuildContext context, WidgetRef ref, MusicalWorkModel obra) async {
+    final confirmado = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('¿Borrar esta obra?'),
+        content: Text('«${obra.title}» dejará de aparecer en tu perfil. '
+            'No se puede deshacer.'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('Cancelar')),
+          TextButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: const Text('Borrar')),
+        ],
+      ),
+    );
+    if (confirmado != true || !context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(musicianRepositoryProvider).deleteWork(obra.id);
+      ref.invalidate(musicianWorksProvider(slug));
+      messenger.showSnackBar(const SnackBar(content: Text('Obra borrada')));
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e.toString())));
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -41,7 +76,20 @@ class MusicianWorksTab extends ConsumerWidget {
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                   itemCount: obras.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 12),
-                  itemBuilder: (_, i) => MusicalWorkCard(obra: obras[i]),
+                  itemBuilder: (_, i) => MusicalWorkCard(
+                    obra: obras[i],
+                    onAbrir: () => ref
+                        .read(contadorVistasObraProvider)
+                        .contar(obras[i].id),
+                    acciones: esMio
+                        ? MusicalWorkAcciones(
+                            onEditar: () => context.push(
+                                '/musicians/works/${obras[i].id}/edit',
+                                extra: obras[i]),
+                            onBorrar: () => _borrar(context, ref, obras[i]),
+                          )
+                        : null,
+                  ),
                 ),
         );
   }

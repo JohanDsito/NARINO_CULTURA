@@ -1,19 +1,15 @@
+import '../../../../../core/utils/money.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/theme/nc_theme.dart';
+import '../../../../../core/utils/glosario.dart';
 import '../../../../../shared/widgets/design/design.dart';
 import '../../../domain/artwork_model.dart';
 import 'artwork_favorite_button.dart';
-
-String formatPrecioCOP(double value) {
-  final raw = value
-      .toStringAsFixed(0)
-      .replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]}.');
-  return '\$$raw';
-}
+import '../../widgets/obra_ui/acento_estado_obra.dart';
 
 /// Tarjeta de obra del catálogo: imagen protagonista, insignia de estado,
 /// corazón de favorito en vidrio y precio en naranja.
@@ -40,19 +36,18 @@ class CatalogArtworkCard extends ConsumerWidget {
       ),
     );
 
-    final badgeInfo = switch (artwork.estado) {
-      'en_subasta' => ('En subasta', nc.subastas),
-      'vendida' => ('Vendida', nc.tomateA),
-      _ => (null, null),
-    };
-    final String? badge = badgeInfo.$1;
-    final NcAccent? badgeAccent = badgeInfo.$2;
+    // En el catálogo solo llevan insignia los estados que cambian lo que se puede hacer con la obra
+    final NcAccent? badgeAccent = const {'en_subasta', 'vendida'}.contains(artwork.estado)
+        ? acentoEstadoObra(nc, artwork.estado)
+        : null;
+    final String? badge =
+        badgeAccent == null ? null : Glosario.obraEtiqueta(artwork.estado);
 
     return NcPressable(
       onTap: () => context.push('/artworks/${artwork.id}'),
       pressedScale: 0.97,
       semanticLabel: '${artwork.titulo}, de ${artwork.artistaNombre}'
-          '${artwork.precio != null ? ', ${formatPrecioCOP(artwork.precio!)}' : ''}'
+          '${artwork.precio != null ? ', ${formatCOP(artwork.precio!)}' : ''}'
           '${badge != null ? ', $badge' : ''}',
       child: Container(
         decoration: BoxDecoration(
@@ -138,7 +133,7 @@ class CatalogArtworkCard extends ConsumerWidget {
                     const SizedBox(height: 6),
                     Text(
                       artwork.precio != null
-                          ? formatPrecioCOP(artwork.precio!)
+                          ? formatCOP(artwork.precio!)
                           : 'En exhibición',
                       maxLines: 1,
                       style: artwork.precio != null

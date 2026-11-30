@@ -28,6 +28,7 @@ class ArtworkImageSerializer(serializers.ModelSerializer):
 
 class ArtworkSerializer(serializers.ModelSerializer):
     artist_slug = serializers.CharField(source="artist.slug", read_only=True)
+    artist_name = serializers.CharField(source="artist.artistic_name", read_only=True)
     images = ArtworkImageSerializer(many=True, required=False)
     main_image_url = serializers.SerializerMethodField(read_only=True)
     main_image = serializers.FileField(write_only=True, required=False, allow_null=True)
@@ -39,6 +40,7 @@ class ArtworkSerializer(serializers.ModelSerializer):
             "id",
             "artist",
             "artist_slug",
+            "artist_name",
             "title",
             "description",
             "technique",

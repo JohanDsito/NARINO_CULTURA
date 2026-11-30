@@ -95,7 +95,7 @@ void main() {
     expect(lanzadas, hasLength(1));
     expect(lanzadas.single, startsWith('whatsapp://send?text='));
     expect(Uri.decodeComponent(lanzadas.single),
-        contains('https://narinocultura.app/artworks/42'));
+        contains('https://narinocultura-production.up.railway.app/compartir/obras/42/'));
     expect(find.text('Compartir obra'), findsNothing, reason: 'cierra la hoja');
   });
 
@@ -125,7 +125,7 @@ void main() {
     await tester.tap(find.text('Facebook'));
     await tester.pumpAndSettle();
     expect(lanzadas.single,
-        'https://www.facebook.com/sharer/sharer.php?u=${Uri.encodeComponent('https://narinocultura.app/artworks/42')}');
+        'https://www.facebook.com/sharer/sharer.php?u=${Uri.encodeComponent('https://narinocultura-production.up.railway.app/compartir/obras/42/')}');
   });
 
   testWidgets('Facebook sin navegador comparte la URL por el sistema',
@@ -134,7 +134,7 @@ void main() {
     await abrir(tester);
     await tester.tap(find.text('Facebook'));
     await tester.pumpAndSettle();
-    expect(compartidos.single['text'], 'https://narinocultura.app/artworks/42');
+    expect(compartidos.single['text'], 'https://narinocultura-production.up.railway.app/compartir/obras/42/');
   });
 
   testWidgets('X abre la intención de tuit', (tester) async {
@@ -151,7 +151,7 @@ void main() {
     await tester.tap(find.text('X / Twitter'));
     await tester.pumpAndSettle();
     expect(compartidos.single['text'],
-        endsWith('\nhttps://narinocultura.app/artworks/42'));
+        endsWith('\nhttps://narinocultura-production.up.railway.app/compartir/obras/42/'));
   });
 
   testWidgets('Más usa el menú del sistema', (tester) async {
@@ -182,7 +182,7 @@ void main() {
     await tester.tap(find.text('Copiar enlace'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(portapapeles, 'https://narinocultura.app/artworks/42');
+    expect(portapapeles, 'https://narinocultura-production.up.railway.app/compartir/obras/42/');
     expect(find.text('Enlace copiado al portapapeles'), findsOneWidget);
     expect(find.text('Compartir obra'), findsNothing);
   });

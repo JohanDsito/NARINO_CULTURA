@@ -5,7 +5,9 @@ import { getAuctions } from '@/api/auctions.api'
 import AuctionsPage from '@/pages/auctions/AuctionsPage'
 import { paginated } from '@/test/fixtures'
 import { renderWithProviders } from '@/test/render'
-import type { Auction, AuctionStatus } from '@/types'
+import type { Auction, AuctionStatus, User } from '@/types'
+import { getButton, getLink } from '@/test/queries'
+import { useAuthStore } from '@/store/authStore'
 
 vi.mock('@/api/auctions.api', () => ({ getAuctions: vi.fn() }))
 const mockedGet = vi.mocked(getAuctions)
@@ -30,6 +32,7 @@ function makeAuction(id: string, status: AuctionStatus, base: string, current: s
 describe('AuctionsPage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    useAuthStore.setState({ user: null, isAuthenticated: false })
   })
 
   it('lista las subastas en curso con precios, enlace y tiempo de cierre', async () => {
@@ -50,13 +53,13 @@ describe('AuctionsPage', () => {
     expect(await screen.findByText('No hay subastas activas en este momento.')).toBeInTheDocument()
 
     mockedGet.mockResolvedValue([makeAuction('s2', 'CERRADA', '1000', '2000')])
-    fireEvent.click(screen.getByRole('button', { name: 'Finalizadas' }))
+    fireEvent.click(getButton('Finalizadas'))
     expect(await screen.findByText('Finalizada')).toBeInTheDocument()
     expect(mockedGet).toHaveBeenLastCalledWith({ status: 'CERRADA', page_size: 20 })
     expect(screen.queryByText(/Cierra/)).not.toBeInTheDocument()
 
     mockedGet.mockResolvedValue(paginated([makeAuction('s3', 'CANCELADA', '1000', '2000')]))
-    fireEvent.click(screen.getByRole('button', { name: 'Canceladas' }))
+    fireEvent.click(getButton('Canceladas'))
     expect(await screen.findByText('Cancelada')).toBeInTheDocument()
   })
 
@@ -64,9 +67,28 @@ describe('AuctionsPage', () => {
     mockedGet.mockResolvedValue(paginated([]))
     renderWithProviders(<AuctionsPage />)
     await screen.findByText('No hay subastas activas en este momento.')
-    fireEvent.click(screen.getByRole('button', { name: 'Finalizadas' }))
+    fireEvent.click(getButton('Finalizadas'))
     await waitFor(() => expect(screen.getByText('No hay subastas finalizadas en este momento.')).toBeInTheDocument())
-    fireEvent.click(screen.getByRole('button', { name: 'Canceladas' }))
+    fireEvent.click(getButton('Canceladas'))
     await waitFor(() => expect(screen.getByText('No hay subastas canceladas en este momento.')).toBeInTheDocument())
+  })
+
+  it('sin sesión no muestra accesos; con sesión, "Mi historial"; una artista también "Abrir subasta"', async () => {
+    mockedGet.mockResolvedValue(paginated([]))
+    const { unmount } = renderWithProviders(<AuctionsPage />)
+    await screen.findByText('No hay subastas activas en este momento.')
+    expect(screen.queryByText('Mi historial')).not.toBeInTheDocument()
+    unmount()
+
+    const buyer = { id: 'u', email: 'c@x.co', first_name: 'C', last_name: 'P', role: 'buyer', is_verified: true } as User
+    useAuthStore.setState({ user: buyer, isAuthenticated: true })
+    const second = renderWithProviders(<AuctionsPage />)
+    expect(getLink('Mi historial')).toHaveAttribute('href', '/auctions/history')
+    expect(screen.queryByText('Abrir subasta')).not.toBeInTheDocument()
+    second.unmount()
+
+    useAuthStore.setState({ user: { ...buyer, role: 'artist' } as User })
+    renderWithProviders(<AuctionsPage />)
+    expect(getLink('Abrir subasta')).toHaveAttribute('href', '/auctions/new')
   })
 })

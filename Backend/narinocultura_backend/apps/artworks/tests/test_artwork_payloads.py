@@ -94,3 +94,20 @@ class ArtworkImageUrlTests(APITestCase):
         self.artwork.save()
         self.assertFalse(ArtworkImageSerializer(image).data["image_url"].startswith("http"))
         self.assertFalse(ArtworkSerializer(self.artwork).data["main_image_url"].startswith("http"))
+
+
+class ArtworkArtistNameTests(APITestCase):
+    def test_detail_exposes_the_artistic_name_read_only(self):
+        artwork = ArtworkFactory(status="DISPONIBLE")
+        r = self.client.get(f"/api/v1/artworks/{artwork.id}/")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.data["artist_name"], artwork.artist.artistic_name)
+        self.assertEqual(r.data["artist_slug"], artwork.artist.slug)
+
+    def test_artist_name_cannot_be_written(self):
+        artwork = ArtworkFactory(status="DISPONIBLE")
+        self.client.force_authenticate(user=artwork.artist.user)
+        r = self.client.patch(f"/api/v1/artworks/{artwork.id}/", {"artist_name": "Otro"}, format="json")
+        self.assertEqual(r.status_code, 200)
+        artwork.artist.refresh_from_db()
+        self.assertNotEqual(artwork.artist.artistic_name, "Otro")

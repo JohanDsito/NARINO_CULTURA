@@ -1,4 +1,9 @@
+import 'dart:async';
+
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../data/events_repository.dart';
 import '../../domain/event_model.dart';
@@ -6,6 +11,11 @@ import '../../domain/events_state.dart';
 
 final eventsRepositoryProvider =
     Provider<EventsRepository>((ref) => EventsRepository());
+
+/// Lee los bytes de la foto elegida. Va en un provider para poder cambiarlo en las pruebas
+/// (leer del disco necesita el reloj real).
+final leerBytesFotoProvider = Provider<Future<Uint8List> Function(XFile)>(
+    (ref) => (foto) => foto.readAsBytes());
 
 final eventsProvider =
     StateNotifierProvider<EventsNotifier, EventsState>((ref) {
@@ -68,9 +78,12 @@ class EventsNotifier extends StateNotifier<EventsState> {
     required String lugar,
     String? descripcion,
     String? imageUrl,
+    String? ticketUrl,
     List<String>? artistas,
     bool isPublished = false,
     Duration duracion = const Duration(hours: 2),
+    List<int>? flyerBytes,
+    String? flyerNombre,
   }) async {
     try {
       final nuevo = await _repo.publishEvent(
@@ -80,11 +93,46 @@ class EventsNotifier extends StateNotifier<EventsState> {
         lugar: lugar,
         descripcion: descripcion,
         imageUrl: imageUrl,
+        ticketUrl: ticketUrl,
         artistasRelacionados: artistas,
         isPublished: isPublished,
         duracion: duracion,
+        flyerBytes: flyerBytes,
+        flyerNombre: flyerNombre,
       );
       state = state.copyWith(events: [nuevo, ...state.events]);
+      return true;
+    } catch (e) {
+      state = state.copyWith(errorMessage: e.toString());
+      return false;
+    }
+  }
+
+  /// Guarda los cambios de un evento propio y recarga la agenda en segundo plano, como la web: si cambió el tipo
+  /// o la fecha, puede que ya no entre en el filtro. Si falla, deja el motivo en `errorMessage` y devuelve `false`.
+  Future<bool> actualizarEvento(
+    String id,
+    Map<String, String> cambios, {
+    List<int>? flyerBytes,
+    String? flyerNombre,
+  }) async {
+    try {
+      await _repo.updateEvent(id, cambios,
+          flyerBytes: flyerBytes, flyerNombre: flyerNombre);
+      unawaited(loadEvents());
+      return true;
+    } catch (e) {
+      state = state.copyWith(errorMessage: e.toString());
+      return false;
+    }
+  }
+
+  /// Borra un evento propio y lo quita de la agenda. Si falla, deja el motivo en `errorMessage` y devuelve `false`.
+  Future<bool> borrarEvento(String id) async {
+    try {
+      await _repo.deleteEvent(id);
+      state = state.copyWith(
+          events: [for (final e in state.events) if (e.id != id) e]);
       return true;
     } catch (e) {
       state = state.copyWith(errorMessage: e.toString());

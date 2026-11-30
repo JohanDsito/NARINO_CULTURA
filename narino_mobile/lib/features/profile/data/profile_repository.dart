@@ -6,7 +6,7 @@ import '../../../core/network/api_error.dart';
 import '../domain/profile_model.dart';
 import 'profile_service.dart';
 
-/// Repositorio de perfil: lectura/edición del perfil y manejo de portafolio y seguimientos.
+/// Repositorio de perfil: lectura y edición del perfil y seguimientos.
 class ProfileRepository {
   ProfileRepository({ProfileService? service})
       : _service = service ?? ProfileService();
