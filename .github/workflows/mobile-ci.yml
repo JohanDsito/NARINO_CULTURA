@@ -9,11 +9,17 @@ on:
     branches: [main, develop]
     paths:
       - "narino_mobile/**"
+      # Las pruebas del glosario y de los tokens leen estos documentos (fuente común con la web)
+      - "docs/GLOSARIO.md"
+      - "docs/TOKENS_VISUALES.md"
       - ".github/workflows/mobile-ci.yml"
   push:
     branches: [main, develop]
     paths:
       - "narino_mobile/**"
+      # Las pruebas del glosario y de los tokens leen estos documentos (fuente común con la web)
+      - "docs/GLOSARIO.md"
+      - "docs/TOKENS_VISUALES.md"
       - ".github/workflows/mobile-ci.yml"
   workflow_dispatch:
 
