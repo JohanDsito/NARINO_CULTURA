@@ -1,12 +1,12 @@
 import uuid
 
 from django.test import SimpleTestCase
-from rest_framework.exceptions import ValidationError
 from rest_framework.test import APITestCase
 
 from apps.artworks.models import Artwork
 from apps.marketplace.models import Cart, CartItem, Favorite, Order, OrderItem
 from apps.marketplace.serializers import CheckoutSerializer
+from services.marketplace_service import MarketplaceService
 from tests.factories import ArtistProfileFactory, ArtworkFactory, UserFactory
 
 CART_ITEMS_URL = "/api/v1/marketplace/cart/items/"
@@ -125,12 +125,36 @@ class MarketplaceStrTests(MarketplaceTestCase):
 
 
 class CheckoutSerializerTests(SimpleTestCase):
-    def test_accepts_only_known_order_types(self):
-        for order_type in (Order.Type.COMPRA_DIRECTA, Order.Type.SUBASTA):
-            self.assertTrue(CheckoutSerializer(data={"order_type": order_type}).is_valid())
-        self.assertFalse(CheckoutSerializer(data={"order_type": "REGALO"}).is_valid())
+    def test_accepts_only_direct_purchase(self):
+        self.assertTrue(CheckoutSerializer(data={"order_type": Order.Type.COMPRA_DIRECTA}).is_valid())
+        self.assertTrue(CheckoutSerializer(data={}).is_valid())
+        # SUBASTA la crea el cierre de la subasta, no el carrito
+        for order_type in (Order.Type.SUBASTA, "REGALO"):
+            self.assertFalse(CheckoutSerializer(data={"order_type": order_type}).is_valid(), order_type)
 
-    def test_validate_rejects_a_type_outside_the_allowed_set(self):
-        """Defensa adicional: aunque el campo aceptara otro tipo, validate() lo rechaza."""
-        with self.assertRaisesMessage(ValidationError, "Tipo de orden inválido."):
-            CheckoutSerializer().validate({"order_type": "REGALO"})
+
+class CheckoutOrderTypeTests(MarketplaceTestCase):
+    def test_auction_order_type_is_rejected_and_nothing_changes(self):
+        self._in_cart(self.artwork)
+        r = self.client.post(CHECKOUT_URL, {"order_type": "SUBASTA"}, format="json")
+        self.assertEqual(r.status_code, 400)
+        self.assertFalse(Order.objects.exists())
+        self.artwork.refresh_from_db()
+        self.assertEqual(self.artwork.status, Artwork.Status.DISPONIBLE)
+        self.assertEqual(CartItem.objects.count(), 1)
+
+    def test_direct_purchase_always_has_a_payment_deadline(self):
+        self._in_cart(self.artwork)
+        r = self.client.post(CHECKOUT_URL, {"order_type": "COMPRA_DIRECTA"}, format="json")
+        self.assertEqual(r.status_code, 201)
+        order = Order.objects.get()
+        self.assertEqual(order.order_type, Order.Type.COMPRA_DIRECTA)
+        self.assertIsNotNone(order.payment_due_at)
+
+    def test_the_service_refuses_any_type_but_direct_purchase(self):
+        self._in_cart(self.artwork)
+        for order_type in (Order.Type.SUBASTA, "REGALO"):
+            with self.assertRaisesMessage(ValueError, "solo se pueden hacer compras directas"):
+                MarketplaceService.checkout(user=self.buyer, order_type=order_type)
+        self.assertFalse(Order.objects.exists())
+        self.assertEqual(CartItem.objects.count(), 1)
