@@ -132,6 +132,15 @@ void main() {
       expect(model.fotoUrl, 'https://cdn.test/profile.jpg');
     });
 
+    test('un avatar_url de solo espacios también cuenta como ausente (igual que en los demás modelos)', () {
+      final model = ProfileModel.fromJson({
+        'avatar_url': '   ',
+        'profile_image_url': ' https://cdn.test/profile.jpg ',
+      });
+
+      expect(model.fotoUrl, 'https://cdn.test/profile.jpg');
+    });
+
     test('cae a foto_url si avatar_url y profile_image_url no vienen', () {
       final model = ProfileModel.fromJson({
         'foto_url': 'https://cdn.test/foto.jpg',
