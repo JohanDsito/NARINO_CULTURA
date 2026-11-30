@@ -4,19 +4,22 @@ import { Users } from 'lucide-react'
 import { toast } from 'sonner'
 
 import {
+  createAdminUser,
   deleteAdminUser,
   listAdminUsers,
   updateAdminUser,
   type AdminUserListItem,
 } from '@/api/admin.api'
 import { AdminUserFilters, type StatusFilter } from '@/components/admin/admin-user-filters'
+import { CreateAccountForm } from '@/components/admin/create-account-form'
 import { AdminUserRow } from '@/components/admin/admin-user-row'
 import { PageShell } from '@/components/layout/page-shell'
+import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { ROLE_LABELS } from '@/constants/labels'
 import { useAuthStore } from '@/store/authStore'
 import type { UserRole } from '@/types'
-import { getApiErrorMessage } from '@/utils/apiError'
+import { getApiErrorMessage, getApiFieldErrors } from '@/utils/apiError'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { TableHeaderCells } from '@/components/data'
 
@@ -35,6 +38,8 @@ export default function AdminUsersPage() {
   const [role, setRole] = useState<UserRole | ''>('')
   const [status, setStatus] = useState<StatusFilter>('all')
   const [pending, setPending] = useState<PendingChange | null>(null)
+  const [creating, setCreating] = useState(false)
+  const [createErrors, setCreateErrors] = useState<Record<string, string>>({})
 
   // La búsqueda va al servidor (correo, nombre o apellido), sin una petición por cada tecla
   const debouncedSearch = useDebouncedValue(search.trim(), 300)
@@ -56,6 +61,22 @@ export default function AdminUsersPage() {
     await queryClient.invalidateQueries({ queryKey: ['admin-users'] })
     await queryClient.invalidateQueries({ queryKey: ['admin-metrics'] })
   }
+
+  // RF34: crear cuentas con cualquier rol (por ejemplo, gestores culturales y administradores)
+  const createMutation = useMutation({
+    mutationFn: createAdminUser,
+    onMutate: () => setCreateErrors({}),
+    onSuccess: async (user) => {
+      setCreating(false)
+      await refresh()
+      toast.success(`Cuenta creada. Enviamos la contraseña temporal a ${user.email}.`)
+    },
+    onError: (error) => {
+      const fields = getApiFieldErrors(error)
+      setCreateErrors(fields)
+      if (Object.keys(fields).length === 0) toast.error(getApiErrorMessage(error))
+    },
+  })
 
   const deleteMutation = useMutation({
     mutationFn: deleteAdminUser,
@@ -128,6 +149,22 @@ export default function AdminUsersPage() {
       />
 
       <main className="mx-auto max-w-6xl px-6 py-8">
+        {creating ? (
+          <CreateAccountForm
+            pending={createMutation.isPending}
+            serverErrors={createErrors}
+            onSubmit={(values) => createMutation.mutate(values)}
+            onCancel={() => {
+              setCreating(false)
+              setCreateErrors({})
+            }}
+          />
+        ) : (
+          <div className="mb-4 flex justify-end">
+            <Button onClick={() => setCreating(true)}>Crear cuenta</Button>
+          </div>
+        )}
+
         <AdminUserFilters
           search={search}
           role={role}

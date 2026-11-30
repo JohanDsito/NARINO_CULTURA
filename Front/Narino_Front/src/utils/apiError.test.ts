@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 
-import { getApiErrorMessage, getServerDetail, isEmailNotVerifiedError } from '@/utils/apiError'
+import { getApiErrorMessage, getApiFieldErrors, getServerDetail, isEmailNotVerifiedError } from '@/utils/apiError'
 
 function axiosError(data: unknown) {
   return {
@@ -94,5 +94,21 @@ describe('isEmailNotVerifiedError', () => {
   it('no confunde otros errores', () => {
     expect(isEmailNotVerifiedError(axiosError({ non_field_errors: ['Credenciales inválidas.'] }))).toBe(false)
     expect(isEmailNotVerifiedError(new Error('Debe verificar su email'))).toBe(false)
+  })
+})
+
+describe('getApiFieldErrors', () => {
+  it('toma el primer mensaje de cada campo y acepta textos sueltos', () => {
+    expect(getApiFieldErrors(axiosError({ email: ['Ya existe un usuario con este correo.', 'otro'], phone: 'Teléfono inválido.', n: [3] }))).toEqual({
+      email: 'Ya existe un usuario con este correo.',
+      phone: 'Teléfono inválido.',
+    })
+  })
+
+  it('sin errores por campo devuelve un objeto vacío', () => {
+    expect(getApiFieldErrors(new Error('x'))).toEqual({})
+    expect(getApiFieldErrors(axiosError('texto plano'))).toEqual({})
+    expect(getApiFieldErrors(axiosError(['lista']))).toEqual({})
+    expect(getApiFieldErrors(axiosError(null))).toEqual({})
   })
 })

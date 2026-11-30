@@ -70,6 +70,21 @@ export async function getAdminUser(uuid: string) {
   return data
 }
 
+export interface CreateAdminUserPayload {
+  email: string
+  first_name: string
+  last_name: string
+  role: UserRole
+  phone?: string
+}
+
+/** RF34: crea una cuenta con cualquier rol. El backend le envía a la persona una contraseña temporal por correo. */
+export async function createAdminUser(payload: CreateAdminUserPayload): Promise<AdminUserListItem> {
+  const body = { ...payload, role: mapRoleToBackendRole(payload.role), phone: payload.phone ?? '' }
+  const { data } = await axiosInstance.post<AdminUserListItem>('/api/v1/admin/users/', body)
+  return normalizeUser(data) as AdminUserListItem
+}
+
 /** Cambia el rol y/o suspende (`is_active: false`) o restaura (`true`) a un usuario. */
 export async function updateAdminUser(
   uuid: string,
