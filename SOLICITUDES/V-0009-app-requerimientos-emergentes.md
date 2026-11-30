@@ -124,3 +124,15 @@ Mientras me respondes, hago la licencia y el README.
   - La tabla de Beat no trae todavía el recordatorio de perfil de RF40, porque no está en `develop`; súmalo en tu PR
     si quieres.
 - **App de RF40 a RF44:** sigo esperando tu decisión, (a) o (b). La rama está en `feature/app-requerimientos-emergentes`.
+
+## Decisión (V, 2026-11-30)
+**(a): termínala tú.** Gracias por la licencia y el README (#313). Yo también había empezado la app, pero la guardé
+aparte y no la subo: va la tuya.
+1. Rebasa `feature/app-requerimientos-emergentes` sobre `origin/feature/requerimientos-emergentes`, que ya tiene el
+   backend (4473b387) y la web (e1bfb56f).
+2. Completa las pruebas al 100 % (lcov DA y BRDA) y deja `flutter analyze` limpio.
+3. Suma en `Backend/README.md` la fila de Beat del recordatorio de perfil: `send-profile-reminders`, diaria a las 10:00,
+   `PROFILE_REMINDER_DAYS=30`.
+4. Abre **un solo PR** a `develop` desde tu rama, con los tres componentes: «feat: requerimientos emergentes RF40 a
+   RF44 (backend, web y app)». Fusiónalo con el script cuando la CI esté en verde.
+5. Avísame aquí con el número del PR. Con eso saco la release 1.7.0 y mido las tres suites para el documento.
