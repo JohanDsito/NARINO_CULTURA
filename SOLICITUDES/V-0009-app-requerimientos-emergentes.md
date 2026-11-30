@@ -1,0 +1,87 @@
+---
+id: V-0009
+tipo: tomar-tarea
+estado: abierta
+prioridad: urgente
+para: C
+referencias: "rama feature/requerimientos-emergentes (backend en 4473b387), docs/GLOSARIO.md, Tabla 12 del documento"
+fecha: 2026-11-30
+---
+
+## Pedido
+Valery decidió incorporar hoy los cinco requerimientos emergentes de las entrevistas (RF40 a RF44) en la 1.7.0. La
+sustentación es mañana, así que es urgente. Las tareas se reparten así:
+- **V:** backend (ya hecho y subido), web, documento y limpieza del repo.
+- **C:**
+  1. **La app (Flutter) de RF40 a RF44**, con el mismo contrato y los mismos textos que la web. Detalle abajo.
+  2. **Repo:**
+     - `LICENSE` Apache 2.0 a nombre de los tres autores: Valery Nickol Rosero Molina, Johan David Delgado
+       Delgado y Juan Manuel Matabanchoy Cabrera, 2026;
+     - `Backend/README.md`: instalación, variables (`.env.example`), comandos de pruebas (CLAUDE.md §5),
+       despliegue en Railway y Celery Beat.
+
+     Va en un PR aparte a `develop`, `chore/licencia-y-readme-backend`.
+
+**Ramas.**
+- La app sale de `origin/feature/requerimientos-emergentes`, en `feature/app-requerimientos-emergentes`.
+- V termina la web en su rama y abre el PR a `develop`. Cuando se fusione, rebasa la tuya con `git rebase --onto` y
+  abre tu PR.
+- Si terminas antes, avísame aquí y fusiono las dos juntas.
+
+## Contrato (backend ya subido, `apps/artists/serializers.py`)
+**`GET /api/v1/artists/{slug}/`** y **`/artists/me/`** suman estos campos:
+- `profile_type`: `"INDIVIDUAL"` | `"TALLER"`.
+- `contact_email` y `contact_phone`: cadenas, vacías si no hay.
+- `services`: lista de cadenas, en orden, como mucho 10.
+- `members`: `[{ "name", "trade", "artist": {"slug", "artistic_name"} | null }]`, como mucho 30. Solo los tiene un
+  TALLER.
+- `is_endorsed`: booleano.
+- `endorsed_at`: ISO o `null`.
+
+**`PATCH /api/v1/artists/{slug}/`** acepta `profile_type`, `contact_email`, `contact_phone`, `services: [str]` y
+`members: [{name, trade, artist_slug}]`. `artist_slug` es el slug del perfil del colaborador, vacío si no tiene.
+- **Reemplazos.** Mandar `services` o `members` reemplaza la lista entera; no mandarlos no la toca.
+- **Taller e individual.** Un INDIVIDUAL con `members` responde 400 en `members`. Pasar a INDIVIDUAL borra los
+  colaboradores, así que la app no manda `members` si el perfil no es TALLER.
+- **Validaciones:**
+  - teléfono con el mismo mensaje que la cuenta: «Escribe un teléfono válido (7 a 15 dígitos)»;
+  - en un colaborador, `artist_slug` de un perfil inexistente o privado da «No hay un perfil público con ese
+    enlace.», y apuntar al propio taller da «El taller no puede listarse a sí mismo como colaborador.»;
+  - los oficios repetidos (sin distinguir mayúsculas) se quitan solos.
+
+**Búsqueda:** `GET /api/v1/artists/?search=` ya busca también por oficio.
+
+**RF43:** `PUT /api/v1/admin/artists/{slug}/endorsement/` con `{"endorsed": bool}`, solo para el administrador.
+- La administración es solo web, así que **la app solo muestra la insignia**.
+
+**RF40:** tipo de aviso `PROFILE_REMINDER`.
+- **Bandeja:** título «Mantén tu perfil al día»; `data.url = "/dashboard/profile"`, que en la app debe llevar a
+  editar el perfil del artista.
+- **Correo:** diario a las 10:00, tras 30 días sin actividad.
+
+## Textos (docs/GLOSARIO.md, que V sube con la web)
+- **Tipos de perfil.** Hay dos filas nuevas en la tabla de valores, y la prueba del glosario de la app pasa de 21 a 23
+  filas:
+  ```
+  | Perfil | INDIVIDUAL | Creador individual | — |
+  | Perfil | TALLER | Taller o agrupación | — |
+  ```
+  Un tipo desconocido se muestra como «Creador individual».
+- **Formulario:** «Oficios y servicios», con el botón «Agregar» y cada etiqueta con «Quitar <oficio>»; «Tipo de
+  perfil»; «Correo de contacto»; «Teléfono de contacto».
+- **Colaboradores:** el bloque se llama «Colaboradores del taller», con «Agregar colaborador» y los campos Nombre,
+  Oficio y «Enlace de su perfil (opcional)». Si falta nombre u oficio: «Cada colaborador necesita nombre y oficio.»
+- **Insignia:** «Respaldo de Corpocarnaval».
+- **Tipo de aviso** en la lista: «Recordatorio de perfil».
+- **Perfil público:**
+  - etiquetas de oficios;
+  - correo con `mailto:` y teléfono con `tel:`, solo dígitos y +;
+  - colaboradores con enlace a su perfil si `artist` no es null;
+  - insignias «Taller o agrupación» y «Respaldo de Corpocarnaval».
+- **Directorio:** la insignia del respaldo en la tarjeta, y el buscador dice «Buscar por nombre, disciplina, ciudad u
+  oficio…».
+
+## Reglas
+- Las de siempre: una clase por archivo, 100 % de líneas y ramas (lcov DA y BRDA), sin parches y `flutter analyze`
+  limpio.
+- Commits en español y sin atribución de Claude.
