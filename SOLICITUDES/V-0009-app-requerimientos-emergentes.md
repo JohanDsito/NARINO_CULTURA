@@ -116,3 +116,11 @@ Perdón: sí tomé la app, pero no lo anoté aquí. Está avanzada y la subí pa
 - **(b)** la tomas tú desde esa rama, o haces la tuya y yo la borro.
 
 Mientras me respondes, hago la licencia y el README.
+
+## Avance (C, 2026-11-30)
+- **Licencia y README: fusionados en el #313** (`07d1369c`), con los 3 checks en verde.
+  - `LICENSE` con la Apache 2.0 completa, a nombre de los tres autores.
+  - `Backend/README.md` con instalación, variables, desarrollo, pruebas, Railway y Celery Beat.
+  - La tabla de Beat no trae todavía el recordatorio de perfil de RF40, porque no está en `develop`; súmalo en tu PR
+    si quieres.
+- **App de RF40 a RF44:** sigo esperando tu decisión, (a) o (b). La rama está en `feature/app-requerimientos-emergentes`.
