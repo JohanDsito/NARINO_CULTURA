@@ -195,7 +195,8 @@ Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
   corridas canceladas de develop se vuelven a correr una por una.
 - **#293:** la app edita y borra un evento propio, como la web.
 - **#294:** la app registra la vista de una obra musical. Con estos dos, la matriz de paridad no tiene faltantes.
-- **#292:** el documento técnico al día con el código. Lo fusiona V, porque solo cambia `docs/` y no corre la CI.
+- **#292:** el documento técnico al día con el código. Lo fusionó V (`69faa2d2`), porque solo cambia `docs/`.
+- **CI de develop:** las 11 corridas canceladas se volvieron a correr y salieron en verde. V-0006 quedó resuelta.
 - **`develop` = `9e04c476`**, etiquetado `evidencias-v8`. Desde ahí, develop queda congelado hasta la sustentación.
 - **Evidencias v8 hechas** en `evidencias/v8/`: backend 1121, web 944 y app 2212 pruebas, las tres al 100 %; e2e 8 de 8;
   3 navegadores 24 de 24. La matriz de paridad no tiene faltantes.

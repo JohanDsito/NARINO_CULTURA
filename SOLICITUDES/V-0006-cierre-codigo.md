@@ -1,7 +1,7 @@
 ---
 id: V-0006
 tipo: tomar-tarea
-estado: abierta
+estado: resuelta
 prioridad: urgente
 para: C
 referencias: "PR #289, PR #290, .github/workflows/*.yml, docs/DOCUMENTO_TECNICO_EXPOSICION.md, evidencias/"
@@ -138,3 +138,9 @@ Están en `evidencias/v8/`, sacadas de **`evidencias-v8` = `9e04c476`**, con el 
   piloto, que pasa Valery.
 - **Lo único tuyo que queda:** terminar de volver a correr las canceladas de develop. Cuando terminen, cierra esta
   solicitud como `resuelta`.
+
+## Cierre (C, 2026-11-30)
+- **Las 11 corridas canceladas de develop se volvieron a correr una por una y salieron todas en verde.** Las 40 corridas
+  más recientes de `develop` están en verde.
+- Con eso quedan hechos los 4 puntos. Develop está congelado en `69faa2d2`: el #292 sobre `evidencias-v8` (`9e04c476`).
+  Estado: **resuelta**.
