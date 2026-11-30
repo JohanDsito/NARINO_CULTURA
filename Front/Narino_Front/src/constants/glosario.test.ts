@@ -3,7 +3,14 @@ import { resolve } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { ARTWORK_STATUS, AUCTION_STATUS, ORDER_STATUS_LABELS, ROLE_LABELS } from '@/constants/labels'
+import {
+  ARTWORK_STATUS,
+  AUCTION_STATUS,
+  ORDER_STATUS_LABELS,
+  RECOMMENDATION_REASONS,
+  ROLE_LABELS,
+  recommendationReason,
+} from '@/constants/labels'
 import { normalizeUserRole } from '@/types'
 
 // docs/GLOSARIO.md es la fuente de las etiquetas: la web y la app tienen una prueba que lo verifica.
@@ -17,8 +24,8 @@ const filas = doc
 const porObjeto = (objeto: string) => filas.filter(([o]) => o === objeto)
 
 describe('glosario de estados (docs/GLOSARIO.md)', () => {
-  it('el documento trae los 16 valores', () => {
-    expect(filas).toHaveLength(16)
+  it('el documento trae los 21 valores', () => {
+    expect(filas).toHaveLength(21)
   })
 
   it('las obras usan la etiqueta y el plural del glosario', () => {
@@ -43,6 +50,15 @@ describe('glosario de estados (docs/GLOSARIO.md)', () => {
     for (const [, valor, etiqueta, plural] of filasPedido) {
       expect(ORDER_STATUS_LABELS[valor]).toMatchObject({ label: etiqueta, plural })
     }
+  })
+
+  it('los motivos de las recomendaciones usan la etiqueta del glosario', () => {
+    const filasMotivo = porObjeto('Recomendación')
+    expect(Object.keys(RECOMMENDATION_REASONS).sort()).toEqual(filasMotivo.map(([, valor]) => valor).sort())
+    for (const [, valor, etiqueta] of filasMotivo) {
+      expect(recommendationReason(valor)).toBe(etiqueta)
+    }
+    expect(recommendationReason('OTRO')).toBe('Recomendado')
   })
 
   it('los roles usan la etiqueta del glosario', () => {

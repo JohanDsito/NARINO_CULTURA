@@ -51,11 +51,12 @@ describe('MarketplacePage', () => {
     mockedAuctions.mockResolvedValue(paginated([makeAuction('s1', '500000'), makeAuction('s2', '90000')]))
     renderWithProviders(<MarketplacePage />)
 
-    expect(await screen.findByRole('link', { name: /Con principal/ })).toHaveAttribute('href', '/artworks/a1')
+    // Consultas dirigidas: getByRole calcula los nombres accesibles de toda la página y con carga se pasaba del tiempo
+    expect((await screen.findByText('Con principal')).closest('a')).toHaveAttribute('href', '/artworks/a1')
     expect(screen.getByText('25')).toBeInTheDocument()
     expect(screen.getAllByText('Pintura')).toHaveLength(2)
-    expect(screen.getByRole('img', { name: 'Con galería' })).toHaveAttribute('src', 'https://img.test/g.jpg')
-    expect(screen.getByRole('img', { name: 'Sin imagen' })).toBeInTheDocument()
+    expect(screen.getByAltText('Con galería')).toHaveAttribute('src', 'https://img.test/g.jpg')
+    expect(screen.getByLabelText('Sin imagen')).toHaveAttribute('role', 'img')
     expect(await screen.findByText('Subastas en Curso')).toBeInTheDocument()
     expect(screen.getAllByText('En curso')).toHaveLength(2)
     expect(screen.getByText(/500\.000/)).toBeInTheDocument()

@@ -23,6 +23,11 @@ El **plural** es el que se usa en las pestañas y los filtros.
 | Rol | COMPRADOR | Comprador | — |
 | Rol | GESTOR_CULTURAL | Gestor cultural | — |
 | Rol | ADMINISTRADOR | Administrador | — |
+| Recomendación | FOLLOWED_ARTIST | Artista que sigues | — |
+| Recomendación | CATEGORY | Por tus categorías | — |
+| Recomendación | POPULAR | Popular esta semana | — |
+| Recomendación | EVENT_TYPE | Por tus eventos | — |
+| Recomendación | UPCOMING | Próximamente | — |
 
 ## Notas
 
@@ -32,3 +37,4 @@ El **plural** es el que se usa en las pestañas y los filtros.
   no están a la venta. Se llama igual en la web y en la app. No se usa «Galería» (ya son las imágenes de una obra y la
   galería del teléfono) ni «Portafolio» (en la web es la pestaña de las obras del perfil). Tipos: IMAGEN se muestra
   como «Foto» y VIDEO como «Video».
+- Recomendación: el motivo que acompaña cada obra o evento recomendado (RF31). Un motivo que el cliente no conoce se muestra como «Recomendado».

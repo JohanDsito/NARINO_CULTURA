@@ -2,17 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/utils/categorias_recientes.dart';
 import '../../../../shared/widgets/design/design.dart';
 import '../../../artworks/data/artwork_repository.dart';
 import '../../../artworks/domain/artwork_model.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../events/data/events_repository.dart';
 import '../../../events/domain/event_model.dart';
+import '../../data/recomendaciones_service.dart';
+import '../../domain/recomendaciones.dart';
 import 'home_screen/agenda_section.dart';
 import 'home_screen/disciplines_carousel.dart';
 import 'home_screen/featured_strip.dart';
 import 'home_screen/hero_section.dart';
 import 'home_screen/home_connection_banner.dart';
 import 'home_screen/home_header_actions.dart';
+import 'home_screen/recommended_strip.dart';
 
 // ─── Providers ────────────────────────────────────────────────────────────────
 
@@ -35,6 +40,15 @@ final homeUpcomingEventsProvider =
     return upcoming.take(limit).toList();
   },
 );
+
+/// RF31: recomendaciones de obras y eventos. Se vuelven a pedir al entrar o
+/// salir de la sesión; las categorías recientes salen del teléfono.
+final homeRecommendationsProvider =
+    FutureProvider.autoDispose<Recomendaciones>((ref) async {
+  ref.watch(authProvider.select((s) => s.status));
+  final categorias = await const CategoriasRecientes().leer();
+  return RecomendacionesService().obtener(categorias);
+});
 
 // ─── Pantalla principal ───────────────────────────────────────────────────────
 
@@ -67,6 +81,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Future<void> _refresh() async {
     ref.invalidate(homeFeaturedArtworksProvider);
     ref.invalidate(homeUpcomingEventsProvider);
+    ref.invalidate(homeRecommendationsProvider);
     await Future.wait([
       ref.read(homeFeaturedArtworksProvider(kHomeFeaturedLimit).future),
       ref.read(homeUpcomingEventsProvider(kHomeAgendaLimit).future),
@@ -94,6 +109,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             const SizedBox(height: 44),
             const DisciplinesCarousel(),
             const SizedBox(height: 44),
+            const RecommendedStrip(),
             const FeaturedStrip(),
             KeyedSubtree(key: _agendaKey, child: const AgendaSection()),
           ],

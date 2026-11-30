@@ -6,6 +6,10 @@ import { useAuthStore } from '@/store/authStore'
 import { renderWithProviders } from '@/test/render'
 import type { User } from '@/types'
 
+vi.mock('@/api/recommendations.api', () => ({
+  getRecommendations: vi.fn().mockResolvedValue({ artworks: [], events: [] }),
+}))
+
 vi.mock('@/components/events/event-calendar', () => ({
   EventCalendar: ({ showCreateButton }: { showCreateButton: boolean }) => <div>calendario:{String(showCreateButton)}</div>,
 }))

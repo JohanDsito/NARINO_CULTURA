@@ -38,6 +38,7 @@ abstract final class ApiConstants {
   static const String artworkDetail = '/api/v1/artworks/{id}/';
   static const String artworkAiEnhance = '/api/v1/artworks/{id}/ai-enhance/';
   static const String artworkCategories = '/api/v1/artworks/categories/';
+  static const String recommendations = '/api/v1/artworks/recommendations/';
 
   // Marketplace
   static const String marketplace = '/api/v1/marketplace/';

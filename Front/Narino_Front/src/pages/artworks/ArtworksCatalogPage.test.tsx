@@ -66,6 +66,8 @@ describe('ArtworksCatalogPage', () => {
     await waitFor(() =>
       expect(mockedArtworks).toHaveBeenLastCalledWith({ search: 'volcán', category: '1', ordering: '-created_at', technique: undefined, price_min: undefined, price_max: undefined, page: 1, page_size: 12 }),
     )
+    // RF31: la categoría elegida se recuerda en el navegador para las recomendaciones
+    expect(localStorage.getItem('nc_categorias_recientes')).toBe('[1]')
   })
 
   it('pagina hacia adelante y atrás respetando next y previous', async () => {
