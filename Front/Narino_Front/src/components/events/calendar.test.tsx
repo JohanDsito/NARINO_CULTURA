@@ -217,6 +217,26 @@ describe('EventCalendar', () => {
     expect(screen.queryByRole('button', { name: '+ Agregar evento' })).not.toBeInTheDocument()
   })
 
+  it('sin encabezado, el mes y el día son h2 (van bajo el h1 de la página); con encabezado son h3, bajo su h2', async () => {
+    respond([])
+    const { unmount } = renderWithProviders(<EventCalendar conEncabezado={false} />)
+    await screen.findByText(/^Eventos: /)
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+      expect.stringMatching(/^\w+ \d{4}$/),
+      expect.stringMatching(/^Eventos: /),
+    ])
+    expect(screen.queryAllByRole('heading', { level: 3 })).toHaveLength(0)
+    unmount()
+
+    renderWithProviders(<EventCalendar />)
+    await screen.findByText(/^Eventos: /)
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Eventos'])
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+      expect.stringMatching(/^\w+ \d{4}$/),
+      expect.stringMatching(/^Eventos: /),
+    ])
+  })
+
   it('sin encabezado (la agenda ya tiene su título) no repite «Eventos» y conserva el botón de agregar', async () => {
     respond([])
     useAuthStore.setState({ user: { id: 'u', role: 'admin' } as User })
