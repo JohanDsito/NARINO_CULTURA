@@ -55,6 +55,21 @@ class MusicianService {
     return (res.data as Map).cast<String, dynamic>();
   }
 
+  /// Edita una obra musical propia (`PATCH musicians/works/{id}/`).
+  Future<Map<String, dynamic>> updateWork(
+    String id,
+    Map<String, dynamic> payload,
+  ) async {
+    final path = ApiConstants.musicianWorkDetail.replaceAll('{id}', id);
+    final res = await _dio.patch(path, data: payload);
+    return (res.data as Map).cast<String, dynamic>();
+  }
+
+  /// Borra una obra musical propia (`DELETE musicians/works/{id}/`).
+  Future<void> deleteWork(String id) async {
+    await _dio.delete(ApiConstants.musicianWorkDetail.replaceAll('{id}', id));
+  }
+
   Future<List<dynamic>> getMusicianWorks(String slug) async {
     final path = ApiConstants.musicianWorks.replaceAll('{slug}', slug);
     final res = await _dio.get(path);

@@ -40,6 +40,7 @@ import '../../features/artworks/presentation/screens/artwork_detail_screen.dart'
 import '../../features/artworks/presentation/screens/my_artworks_screen.dart';
 import '../../features/artworks/presentation/screens/publish_artwork_screen.dart';
 import '../../features/ai/presentation/screens/chatbot_screen.dart';
+import '../../features/musicians/domain/musical_work_model.dart';
 import '../../features/musicians/presentation/screens/musicians_screen.dart';
 import '../../features/musicians/presentation/screens/musician_detail_screen.dart';
 import '../../features/musicians/presentation/screens/publish_musical_work_screen.dart';
@@ -242,6 +243,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/musicians/works/publish',
             builder: (_, __) => const PublishMusicalWorkScreen(),
+          ),
+          GoRoute(
+            path: '/musicians/works/:id/edit',
+            // La obra llega por `extra`; sin ella (enlace directo) no hay qué editar.
+            redirect: (_, state) =>
+                state.extra is MusicalWorkModel ? null : '/musicians',
+            builder: (_, state) =>
+                PublishMusicalWorkScreen(obra: state.extra as MusicalWorkModel),
           ),
           GoRoute(
             path: '/musicians/:slug',
