@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useParams, Link, useLocation } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Calendar, MapPin, ArrowLeft, UserPlus, CalendarCheck, UserMinus } from 'lucide-react'
+import { Calendar, MapPin, ArrowLeft, UserPlus, CalendarCheck, UserMinus, Ticket } from 'lucide-react'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { toast } from 'sonner'
@@ -12,6 +12,7 @@ import { PageLoader } from '@/components/layout/page-loader'
 import { useAuthStore } from '@/store/authStore'
 import { ROUTES } from '@/constants/routes'
 import { getApiErrorMessage } from '@/utils/apiError'
+import { isHttpUrl } from '@/utils/safeUrl'
 
 const EVENT_TYPE_LABELS: Record<string, string> = {
   CONCIERTO: 'Concierto',
@@ -77,6 +78,8 @@ export default function EventDetailPage() {
   const typeLabel = EVENT_TYPE_LABELS[event.event_type] ?? event.event_type
   const hasEnded = endDate.getTime() < now
   const busy = registerMutation.isPending || unregisterMutation.isPending
+  // Solo un enlace http(s) válido y mientras el evento no haya terminado (igual que la app)
+  const ticketUrl = !hasEnded && event.ticket_url && isHttpUrl(event.ticket_url) ? event.ticket_url : null
 
   return (
     <div className="min-h-screen pt-16">
@@ -150,6 +153,15 @@ export default function EventDetailPage() {
                   {registerMutation.isPending ? 'Inscribiendo…' : 'Inscribirme en este evento'}
                 </Button>
               ))}
+
+            {ticketUrl && (
+              <Button asChild variant="gold" className="gap-2">
+                <a href={ticketUrl} target="_blank" rel="noopener noreferrer" className="no-underline">
+                  <Ticket size={16} aria-hidden />
+                  Comprar entradas
+                </a>
+              </Button>
+            )}
           </div>
 
           {/* Detalles */}

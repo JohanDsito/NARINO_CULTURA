@@ -18,6 +18,7 @@ import { getApiErrorMessage } from '@/utils/apiError'
 import { EVENT_TYPES } from '@/constants/labels'
 import { getArtistDiscipline } from '@/utils/artistDiscipline'
 import { useAuthStore } from '@/store/authStore'
+import { isHttpUrl } from '@/utils/safeUrl'
 
 const schema = z.object({
   title: z.string().min(1, 'El nombre del evento es obligatorio.'),
@@ -26,7 +27,11 @@ const schema = z.object({
   start_date: z.string().min(1, 'La fecha es obligatoria.'),
   end_date: z.string().optional(),
   description: z.string().optional(),
-  ticket_url: z.string().url('Ingresa una URL válida.').optional().or(z.literal('')),
+  // http(s) con dominio, como el backend: z.url() aceptaría también javascript: o data:
+  ticket_url: z
+    .string()
+    .refine((v) => v === '' || isHttpUrl(v), 'Ingresa una URL válida que empiece por http:// o https://.')
+    .optional(),
 })
 
 type FormValues = z.infer<typeof schema>
