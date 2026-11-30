@@ -51,5 +51,4 @@ export interface Transaction {
   payment_method: string
   receipt_url: string
   created_at: string
-  updated_at: string
 }

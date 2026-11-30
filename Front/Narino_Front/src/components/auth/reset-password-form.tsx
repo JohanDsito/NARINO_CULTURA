@@ -10,15 +10,16 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { getApiErrorMessage } from '@/utils/apiError'
+import { PASSWORD_MISMATCH_MESSAGE, passwordField } from '@/utils/passwordRules'
 
 const schema = z
   .object({
     token: z.string().min(10, 'El token es obligatorio.'),
-    newPassword: z.string().min(8, 'Mínimo 8 caracteres.'),
-    confirmPassword: z.string().min(8, 'Confirma tu contraseña.'),
+    newPassword: passwordField,
+    confirmPassword: z.string().min(1, 'Confirma tu contraseña.'),
   })
   .refine((v) => v.newPassword === v.confirmPassword, {
-    message: 'Las contraseñas no coinciden.',
+    message: PASSWORD_MISMATCH_MESSAGE,
     path: ['confirmPassword'],
   })
 

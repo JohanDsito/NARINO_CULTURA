@@ -45,7 +45,7 @@ describe('AdminArtworksPage', () => {
   })
 
   it('aprueba y rechaza una obra pendiente, con aviso y recarga', async () => {
-    mockedModerate.mockResolvedValue(makeArtwork())
+    mockedModerate.mockResolvedValue({ detail: 'Obra moderada.' })
     renderWithProviders(<AdminArtworksPage />)
     fireEvent.click(await screen.findByRole('button', { name: /Aprobar/ }))
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Obra aprobada'))

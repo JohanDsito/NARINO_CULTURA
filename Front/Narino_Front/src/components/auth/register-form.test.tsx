@@ -1,15 +1,15 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { toast } from 'sonner'
 
-import { register } from '@/api/auth.api'
+import { register, resendVerification } from '@/api/auth.api'
 import { RegisterForm } from '@/components/auth/register-form'
 
 vi.mock('@/api/auth.api', () => ({
   register: vi.fn(),
+  resendVerification: vi.fn(),
 }))
 
 vi.mock('sonner', () => ({
@@ -20,6 +20,7 @@ vi.mock('sonner', () => ({
 }))
 
 const mockedRegister = vi.mocked(register)
+const mockedResend = vi.mocked(resendVerification)
 const mockedToast = vi.mocked(toast)
 
 function renderRegisterForm() {
@@ -57,7 +58,7 @@ describe('RegisterForm', () => {
 
     fireEvent.change(screen.getByLabelText(/apellido/i), { target: { value: 'Mora' } })
 
-    fireEvent.change(screen.getByLabelText(/correo electrónico/i), { target: { value: 'artist@test.com' } })
+    fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'artist@test.com' } })
 
     fireEvent.change(screen.getByLabelText(/^contraseña$/i), { target: { value: 'secret1234' } })
 
@@ -84,7 +85,7 @@ describe('RegisterForm', () => {
     expect(mockedRegister).not.toHaveBeenCalled()
   })
 
-  it('maps buyer registration to backend role and redirects to login', async () => {
+  it('maps buyer registration to backend role and shows the account-created screen', async () => {
     mockedRegister.mockResolvedValueOnce({
       message: 'Registro exitoso.',
     })
@@ -95,7 +96,7 @@ describe('RegisterForm', () => {
 
     fireEvent.change(screen.getByLabelText(/apellido/i), { target: { value: 'Rios' } })
 
-    fireEvent.change(screen.getByLabelText(/correo electrónico/i), { target: { value: 'buyer@test.com' } })
+    fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'buyer@test.com' } })
 
     fireEvent.change(screen.getByLabelText(/^contraseña$/i), { target: { value: 'secret1234' } })
 
@@ -120,17 +121,24 @@ describe('RegisterForm', () => {
     })
 
     expect(
-      await screen.findByText('Login page'),
+      await screen.findByText('Cuenta creada'),
     ).toBeInTheDocument()
   })
 
-  it('shows static password guidance', () => {
+  it('shows the password length rule (8 to 128) and no composition hint', () => {
     renderRegisterForm()
 
-    expect(screen.getByText(/la contraseña debe tener entre 8 y 14 caracteres/i)).toBeInTheDocument()
-    expect(
-      screen.getByText(/entre mayúsculas, minúsculas y caracteres \. , &/i),
-    ).toBeInTheDocument()
+    expect(screen.getByText('La contraseña debe tener entre 8 y 128 caracteres.')).toBeInTheDocument()
+    expect(screen.queryByText(/mayúsculas, minúsculas/i)).not.toBeInTheDocument()
+  })
+
+  it('shows the length error under the password field when it is too short', async () => {
+    renderRegisterForm()
+
+    fireEvent.change(screen.getByLabelText(/^contraseña$/i), { target: { value: 'corta' } })
+    fireEvent.blur(screen.getByLabelText(/^contraseña$/i))
+
+    expect(await screen.findByText('La contraseña debe tener entre 8 y 128 caracteres.')).toHaveClass('text-error')
   })
 
   it('requires accepting terms before registering', async () => {
@@ -138,7 +146,7 @@ describe('RegisterForm', () => {
 
     fireEvent.change(screen.getByLabelText(/nombre$/i), { target: { value: 'Bea' } })
     fireEvent.change(screen.getByLabelText(/apellido/i), { target: { value: 'Rios' } })
-    fireEvent.change(screen.getByLabelText(/correo electrónico/i), { target: { value: 'buyer@test.com' } })
+    fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'buyer@test.com' } })
     fireEvent.change(screen.getByLabelText(/^contraseña$/i), { target: { value: 'secret1234' } })
     fireEvent.change(screen.getByLabelText(/confirmar contraseña/i), { target: { value: 'secret1234' } })
 
@@ -155,7 +163,7 @@ describe('RegisterForm', () => {
 
     fireEvent.change(screen.getByLabelText(/nombre$/i), { target: { value: 'Bea' } })
     fireEvent.change(screen.getByLabelText(/apellido/i), { target: { value: 'Rios' } })
-    fireEvent.change(screen.getByLabelText(/correo electrónico/i), { target: { value: 'buyer@test.com' } })
+    fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'buyer@test.com' } })
     fireEvent.change(screen.getByLabelText(/^contraseña$/i), { target: { value: 'secret1234' } })
     fireEvent.change(screen.getByLabelText(/confirmar contraseña/i), { target: { value: 'secret1235' } })
     fireEvent.click(screen.getByLabelText(/acepto los términos/i))
@@ -170,19 +178,88 @@ describe('RegisterForm', () => {
     expect(mockedRegister).not.toHaveBeenCalled()
   })
 
-  it('limits password fields to 14 characters', async () => {
-    const user = userEvent.setup()
-
+  it('limits password fields to 128 characters', () => {
     renderRegisterForm()
 
-    const passwordInput = screen.getByLabelText(/^contraseña$/i)
-    const confirmPasswordInput = screen.getByLabelText(/confirmar contraseña/i)
+    expect(screen.getByLabelText(/^contraseña$/i)).toHaveAttribute('maxlength', '128')
+    expect(screen.getByLabelText(/confirmar contraseña/i)).toHaveAttribute('maxlength', '128')
+  })
 
-    await user.type(passwordInput, '123456789012345')
-    await user.type(confirmPasswordInput, 'abcdefghijklmno')
+  it('exige nombre y apellido de 2 caracteres como mínimo', async () => {
+    renderRegisterForm()
 
-    expect(passwordInput).toHaveValue('12345678901234')
-    expect(confirmPasswordInput).toHaveValue('abcdefghijklmn')
+    fireEvent.change(screen.getByLabelText(/nombre$/i), { target: { value: 'A' } })
+    fireEvent.change(screen.getByLabelText(/apellido/i), { target: { value: ' ' } })
+    fireEvent.click(screen.getByRole('button', { name: /crear cuenta/i }))
+
+    expect(await screen.findByText('El nombre debe tener al menos 2 caracteres.')).toBeInTheDocument()
+    expect(screen.getByText('El apellido debe tener al menos 2 caracteres.')).toBeInTheDocument()
+    expect(mockedRegister).not.toHaveBeenCalled()
+  })
+
+  it('envía el teléfono (recortado) y, con la cuenta creada, ofrece reenviar la verificación', async () => {
+    mockedRegister.mockResolvedValueOnce({
+      message: 'Registro creado pero hubo un error al enviar el correo. Pide un enlace nuevo.',
+    })
+    mockedResend.mockResolvedValueOnce({ message: 'Enviamos un nuevo enlace.' })
+    renderRegisterForm()
+
+    fireEvent.change(screen.getByLabelText(/nombre$/i), { target: { value: 'Bea' } })
+    fireEvent.change(screen.getByLabelText(/apellido/i), { target: { value: 'Rios' } })
+    fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'buyer@test.com' } })
+    fireEvent.change(screen.getByLabelText(/teléfono/i), { target: { value: ' 3001234567 ' } })
+    fireEvent.change(screen.getByLabelText(/^contraseña$/i), { target: { value: 'una clave larga' } })
+    fireEvent.change(screen.getByLabelText(/confirmar contraseña/i), { target: { value: 'una clave larga' } })
+    fireEvent.click(screen.getByLabelText(/acepto los términos/i))
+    fireEvent.click(screen.getByRole('button', { name: /crear cuenta/i }))
+
+    await waitFor(() => expect(mockedRegister).toHaveBeenCalledWith(expect.objectContaining({ phone: '3001234567' })))
+    expect(await screen.findByText('Cuenta creada')).toBeInTheDocument()
+    // Solo el mensaje del servidor: sin una frase fija que contradiga un fallo de envío
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Registro creado pero hubo un error al enviar el correo. Pide un enlace nuevo.',
+    )
+    expect(screen.queryByText(/Enviamos el enlace/)).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Ir a iniciar sesión' })).toHaveAttribute('href', '/login')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reenviar correo de verificación' }))
+    await waitFor(() => expect(mockedResend).toHaveBeenCalledWith('buyer@test.com'))
+    await waitFor(() => expect(mockedToast.success).toHaveBeenCalledWith('Enviamos un nuevo enlace.'))
+  })
+
+  it('valida el teléfono: opcional; si viene, con 7 a 15 dígitos, espacios, + y -', async () => {
+    renderRegisterForm()
+    const phone = screen.getByLabelText(/teléfono/i)
+    const message = 'Escribe un teléfono válido (7 a 15 dígitos)'
+
+    for (const bad of ['123456', 'abc1234567', '1'.repeat(16), '300#1234567', '-------']) {
+      fireEvent.change(phone, { target: { value: bad } })
+      fireEvent.click(screen.getByRole('button', { name: /crear cuenta/i }))
+      expect(await screen.findByText(message)).toBeInTheDocument()
+      expect(mockedRegister).not.toHaveBeenCalled()
+    }
+
+    for (const good of ['', '3001234567', '+57 300-123 4567', '1234567', '1'.repeat(15)]) {
+      fireEvent.change(phone, { target: { value: good } })
+      fireEvent.blur(phone)
+      await waitFor(() => expect(screen.queryByText(message)).not.toBeInTheDocument())
+    }
+  })
+
+  it('sin teléfono no envía el campo', async () => {
+    mockedRegister.mockResolvedValueOnce({ message: 'ok' })
+    renderRegisterForm()
+
+    fireEvent.change(screen.getByLabelText(/nombre$/i), { target: { value: 'Bea' } })
+    fireEvent.change(screen.getByLabelText(/apellido/i), { target: { value: 'Rios' } })
+    fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'buyer@test.com' } })
+    fireEvent.change(screen.getByLabelText(/^contraseña$/i), { target: { value: 'una clave larga' } })
+    fireEvent.change(screen.getByLabelText(/confirmar contraseña/i), { target: { value: 'una clave larga' } })
+    fireEvent.click(screen.getByLabelText(/acepto los términos/i))
+    fireEvent.click(screen.getByRole('button', { name: /crear cuenta/i }))
+
+    await waitFor(() => expect(mockedRegister).toHaveBeenCalled())
+    expect(mockedRegister.mock.calls[0][0].phone).toBeUndefined()
   })
 
   it('enlaza la política de privacidad pública y la abre en otra pestaña', () => {

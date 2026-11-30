@@ -38,6 +38,12 @@ export async function verifyEmail(token: string): Promise<{ message: string }> {
   return { message: data.message ?? data.detail ?? 'Email verificado correctamente.' }
 }
 
+/** Reenvía el enlace de verificación. El servidor responde siempre lo mismo, exista o no la cuenta. */
+export async function resendVerification(email: string): Promise<{ message: string }> {
+  const { data } = await axiosInstance.post('/api/v1/auth/resend-verification/', { email })
+  return { message: data.message ?? data.detail ?? 'Si la cuenta existe, enviamos un nuevo enlace a tu correo.' }
+}
+
 export async function me(): Promise<User> {
   const { data } = await axiosInstance.get('/api/v1/users/me/')
   return normalizeUser(data) as User
@@ -64,12 +70,15 @@ export async function confirmPasswordReset(
   return toMessage(data, 'Contraseña actualizada.')
 }
 
-/** El cambio cierra todas las sesiones anteriores: el backend devuelve tokens nuevos para este dispositivo. */
+/**
+ * Cambia la contraseña con la sesión iniciada (`PATCH /users/me/password/`). El servidor revoca las demás sesiones y
+ * responde `{ detail, access, refresh }`: el cliente debe guardar los tokens nuevos.
+ */
 export async function changePassword(
   currentPassword: string,
   newPassword: string,
 ): Promise<{ message: string } & AuthTokens> {
-  const { data } = await axiosInstance.post('/api/v1/users/me/password/', {
+  const { data } = await axiosInstance.patch('/api/v1/users/me/password/', {
     current_password: currentPassword,
     new_password: newPassword,
   })
@@ -117,6 +126,7 @@ export const authApi = {
   login,
   register,
   verifyEmail,
+  resendVerification,
   getMe: me,
   forgotPassword: requestPasswordReset,
   resetPassword: confirmPasswordReset,

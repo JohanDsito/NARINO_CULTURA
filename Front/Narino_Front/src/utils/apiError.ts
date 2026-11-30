@@ -7,6 +7,16 @@ export function getServerDetail(error: unknown): string | null {
   return typeof detail === 'string' ? detail : null
 }
 
+/**
+ * El inicio de sesión fue rechazado porque el correo aún no está verificado. Primero mira el `code` estable que
+ * envía el servidor (`email_not_verified`); el texto ("Debe verificar su email…") queda solo como respaldo.
+ */
+export function isEmailNotVerifiedError(error: unknown): boolean {
+  if (!axios.isAxiosError(error)) return false
+  const code = (error.response?.data as { code?: unknown } | undefined)?.code
+  return code === 'email_not_verified' || /verificar su (email|correo)/i.test(getApiErrorMessage(error))
+}
+
 export function getApiErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
     const data = error.response?.data as unknown

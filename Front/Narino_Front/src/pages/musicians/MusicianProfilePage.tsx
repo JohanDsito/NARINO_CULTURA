@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { UserPlus, UserCheck, Globe, ArrowLeft, ExternalLink, Music2 } from 'lucide-react'
@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { PageLoader } from '@/components/layout/page-loader'
+import type { MusicianProfile } from '@/types'
 import { useAuthStore } from '@/store/authStore'
 import { ROUTES } from '@/constants/routes'
 import { AGGREGATION_TYPE_LABELS, MUSICAL_WORK_TYPE_LABELS } from '@/constants/labels'
@@ -17,7 +18,6 @@ export default function MusicianProfilePage() {
   const { slug } = useParams<{ slug: string }>()
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
   const queryClient = useQueryClient()
-  const [isFollowing, setIsFollowing] = useState(false)
 
   const { data: musician, isLoading, isError } = useQuery({
     queryKey: ['musician', slug],
@@ -32,11 +32,15 @@ export default function MusicianProfilePage() {
   })
 
   const followMutation = useMutation({
-    mutationFn: () => followMusician(slug!),
-    onSuccess: (res) => {
-      setIsFollowing((v) => !v)
+    // El slug viaja con la petición: si se cambia de músico mientras responde, el resultado se guarda en el músico correcto
+    mutationFn: (target: string) => followMusician(target),
+    onSuccess: (res, target) => {
+      // El estado nuevo lo dice el servidor (`following`) y se guarda en el perfil de ESTE músico (por slug)
+      queryClient.setQueryData<MusicianProfile>(['musician', target], (old) =>
+        old && { ...old, is_following: res.following },
+      )
       toast.success(res.detail)
-      void queryClient.invalidateQueries({ queryKey: ['musician', slug] })
+      void queryClient.invalidateQueries({ queryKey: ['musician', target] })
     },
     onError: () => toast.error('No se pudo actualizar el seguimiento.'),
   })
@@ -54,6 +58,7 @@ export default function MusicianProfilePage() {
     )
   }
 
+  const isFollowing = musician.is_following ?? false
   const youtubeWorks = works.filter((w) => w.youtube_url && w.work_type === 'VIDEO')
   const audioWorks = works.filter((w) => w.work_type !== 'VIDEO')
   const hasWorks = works.length > 0
@@ -198,7 +203,7 @@ export default function MusicianProfilePage() {
             {isAuthenticated && (
               <Button
                 variant={isFollowing ? 'secondary' : 'primary'}
-                onClick={() => followMutation.mutate()}
+                onClick={() => followMutation.mutate(slug!)}
                 disabled={followMutation.isPending}
                 className="gap-2"
               >

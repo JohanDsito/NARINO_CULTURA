@@ -42,33 +42,29 @@ describe('ChangePasswordSection', () => {
   it('valida los campos antes de llamar al servidor', async () => {
     fill('', '123', 'abc')
     expect(await screen.findByText('Ingresa tu contraseña actual.')).toBeInTheDocument()
-    expect(screen.getAllByText('La contraseña debe tener entre 8 y 14 caracteres.').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('La contraseña debe tener entre 8 y 128 caracteres.').length).toBeGreaterThan(0)
     expect(screen.getByText('Las contraseñas no coinciden.')).toBeInTheDocument()
     expect(mockedChange).not.toHaveBeenCalled()
   })
 
-  it('muestra la ayuda de formato mientras no hay error', () => {
-    expect(screen.getByText('Entre mayúsculas, minúsculas y caracteres . , &')).toBeInTheDocument()
+  it('muestra la regla de longitud (8 a 128) mientras no hay error, sin pista de composición', () => {
+    expect(screen.getByText('La contraseña debe tener entre 8 y 128 caracteres.')).toBeInTheDocument()
+    expect(screen.queryByText(/mayúsculas, minúsculas/i)).not.toBeInTheDocument()
   })
 
-  it('cambia la contraseña, limpia el formulario y conserva la sesión', async () => {
-    mockedChange.mockResolvedValue({ message: 'ok', access: 'access-2', refresh: 'refresh-2' })
+  it('cambia la contraseña, guarda los tokens nuevos, limpia el formulario y conserva la sesión', async () => {
+    mockedChange.mockResolvedValue({ message: 'ok', access: 'access-nuevo', refresh: 'refresh-nuevo' })
     fill('Vieja1234', 'Nueva1234', 'Nueva1234')
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Contraseña actualizada correctamente.'))
     expect(mockedChange).toHaveBeenCalledWith('Vieja1234', 'Nueva1234')
     await waitFor(() => expect(screen.getByLabelText('Contraseña actual')).toHaveValue(''))
     expect(screen.getByLabelText('Nueva contraseña')).toHaveValue('')
     expect(useAuthStore.getState().isAuthenticated).toBe(true)
-  })
-
-  it('guarda los tokens nuevos: los anteriores dejaron de valer al cambiar la contraseña', async () => {
-    mockedChange.mockResolvedValue({ message: 'ok', access: 'access-2', refresh: 'refresh-2' })
-    fill('Vieja1234', 'Nueva1234', 'Nueva1234')
-    await waitFor(() => expect(toast.success).toHaveBeenCalled())
-    expect(useAuthStore.getState().accessToken).toBe('access-2')
-    expect(useAuthStore.getState().refreshToken).toBe('refresh-2')
-    expect(localStorage.getItem('access_token')).toBe('access-2')
-    expect(localStorage.getItem('refresh_token')).toBe('refresh-2')
+    expect(useAuthStore.getState().accessToken).toBe('access-nuevo')
+    expect(useAuthStore.getState().refreshToken).toBe('refresh-nuevo')
+    expect(localStorage.getItem('access_token')).toBe('access-nuevo')
+    expect(localStorage.getItem('refresh_token')).toBe('refresh-nuevo')
+    expect(useAuthStore.getState().user?.email).toBe('a@test.com')
   })
 
   it('si el cambio falla no toca los tokens de la sesión', async () => {

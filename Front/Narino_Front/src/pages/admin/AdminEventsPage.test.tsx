@@ -35,7 +35,7 @@ function ev(id: string, overrides: Partial<Event> = {}): Event {
     location: 'Pasto',
     image_url: 'https://img.test/flyer.jpg',
     is_published: false,
-    organizer: { id: 1, email: 'o@test.com', first_name: 'Olga', last_name: 'Paz' },
+    organizer: { id: 'u1', email: 'o@test.com', first_name: 'Olga', last_name: 'Paz' },
     created_at: '',
     updated_at: '',
     ...overrides,

@@ -7,7 +7,7 @@ export interface AdminMetrics {
   total_artworks: number
   total_transactions: number
   new_users_last_30_days: number
-  revenue_last_30_days: number
+  revenue_last_30_days: string           // el backend lo envía como texto
 }
 
 export interface AdminUserListItem extends User {
@@ -89,8 +89,12 @@ export async function getPendingArtworks(): Promise<PendingArtwork[]> {
   return data
 }
 
-export async function moderateArtwork(uuid: string, payload: { status: string; reason?: string }) {
-  const { data } = await axiosInstance.post<Artwork>(
+/** Responde `{ detail }`, no la obra. */
+export async function moderateArtwork(
+  uuid: string,
+  payload: { status: string; reason?: string },
+): Promise<{ detail: string }> {
+  const { data } = await axiosInstance.post<{ detail: string }>(
     `/api/v1/admin/artworks/${uuid}/moderate/`,
     payload,
   )
