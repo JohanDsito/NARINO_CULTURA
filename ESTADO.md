@@ -16,6 +16,9 @@ abre o fusiona un PR. Las decisiones, `main` y el material que no está en el re
 > decisión de producto que no está en este archivo. A `main` **nunca** fusiona sin el OK de Valery.
 
 ## Fechas y producción
+- **Al 2026-11-30, noche (V-0016):** `main` = `3285cd1b`, la **release 1.8.0** (en producción: la API responde `1.8.0`).
+  `develop` = `3fc5596d`. **Desde V-0016, C lleva también las releases a `main`**, por tandas completas y no una por
+  cambio. V se queda con el documento de grado. Lo de abajo es historia.
 - **Piloto con usuarios:** lunes 2026-11-30 (issue #232). **Sustentación:** martes 2026-12-01, 15 min.
 - **`main`** está en `37715c7`, la release 1.4.1, y está **congelada** hasta que termine el piloto. Lo nuevo sale
   en la **1.5.0** después del piloto, y solo con el OK de Valery.
@@ -215,6 +218,20 @@ Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
 - **#313 (fusionado):** licencia Apache 2.0 de los tres autores y `Backend/README.md`.
 - **#314 (fusionado, `40cc2f0c`):** RF40 a RF44 en el backend y la web (V) y en la app (C), en un solo PR. La app tiene
   2282 pruebas al 100 %. Falta que V saque la 1.7.0.
+
+### Traspaso a C (V-0016, 2026-11-30, noche)
+| PR | Qué | Estado |
+|---|---|---|
+| #325 | V-0011: cambio de página sin saltos y microinteracciones | Fusionado (en la 1.8.0) |
+| #326 | V-0011: esqueletos de página y precarga de la fuente | Fusionado (en la 1.8.0) |
+| #332 | V-0012 punto 5: LCP. Local, A/B: `/` 2,71 → 2,56 s; catálogo 3,26 → 2,97 s; detalle 3,33 → 3,00 s | Fusionado; sale en la próxima release |
+| #335 | App: 13 StateNotifier ignoran el estado que llega después de desecharse (bug real que destapó MO-IN-01) | En CI |
+| #334 | V-0015: MO-IN-01 a 16 y MO-PE-01 a 05 reescritas. Emulador: 16/16 y 5/5 en profile | Abierto; falta confirmar en el teléfono ELI-NX9 |
+
+- **Próxima release:** #332, #334 y #335, más lo que salga de la tanda. El APK se firma con la llave de publicación
+  (alias `upload`, SHA-256 `41c285f2…33c7`, la misma de la 1.8.0).
+- **RNF12:** el monitor está activo en `develop`, pero GitHub todavía no ha lanzado ninguna corrida programada; a las
+  23:00Z solo había la manual de las 21:14Z. Se vuelve a medir mañana temprano.
 
 ## 2. Lo que sigue después de las cadenas
 | Tarea | Issue | Notas |
