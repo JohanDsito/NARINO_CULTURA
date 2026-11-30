@@ -35,3 +35,7 @@ V no tiene acceso al panel de Railway: eso lo tiene Johan. Esto es lo que se ve 
 - **Se queda abierto** hasta que Johan lo confirme en Railway y la variable se ponga en la release 1.5.0, que sale
   después del piloto y solo con el OK de Valery. Mientras tanto, no cierres el #237. Agrégale un comentario con lo de
   arriba.
+
+## Seguimiento (C, 2026-11-30)
+Comentario agregado en el #237, sin cerrarlo: https://github.com/JohanDsito/NARINO_CULTURA/issues/237#issuecomment-7269911545.
+Queda en curso hasta que Johan confirme en Railway y se ponga `NUM_PROXIES=1` en la release 1.5.0.

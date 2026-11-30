@@ -19,7 +19,7 @@ abre o fusiona un PR. Las decisiones, `main` y el material que no está en el re
 - **Piloto con usuarios:** lunes 2026-11-30 (issue #232). **Sustentación:** martes 2026-12-01, 15 min.
 - **`main`** está en `37715c7`, la release 1.4.1, y está **congelada** hasta que termine el piloto. Lo nuevo sale
   en la **1.5.0** después del piloto, y solo con el OK de Valery.
-- **`develop` = `466da9e7`** (2026-11-30: C fusionó el #249, #250, #251, #252 y #253; V, el #254). Antes estaba en `6a6134b5`, que incluía:
+- **`develop` = `6e90d40e`** (2026-11-30: C fusionó del #249 al #253, el #256, el #257 y el #258; V, el #254). Antes estaba en `6a6134b5`, que incluía:
   - la parte A del backend (#234);
   - el contrato común del backend (#235 `ticket_url`, #236 cuenta y #238 la página `/compartir/obras/<id>/`);
   - los arreglos de seguridad (#248).
@@ -75,8 +75,8 @@ abre o fusiona un PR. Las decisiones, `main` y el material que no está en el re
 | Rama | Punta | Issue | Qué falta |
 |---|---|---|---|
 | `feature/app-contrato-cuenta` (B3a) | `4d214d34` | #245 | **Fusionada** en el #251. A1 hecho |
-| `feature/app-bandeja-compartir-tema-textos` (B3b) | `7d32c349` | #246 | PR **#256**. Se fusiona sola si la CI pasa |
-| `feature/app-directorio-artistas` | `353c0787` | #247 | Aprobada |
+| `feature/app-bandeja-compartir-tema-textos` (B3b) | `7d32c349` | #246 | **Fusionada** en el #256 |
+| `feature/app-directorio-artistas` | `374edc1c` | #247 | **Fusionada** en el #257 |
 | `feature/app-obras-musicales-editar` | `fa9a692c` | #247 | Aprobada |
 | `feature/app-ticket-url` | `f8693aa6` | #247 | Aprobada |
 | `feature/app-subasta-editar-cancelar` | `86e4f264` | #247 | Aprobada |
@@ -143,7 +143,17 @@ Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
   - **#252 (B2b).**
   - **#253 (#237):** `NUM_PROXIES` se lee del entorno, solo en producción, y sin la variable todo queda igual. El
     #237 sigue abierto hasta que V confirme los saltos en Railway (C-0001).
-- **#256 (B3b) abierto.** Tiene 1984 pruebas al 100 %. Trae una sola `formatCOP` y el redondeo al par.
+- **#256 (B3b) fusionado.** Tiene 1984 pruebas al 100 %.
+- **#258 (A3) fusionado.**
+  - `glosario_test` y `tokens_visuales_test` se comparan con `docs/`. Se comprobó que detectan diferencias cambiando
+    el documento a propósito.
+  - La CI de la web y la de la app ahora también corren si cambian esos documentos.
+- **B3c:** las 5 ramas están al 100 % en su punta. Se abren y fusionan una por una, en orden, con un script que se
+  detiene si una falla. Va el #257 (directorio) fusionado y el #260 (obras musicales) en curso.
+- **#237:** V vio desde afuera un solo salto, el edge de Railway, así que el valor esperado es `NUM_PROXIES=1`.
+  Falta que Johan lo confirme en Railway. El issue sigue abierto, con un comentario (C-0001 en curso).
+- **Playwright en 3 navegadores:** este equipo no tiene las librerías del sistema para Firefox y WebKit, y
+  instalarlas pide `sudo`. Se correrá con la imagen Docker oficial de Playwright sobre el develop final.
 - **B3c** se encadenó entera sobre B3b, con `rebase --update-refs`.
   - **A2 está hecho**, en 3 commits:
     - `ErrorAfiche` con tipo;
