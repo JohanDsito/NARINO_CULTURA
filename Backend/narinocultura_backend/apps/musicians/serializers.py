@@ -3,6 +3,7 @@ from django.db.models import Avg
 from rest_framework import serializers
 
 from apps.musicians.models import MusicalWork, MusicGenre, MusicianProfile, MusicianReview
+from utils.media import public_name
 
 
 class MusicianSocialStatsMixin(serializers.Serializer):
@@ -218,6 +219,7 @@ class MusicianProfileSummarySerializer(serializers.ModelSerializer):
 
 class MusicianReviewSerializer(serializers.ModelSerializer):
     reviewer_name = serializers.SerializerMethodField()
+    is_mine = serializers.SerializerMethodField()
 
     class Meta:
         model = MusicianReview
@@ -226,15 +228,20 @@ class MusicianReviewSerializer(serializers.ModelSerializer):
             "musician",
             "reviewer",
             "reviewer_name",
+            "is_mine",
             "rating",
             "comment",
             "created_at",
         )
-        read_only_fields = ("id", "musician", "reviewer", "reviewer_name", "created_at")
+        read_only_fields = ("id", "musician", "reviewer", "reviewer_name", "is_mine", "created_at")
 
-    def get_reviewer_name(self, obj):
-        u = obj.reviewer
-        return f"{u.first_name} {u.last_name}".strip() or u.email
+    def get_reviewer_name(self, obj) -> str:
+        # El listado es público: nombre e inicial del apellido, nunca el correo ni el apellido completo
+        return public_name(obj.reviewer, fallback="Persona de la comunidad")
+
+    def get_is_mine(self, obj) -> bool:
+        request = self.context.get("request")
+        return bool(request and request.user.is_authenticated and obj.reviewer_id == request.user.id)
 
     def validate(self, attrs):
         request = self.context.get("request")
