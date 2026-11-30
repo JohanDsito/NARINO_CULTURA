@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { fireEvent, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { toast } from 'sonner'
 
 import { getMyArtistProfile, uploadArtistProfileImage } from '@/api/artists.api'
@@ -54,6 +54,12 @@ describe('ArtistDashboardPage: foto y comunidad', () => {
     mockedUpload.mockRejectedValueOnce(new Error('Muy pesada'))
     fireEvent.click(getButton('foto:Ana Art'))
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Muy pesada'))
+  })
+
+  it('lleva a «Fotos y videos» desde su tarjeta', async () => {
+    renderWithProviders(<ArtistDashboardPage />)
+    const enlace = await screen.findByRole('link', { name: 'Gestionar fotos y videos' })
+    expect(enlace).toHaveAttribute('href', '/dashboard/portfolio')
   })
 
   it('pide los seguidores del perfil y a quién sigue la usuaria', async () => {

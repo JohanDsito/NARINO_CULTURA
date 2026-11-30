@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
-/// Hoja "galería o cámara". `null` si se cierra sin elegir.
-Future<ImageSource?> elegirOrigenFoto(BuildContext context) {
+/// Hoja "galería o cámara". `null` si se cierra sin elegir. Con [video], la cámara graba un video.
+Future<ImageSource?> elegirOrigenFoto(BuildContext context, {bool video = false}) {
   return showModalBottomSheet<ImageSource>(
     context: context,
     showDragHandle: true,
@@ -16,8 +16,9 @@ Future<ImageSource?> elegirOrigenFoto(BuildContext context) {
             onTap: () => Navigator.pop(ctx, ImageSource.gallery),
           ),
           ListTile(
-            leading: const Icon(Icons.photo_camera_outlined),
-            title: const Text('Tomar una foto'),
+            leading: Icon(
+                video ? Icons.videocam_outlined : Icons.photo_camera_outlined),
+            title: Text(video ? 'Grabar un video' : 'Tomar una foto'),
             onTap: () => Navigator.pop(ctx, ImageSource.camera),
           ),
           const SizedBox(height: 8),

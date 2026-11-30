@@ -6,7 +6,7 @@ import '../../../../../shared/widgets/design/design.dart';
 import '../../../domain/musical_work_model.dart';
 import '../../providers/musician_provider.dart';
 import '../../providers/vistas_obra_provider.dart';
-import 'musical_work_acciones.dart';
+import '../../../../../shared/widgets/menu_editar_borrar.dart';
 import 'musical_work_card.dart';
 
 // ─── Obras ──────────────────────────────────────────────────────────────────
@@ -82,7 +82,8 @@ class MusicianWorksTab extends ConsumerWidget {
                         .read(contadorVistasObraProvider)
                         .contar(obras[i].id),
                     acciones: esMio
-                        ? MusicalWorkAcciones(
+                        ? MenuEditarBorrar(
+                            tooltip: 'Opciones de la obra',
                             onEditar: () => context.push(
                                 '/musicians/works/${obras[i].id}/edit',
                                 extra: obras[i]),

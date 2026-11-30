@@ -19,6 +19,7 @@ import '../../features/events/presentation/screens/events_screen.dart';
 import '../../features/events/presentation/screens/event_detail_screen.dart';
 import '../../features/events/presentation/screens/publish_event_screen.dart';
 import '../../features/events/domain/event_model.dart';
+import '../../features/portfolio/presentation/screens/my_portfolio_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/marketplace/presentation/screens/marketplace_screen.dart';
 import '../../features/marketplace/presentation/screens/cart_screen.dart';
@@ -301,6 +302,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/profile/delete-account',
             builder: (_, __) => const DeleteAccountScreen(),
+          ),
+          GoRoute(
+            path: '/profile/portfolio',
+            builder: (_, __) => const MyPortfolioScreen(),
           ),
           GoRoute(
             path: '/profile/stats',

@@ -30,6 +30,7 @@ vi.mock('@/api/admin.api', () => ({
 }))
 vi.mock('@/api/artists.api', () => ({ getArtistBySlug: vi.fn(), listArtistProfiles: vi.fn(), followArtist: vi.fn(), getMyArtistProfile: vi.fn() }))
 vi.mock('@/api/artworks.api', () => ({ getArtworks: vi.fn(), getArtworkById: vi.fn(), aiEnhanceArtwork: vi.fn() }))
+vi.mock('@/api/portfolio.api', () => ({ getArtistPortfolio: vi.fn().mockResolvedValue([]) }))
 vi.mock('@/api/auth.api', () => ({ verifyEmail: vi.fn() }))
 vi.mock('@/api/marketplace.api', () => ({ getServerCart: vi.fn(), removeCartItem: vi.fn(), checkout: vi.fn(), addCartItem: vi.fn() }))
 vi.mock('@/api/musicians.api', () => ({ listMusicians: vi.fn() }))

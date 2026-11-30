@@ -19,6 +19,7 @@ vi.mock('@/pages/admin/AdminUsersPage', () => ({ default: () => <div>pagina:Admi
 vi.mock('@/pages/artist/ArtistAnalyticsPage', () => ({ default: () => <div>pagina:ArtistAnalyticsPage</div> }))
 vi.mock('@/pages/artist/ArtistArtworksPage', () => ({ default: () => <div>pagina:ArtistArtworksPage</div> }))
 vi.mock('@/pages/artist/ArtistDashboardPage', () => ({ default: () => <div>pagina:ArtistDashboardPage</div> }))
+vi.mock('@/pages/artist/ArtistPortfolioPage', () => ({ default: () => <div>pagina:ArtistPortfolioPage</div> }))
 vi.mock('@/pages/artist/ArtistProfilePage', () => ({ default: () => <div>pagina:ArtistProfilePage</div> }))
 vi.mock('@/pages/artist/ArtistRoleSelectPage', () => ({ default: () => <div>pagina:ArtistRoleSelectPage</div> }))
 vi.mock('@/pages/artist/ArtworkCreatePage', () => ({ default: () => <div>pagina:ArtworkCreatePage</div> }))
@@ -100,6 +101,7 @@ const ROUTES: [string, string, Access][] = [
   ['/payment/declined', 'PaymentDeclinedPage', 'any'],
   ['/dashboard', 'ArtistRoleSelectPage', 'artist'],
   ['/dashboard/profile', 'ArtistDashboardPage', 'artist'],
+  ['/dashboard/portfolio', 'ArtistPortfolioPage', 'artist'],
   ['/dashboard/artworks', 'ArtistArtworksPage', 'artist'],
   ['/dashboard/artworks/new', 'ArtworkCreatePage', 'artist'],
   ['/dashboard/artworks/7/edit', 'ArtworkEditPage', 'artist'],
