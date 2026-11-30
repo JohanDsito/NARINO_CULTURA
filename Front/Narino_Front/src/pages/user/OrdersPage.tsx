@@ -1,16 +1,15 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { CreditCard, FileText, ShoppingBag } from 'lucide-react'
+import { ShoppingBag } from 'lucide-react'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { getOrders } from '@/api/marketplace.api'
-import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { PageShell } from '@/components/layout/page-shell'
-import { ORDER_STATUS_LABELS, ORDER_TYPE_LABELS, PAYMENT_METHOD_LABELS } from '@/constants/labels'
+import { OrderBadges } from '@/components/orders/order-badges'
+import { OrderPaymentSection } from '@/components/orders/order-payment-section'
 import { useStartPayment } from '@/hooks/useStartPayment'
 import { formatCurrency } from '@/utils'
-import { isHttpUrl } from '@/utils/safeUrl'
 
 export default function OrdersPage() {
   const { data: orders = [], isLoading } = useQuery({
@@ -40,21 +39,7 @@ export default function OrdersPage() {
           </div>
         ) : (
           <div className="space-y-4">
-            {orders.map((order) => {
-              const statusInfo = ORDER_STATUS_LABELS[order.status] ?? {
-                label: order.status,
-                color: 'bg-bg-subtle text-text-muted',
-              }
-              const dueAt = order.payment_due_at ? new Date(order.payment_due_at) : null
-              const isPending = order.status === 'PENDIENTE'
-              // La tarea del servidor cancela la orden unos minutos después; mientras tanto no se puede pagar
-              const dueExpired = isPending && dueAt !== null && dueAt.getTime() <= now
-              const method = order.payment?.payment_method
-              // El comprobante es un enlace externo: solo se ofrece si es http(s)
-              const rawReceipt = order.status === 'PAGADO' ? order.payment?.receipt_url : ''
-              const receiptUrl = rawReceipt && isHttpUrl(rawReceipt) ? rawReceipt : ''
-
-              return (
+            {orders.map((order) => (
                 <Card key={order.id} className="p-5">
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
@@ -73,61 +58,11 @@ export default function OrdersPage() {
                       <p className="font-display font-extrabold text-naranja text-[20px]">
                         {formatCurrency(order.total_amount)}
                       </p>
-                      <div className="flex gap-2 mt-1 justify-end">
-                        <span className={`rounded-tag px-2.5 py-0.5 font-body text-[11px] font-medium ${statusInfo.color}`}>
-                          {statusInfo.label}
-                        </span>
-                        <span className="rounded-tag bg-bg-card border border-border px-2.5 py-0.5 font-body text-[11px] text-text-muted">
-                          {ORDER_TYPE_LABELS[order.order_type] ?? order.order_type}
-                        </span>
-                      </div>
+                      <OrderBadges order={order} className="mt-1 justify-end" />
                     </div>
                   </div>
 
-                  {isPending && dueAt && (
-                    <p className="mt-3 font-body text-[12px] text-text-muted">
-                      {dueExpired
-                        ? 'El plazo para pagar venció: las obras volvieron al catálogo.'
-                        : `Paga antes del ${format(dueAt, "d 'de' MMMM, h:mm a", { locale: es })} o las obras volverán al catálogo.`}
-                    </p>
-                  )}
-
-                  {(method || receiptUrl) && (
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                      {method && order.status === 'PAGADO' && (
-                        <p className="font-body text-[12px] text-text-muted">
-                          Pagado con {PAYMENT_METHOD_LABELS[method] ?? method}
-                        </p>
-                      )}
-                      {receiptUrl && (
-                        <a
-                          href={receiptUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 font-body text-[13px] font-semibold text-azul hover:underline"
-                        >
-                          <FileText size={14} />
-                          Ver comprobante
-                        </a>
-                      )}
-                    </div>
-                  )}
-
-                  {isPending && !dueExpired && (
-                    <div className="mt-4 flex justify-end">
-                      <Button
-                        size="sm"
-                        className="gap-1.5"
-                        disabled={startPayment.isPending}
-                        onClick={() => startPayment.mutate(order.id)}
-                      >
-                        <CreditCard size={14} />
-                        {startPayment.isPending && startPayment.variables === order.id
-                          ? 'Abriendo pago…'
-                          : 'Pagar ahora'}
-                      </Button>
-                    </div>
-                  )}
+                  <OrderPaymentSection order={order} now={now} startPayment={startPayment} />
 
                   {order.items.length > 0 && (
                     <div className="mt-4 pt-4 border-t border-border">
@@ -149,8 +84,7 @@ export default function OrdersPage() {
                     </div>
                   )}
                 </Card>
-              )
-            })}
+            ))}
           </div>
         )}
       </main>
