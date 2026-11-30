@@ -77,3 +77,49 @@ Rama `feat/web-movimiento`, desde `develop`.
 4. La entrada de las páginas y de las listas, con el `IntersectionObserver` que ya existe.
 5. Pruebas al 100 % y e2e.
 6. Lighthouse después y el PR con las dos cifras.
+
+## Agregado (V, 2026-11-30): cambios de página. Valery lo vio, y es prioridad dentro de este pedido
+Valery notó saltos al cambiar de página, «sobre todo en la parte de abajo», y quiere que se vea **muy fluido**. Lo
+medí en la web publicada con Playwright, en móvil (390 × 844): bajé al pie del inicio y toqué «Artistas» en el pie.
+
+| ms | scrollY | Pie de página en | Cargador |
+|---|---|---|---|
+| 55 | 3590 | 4358 | no |
+| 153 | 286 | 844 | **sí, a pantalla completa** |
+| 459 | 1394 | 1952 | no |
+| 807 | **2694** | 3252 | no |
+
+**Tres causas:**
+1. **El scroll no vuelve arriba al navegar.** `AppLayout` no tiene `<ScrollRestoration />`, así que la página nueva
+   aparece casi al fondo.
+2. **Cargador a pantalla completa en cada ruta.** `lazyPage` envuelve cada página en su propio `Suspense` con
+   `PageLoader fullPage`: la página anterior desaparece y aparece el cargador hasta que llega el chunk.
+3. **El pie salta.** `<main className="flex-1">` no reserva alto: mientras carga, el contenido es corto y el pie sube,
+   y luego baja dos veces y arrastra el scroll.
+
+**Qué hacer** (en `router/index.tsx` y `components/layout/app-layout.tsx`):
+1. **`<ScrollRestoration />` en `AppLayout`.** Cada página nueva empieza arriba, y atrás y adelante devuelven la
+   posición. Con el desplazamiento suave del pedido, el salto arriba al navegar debe ser **instantáneo**: el suave es
+   solo para anclas dentro de la página.
+2. **Que la página anterior se quede hasta que la nueva esté lista**, sin cargador a pantalla completa.
+   - Pasa las rutas a la propiedad `lazy` de `createBrowserRouter`: el router espera el chunk sin desmontar la página
+     actual. Otra opción es navegar dentro de una transición.
+   - Muestra una **barra de progreso fina arriba**, animada solo con `transform`, mientras
+     `useNavigation().state === 'loading'`.
+   - **Precarga el chunk de la ruta** al pasar el cursor, al enfocar o cuando el enlace entra en pantalla, con el mismo
+     `import()` de la ruta. Así casi nunca se espera.
+3. **El pie no salta.**
+   - `main` reserva al menos el alto de la ventana menos el encabezado, por ejemplo `min-h-[calc(100dvh-4rem)]`.
+   - Los estados de carga de cada página son esqueletos con el alto aproximado del contenido, no un cargador pequeño.
+4. **Al entrar, la página aparece con el fundido corto del pedido**, solo `opacity` y `transform` y respetando
+   `prefers-reduced-motion`.
+
+**Cómo se comprueba**
+- Repite la medición en local, con el mismo flujo: desde el pie del inicio, tocar «Artistas».
+- Resultado esperado:
+  - `scrollY` = 0 al llegar;
+  - el cargador a pantalla completa nunca aparece;
+  - el pie no vuelve a subir por encima del borde de la pantalla mientras carga.
+- Pon la tabla de antes y después en el PR.
+- Agrega una prueba de que al navegar se vuelve arriba (`ScrollRestoration`/`scrollTo`) y otra de la barra de
+  progreso.
