@@ -15,6 +15,7 @@ import { useAuthStore } from '@/store/authStore'
 import { artworkStatus } from '@/constants/labels'
 import { ROUTES } from '@/constants/routes'
 import { formatCurrency } from '@/utils'
+import { ProfileStat, SocialLinks } from '@/components/profile/public-profile'
 
 export default function ArtistProfilePage() {
   const { slug } = useParams<{ slug: string }>()
@@ -89,13 +90,7 @@ export default function ArtistProfilePage() {
       hover: 'hover:text-magenta',
       extra: <ExternalLink size={11} className="opacity-60" />,
     },
-  ].filter(Boolean) as {
-    href: string
-    label: string
-    icon: React.ReactNode
-    hover: string
-    extra?: React.ReactNode
-  }[]
+  ]
 
   return (
     <div className="min-h-screen pt-16">
@@ -179,23 +174,7 @@ export default function ArtistProfilePage() {
             )}
 
             {/* Redes sociales */}
-            {socialLinks.length > 0 && (
-              <div className="flex flex-wrap gap-x-5 gap-y-2.5 mb-6">
-                {socialLinks.map((link) => (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`flex items-center gap-1.5 no-underline text-text-secondary font-body text-[13px] transition-colors ${link.hover}`}
-                  >
-                    {link.icon}
-                    {link.label}
-                    {link.extra}
-                  </a>
-                ))}
-              </div>
-            )}
+            <SocialLinks links={socialLinks} />
 
             {/* Botón seguir */}
             {isAuthenticated && (
@@ -214,24 +193,8 @@ export default function ArtistProfilePage() {
 
           {/* Stats */}
           <div className="flex md:flex-col gap-6 md:gap-4 md:text-right text-center flex-none">
-            <div>
-              <p className="font-display font-bold text-magenta leading-none" style={{ fontSize: '2rem' }}>
-                {artist.followers_count}
-              </p>
-              <p className="font-body text-text-muted text-[11px] mt-0.5 uppercase tracking-wide">
-                Seguidores
-              </p>
-            </div>
-            {artworksCount > 0 && (
-              <div>
-                <p className="font-display font-bold text-magenta leading-none" style={{ fontSize: '2rem' }}>
-                  {artworksCount}
-                </p>
-                <p className="font-body text-text-muted text-[11px] mt-0.5 uppercase tracking-wide">
-                  Obras
-                </p>
-              </div>
-            )}
+            <ProfileStat value={artist.followers_count} label="Seguidores" colorClass="text-magenta" />
+            {artworksCount > 0 && <ProfileStat value={artworksCount} label="Obras" colorClass="text-magenta" />}
           </div>
         </div>
       </section>
