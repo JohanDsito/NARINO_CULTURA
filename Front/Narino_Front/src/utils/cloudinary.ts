@@ -12,3 +12,9 @@ export function optimizeImage(url: string, width: number): string {
   if (path.startsWith('video/') || path.startsWith('raw/') || TRANSFORMATION.test(path.split('/')[0])) return url
   return `https://res.cloudinary.com/${cloud}/image/upload/f_auto,q_auto,w_${width}/${path}`
 }
+
+/** `srcset` con varios anchos para que el navegador elija según la pantalla; `undefined` si no es de Cloudinary. */
+export function optimizedSrcSet(url: string, widths: number[]): string | undefined {
+  if (optimizeImage(url, widths[0]) === url) return undefined
+  return widths.map((w) => `${optimizeImage(url, w)} ${w}w`).join(', ')
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { optimizeImage } from './cloudinary'
+import { optimizeImage, optimizedSrcSet } from './cloudinary'
 
 const BASE = 'https://res.cloudinary.com/demo'
 
@@ -22,5 +22,12 @@ describe('optimizeImage', () => {
     ]) {
       expect(optimizeImage(url, 600)).toBe(url)
     }
+  })
+
+  it('optimizedSrcSet ofrece varios anchos de Cloudinary y nada para otras URL', () => {
+    expect(optimizedSrcSet(`${BASE}/a`, [400, 800])).toBe(
+      `${BASE}/image/upload/f_auto,q_auto,w_400/a 400w, ${BASE}/image/upload/f_auto,q_auto,w_800/a 800w`,
+    )
+    expect(optimizedSrcSet('https://img.test/a.jpg', [400, 800])).toBeUndefined()
   })
 })
