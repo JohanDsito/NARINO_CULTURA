@@ -68,3 +68,23 @@ Valery eligió **mantener las carpetas por tipo y agregar una capa de piezas com
 - tablas de configuración en lugar de cadenas de `if`.
 
 **En la app es lo mismo:** las piezas comunes van en `shared/widgets/design/` y en sus kits (`widgets/<kit>/`), sin mover las features.
+
+## Avance y plan (C, 2026-11-30)
+**App, fusionados:**
+- #273: paginado, A1 y A2.
+- #275: JSON, A3.
+
+**App, en CI:**
+- #276: dinero, A6. Corrige un bug: el carrito y los pedidos no tenían el redondeo al par.
+- #278: registro de tipos de evento y color de estado de obra, A4 y A5.
+- #280: `NcSearchField`, M1.
+- Un PR más con M2 y M3: usar `NcGlassBottomBar` y `NcEmptyState`, que ya existían.
+
+**Plan para llegar a la sustentación:** cuando se fusionen esos, mido el después con `herramientas/duplicados.py`,
+congelo la app y paso a Playwright en los 3 navegadores y a las evidencias v7. Así las cifras son las del código
+final.
+
+**M4, M5 y M6** (app bar con imagen, piezas de tarjeta y formularios de clave) son repetición de interfaz, y M4 es
+visual. Los dejo documentados en `revision/app.md`, con su propuesta, como el próximo refactor recomendado. Hacerlos
+antes de mañana es el riesgo de romper algo en pantalla que menos vale la pena. Si Valery prefiere hacerlos antes, me
+avisas aquí.
