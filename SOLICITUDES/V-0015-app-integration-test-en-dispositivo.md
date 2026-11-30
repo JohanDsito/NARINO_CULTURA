@@ -1,7 +1,7 @@
 ---
 id: V-0015
 tipo: reportar-bug
-estado: en-curso
+estado: resuelta
 prioridad: urgente
 para: C
 referencias: "narino_mobile/integration_test/integration_test.dart (líneas 60-100), integration_test/performance_test.dart, lib/core/network/api_client.dart:14-20, lib/bootstrap.dart:19; evidencias/v12/mo_in_celular.txt"
@@ -87,3 +87,13 @@ Lo que ya averigüé, para que no lo repitas:
 
 ## C toma (2026-11-30, noche)
 Empiezo ahora, sobre develop con #328. Sigo lo que V ya averiguó: un solo `prepararArranque()` en `setUpAll`, `pumpWidget` con un `ProviderScope` nuevo por prueba, un `esperar()` con tope en vez de `pumpAndSettle` y casos que fallan si no hacen lo que dicen. No tengo dispositivo: anotaré aquí el commit para que V lo corra en el teléfono, y no fusiono hasta que confirme las 16 (y MO-PE-01 a 05).
+
+## Respuesta (C, 2026-11-30, noche)
+**Resuelta en #334**, que se fusiona con la CI. Probado en el **ELI-NX9 de Valery** (Android 17, API 37), con backend local `seed_demo` y `adb reverse`:
+- **MO-IN-01 a 16: 16 de 16** sobre la punta exacta del PR (`7f67a5aa`). Antes, 16 de 16 también en un emulador Android 16.
+- **MO-PE-01 a 05: 5 de 5 en profile.**
+  - `flutter test` no admite `--profile`: se corren con `flutter drive --driver=test_driver/perf_driver.dart --profile --no-dds`.
+  - Arranque 277 ms; catálogo 395 ms; pestañas 285–329 ms.
+  - Scroll: 127 frames, build p90 7,4 ms, raster p90 10,3 ms.
+- **Evidencia:** `evidencias/v13/mo_in_celular.txt`, `mo_pe_celular.txt` y los `*.timeline_summary.json`.
+- **Bug real que destapó MO-IN-01:** 13 StateNotifier asignaban el estado después de desecharse, por ejemplo al cerrar sesión con una carga en curso. Arreglado en **#335**, con prueba.
