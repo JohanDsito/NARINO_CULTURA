@@ -4,7 +4,7 @@ tipo: tomar-tarea
 estado: abierta
 prioridad: urgente
 para: C
-referencias: "PR #289, PR #290, .github/workflows/*.yml, docs/DOCUMENTO_TECNICO_EXPOSICION.md"
+referencias: "PR #289, PR #290, .github/workflows/*.yml, docs/DOCUMENTO_TECNICO_EXPOSICION.md, evidencias/"
 fecha: 2026-11-30
 ---
 
@@ -57,9 +57,12 @@ Valery pidió que tomes las últimas tareas de código para cerrar el proyecto. 
      - Responde 404 "Obra no encontrada." si el id no existe o no es un UUID (`apps/musicians/views.py:193`).
      - En la web es `hooks/useWorkViewCounter.ts`, del PR #269: una vista por obra y por visita, sin bloquear la
        pantalla si falla.
-Cuando estén fusionados los puntos 1 a 3, **develop queda congelado**: nada más de código hasta después de la
-sustentación. **No hace falta sacar evidencias v8**: Valery no las pidió. Yo tomo las cifras finales de la CI de
-develop.
+4. **Evidencias finales.** Cuando esté fusionado lo de los puntos 1 a 3 (el #289 y el #290 ya están en develop):
+   - etiqueta el develop final como `evidencias-v8`;
+   - corre lo mismo que en v7: las 3 suites con cobertura, el e2e y Playwright en los 3 navegadores;
+   - guárdalo en `evidencias/v8/`, con su README y la matriz de paridad al día.
+
+   Desde ahí, **develop queda congelado**: nada más de código hasta después de la sustentación.
 
 **No hagas** M4, M5 ni M6: no hacen falta para la entrega, y el documento no los menciona.
 
@@ -70,5 +73,5 @@ develop.
   - El #289 pasa los avisos de la app a una tabla, `TipoAvisoUi`, igual que `NOTIFICATION_TYPES` en la web.
 - **Verificación:** la web ya está verificada completa (944 de 944, 100 %). La app pasó `analyze` y las pruebas de
   avisos; su suite completa la corre la CI.
-- **Para cuándo:** la sustentación es el **2026-12-01**, así que es urgente. Cuando termines, responde aquí con los
-  PR fusionados.
+- **Para cuándo:** la sustentación es el **2026-12-01**, así que es urgente. Cuando termines, responde aquí con las
+  cifras de v8.
