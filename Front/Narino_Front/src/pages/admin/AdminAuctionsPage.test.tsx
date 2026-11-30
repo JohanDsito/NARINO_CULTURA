@@ -8,6 +8,7 @@ import { getAuctions } from '@/api/auctions.api'
 import AdminAuctionsPage from '@/pages/admin/AdminAuctionsPage'
 import { renderWithProviders } from '@/test/render'
 import type { Auction } from '@/types'
+import { findButton, getButton } from '@/test/queries'
 
 vi.mock('@/api/admin.api', () => ({ approveAuction: vi.fn(), rejectAuction: vi.fn() }))
 vi.mock('@/api/auctions.api', () => ({ getAuctions: vi.fn() }))
@@ -88,7 +89,7 @@ describe('AdminAuctionsPage', () => {
   it('aprueba una subasta y avisa', async () => {
     mockedApprove.mockResolvedValue({ detail: 'ok' })
     renderWithProviders(<AdminAuctionsPage />)
-    fireEvent.click(await screen.findByRole('button', { name: /Aprobar/ }))
+    fireEvent.click(await findButton(/Aprobar/))
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Subasta aprobada y activa.'))
     expect(mockedApprove.mock.calls[0][0]).toBe('p1')
   })
@@ -96,7 +97,7 @@ describe('AdminAuctionsPage', () => {
   it('si aprobar falla muestra el mensaje del servidor', async () => {
     mockedApprove.mockRejectedValue(apiError({ detail: 'La subasta ya no está pendiente.' }))
     renderWithProviders(<AdminAuctionsPage />)
-    fireEvent.click(await screen.findByRole('button', { name: /Aprobar/ }))
+    fireEvent.click(await findButton(/Aprobar/))
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('La subasta ya no está pendiente.'))
   })
 
@@ -104,11 +105,11 @@ describe('AdminAuctionsPage', () => {
     mockedReject.mockResolvedValue({ detail: 'ok' })
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
     renderWithProviders(<AdminAuctionsPage />)
-    fireEvent.click(await screen.findByRole('button', { name: /Rechazar/ }))
+    fireEvent.click(await findButton(/Rechazar/))
     expect(confirm).toHaveBeenCalledWith('¿Rechazar la subasta de "Obra p1"? Se cancelará y se avisará al vendedor.')
     expect(mockedReject).not.toHaveBeenCalled()
     confirm.mockReturnValue(true)
-    fireEvent.click(screen.getByRole('button', { name: /Rechazar/ }))
+    fireEvent.click(getButton(/Rechazar/))
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Subasta rechazada; se avisó al vendedor.'))
     expect(mockedReject.mock.calls[0][0]).toBe('p1')
   })
@@ -117,7 +118,7 @@ describe('AdminAuctionsPage', () => {
     mockedReject.mockRejectedValue(apiError({ detail: 'No se puede rechazar.' }))
     vi.spyOn(window, 'confirm').mockReturnValue(true)
     renderWithProviders(<AdminAuctionsPage />)
-    fireEvent.click(await screen.findByRole('button', { name: /Rechazar/ }))
+    fireEvent.click(await findButton(/Rechazar/))
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('No se puede rechazar.'))
   })
 })

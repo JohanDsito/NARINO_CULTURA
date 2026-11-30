@@ -11,6 +11,7 @@ import {
 import type { Event } from '@/api/events.api'
 import AdminDashboardPage from '@/pages/admin/AdminDashboardPage'
 import { renderWithProviders } from '@/test/render'
+import { getButton } from '@/test/queries'
 
 vi.mock('@/api/admin.api', () => ({
   getAdminMetrics: vi.fn(),
@@ -143,8 +144,8 @@ describe('AdminDashboardPage', () => {
   it('"Actualizar" vuelve a consultar todo', async () => {
     renderWithProviders(<AdminDashboardPage />)
     await screen.findByText('120')
-    await waitFor(() => expect(screen.getByRole('button', { name: /Actualizar/ })).toBeEnabled())
-    fireEvent.click(screen.getByRole('button', { name: /Actualizar/ }))
+    await waitFor(() => expect(getButton(/Actualizar/)).toBeEnabled())
+    fireEvent.click(getButton(/Actualizar/))
     await waitFor(() => expect(mockedMetrics).toHaveBeenCalledTimes(2))
     expect(mockedArtworks).toHaveBeenCalledTimes(2)
     expect(mockedEvents).toHaveBeenCalledTimes(2)

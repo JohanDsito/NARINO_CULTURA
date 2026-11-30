@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event'
 
 import { eventsApi } from '@/api/events.api'
 import { EventFormModal } from '@/components/events/event-form-modal'
+import { getButton } from '@/test/queries'
 
 vi.mock('@/api/events.api', () => ({
   eventsApi: {
@@ -71,9 +72,7 @@ describe('EventFormModal', () => {
     renderEventFormModal()
 
     await user.click(
-      screen.getByRole('button', {
-        name: /crear evento/i,
-      }),
+      getButton(/crear evento/i),
     )
 
     expect(
@@ -134,9 +133,7 @@ describe('EventFormModal', () => {
     )
 
     await user.click(
-      screen.getByRole('button', {
-        name: /crear evento/i,
-      }),
+      getButton(/crear evento/i),
     )
 
     await waitFor(() => {

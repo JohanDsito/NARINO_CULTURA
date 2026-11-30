@@ -10,6 +10,7 @@ import { LoginForm } from '@/components/auth/login-form'
 import { useAuthStore } from '@/store/authStore'
 import { renderWithProviders } from '@/test/render'
 import { setPendingArtistProfile } from '@/utils/pendingArtistProfile'
+import { getButton } from '@/test/queries'
 
 vi.mock('@/api/auth.api', () => ({
   login: vi.fn(),
@@ -72,9 +73,7 @@ describe('LoginForm', () => {
     renderLoginForm()
 
     await user.click(
-      screen.getByRole('button', {
-        name: /iniciar sesión/i,
-      }),
+      getButton(/iniciar sesión/i),
     )
 
     expect(
@@ -117,9 +116,7 @@ describe('LoginForm', () => {
     )
 
     await user.click(
-      screen.getByRole('button', {
-        name: /iniciar sesión/i,
-      }),
+      getButton(/iniciar sesión/i),
     )
 
     await waitFor(() => {
@@ -178,9 +175,7 @@ describe('LoginForm', () => {
     )
 
     await user.click(
-      screen.getByRole('button', {
-        name: /iniciar sesión/i,
-      }),
+      getButton(/iniciar sesión/i),
     )
 
     await waitFor(() => {

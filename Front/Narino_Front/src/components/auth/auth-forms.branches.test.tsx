@@ -12,6 +12,7 @@ import { useAuthStore } from '@/store/authStore'
 import { renderWithProviders } from '@/test/render'
 import type { User } from '@/types'
 import { getPendingArtistProfile, setPendingArtistProfile } from '@/utils/pendingArtistProfile'
+import { findButton, getButton } from '@/test/queries'
 
 vi.mock('@/api/auth.api', () => ({ login: vi.fn(), register: vi.fn(), me: vi.fn() }))
 vi.mock('@/api/artists.api', () => ({ createArtistProfile: vi.fn() }))
@@ -29,7 +30,7 @@ function loginResponse(role: string, id?: string) {
 async function submitLogin() {
   fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'ana@test.com' } })
   fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: 'secreta' } })
-  fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
+  fireEvent.click(getButton('Iniciar sesión'))
 }
 
 describe('LoginForm: destinos por rol y errores', () => {
@@ -85,7 +86,7 @@ describe('LoginForm: destinos por rol y errores', () => {
     mockedLogin.mockReturnValueOnce(new Promise((_, r) => { reject = r }))
     renderWithProviders(<LoginForm />, { route: '/login', path: '/login' })
     await submitLogin()
-    expect(await screen.findByRole('button', { name: 'Iniciar sesión' })).toHaveTextContent('Iniciando sesión…')
+    expect(await findButton('Iniciar sesión')).toHaveTextContent('Iniciando sesión…')
     reject(new Error('Credenciales inválidas'))
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Credenciales inválidas'))
   })
@@ -182,7 +183,7 @@ describe('RegisterForm: validaciones y perfil de artista', () => {
     fireEvent.change(screen.getByLabelText('Nombre artístico*'), { target: { value: '  Ana Art ' } })
     fireEvent.change(screen.getByLabelText('Ciudad*'), { target: { value: ' Pasto ' } })
     fireEvent.change(screen.getByLabelText('Categoría (opt.)'), { target: { value: ' Pintura ' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }))
+    fireEvent.click(getButton('Crear cuenta'))
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Registro exitoso.', { description: 'Revisa tu correo' }))
     expect(getPendingArtistProfile()).toEqual({ artistic_name: 'Ana Art', discipline: 'Pintura', city: 'Pasto' })
     expect(mockedRegister.mock.calls[0][0]).toMatchObject({ role: 'ARTISTA', first_name: 'Ana', last_name: 'Paz' })
@@ -193,7 +194,7 @@ describe('RegisterForm: validaciones y perfil de artista', () => {
     mockedRegister.mockResolvedValue({ message: 'ok' })
     renderWithProviders(<RegisterForm />)
     fillBase()
-    fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }))
+    fireEvent.click(getButton('Crear cuenta'))
     await waitFor(() => expect(mockedRegister).toHaveBeenCalled())
     expect(getPendingArtistProfile()).toBeNull()
     expect(mockedRegister.mock.calls[0][0]).toMatchObject({ role: 'COMPRADOR' })
@@ -213,8 +214,8 @@ describe('RegisterForm: validaciones y perfil de artista', () => {
     mockedRegister.mockReturnValueOnce(new Promise((_, r) => { reject = r }))
     renderWithProviders(<RegisterForm />)
     fillBase()
-    fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }))
-    expect(await screen.findByRole('button', { name: 'Crear cuenta' })).toHaveTextContent('Creando…')
+    fireEvent.click(getButton('Crear cuenta'))
+    expect(await findButton('Crear cuenta')).toHaveTextContent('Creando…')
     reject(new Error('Correo en uso'))
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Correo en uso'))
   })
@@ -244,7 +245,7 @@ describe('RegisterForm: tipo de usuario inválido', () => {
     fireEvent.change(screen.getByLabelText('Seleccionar tipo de usuario'), { target: { value: 'artist' } })
     fireEvent.change(screen.getByLabelText('Nombre artístico*'), { target: { value: 'Ana Art' } })
     fireEvent.change(screen.getByLabelText('Ciudad*'), { target: { value: 'Pasto' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }))
+    fireEvent.click(getButton('Crear cuenta'))
     await waitFor(() => expect(mockedRegister).toHaveBeenCalled())
     expect(getPendingArtistProfile()).toEqual({ artistic_name: 'Ana Art', city: 'Pasto' })
   })

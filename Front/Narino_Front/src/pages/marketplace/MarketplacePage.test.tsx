@@ -7,6 +7,7 @@ import MarketplacePage from '@/pages/marketplace/MarketplacePage'
 import { makeArtwork, paginated } from '@/test/fixtures'
 import { renderWithProviders } from '@/test/render'
 import type { Auction } from '@/types'
+import { getLink } from '@/test/queries'
 
 vi.mock('@/api/artworks.api', () => ({ getArtworks: vi.fn() }))
 vi.mock('@/api/auctions.api', () => ({ getAuctions: vi.fn() }))
@@ -67,7 +68,7 @@ describe('MarketplacePage', () => {
     mockedAuctions.mockResolvedValue([makeAuction('s1', '777000')])
     renderWithProviders(<MarketplacePage />)
     expect(await screen.findByText(/777\.000/)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /En curso/ })).toHaveAttribute('href', '/auctions/s1')
+    expect(getLink(/En curso/)).toHaveAttribute('href', '/auctions/s1')
   })
 
   it('sin datos no muestra secciones y los contadores quedan en su valor por defecto', async () => {
@@ -77,8 +78,8 @@ describe('MarketplacePage', () => {
     await waitFor(() => expect(screen.getAllByText('0')).toHaveLength(2))
     expect(screen.queryByText('Obras Disponibles')).not.toBeInTheDocument()
     expect(screen.queryByText('Subastas en Curso')).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Ver catálogo completo/ })).toHaveAttribute('href', '/artworks')
-    expect(screen.getByRole('link', { name: /Subastas activas/ })).toHaveAttribute('href', '/auctions')
+    expect(getLink(/Ver catálogo completo/)).toHaveAttribute('href', '/artworks')
+    expect(getLink(/Subastas activas/)).toHaveAttribute('href', '/auctions')
   })
 
   it('mientras carga el total de obras se muestra un signo más', () => {

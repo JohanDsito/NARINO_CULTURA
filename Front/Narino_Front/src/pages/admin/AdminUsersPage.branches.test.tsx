@@ -6,6 +6,7 @@ import { deleteAdminUser, listAdminUsers, updateAdminUser, type AdminUserListIte
 import AdminUsersPage from '@/pages/admin/AdminUsersPage'
 import { useAuthStore } from '@/store/authStore'
 import { renderWithProviders } from '@/test/render'
+import { findButton, getButton } from '@/test/queries'
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }))
 vi.mock('sonner', () => ({ toast }))
@@ -43,7 +44,7 @@ describe('AdminUsersPage: eliminación, búsqueda y estados', () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true)
     renderWithProviders(<AdminUsersPage />)
     await screen.findByText('Ana Mora')
-    fireEvent.click(screen.getByRole('button', { name: /Eliminar/ }))
+    fireEvent.click(getButton(/Eliminar/))
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Hay un pago en curso por una de las obras: no se puede eliminar todavía. Intenta de nuevo en unas horas.'))
     expect(toast.success).not.toHaveBeenCalled()
   })
@@ -53,7 +54,7 @@ describe('AdminUsersPage: eliminación, búsqueda y estados', () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
     renderWithProviders(<AdminUsersPage />)
     await screen.findByText('Ana Mora')
-    const deleteButton = screen.getByRole('button', { name: /Eliminar/ })
+    const deleteButton = getButton(/Eliminar/)
     fireEvent.click(deleteButton)
     expect(confirm).toHaveBeenCalled()
     expect(mockedDelete).not.toHaveBeenCalled()
@@ -68,7 +69,7 @@ describe('AdminUsersPage: eliminación, búsqueda y estados', () => {
     mockedDelete.mockRejectedValue(new Error('El usuario tiene ventas'))
     vi.spyOn(window, 'confirm').mockReturnValue(true)
     renderWithProviders(<AdminUsersPage />)
-    fireEvent.click(await screen.findByRole('button', { name: /Eliminar/ }))
+    fireEvent.click(await findButton(/Eliminar/))
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('El usuario tiene ventas'))
   })
 
@@ -119,14 +120,14 @@ describe('AdminUsersPage: eliminación, búsqueda y estados', () => {
     mockedUpdate.mockReturnValue(new Promise(() => {}))
     renderWithProviders(<AdminUsersPage />)
     fireEvent.change(await screen.findByLabelText('Rol de ana@test.com'), { target: { value: 'artist' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Cambiar rol' }))
-    expect(await screen.findByRole('button', { name: 'Guardando…' })).toBeDisabled()
+    fireEvent.click(getButton('Cambiar rol'))
+    expect(await findButton('Guardando…')).toBeDisabled()
   })
 
   it('el diálogo cierra con "Cancelar"', async () => {
     renderWithProviders(<AdminUsersPage />)
     fireEvent.change(await screen.findByLabelText('Rol de ana@test.com'), { target: { value: 'artist' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+    fireEvent.click(getButton('Cancelar'))
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
   })
 

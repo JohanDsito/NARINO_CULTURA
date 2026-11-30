@@ -12,6 +12,7 @@ import {
 
 import ArtistDashboardPage from '@/pages/artist/ArtistDashboardPage'
 import { useAuthStore } from '@/store/authStore'
+import { getButton } from '@/test/queries'
 
 vi.mock('@/api/artists.api', () => ({
   createArtistProfile: vi.fn(),
@@ -115,9 +116,7 @@ describe('ArtistDashboardPage', () => {
     )
 
     await user.click(
-      screen.getByRole('button', {
-        name: /guardar perfil/i,
-      }),
+      getButton(/guardar perfil/i),
     )
 
     await waitFor(() => {
@@ -175,9 +174,7 @@ describe('ArtistDashboardPage', () => {
     )
 
     await user.click(
-      screen.getByRole('button', {
-        name: /guardar perfil/i,
-      }),
+      getButton(/guardar perfil/i),
     )
 
     await waitFor(() => {

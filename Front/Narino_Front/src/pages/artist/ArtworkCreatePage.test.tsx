@@ -6,6 +6,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 
 import { createArtwork, getArtworkCategories } from '@/api/artworks.api'
 import ArtworkCreatePage from '@/pages/artist/ArtworkCreatePage'
+import { getButton } from '@/test/queries'
 
 vi.mock('@/api/artworks.api', () => ({
   createArtwork: vi.fn(),
@@ -51,7 +52,7 @@ describe('ArtworkCreatePage', () => {
 
     renderArtworkCreatePage()
 
-    await user.click(screen.getByRole('button', { name: /guardar obra/i }))
+    await user.click(getButton(/guardar obra/i))
 
     expect(await screen.findByText(/el título es obligatorio/i)).toBeInTheDocument()
     expect(mockedCreateArtwork).not.toHaveBeenCalled()
@@ -73,7 +74,7 @@ describe('ArtworkCreatePage', () => {
     await user.type(screen.getByLabelText(/precio/i), '120000')
     await user.type(screen.getByLabelText(/dimensiones/i), '40 x 60 cm')
 
-    await user.click(screen.getByRole('button', { name: /guardar obra/i }))
+    await user.click(getButton(/guardar obra/i))
 
     await waitFor(() => {
       expect(mockedCreateArtwork).toHaveBeenCalledWith({

@@ -5,6 +5,7 @@ import ArtistRoleSelectPage from '@/pages/artist/ArtistRoleSelectPage'
 import { useAuthStore } from '@/store/authStore'
 import { renderWithProviders } from '@/test/render'
 import type { User } from '@/types'
+import { getLink } from '@/test/queries'
 
 describe('ArtistRoleSelectPage', () => {
   beforeEach(() => {
@@ -18,13 +19,13 @@ describe('ArtistRoleSelectPage', () => {
     for (const label of ['Artesano', 'Fotógrafo', 'Escultor', 'Pintor', 'Músico']) {
       expect(screen.getByRole('heading', { name: label })).toBeInTheDocument()
     }
-    expect(screen.getByRole('link', { name: /Pintor/ })).toHaveAttribute('href', '/dashboard/profile')
-    expect(screen.getByRole('link', { name: /Músico/ })).toHaveAttribute('href', '/dashboard/musician/profile')
+    expect(getLink(/Pintor/)).toHaveAttribute('href', '/dashboard/profile')
+    expect(getLink(/Músico/)).toHaveAttribute('href', '/dashboard/musician/profile')
   })
 
   it('al elegir una disciplina la guarda para el usuario y navega', () => {
     renderWithProviders(<ArtistRoleSelectPage />, { route: '/dashboard', path: '/dashboard' })
-    fireEvent.click(screen.getByRole('link', { name: /Músico/ }))
+    fireEvent.click(getLink(/Músico/))
     expect(localStorage.getItem('artist_discipline_u1')).toBe('musico')
     expect(screen.getByTestId('location')).toHaveTextContent('/dashboard/musician/profile')
   })
@@ -32,7 +33,7 @@ describe('ArtistRoleSelectPage', () => {
   it('sin usuario no guarda nada pero igual navega', () => {
     useAuthStore.setState({ user: null })
     renderWithProviders(<ArtistRoleSelectPage />, { route: '/dashboard', path: '/dashboard' })
-    fireEvent.click(screen.getByRole('link', { name: /Pintor/ }))
+    fireEvent.click(getLink(/Pintor/))
     expect(Object.keys(localStorage).filter((k) => k.startsWith('artist_discipline'))).toEqual([])
     expect(screen.getByTestId('location')).toHaveTextContent('/dashboard/profile')
   })

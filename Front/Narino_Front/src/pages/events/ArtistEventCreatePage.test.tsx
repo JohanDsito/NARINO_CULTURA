@@ -7,6 +7,7 @@ import ArtistEventCreatePage from '@/pages/events/ArtistEventCreatePage'
 import { useAuthStore } from '@/store/authStore'
 import { renderWithProviders } from '@/test/render'
 import type { User } from '@/types'
+import { getButton, getLink } from '@/test/queries'
 
 vi.mock('@/api/events.api', () => ({ eventsApi: { createArtistEvent: vi.fn() } }))
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }))
@@ -35,7 +36,7 @@ describe('ArtistEventCreatePage', () => {
 
   it('valida los campos obligatorios y la URL de entradas', async () => {
     renderPage()
-    fireEvent.submit(screen.getByRole('button', { name: 'Enviar evento' }).closest('form')!)
+    fireEvent.submit(getButton('Enviar evento').closest('form')!)
     expect(await screen.findByText('El nombre del evento es obligatorio.')).toBeInTheDocument()
     expect(screen.getByText('Selecciona un tipo de evento.')).toBeInTheDocument()
     expect(screen.getByText('El lugar es obligatorio.')).toBeInTheDocument()
@@ -49,14 +50,14 @@ describe('ArtistEventCreatePage', () => {
     const input = screen.getByLabelText(/Link de compra de entradas/)
     fireEvent.change(input, { target: { value: 'esto no es url' } })
     // submit directo: el clic en el botón lo frenaría la validación nativa de type="url"
-    fireEvent.submit(screen.getByRole('button', { name: 'Enviar evento' }).closest('form')!)
+    fireEvent.submit(getButton('Enviar evento').closest('form')!)
     expect(await screen.findByText('Ingresa una URL válida.')).toBeInTheDocument()
   })
 
   it('envía el evento con valores recortados, fin = inicio por defecto y vuelve al panel', async () => {
     renderPage()
     fillRequired()
-    fireEvent.click(screen.getByRole('button', { name: 'Enviar evento' }))
+    fireEvent.click(getButton('Enviar evento'))
     await waitFor(() => expect(mockedCreate).toHaveBeenCalled())
     expect(mockedCreate.mock.calls[0][0]).toEqual({
       title: 'Concierto andino',
@@ -77,16 +78,16 @@ describe('ArtistEventCreatePage', () => {
   it('para músicos vuelve al perfil de músico', async () => {
     localStorage.setItem('artist_discipline_u1', 'musico')
     renderPage()
-    expect(screen.getByRole('link', { name: 'Cancelar' })).toHaveAttribute('href', '/dashboard/musician/profile')
+    expect(getLink('Cancelar')).toHaveAttribute('href', '/dashboard/musician/profile')
     fillRequired()
-    fireEvent.click(screen.getByRole('button', { name: 'Enviar evento' }))
+    fireEvent.click(getButton('Enviar evento'))
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/dashboard/musician/profile'))
   })
 
   it('sin sesión usa un id vacío y el panel por defecto', () => {
     useAuthStore.setState({ user: null })
     renderPage()
-    expect(screen.getByRole('link', { name: /Volver/ })).toHaveAttribute('href', '/dashboard/profile')
+    expect(getLink(/Volver/)).toHaveAttribute('href', '/dashboard/profile')
   })
 
   it('incluye fecha de fin, descripción, enlace de entradas y la URL del flyer con vista previa', async () => {
@@ -99,7 +100,7 @@ describe('ArtistEventCreatePage', () => {
     const preview = screen.getByAltText('Vista previa')
     fireEvent.error(preview)
     expect(preview.style.display).toBe('none')
-    fireEvent.click(screen.getByRole('button', { name: 'Enviar evento' }))
+    fireEvent.click(getButton('Enviar evento'))
     await waitFor(() => expect(mockedCreate).toHaveBeenCalled())
     expect(mockedCreate.mock.calls[0][0]).toMatchObject({
       end_date: '2026-06-01T22:00',
@@ -114,11 +115,11 @@ describe('ArtistEventCreatePage', () => {
     vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:flyer'), revokeObjectURL: vi.fn() }))
     const { container } = renderPage()
     fillRequired()
-    fireEvent.click(screen.getByRole('button', { name: /Subir archivo/ }))
+    fireEvent.click(getButton(/Subir archivo/))
     expect(screen.getByText(/La subida de archivos requiere activación/)).toBeInTheDocument()
     const input = container.querySelector('input[type="file"]') as HTMLInputElement
     const clicked = vi.spyOn(input, 'click')
-    fireEvent.click(screen.getByRole('button', { name: /Subir flyer desde tu computador/ }))
+    fireEvent.click(getButton(/Subir flyer desde tu computador/))
     expect(clicked).toHaveBeenCalled()
 
     fireEvent.change(input, { target: { files: [] } })
@@ -134,7 +135,7 @@ describe('ArtistEventCreatePage', () => {
     expect(screen.queryByAltText('Vista previa del flyer')).not.toBeInTheDocument()
     fireEvent.change(input, { target: { files: [file] } })
 
-    fireEvent.click(screen.getByRole('button', { name: 'Enviar evento' }))
+    fireEvent.click(getButton('Enviar evento'))
     await waitFor(() => expect(mockedCreate).toHaveBeenCalled())
     expect(mockedCreate.mock.calls[0][0]).toMatchObject({ flyer: file, image_url: undefined })
   })
@@ -142,8 +143,8 @@ describe('ArtistEventCreatePage', () => {
   it('cambiar entre pestañas de flyer conserva la URL escrita', () => {
     renderPage()
     fireEvent.change(screen.getByPlaceholderText(/drive.google.com/), { target: { value: 'https://img.test/a.jpg' } })
-    fireEvent.click(screen.getByRole('button', { name: /Subir archivo/ }))
-    fireEvent.click(screen.getByRole('button', { name: /URL de imagen/ }))
+    fireEvent.click(getButton(/Subir archivo/))
+    fireEvent.click(getButton(/URL de imagen/))
     expect(screen.getByPlaceholderText(/drive.google.com/)).toHaveValue('https://img.test/a.jpg')
   })
 
@@ -151,7 +152,7 @@ describe('ArtistEventCreatePage', () => {
     mockedCreate.mockRejectedValue(new Error('Fecha inválida'))
     renderPage()
     fillRequired()
-    fireEvent.click(screen.getByRole('button', { name: 'Enviar evento' }))
+    fireEvent.click(getButton('Enviar evento'))
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Fecha inválida'))
     expect(screen.getByTestId('location')).toHaveTextContent('/dashboard/events/new')
   })

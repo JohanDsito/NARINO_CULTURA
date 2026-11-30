@@ -8,6 +8,7 @@ import { useAuctionSocket, type AuctionSocketCallback } from '@/services/auction
 import { useAuthStore } from '@/store/authStore'
 import { renderWithProviders } from '@/test/render'
 import type { Auction, AuctionStatus } from '@/types'
+import { getButton, getLink } from '@/test/queries'
 
 vi.mock('@/api/auctions.api', () => ({ getAuctionById: vi.fn(), placeBid: vi.fn() }))
 vi.mock('@/services/auctionSocket', () => ({ useAuctionSocket: vi.fn() }))
@@ -67,7 +68,7 @@ describe('AuctionRoomPage', () => {
     mockedGet.mockRejectedValue(new Error('404'))
     renderRoom()
     expect(await screen.findByText('No se encontró esta subasta.')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: '← Volver a subastas' })).toHaveAttribute('href', '/auctions')
+    expect(getLink('← Volver a subastas')).toHaveAttribute('href', '/auctions')
   })
 
   it('subasta cerrada: sin formulario ni tiempo restante, y no abre el socket', async () => {
@@ -89,7 +90,7 @@ describe('AuctionRoomPage', () => {
     useAuthStore.setState({ isAuthenticated: false })
     renderRoom()
     expect(await screen.findByText('Debes iniciar sesión para hacer una puja.')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Iniciar sesión' })).toHaveAttribute('href', '/login')
+    expect(getLink('Iniciar sesión')).toHaveAttribute('href', '/login')
     expect(screen.queryByText('Hacer una puja')).not.toBeInTheDocument()
   })
 
@@ -97,7 +98,7 @@ describe('AuctionRoomPage', () => {
     mockedBid.mockResolvedValue({ detail: 'ok', bid_id: 'b' })
     renderRoom()
     const input = await screen.findByRole('spinbutton')
-    const button = screen.getByRole('button', { name: /Pujar/ })
+    const button = getButton(/Pujar/)
     expect(button).toBeDisabled()
     fireEvent.change(input, { target: { value: '150000' } })
     expect(button).toBeDisabled()
@@ -114,7 +115,7 @@ describe('AuctionRoomPage', () => {
     renderRoom()
     const input = await screen.findByRole('spinbutton')
     fireEvent.change(input, { target: { value: '300000' } })
-    fireEvent.click(screen.getByRole('button', { name: /Pujar/ }))
+    fireEvent.click(getButton(/Pujar/))
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('No se pudo registrar la puja. Verifica el monto.'))
     expect(input).toHaveValue(300000)
   })
