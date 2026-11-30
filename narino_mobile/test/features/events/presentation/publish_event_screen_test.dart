@@ -473,6 +473,122 @@ void main() {
       expect(find.byType(LinearProgressIndicator), findsNothing);
     });
 
+    Finder campo(String etiqueta) =>
+        find.widgetWithText(TextFormField, etiqueta);
+    const tituloDialogo = '¿Reemplazar lo que ya escribiste?';
+
+    testWidgets(
+        'si ya escribiste algo distinto pregunta; "Conservar lo mío" lo deja y '
+        'solo llena lo vacío', (tester) async {
+      installProfileFakeImagePicker(imagePath: rutaFoto);
+      repo.sugerencia = lecturaCompleta;
+      await abrir(tester, rol: 'gestor');
+      await tester.enterText(campo('Nombre del evento'), 'Mi concierto');
+      await leer(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.text(tituloDialogo), findsOneWidget);
+      expect(
+          find.text('El afiche trae otros datos para el nombre. Si no los '
+              'reemplazas, solo llenamos lo que está vacío.'),
+          findsOneWidget);
+      await tester.tap(find.text('Conservar lo mío'));
+      await tester.pumpAndSettle();
+
+      expect(find.text(tituloDialogo), findsNothing);
+      expect(find.widgetWithText(TextFormField, 'Mi concierto'), findsOneWidget);
+      expect(find.widgetWithText(TextFormField, 'Noche de Marimba'), findsNothing);
+      expect(find.widgetWithText(TextFormField, 'Teatro Imperial'), findsOneWidget);
+      expect(
+          find.text('Llenamos lo que estaba vacío con lo que leímos del afiche '
+              'y conservamos lo que ya escribiste. Revisa los datos antes de '
+              'guardar.'),
+          findsOneWidget);
+    });
+
+    testWidgets('"Reemplazar" cambia lo escrito por lo que leyó', (tester) async {
+      installProfileFakeImagePicker(imagePath: rutaFoto);
+      repo.sugerencia = lecturaCompleta;
+      await abrir(tester, rol: 'gestor');
+      await tester.enterText(campo('Nombre del evento'), 'Mi concierto');
+      await leer(tester);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Reemplazar'));
+      await tester.pumpAndSettle();
+
+      expect(find.widgetWithText(TextFormField, 'Noche de Marimba'), findsOneWidget);
+      expect(find.widgetWithText(TextFormField, 'Mi concierto'), findsNothing);
+      expect(
+          find.text('Llenamos el formulario con lo que leímos del afiche. '
+              'Revisa los datos antes de guardar.'),
+          findsOneWidget);
+    });
+
+    testWidgets('si lo escrito es lo mismo que leyó, no pregunta', (tester) async {
+      installProfileFakeImagePicker(imagePath: rutaFoto);
+      repo.sugerencia = lecturaCompleta;
+      await abrir(tester, rol: 'gestor');
+      await tester.enterText(campo('Nombre del evento'), '  Noche de Marimba ');
+      await leer(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.text(tituloDialogo), findsNothing);
+      expect(find.widgetWithText(TextFormField, 'Teatro Imperial'), findsOneWidget);
+    });
+
+    testWidgets(
+        'una segunda lectura distinta pregunta por todo lo que ya estaba lleno '
+        'y "Conservar lo mío" no cambia nada', (tester) async {
+      installProfileFakeImagePicker(imagePath: rutaFoto);
+      repo.sugerencia = lecturaCompleta;
+      await abrir(tester, rol: 'gestor');
+      await leer(tester);
+      await tester.pumpAndSettle();
+      expect(find.text(tituloDialogo), findsNothing);
+
+      repo.sugerencia = EventSuggestion(
+        leidoConIa: true,
+        titulo: 'Otro título',
+        descripcion: 'Otra descripción',
+        tipo: 'concierto',
+        lugar: 'Otro lugar',
+        inicio: DateTime(2031, 6, 2, 20),
+        fin: DateTime(2031, 6, 2, 21),
+      );
+      await leer(tester);
+      await tester.pumpAndSettle();
+      expect(
+          find.text('El afiche trae otros datos para el nombre, el lugar, la '
+              'descripción, el tipo, la fecha y la duración. Si no los '
+              'reemplazas, solo llenamos lo que está vacío.'),
+          findsOneWidget);
+      await tester.tap(find.text('Conservar lo mío'));
+      await tester.pumpAndSettle();
+
+      expect(find.widgetWithText(TextFormField, 'Noche de Marimba'), findsOneWidget);
+      expect(find.widgetWithText(TextFormField, 'Teatro Imperial'), findsOneWidget);
+      expect(find.widgetWithText(TextFormField, 'Otro título'), findsNothing);
+      expect(find.widgetWithText(TextFormField, 'Otro lugar'), findsNothing);
+    });
+
+    testWidgets('si se sale de la pantalla con la pregunta abierta, no pasa nada',
+        (tester) async {
+      installProfileFakeImagePicker(imagePath: rutaFoto);
+      final visible = ValueNotifier(true);
+      repo.sugerencia = lecturaCompleta;
+      await abrir(tester, rol: 'gestor', visible: visible);
+      await tester.enterText(campo('Nombre del evento'), 'Mi concierto');
+      await leer(tester);
+      await tester.pumpAndSettle();
+      expect(find.text(tituloDialogo), findsOneWidget);
+
+      visible.value = false;
+      await tester.pump();
+      await tester.tap(find.text('Reemplazar'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('un error que no es del afiche muestra un mensaje claro, no el técnico',
         (tester) async {
       installProfileFakeImagePicker(imagePath: rutaFoto);

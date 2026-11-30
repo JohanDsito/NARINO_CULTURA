@@ -5,7 +5,9 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/providers/user_role_provider.dart';
 import '../../../../core/theme/nc_theme.dart';
+import '../../../../core/utils/enumerar.dart';
 import '../../../../shared/widgets/design/design.dart';
+import '../../../../shared/widgets/dialogs/confirmar_accion.dart';
 import '../../../../shared/widgets/dialogs/elegir_origen_foto.dart';
 import '../../domain/error_afiche.dart';
 import '../../domain/event_suggestion.dart';
@@ -36,6 +38,10 @@ class _PublishEventScreenState extends ConsumerState<PublishEventScreen> {
   String _tipo = 'concierto';
   DateTime? _inicio;
   Duration _duracion = const Duration(hours: 2);
+  // El tipo y la duración siempre tienen valor: cuentan como "ya escritos" solo si alguien los cambió (la persona o
+  // una lectura del afiche).
+  bool _tipoTocado = false;
+  bool _duracionTocada = false;
   bool _enviando = false;
   bool _intentado = false;
   final _picker = ImagePicker();
@@ -96,7 +102,7 @@ class _PublishEventScreenState extends ConsumerState<PublishEventScreen> {
           .read(eventsRepositoryProvider)
           .extractFromFlyer(bytes: bytes, filename: foto.name);
       if (!mounted) return;
-      _aplicar(sugerencia);
+      await _aplicar(sugerencia);
     } on ErrorAfiche catch (e) {
       _mostrarErrorAfiche(e.mensaje);
     } catch (_) {
@@ -113,28 +119,75 @@ class _PublishEventScreenState extends ConsumerState<PublishEventScreen> {
     });
   }
 
-  /// Pone en el formulario lo que la IA leyó (solo lo que encontró).
-  void _aplicar(EventSuggestion s) {
-    setState(() {
-      _leyendoAfiche = false;
-      if (!s.leidoConIa) {
+  /// Pone en el formulario lo que la IA leyó. Lo vacío se llena solo; si la lectura cambiaría algo que ya está
+  /// escrito o elegido, primero pregunta si se reemplaza.
+  Future<void> _aplicar(EventSuggestion s) async {
+    if (!s.leidoConIa) {
+      setState(() {
+        _leyendoAfiche = false;
         _avisoAfiche = 'Ahora no podemos leer afiches. Completa los datos a '
             'mano.';
-        return;
+      });
+      return;
+    }
+    final inicio = s.inicio;
+    final fin = s.fin;
+    final duracionLeida = inicio != null && fin != null && fin.isAfter(inicio)
+        ? duracionMasCercana(fin.difference(inicio))
+        : null;
+    bool otroTexto(TextEditingController c, String? leido) =>
+        leido != null && c.text.trim().isNotEmpty && c.text.trim() != leido.trim();
+    final distintos = [
+      if (otroTexto(_nombreCtrl, s.titulo)) 'el nombre',
+      if (otroTexto(_lugarCtrl, s.lugar)) 'el lugar',
+      if (otroTexto(_descCtrl, s.descripcion)) 'la descripción',
+      if (_tipoTocado && s.tipo != null && s.tipo != _tipo) 'el tipo',
+      if (_inicio != null && inicio != null && !inicio.isAtSameMomentAs(_inicio!))
+        'la fecha',
+      if (_duracionTocada && duracionLeida != null && duracionLeida != _duracion)
+        'la duración',
+    ];
+    setState(() => _leyendoAfiche = false);
+    var reemplazar = false;
+    if (distintos.isNotEmpty) {
+      reemplazar = await confirmarAccion(
+        context,
+        titulo: '¿Reemplazar lo que ya escribiste?',
+        mensaje: 'El afiche trae otros datos para ${enumerarEnEspanol(distintos)}. '
+            'Si no los reemplazas, solo llenamos lo que está vacío.',
+        confirmar: 'Reemplazar',
+        cancelar: 'Conservar lo mío',
+      );
+      if (!mounted) return;
+    }
+    // Un campo se llena si está vacío o si la persona eligió reemplazar
+    bool llenar(bool ocupado) => !ocupado || reemplazar;
+    setState(() {
+      if (s.titulo != null && llenar(_nombreCtrl.text.trim().isNotEmpty)) {
+        _nombreCtrl.text = s.titulo!;
       }
-      if (s.titulo != null) _nombreCtrl.text = s.titulo!;
-      if (s.lugar != null) _lugarCtrl.text = s.lugar!;
-      if (s.descripcion != null) _descCtrl.text = s.descripcion!;
-      if (s.tipo != null) _tipo = s.tipo!;
-      if (s.inicio != null) {
-        _inicio = s.inicio;
-        if (s.fin != null && s.fin!.isAfter(s.inicio!)) {
-          _duracion = duracionMasCercana(s.fin!.difference(s.inicio!));
-        }
+      if (s.lugar != null && llenar(_lugarCtrl.text.trim().isNotEmpty)) {
+        _lugarCtrl.text = s.lugar!;
       }
-      _avisoAfiche = 'Llenamos el formulario con lo que leímos del afiche. '
-          'Revisa los datos antes de guardar.'
-          '${s.inicio == null ? ' No encontramos la fecha: elígela tú.' : ''}';
+      if (s.descripcion != null && llenar(_descCtrl.text.trim().isNotEmpty)) {
+        _descCtrl.text = s.descripcion!;
+      }
+      if (s.tipo != null && llenar(_tipoTocado)) {
+        _tipo = s.tipo!;
+        _tipoTocado = true;
+      }
+      if (inicio != null && llenar(_inicio != null)) _inicio = inicio;
+      if (duracionLeida != null && llenar(_duracionTocada)) {
+        _duracion = duracionLeida;
+        _duracionTocada = true;
+      }
+      final conservo = distintos.isNotEmpty && !reemplazar;
+      final queHicimos = conservo
+          ? 'Llenamos lo que estaba vacío con lo que leímos del afiche y '
+              'conservamos lo que ya escribiste.'
+          : 'Llenamos el formulario con lo que leímos del afiche.';
+      final sinFecha = _inicio == null ? ' No encontramos la fecha: elígela tú.' : '';
+      _avisoAfiche = '$queHicimos Revisa los datos antes de guardar.$sinFecha';
     });
   }
 
@@ -213,7 +266,10 @@ class _PublishEventScreenState extends ConsumerState<PublishEventScreen> {
             const SizedBox(height: 16),
             EventoTipoSection(
               tipo: _tipo,
-              onChanged: (t) => setState(() => _tipo = t),
+              onChanged: (t) => setState(() {
+                _tipo = t;
+                _tipoTocado = true;
+              }),
             ),
             const SizedBox(height: 16),
             EventoDatosSection(
@@ -227,7 +283,10 @@ class _PublishEventScreenState extends ConsumerState<PublishEventScreen> {
               duracion: _duracion,
               mostrarError: _intentado,
               onElegirFecha: _elegirFecha,
-              onDuracion: (d) => setState(() => _duracion = d),
+              onDuracion: (d) => setState(() {
+                _duracion = d;
+                _duracionTocada = true;
+              }),
             ),
             const SizedBox(height: 16),
             EventoFlyerSection(flyer: _flyerCtrl),
