@@ -204,6 +204,8 @@ Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
 ### Backlog final (V-0007, 2026-11-30)
 - **#298 (#70, fusionado):** «Fotos y videos», el portafolio multimedia, en el backend, la web y la app, las tres al
   100 %. El nombre queda en `docs/GLOSARIO.md`. El issue se cerró y se le quitaron `bloqueado` y `trabajo futuro`.
+- **Evidencias v9 hechas** en `evidencias/v9/` sobre `evidencias-v9` (`98728083`): backend 1177, web 997 y app 2261
+  pruebas, las tres al 100 %; e2e 8 de 8; 3 navegadores 24 de 24; matriz de 55 funciones sin faltantes.
 - **#299 (#152, parte 1, fusionado):** la caché en Redis del catálogo, la agenda y el directorio sin sesión, y las pruebas
   que muestran que no hay N+1.
 - **#303 (#152, parte 2, fusionado):** `/admin/users/` paginado (20 por página), con la página del admin adaptada y el

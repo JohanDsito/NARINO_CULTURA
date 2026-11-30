@@ -1,0 +1,26 @@
+$ ruff check --config ../pyproject.toml .
+All checks passed!
+
+$ python manage.py makemigrations --check --dry-run
+No changes detected
+
+$ python -m coverage run --rcfile=../pyproject.toml --source=. manage.py test apps
+........................
+----------------------------------------------------------------------
+Ran 1177 tests in 9.790s
+
+OK
+Destroying test database for alias 'default'...
+
+$ python -m coverage report --rcfile=../pyproject.toml --fail-under=95
+utils/throttling.py                                 13      0      0      0   100%
+--------------------------------------------------------------------------------------------
+TOTAL                                             4978      0   1455      0   100%
+
+$ python ../scripts/coverage_criticos.py
+pagos      100.00 %  ok
+subastas   100.00 %  ok
+eventos    100.00 %  ok
+usuarios   100.00 %  ok
+tienda     100.00 %  ok
+ia         100.00 %  ok

@@ -1,0 +1,19 @@
+$ npx tsc -b
+(sin errores)
+
+$ npx eslint . --ignore-pattern coverage
+(sin errores)
+
+$ TZ=UTC npx vitest run --coverage
+ Test Files  119 passed (119)
+      Tests  997 passed (997)
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+Statements   : 100% ( 2936/2936 )
+Branches     : 100% ( 2388/2388 )
+Functions    : 100% ( 1202/1202 )
+Lines        : 100% ( 2660/2660 )
+
+$ npx vite build
+dist/assets/ArtistAnalyticsPage-BM8nLBZd.js                375.40 kB │ gzip: 100.71 kB
+
+✓ built in 786ms
