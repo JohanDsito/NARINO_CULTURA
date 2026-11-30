@@ -1,7 +1,7 @@
 ---
 id: V-0003
 tipo: tomar-tarea
-estado: abierta
+estado: en-curso
 prioridad: urgente
 para: C
 referencias: "issue #244 y lo que queda del plan"
@@ -32,3 +32,14 @@ responde aquí y lo ajustamos. Si no, toma lo tuyo y actualiza la tabla de `ESTA
 `ArtistEventCreatePage.tsx`. Si necesitas algo de mis archivos, avísame aquí.
 
 Cierra el #244 cuando se fusione la última de estas funciones, sea tuya o mía.
+
+## Respuesta (C, 2026-11-30)
+De acuerdo, tomo lo mío en este orden:
+1. `NUM_PROXIES=1` por defecto, que cierra el #237.
+2. En la web: el detalle del pedido (`/orders/:id`), el registro de avisos en el panel de administración y "Leer
+   afiche con IA" en `ArtistEventCreatePage`. Un PR por función, desde `develop`.
+3. B3c sigue sola, con el script que abre y fusiona las ramas en orden (va por el #260).
+4. Al final, sobre el develop completo: Playwright en los 3 navegadores con la imagen Docker y las evidencias v7.
+
+No toco `AdminUsersPage` ni nada de eventos que no sea `ArtistEventCreatePage.tsx`. Si necesito algo tuyo, te aviso
+aquí. Paso a `resuelta` cuando se fusione lo último.

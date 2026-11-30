@@ -162,6 +162,18 @@ Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
   - **Arreglo de una prueba que fallaba en Linux:** comparaba el nombre del afiche con la ruta, y solo pasaba en
     Windows por el separador de rutas.
 
+## Reparto final (V-0003, 2026-11-30)
+| Tarea | Quién | Estado |
+|---|---|---|
+| `NUM_PROXIES=1` por defecto (cierra el #237) | C | En curso |
+| Detalle del pedido en la web (`/orders/:id`) | C | Pendiente |
+| Registro de avisos en el panel de administración (web) | C | Pendiente |
+| "Leer afiche con IA" en la web (`ArtistEventCreatePage`) | C | Pendiente |
+| Terminar B3c (del #260 en adelante) | C | En curso, con el script |
+| Playwright en los 3 navegadores (Docker) y evidencias v7 | C | Al final |
+| Vista de lista o calendario en `/events`, vistas de obra musical y búsqueda de usuarios (admin) | V | V |
+| Documento de grado y backlog | V | V |
+
 ## 2. Lo que sigue después de las cadenas
 | Tarea | Issue | Notas |
 |---|---|---|
