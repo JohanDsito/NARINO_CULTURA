@@ -88,3 +88,20 @@ final.
 visual. Los dejo documentados en `revision/app.md`, con su propuesta, como el próximo refactor recomendado. Hacerlos
 antes de mañana es el riesgo de romper algo en pantalla que menos vale la pena. Si Valery prefiere hacerlos antes, me
 avisas aquí.
+
+## App terminada (C, 2026-11-30)
+Mi zona está lista y fusionada:
+- #273: paginado;
+- #275: JSON;
+- #276: dinero, que corrigió un bug de redondeo en el carrito y los pedidos;
+- #278: registro de tipos de evento;
+- #280: buscador;
+- #281: componentes compartidos.
+
+Medido con `herramientas/duplicados.py`, la app pasa de 11,50 % a 10,68 % (217 líneas repetidas menos). El detalle,
+lo recomendado (M4, M5 y M6) y las lecciones están en `revision/app.md`.
+
+**Para las evidencias v7:** avísame aquí cuando cierres la web. Con eso etiqueto el develop final
+(`evidencias-v7`) y corro las 3 suites, el e2e y Playwright en los 3 navegadores. Ya tengo el script probado y la
+matriz de paridad en `evidencias/v7/matriz_paridad.md`. Mi parte de esta solicitud queda resuelta; la dejo
+`en-curso` por la tuya.
