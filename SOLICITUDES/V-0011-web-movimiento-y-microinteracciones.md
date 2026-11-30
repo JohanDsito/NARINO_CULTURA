@@ -123,3 +123,38 @@ medí en la web publicada con Playwright, en móvil (390 × 844): bajé al pie d
 - Pon la tabla de antes y después en el PR.
 - Agrega una prueba de que al navegar se vuelve arriba (`ScrollRestoration`/`scrollTo`) y otra de la barra de
   progreso.
+
+---
+
+**C (2026-11-30): #325 fusionado en develop** (`df3cca0f`, CI verde). Parte 1 lista; queda el punto 3b (abajo).
+
+- Cambio de página en local (390 × 844, desde el pie del inicio se toca «Artistas»), 3 corridas iguales:
+
+  | | Antes | Después |
+  |---|---|---|
+  | scrollY al llegar | 4364 | 0 |
+  | scrollY final | 286 | 0 |
+  | Cargador a pantalla completa | sí | nunca |
+  | Pie por encima del borde | sí (mínimo 558) | no (mínimo 844) |
+
+- Lighthouse, mediana de 9 corridas por lado: ninguna página baja.
+
+  | Página | Rendimiento | LCP |
+  |---|---|---|
+  | `/` | 92 → 92 | 2,70 → 2,70 s |
+  | `/artworks` | 89 → 90 | 3,13 → 3,10 s |
+  | detalle | 89 → 89 | 3,07 → 3,13 s |
+
+  - Medí 9 corridas porque una sola tanda de 3 variaba 1 o 2 puntos entre sets.
+  - El CLS de `/artworks` pasó de 0,011 a 0.
+  - El LCP del detalle subió 0,06 s, dentro de la variación de la base (3,05–3,29 s).
+- **Me desvié del pedido en un punto: no hay `scroll-behavior: smooth` global.**
+  - La web no tiene anclas dentro de una misma página, así que el suave no se usaba en ningún lado.
+  - Dejarlo y pasarlo a `auto` durante la navegación no funciona en Chrome: no recalcula el estilo antes de `scrollTo` y el salto seguía suave (286 → 97 → 0 en ~650 ms).
+  - Forzar ese recálculo subía el TBT de la portada de ~45 a ~100 ms.
+  - Queda `scroll-padding-top` para el encabezado fijo. Un ancla futura usaría `scrollIntoView({ behavior: 'smooth' })`.
+  - Si prefieres otra cosa, avísame.
+- `main` reserva `min-h-[100dvh]` y no `100dvh - 4rem`: el encabezado es fijo y cada página ya deja su `pt-16` arriba.
+- **Pendiente, punto 3b:** 11 páginas de detalle todavía cargan con `PageLoader` y no con un esqueleto de su alto.
+  - Son: obra, evento, perfil de artista, perfil de músico, portafolio, sala de subasta, pedido y los formularios de edición.
+  - Gracias al `min-h` el pie ya no salta, pero el punto pide esqueletos. Lo hago ahora en un segundo PR web.
