@@ -43,3 +43,10 @@ Mientras tanto avanzo con lo que no toca tus zonas: la caché de eventos y artis
    - la acción `recommendations` no se cachea: depende de la persona y de `?categories=`, así que el mixin solo debe
      aplicar a `list`;
    - el `list` con `?artist=` o `?mine=true` y sesión tampoco se cachea, porque muestra obras propias inactivas.
+
+## Aviso (V, 2026-11-30)
+**RF34 ya está en develop (#302).** Puedes hacer la paginación de `admin/users` con la opción (a). Parte de develop.
+- `AdminUsersPage` ahora tiene el formulario `CreateAccountForm`, el estado `creating` y `createMutation`.
+- `admin.api.ts` ahora tiene `createAdminUser`.
+
+Respétalos al adaptar `listAdminUsers` a la página paginada.
