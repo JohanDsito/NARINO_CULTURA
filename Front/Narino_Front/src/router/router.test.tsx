@@ -25,6 +25,8 @@ vi.mock('@/pages/artist/ArtworkEditPage', () => ({ default: () => <div>pagina:Ar
 vi.mock('@/pages/artists/ArtistsPage', () => ({ default: () => <div>pagina:ArtistsPage</div> }))
 vi.mock('@/pages/artworks/ArtworkDetailPage', () => ({ default: () => <div>pagina:ArtworkDetailPage</div> }))
 vi.mock('@/pages/artworks/ArtworksCatalogPage', () => ({ default: () => <div>pagina:ArtworksCatalogPage</div> }))
+vi.mock('@/pages/auctions/AuctionFormPage', () => ({ default: () => <div>pagina:AuctionFormPage</div> }))
+vi.mock('@/pages/auctions/AuctionHistoryPage', () => ({ default: () => <div>pagina:AuctionHistoryPage</div> }))
 vi.mock('@/pages/auctions/AuctionRoomPage', () => ({ default: () => <div>pagina:AuctionRoomPage</div> }))
 vi.mock('@/pages/auctions/AuctionsPage', () => ({ default: () => <div>pagina:AuctionsPage</div> }))
 vi.mock('@/pages/auth/ForgotPasswordPage', () => ({ default: () => <div>pagina:ForgotPasswordPage</div> }))
@@ -80,6 +82,9 @@ const ROUTES: [string, string, Access][] = [
   ['/marketplace', 'MarketplacePage', 'none'],
   ['/auctions', 'AuctionsPage', 'none'],
   ['/auctions/7', 'AuctionRoomPage', 'any'],
+  ['/auctions/new', 'AuctionFormPage', 'artist'],
+  ['/auctions/7/edit', 'AuctionFormPage', 'artist'],
+  ['/auctions/history', 'AuctionHistoryPage', 'any'],
   ['/events', 'EventsPage', 'none'],
   ['/events/7', 'EventDetailPage', 'none'],
   ['/checkout', 'CheckoutPage', 'any'],

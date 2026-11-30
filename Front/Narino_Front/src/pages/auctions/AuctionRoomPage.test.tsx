@@ -1,22 +1,43 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { act, fireEvent, screen, waitFor } from '@testing-library/react'
+import { AxiosError, type AxiosResponse } from 'axios'
 import { toast } from 'sonner'
 
-import { getAuctionById, placeBid } from '@/api/auctions.api'
+import { deleteAuction, getAuctionBids, getAuctionById, placeBid } from '@/api/auctions.api'
 import AuctionRoomPage from '@/pages/auctions/AuctionRoomPage'
 import { useAuctionSocket, type AuctionSocketCallback } from '@/services/auctionSocket'
 import { useAuthStore } from '@/store/authStore'
 import { renderWithProviders } from '@/test/render'
-import type { Auction, AuctionStatus } from '@/types'
+import type { Auction, AuctionStatus, BidHistoryItem, User } from '@/types'
 import { getButton, getLink } from '@/test/queries'
 
-vi.mock('@/api/auctions.api', () => ({ getAuctionById: vi.fn(), placeBid: vi.fn() }))
+vi.mock('@/api/auctions.api', () => ({
+  getAuctionById: vi.fn(),
+  placeBid: vi.fn(),
+  getAuctionBids: vi.fn(),
+  deleteAuction: vi.fn(),
+}))
 vi.mock('@/services/auctionSocket', () => ({ useAuctionSocket: vi.fn() }))
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn(), info: vi.fn() } }))
 
 const mockedGet = vi.mocked(getAuctionById)
 const mockedBid = vi.mocked(placeBid)
 const mockedSocket = vi.mocked(useAuctionSocket)
+const mockedBids = vi.mocked(getAuctionBids)
+const mockedDelete = vi.mocked(deleteAuction)
+
+const SELLER = { id: 's', email: 'v@x.co', first_name: 'Vera', last_name: 'Paz', role: 'artist', is_verified: true } as User
+
+function bid(n: number, extra: Partial<BidHistoryItem> = {}): BidHistoryItem {
+  return {
+    id: `b${n}`,
+    amount: String(200000 + n * 1000),
+    bidder_name: `Persona ${n}`,
+    is_mine: false,
+    created_at: '2026-01-02T15:04:05Z',
+    ...extra,
+  }
+}
 
 function makeAuction(status: AuctionStatus = 'ACTIVA'): Auction {
   return {
@@ -44,8 +65,9 @@ function renderRoom() {
 describe('AuctionRoomPage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    useAuthStore.setState({ isAuthenticated: true })
+    useAuthStore.setState({ isAuthenticated: true, user: null })
     mockedGet.mockResolvedValue(makeAuction())
+    mockedBids.mockResolvedValue([])
     mockedSocket.mockImplementation((_id, cb) => {
       emit = cb
       return { current: null }
@@ -120,10 +142,11 @@ describe('AuctionRoomPage', () => {
     expect(input).toHaveValue(300000)
   })
 
-  it('eventos en tiempo real: conectado, snapshot, puja nueva (historial limitado a 20) y cierre', async () => {
+  it('eventos en tiempo real: conectado, snapshot, puja nueva (recarga el historial del servidor) y cierre', async () => {
     renderRoom()
     await screen.findByText(/200\.000/)
     expect(screen.queryByText('En tiempo real')).not.toBeInTheDocument()
+    expect(mockedBids).toHaveBeenCalledTimes(1)
 
     act(() => emit({ type: 'connected', auction_id: '9' }))
     expect(screen.getByText('En tiempo real')).toBeInTheDocument()
@@ -131,19 +154,142 @@ describe('AuctionRoomPage', () => {
     act(() => emit({ type: 'snapshot', current_price: '220000', highest_bidder_id: null, status: 'ACTIVA', ends_at: '' }))
     expect(screen.getByText(/220\.000/, { selector: 'p.font-display' })).toBeInTheDocument()
 
-    for (let i = 1; i <= 21; i++) {
-      act(() =>
-        emit({ type: 'bid_placed', current_price: String(220000 + i * 1000), highest_bidder_id: 'u', amount: String(220000 + i * 1000), bidder_name: 'Ana' }),
-      )
-    }
-    expect(screen.getByText('Pujas recientes')).toBeInTheDocument()
+    mockedBids.mockResolvedValue([bid(41, { bidder_name: 'Ana' })])
+    act(() =>
+      emit({ type: 'bid_placed', current_price: '241000', highest_bidder_id: 'u', amount: '241000', bidder_name: 'Ana' }),
+    )
     expect(toast.success).toHaveBeenCalledWith(expect.stringContaining('Nueva puja'))
     expect(screen.getByText('Mínimo: $241.001')).toBeInTheDocument()
-    expect(document.querySelectorAll('.border-b.border-border.last\\:border-0')).toHaveLength(20)
+    expect(await screen.findByText('Ana')).toBeInTheDocument()
+    expect(mockedBids).toHaveBeenCalledTimes(2)
+    expect(screen.getByText('Pujas recientes')).toBeInTheDocument()
 
     act(() => emit({ type: 'auction_closed', winner_id: null }))
     expect(toast.info).toHaveBeenCalledWith('La subasta ha finalizado.')
 
     act(() => emit({ type: 'error', message: 'x' }))
+  })
+
+  it('historial de pujas del servidor: la más reciente primero, máximo 20, "Tú" en las mías', async () => {
+    mockedBids.mockResolvedValue([bid(30, { is_mine: true }), ...Array.from({ length: 20 }, (_, i) => bid(29 - i))])
+    renderRoom()
+    expect(await screen.findByText('Tú')).toBeInTheDocument()
+    const rows = screen.getByText('Pujas recientes').nextElementSibling!.children
+    expect(rows).toHaveLength(20)
+    expect(rows[0]).toHaveTextContent(/230\.000/)
+    expect(rows[0]).toHaveClass('text-oro')
+    expect(screen.getByText('Persona 11')).toBeInTheDocument()
+    expect(screen.queryByText('Persona 10')).not.toBeInTheDocument()
+    expect(mockedBids).toHaveBeenCalledWith('9')
+  })
+
+  it('si el historial de pujas no carga, la sala sigue funcionando sin la lista', async () => {
+    mockedBids.mockRejectedValue(new Error('500'))
+    renderRoom()
+    expect(await screen.findByText('Hacer una puja')).toBeInTheDocument()
+    await waitFor(() => expect(mockedBids).toHaveBeenCalled())
+    expect(screen.queryByText('Pujas recientes')).not.toBeInTheDocument()
+  })
+
+  it('una subasta cerrada también muestra su historial de pujas', async () => {
+    mockedGet.mockResolvedValue(makeAuction('CERRADA'))
+    mockedBids.mockResolvedValue([bid(1)])
+    renderRoom()
+    expect(await screen.findByText('Persona 1')).toBeInTheDocument()
+  })
+
+  it('al registrar mi puja recarga el historial', async () => {
+    mockedBid.mockResolvedValue({ detail: 'ok', bid_id: 'b' })
+    renderRoom()
+    fireEvent.change(await screen.findByRole('spinbutton'), { target: { value: '250000' } })
+    fireEvent.click(getButton(/Pujar/))
+    await waitFor(() => expect(mockedBids).toHaveBeenCalledTimes(2))
+  })
+
+  describe('avisos según la fase', () => {
+    it('en revisión y no es mía: aviso sin acciones ni formulario', async () => {
+      mockedGet.mockResolvedValue(makeAuction('PENDIENTE'))
+      renderRoom()
+      expect(await screen.findByText('Esta subasta aún no ha sido aprobada.')).toBeInTheDocument()
+      expect(screen.getByText('En revisión')).toBeInTheDocument()
+      expect(screen.queryByText('Cancelar subasta')).not.toBeInTheDocument()
+      expect(screen.queryByText('Hacer una puja')).not.toBeInTheDocument()
+    })
+
+    it('cancelada: aviso', async () => {
+      mockedGet.mockResolvedValue(makeAuction('CANCELADA'))
+      renderRoom()
+      expect(await screen.findByText('Esta subasta fue cancelada.')).toBeInTheDocument()
+    })
+
+    it('aprobada pero todavía no empieza: dice cuándo se abren las pujas y no deja pujar', async () => {
+      mockedGet.mockResolvedValue({ ...makeAuction(), starts_at: new Date(2030, 4, 10, 18, 30).toISOString() })
+      renderRoom()
+      expect(await screen.findByText(/Las pujas se abren el 10 de mayo a las 18:30\./)).toBeInTheDocument()
+      expect(screen.queryByText('Hacer una puja')).not.toBeInTheDocument()
+      expect(screen.queryByText('Debes iniciar sesión para hacer una puja.')).not.toBeInTheDocument()
+    })
+
+    it('en curso y es mía: puedo seguir las pujas pero no pujar', async () => {
+      useAuthStore.setState({ user: SELLER })
+      renderRoom()
+      expect(await screen.findByText('Es tu subasta: puedes seguir las pujas en vivo, pero no pujar.')).toBeInTheDocument()
+      expect(screen.queryByText('Hacer una puja')).not.toBeInTheDocument()
+    })
+  })
+
+  describe('el vendedor de una subasta en revisión', () => {
+    beforeEach(() => {
+      useAuthStore.setState({ user: SELLER })
+      mockedGet.mockResolvedValue(makeAuction('PENDIENTE'))
+    })
+
+    it('ve el aviso, el enlace para editar y el botón para cancelar', async () => {
+      renderRoom()
+      expect(
+        await screen.findByText('Tu subasta está en revisión. Un administrador la aprobará antes de que salga en vivo.'),
+      ).toBeInTheDocument()
+      expect(getLink('Editar')).toHaveAttribute('href', '/auctions/9/edit')
+      expect(getButton('Cancelar subasta')).toBeEnabled()
+    })
+
+    it('"Mantenerla" cierra la confirmación sin borrar nada', async () => {
+      renderRoom()
+      fireEvent.click(await screen.findByText('Cancelar subasta'))
+      const dialog = screen.getByRole('alertdialog')
+      expect(dialog).toHaveTextContent('¿Cancelar esta subasta?')
+      expect(dialog).toHaveTextContent(
+        'Se borra de la lista y tu obra sigue disponible. Después puedes abrir otra subasta cuando quieras.',
+      )
+      fireEvent.click(getButton('Mantenerla'))
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+      expect(mockedDelete).not.toHaveBeenCalled()
+    })
+
+    it('"Sí, cancelar" borra la subasta, avisa y vuelve a la lista', async () => {
+      mockedDelete.mockResolvedValue(undefined)
+      renderRoom()
+      fireEvent.click(await screen.findByText('Cancelar subasta'))
+      fireEvent.click(getButton('Sí, cancelar'))
+      await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/auctions'))
+      expect(mockedDelete).toHaveBeenCalledWith('9')
+      expect(toast.success).toHaveBeenCalledWith('Subasta cancelada.')
+    })
+
+    it('si el servidor no deja cancelarla, muestra su mensaje y cierra la confirmación', async () => {
+      mockedDelete.mockRejectedValue(
+        new AxiosError('400', '400', undefined, undefined, {
+          status: 400,
+          data: { detail: 'Solo se pueden modificar o eliminar subastas en estado PENDIENTE.' },
+        } as AxiosResponse),
+      )
+      renderRoom()
+      fireEvent.click(await screen.findByText('Cancelar subasta'))
+      fireEvent.click(getButton('Sí, cancelar'))
+      await waitFor(() =>
+        expect(toast.error).toHaveBeenCalledWith('Solo se pueden modificar o eliminar subastas en estado PENDIENTE.'),
+      )
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    })
   })
 })

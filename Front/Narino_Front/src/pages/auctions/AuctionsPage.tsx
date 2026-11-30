@@ -7,9 +7,12 @@ import { es } from 'date-fns/locale'
 import { getAuctions } from '@/api/auctions.api'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { PageShell } from '@/components/layout/page-shell'
 import { AUCTION_STATUS, auctionStatus } from '@/constants/labels'
+import { ROLE } from '@/constants/roles'
 import { ROUTES } from '@/constants/routes'
+import { useAuthStore } from '@/store/authStore'
 import type { AuctionStatus } from '@/types'
 import { formatCurrency } from '@/utils'
 
@@ -19,6 +22,7 @@ const TABS: { label: string; value: AuctionStatus }[] = (['ACTIVA', 'CERRADA', '
 
 export default function AuctionsPage() {
   const [activeTab, setActiveTab] = useState<AuctionStatus>('ACTIVA')
+  const user = useAuthStore((s) => s.user)
 
   const { data, isLoading } = useQuery({
     queryKey: ['auctions', activeTab],
@@ -35,6 +39,20 @@ export default function AuctionsPage() {
         accent="oro"
         title="Subastas"
         subtitle="Compite en tiempo real por obras únicas de artistas nariñenses"
+        actions={
+          user ? (
+            <div className="flex flex-wrap gap-2">
+              <Button asChild variant="outline">
+                <Link to={ROUTES.AUCTION_HISTORY}>Mi historial</Link>
+              </Button>
+              {user.role === ROLE.artist && (
+                <Button asChild variant="gold">
+                  <Link to={ROUTES.AUCTION_NEW}>Abrir subasta</Link>
+                </Button>
+              )}
+            </div>
+          ) : undefined
+        }
       />
 
       <main className="mx-auto max-w-6xl px-6 py-8">

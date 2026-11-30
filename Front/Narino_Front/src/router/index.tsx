@@ -104,6 +104,30 @@ export const router = createBrowserRouter([
         element: lazyPage(() => import('@/pages/auctions/AuctionsPage'), 'Cargando subastas…'),
       },
       {
+        path: 'auctions/new',
+        element: (
+          <ProtectedRoute allowedRoles={[ROLE.artist]}>
+            {lazyPage(() => import('@/pages/auctions/AuctionFormPage'), 'Cargando…')}
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'auctions/history',
+        element: (
+          <ProtectedRoute allowedRoles={ANY_AUTH}>
+            {lazyPage(() => import('@/pages/auctions/AuctionHistoryPage'), 'Cargando tu historial…')}
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'auctions/:id/edit',
+        element: (
+          <ProtectedRoute allowedRoles={[ROLE.artist]}>
+            {lazyPage(() => import('@/pages/auctions/AuctionFormPage'), 'Cargando…')}
+          </ProtectedRoute>
+        ),
+      },
+      {
         path: 'auctions/:id',
         element: (
           <ProtectedRoute allowedRoles={ANY_AUTH}>

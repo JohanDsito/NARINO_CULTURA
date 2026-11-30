@@ -1,36 +1,57 @@
 import { useState, useCallback } from 'react'
-import { useParams, Link } from 'react-router-dom'
-import { useQuery, useMutation } from '@tanstack/react-query'
-import { Gavel, Clock, ArrowLeft, TrendingUp } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { useParams, Link, useNavigate } from 'react-router-dom'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { Gavel, Clock, ArrowLeft, TrendingUp, Pencil } from 'lucide-react'
 import { formatDistanceToNow, format } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { toast } from 'sonner'
-import { getAuctionById, placeBid } from '@/api/auctions.api'
+import { deleteAuction, getAuctionBids, getAuctionById, placeBid } from '@/api/auctions.api'
 import { useAuctionSocket } from '@/services/auctionSocket'
 import type { AuctionSocketEvent } from '@/services/auctionSocket'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { PageLoader } from '@/components/layout/page-loader'
 import { useAuthStore } from '@/store/authStore'
 import { auctionStatus } from '@/constants/labels'
 import { ROUTES } from '@/constants/routes'
 import { formatCurrency } from '@/utils'
+import { getApiErrorMessage } from '@/utils/apiError'
+
+/** Aviso de una línea sobre el estado de la subasta. */
+function Notice({ children }: { children: ReactNode }) {
+  return (
+    <div className="rounded-card border border-border bg-bg-card p-5">
+      <p className="font-body text-sm text-text-muted">{children}</p>
+    </div>
+  )
+}
 
 export default function AuctionRoomPage() {
   const { id } = useParams<{ id: string }>()
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  const userId = useAuthStore((s) => s.user?.id)
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const [confirmCancel, setConfirmCancel] = useState(false)
 
   // Precio recibido por WebSocket; mientras no llegue nada se usa el de la API.
   const [livePrice, setLivePrice] = useState<number | null>(null)
   const [bidAmount, setBidAmount] = useState('')
   const [wsConnected, setWsConnected] = useState(false)
-  const [bidHistory, setBidHistory] = useState<
-    { amount: number; time: string; bidder?: string }[]
-  >([])
 
   const { data: auction, isLoading, isError } = useQuery({
     queryKey: ['auction', id],
     queryFn: () => getAuctionById(id!),
+    enabled: Boolean(id),
+  })
+
+  // Historial de pujas del servidor (con el nombre visible y si la puja es mía). Cada puja que llega por
+  // el WebSocket lo vuelve a pedir: la lista nunca duplica ni pierde pujas.
+  const bidsQuery = useQuery({
+    queryKey: ['auction-bids', id],
+    queryFn: () => getAuctionBids(id!),
     enabled: Boolean(id),
   })
 
@@ -46,17 +67,14 @@ export default function AuctionRoomPage() {
         break
       case 'bid_placed':
         setLivePrice(parseFloat(event.current_price))
-        setBidHistory((prev) => [
-          { amount: parseFloat(event.amount), time: new Date().toISOString(), bidder: event.bidder_name },
-          ...prev.slice(0, 19),
-        ])
+        queryClient.invalidateQueries({ queryKey: ['auction-bids', id] })
         toast.success(`Nueva puja: ${formatCurrency(parseFloat(event.amount))}`)
         break
       case 'auction_closed':
         toast.info('La subasta ha finalizado.')
         break
     }
-  }, [])
+  }, [queryClient, id])
 
   useAuctionSocket(
     id,
@@ -69,9 +87,26 @@ export default function AuctionRoomPage() {
     onSuccess: () => {
       toast.success('Puja registrada exitosamente')
       setBidAmount('')
+      queryClient.invalidateQueries({ queryKey: ['auction-bids', id] })
+      queryClient.invalidateQueries({ queryKey: ['auction-history'] })
     },
     onError: () => {
       toast.error('No se pudo registrar la puja. Verifica el monto.')
+    },
+  })
+
+  // Cancelar (borrar) una subasta en revisión: la obra sigue disponible.
+  const cancelMutation = useMutation({
+    mutationFn: () => deleteAuction(id!),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['auctions'] })
+      queryClient.invalidateQueries({ queryKey: ['auction-history'] })
+      toast.success('Subasta cancelada.')
+      navigate(ROUTES.AUCTIONS)
+    },
+    onError: (error) => {
+      setConfirmCancel(false)
+      toast.error(getApiErrorMessage(error))
     },
   })
 
@@ -92,6 +127,10 @@ export default function AuctionRoomPage() {
 
   const displayPrice = livePrice ?? parseFloat(auction.current_price)
   const isActive = auction.status === 'ACTIVA'
+  const isSeller = Boolean(userId) && auction.seller === userId
+  const notStarted = isActive && new Date(auction.starts_at).getTime() > Date.now()
+  const canBid = isActive && !notStarted && !isSeller
+  const bids = (bidsQuery.data ?? []).slice(0, 20)
 
   return (
     <div className="min-h-screen pt-16">
@@ -134,8 +173,39 @@ export default function AuctionRoomPage() {
               </p>
             </div>
 
+            {auction.status === 'PENDIENTE' &&
+              (isSeller ? (
+                <div className="rounded-card border border-border bg-bg-card p-5 space-y-4">
+                  <p className="font-body text-sm text-text-muted">
+                    Tu subasta está en revisión. Un administrador la aprobará antes de que salga en vivo.
+                  </p>
+                  <div className="flex flex-wrap gap-3">
+                    <Button asChild variant="primary" className="gap-2">
+                      <Link to={ROUTES.AUCTION_EDIT(auction.id)}>
+                        <Pencil size={16} aria-hidden /> Editar
+                      </Link>
+                    </Button>
+                    <Button variant="outline" onClick={() => setConfirmCancel(true)}>
+                      Cancelar subasta
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <Notice>Esta subasta aún no ha sido aprobada.</Notice>
+              ))}
+            {auction.status === 'CANCELADA' && <Notice>Esta subasta fue cancelada.</Notice>}
+            {notStarted && (
+              <Notice>
+                Las pujas se abren el{' '}
+                {format(new Date(auction.starts_at), "d 'de' MMMM 'a las' HH:mm", { locale: es })}.
+              </Notice>
+            )}
+            {isActive && !notStarted && isSeller && (
+              <Notice>Es tu subasta: puedes seguir las pujas en vivo, pero no pujar.</Notice>
+            )}
+
             {/* Formulario de puja */}
-            {isActive && isAuthenticated && (
+            {canBid && isAuthenticated && (
               <div className="rounded-card border border-border bg-bg-card p-6 space-y-4">
                 <h3 className="font-display font-bold text-text-primary text-[18px]">
                   Hacer una puja
@@ -170,7 +240,7 @@ export default function AuctionRoomPage() {
               </div>
             )}
 
-            {isActive && !isAuthenticated && (
+            {canBid && !isAuthenticated && (
               <div className="rounded-card border border-border bg-bg-card p-6 text-center">
                 <p className="font-body text-text-muted text-sm mb-3">
                   Debes iniciar sesión para hacer una puja.
@@ -182,23 +252,26 @@ export default function AuctionRoomPage() {
             )}
 
             {/* Historial de pujas */}
-            {bidHistory.length > 0 && (
+            {bids.length > 0 && (
               <div className="rounded-card border border-border bg-bg-card p-6">
                 <h3 className="font-display font-bold text-text-primary text-[16px] mb-4 flex items-center gap-2">
                   <TrendingUp size={18} className="text-oro" />
                   Pujas recientes
                 </h3>
                 <div className="space-y-2">
-                  {bidHistory.map((bid, i) => (
+                  {bids.map((bid, i) => (
                     <div
-                      key={i}
-                      className={`flex items-center justify-between py-2 border-b border-border last:border-0 ${i === 0 ? 'text-oro' : 'text-text-muted'}`}
+                      key={bid.id}
+                      className={`flex items-center justify-between gap-3 py-2 border-b border-border last:border-0 ${i === 0 ? 'text-oro' : 'text-text-muted'}`}
                     >
                       <span className="font-body text-sm font-semibold">
                         {formatCurrency(bid.amount)}
                       </span>
+                      <span className="min-w-0 flex-1 truncate font-body text-[12px]">
+                        {bid.is_mine ? 'Tú' : bid.bidder_name}
+                      </span>
                       <span className="font-body text-[12px]">
-                        {format(new Date(bid.time), 'HH:mm:ss')}
+                        {format(new Date(bid.created_at), 'HH:mm:ss')}
                       </span>
                     </div>
                   ))}
@@ -248,6 +321,17 @@ export default function AuctionRoomPage() {
           </div>
         </div>
       </div>
+      <ConfirmDialog
+        open={confirmCancel}
+        title="¿Cancelar esta subasta?"
+        description="Se borra de la lista y tu obra sigue disponible. Después puedes abrir otra subasta cuando quieras."
+        confirmLabel="Sí, cancelar"
+        cancelLabel="Mantenerla"
+        tone="danger"
+        isPending={cancelMutation.isPending}
+        onConfirm={() => cancelMutation.mutate()}
+        onCancel={() => setConfirmCancel(false)}
+      />
     </div>
   )
 }
