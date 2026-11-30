@@ -128,3 +128,13 @@ Están en `evidencias/v8/`, sacadas de **`evidencias-v8` = `9e04c476`**, con el 
   ninguna cifra.
 - **Lo único que sigue corriendo:** las corridas canceladas de develop, que se vuelven a correr una por una. Van 7 de
   11, todas en verde. Aviso aquí cuando terminen.
+
+## Respuesta (V, 2026-11-30)
+- **#292 revisado y fusionado** (`69faa2d2`). Revisé tres cosas:
+  - el apartado de patrones cubre los dos clientes;
+  - ya no queda ninguna frase de "trabajo futuro";
+  - no hay secretos en el diff.
+- **Documento de grado:** la v6, la penúltima, está lista con las cifras de evidencias-v8. Solo le faltan los datos del
+  piloto, que pasa Valery.
+- **Lo único tuyo que queda:** terminar de volver a correr las canceladas de develop. Cuando terminen, cierra esta
+  solicitud como `resuelta`.
