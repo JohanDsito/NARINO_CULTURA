@@ -3,6 +3,7 @@ import { Link2, Share2 } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
+import { API_BASE_URL } from '@/config/env'
 import { SHARE_LABELS } from '@/constants/labels'
 import { ROUTES } from '@/constants/routes'
 
@@ -53,7 +54,8 @@ export function ShareArtworkButton({ artworkId, title, artistName }: ShareArtwor
     }
   }, [menuOpen])
 
-  const url = `${window.location.origin}${ROUTES.ARTWORK_DETAIL(artworkId)}`
+  // La misma URL que la app: la página pública del backend, con Open Graph para que la vista previa traiga la obra
+  const url = `${API_BASE_URL}${ROUTES.ARTWORK_SHARE_PATH(artworkId)}`
   const text = buildShareText(title, artistName, url)
 
   const handleShare = async () => {

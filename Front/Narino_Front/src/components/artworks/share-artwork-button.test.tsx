@@ -4,9 +4,11 @@ import { toast } from 'sonner'
 
 import { ShareArtworkButton } from '@/components/artworks/share-artwork-button'
 
+vi.mock('@/config/env', () => ({ API_BASE_URL: 'https://api.test' }))
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
-const URL_OBRA = `${window.location.origin}/artworks/art-1`
+// La URL de compartir es la del backend (la misma de la app), no `window.location.origin`
+const URL_OBRA = 'https://api.test/compartir/obras/art-1/'
 const TEXTO = `🎨 Volcán Galeras — por Ana Barniz\n\nDescubre esta obra en Nariño Cultura:\n${URL_OBRA}`
 
 function setNavigator(share: unknown, writeText: unknown) {

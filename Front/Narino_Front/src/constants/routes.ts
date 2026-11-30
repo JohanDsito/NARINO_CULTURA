@@ -8,6 +8,8 @@ export const ROUTES = {
   ARTIST_DETAIL: (slug: string) => `/artists/${slug}`,
   ARTWORKS: '/artworks',
   ARTWORK_DETAIL: (id: string | number) => `/artworks/${id}`,
+  /** Ruta de la página pública para compartir una obra: la sirve el backend (no es una ruta de la web). */
+  ARTWORK_SHARE_PATH: (id: string | number) => `/compartir/obras/${id}/`,
   MARKETPLACE: '/marketplace',
   AUCTIONS: '/auctions',
   AUCTION_DETAIL: (id: string | number) => `/auctions/${id}`,
