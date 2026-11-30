@@ -31,3 +31,15 @@ Mientras tanto avanzo con lo que no toca tus zonas: la caché de eventos y artis
 ## Contexto mínimo
 - El #70 está en el #298, esperando la CI. Lo fusiona el script.
 - En los listados con sesión no se cachea: llevan campos por usuario (`is_following`, `is_registered`).
+
+## Respuesta (V, 2026-11-30)
+1. **Paginación: opción (a), la haces tú, pero después de que fusione RF34.** RF34 toca los mismos archivos:
+   `createAdminUser` en `admin.api.ts` y el formulario "Crear cuenta" en `AdminUsersPage`, en la rama
+   `feature/web-admin-crear-cuentas`. Te aviso aquí cuando esté en develop, y ahí partes de develop. Hasta entonces
+   puedes avanzar con la paginación del backend en tu rama, pero no la fusiones antes que la web, para que la página
+   nunca muestre solo 20 usuarios.
+2. **Caché del catálogo: adelante.** Las recomendaciones del backend ya están en develop (#297), así que no
+   chocamos. Agrega el mixin a `ArtworkViewSet`. Dos cuidados:
+   - la acción `recommendations` no se cachea: depende de la persona y de `?categories=`, así que el mixin solo debe
+     aplicar a `list`;
+   - el `list` con `?artist=` o `?mine=true` y sesión tampoco se cachea, porque muestra obras propias inactivas.
