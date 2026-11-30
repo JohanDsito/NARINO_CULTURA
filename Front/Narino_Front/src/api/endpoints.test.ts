@@ -252,6 +252,35 @@ describe('auctions.api', () => {
     await auctions.closeAuction(7)
     expect(http.post).toHaveBeenLastCalledWith('/api/v1/auctions/7/close/')
   })
+
+  it('mis subastas y mis pujas: mine y participating solo viajan cuando son true', async () => {
+    http.get.mockReturnValue(ok([]))
+    await auctions.getAuctions({ mine: true, status: 'PENDIENTE' })
+    expect(http.get).toHaveBeenLastCalledWith('/api/v1/auctions/', { params: { status: 'PENDIENTE', mine: 'true' } })
+    await auctions.getAuctions({ participating: true, mine: false })
+    expect(http.get).toHaveBeenLastCalledWith('/api/v1/auctions/', { params: { participating: 'true' } })
+    await auctions.getAuctions()
+    expect(http.get).toHaveBeenLastCalledWith('/api/v1/auctions/', { params: {} })
+  })
+
+  it('crear, editar, cancelar e historial de pujas (paginado o lista)', async () => {
+    const body = { artwork: 'o1', base_price: '300000', starts_at: '2030-01-01T15:00:00.000Z', ends_at: '2030-01-04T15:00:00.000Z' }
+    http.post.mockReturnValueOnce(ok({ id: 'n1' }))
+    expect(await auctions.createAuction(body)).toEqual({ id: 'n1' })
+    expect(http.post).toHaveBeenLastCalledWith('/api/v1/auctions/', body)
+    http.patch.mockReturnValueOnce(ok({ id: 'n1', base_price: '350000' }))
+    expect(await auctions.updateAuction('n1', { base_price: '350000' })).toEqual({ id: 'n1', base_price: '350000' })
+    expect(http.patch).toHaveBeenLastCalledWith('/api/v1/auctions/n1/', { base_price: '350000' })
+    http.delete.mockReturnValueOnce(ok(undefined))
+    await auctions.deleteAuction('n1')
+    expect(http.delete).toHaveBeenLastCalledWith('/api/v1/auctions/n1/')
+    const puja = { id: 'b1', amount: '310000', bidder_name: 'Ana', is_mine: false, created_at: '2030-01-02T10:00:00Z' }
+    http.get.mockReturnValueOnce(ok({ count: 1, next: null, previous: null, results: [puja] }))
+    expect(await auctions.getAuctionBids('n1')).toEqual([puja])
+    expect(http.get).toHaveBeenLastCalledWith('/api/v1/auctions/n1/bids/')
+    http.get.mockReturnValueOnce(ok([puja]))
+    expect(await auctions.getAuctionBids('n1')).toEqual([puja])
+  })
 })
 
 describe('auth.api', () => {
