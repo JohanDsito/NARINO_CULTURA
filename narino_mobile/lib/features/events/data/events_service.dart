@@ -50,6 +50,7 @@ class EventsService {
     required String lugar,
     String? descripcion,
     String? imageUrl,
+    String? ticketUrl,
     List<String>? artistasRelacionados,
     bool isPublished = false,
     Duration duracion = const Duration(hours: 2),
@@ -78,6 +79,7 @@ class EventsService {
         // El backend solo acepta una URL de imagen ya alojada (Event.image_url
         // es un URLField, no hay endpoint para subir archivos de eventos).
         if (imageUrl != null && imageUrl.isNotEmpty) 'image_url': imageUrl,
+        if (ticketUrl != null && ticketUrl.isNotEmpty) 'ticket_url': ticketUrl,
         'is_published': isPublished,
       },
     );

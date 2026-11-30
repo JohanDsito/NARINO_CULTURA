@@ -131,6 +131,7 @@ void main() {
         lugar: 'Pasto',
         descripcion: 'Una noche',
         imageUrl: 'https://img/x.png',
+        ticketUrl: 'https://entradas.test/x',
         isPublished: true,
         duracion: const Duration(hours: 3),
       );
@@ -144,6 +145,7 @@ void main() {
       expect(body['location'], 'Pasto');
       expect(body['description'], 'Una noche');
       expect(body['image_url'], 'https://img/x.png');
+      expect(body['ticket_url'], 'https://entradas.test/x');
       expect(body['is_published'], isTrue);
     });
 
@@ -158,12 +160,14 @@ void main() {
         lugar: 'Pasto',
         descripcion: '',
         imageUrl: '',
+        ticketUrl: '',
       );
 
       final body = http.peticiones.single.data as Map;
       expect(body['event_type'], 'OTRO');
       expect(body.containsKey('description'), isFalse);
       expect(body.containsKey('image_url'), isFalse);
+      expect(body.containsKey('ticket_url'), isFalse);
       expect(body['is_published'], isFalse);
     });
 

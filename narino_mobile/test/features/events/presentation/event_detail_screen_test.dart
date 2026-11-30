@@ -200,6 +200,63 @@ void main() {
     });
   });
 
+  group('EventDetailView entradas', () {
+    testWidgets('con enlace muestra "Comprar entradas" y lo abre', (tester) async {
+      await abrirVista(
+          tester, cobdEvento(ticketUrl: 'https://entradas.test/feria?id=1'));
+      expect(find.text('ENTRADAS'), findsOneWidget);
+      expect(find.text('entradas.test'), findsOneWidget);
+
+      await tester.tap(find.text('Comprar entradas'));
+      await tester.pumpAndSettle();
+      expect(canales.abiertos.single, 'https://entradas.test/feria?id=1');
+    });
+
+    testWidgets('si no se puede abrir el enlace lo avisa', (tester) async {
+      await abrirVista(
+          tester, cobdEvento(ticketUrl: 'https://entradas.test/feria'));
+      canales.puedeAbrir = false;
+      await tester.tap(find.text('Comprar entradas'));
+      await tester.pumpAndSettle();
+      expect(find.text('No se pudo abrir el enlace de las entradas.'),
+          findsOneWidget);
+    });
+
+    testWidgets('un enlace que no es http(s) no se abre', (tester) async {
+      for (final malo in [
+        'intent://scan/#Intent;scheme=zxing;end',
+        'javascript:alert(1)',
+        'ftp://entradas.test/x',
+        'http://[',
+      ]) {
+        await abrirVista(tester, cobdEvento(ticketUrl: malo));
+        await tester.tap(find.text('Comprar entradas'));
+        await tester.pumpAndSettle();
+        expect(canales.abiertos, isEmpty, reason: malo);
+        expect(find.text('El enlace de las entradas no es válido.'),
+            findsOneWidget,
+            reason: malo);
+      }
+    });
+
+    testWidgets('un enlace ilegible se muestra completo', (tester) async {
+      await abrirVista(tester, cobdEvento(ticketUrl: 'http://['));
+      expect(find.text('http://['), findsOneWidget);
+    });
+
+    testWidgets('sin enlace o con el evento ya pasado no se ofrecen entradas',
+        (tester) async {
+      await abrirVista(tester, cobdEvento());
+      expect(find.text('Comprar entradas'), findsNothing);
+
+      await abrirVista(
+          tester,
+          cobdEvento(
+              pasado: true, ticketUrl: 'https://entradas.test/feria'));
+      expect(find.text('Comprar entradas'), findsNothing);
+    });
+  });
+
   group('EventDetailView inscripción', () {
     testWidgets('sin sesión no ofrece inscribirse', (tester) async {
       await abrirVista(tester, cobdEvento(), rol: null);
