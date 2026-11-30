@@ -8,14 +8,20 @@ Léela completa al empezar cada sesión. Está escrita para que no haga falta le
 
 | Archivo | Qué tiene | Quién lo escribe |
 |---|---|---|
-| `CLAUDE.md` | Reglas y método de trabajo (este archivo) | Solo V |
-| `ESTADO.md` | Qué está hecho, qué está en curso, quién tiene cada tarea y qué sigue | Solo V |
+| `CLAUDE.md` | Reglas y método de trabajo (este archivo) | Solo V. C propone cambios con una solicitud |
+| `ESTADO.md` | Qué está hecho, qué está en curso, quién tiene cada tarea y qué sigue | **C**, que lleva el trabajo desde el 2026-11-29. Lo actualiza al fusionar cada PR |
 | `SOLICITUDES/` | Pedidos entre agentes, un archivo por pedido | Lo crea quien pide; quien responde agrega su sección |
 | `referencia/` | Plan de igualación web/app/backend y comparación detallada. Solo se leen cuando hace falta | Solo V |
 | `herramientas/` | Mantener el PC despierto y fusionar un PR solo si la CI pasa | Solo V |
 
-Si C cree que una regla o el estado deben cambiar, lo pide con una solicitud. No edita `CLAUDE.md` ni `ESTADO.md`.
-Así nunca hay conflictos en esta rama.
+**Desde el 2026-11-29, C lleva todo el desarrollo** que estaba haciendo V: las ramas en curso y lo que sigue, según
+`ESTADO.md`. V queda para lo que solo puede hacer Valery o su equipo:
+- decisiones de producto;
+- `main` y releases;
+- el documento de grado y el material que no está en el repo: los kits del piloto y de las pruebas en Android, y
+  `SEGUIMIENTO`.
+
+Esas cosas se piden con una solicitud. Cada archivo de esta rama tiene un solo responsable, así que no hay conflictos.
 
 ## 1. El proyecto
 
@@ -58,7 +64,12 @@ Así nunca hay conflictos en esta rama.
    - **Web:** se usan los componentes `ui/` y los tokens; nada de colores sueltos.
    - **Las dos:** los textos salen de `docs/GLOSARIO.md`.
 
-## 3. Método de trabajo: un agente, sin subagentes
+## 3. Método de trabajo: un agente, solo y sin supervisión, sin subagentes
+
+**El agente trabaja solo y sin supervisión, pero la calidad no baja.** No espera confirmaciones para avanzar.
+Las rutinas, como planear, programar, probar, abrir el PR o actualizar `ESTADO.md`, las decide y las hace él. Solo
+le pregunta a su persona, o a V con una solicitud, lo que es una decisión de producto que no está en `ESTADO.md`, o
+lo que afecta a `main`. Como nadie más lo revisa, los pasos 4 y 5 son obligatorios y no se acortan.
 
 Cada agente hace todo él mismo: lee, planea, programa, se revisa y entrega. **No se lanzan subagentes.** Cuestan más
 tokens y se pierde contexto en cada traspaso. La revisión que antes hacía un segundo modelo ahora la hace el mismo agente
@@ -91,9 +102,10 @@ Para cada tarea:
 6. **Entrega.**
    - **V:** push, PR a `develop` con `Closes #N` y `herramientas/fusionar_si_verde.sh <pr>`, que fusiona solo si
      todos los checks pasan.
-   - **C:** push, PR a `develop` con `Closes #N`, y una **solicitud de revisión** a V con el número del PR. V revisa,
-     pide cambios o fusiona. C no fusiona sus propios PR, salvo que Valery lo autorice por escrito en `ESTADO.md`.
-7. **Cierre.** El issue se cierra con el PR. C le avisa a V con una línea en la solicitud, y V actualiza `ESTADO.md`.
+   - **C:** lo mismo. Trabaja sin supervisión, por pedido de Valery del 2026-11-29: hace push, abre el PR a
+     `develop` con `Closes #N` y lo fusiona con el script, que solo fusiona si la CI pasa. A `main` nunca fusiona
+     sin el OK de Valery.
+7. **Cierre.** El issue se cierra con el PR. Quien fusiona actualiza `ESTADO.md` con una línea.
 
 ## 4. Ahorro de tiempo y tokens, sin bajar la calidad
 

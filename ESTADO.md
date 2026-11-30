@@ -1,62 +1,131 @@
-# Estado del proyecto (lo actualiza V)
+# Estado del proyecto y traspaso a C
 
-Última actualización: 2026-11-29, noche.
+Última actualización: 2026-11-29 (noche), por V, al pasarle el trabajo a C.
+
+**Desde el 2026-11-29, C continúa todas las ramas y tareas de abajo.** C actualiza las tablas de este archivo cuando
+abre o fusiona un PR. Las decisiones, `main` y el material que no está en el repo se le piden a V con una solicitud.
+
+> **C trabaja solo y sin supervisión, sin bajar la calidad.** Valery lo pidió el 2026-11-29: "el agente debe
+> trabajar solo, sin supervisión, pero manteniendo la calidad". C no espera confirmaciones ni revisiones. La calidad
+> la sostiene él mismo:
+> - autorrevisión adversarial (sección 3.4 de `CLAUDE.md`);
+> - suite completa con el 100 %, sin parches;
+> - CI en verde.
+>
+> Con eso, C fusiona sus PR en `develop` con `herramientas/fusionar_si_verde.sh`. Pregunta solo lo que es una
+> decisión de producto que no está en este archivo. A `main` **nunca** fusiona sin el OK de Valery.
 
 ## Fechas y producción
-- **Piloto con usuarios:** lunes 2026-11-30. Issue #232. **Sustentación:** martes 2026-12-01, 15 min.
-- **Producción:**
-  - `main` está en `37715c7`, la release 1.4.1, y está **congelado** hasta que termine el piloto.
-  - Lo nuevo sale en la **1.5.0**, después del piloto, y solo con el OK de Valery.
-- **`develop` = `6a6134b5`.** Ya tiene:
-  - la parte A del backend (#234): avisos a seguidores, rebaja de precio y revocación de sesiones;
-  - el contrato común del backend (#235 `ticket_url`, #236 cuenta, #238 la página `/compartir/obras/<id>/`);
-  - las correcciones de seguridad (#248).
+- **Piloto con usuarios:** lunes 2026-11-30 (issue #232). **Sustentación:** martes 2026-12-01, 15 min.
+- **`main`** está en `37715c7`, la release 1.4.1, y está **congelada** hasta que termine el piloto. Lo nuevo sale
+  en la **1.5.0** después del piloto, y solo con el OK de Valery.
+- **`develop` = `6a6134b5`.** Incluye:
+  - la parte A del backend (#234);
+  - el contrato común del backend (#235 `ticket_url`, #236 cuenta y #238 la página `/compartir/obras/<id>/`);
+  - los arreglos de seguridad (#248).
 
   El backend tiene cobertura del 100 %.
 
-## Trabajo en curso (ramas en el equipo de V, todavía sin subir)
+## 1. Ramas en curso (todas subidas a origin)
 
-### Web, cadena B2c → B2a → B2b (worktree `wt/web-paridad`)
-| Rama | Punta | Issue | Estado |
+### Web: cadena B2c → B2a → B2b
+| Rama | Punta | Issue | Qué falta |
 |---|---|---|---|
-| `feature/web-tokens-marca-textos` (B2c) | `fe1b7f5d` | #242 | Aprobada. Se revirtió el `defaultHidden` global y se cambió a consultas dirigidas. **Falta:** revisar las últimas consultas lentas (heading, login-form, event-form-modal, ArtistDashboardPage, ArtistsPage, PrivacyPage) y verificar con la máquina cargada. |
-| `feature/web-contrato-cuenta` (B2a) | `56664ddd` | #240 | Aprobada con cambios, que ya están aplicados. **Falta:** rebase sobre `develop` `6a6134b5`. El #248 también guarda los tokens al cambiar la clave en la web, así que hay que unir los dos cambios sin duplicarlos. |
-| `feature/web-bandeja-compartir-moneda` (B2b) | `8a082cf9` | #241 | Sin revisar: avisos de obra en la bandeja, URL de compartir y `formatCurrency` "$410.000". |
+| `feature/web-tokens-marca-textos` (B2c) | `fe1b7f5d` | #242 | Ver pasos W1 y W2 |
+| `feature/web-contrato-cuenta` (B2a) | `56664ddd` | #240 | Ver pasos W3 y W4 |
+| `feature/web-bandeja-compartir-moneda` (B2b) | `8a082cf9` | #241 | Ver paso W5 |
 
-### App, cadena B3a → B3b → B3c (worktree `wt/app-paridad`)
-| Rama | Punta | Issue | Estado |
+- **W1 (B2c).** El `defaultHidden: true` global se revirtió en `6d05c12a` porque era un parche: apagaba la
+  comprobación de accesibilidad de todas las pruebas. Después, `fe1b7f5d` cambió las consultas lentas por consultas
+  dirigidas y agregó `src/test/setup.test.ts`, que fija que lo oculto no se encuentra por rol. **Falta:**
+  - revisar las consultas lentas que quedaron en las pruebas de `heading`, `login-form`, `event-form-modal`,
+    `ArtistDashboardPage`, `ArtistsPage` y `PrivacyPage`;
+  - acotarlas con `within(...)`, `getByLabelText` o `getByText(..., { selector })`;
+  - conservar `getByRole` donde el rol es lo que se prueba: botones de acción, diálogos y títulos principales.
+
+  `{ hidden: true }` solo se permite en una consulta puntual y con un comentario. Para encontrar las lentas, usa
+  `vitest run --reporter=verbose` con `slowTestThreshold` en 1000.
+- **W2 (B2c).** Verifica con la máquina cargada, es decir, mientras corre otra suite:
+  - sin fallos por tiempo;
+  - el 100 % en las 4 métricas;
+  - `grep -rn defaultHidden src` solo puede encontrar `setup.test.ts`.
+
+  Antes de los cambios había 726 pruebas y 1841 ramas. Después, rebase de B2c sobre `origin/develop` `6a6134b5`.
+  Abre el PR con `Closes #242`.
+- **W3 (B2a).** Rebase sobre B2c ya rebasada, con `git rebase --onto`. **Hay un conflicto que esperar:** el #248,
+  que ya está en develop (`f618f539` "guardar los tokens nuevos al cambiar la contraseña"), toca lo mismo que B2a
+  hace en `changePassword` y `authStore.setTokens`. Une las dos cosas sin duplicar: los tokens nuevos se guardan una
+  sola vez y se conservan las pruebas de los dos lados.
+- **W4 (B2a).** Revisión ya hecha:
+  - el commit de la clave NIST ya compila solo;
+  - el teléfono usa `/^[0-9 +-]{7,25}$/` y entre 7 y 15 dígitos;
+  - el botón Seguir usa `mutationFn(target)` con `onSuccess(res, target)`, así no escribe en el músico equivocado.
+
+  Comprueba que cada commit compile con `git rebase --exec "npx tsc -b" <base>`. Abre el PR con `Closes #240`.
+- **W5 (B2b), todavía sin revisar.** Hazle la autorrevisión completa de la sección 3.4 de `CLAUDE.md`.
+  - **Qué hace:** los avisos `ARTWORK_APPROVED`, `ARTWORK_PRICE_DROP` y `ARTWORK_REJECTED` en la bandeja, con
+    respaldo para los tipos que no conoce; el enlace para compartir, `<origen del backend>/compartir/obras/<id>/`; y
+    `formatCurrency` con el formato "$410.000" en todos los precios.
+  - **Qué no debe estar:** `ARTWORK_SOLD` en la bandeja.
+  - **Contra qué compararlo:** `services/notification_inbox.py` y `utils/money.py` de develop.
+
+  Abre el PR con `Closes #241`.
+
+### App: cadena B3a → B3b → B3c
+| Rama | Punta | Issue | Qué falta |
 |---|---|---|---|
-| `feature/app-contrato-cuenta` (B3a) | `c0b9ecf7` | #245 | Aprobada. Su último commit (errores sin campo y limpiar solo el campo editado) está sin revisar. |
-| `feature/app-bandeja-compartir-tema-textos` (B3b) | `7efb8e41` | #246 | Aprobada. **Hay que volver a encadenarla** sobre `c0b9ecf7`. |
+| `feature/app-contrato-cuenta` (B3a) | `c0b9ecf7` | #245 | Ya está revisada hasta `a17c18e0`. Falta revisar el último commit: los errores sin campo salen en el aviso y escribir limpia solo el error de ese campo |
+| `feature/app-bandeja-compartir-tema-textos` (B3b) | `7efb8e41` | #246 | Aprobada. **Encadénala de nuevo sobre `c0b9ecf7`** |
 | `feature/app-directorio-artistas` | `353c0787` | #247 | Aprobada |
 | `feature/app-obras-musicales-editar` | `fa9a692c` | #247 | Aprobada |
 | `feature/app-ticket-url` | `f8693aa6` | #247 | Aprobada |
 | `feature/app-subasta-editar-cancelar` | `86e4f264` | #247 | Aprobada |
-| `feature/app-afiche-ia` | `b093c9c4` | #247 | Aprobada con cambios. **Falta:** (1) rellenar solo los campos vacíos, o preguntar antes de reemplazar; (2) enviar la foto como `flyer` al publicar el evento; (3) lanzar una excepción con tipo en lugar de un String. |
+| `feature/app-afiche-ia` | `b093c9c4` | #247 | Ver paso A2 |
 
-Pendientes de toda la cadena de la app:
-- `test/main_test.dart` falla a veces porque google_fonts baja la fuente de la red. Se arregla de raíz.
-- Cuando B2c esté en `develop`, `glosario_test.dart` y `tokens_visuales_test.dart` deben leer los archivos de `docs/`.
+- **A1, `test/main_test.dart`.** Falla a veces porque google_fonts baja la fuente de `fonts.gstatic.com`. Arréglalo
+  de raíz:
+  - pon `GoogleFonts.config.allowRuntimeFetching = false` en `test/flutter_test_config.dart`;
+  - deja la fuente disponible como asset de prueba, o con un respaldo determinista;
+  - ninguna prueba debe tocar la red.
 
-**Orden de fusión:** B2c → B3a y B3b → B2a → B2b → las ramas de B3c, una por PR.
+  Tiene que pasar 10 de 10 veces en paralelo con la suite. Va en un commit `test(mobile)` sobre B3a.
+- **A2, afiche con IA.** Tres cambios, cada uno con sus pruebas:
+  1. `_aplicar` en `publish_event_screen.dart` rellena solo los campos vacíos. Si hay campos con texto que la IA
+     cambiaría, pregunta antes: "¿Reemplazar lo que ya escribiste?".
+  2. Guarda los bytes del afiche y envíalos como `flyer` (multipart) al publicar el evento, si no hay otra imagen.
+     Revisa antes qué acepta el create de eventos en develop.
+  3. `extractFromFlyer` hace `throw` con un String: cámbialo por una excepción con tipo.
+- **A3.** Cuando B2c esté en develop, haz que `glosario_test.dart` y `tokens_visuales_test.dart` lean
+  `../docs/GLOSARIO.md` y `../docs/TOKENS_VISUALES.md` en vez de tener los valores escritos a mano.
+- **A4.** Vuelve a encadenar todo y comprueba con `git merge-base --is-ancestor`. Después corre la suite completa en
+  un worktree limpio sobre la punta. La última cifra fue 2089 pruebas, 11998/11998 líneas, 3688/3688 ramas y
+  analyze sin avisos. Las ramas encadenadas se suben con `git push --force-with-lease` después del rebase.
 
-## Lo que falta después
-| Tarea | Issue | Responsable (propuesta) |
+**Orden de fusión:**
+1. B2c
+2. B3a y B3b
+3. B2a
+4. B2b
+5. Las 5 ramas de B3c, cada una en su PR, en el orden de la tabla
+
+Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
+
+## 2. Lo que sigue después de las cadenas
+| Tarea | Issue | Notas |
 |---|---|---|
-| Subastas completas en la web: crear, editar o cancelar mientras está PENDIENTE, Mis subastas con los 4 estados, Mis pujas e historial | #243 | V |
-| Funciones de la app que faltan en la web: filtros del catálogo, editar y borrar evento, reseñas del músico, vista de lista o calendario, registro de vistas de obra, `ticket_url`, búsqueda de usuarios en el servidor (admin), detalle del pedido, registro de avisos (admin) y "Leer afiche con IA". **Un PR por función.** | #244 | **C**. Empieza desde `develop` cuando B2b esté fusionada; antes, puede leer y planear |
-| `NUM_PROXIES` en el backend, para que los límites de intentos usen la IP real. No depende de nada. | #237 | **C** (se puede tomar ya) |
-| Playwright en los 3 navegadores, sobre `develop` final | — | C o V |
-| Evidencias v7: cifras de las suites, tabla de RF/RNF, capturas en claro y oscuro, y matriz de paridad | — | V |
-| Versión final del documento de grado, y que el backlog cuadre con él | #155 | V |
-| Pruebas en un Android real (#119 #120 #122 #128 #129 #132 #134 #135). El kit no está en el repo: pídelo por solicitud. | — | Quien tenga un Android |
+| Subastas completas en la web: crear, editar o cancelar mientras está PENDIENTE, Mis subastas con sus 4 estados, Mis pujas e historial | #243 | La app ya lo tiene (`feature/app-subasta-editar-cancelar`). Copia su lógica: manda solo lo que cambió y las fechas en UTC con `Z` |
+| Funciones que tiene la app y faltan en la web: filtros del catálogo, editar y borrar evento, reseñas del músico, vista de lista o calendario, registro de vistas de obra, `ticket_url`, búsqueda de usuarios en el servidor (admin), detalle del pedido, registro de avisos (admin) y "Leer afiche con IA" | #244 | **Un PR por función**, desde develop después de B2b |
+| `NUM_PROXIES` en el backend, para que los límites de intentos usen la IP real | #237 | Independiente. Se puede hacer ya |
+| Playwright en los 3 navegadores sobre el develop final | — | Conserva las consultas por rol en la portada y en el panel de administración |
+| Evidencias v7: salidas de las 3 suites con cobertura sobre un commit etiquetado, y la matriz de paridad web/app | — | Guarda las salidas en `evidencias/v7/` de esta rama y avisa a V. El documento lo arma V |
+| Documento de grado final y backlog al día con él | #155 | Lo hace V, porque los archivos no están en el repo. C cierra cada issue con su PR |
+| Pruebas en un Android real (#119 #120 #122 #128 #129 #132 #134 #135) | — | Solo si C tiene un Android. Pide el kit con una solicitud |
 
-Para tomar o cambiar una tarea se crea una solicitud, y V actualiza esta tabla.
-
-## Decisiones ya tomadas (no se vuelven a discutir)
-- **Clave NIST** de 8 a 128 caracteres, sin reglas de composición; el resto lo validan los validadores de Django.
-- **Teléfono** opcional: de 7 a 25 caracteres `[0-9 +-]` y entre 7 y 15 dígitos. Mensaje: "Escribe un teléfono válido (7 a 15 dígitos)".
-- **`ARTWORK_SOLD`** solo se manda por correo. La venta llega a la bandeja por `PAYMENT_WEBHOOK`.
-- **Solo en la web:** el panel de administración. **Restablecer la clave:** con el enlace del correo, o con el código en la app. **El WebSocket** es de solo lectura.
-- **`GESTOR_CULTURAL`** no tiene interfaz.
-- **El enlace para compartir una obra** es `<origen del backend>/compartir/obras/<id>/`.
+## 3. Decisiones ya tomadas (no se vuelven a discutir)
+- **Clave:** regla NIST, de 8 a 128 caracteres y sin composición. El resto lo validan los validadores de Django.
+- **Teléfono:** opcional, de 7 a 25 caracteres `[0-9 +-]` y entre 7 y 15 dígitos. Mensaje: "Escribe un teléfono válido (7 a 15 dígitos)".
+- **`ARTWORK_SOLD`:** solo va por correo. La venta llega a la bandeja por `PAYMENT_WEBHOOK`.
+- **Solo en la web:** el panel de administración. **Restablecer la clave:** con el enlace del correo o con el código en la app. **WebSocket:** de solo lectura.
+- **`GESTOR_CULTURAL`:** sin interfaz.
+- **Compartir una obra:** `<origen del backend>/compartir/obras/<id>/`.
+- **La 1.5.0 tiene que avisar** que las sesiones con un refresh rotado se cierran una vez, y que la 1.4.1 cierra la sesión hasta 30 min después de cambiar la clave. Antes de esa release hay que hacer una prueba de humo con PostgreSQL.
