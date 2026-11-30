@@ -85,7 +85,7 @@ Got dependencies!
 Try `flutter pub outdated` for more information.
 00:00 +0: loading <repo>/narino_mobile/integration_test/integration_test.dart
 Running Gradle task 'assembleDebug'...                          
-WARNING: Your Android app project: app located at: C:\Users\nicky\Documents\PROYECTOS_OCTAVO_SEMESTRE\NARINO_CULTURA\wt\pruebas\narino_mobile\android\app\build.gradle.kts
+WARNING: Your Android app project: app located at: <repo>\narino_mobile\android\app\build.gradle.kts
 applies the Kotlin Gradle Plugin, which will cause build failures in future versions of Flutter. 
 Please migrate your app to Built-in Kotlin using this guide: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-app-developers
 
@@ -152,7 +152,7 @@ The test description was:
   package:flutter_test/src/binding.dart 3081:12                                                                LiveTestWidgetsFlutterBinding.postTest
   ===== asynchronous gap ===========================
   package:stream_channel                                                                                       _GuaranteeSink.add
-  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  <tmp>/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
   
 00:09 +0 -2: Autenticación MO-IN-03: Registro de nuevo usuario navega al home
 00:09 +0 -3: Autenticación MO-IN-03: Registro de nuevo usuario navega al home [E]
@@ -163,14 +163,14 @@ The test description was:
   package:flutter_test/src/widget_tester.dart 184:24                                                           testWidgets.<fn>
   ===== asynchronous gap ===========================
   package:stream_channel                                                                                       _GuaranteeSink.add
-  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  <tmp>/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
   
   'package:flutter_test/src/binding.dart': Failed assertion: line 3081 pos 12: '_pendingFrame == null': is not true.
   dart:core                                                                                                    _AssertionError._throwNew
   package:flutter_test/src/binding.dart 3081:12                                                                LiveTestWidgetsFlutterBinding.postTest
   ===== asynchronous gap ===========================
   package:stream_channel                                                                                       _GuaranteeSink.add
-  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  <tmp>/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
   
 00:09 +0 -3: Funcionalidades autenticadas (setUpAll)
 ✅ Login programático exitoso
@@ -183,14 +183,14 @@ The test description was:
   package:flutter_test/src/widget_tester.dart 184:24                                                           testWidgets.<fn>
   ===== asynchronous gap ===========================
   package:stream_channel                                                                                       _GuaranteeSink.add
-  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  <tmp>/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
   
   'package:flutter_test/src/binding.dart': Failed assertion: line 3081 pos 12: '_pendingFrame == null': is not true.
   dart:core                                                                                                    _AssertionError._throwNew
   package:flutter_test/src/binding.dart 3081:12                                                                LiveTestWidgetsFlutterBinding.postTest
   ===== asynchronous gap ===========================
   package:stream_channel                                                                                       _GuaranteeSink.add
-  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  <tmp>/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
   
 00:10 +0 -4: Funcionalidades autenticadas MO-IN-05: Búsqueda en catálogo filtra por texto
 00:10 +0 -5: Funcionalidades autenticadas MO-IN-05: Búsqueda en catálogo filtra por texto [E]
@@ -201,14 +201,14 @@ The test description was:
   package:flutter_test/src/widget_tester.dart 184:24                                                           testWidgets.<fn>
   ===== asynchronous gap ===========================
   package:stream_channel                                                                                       _GuaranteeSink.add
-  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  <tmp>/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
   
   'package:flutter_test/src/binding.dart': Failed assertion: line 3081 pos 12: '_pendingFrame == null': is not true.
   dart:core                                                                                                    _AssertionError._throwNew
   package:flutter_test/src/binding.dart 3081:12                                                                LiveTestWidgetsFlutterBinding.postTest
   ===== asynchronous gap ===========================
   package:stream_channel                                                                                       _GuaranteeSink.add
-  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  <tmp>/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
   
 00:10 +0 -5: Funcionalidades autenticadas MO-IN-06: Filtro por categoría actualiza el listado
 00:10 +0 -6: Funcionalidades autenticadas MO-IN-06: Filtro por categoría actualiza el listado [E]
@@ -219,14 +219,14 @@ The test description was:
   package:flutter_test/src/widget_tester.dart 184:24                                                           testWidgets.<fn>
   ===== asynchronous gap ===========================
   package:stream_channel                                                                                       _GuaranteeSink.add
-  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  <tmp>/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
   
   'package:flutter_test/src/binding.dart': Failed assertion: line 3081 pos 12: '_pendingFrame == null': is not true.
   dart:core                                                                                                    _AssertionError._throwNew
   package:flutter_test/src/binding.dart 3081:12                                                                LiveTestWidgetsFlutterBinding.postTest
   ===== asynchronous gap ===========================
   package:stream_channel                                                                                       _GuaranteeSink.add
-  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  <tmp>/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
   
 00:10 +0 -6: Funcionalidades autenticadas MO-IN-07: Detalle de obra es accesible desde el catálogo
 00:10 +0 -7: Funcionalidades autenticadas MO-IN-07: Detalle de obra es accesible desde el catálogo [E]
@@ -237,14 +237,14 @@ The test description was:
   package:flutter_test/src/widget_tester.dart 184:24                                                           testWidgets.<fn>
   ===== asynchronous gap ===========================
   package:stream_channel                                                                                       _GuaranteeSink.add
-  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  <tmp>/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
   
   'package:flutter_test/src/binding.dart': Failed assertion: line 3081 pos 12: '_pendingFrame == null': is not true.
   dart:core                                                                                                    _AssertionError._throwNew
   package:flutter_test/src/binding.dart 3081:12                                                                LiveTestWidgetsFlutterBinding.postTest
   ===== asynchronous gap ===========================
   package:stream_channel                                                                                       _GuaranteeSink.add
-  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  <tmp>/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
   
 00:10 +0 -7: Funcionalidades autenticadas MO-IN-08: Marcar/desmarcar favorito en una obra
 00:10 +0 -8: Funcionalidades autenticadas MO-IN-08: Marcar/desmarcar favorito en una obra [E]
@@ -255,14 +255,14 @@ The test description was:
   package:flutter_test/src/widget_tester.dart 184:24                                                           testWidgets.<fn>
   ===== asynchronous gap ===========================
   package:stream_channel                                                                                       _GuaranteeSink.add
-  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  <tmp>/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
   
   'package:flutter_test/src/binding.dart': Failed assertion: line 3081 pos 12: '_pendingFrame == null': is not true.
   dart:core                                                                                                    _AssertionError._throwNew
   package:flutter_test/src/binding.dart 3081:12                                                                LiveTestWidgetsFlutterBinding.postTest
   ===== asynchronous gap ===========================
   package:stream_channel                                                                                       _GuaranteeSink.add
-  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  <tmp>/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
   
 00:10 +0 -8: Funcionalidades autenticadas MO-IN-09: Agregar obra al carrito desde el detalle
 00:10 +0 -9: Funcionalidades autenticadas MO-IN-09: Agregar obra al carrito desde el detalle [E]
@@ -273,14 +273,14 @@ The test description was:
   package:flutter_test/src/widget_tester.dart 184:24                                                           testWidgets.<fn>
   ===== asynchronous gap ===========================
   package:stream_channel                                                                                       _GuaranteeSink.add
-  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  <tmp>/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
   
   'package:flutter_test/src/binding.dart': Failed assertion: line 3081 pos 12: '_pendingFrame == null': is not true.
   dart:core                                                                                                    _AssertionError._throwNew
   package:flutter_test/src/binding.dart 3081:12                                                                LiveTestWidgetsFlutterBinding.postTest
   ===== asynchronous gap ===========================
   package:stream_channel                                                                                       _GuaranteeSink.add
-  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  <tmp>/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
   
 00:10 +0 -9: Funcionalidades autenticadas MO-IN-10: Carrito de compras es accesible desde la Tienda
 00:10 +0 -10: Funcionalidades autenticadas MO-IN-10: Carrito de compras es accesible desde la Tienda [E]
@@ -291,14 +291,14 @@ The test description was:
   package:flutter_test/src/widget_tester.dart 184:24                                                           testWidgets.<fn>
   ===== asynchronous gap ===========================
   package:stream_channel                                                                                       _GuaranteeSink.add
-  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  <tmp>/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
   
   'package:flutter_test/src/binding.dart': Failed assertion: line 3081 pos 12: '_pendingFrame == null': is not true.
   dart:core                                                                                                    _AssertionError._throwNew
   package:flutter_test/src/binding.dart 3081:12                                                                LiveTestWidgetsFlutterBinding.postTest
   ===== asynchronous gap ===========================
   package:stream_channel                                                                                       _GuaranteeSink.add
-  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  <tmp>/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
   
 00:11 +0 -10: Funcionalidades autenticadas MO-IN-11: Listado de eventos culturales carga desde el backend
 00:11 +0 -11: Funcionalidades autenticadas MO-IN-11: Listado de eventos culturales carga desde el backend [E]
@@ -309,14 +309,14 @@ The test description was:
   package:flutter_test/src/widget_tester.dart 184:24                                                           testWidgets.<fn>
   ===== asynchronous gap ===========================
   package:stream_channel                                                                                       _GuaranteeSink.add
-  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  <tmp>/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
   
   'package:flutter_test/src/binding.dart': Failed assertion: line 3081 pos 12: '_pendingFrame == null': is not true.
   dart:core                                                                                                    _AssertionError._throwNew
   package:flutter_test/src/binding.dart 3081:12                                                                LiveTestWidgetsFlutterBinding.postTest
   ===== asynchronous gap ===========================
   package:stream_channel                                                                                       _GuaranteeSink.add
-  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  <tmp>/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
   
 00:11 +0 -11: Funcionalidades autenticadas MO-IN-12: Detalle de evento es accesible desde la agenda
 00:11 +0 -12: Funcionalidades autenticadas MO-IN-12: Detalle de evento es accesible desde la agenda [E]
@@ -327,14 +327,14 @@ The test description was:
   package:flutter_test/src/widget_tester.dart 184:24                                                           testWidgets.<fn>
   ===== asynchronous gap ===========================
   package:stream_channel                                                                                       _GuaranteeSink.add
-  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  <tmp>/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
   
   'package:flutter_test/src/binding.dart': Failed assertion: line 3081 pos 12: '_pendingFrame == null': is not true.
   dart:core                                                                                                    _AssertionError._throwNew
   package:flutter_test/src/binding.dart 3081:12                                                                LiveTestWidgetsFlutterBinding.postTest
   ===== asynchronous gap ===========================
   package:stream_channel                                                                                       _GuaranteeSink.add
-  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  <tmp>/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
   
 00:11 +0 -12: Funcionalidades autenticadas MO-IN-13: Listado de subastas activas carga desde el backend
 00:11 +0 -13: Funcionalidades autenticadas MO-IN-13: Listado de subastas activas carga desde el backend [E]
@@ -345,14 +345,14 @@ The test description was:
   package:flutter_test/src/widget_tester.dart 184:24                                                           testWidgets.<fn>
   ===== asynchronous gap ===========================
   package:stream_channel                                                                                       _GuaranteeSink.add
-  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  <tmp>/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
   
   'package:flutter_test/src/binding.dart': Failed assertion: line 3081 pos 12: '_pendingFrame == null': is not true.
   dart:core                                                                                                    _AssertionError._throwNew
   package:flutter_test/src/binding.dart 3081:12                                                                LiveTestWidgetsFlutterBinding.postTest
   ===== asynchronous gap ===========================
   package:stream_channel                                                                                       _GuaranteeSink.add
-  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  <tmp>/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
   
 00:11 +0 -13: Funcionalidades autenticadas MO-IN-14: Perfil propio muestra nombre de usuario
 00:11 +0 -14: Funcionalidades autenticadas MO-IN-14: Perfil propio muestra nombre de usuario [E]
@@ -363,14 +363,14 @@ The test description was:
   package:flutter_test/src/widget_tester.dart 184:24                                                           testWidgets.<fn>
   ===== asynchronous gap ===========================
   package:stream_channel                                                                                       _GuaranteeSink.add
-  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  <tmp>/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
   
   'package:flutter_test/src/binding.dart': Failed assertion: line 3081 pos 12: '_pendingFrame == null': is not true.
   dart:core                                                                                                    _AssertionError._throwNew
   package:flutter_test/src/binding.dart 3081:12                                                                LiveTestWidgetsFlutterBinding.postTest
   ===== asynchronous gap ===========================
   package:stream_channel                                                                                       _GuaranteeSink.add
-  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  <tmp>/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
   
 00:11 +0 -14: Funcionalidades autenticadas MO-IN-15: Centro de notificaciones es accesible
 00:11 +0 -15: Funcionalidades autenticadas MO-IN-15: Centro de notificaciones es accesible [E]
@@ -381,14 +381,14 @@ The test description was:
   package:flutter_test/src/widget_tester.dart 184:24                                                           testWidgets.<fn>
   ===== asynchronous gap ===========================
   package:stream_channel                                                                                       _GuaranteeSink.add
-  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  <tmp>/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
   
   'package:flutter_test/src/binding.dart': Failed assertion: line 3081 pos 12: '_pendingFrame == null': is not true.
   dart:core                                                                                                    _AssertionError._throwNew
   package:flutter_test/src/binding.dart 3081:12                                                                LiveTestWidgetsFlutterBinding.postTest
   ===== asynchronous gap ===========================
   package:stream_channel                                                                                       _GuaranteeSink.add
-  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  <tmp>/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
   
 00:11 +0 -15: Funcionalidades autenticadas MO-IN-16: Cierre de sesión regresa a la pantalla de login
 00:11 +0 -16: Funcionalidades autenticadas MO-IN-16: Cierre de sesión regresa a la pantalla de login [E]
@@ -399,14 +399,14 @@ The test description was:
   package:flutter_test/src/widget_tester.dart 184:24                                                           testWidgets.<fn>
   ===== asynchronous gap ===========================
   package:stream_channel                                                                                       _GuaranteeSink.add
-  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  <tmp>/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
   
   'package:flutter_test/src/binding.dart': Failed assertion: line 3081 pos 12: '_pendingFrame == null': is not true.
   dart:core                                                                                                    _AssertionError._throwNew
   package:flutter_test/src/binding.dart 3081:12                                                                LiveTestWidgetsFlutterBinding.postTest
   ===== asynchronous gap ===========================
   package:stream_channel                                                                                       _GuaranteeSink.add
-  c:/Users/nicky/AppData/Local/Temp/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
+  <tmp>/flutter_tools.71ccbbfc/flutter_test_listener.7b9b4e90/listener.dart 56:22  main.<fn>
   
 00:11 +0 -16: Funcionalidades autenticadas (tearDownAll)
 00:11 +0 -16: (tearDownAll)
