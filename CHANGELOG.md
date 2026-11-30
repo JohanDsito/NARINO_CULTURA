@@ -5,6 +5,56 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+## [1.5.0] — 2026-11-30
+
+La web y la app quedan iguales frente al mismo backend: las 52 funciones de la matriz de paridad están en los dos clientes o, por decisión, solo en uno (la administración, en la web). Incluye todo lo de la 1.4.1, que no llegó a desplegarse. **Hay cuatro migraciones** (ver Despliegue).
+
+### Web
+
+- **Subastas completas** (#254): crear, editar y cancelar mientras está en revisión, historial de pujas del servidor, y "Mis subastas" y "Mis pujas".
+- **Administración:** aprobar o rechazar subastas en `/admin/auctions` (#233), registro de avisos (#268) y búsqueda de usuarios en el servidor (#271).
+- **Cuenta:** cambio de contraseña en el perfil (#233), con el contrato común de la clave (NIST, de 8 a 128) y los tokens nuevos (#250).
+- **Eventos:** editar y borrar el evento propio en revisión (#259), lista y calendario (#265), "Comprar entradas" solo con enlaces http(s) (#255) y leer el afiche con IA (#270).
+- **Obras y músicos:** compartir obra (#233, #252), filtros del catálogo (#262), reseñas de músicos (#261), conteo de vistas de obras musicales (#269) y detalle de pedido (#266).
+- Tokens visuales, marca y textos iguales a la app (#249).
+
+### App
+
+- **Cuenta:** el contrato común de registro y clave, y "Tengo un código" para restablecerla (#251).
+- **Eventos:** crear con afiche y leerlo con IA (#272), comprar entradas (#263) y editar o borrar el evento propio en revisión (#293).
+- **Subastas:** editar y cancelar mientras está en revisión (#267).
+- **Músicos y artistas:** editar y borrar obras musicales (#260), registrar sus vistas (#294) y directorio de artistas (#257).
+- Bandeja con todos los tipos de aviso, compartir obra, precio "$410.000" con el redondeo del backend y textos del glosario (#256, #258, #276).
+
+### Backend
+
+- **Avisos a seguidores** (#234), solo en la bandeja: obra o subasta aprobada de un artista que sigues, postores que no ganaron una subasta y bajada de precio de una obra en favoritos.
+- `ticket_url` en los eventos (#235), contrato común de la cuenta (#236) y página para compartir obras (#238).
+- **Seguridad** (#248): los hallazgos de severidad media de la auditoría. Los límites de intentos usan la IP real detrás del proxy de Railway (`NUM_PROXIES`, 1 por defecto; #253 y #264).
+
+### Calidad
+
+- Revisión de código de la web y de la app, sin cambiar el comportamiento: piezas compartidas y los mismos patrones de diseño en los dos clientes (#273 a #290).
+- Las corridas de `develop` y `main` ya no se cancelan entre sí (#291).
+- **Pruebas** (etiqueta `evidencias-v8`):
+  - backend: 1121, con 100 % de cobertura con ramas;
+  - web: 944, con 100 % en las 4 métricas;
+  - app: 2212, con 100 % en líneas y ramas y sin omitidas;
+  - e2e: 8 de 8 en Chromium y 24 de 24 en Chromium, Firefox y WebKit.
+
+### Despliegue
+
+- **Migraciones** (producción estaba en la 1.4.0):
+  - `marketplace/0006` y `users/0003`, de la 1.4.1.
+  - `events/0006_event_ticket_url`.
+  - `marketplace/0007_ordenes_de_subasta_sin_plazo`: **cambia datos.** Las órdenes de subasta pendientes sin plazo que no son la orden de pago de una subasta se vuelven compras directas con plazo de 2 horas desde su creación, y la tarea de vencimiento las libera. Las que sí son de una subasta reciben 48 horas.
+- **El worker espera a que `web` termine `migrate`.** Después del despliegue hay que revisar que el worker esté vivo.
+- **Comprobar después:**
+  - la raíz responde `"version": "1.5.0"`;
+  - `/health/` responde 200;
+  - el registro funciona con correo y consentimiento.
+- **APK:** la `1.5.0+6` se genera en la CI de la app.
+
 ### Limpieza del repositorio
 
 - **App:** se quitaron las 8 rutas que el backend no tiene (cambio de correo, sesiones activas, cancelar subasta, recomendaciones y estadísticas de IA, preferencias de avisos de eventos) y todo lo que solo existía para ellas: pantallas, proveedores, repositorios y pruebas.
