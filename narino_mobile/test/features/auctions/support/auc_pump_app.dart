@@ -30,7 +30,9 @@ Future<void> aucPumpApp(
           builder: (_, __) =>
               pushed ? const Scaffold(body: Text('inicio')) : home),
       GoRoute(path: '/aqui', builder: (_, __) => home),
+      GoRoute(path: '/auctions', builder: (_, s) => stub(s)),
       GoRoute(path: '/auctions/history', builder: (_, s) => stub(s)),
+      GoRoute(path: '/auctions/:id/edit', builder: (_, s) => stub(s)),
       GoRoute(path: '/auctions/new', builder: (_, s) => stub(s)),
       GoRoute(path: '/auctions/:id', builder: (_, s) => stub(s)),
       GoRoute(path: '/artworks/:id', builder: (_, s) => stub(s)),

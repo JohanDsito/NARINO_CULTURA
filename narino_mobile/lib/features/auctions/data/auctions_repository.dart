@@ -56,6 +56,32 @@ class AuctionsRepository {
     }
   }
 
+  Future<AuctionModel> updateAuction({
+    required String id,
+    required double precioBase,
+    DateTime? fechaInicio,
+    DateTime? fechaFin,
+  }) async {
+    try {
+      return AuctionModel.fromJson(await _service.updateAuction(
+        id: id,
+        precioBase: precioBase,
+        fechaInicio: fechaInicio,
+        fechaFin: fechaFin,
+      ));
+    } on DioException catch (e) {
+      throw _err(e);
+    }
+  }
+
+  Future<void> cancelAuction(String id) async {
+    try {
+      await _service.deleteAuction(id);
+    } on DioException catch (e) {
+      throw _err(e);
+    }
+  }
+
   Future<void> bid({required String auctionId, required double monto}) async {
     try {
       await _service.bid(auctionId: auctionId, monto: monto);

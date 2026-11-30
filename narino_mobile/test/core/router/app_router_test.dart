@@ -9,6 +9,7 @@ import 'package:narino_cultura/core/router/app_router.dart';
 import 'package:narino_cultura/core/router/main_shell.dart';
 import 'package:narino_cultura/core/theme/app_theme.dart';
 import 'package:narino_cultura/features/auth/presentation/providers/auth_guard_provider.dart';
+import 'package:narino_cultura/features/auctions/domain/auction_model.dart';
 import 'package:narino_cultura/features/musicians/domain/musical_work_model.dart';
 import 'package:narino_cultura/shared/widgets/design/design.dart';
 
@@ -207,6 +208,36 @@ void main() {
               id: 'w1', title: 'Mi obra', createdAt: DateTime(2025, 1, 1)));
       await cobdAsentar(tester, pasos: 12);
       expect(ruta(r), '/musicians/works/w1/edit');
+    });
+
+    testWidgets('editar una subasta recibe la subasta por extra', (tester) async {
+      conSesion();
+      final r = await abrir(tester);
+      r.go('/auctions/a1/edit',
+          extra: AuctionModel(
+            id: 'a1',
+            obraId: 'o1',
+            obraTitulo: 'Obra',
+            artistaNombre: 'Ana',
+            imagenUrl: null,
+            precioBase: 1000,
+            precioActual: 1000,
+            totalPujas: 0,
+            fechaInicio: DateTime(2030, 1, 1),
+            fechaCierre: DateTime(2030, 1, 8),
+            estado: 'pendiente',
+            ganadorNombre: null,
+            ultimasPujas: const [],
+          ));
+      await cobdAsentar(tester, pasos: 12);
+      expect(ruta(r), '/auctions/a1/edit');
+    });
+
+    testWidgets('editar una subasta sin la subasta vuelve a Subastas',
+        (tester) async {
+      conSesion();
+      final r = await abrir(tester);
+      expect(await ir(tester, r, '/auctions/a1/edit'), '/auctions');
     });
 
     testWidgets('editar una obra musical sin la obra vuelve a Músicos',

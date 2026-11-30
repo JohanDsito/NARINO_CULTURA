@@ -4,6 +4,7 @@ import '../../core/network/session_expiry.dart';
 import '../../core/utils/storage_utils.dart';
 import '../../features/auctions/presentation/screens/auctions_screen.dart';
 import '../../features/auctions/presentation/screens/auction_detail_screen.dart';
+import '../../features/auctions/domain/auction_model.dart';
 import '../../features/auctions/presentation/screens/auction_history_screen.dart';
 import '../../features/auctions/presentation/screens/create_auction_screen.dart';
 import '../../features/auth/presentation/providers/auth_guard_provider.dart';
@@ -215,6 +216,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/auctions/history',
             builder: (_, __) => const AuctionHistoryScreen(),
+          ),
+          GoRoute(
+            path: '/auctions/:id/edit',
+            // La subasta llega por `extra`; sin ella (enlace directo) no hay qué editar.
+            redirect: (_, state) =>
+                state.extra is AuctionModel ? null : '/auctions',
+            builder: (_, state) =>
+                CreateAuctionScreen(subasta: state.extra as AuctionModel),
           ),
           GoRoute(
             path: '/auctions/:id',

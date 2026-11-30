@@ -2,15 +2,18 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/providers/user_role_provider.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/nc_theme.dart';
 import '../../../../shared/widgets/design/design.dart';
+import '../../../../shared/widgets/dialogs/confirmar_accion.dart';
 import '../../data/auction_ws_client.dart';
 import '../../domain/auction_bid_model.dart';
 import '../../domain/auction_model.dart';
 import '../providers/auctions_provider.dart';
 import '../widgets/subasta_ui.dart';
+import 'auction_detail_screen/acciones_pendiente.dart';
 import 'auction_detail_screen/avisos_subasta.dart';
 import 'auction_detail_screen/barra_puja.dart';
 import 'auction_detail_screen/marcador_subasta.dart';
@@ -40,6 +43,7 @@ class _AuctionDetailScreenState extends ConsumerState<AuctionDetailScreen> {
   AuctionModel? _auction;
   bool _isLoading = true;
   bool _isBidding = false;
+  bool _isCancelling = false;
   String? _error;
 
   /// Pujas recibidas en vivo desde que se abrió la pantalla (resalta la última).
@@ -187,6 +191,43 @@ class _AuctionDetailScreenState extends ConsumerState<AuctionDetailScreen> {
     }
   }
 
+  // ─── Editar o cancelar (solo PENDIENTE) ──────────────────────────────────
+
+  Future<void> _editar() async {
+    final contenedor = ProviderScope.containerOf(context, listen: false);
+    await context.push('/auctions/${widget.auctionId}/edit', extra: _auction);
+    // "Mis subastas" debe mostrar el precio nuevo (aunque se haya salido de la pantalla).
+    contenedor.invalidate(auctionHistoryProvider);
+    if (mounted) await _load();
+  }
+
+  Future<void> _cancelar() async {
+    final ok = await confirmarAccion(
+      context,
+      titulo: '¿Cancelar esta subasta?',
+      mensaje: 'Se borra de la lista y tu obra sigue disponible. Después '
+          'puedes abrir otra subasta cuando quieras.',
+      cancelar: 'Mantenerla',
+      confirmar: 'Sí, cancelar',
+      peligro: true,
+    );
+    if (!ok || !mounted) return;
+    setState(() => _isCancelling = true);
+    try {
+      await ref.read(auctionsRepositoryProvider).cancelAuction(widget.auctionId);
+      if (!mounted) return;
+      ref.invalidate(auctionHistoryProvider);
+      ref.read(auctionsProvider.notifier).loadActive();
+      _snack('Subasta cancelada.');
+      context.go('/auctions');
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isCancelling = false);
+        _snack(e.toString());
+      }
+    }
+  }
+
   void _snack(String m) => ScaffoldMessenger.of(context)
     ..clearSnackBars()
     ..showSnackBar(SnackBar(content: Text(m)));
@@ -266,7 +307,13 @@ class _AuctionDetailScreenState extends ConsumerState<AuctionDetailScreen> {
               loading: _isBidding,
               onPujar: _placeBid,
             )
-          : null,
+          : (soyVendedor && fase == FaseSubasta.pendiente
+              ? AccionesSubastaPendiente(
+                  onEditar: _editar,
+                  onCancelar: _cancelar,
+                  cancelando: _isCancelling,
+                )
+              : null),
     );
   }
 }

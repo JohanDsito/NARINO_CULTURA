@@ -139,11 +139,37 @@ class AuctionsService {
       data: {
         'artwork': obraId,
         'base_price': precioBase,
-        'starts_at': startsAt.toIso8601String(),
-        'ends_at': endsAt.toIso8601String(),
+        'starts_at': startsAt.toUtc().toIso8601String(),
+        'ends_at': endsAt.toUtc().toIso8601String(),
       },
     );
     return (r.data as Map).cast<String, dynamic>();
+  }
+
+  /// Edita una subasta PENDIENTE (`PATCH auctions/{id}/`). La obra no se cambia.
+  /// Solo viaja lo que cambió: sin [fechaInicio] ni [fechaFin] el cuerpo es solo
+  /// `base_price`. Las fechas van en UTC (con zona), no como hora local sin zona.
+  Future<Map<String, dynamic>> updateAuction({
+    required String id,
+    required double precioBase,
+    DateTime? fechaInicio,
+    DateTime? fechaFin,
+  }) async {
+    final r = await _dio.patch(
+      '${ApiConstants.auctions}$id/',
+      data: {
+        'base_price': precioBase,
+        if (fechaInicio != null)
+          'starts_at': fechaInicio.toUtc().toIso8601String(),
+        if (fechaFin != null) 'ends_at': fechaFin.toUtc().toIso8601String(),
+      },
+    );
+    return (r.data as Map).cast<String, dynamic>();
+  }
+
+  /// Cancela una subasta PENDIENTE (`DELETE auctions/{id}/`).
+  Future<void> deleteAuction(String id) async {
+    await _dio.delete('${ApiConstants.auctions}$id/');
   }
 
   Future<Map<String, dynamic>> bid({
