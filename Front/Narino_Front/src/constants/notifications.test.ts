@@ -21,6 +21,7 @@ describe('notificationType', () => {
         'EVENT_REMINDER',
         'ORDER_RESERVATION_EXPIRED',
         'PAYMENT_WEBHOOK',
+        'PROFILE_REMINDER',
       ].sort(),
     )
     expect(notificationType('ARTWORK_SOLD').label).toBe('Aviso')
@@ -28,6 +29,7 @@ describe('notificationType', () => {
 
   it('devuelve etiqueta e ícono conocidos o uno genérico', () => {
     expect(notificationType('ARTWORK_PRICE_DROP').label).toBe('Bajada de precio')
+    expect(notificationType('PROFILE_REMINDER').label).toBe('Recordatorio de perfil')
     expect(notificationType('ARTWORK_APPROVED').icon).toBe(NOTIFICATION_TYPES.ARTWORK_APPROVED.icon)
     expect(notificationType('INVENTADO')).toEqual({ label: 'Aviso', icon: Bell })
   })

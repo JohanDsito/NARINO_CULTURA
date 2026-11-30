@@ -28,6 +28,8 @@ El **plural** es el que se usa en las pestañas y los filtros.
 | Recomendación | POPULAR | Popular esta semana | — |
 | Recomendación | EVENT_TYPE | Por tus eventos | — |
 | Recomendación | UPCOMING | Próximamente | — |
+| Perfil | INDIVIDUAL | Creador individual | — |
+| Perfil | TALLER | Taller o agrupación | — |
 
 ## Notas
 
@@ -38,3 +40,13 @@ El **plural** es el que se usa en las pestañas y los filtros.
   galería del teléfono) ni «Portafolio» (en la web es la pestaña de las obras del perfil). Tipos: IMAGEN se muestra
   como «Foto» y VIDEO como «Video».
 - Recomendación: el motivo que acompaña cada obra o evento recomendado (RF31). Un motivo que el cliente no conoce se muestra como «Recomendado».
+- Perfil: el tipo de perfil del artista (RF41). Un «Taller o agrupación» lista a sus **colaboradores**, cada uno con su
+  oficio y, si tiene perfil, con el enlace a él. Un tipo que el cliente no conoce se muestra como «Creador individual».
+- **«Oficios y servicios»** (RF42): lo que el creador ofrece además de su disciplina, como «Talla en madera» o
+  «Costura de trajes». Se ven como etiquetas en el perfil y el directorio los encuentra al buscar.
+- **«Respaldo de Corpocarnaval»** (RF43): la insignia que solo un administrador pone o quita. Se escribe igual en la
+  insignia y en el botón del administrador («Marcar respaldo» / «Quitar respaldo»).
+- **«Contacto profesional»** (RF44): el correo y el teléfono que el artista publica en su perfil, distintos de los de
+  su cuenta.
+- **«Mantén tu perfil al día»** (RF40): el aviso que llega cuando el perfil lleva 30 días sin novedades. En la lista
+  de avisos su tipo se llama «Recordatorio de perfil».

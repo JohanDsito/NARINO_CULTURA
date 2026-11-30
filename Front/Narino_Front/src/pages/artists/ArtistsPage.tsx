@@ -7,6 +7,7 @@ import { listMusicians } from '@/api/musicians.api'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { PageShell } from '@/components/layout/page-shell'
+import { ENDORSEMENT_LABEL } from '@/constants/labels'
 import { ROUTES } from '@/constants/routes'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 
@@ -63,7 +64,7 @@ export default function ArtistsPage() {
           />
           <input
             type="search"
-            placeholder="Buscar por nombre, disciplina o ciudad…"
+            placeholder="Buscar por nombre, disciplina, ciudad u oficio…"
             aria-label="Buscar artistas"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -128,8 +129,10 @@ export default function ArtistsPage() {
                         {artist.followers_count}{' '}
                         {artist.followers_count === 1 ? 'seguidor' : 'seguidores'}
                       </span>
-                      {artist.is_public && (
-                        <Badge variant="selva" className="text-[10px]">Público</Badge>
+                      {artist.is_endorsed ? (
+                        <Badge variant="oro" className="text-[10px]">{ENDORSEMENT_LABEL}</Badge>
+                      ) : (
+                        artist.is_public && <Badge variant="selva" className="text-[10px]">Público</Badge>
                       )}
                     </div>
                   </div>

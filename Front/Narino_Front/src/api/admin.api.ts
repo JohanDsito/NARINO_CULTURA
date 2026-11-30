@@ -130,6 +130,15 @@ export async function deleteAdminUser(uuid: string): Promise<void> {
 
 // ── Artworks ──────────────────────────────────────────────────────────────────
 
+/** RF43: marca o quita el respaldo de Corpocarnaval de un perfil de artista. */
+export async function setArtistEndorsement(
+  slug: string,
+  endorsed: boolean,
+): Promise<{ slug: string; is_endorsed: boolean; endorsed_at: string | null }> {
+  const { data } = await axiosInstance.put(`/api/v1/admin/artists/${slug}/endorsement/`, { endorsed })
+  return data
+}
+
 export async function getPendingArtworks(): Promise<PendingArtwork[]> {
   const { data } = await axiosInstance.get<PendingArtwork[]>('/api/v1/admin/artworks/pending/')
   return data
