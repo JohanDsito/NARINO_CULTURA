@@ -27,13 +27,14 @@ Revisado el 2026-11-30, con producción en la **1.8.0**.
 
 ## 1. Antes del día (preparación, unas 2 horas)
 
-**Confirmar (lo más importante):**
-- [ ] **Wompi en producción: ¿pruebas o dinero real?** En Railway, en el servicio de la API, ve a Variables y mira
-  `WOMPI_PUBLIC_KEY`. Si empieza con `pub_test_` es el entorno de pruebas.
-  - En pruebas, la T5 se hace completa: se paga con la tarjeta de prueba de la documentación de Wompi y la orden queda
-    pagada.
-  - Si empieza con `pub_prod_`, o no se puede confirmar, la T5 llega **solo hasta la pantalla de pago** y no se paga.
-    Se marca la variante en el formato.
+**Wompi: confirmado en modo de pruebas.** Valery lo verificó el 30-nov: `WOMPI_PUBLIC_KEY` de producción empieza con
+`pub_test_`. **La T5 se hace completa:** el participante paga con la tarjeta de prueba y la orden queda pagada, que es el
+criterio de la Tabla 38. No se cobra dinero real.
+- Tarjeta de prueba **aprobada**, según la documentación de Wompi: `4242 4242 4242 4242`, cualquier fecha futura,
+  cualquier CVC de 3 dígitos y cualquier nombre. Pruébala en el ensayo general.
+- En el formato se marca «Pago de prueba».
+
+**Confirmar:**
 - [ ] Abrir `https://narinocultura-production.up.railway.app/health/`: tiene que decir `"status": "ok"`.
 - [ ] En `https://narinocultura-production.up.railway.app/api/schema/?format=json` debe aparecer `"version": "1.8.0"`.
 
@@ -99,8 +100,7 @@ Cada sesión dura unos **40 minutos**. Hay un mensaje modelo para invitar en la 
 7. **Fotos**, solo si las autorizó: 2 o 3 de la sesión, sin datos personales en la pantalla. Van en la Figura 53 del
    documento.
 8. Al terminar:
-   - cancela la orden de la T5, si no se pagó;
-   - anota qué orden fue;
+   - anota qué orden de la T5 se pagó con la tarjeta de prueba, para no confundirla con una venta real;
    - cierra la sesión de la app.
 
 **Avisos de la 1.8.0:**
