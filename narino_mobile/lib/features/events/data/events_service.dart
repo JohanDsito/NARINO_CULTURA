@@ -63,6 +63,39 @@ class EventsService {
     return (r.data as Map).cast<String, dynamic>();
   }
 
+  /// `PATCH events/{id}/` con solo los campos que cambiaron. Con la foto de un afiche nuevo va en multipart, con
+  /// la foto en `flyer`.
+  Future<Map<String, dynamic>> updateEvent(
+    String id,
+    Map<String, String> cambios, {
+    List<int>? flyerBytes,
+    String? flyerNombre,
+  }) async {
+    final conFoto = flyerBytes != null && flyerBytes.isNotEmpty;
+    final r = await _dio.patch(
+      ApiConstants.eventDetail.replaceFirst('{id}', id),
+      data: conFoto
+          ? FormData.fromMap({
+              ...cambios,
+              'flyer': MultipartFile.fromBytes(flyerBytes,
+                  filename: flyerNombre ?? 'afiche.jpg'),
+            })
+          : cambios,
+      options: conFoto
+          ? Options(
+              contentType: 'multipart/form-data',
+              sendTimeout: const Duration(seconds: 60),
+            )
+          : null,
+    );
+    return r.data as Map<String, dynamic>;
+  }
+
+  /// `DELETE events/{id}/`.
+  Future<void> deleteEvent(String id) async {
+    await _dio.delete(ApiConstants.eventDetail.replaceFirst('{id}', id));
+  }
+
   Future<Map<String, dynamic>> publishEvent({
     required String nombre,
     required String tipo,

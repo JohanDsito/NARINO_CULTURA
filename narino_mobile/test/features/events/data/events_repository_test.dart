@@ -147,6 +147,60 @@ void main() {
     });
   });
 
+  group('updateEvent', () {
+    test('reenvía los cambios y la foto, y mapea el evento guardado', () async {
+      when(() => service.updateEvent('1', {'title': 'Nuevo'},
+              flyerBytes: [1], flyerNombre: 'a.png'))
+          .thenAnswer((_) async => {..._eventJson(), 'title': 'Nuevo'});
+
+      final e = await repo.updateEvent('1', {'title': 'Nuevo'},
+          flyerBytes: [1], flyerNombre: 'a.png');
+
+      expect(e.nombre, 'Nuevo');
+    });
+
+    test('muestra el motivo del servidor (evento ya publicado)', () async {
+      when(() => service.updateEvent('1', any())).thenThrow(_httpError(400,
+          data: {
+            'non_field_errors': [
+              'Solo puedes editar tus eventos mientras están en revisión.'
+            ]
+          }));
+
+      await expectLater(repo.updateEvent('1', {'title': 'X'}),
+          throwsA('Solo puedes editar tus eventos mientras están en revisión.'));
+    });
+
+    test('un 404 dice que el evento ya no existe y un 401 pide iniciar sesión',
+        () async {
+      when(() => service.updateEvent('1', any())).thenThrow(_httpError(404));
+      await expectLater(repo.updateEvent('1', {'title': 'X'}),
+          throwsA('Este evento ya no existe.'));
+
+      when(() => service.updateEvent('1', any())).thenThrow(_httpError(401));
+      await expectLater(repo.updateEvent('1', {'title': 'X'}),
+          throwsA('Inicia sesión para continuar.'));
+    });
+  });
+
+  group('deleteEvent', () {
+    test('llama al servicio sin lanzar error en caso de éxito', () async {
+      when(() => service.deleteEvent('1')).thenAnswer((_) async {});
+
+      await repo.deleteEvent('1');
+
+      verify(() => service.deleteEvent('1')).called(1);
+    });
+
+    test('un 403 muestra el mensaje del servidor', () async {
+      when(() => service.deleteEvent('1')).thenThrow(_httpError(403,
+          data: {'detail': 'No tienes permiso para realizar esta acción.'}));
+
+      await expectLater(repo.deleteEvent('1'),
+          throwsA('No tienes permiso para realizar esta acción.'));
+    });
+  });
+
   group('publishEvent', () {
     test('reenvía imageUrl al servicio cuando se proporciona', () async {
       when(() => service.publishEvent(

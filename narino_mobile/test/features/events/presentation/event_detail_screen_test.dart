@@ -11,6 +11,7 @@ import 'package:narino_cultura/features/events/presentation/screens/event_detail
 import '../../../support/cobd_canales.dart';
 import '../../../support/cobd_eventos.dart';
 import '../../../support/cobd_harness.dart';
+import '../../../support/desmontable.dart';
 
 void main() {
   late CobdRepoEventos repo;
@@ -391,6 +392,128 @@ void main() {
 
       expect(find.text('Sin conexión.'), findsOneWidget);
       expect(find.text('Inscrito · Cancelar inscripción'), findsOneWidget);
+    });
+  });
+
+  group('EventDetailView organizador', () {
+    Future<void> abrirComo(WidgetTester tester, EventModel e,
+        {String? miId = 'u-1', ValueNotifier<bool>? visible}) async {
+      cobdPantalla(tester, alto: 2000);
+      await tester.pumpWidget(cobdApp(
+        desmontable(visible ?? ValueNotifier(true), EventDetailView(event: e)),
+        destinos: ['/events', '/events/:id/edit'],
+        overrides: [
+          eventsRepositoryProvider.overrideWithValue(repo),
+          currentUserRoleProvider.overrideWith((ref) async => 'artista'),
+          currentUserIdProvider.overrideWith((ref) async => miId),
+        ],
+      ));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('quien no organiza el evento, o no tiene sesión, no ve las acciones',
+        (tester) async {
+      await abrirComo(tester, cobdEvento(organizadorId: 'otra'));
+      expect(find.text('Borrar evento'), findsNothing);
+
+      await abrirComo(tester, cobdEvento(), miId: null);
+      expect(find.text('Borrar evento'), findsNothing);
+    });
+
+    testWidgets('en revisión puede editarlo o borrarlo', (tester) async {
+      await abrirComo(
+          tester, cobdEvento(organizadorId: 'u-1', publicado: false));
+      expect(
+          find.text(
+              'Este evento es tuyo y está en revisión. Puedes editarlo o borrarlo.'),
+          findsOneWidget);
+      expect(find.text('Editar'), findsOneWidget);
+      expect(find.text('Borrar evento'), findsOneWidget);
+    });
+
+    testWidgets('ya publicado puede borrarlo, pero no editarlo', (tester) async {
+      await abrirComo(tester, cobdEvento(organizadorId: 'u-1'));
+      expect(
+          find.text('Este evento es tuyo. Ya está publicado: puedes borrarlo, '
+              'pero ya no editarlo.'),
+          findsOneWidget);
+      expect(find.text('Editar'), findsNothing);
+      expect(find.text('Borrar evento'), findsOneWidget);
+    });
+
+    testWidgets('Editar abre el formulario con el evento', (tester) async {
+      await abrirComo(tester,
+          cobdEvento(id: '9', organizadorId: 'u-1', publicado: false));
+      await tester.tap(find.text('Editar'));
+      await tester.pumpAndSettle();
+      expect(find.text('DESTINO /events/9/edit'), findsOneWidget);
+      expect(find.textContaining('EXTRA'), findsOneWidget);
+    });
+
+    testWidgets('Borrar pide confirmación y "Mantenerlo" no borra nada',
+        (tester) async {
+      await abrirComo(tester, cobdEvento(organizadorId: 'u-1'));
+      await tester.tap(find.text('Borrar evento'));
+      await tester.pumpAndSettle();
+      expect(find.text('¿Borrar este evento?'), findsOneWidget);
+
+      await tester.tap(find.text('Mantenerlo'));
+      await tester.pumpAndSettle();
+      expect(repo.borrados, isEmpty);
+      expect(find.text('Borrar evento'), findsOneWidget);
+    });
+
+    testWidgets('al confirmar lo borra y vuelve a la agenda', (tester) async {
+      await abrirComo(tester, cobdEvento(id: '9', organizadorId: 'u-1'));
+      await tester.tap(find.text('Borrar evento'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sí, borrar'));
+      await tester.pumpAndSettle();
+
+      expect(repo.borrados, ['9']);
+      expect(find.text('DESTINO /events'), findsOneWidget);
+      expect(find.text('Evento borrado.'), findsOneWidget);
+    });
+
+    testWidgets('si no se puede borrar, lo dice y deja intentarlo otra vez',
+        (tester) async {
+      repo.errorCambio = 'Este evento ya no existe.';
+      await abrirComo(tester, cobdEvento(organizadorId: 'u-1'));
+      await tester.tap(find.text('Borrar evento'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sí, borrar'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Este evento ya no existe.'), findsOneWidget);
+      expect(find.text('Borrar evento'), findsOneWidget);
+      final boton = tester.widget<OutlinedButton>(find.ancestor(
+          of: find.text('Borrar evento'), matching: find.byType(OutlinedButton)));
+      expect(boton.onPressed, isNotNull);
+    });
+
+    testWidgets('mientras borra desactiva los botones; si se sale, no pasa nada',
+        (tester) async {
+      final puerta = Completer<void>();
+      repo.puertaInscripcion = puerta.future;
+      final visible = ValueNotifier(true);
+      await abrirComo(tester, cobdEvento(organizadorId: 'u-1', publicado: false),
+          visible: visible);
+      await tester.tap(find.text('Borrar evento'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sí, borrar'));
+      await tester.pump();
+
+      expect(find.text('Borrando…'), findsOneWidget);
+      final editar = tester.widget<ElevatedButton>(find.ancestor(
+          of: find.text('Editar'), matching: find.byType(ElevatedButton)));
+      expect(editar.onPressed, isNull);
+
+      visible.value = false;
+      await tester.pump();
+      puerta.complete();
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(repo.borrados, hasLength(1));
     });
   });
 }

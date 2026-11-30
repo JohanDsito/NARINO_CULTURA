@@ -18,6 +18,7 @@ import '../../features/auth/presentation/screens/verify_email_pending_screen.dar
 import '../../features/events/presentation/screens/events_screen.dart';
 import '../../features/events/presentation/screens/event_detail_screen.dart';
 import '../../features/events/presentation/screens/publish_event_screen.dart';
+import '../../features/events/domain/event_model.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/marketplace/presentation/screens/marketplace_screen.dart';
 import '../../features/marketplace/presentation/screens/cart_screen.dart';
@@ -236,6 +237,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/events/new',
             builder: (_, __) => const PublishEventScreen(),
+          ),
+          GoRoute(
+            path: '/events/:id/edit',
+            // El evento llega por `extra`; sin él (enlace directo) no hay qué editar.
+            redirect: (_, state) =>
+                state.extra is EventModel ? null : '/events',
+            builder: (_, state) =>
+                PublishEventScreen(evento: state.extra as EventModel),
           ),
           GoRoute(
             path: '/events/:id',

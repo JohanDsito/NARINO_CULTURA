@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -99,6 +101,38 @@ class EventsNotifier extends StateNotifier<EventsState> {
         flyerNombre: flyerNombre,
       );
       state = state.copyWith(events: [nuevo, ...state.events]);
+      return true;
+    } catch (e) {
+      state = state.copyWith(errorMessage: e.toString());
+      return false;
+    }
+  }
+
+  /// Guarda los cambios de un evento propio y recarga la agenda en segundo plano, como la web: si cambió el tipo
+  /// o la fecha, puede que ya no entre en el filtro. Si falla, deja el motivo en `errorMessage` y devuelve `false`.
+  Future<bool> actualizarEvento(
+    String id,
+    Map<String, String> cambios, {
+    List<int>? flyerBytes,
+    String? flyerNombre,
+  }) async {
+    try {
+      await _repo.updateEvent(id, cambios,
+          flyerBytes: flyerBytes, flyerNombre: flyerNombre);
+      unawaited(loadEvents());
+      return true;
+    } catch (e) {
+      state = state.copyWith(errorMessage: e.toString());
+      return false;
+    }
+  }
+
+  /// Borra un evento propio y lo quita de la agenda. Si falla, deja el motivo en `errorMessage` y devuelve `false`.
+  Future<bool> borrarEvento(String id) async {
+    try {
+      await _repo.deleteEvent(id);
+      state = state.copyWith(
+          events: [for (final e in state.events) if (e.id != id) e]);
       return true;
     } catch (e) {
       state = state.copyWith(errorMessage: e.toString());

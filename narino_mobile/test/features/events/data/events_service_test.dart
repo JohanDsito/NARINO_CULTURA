@@ -120,6 +120,44 @@ void main() {
     expect(http.de('DELETE', '/api/v1/events/7/register/'), hasLength(1));
   });
 
+  group('updateEvent', () {
+    test('manda PATCH con solo los cambios, como JSON', () async {
+      http.on('PATCH', '/api/v1/events/7/', body: {'id': 7});
+
+      final r = await service.updateEvent('7', {'title': 'Nuevo'});
+
+      expect(r['id'], 7);
+      final o = http.de('PATCH', '/api/v1/events/7/').single;
+      expect(o.data, {'title': 'Nuevo'});
+    });
+
+    test('con la foto de un afiche nuevo manda multipart con el archivo en flyer', () async {
+      http.on('PATCH', '/api/v1/events/7/', body: {'id': 7});
+
+      await service.updateEvent('7', {'location': 'Pasto'},
+          flyerBytes: [1, 2], flyerNombre: 'nuevo.png');
+      final o = http.peticiones.last;
+      expect(o.contentType, startsWith('multipart/form-data'));
+      final form = o.data as FormData;
+      expect(Map.fromEntries(form.fields), {'location': 'Pasto'});
+      expect(form.files.single.key, 'flyer');
+      expect(form.files.single.value.filename, 'nuevo.png');
+
+      await service.updateEvent('7', const {}, flyerBytes: [3]);
+      expect((http.peticiones.last.data as FormData).files.single.value.filename,
+          'afiche.jpg');
+
+      await service.updateEvent('7', {'title': 'X'}, flyerBytes: []);
+      expect(http.peticiones.last.data, {'title': 'X'});
+    });
+  });
+
+  test('deleteEvent hace DELETE al evento', () async {
+    http.on('DELETE', '/api/v1/events/7/', status: 204, body: null);
+    await service.deleteEvent('7');
+    expect(http.de('DELETE', '/api/v1/events/7/'), hasLength(1));
+  });
+
   group('publishEvent', () {
     test('con la foto del afiche manda multipart: el archivo en flyer y los campos como texto', () async {
       http.on('POST', '/api/v1/events/', status: 201, body: {'id': 10});

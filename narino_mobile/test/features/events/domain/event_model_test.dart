@@ -36,6 +36,26 @@ void main() {
           'https://entradas.test/x');
     });
 
+    test('lee el id de quien organiza desde organizer; sin él, null', () {
+      expect(
+          EventModel.fromJson({
+            ...baseJson(),
+            'organizer': {'id': 'u-7', 'first_name': 'Ana'},
+          }).organizadorId,
+          'u-7');
+      expect(EventModel.fromJson(baseJson()).organizadorId, isNull);
+      expect(
+          EventModel.fromJson({...baseJson(), 'organizer': 'u-7'})
+              .organizadorId,
+          isNull);
+      expect(
+          EventModel.fromJson({
+            ...baseJson(),
+            'organizer': {'id': ''},
+          }).organizadorId,
+          isNull);
+    });
+
     test('lee latitude/longitude como texto (DecimalField de Django)', () {
       final event = EventModel.fromJson({
         ...baseJson(),

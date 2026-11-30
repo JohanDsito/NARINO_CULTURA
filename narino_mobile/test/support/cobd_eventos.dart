@@ -20,6 +20,7 @@ EventModel cobdEvento({
   double? longitud,
   bool publicado = true,
   String? ticketUrl,
+  String? organizadorId,
 }) =>
     EventModel(
       id: id,
@@ -38,6 +39,7 @@ EventModel cobdEvento({
       longitud: longitud,
       publicado: publicado,
       ticketUrl: ticketUrl,
+      organizadorId: organizadorId,
     );
 
 /// Repositorio de eventos controlado por el test: devuelve [eventos] o lanza
@@ -63,6 +65,11 @@ class CobdRepoEventos extends EventsRepository {
   final List<String> inscripciones = [];
   final List<String> cancelaciones = [];
   final List<Map<String, Object?>> publicados = [];
+
+  /// Error con que fallan editar/borrar (null = funcionan).
+  Object? errorCambio;
+  final List<({String id, Map<String, String> cambios, int? flyerBytes, String? flyerNombre})> ediciones = [];
+  final List<String> borrados = [];
 
   /// Lo que "lee" la IA del afiche; si es null, `extractFromFlyer` lanza [errorAfiche].
   EventSuggestion? sugerencia;
@@ -110,6 +117,31 @@ class CobdRepoEventos extends EventsRepository {
     if (puertaAfiche != null) await puertaAfiche;
     if (errorAfiche != null) throw errorAfiche!;
     return sugerencia!;
+  }
+
+  @override
+  Future<EventModel> updateEvent(
+    String id,
+    Map<String, String> cambios, {
+    List<int>? flyerBytes,
+    String? flyerNombre,
+  }) async {
+    if (puertaInscripcion != null) await puertaInscripcion;
+    if (errorCambio != null) throw errorCambio!;
+    ediciones.add((
+      id: id,
+      cambios: cambios,
+      flyerBytes: flyerBytes?.length,
+      flyerNombre: flyerNombre,
+    ));
+    return cobdEvento(id: id, nombre: cambios['title'] ?? 'Editado');
+  }
+
+  @override
+  Future<void> deleteEvent(String id) async {
+    if (puertaInscripcion != null) await puertaInscripcion;
+    if (errorCambio != null) throw errorCambio!;
+    borrados.add(id);
   }
 
   @override
