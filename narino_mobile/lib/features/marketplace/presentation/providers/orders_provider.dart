@@ -6,6 +6,7 @@ import '../../data/marketplace_repository.dart';
 import '../../domain/marketplace_state.dart';
 import '../../domain/order_model.dart';
 import 'cart_provider.dart';
+import '../../../../core/providers/sin_estado_tras_desechar.dart';
 
 final ordersProvider = StateNotifierProvider<OrdersNotifier, OrdersState>(
   (ref) => OrdersNotifier(ref.read(marketplaceRepositoryProvider)),
@@ -15,7 +16,8 @@ final orderDetailProvider = FutureProvider.family<OrderModel, String>(
   (ref, id) async => ref.read(marketplaceRepositoryProvider).getOrderDetail(id),
 );
 
-class OrdersNotifier extends StateNotifier<OrdersState> {
+class OrdersNotifier extends StateNotifier<OrdersState>
+    with SinEstadoTrasDesechar<OrdersState> {
   OrdersNotifier(this._repo) : super(const OrdersState());
 
   final MarketplaceRepository _repo;

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/marketplace_repository.dart';
 import '../../domain/marketplace_state.dart';
+import '../../../../core/providers/sin_estado_tras_desechar.dart';
 
 final marketplaceRepositoryProvider =
     Provider<MarketplaceRepository>((ref) => MarketplaceRepository());
@@ -10,7 +11,8 @@ final cartProvider = StateNotifierProvider<CartNotifier, CartState>(
   (ref) => CartNotifier(ref.read(marketplaceRepositoryProvider)),
 );
 
-class CartNotifier extends StateNotifier<CartState> {
+class CartNotifier extends StateNotifier<CartState>
+    with SinEstadoTrasDesechar<CartState> {
   CartNotifier(this._repo) : super(const CartState());
 
   final MarketplaceRepository _repo;

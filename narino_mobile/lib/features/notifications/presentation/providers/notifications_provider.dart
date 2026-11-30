@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/notifications_service.dart';
 import '../../domain/notification_model.dart';
+import '../../../../core/providers/sin_estado_tras_desechar.dart';
 
 final notificationsServiceProvider = Provider<NotificationsService>((ref) {
   return NotificationsService();
@@ -25,7 +26,8 @@ final unreadNotificationsCountProvider = FutureProvider<int>((ref) async {
 });
 
 class NotificationsNotifier
-    extends StateNotifier<AsyncValue<List<NotificationModel>>> {
+    extends StateNotifier<AsyncValue<List<NotificationModel>>>
+    with SinEstadoTrasDesechar<AsyncValue<List<NotificationModel>>> {
   NotificationsNotifier(this._service) : super(const AsyncValue.loading()) {
     load();
   }

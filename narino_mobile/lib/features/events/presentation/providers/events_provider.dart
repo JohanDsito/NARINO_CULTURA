@@ -8,6 +8,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../data/events_repository.dart';
 import '../../domain/event_model.dart';
 import '../../domain/events_state.dart';
+import '../../../../core/providers/sin_estado_tras_desechar.dart';
 
 final eventsRepositoryProvider =
     Provider<EventsRepository>((ref) => EventsRepository());
@@ -27,7 +28,8 @@ final eventDetailProvider =
   return ref.read(eventsRepositoryProvider).getEventDetail(id);
 });
 
-class EventsNotifier extends StateNotifier<EventsState> {
+class EventsNotifier extends StateNotifier<EventsState>
+    with SinEstadoTrasDesechar<EventsState> {
   final EventsRepository _repo;
   EventsNotifier(this._repo) : super(const EventsState());
 

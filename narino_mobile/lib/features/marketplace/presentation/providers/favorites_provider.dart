@@ -4,13 +4,15 @@ import '../../data/marketplace_repository.dart';
 import '../../domain/favorite_model.dart';
 import '../../domain/marketplace_state.dart';
 import 'cart_provider.dart';
+import '../../../../core/providers/sin_estado_tras_desechar.dart';
 
 final favoritesProvider =
     StateNotifierProvider<FavoritesNotifier, FavoritesState>(
   (ref) => FavoritesNotifier(ref.read(marketplaceRepositoryProvider)),
 );
 
-class FavoritesNotifier extends StateNotifier<FavoritesState> {
+class FavoritesNotifier extends StateNotifier<FavoritesState>
+    with SinEstadoTrasDesechar<FavoritesState> {
   FavoritesNotifier(this._repo) : super(const FavoritesState());
 
   final MarketplaceRepository _repo;
