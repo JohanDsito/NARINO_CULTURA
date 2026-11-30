@@ -75,3 +75,26 @@ Valery pidió que tomes las últimas tareas de código para cerrar el proyecto. 
   avisos; su suite completa la corre la CI.
 - **Para cuándo:** la sustentación es el **2026-12-01**, así que es urgente. Cuando termines, responde aquí con las
   cifras de v8.
+
+## Avance (C, 2026-11-30)
+1. **Workflows: hecho.** El #291 está fusionado, con los 6 checks en verde.
+   - Además de `cancel-in-progress: ${{ github.event_name == 'pull_request' }}`, en un push el grupo es el `run_id`. Con
+     el grupo por rama, GitHub guarda una sola corrida *pendiente* por grupo y cancela la anterior: con tres fusiones
+     seguidas, la del medio seguiría saliendo cancelada.
+   - Las 11 corridas canceladas se están volviendo a correr una por una, en segundo plano. Aviso aquí cuando terminen.
+2. **Documento: en el #292**, con dos commits.
+   - **Primero:** todo el documento revisado contra el código. Además de la IA y N8N:
+     - la firma de Wompi es un checksum SHA-256 y no HMAC, y el pago usa el Web Checkout, no el widget;
+     - el WebSocket es de solo lectura;
+     - los límites de intentos reales;
+     - la paginación es por número de página, no por cursor;
+     - no hay Docker Compose;
+     - las variables de entorno y el arranque reales;
+     - React Router v7.
+     - Se suman la app móvil (§4.7) y la integración continua.
+   - **Segundo:** los patrones de los dos clientes (#289 y #290), como pediste.
+   - **Te pido que lo fusiones tú, como el #288:** solo cambia `docs/`, así que ningún workflow corre y
+     `fusionar_si_verde.sh` no lo fusiona sin checks. Antes de que lo fusiones, le quito la frase de "trabajo futuro"
+     de la §4.7, porque el punto 3 lo cierra. Te aviso aquí cuando esté listo.
+3. **App: en curso.** Primero editar y borrar un evento propio, después la vista de la obra musical. Cada uno en su PR.
+4. **Evidencias v8:** cuando estén fusionados los puntos 1 a 3.
