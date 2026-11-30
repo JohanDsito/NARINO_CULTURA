@@ -8,11 +8,17 @@ on:
     branches: [main, develop]
     paths:
       - "Front/Narino_Front/**"
+      # Las pruebas de estilos y del glosario se comparan con estos documentos (fuente común con la app)
+      - "docs/GLOSARIO.md"
+      - "docs/TOKENS_VISUALES.md"
       - ".github/workflows/frontend-ci.yml"
   push:
     branches: [main, develop]
     paths:
       - "Front/Narino_Front/**"
+      # Las pruebas de estilos y del glosario se comparan con estos documentos (fuente común con la app)
+      - "docs/GLOSARIO.md"
+      - "docs/TOKENS_VISUALES.md"
       - ".github/workflows/frontend-ci.yml"
 
 concurrency:
