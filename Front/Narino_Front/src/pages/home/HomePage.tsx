@@ -4,6 +4,7 @@ import { ArrowRight, CalendarDays, Gavel, Palette, ShoppingBag, type LucideIcon 
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { PageShell } from '@/components/layout/page-shell'
+import { RecommendationsSection } from '@/components/home/recommendations-section'
 import { useAuthStore } from '@/store/authStore'
 import { getArtistDashboardPath } from '@/utils/artistDiscipline'
 
@@ -147,6 +148,8 @@ export default function HomePage() {
             </Link>
           ))}
         </section>
+
+        <RecommendationsSection signedIn={isAuthenticated} />
 
         {/* Sección de calendario de eventos */}
         <section className="mt-16 pb-8">

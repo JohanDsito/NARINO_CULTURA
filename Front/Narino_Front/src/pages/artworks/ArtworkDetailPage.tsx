@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { ShoppingCart, Gavel, Eye, ArrowLeft, Sparkles } from 'lucide-react'
@@ -18,6 +18,7 @@ import { useCartStore } from '@/store/cartStore'
 import { ROUTES } from '@/constants/routes'
 import { formatCurrency } from '@/utils'
 import { getApiErrorMessage } from '@/utils/apiError'
+import { rememberCategory } from '@/utils/recentCategories'
 import { artworkStatus } from '@/constants/labels'
 
 export default function ArtworkDetailPage() {
@@ -34,6 +35,12 @@ export default function ArtworkDetailPage() {
     queryFn: () => getArtworkById(id!),
     enabled: Boolean(id),
   })
+
+  // RF31: la categoría consultada se recuerda en este navegador para las recomendaciones del inicio
+  const viewedCategory = artwork?.category
+  useEffect(() => {
+    rememberCategory(viewedCategory)
+  }, [viewedCategory])
 
   const addToServerCartMutation = useMutation({
     mutationFn: () => addCartItem(id!),

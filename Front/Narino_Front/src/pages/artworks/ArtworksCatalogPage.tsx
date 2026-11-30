@@ -1,17 +1,12 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Link } from 'react-router-dom'
 import { Search, Image } from 'lucide-react'
 import { getArtworks, getArtworkCategories } from '@/api/artworks.api'
-import { Card } from '@/components/ui/card'
-import { ArtworkImage } from '@/components/artworks/artwork-image'
+import { ArtworkCard } from '@/components/artworks/artwork-card'
 import { CatalogFilters, type CatalogFilterValues } from '@/components/artworks/catalog-filters'
-import { Badge } from '@/components/ui/badge'
 import { Pager } from '@/components/data'
 import { PageShell } from '@/components/layout/page-shell'
-import { ROUTES } from '@/constants/routes'
-import { formatCurrency } from '@/utils'
-import { artworkStatus } from '@/constants/labels'
+import { rememberCategory } from '@/utils/recentCategories'
 
 const NO_FILTERS: CatalogFilterValues = { ordering: '-created_at', technique: '', priceMin: '', priceMax: '' }
 
@@ -98,7 +93,7 @@ export default function ArtworksCatalogPage() {
           <select
             aria-label="Filtrar por categoría"
             value={categoryId}
-            onChange={(e) => { setCategoryId(e.target.value); setPage(1) }}
+            onChange={(e) => { setCategoryId(e.target.value); rememberCategory(e.target.value); setPage(1) }}
             className="rounded-input border border-border bg-bg-card px-3 py-2.5 font-body text-sm text-text-primary focus:outline-none focus:border-azul focus:ring-2 focus:ring-azul/25"
           >
             <option value="">Todas las categorías</option>
@@ -142,47 +137,7 @@ export default function ArtworksCatalogPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-            {artworks.map((artwork) => {
-              const mainImage =
-                artwork.main_image_url ||
-                artwork.images[0]?.image_url ||
-                ''
-
-              return (
-                <Link key={artwork.id} to={ROUTES.ARTWORK_DETAIL(artwork.id)} className="no-underline">
-                  <Card className="p-0 overflow-hidden group hover:shadow-card transition-shadow cursor-pointer">
-                    <div className="relative aspect-[4/3] overflow-hidden rounded-t-card">
-                      <ArtworkImage
-                        src={mainImage}
-                        alt={artwork.title}
-                        accent="magenta"
-                        className="transition-transform duration-[350ms] group-hover:scale-105"
-                      />
-                      {artwork.status !== 'DISPONIBLE' && (
-                        <div className="absolute top-2 right-2">
-                          <Badge variant={artwork.status === 'EN_SUBASTA' ? 'oro' : 'secondary'}>
-                            {artworkStatus(artwork.status).label}
-                          </Badge>
-                        </div>
-                      )}
-                    </div>
-                    <div className="p-4">
-                      <h2 className="font-display font-bold text-text-primary text-[14px] mb-1 line-clamp-1 group-hover:text-magenta transition-colors">
-                        {artwork.title}
-                      </h2>
-                      {artwork.category_detail && (
-                        <p className="font-body text-text-muted text-[12px] mb-2">
-                          {artwork.category_detail.name}
-                        </p>
-                      )}
-                      <p className="font-body font-bold text-naranja text-[15px]">
-                        {formatCurrency(parseFloat(artwork.price))}
-                      </p>
-                    </div>
-                  </Card>
-                </Link>
-              )
-            })}
+            {artworks.map((artwork) => <ArtworkCard key={artwork.id} artwork={artwork} />)}
           </div>
         )}
 
