@@ -80,6 +80,10 @@ si Johan ya hizo alguno**, para no duplicar.
 - **Faltan:** los **10 hallazgos low**, los **2 `needs_validation`** y «cancelar subasta activa (admin)».
 - **El informe es privado y está solo en este equipo:**
   `C:\Users\nicky\security-audit-skill\NARINO_CULTURA\run-2\findings.json` (y `coverage-ledger.json`).
+- **Copia para el equipo de C (30-nov):** Valery te comparte por Google Drive, en privado, el archivo
+  «PRIVADO - auditoria seguridad run-2 (findings y coverage-ledger).zip». Trae `run-2/findings.json` y
+  `run-2/coverage-ledger.json`. Descomprímelo **fuera del repo**, por ejemplo en `~/security-audit-skill/NARINO_CULTURA/run-2/`.
+  No lo subas a ninguna rama ni lo adjuntes a un issue, y bórralo de tu Descargas cuando termines.
 - **No describas los hallazgos** en esta rama, en issues ni en el texto de los PR, porque el repo es público. Usa
   títulos neutros, por ejemplo «fix(backend): endurece validaciones», y deja el detalle solo en las pruebas.
 - Arregla en el código con pruebas. Los `needs_validation` se validan primero.
