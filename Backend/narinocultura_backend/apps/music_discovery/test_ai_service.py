@@ -282,7 +282,8 @@ class AIServiceEdgeCaseTests(TestCase):
         ]
         AIService.chat("Gracias", session_id="s2", history=history)
         texts = [c["parts"][0]["text"] for c in post.call_args.kwargs["json"]["contents"]]
-        self.assertEqual(texts, ["Busco rock", "¿Cuáles?", "Gracias"])
+        # El mensaje nuevo viaja delimitado (test_chat_alcance); los turnos sin texto se descartan
+        self.assertEqual(texts, ["Busco rock", "¿Cuáles?", "<mensaje_del_usuario>\nGracias\n</mensaje_del_usuario>"])
 
     @patch("services.llm._session.post")
     def test_empty_answer_falls_back_to_next_provider(self, post):
