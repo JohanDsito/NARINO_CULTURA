@@ -6,7 +6,7 @@ import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
 
 import { getOrder } from '@/api/marketplace.api'
-import { PageLoader } from '@/components/layout/page-loader'
+import { OrderDetailSkeleton } from '@/components/layout/page-skeletons'
 import { PageShell } from '@/components/layout/page-shell'
 import { OrderBadges } from '@/components/orders/order-badges'
 import { OrderPaymentSection } from '@/components/orders/order-payment-section'
@@ -40,7 +40,7 @@ export default function OrderDetailPage() {
   // Hora de referencia para el plazo, tomada al abrir la página (el render debe ser puro)
   const [now] = useState(() => Date.now())
 
-  if (isLoading) return <PageLoader fullPage label="Cargando pedido…" />
+  if (isLoading) return <OrderDetailSkeleton label="Cargando pedido…" />
 
   if (isError) {
     return (

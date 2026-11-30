@@ -12,7 +12,7 @@ import type { AuctionSocketEvent } from '@/services/auctionSocket'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import { PageLoader } from '@/components/layout/page-loader'
+import { AuctionRoomSkeleton } from '@/components/layout/page-skeletons'
 import { useAuthStore } from '@/store/authStore'
 import { auctionStatus } from '@/constants/labels'
 import { ROUTES } from '@/constants/routes'
@@ -112,7 +112,7 @@ export default function AuctionRoomPage() {
 
   const minBid = currentPrice ? currentPrice + 1 : 0
 
-  if (isLoading) return <PageLoader label="Entrando a la sala de subasta…" />
+  if (isLoading) return <AuctionRoomSkeleton label="Entrando a la sala de subasta…" />
 
   if (isError || !auction) {
     return (

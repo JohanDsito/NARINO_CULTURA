@@ -12,7 +12,7 @@ import { FavoriteButton } from '@/components/artworks/favorite-button'
 import { ShareArtworkButton } from '@/components/artworks/share-artwork-button'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { PageLoader } from '@/components/layout/page-loader'
+import { ArtworkDetailSkeleton } from '@/components/layout/page-skeletons'
 import { useAuthStore } from '@/store/authStore'
 import { useCartStore } from '@/store/cartStore'
 import { ROUTES } from '@/constants/routes'
@@ -82,7 +82,7 @@ export default function ArtworkDetailPage() {
     },
   })
 
-  if (isLoading) return <PageLoader fullPage label="Cargando obra…" />
+  if (isLoading) return <ArtworkDetailSkeleton label="Cargando obra…" />
 
   if (isError || !artwork) {
     return (

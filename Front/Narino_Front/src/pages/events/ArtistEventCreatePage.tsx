@@ -8,7 +8,7 @@ import { ArrowLeft, CalendarPlus, ImagePlus, Save, Sparkles, X, Link2 } from 'lu
 import { toast } from 'sonner'
 
 import { eventsApi, FLYER_MAX_BYTES, type CreateEventPayload, type Event, type FlyerSuggestion } from '@/api/events.api'
-import { PageLoader } from '@/components/layout/page-loader'
+import { FormSkeleton } from '@/components/layout/page-skeletons'
 import { ROUTES } from '@/constants/routes'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -271,7 +271,7 @@ export default function ArtistEventCreatePage() {
     fileInputRef.current!.value = ''
   }
 
-  if (editing && eventQuery.isLoading) return <PageLoader label="Cargando evento…" />
+  if (editing && eventQuery.isLoading) return <FormSkeleton label="Cargando evento…" campos={8} className="max-w-3xl" />
   if (editing && (!event || event.organizer.id !== userId || event.is_published)) {
     return (
       <div className="min-h-screen pt-24 flex flex-col items-center gap-4 px-6 text-center">

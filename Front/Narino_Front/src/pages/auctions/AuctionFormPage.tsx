@@ -6,7 +6,7 @@ import { getMyArtistProfile } from '@/api/artists.api'
 import { getArtworks } from '@/api/artworks.api'
 import { createAuction, getAuctionById, updateAuction } from '@/api/auctions.api'
 import { AuctionForm } from '@/components/auctions/auction-form'
-import { PageLoader } from '@/components/layout/page-loader'
+import { FormSkeleton } from '@/components/layout/page-skeletons'
 import { PageShell } from '@/components/layout/page-shell'
 import { ROUTES } from '@/constants/routes'
 import { useAuthStore } from '@/store/authStore'
@@ -71,7 +71,7 @@ export default function AuctionFormPage() {
 
   const title = editing ? 'Editar subasta' : 'Abrir subasta'
   const loading = editing ? auctionQuery.isLoading : profileQuery.isLoading || artworksQuery.isLoading
-  if (loading) return <PageLoader label="Cargando…" />
+  if (loading) return <FormSkeleton label="Cargando…" campos={5} />
 
   let content
   if (editing) {

@@ -8,7 +8,7 @@ import { getMusicianBySlug, getMusicianWorks, followMusician } from '@/api/music
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
-import { PageLoader } from '@/components/layout/page-loader'
+import { ProfileSkeleton } from '@/components/layout/page-skeletons'
 import { MusicianReviews } from '@/components/musician/musician-reviews'
 import type { MusicianProfile } from '@/types'
 import { useAuthStore } from '@/store/authStore'
@@ -49,7 +49,7 @@ export default function MusicianProfilePage() {
     onError: () => toast.error('No se pudo actualizar el seguimiento.'),
   })
 
-  if (isLoading) return <PageLoader fullPage label="Cargando perfil del músico…" />
+  if (isLoading) return <ProfileSkeleton label="Cargando perfil del músico…" />
 
   if (isError || !musician) {
     return (
