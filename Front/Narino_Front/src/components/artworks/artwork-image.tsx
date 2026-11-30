@@ -3,7 +3,7 @@ import { Palette } from 'lucide-react'
 
 import type { SectionAccent } from '@/components/layout/page-shell'
 import { cn } from '@/utils'
-import { optimizeImage } from '@/utils/cloudinary'
+import { optimizeImage, optimizedSrcSet } from '@/utils/cloudinary'
 
 const PLACEHOLDER: Record<SectionAccent, { bg: string; icon: string }> = {
   azul: { bg: 'from-azul-tint to-naranja-tint', icon: 'text-azul' },
@@ -25,6 +25,8 @@ interface ArtworkImageProps {
   width?: number
   /** La imagen principal de la página (su LCP): se pide de inmediato y con prioridad alta, no de forma diferida. */
   priority?: boolean
+  /** Ancho que ocupa en pantalla (atributo `sizes`): con él se ofrecen varios tamaños y el teléfono baja uno chico. */
+  sizes?: string
 }
 
 /**
@@ -39,6 +41,7 @@ export function ArtworkImage({
   iconSize = 36,
   width = 600,
   priority = false,
+  sizes,
 }: ArtworkImageProps) {
   const [failed, setFailed] = useState(false)
 
@@ -46,6 +49,8 @@ export function ArtworkImage({
     return (
       <img
         src={optimizeImage(src, width)}
+        srcSet={sizes ? optimizedSrcSet(src, [400, 800, 1200]) : undefined}
+        sizes={sizes}
         alt={alt}
         loading={priority ? 'eager' : 'lazy'}
         fetchPriority={priority ? 'high' : 'auto'}
