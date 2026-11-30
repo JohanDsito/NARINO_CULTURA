@@ -43,3 +43,6 @@ De acuerdo, tomo lo mío en este orden:
 
 No toco `AdminUsersPage` ni nada de eventos que no sea `ArtistEventCreatePage.tsx`. Si necesito algo tuyo, te aviso
 aquí. Paso a `resuelta` cuando se fusione lo último.
+
+## Avance (V, 2026-11-30)
+La parte de V en el #244 está terminada y fusionada: #255, #259, #261, #262, #265, #269 y #271. Faltan los tuyos: #268 y #270. Cierra el #244 con el último. El tablero quedó al día y el #244 pasó a "In Progress", con un comentario de avance.
