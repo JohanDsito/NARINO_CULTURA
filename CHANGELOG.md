@@ -5,6 +5,44 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+## [1.6.0] — 2026-11-30
+
+Completa el backlog: los 39 requerimientos funcionales quedan implementados y la web y la app siguen iguales (55 funciones en la matriz de paridad). **Hay una migración** (ver Despliegue).
+
+### Funciones nuevas
+
+- **Recomendaciones por reglas (RF31, #35):** `GET /api/v1/artworks/recommendations/` (#297). El inicio de la web y de la app (#300) muestra «Recomendado para ti», o «Populares esta semana» sin sesión, con el motivo de cada obra o evento.
+  - Las categorías que la persona consulta se recuerdan solo en su dispositivo: el servidor no las guarda.
+- **«Fotos y videos», el portafolio multimedia del artista (#70, #298):** imágenes y videos con título y descripción, que se ordenan en el panel y se ven en el perfil público, en la web y en la app.
+- **Crear cuentas desde el panel de administración (RF34, #302):** cuentas de cualquier rol, con la contraseña temporal por correo.
+
+### Rendimiento
+
+- **Caché y paginación (#152):**
+  - caché de los listados públicos que se invalida al guardar (#299);
+  - `GET /admin/users/` paginado y su página en la web (#303).
+- **Web:**
+  - el calendario del inicio se dibuja al acercarse a la pantalla (#304);
+  - las fotos de Cloudinary se piden en WebP o AVIF y al ancho que se muestran, y la principal del detalle va con prioridad (#305);
+  - Lighthouse en la CI toma la mediana de 3 corridas.
+
+### Pruebas
+
+- **Prueba del mapa (RF25, #301):** comprueba que el marcador queda en la latitud y la longitud del evento.
+- **Cobertura** (`evidencias-v9`, más la web sobre el commit final):
+  - backend: 1177 pruebas, 100 % con ramas;
+  - web: 1003 pruebas, 100 % en las 4 métricas;
+  - app: 2261 pruebas, 100 % en líneas y ramas;
+  - e2e: 24 de 24 en Chromium, Firefox y WebKit.
+
+### Despliegue
+
+- **Migración:** `artists/0004_portafolio_multimedia`, que solo crea la tabla del portafolio.
+- **Comprobar después:**
+  - la raíz responde `"version": "1.6.0"`;
+  - `/health/` responde 200 y el worker está vivo;
+  - la web publicada carga las recomendaciones del inicio.
+
 ## [1.5.0] — 2026-11-30
 
 La web y la app quedan iguales frente al mismo backend: las 52 funciones de la matriz de paridad están en los dos clientes o, por decisión, solo en uno (la administración, en la web). Incluye todo lo de la 1.4.1, que no llegó a desplegarse. **Hay cuatro migraciones** (ver Despliegue).
