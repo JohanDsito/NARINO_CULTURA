@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { CalendarPlus, Music } from 'lucide-react'
-import { toast } from 'sonner'
 
 import {
   getMusicianFollowers,
@@ -16,12 +15,11 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ROUTES } from '@/constants/routes'
 import { useAuthStore } from '@/store/authStore'
-import { getApiErrorMessage } from '@/utils/apiError'
 import { DashboardActionCard } from '@/components/profile/dashboard-action-card'
+import { useProfileImageUpload } from '@/hooks/useProfileImageUpload'
 
 export default function MusicianDashboardPage() {
   const user = useAuthStore((s) => s.user)
-  const queryClient = useQueryClient()
 
   const profileQuery = useQuery({
     queryKey: ['musician-profile', 'me'],
@@ -30,16 +28,10 @@ export default function MusicianDashboardPage() {
 
   const profile = profileQuery.data ?? null
 
-  const uploadImageMutation = useMutation({
-    mutationFn: (file: File) => {
-      if (!profile?.slug) throw new Error('Guarda el perfil antes de subir una foto.')
-      return uploadMusicianProfileImage(profile.slug, file)
-    },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['musician-profile', 'me'] })
-      toast.success('Foto de perfil actualizada.')
-    },
-    onError: (error) => toast.error(getApiErrorMessage(error)),
+  const uploadImageMutation = useProfileImageUpload({
+    slug: profile?.slug,
+    profileQueryKey: ['musician-profile', 'me'],
+    upload: uploadMusicianProfileImage,
   })
 
   return (
