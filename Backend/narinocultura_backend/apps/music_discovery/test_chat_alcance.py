@@ -7,7 +7,7 @@ from unittest.mock import patch
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 
-from services import ai_service
+from services import ai_rules, ai_service
 from services.ai_service import CHAT_SYSTEM, USER_TAG, AIService
 from services.llm import LLMResult
 
@@ -58,3 +58,45 @@ class ChatScopeTests(TestCase):
 
     def test_delimit_is_used_only_for_the_model(self):
         self.assertEqual(ai_service._delimit("a"), f"<{USER_TAG}>\na\n</{USER_TAG}>")
+
+
+class PlatformFactsTests(TestCase):
+    """V-0010: el asistente decía que había app para iOS y Android. Ahora tiene los hechos de la plataforma y la regla
+    de no inventar, y el respaldo por reglas también responde bien sobre la app."""
+
+    def test_las_instrucciones_traen_los_hechos_de_la_app_y_la_regla_de_no_inventar(self):
+        for hecho in (
+            "HECHOS DE LA PLATAFORMA",
+            "https://narinocultura.up.railway.app",
+            "solo para Android",
+            "APK",
+            "https://narinocultura.up.railway.app/app",
+            "No está en Google Play y no existe para iOS",
+            "NO INVENTES",
+            "di que no lo sabes",
+            "Nunca inventes funciones, tiendas de apps, precios ni fechas",
+        ):
+            self.assertIn(hecho, CHAT_SYSTEM)
+
+    def test_el_respaldo_por_reglas_responde_lo_correcto_sobre_la_app(self):
+        for pregunta in (
+            "¿Hay aplicación mobile?",
+            "hola, ¿tienen app?",
+            "¿Está para iPhone o iOS?",
+            "¿La encuentro en Google Play?",
+            "¿hay aplicacion para el celular?",
+        ):
+            respuesta = ai_rules.chat_reply(pregunta)
+            self.assertEqual(respuesta, ai_rules.APP_REPLY, pregunta)
+        self.assertIn("solo para Android", ai_rules.APP_REPLY)
+        self.assertIn("No está en Google Play ni existe para iOS", ai_rules.APP_REPLY)
+
+    def test_palabras_que_solo_contienen_app_no_cuentan_como_pregunta_por_la_app(self):
+        self.assertNotEqual(ai_rules.chat_reply("Estoy happy con la obra"), ai_rules.APP_REPLY)
+
+    def test_sin_proveedores_el_chat_responde_con_el_respaldo_correcto(self):
+        with patch(GENERATE, side_effect=ai_service.llm.LLMUnavailableError("sin llaves")):
+            r = AIService.chat("¿Hay aplicación mobile?", session_id="s2")
+        self.assertEqual(r["reply"], ai_rules.APP_REPLY)
+        self.assertEqual(r["model_used"], "rule-based")
+
