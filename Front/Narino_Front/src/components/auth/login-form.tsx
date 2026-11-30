@@ -11,7 +11,6 @@ import { createArtistProfile } from '@/api/artists.api'
 import { ResendVerificationButton } from '@/components/auth/resend-verification-button'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { useAuthStore } from '@/store/authStore'
 import { getApiErrorMessage, isEmailNotVerifiedError } from '@/utils/apiError'
 import {
@@ -19,6 +18,7 @@ import {
   getPendingArtistProfile,
 } from '@/utils/pendingArtistProfile'
 import { getArtistDashboardPath } from '@/utils/artistDiscipline'
+import { FormField } from '@/components/forms'
 
 const schema = z.object({
   email: z.string().email('Ingresa un email válido.'),
@@ -99,24 +99,13 @@ export function LoginForm() {
       onSubmit={handleSubmit((values) => mutation.mutate(values))}
       aria-label="Formulario de inicio de sesión"
     >
-      <div className="space-y-1">
-        <Label htmlFor="email" className="text-xs font-medium">Correo electrónico</Label>
+      <FormField id="email" label="Correo electrónico" error={errors.email?.message}>
         <Input id="email" type="email" autoComplete="email" {...register('email')} />
-        {errors.email ? <p className="text-xs text-error">{errors.email.message}</p> : null}
-      </div>
+      </FormField>
 
-      <div className="space-y-1">
-        <Label htmlFor="password" className="text-xs font-medium">Contraseña</Label>
-        <Input
-          id="password"
-          type="password"
-          autoComplete="current-password"
-          {...register('password')}
-        />
-        {errors.password ? (
-          <p className="text-xs text-error">{errors.password.message}</p>
-        ) : null}
-      </div>
+      <FormField id="password" label="Contraseña" error={errors.password?.message}>
+        <Input id="password" type="password" autoComplete="current-password" {...register('password')} />
+      </FormField>
 
       <Button type="submit" className="w-full mt-6" disabled={mutation.isPending} aria-label="Iniciar sesión">
         {mutation.isPending ? 'Iniciando sesión…' : 'Iniciar sesión'}

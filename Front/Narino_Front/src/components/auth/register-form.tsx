@@ -12,7 +12,6 @@ import { mapRoleToBackendRole } from '@/types'
 import { ResendVerificationButton } from '@/components/auth/resend-verification-button'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Select } from '@/components/ui/select'
 import { getApiErrorMessage } from '@/utils/apiError'
 import {
@@ -23,6 +22,7 @@ import {
 } from '@/utils/passwordRules'
 import { PHONE_MESSAGE, isValidPhone } from '@/utils/phone'
 import { setPendingArtistProfile } from '@/utils/pendingArtistProfile'
+import { FormField } from '@/components/forms'
 
 
 // Nombre y apellido: los dos obligatorios y de 2 caracteres como mínimo (igual que en la app)
@@ -166,30 +166,19 @@ export function RegisterForm() {
       aria-label="Formulario de registro"
     >
       <div className="grid gap-3 sm:grid-cols-2">
-        <div className="space-y-1">
-          <Label htmlFor="firstName" className="text-xs font-medium">Nombre</Label>
+        <FormField id="firstName" label="Nombre" error={errors.firstName?.message}>
           <Input id="firstName" autoComplete="given-name" {...register('firstName')} />
-          {errors.firstName ? (
-            <p className="text-xs text-error">{errors.firstName.message}</p>
-          ) : null}
-        </div>
-        <div className="space-y-1">
-          <Label htmlFor="lastName" className="text-xs font-medium">Apellido</Label>
+        </FormField>
+        <FormField id="lastName" label="Apellido" error={errors.lastName?.message}>
           <Input id="lastName" autoComplete="family-name" {...register('lastName')} />
-          {errors.lastName ? (
-            <p className="text-xs text-error">{errors.lastName.message}</p>
-          ) : null}
-        </div>
+        </FormField>
       </div>
 
-      <div className="space-y-1">
-        <Label htmlFor="email" className="text-xs font-medium">Correo electrónico</Label>
+      <FormField id="email" label="Correo electrónico" error={errors.email?.message}>
         <Input id="email" type="email" autoComplete="email" {...register('email')} />
-        {errors.email ? <p className="text-xs text-error">{errors.email.message}</p> : null}
-      </div>
+      </FormField>
 
-      <div className="space-y-1">
-        <Label htmlFor="password" className="text-xs font-medium">Contraseña</Label>
+      <FormField id="password" label="Contraseña" error={errors.password?.message} hint={PASSWORD_LENGTH_MESSAGE}>
         <Input
           id="password"
           type="password"
@@ -197,15 +186,9 @@ export function RegisterForm() {
           maxLength={PASSWORD_MAX_LENGTH}
           {...register('password')}
         />
-        {errors.password ? (
-          <p className="text-xs text-error">{errors.password.message}</p>
-        ) : (
-          <p className="text-xs text-text-secondary">{PASSWORD_LENGTH_MESSAGE}</p>
-        )}
-      </div>
+      </FormField>
 
-      <div className="space-y-1">
-        <Label htmlFor="confirmPassword" className="text-xs font-medium">Confirmar contraseña</Label>
+      <FormField id="confirmPassword" label="Confirmar contraseña">
         <Input
           id="confirmPassword"
           type="password"
@@ -213,7 +196,7 @@ export function RegisterForm() {
           maxLength={PASSWORD_MAX_LENGTH}
           {...register('confirmPassword')}
         />
-      </div>
+      </FormField>
 
       {errors.confirmPassword?.message === PASSWORD_MISMATCH_MESSAGE ? (
         <div
@@ -225,43 +208,30 @@ export function RegisterForm() {
       ) : null}
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <div className="space-y-1">
-          <Label htmlFor="role" className="text-xs font-medium">Tipo de usuario</Label>
+        <FormField id="role" label="Tipo de usuario" error={errors.role?.message}>
           <Select id="role" {...register('role')} aria-label="Seleccionar tipo de usuario">
             <option value="buyer">Comprador</option>
             <option value="artist">Artista</option>
           </Select>
-          {errors.role ? <p className="text-xs text-error">{errors.role.message}</p> : null}
-        </div>
-        <div className="space-y-1">
-          <Label htmlFor="phone" className="text-xs font-medium">Teléfono (opt.)</Label>
+        </FormField>
+        <FormField id="phone" label="Teléfono (opt.)" error={errors.phone?.message}>
           <Input id="phone" type="tel" autoComplete="tel" {...register('phone')} />
-          {errors.phone ? <p className="text-xs text-error">{errors.phone.message}</p> : null}
-        </div>
+        </FormField>
       </div>
 
       {role === 'artist' ? (
         <div className="rounded-lg border border-tierra/20 bg-tierra-pale/20 p-3">
           <p className="mb-2 text-xs font-semibold text-tierra">Información de artista</p>
           <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-1 sm:col-span-2">
-              <Label htmlFor="artisticName" className="text-xs font-medium">Nombre artístico*</Label>
+            <FormField id="artisticName" label="Nombre artístico*" error={errors.artisticName?.message} className="sm:col-span-2">
               <Input id="artisticName" {...register('artisticName')} />
-              {errors.artisticName ? (
-                <p className="text-xs text-error">{errors.artisticName.message}</p>
-              ) : null}
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="discipline" className="text-xs font-medium">Categoría (opt.)</Label>
+            </FormField>
+            <FormField id="discipline" label="Categoría (opt.)">
               <Input id="discipline" {...register('discipline')} />
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="city" className="text-xs font-medium">Ciudad*</Label>
+            </FormField>
+            <FormField id="city" label="Ciudad*" error={errors.city?.message}>
               <Input id="city" {...register('city')} />
-              {errors.city ? (
-                <p className="text-xs text-error">{errors.city.message}</p>
-              ) : null}
-            </div>
+            </FormField>
           </div>
         </div>
       ) : null}
