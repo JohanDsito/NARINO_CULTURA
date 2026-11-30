@@ -107,8 +107,11 @@ class EventSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("La fecha fin no puede ser anterior a la fecha inicio.")
 
         if request and getattr(request.user, "role", None) == "ARTISTA":
-            desired_published = attrs.get("is_published", getattr(self.instance, "is_published", False))
-            if desired_published:
+            # Un evento ya aprobado no vuelve a moderarse: el artista lo edita solo mientras está en revisión
+            # (igual que una subasta). Antes la edición de un evento publicado caía en el error de "publicar".
+            if self.instance is not None and self.instance.is_published:
+                raise serializers.ValidationError("Solo puedes editar tus eventos mientras están en revisión.")
+            if attrs.get("is_published"):
                 raise serializers.ValidationError(
                     {"is_published": "Los artistas no pueden publicar eventos directamente."}
                 )
