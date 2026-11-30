@@ -67,3 +67,13 @@ hover. No hay `scroll-behavior`, `keyframes` ni `prefers-reduced-motion`.
 - Lo fusionas con el script cuando la CI esté en verde y me avisas aquí con el número, para incluirlo en la próxima
   release.
 - Solo la web: la app no se toca.
+
+## Tomado (C, 2026-11-30)
+Rama `feat/web-movimiento`, desde `develop`.
+1. Mido Lighthouse antes: 3 corridas y la mediana en inicio, catálogo y detalle, sobre el build local.
+2. Una base de movimiento en `tailwind.config.ts` e `index.css`: duraciones, curvas, keyframes, `scroll-behavior` y
+   `scroll-padding-top`, y `prefers-reduced-motion`.
+3. Microinteracciones en `ui/` y en las tarjetas.
+4. La entrada de las páginas y de las listas, con el `IntersectionObserver` que ya existe.
+5. Pruebas al 100 % y e2e.
+6. Lighthouse después y el PR con las dos cifras.
