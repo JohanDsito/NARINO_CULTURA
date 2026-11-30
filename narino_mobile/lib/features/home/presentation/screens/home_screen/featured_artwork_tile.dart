@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/theme/nc_theme.dart';
+import '../../../../../core/utils/money.dart';
 import '../../../../../shared/widgets/design/design.dart';
 import '../../../../artworks/domain/artwork_model.dart';
-import '../home_screen.dart';
 
 class FeaturedArtworkTile extends StatelessWidget {
   const FeaturedArtworkTile({super.key, required this.artwork});

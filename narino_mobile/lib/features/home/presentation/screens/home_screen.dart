@@ -36,15 +36,6 @@ final homeUpcomingEventsProvider =
   },
 );
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-String formatCOP(double value) {
-  final n = value
-      .toStringAsFixed(0)
-      .replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]}.');
-  return '\$$n';
-}
-
 // ─── Pantalla principal ───────────────────────────────────────────────────────
 
 /// Inicio (`narino_cultura_movil_2_inicio.html`): hero, disciplinas en
