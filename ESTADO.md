@@ -177,7 +177,18 @@ Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
 ### Revisión de código (V-0004)
 - **Zonas:** V revisa la web y C la app. El backend no se toca (decisión de Valery).
 - **Hallazgos de la app:** están en `revision/app.md`.
-- **Primer PR:** paginado (A1 + A2).
+- **App terminada** (2026-11-30). Se fusionaron 6 PR:
+  - #273: paginado;
+  - #275: JSON;
+  - #276: dinero, que corrigió un bug de redondeo;
+  - #278: registro de tipos de evento;
+  - #280: buscador;
+  - #281: componentes compartidos.
+- **Medición:** la duplicación pasa de 11,50 % a 10,68 %, con `duplicados.py`. Queda recomendado M4–M6 (ver
+  `revision/app.md`).
+- **`develop` = `4b35ad2d`.**
+- **Evidencias v7:** la matriz de paridad está lista (`evidencias/v7/matriz_paridad.md`). La corrida etiquetada espera
+  a que V cierre la revisión de la web.
 
 ## 2. Lo que sigue después de las cadenas
 | Tarea | Issue | Notas |
