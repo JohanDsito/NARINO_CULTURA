@@ -1,17 +1,28 @@
 from django.db import transaction
-from django.db.models import Count, Exists, F, OuterRef, Q
+from django.db.models import Count, Exists, F, Max, OuterRef, Q
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
-from rest_framework.permissions import AllowAny
+from rest_framework.exceptions import NotFound, ValidationError
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
-from apps.artists.models import ArtistProfile, Follow
-from apps.artists.serializers import ArtistProfileSerializer, ArtistProfileSummarySerializer
+from apps.artists.models import ArtistProfile, Follow, PortfolioItem
+from apps.artists.serializers import (
+    PORTFOLIO_MAX_ITEMS,
+    ArtistProfileSerializer,
+    ArtistProfileSummarySerializer,
+    PortfolioItemSerializer,
+)
 from apps.artworks.models import PUBLIC_ARTWORK_STATUSES
 from apps.users.serializers import PublicUserSummarySerializer
+from utils.list_cache import PublicListCacheMixin
 
 
-class ArtistProfileViewSet(viewsets.ModelViewSet):
+class ArtistProfileViewSet(PublicListCacheMixin, viewsets.ModelViewSet):
+    # El directorio sin sesión se cachea (#152); se invalida al guardar un perfil, un seguimiento o una obra
+    # (ArtistsConfig.ready), que cambian los contadores
+    list_cache_namespace = "artists"
     serializer_class = ArtistProfileSerializer
     lookup_field = "slug"
     # ?search= en el directorio de artistas (la web filtraba en el cliente porque se ignoraba)
@@ -19,7 +30,7 @@ class ArtistProfileViewSet(viewsets.ModelViewSet):
     ordering_fields = ("artistic_name", "followers_count", "created_at")
 
     def get_permissions(self):
-        if self.action in {"list", "retrieve"}:
+        if self.action in {"list", "retrieve", "portfolio"}:
             return [AllowAny()]
         return super().get_permissions()
 
@@ -53,15 +64,23 @@ class ArtistProfileViewSet(viewsets.ModelViewSet):
 
     def _visible_profiles(self):
         qs = ArtistProfile.objects.select_related("user")
-        if self.action in {"list", "retrieve"} and not self.request.user.is_authenticated:
+        public_actions = {"list", "retrieve", "portfolio"}
+        if self.action in public_actions and not self.request.user.is_authenticated:
             return qs.filter(is_public=True)
-        if self.action in {"list", "retrieve"}:
+        if self.action in public_actions:
             return qs.filter(is_public=True) | qs.filter(user=self.request.user)
         if self.action == "follow":
             # Se puede seguir cualquier perfil público (no solo el propio)
             return qs.filter(is_public=True)
         # update / partial_update / destroy / followers / me — solo el perfil propio
         return qs.filter(user=self.request.user)
+
+    @action(detail=True, methods=["get"], url_path="portfolio")
+    def portfolio(self, request, slug=None):
+        """Portafolio multimedia del artista, en su orden. Público si el perfil lo es."""
+        profile = self.get_object()
+        items = profile.portfolio_items.all()
+        return Response(PortfolioItemSerializer(items, many=True, context={"request": request}).data)
 
     @action(detail=True, methods=["get"], url_path="followers")
     def followers(self, request, slug=None):
@@ -93,4 +112,51 @@ class ArtistProfileViewSet(viewsets.ModelViewSet):
             return Response({"detail": "Dejaste de seguir al artista."})
         ArtistProfile.objects.filter(id=profile.id).update(followers_count=F("followers_count") + 1)
         return Response({"detail": "Ahora sigues al artista."}, status=status.HTTP_201_CREATED)
+
+
+class MyPortfolioViewSet(viewsets.ModelViewSet):
+    """Portafolio multimedia del artista autenticado (#70): subir, editar, borrar y reordenar sus elementos.
+
+    Solo se ven y se cambian los elementos propios: los de otro artista responden 404."""
+
+    serializer_class = PortfolioItemSerializer
+    permission_classes = [IsAuthenticated]
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
+    # Como mucho PORTFOLIO_MAX_ITEMS elementos: se devuelven todos, en su orden
+    pagination_class = None
+    http_method_names = ["get", "post", "patch", "delete"]
+
+    def get_queryset(self):
+        return PortfolioItem.objects.filter(artist__user=self.request.user)
+
+    def _locked_artist(self):
+        artist = ArtistProfile.objects.select_for_update().filter(user=self.request.user).first()
+        if artist is None:
+            raise NotFound("No tienes perfil de artista.")
+        return artist
+
+    @transaction.atomic
+    def perform_create(self, serializer):
+        # El perfil bloqueado ordena las subidas simultáneas: el límite y la posición no se pisan
+        artist = self._locked_artist()
+        items = artist.portfolio_items.all()
+        if items.count() >= PORTFOLIO_MAX_ITEMS:
+            raise ValidationError({"detail": f"Tu portafolio admite hasta {PORTFOLIO_MAX_ITEMS} elementos."})
+        last = items.aggregate(last=Max("position"))["last"]
+        serializer.save(artist=artist, position=0 if last is None else last + 1)
+
+    @action(detail=False, methods=["post"], url_path="reorder")
+    @transaction.atomic
+    def reorder(self, request):
+        """Nuevo orden con la lista de ids (`{"ids": [...]}`): todos los elementos propios, cada uno una vez."""
+        artist = self._locked_artist()
+        items = {str(item.id): item for item in artist.portfolio_items.all()}
+        ids = request.data.get("ids")
+        if not isinstance(ids, list) or sorted(str(i) for i in ids) != sorted(items):
+            raise ValidationError({"ids": ["Envía todos los elementos de tu portafolio, cada uno una vez."]})
+        ordered = [items[str(i)] for i in ids]
+        for position, item in enumerate(ordered):
+            item.position = position
+        PortfolioItem.objects.bulk_update(ordered, ["position"])
+        return Response(self.get_serializer(ordered, many=True).data)
 

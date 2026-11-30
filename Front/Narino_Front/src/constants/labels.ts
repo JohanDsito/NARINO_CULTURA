@@ -158,3 +158,23 @@ export const ARTWORK_ORDERINGS = [
   { value: '-price', label: 'Mayor precio' },
 ] as const
 
+
+/** Tipos de «Fotos y videos» (docs/GLOSARIO.md, notas). */
+export const PORTFOLIO_KIND_LABELS: Record<'IMAGEN' | 'VIDEO', string> = {
+  IMAGEN: 'Foto',
+  VIDEO: 'Video',
+}
+
+/** Motivo de cada recomendación (RF31), igual que en docs/GLOSARIO.md y en la app. */
+export const RECOMMENDATION_REASONS: Record<string, string> = {
+  FOLLOWED_ARTIST: 'Artista que sigues',
+  CATEGORY: 'Por tus categorías',
+  POPULAR: 'Popular esta semana',
+  EVENT_TYPE: 'Por tus eventos',
+  UPCOMING: 'Próximamente',
+}
+
+/** Un motivo que esta versión no conoce se muestra como «Recomendado» y no rompe la página. */
+export function recommendationReason(code: string): string {
+  return RECOMMENDATION_REASONS[code] ?? 'Recomendado'
+}

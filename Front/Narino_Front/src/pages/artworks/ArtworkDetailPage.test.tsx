@@ -56,6 +56,8 @@ describe('ArtworkDetailPage', () => {
     expect(mockedGet).toHaveBeenCalledWith('art-1')
     expect(screen.getByText(/350\.000/)).toBeInTheDocument()
     expect(screen.getByText('Pintura')).toBeInTheDocument()
+    // RF31: la categoría de la obra consultada se recuerda en el navegador
+    expect(localStorage.getItem('nc_categorias_recientes')).toBe('[1]')
     expect(screen.getByText('Óleo sobre lienzo')).toBeInTheDocument()
     expect(screen.getByText('Óleo')).toBeInTheDocument()
     expect(screen.getByText('50x70')).toBeInTheDocument()

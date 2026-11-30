@@ -8,9 +8,12 @@ import '../../../../../shared/widgets/design/design.dart';
 import '../../../../artworks/domain/artwork_model.dart';
 
 class FeaturedArtworkTile extends StatelessWidget {
-  const FeaturedArtworkTile({super.key, required this.artwork});
+  const FeaturedArtworkTile({super.key, required this.artwork, this.motivo});
 
   final ArtworkModel artwork;
+
+  /// Motivo de una recomendación (RF31), debajo del precio.
+  final String? motivo;
 
   @override
   Widget build(BuildContext context) {
@@ -77,6 +80,15 @@ class FeaturedArtworkTile extends StatelessWidget {
                 formatCOP(artwork.precio!),
                 style: AppTypography.labelSemiBold(color: nc.tienda.ink)
                     .copyWith(fontWeight: FontWeight.w700, fontSize: 14),
+              ),
+            ],
+            if (motivo != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                motivo!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.caption(color: nc.catalogo.ink),
               ),
             ],
           ],

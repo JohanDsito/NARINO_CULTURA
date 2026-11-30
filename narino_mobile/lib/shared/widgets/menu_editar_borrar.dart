@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../core/theme/nc_theme.dart';
+import '../../core/theme/nc_theme.dart';
 
-/// Menú de una obra musical propia: editar o borrar.
-class MusicalWorkAcciones extends StatelessWidget {
-  const MusicalWorkAcciones({
+/// Menú "Editar / Borrar" de algo propio: una obra musical, un elemento de «Fotos y videos»…
+class MenuEditarBorrar extends StatelessWidget {
+  const MenuEditarBorrar({
     super.key,
+    required this.tooltip,
     required this.onEditar,
     required this.onBorrar,
   });
 
+  /// Nombre accesible del botón, p. ej. "Opciones de la obra".
+  final String tooltip;
   final VoidCallback onEditar;
   final VoidCallback onBorrar;
 
@@ -17,7 +20,7 @@ class MusicalWorkAcciones extends StatelessWidget {
   Widget build(BuildContext context) {
     final nc = context.nc;
     return PopupMenuButton<String>(
-      tooltip: 'Opciones de la obra',
+      tooltip: tooltip,
       icon: Icon(Icons.more_vert_rounded, color: nc.textSecondary),
       onSelected: (v) => v == 'editar' ? onEditar() : onBorrar(),
       itemBuilder: (_) => [

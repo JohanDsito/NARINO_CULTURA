@@ -3,6 +3,7 @@ import { Palette } from 'lucide-react'
 
 import type { SectionAccent } from '@/components/layout/page-shell'
 import { cn } from '@/utils'
+import { optimizeImage } from '@/utils/cloudinary'
 
 const PLACEHOLDER: Record<SectionAccent, { bg: string; icon: string }> = {
   azul: { bg: 'from-azul-tint to-naranja-tint', icon: 'text-azul' },
@@ -20,21 +21,34 @@ interface ArtworkImageProps {
   accent?: SectionAccent
   className?: string
   iconSize?: number
+  /** Ancho en píxeles que se pide a Cloudinary (el doble del que ocupa, por las pantallas de alta densidad). */
+  width?: number
+  /** La imagen principal de la página (su LCP): se pide de inmediato y con prioridad alta, no de forma diferida. */
+  priority?: boolean
 }
 
 /**
  * Imagen de una obra. Sin foto (o si no carga) muestra un recuadro con el tinte de la sección y una paleta,
  * como la app. Reemplaza las imágenes de relleno de placehold.co (marrones y externas).
  */
-export function ArtworkImage({ src, alt, accent = 'magenta', className, iconSize = 36 }: ArtworkImageProps) {
+export function ArtworkImage({
+  src,
+  alt,
+  accent = 'magenta',
+  className,
+  iconSize = 36,
+  width = 600,
+  priority = false,
+}: ArtworkImageProps) {
   const [failed, setFailed] = useState(false)
 
   if (src && !failed) {
     return (
       <img
-        src={src}
+        src={optimizeImage(src, width)}
         alt={alt}
-        loading="lazy"
+        loading={priority ? 'eager' : 'lazy'}
+        fetchPriority={priority ? 'high' : 'auto'}
         onError={() => setFailed(true)}
         className={cn('h-full w-full object-cover', className)}
       />

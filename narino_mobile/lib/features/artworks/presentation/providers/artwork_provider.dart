@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/utils/categorias_recientes.dart';
 import '../../data/artwork_repository.dart';
 import '../../domain/artwork_model.dart';
 import '../../domain/artwork_state.dart';
@@ -20,7 +23,10 @@ final artworkProvider = StateNotifierProvider<ArtworkNotifier, ArtworkState>(
 
 final artworkDetailProvider =
     FutureProvider.family.autoDispose<ArtworkModel, String>((ref, id) async {
-  return ref.read(artworkRepositoryProvider).getDetail(id);
+  final artwork = await ref.read(artworkRepositoryProvider).getDetail(id);
+  // RF31: la categoría consultada se recuerda en el teléfono para las recomendaciones
+  unawaited(const CategoriasRecientes().recordar(artwork.categoriaId));
+  return artwork;
 });
 
 /// Todas las obras publicadas de un artista, filtradas en el servidor.
@@ -130,6 +136,7 @@ class ArtworkNotifier extends StateNotifier<ArtworkState> {
   }
 
   void setCategoria(String? categoria) {
+    unawaited(const CategoriasRecientes().recordar(categoria));
     state = state.copyWith(
       categoriaFiltro: categoria,
       clearCategoriaFiltro: categoria == null,

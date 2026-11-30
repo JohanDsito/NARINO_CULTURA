@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from apps.artists.models import ArtistProfile, Follow
+from apps.artists.models import ArtistProfile, Follow, PortfolioItem
 from utils.admin import PaymentSafeDeleteMixin
 
 
@@ -16,4 +16,11 @@ class ArtistProfileAdmin(PaymentSafeDeleteMixin, admin.ModelAdmin):
 class FollowAdmin(admin.ModelAdmin):
     list_display = ("created_at", "follower", "artist")
     search_fields = ("follower__email", "artist__slug")
+
+
+@admin.register(PortfolioItem)
+class PortfolioItemAdmin(admin.ModelAdmin):
+    list_display = ("title", "artist", "kind", "position", "created_at")
+    search_fields = ("title", "artist__slug")
+    list_filter = ("kind",)
 

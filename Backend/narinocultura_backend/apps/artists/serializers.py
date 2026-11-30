@@ -1,7 +1,13 @@
 from rest_framework import serializers
 
-from apps.artists.models import ArtistProfile, Follow
+from apps.artists.models import ArtistProfile, Follow, PortfolioItem
 from apps.artworks.models import PUBLIC_ARTWORK_STATUSES
+from utils.media import sniff_image_type, sniff_video_type, stored_file_url
+
+MB = 1024 * 1024
+PORTFOLIO_IMAGE_MAX_BYTES = 10 * MB
+PORTFOLIO_VIDEO_MAX_BYTES = 50 * MB
+PORTFOLIO_MAX_ITEMS = 30
 
 
 class ArtistProfileSerializer(serializers.ModelSerializer):
@@ -102,4 +108,66 @@ class FollowSerializer(serializers.ModelSerializer):
         model = Follow
         fields = ("id", "follower", "artist", "created_at")
         read_only_fields = ("id", "follower", "artist", "created_at")
+
+
+class PortfolioItemSerializer(serializers.ModelSerializer):
+    """Elemento del portafolio multimedia (#70). El archivo llega en `file` y su tipo (imagen o video) se decide por
+    sus primeros bytes, no por lo que diga el cliente."""
+
+    file = serializers.FileField(write_only=True, required=False)
+    media_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = PortfolioItem
+        fields = ("id", "kind", "title", "description", "position", "file", "media_url", "created_at", "updated_at")
+        read_only_fields = ("id", "kind", "position", "created_at", "updated_at")
+
+    def get_media_url(self, obj) -> str:
+        return stored_file_url(obj.file) if obj.file else ""
+
+    def validate_file(self, upload):
+        head = upload.read(16)
+        upload.seek(0)
+        if sniff_image_type(head):
+            kind, limit, name = PortfolioItem.Kind.IMAGEN, PORTFOLIO_IMAGE_MAX_BYTES, "La imagen"
+        elif sniff_video_type(head):
+            kind, limit, name = PortfolioItem.Kind.VIDEO, PORTFOLIO_VIDEO_MAX_BYTES, "El video"
+        else:
+            raise serializers.ValidationError(
+                "El archivo debe ser una imagen (JPEG, PNG, WebP o HEIC) o un video (MP4, MOV o WebM)."
+            )
+        if upload.size > limit:
+            raise serializers.ValidationError(f"{name} no puede pesar más de {limit // MB} MB.")
+        return kind, upload
+
+    def validate(self, attrs):
+        if self.instance is None and "file" not in attrs:
+            raise serializers.ValidationError({"file": "Sube una imagen o un video."})
+        return attrs
+
+    @staticmethod
+    def _apply_file(item, kind_and_upload):
+        # Cada elemento usa solo el campo de su tipo: al cambiar de imagen a video (o al revés) se vacía el otro, y
+        # register_file_cleanup borra el archivo anterior del almacenamiento al confirmar la transacción
+        kind, upload = kind_and_upload
+        item.kind = kind
+        if kind == PortfolioItem.Kind.VIDEO:
+            item.video, item.image = upload, ""
+        else:
+            item.image, item.video = upload, ""
+
+    def create(self, validated_data):
+        item = PortfolioItem(**{key: value for key, value in validated_data.items() if key != "file"})
+        self._apply_file(item, validated_data["file"])
+        item.save()
+        return item
+
+    def update(self, instance, validated_data):
+        kind_and_upload = validated_data.pop("file", None)
+        for key, value in validated_data.items():
+            setattr(instance, key, value)
+        if kind_and_upload is not None:
+            self._apply_file(instance, kind_and_upload)
+        instance.save()
+        return instance
 

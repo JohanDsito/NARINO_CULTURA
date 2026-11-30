@@ -37,6 +37,24 @@ def sniff_image_type(data: bytes) -> str | None:
 
 
 
+# Marcas de `ftyp` de los MP4 que graban los teléfonos y las cámaras (ISO base media y sus variantes)
+_MP4_BRANDS = {b"isom", b"iso2", b"iso5", b"iso6", b"mp41", b"mp42", b"avc1", b"M4V ", b"dash", b"3gp4", b"3gp5", b"3gp6"}
+
+
+def sniff_video_type(data: bytes) -> str | None:
+    """Tipo real del video según sus primeros bytes: MP4, MOV (QuickTime) o WebM. Como `sniff_image_type`, no se
+    confía en la extensión ni en el Content-Type del cliente."""
+    if data.startswith(b"\x1a\x45\xdf\xa3"):
+        return "video/webm"
+    if data[4:8] == b"ftyp":
+        brand = data[8:12]
+        if brand == b"qt  ":
+            return "video/quicktime"
+        if brand in _MP4_BRANDS:
+            return "video/mp4"
+    return None
+
+
 def stored_file_url(file) -> str:
     """URL absoluta de un archivo guardado (en Cloudinary ya viene completa; en disco local se completa con API_BASE_URL)."""
     url = file.url

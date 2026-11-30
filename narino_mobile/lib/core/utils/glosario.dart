@@ -44,6 +44,19 @@ abstract final class Glosario {
     'ADMINISTRADOR': EtiquetaGlosario('Administrador', 'Administrador'),
   };
 
+  /// Motivo de una recomendación (RF31). No tiene plural: se repite la etiqueta.
+  static const Map<String, EtiquetaGlosario> recomendacion = {
+    'FOLLOWED_ARTIST': EtiquetaGlosario('Artista que sigues', 'Artista que sigues'),
+    'CATEGORY': EtiquetaGlosario('Por tus categorías', 'Por tus categorías'),
+    'POPULAR': EtiquetaGlosario('Popular esta semana', 'Popular esta semana'),
+    'EVENT_TYPE': EtiquetaGlosario('Por tus eventos', 'Por tus eventos'),
+    'UPCOMING': EtiquetaGlosario('Próximamente', 'Próximamente'),
+  };
+
+  /// Un motivo que esta versión no conoce se muestra como «Recomendado».
+  static String motivoRecomendacion(String valor) =>
+      recomendacion[valor]?.etiqueta ?? 'Recomendado';
+
   /// Valor del backend para el estado interno de un pedido.
   static String pedidoValor(String interno) => switch (interno) {
         'completado' => 'PAGADO',

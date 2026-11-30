@@ -34,3 +34,9 @@ export function paginated<T>(results: T[], extra: { next?: string | null; previo
     results,
   }
 }
+
+/** Una página del listado de usuarios del admin (#152): con su número, la primera por defecto. */
+export function paginaDeUsuarios<T>(users: T[], extra: { next?: string | null; previous?: string | null; count?: number; page?: number } = {}) {
+  return { ...paginated(users, extra), page: extra.page ?? 1 }
+}
+

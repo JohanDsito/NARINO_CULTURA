@@ -7,6 +7,7 @@ import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/theme/nc_theme.dart';
 import '../../../../../shared/widgets/design/design.dart';
 import '../../../../artworks/presentation/providers/artwork_provider.dart';
+import '../../../../portfolio/presentation/widgets/portafolio_seccion.dart';
 import '../../../domain/profile_model.dart';
 import '../../providers/profile_provider.dart';
 import 'artist_artworks_grid.dart';
@@ -171,6 +172,7 @@ class _ArtistProfileViewState extends ConsumerState<ArtistProfileView> {
                   style: AppTypography.displayBold(color: nc.textPrimary)),
               const SizedBox(height: 12),
               ArtistArtworksGrid(obras: obras),
+              PortafolioSeccion(slug: p.id),
             ]),
           ),
         ],

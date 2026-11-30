@@ -298,6 +298,15 @@ export const router = createBrowserRouter([
         ),
       },
 
+      {
+        path: 'dashboard/portfolio',
+        element: (
+          <ProtectedRoute allowedRoles={[ROLE.artist]}>
+            {lazyPage(() => import('@/pages/artist/ArtistPortfolioPage'), 'Cargando fotos y videos…')}
+          </ProtectedRoute>
+        ),
+      },
+
       // ── Dashboard del músico ──────────────────────────────────────────────
       {
         path: 'dashboard/musician/profile',

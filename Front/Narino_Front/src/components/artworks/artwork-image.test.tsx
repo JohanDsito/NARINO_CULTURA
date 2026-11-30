@@ -7,6 +7,15 @@ describe('ArtworkImage', () => {
   it('con foto la muestra', () => {
     render(<ArtworkImage src="https://img.test/obra.jpg" alt="Obra" />)
     expect(screen.getByAltText('Obra')).toHaveAttribute('src', 'https://img.test/obra.jpg')
+    expect(screen.getByAltText('Obra')).toHaveAttribute('loading', 'lazy')
+  })
+
+  it('una foto de Cloudinary se pide optimizada y, si es la principal, con prioridad y sin diferir', () => {
+    render(<ArtworkImage src="https://res.cloudinary.com/demo/artworks/a" alt="Principal" width={1000} priority />)
+    const img = screen.getByAltText('Principal')
+    expect(img).toHaveAttribute('src', 'https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,w_1000/artworks/a')
+    expect(img).toHaveAttribute('loading', 'eager')
+    expect(img).toHaveAttribute('fetchpriority', 'high')
   })
 
   it('sin foto muestra el recuadro con la paleta', () => {

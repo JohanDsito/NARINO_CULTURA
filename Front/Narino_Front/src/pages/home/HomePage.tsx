@@ -4,6 +4,8 @@ import { ArrowRight, CalendarDays, Gavel, Palette, ShoppingBag, type LucideIcon 
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { PageShell } from '@/components/layout/page-shell'
+import { RenderWhenVisible } from '@/components/layout/render-when-visible'
+import { RecommendationsSection } from '@/components/home/recommendations-section'
 import { useAuthStore } from '@/store/authStore'
 import { getArtistDashboardPath } from '@/utils/artistDiscipline'
 
@@ -65,6 +67,8 @@ const SECTIONS: {
     ink: 'text-tomate',
   },
 ]
+
+const CALENDAR_PLACEHOLDER = <div className="min-h-[40rem] lg:min-h-[32rem]" aria-hidden />
 
 export default function HomePage() {
   const { user, isAuthenticated } = useAuthStore()
@@ -148,11 +152,17 @@ export default function HomePage() {
           ))}
         </section>
 
+        <RecommendationsSection signedIn={isAuthenticated} />
+
         {/* Sección de calendario de eventos */}
         <section className="mt-16 pb-8">
-          <Suspense fallback={<div className="min-h-[40rem] lg:min-h-[32rem]" aria-hidden />}>
-            <EventCalendar showCreateButton={isAdmin} />
-          </Suspense>
+          {/* El calendario está bajo el pliegue y dibujarlo es costoso: se dibuja al acercarse a la pantalla, para no
+              bloquear la carga del inicio (en Lighthouse llegaba a 1,5 s de tiempo de bloqueo) */}
+          <RenderWhenVisible fallback={CALENDAR_PLACEHOLDER}>
+            <Suspense fallback={CALENDAR_PLACEHOLDER}>
+              <EventCalendar showCreateButton={isAdmin} />
+            </Suspense>
+          </RenderWhenVisible>
         </section>
       </PageShell>
     </div>

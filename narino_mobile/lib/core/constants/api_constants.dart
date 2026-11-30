@@ -38,6 +38,7 @@ abstract final class ApiConstants {
   static const String artworkDetail = '/api/v1/artworks/{id}/';
   static const String artworkAiEnhance = '/api/v1/artworks/{id}/ai-enhance/';
   static const String artworkCategories = '/api/v1/artworks/categories/';
+  static const String recommendations = '/api/v1/artworks/recommendations/';
 
   // Marketplace
   static const String marketplace = '/api/v1/marketplace/';
@@ -76,6 +77,12 @@ abstract final class ApiConstants {
   /// Obra musical propia: `PATCH` para editarla y `DELETE` para borrarla.
   static const String musicianWorkDetail = '/api/v1/musicians/works/{id}/';
   static const String musicianWorkView = '/api/v1/musicians/works/{id}/view/';
+
+  // «Fotos y videos», el portafolio multimedia del artista (#70)
+  static const String artistPortfolio = '/api/v1/artists/{slug}/portfolio/';
+  static const String myPortfolio = '/api/v1/artists/me/portfolio/';
+  static const String myPortfolioItem = '/api/v1/artists/me/portfolio/{id}/';
+  static const String myPortfolioReorder = '/api/v1/artists/me/portfolio/reorder/';
   static const String musicianReviews = '/api/v1/musicians/{slug}/reviews/';
 
   // Descubrimiento musical

@@ -23,8 +23,18 @@ El **plural** es el que se usa en las pestañas y los filtros.
 | Rol | COMPRADOR | Comprador | — |
 | Rol | GESTOR_CULTURAL | Gestor cultural | — |
 | Rol | ADMINISTRADOR | Administrador | — |
+| Recomendación | FOLLOWED_ARTIST | Artista que sigues | — |
+| Recomendación | CATEGORY | Por tus categorías | — |
+| Recomendación | POPULAR | Popular esta semana | — |
+| Recomendación | EVENT_TYPE | Por tus eventos | — |
+| Recomendación | UPCOMING | Próximamente | — |
 
 ## Notas
 
 - El backend no tiene estado de obra PENDIENTE. Las obras que espera la moderación del administrador están INACTIVAS.
 - La pastilla «EN VIVO» de la app es decorativa y se conserva.
+- **«Fotos y videos»** es el portafolio multimedia del artista (#70): imágenes y videos con título y descripción, que
+  no están a la venta. Se llama igual en la web y en la app. No se usa «Galería» (ya son las imágenes de una obra y la
+  galería del teléfono) ni «Portafolio» (en la web es la pestaña de las obras del perfil). Tipos: IMAGEN se muestra
+  como «Foto» y VIDEO como «Video».
+- Recomendación: el motivo que acompaña cada obra o evento recomendado (RF31). Un motivo que el cliente no conoce se muestra como «Recomendado».

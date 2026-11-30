@@ -32,8 +32,10 @@ class AdminUserListTests(APITestCase):
         self.client.force_authenticate(user=self.admin)
         r = self.client.get(USERS_URL)
         self.assertEqual(r.status_code, 200)
-        self.assertEqual([row["email"] for row in r.data], [self.with_avatar.email, self.admin.email])
-        avatars = {row["email"]: row["avatar_url"] for row in r.data}
+        self.assertEqual(r.data["count"], 2)
+        rows = r.data["results"]
+        self.assertEqual([row["email"] for row in rows], [self.with_avatar.email, self.admin.email])
+        avatars = {row["email"]: row["avatar_url"] for row in rows}
         self.assertTrue(avatars[self.with_avatar.email].startswith("http://testserver/"))
         self.assertEqual(avatars[self.admin.email], "")
 

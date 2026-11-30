@@ -4,13 +4,15 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { AxiosError, type AxiosResponse } from 'axios'
 import { MemoryRouter } from 'react-router-dom'
 
-import { listAdminUsers, updateAdminUser, type AdminUserListItem } from '@/api/admin.api'
+import { createAdminUser, listAdminUsers, updateAdminUser, type AdminUserListItem } from '@/api/admin.api'
 import AdminUsersPage from '@/pages/admin/AdminUsersPage'
 import { useAuthStore } from '@/store/authStore'
+import { paginaDeUsuarios } from '@/test/fixtures'
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }))
 vi.mock('sonner', () => ({ toast }))
 vi.mock('@/api/admin.api', () => ({
+  createAdminUser: vi.fn(),
   listAdminUsers: vi.fn(),
   updateAdminUser: vi.fn(),
   deleteAdminUser: vi.fn(),
@@ -18,6 +20,7 @@ vi.mock('@/api/admin.api', () => ({
 
 const mockedList = vi.mocked(listAdminUsers)
 const mockedUpdate = vi.mocked(updateAdminUser)
+const mockedCreate = vi.mocked(createAdminUser)
 
 function user(overrides: Partial<AdminUserListItem>): AdminUserListItem {
   return {
@@ -51,7 +54,39 @@ describe('AdminUsersPage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     useAuthStore.getState().setAuth(ME as never, 'access', 'refresh')
-    mockedList.mockResolvedValue([ME, ANA, SUSPENDIDA])
+    mockedList.mockResolvedValue(paginaDeUsuarios([ME, ANA, SUSPENDIDA]))
+  })
+
+  it('pagina en el servidor: muestra el total, avanza de página y vuelve a la primera al filtrar', async () => {
+    mockedList.mockImplementation(async (filters = {}) =>
+      filters.page === 2
+        ? paginaDeUsuarios([SUSPENDIDA], { count: 21, previous: 'p1', page: 2 })
+        : paginaDeUsuarios([ME, ANA], { count: 21, next: 'p2' }),
+    )
+    renderPage()
+    expect(await screen.findByText('21 usuarios registrados')).toBeInTheDocument()
+    expect(screen.getByText('Página 1')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '← Anterior' })).toBeDisabled()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Siguiente →' }))
+    expect(await screen.findByText('sus@test.com')).toBeInTheDocument()
+    expect(screen.getByText('Página 2')).toBeInTheDocument()
+    expect(mockedList).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2 }))
+
+    fireEvent.change(screen.getByRole('combobox', { name: 'Filtrar por rol' }), { target: { value: 'artist' } })
+    await waitFor(() => expect(mockedList).toHaveBeenLastCalledWith(expect.objectContaining({ page: 1, role: 'artist' })))
+  })
+
+  it('si la página pedida quedó vacía, muestra el número de la que llegó', async () => {
+    // Pedir la página 2 devuelve la 1 (listAdminUsers retrocede cuando la página ya no existe)
+    mockedList.mockImplementation(async (filters = {}) =>
+      paginaDeUsuarios([ME], { count: 1, next: filters.page === 2 ? null : 'p2' }),
+    )
+    renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: 'Siguiente →' }))
+    await waitFor(() => expect(mockedList).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2 })))
+    expect(await screen.findByText('1 usuario registrado')).toBeInTheDocument()
+    expect(screen.queryByText('Página 2')).not.toBeInTheDocument()
   })
 
   it('muestra la insignia "Suspendida" en las cuentas inactivas', async () => {
@@ -132,12 +167,69 @@ describe('AdminUsersPage', () => {
     renderPage()
     await screen.findByText('Ana Mora')
     fireEvent.change(screen.getByLabelText('Filtrar por rol'), { target: { value: 'artist' } })
-    await waitFor(() => expect(mockedList).toHaveBeenLastCalledWith({ role: 'artist', is_active: undefined }))
+    await waitFor(() => expect(mockedList).toHaveBeenLastCalledWith({ role: 'artist', is_active: undefined, page: 1 }))
 
     fireEvent.change(screen.getByLabelText('Filtrar por estado'), { target: { value: 'suspended' } })
-    await waitFor(() => expect(mockedList).toHaveBeenLastCalledWith({ role: 'artist', is_active: false }))
+    await waitFor(() => expect(mockedList).toHaveBeenLastCalledWith({ role: 'artist', is_active: false, page: 1 }))
 
     fireEvent.change(screen.getByLabelText('Filtrar por estado'), { target: { value: 'active' } })
-    await waitFor(() => expect(mockedList).toHaveBeenLastCalledWith({ role: 'artist', is_active: true }))
+    await waitFor(() => expect(mockedList).toHaveBeenLastCalledWith({ role: 'artist', is_active: true, page: 1 }))
+  })
+
+  describe('RF34: crear cuentas', () => {
+    function llenar() {
+      fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: '  Gina ' } })
+      fireEvent.change(screen.getByLabelText('Apellido'), { target: { value: 'Paz' } })
+      fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'gina@test.com' } })
+    }
+
+    it('crea un gestor cultural, avisa con el correo y cierra el formulario', async () => {
+      mockedCreate.mockResolvedValueOnce(user({ id: 'n1', email: 'gina@test.com', role: 'cultural_manager' }))
+      renderPage()
+      fireEvent.click(await screen.findByText('Crear cuenta'))
+      llenar()
+      fireEvent.click(within(screen.getByRole('form', { name: 'Crear cuenta' })).getByText('Crear cuenta'))
+      // TanStack Query pasa un segundo argumento (el contexto de la mutación): se comprueba solo el primero
+      await waitFor(() =>
+        expect(mockedCreate.mock.calls[0][0]).toEqual({ first_name: 'Gina', last_name: 'Paz', email: 'gina@test.com', role: 'cultural_manager', phone: '' }),
+      )
+      await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Cuenta creada. Enviamos la contraseña temporal a gina@test.com.'))
+      expect(screen.queryByRole('form', { name: 'Crear cuenta' })).not.toBeInTheDocument()
+    })
+
+    it('valida antes de enviar y muestra los errores por campo del servidor', async () => {
+      mockedCreate.mockRejectedValueOnce(
+        new AxiosError('400', '400', undefined, undefined, { status: 400, data: { email: ['Ya existe un usuario con este correo.'] } } as AxiosResponse),
+      )
+      renderPage()
+      fireEvent.click(await screen.findByText('Crear cuenta'))
+      const form = screen.getByRole('form', { name: 'Crear cuenta' })
+      fireEvent.click(within(form).getByText('Crear cuenta'))
+      expect(screen.getByText('Escribe el nombre.')).toBeInTheDocument()
+      expect(screen.getByText('Escribe el apellido.')).toBeInTheDocument()
+      expect(screen.getByText('Escribe un correo electrónico válido.')).toBeInTheDocument()
+      expect(mockedCreate).not.toHaveBeenCalled()
+      llenar()
+      fireEvent.change(screen.getByLabelText('Rol'), { target: { value: 'admin' } })
+      fireEvent.change(screen.getByLabelText('Teléfono (opcional)'), { target: { value: '3001234567' } })
+      fireEvent.click(within(form).getByText('Crear cuenta'))
+      expect(await screen.findByText('Ya existe un usuario con este correo.')).toBeInTheDocument()
+      expect(mockedCreate.mock.calls[0][0]).toEqual(expect.objectContaining({ role: 'admin', phone: '3001234567' }))
+      expect(toast.error).not.toHaveBeenCalled()
+      fireEvent.click(within(form).getByText('Cancelar'))
+      expect(screen.queryByRole('form', { name: 'Crear cuenta' })).not.toBeInTheDocument()
+    })
+
+    it('un error sin campos se avisa con un mensaje y el botón se bloquea mientras crea', async () => {
+      let rechazar: (e: unknown) => void = () => {}
+      mockedCreate.mockReturnValueOnce(new Promise((_, reject) => { rechazar = reject }))
+      renderPage()
+      fireEvent.click(await screen.findByText('Crear cuenta'))
+      llenar()
+      fireEvent.click(within(screen.getByRole('form', { name: 'Crear cuenta' })).getByText('Crear cuenta'))
+      expect(await screen.findByText('Creando…')).toBeInTheDocument()
+      rechazar(new Error('Sin conexión'))
+      await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Sin conexión'))
+    })
   })
 })

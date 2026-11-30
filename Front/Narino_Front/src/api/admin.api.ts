@@ -1,6 +1,15 @@
+import axios from 'axios'
+
 import axiosInstance from './axiosInstance'
 import { listFrom } from './paginated'
-import { mapRoleToBackendRole, normalizeUser, type Artwork, type User, type UserRole } from '@/types'
+import {
+  mapRoleToBackendRole,
+  normalizeUser,
+  type Artwork,
+  type PaginatedResponse,
+  type User,
+  type UserRole,
+} from '@/types'
 import type { Event } from './events.api'
 
 export interface AdminMetrics {
@@ -53,21 +62,54 @@ export interface AdminUserFilters {
   is_active?: boolean
   /** Palabras a buscar en el correo, el nombre o el apellido (en el servidor). */
   search?: string
+  /** Página del listado (20 por página en el backend, #152). */
+  page?: number
 }
 
-export async function listAdminUsers(filters: AdminUserFilters = {}): Promise<AdminUserListItem[]> {
+/** Una página de usuarios, con el total que cumple los filtros y el número de la página que se devolvió. */
+export interface AdminUsersPage extends PaginatedResponse<AdminUserListItem> {
+  page: number
+}
+
+export async function listAdminUsers(filters: AdminUserFilters = {}): Promise<AdminUsersPage> {
+  const page = filters.page ?? 1
   const params: Record<string, string> = {}
   if (filters.role) params.role = mapRoleToBackendRole(filters.role)
   if (filters.is_active !== undefined) params.is_active = String(filters.is_active)
   if (filters.search?.trim()) params.search = filters.search.trim()
-  const { data } = await axiosInstance.get<AdminUserListItem[]>('/api/v1/admin/users/', { params })
-  // El backend envía roles en mayúsculas (ARTISTA, ADMINISTRADOR...): se normalizan
-  return data.map((user) => normalizeUser(user) as AdminUserListItem)
+  if (page > 1) params.page = String(page)
+  try {
+    const { data } = await axiosInstance.get<PaginatedResponse<AdminUserListItem>>('/api/v1/admin/users/', { params })
+    // El backend envía roles en mayúsculas (ARTISTA, ADMINISTRADOR...): se normalizan
+    return { ...data, page, results: data.results.map((user) => normalizeUser(user) as AdminUserListItem) }
+  } catch (error) {
+    // Borrar o suspender al último usuario de una página la deja vacía, y el backend responde 404: se muestra la
+    // página anterior
+    if (page > 1 && axios.isAxiosError(error) && error.response?.status === 404) {
+      return listAdminUsers({ ...filters, page: page - 1 })
+    }
+    throw error
+  }
 }
 
 export async function getAdminUser(uuid: string) {
   const { data } = await axiosInstance.get<User>(`/api/v1/admin/users/${uuid}/`)
   return data
+}
+
+export interface CreateAdminUserPayload {
+  email: string
+  first_name: string
+  last_name: string
+  role: UserRole
+  phone?: string
+}
+
+/** RF34: crea una cuenta con cualquier rol. El backend le envía a la persona una contraseña temporal por correo. */
+export async function createAdminUser(payload: CreateAdminUserPayload): Promise<AdminUserListItem> {
+  const body = { ...payload, role: mapRoleToBackendRole(payload.role), phone: payload.phone ?? '' }
+  const { data } = await axiosInstance.post<AdminUserListItem>('/api/v1/admin/users/', body)
+  return normalizeUser(data) as AdminUserListItem
 }
 
 /** Cambia el rol y/o suspende (`is_active: false`) o restaura (`true`) a un usuario. */

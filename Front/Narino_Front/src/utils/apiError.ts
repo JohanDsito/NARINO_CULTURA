@@ -35,3 +35,16 @@ export function getApiErrorMessage(error: unknown): string {
   return 'Ocurrió un error inesperado.'
 }
 
+
+/** Errores por campo de una respuesta 400 de DRF (`{"email": ["…"]}`): el primer mensaje de cada campo. */
+export function getApiFieldErrors(error: unknown): Record<string, string> {
+  if (!axios.isAxiosError(error)) return {}
+  const data = error.response?.data as unknown
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return {}
+  const out: Record<string, string> = {}
+  for (const [field, value] of Object.entries(data as Record<string, unknown>)) {
+    const message = Array.isArray(value) ? value[0] : value
+    if (typeof message === 'string') out[field] = message
+  }
+  return out
+}

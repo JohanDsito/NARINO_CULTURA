@@ -6,6 +6,8 @@ import { FaInstagram, FaFacebook, FaTiktok } from 'react-icons/fa'
 import { toast } from 'sonner'
 import { getArtistBySlug, followArtist } from '@/api/artists.api'
 import { getArtworks } from '@/api/artworks.api'
+import { getArtistPortfolio } from '@/api/portfolio.api'
+import { PortfolioGallery } from '@/components/portfolio/portfolio-gallery'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
@@ -35,6 +37,12 @@ export default function ArtistProfilePage() {
   const { data: artworksData } = useQuery({
     queryKey: ['artworks', 'artist', slug],
     queryFn: () => getArtworks({ artist: slug, page_size: 9 }),
+    enabled: Boolean(slug),
+  })
+
+  const { data: portfolio = [] } = useQuery({
+    queryKey: ['portfolio', 'artist', slug],
+    queryFn: () => getArtistPortfolio(slug!),
     enabled: Boolean(slug),
   })
 
@@ -291,6 +299,8 @@ export default function ArtistProfilePage() {
             </div>
           </>
         )}
+
+        {portfolio.length > 0 && <PortfolioGallery items={portfolio} />}
       </div>
     </div>
   )

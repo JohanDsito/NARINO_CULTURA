@@ -294,6 +294,14 @@ void main() {
       expect(find.text('RUTA /profile/my-artworks'), findsOneWidget);
     });
 
+    testWidgets('«Fotos y videos» lleva a /profile/portfolio', (tester) async {
+      await abrir(tester, perfil: _perfil());
+
+      await irA(tester, 'Fotos y videos');
+
+      expect(find.text('RUTA /profile/portfolio'), findsOneWidget);
+    });
+
     testWidgets('Mis ventas lleva a /marketplace/sales', (tester) async {
       await abrir(tester, perfil: _perfil());
 

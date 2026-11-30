@@ -3,6 +3,7 @@ from django.db import models
 from django.utils.text import slugify
 
 from utils.models import TimeStampedUUIDModel
+from utils.storage import video_storage
 
 
 class ArtistProfile(TimeStampedUUIDModel):
@@ -56,4 +57,34 @@ class Follow(TimeStampedUUIDModel):
 
     def __str__(self):
         return f"{self.follower_id} -> {self.artist_id}"
+
+
+class PortfolioItem(TimeStampedUUIDModel):
+    """Imagen o video del portafolio multimedia del artista (#70), con título, descripción y su orden.
+
+    La imagen y el video van en campos distintos porque Cloudinary guarda el video en otro almacenamiento: cada
+    elemento usa solo el campo de su tipo."""
+
+    class Kind(models.TextChoices):
+        IMAGEN = "IMAGEN", "Imagen"
+        VIDEO = "VIDEO", "Video"
+
+    artist = models.ForeignKey(ArtistProfile, on_delete=models.CASCADE, related_name="portfolio_items")
+    kind = models.CharField(max_length=10, choices=Kind.choices)
+    image = models.FileField(upload_to="artists/portfolio/images/", blank=True)
+    video = models.FileField(upload_to="artists/portfolio/videos/", storage=video_storage, blank=True)
+    title = models.CharField(max_length=120)
+    description = models.TextField(max_length=1000, blank=True)
+    position = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["position", "created_at"]
+        indexes = [models.Index(fields=["artist", "position"])]
+
+    def __str__(self):
+        return self.title
+
+    @property
+    def file(self):
+        return self.video if self.kind == self.Kind.VIDEO else self.image
 
