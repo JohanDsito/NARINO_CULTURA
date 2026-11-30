@@ -47,6 +47,10 @@ class MarketplaceService:
     @staticmethod
     @transaction.atomic
     def checkout(*, user, order_type: str) -> Order:
+        # Las órdenes de subasta las crea el cierre de la subasta; desde el carrito una SUBASTA reservaría
+        # las obras sin plazo de pago (nada las vencería)
+        if order_type != Order.Type.COMPRA_DIRECTA:
+            raise ValueError("Desde el carrito solo se pueden hacer compras directas.")
         cart = MarketplaceService.get_or_create_cart(user=user)
         items = (
             CartItem.objects.select_related("artwork", "artwork__artist", "artwork__artist__user")
@@ -64,11 +68,7 @@ class MarketplaceService:
         total = sum((a.price for a in artworks), Decimal("0.00"))
         # La compra directa reserva las obras (INACTIVA) solo durante el plazo de pago: si no se paga,
         # expire_unpaid_direct_orders las devuelve al catálogo. Antes quedaban reservadas para siempre.
-        due = (
-            timezone.now() + timedelta(hours=settings.DIRECT_ORDER_PAYMENT_HOURS)
-            if order_type == Order.Type.COMPRA_DIRECTA
-            else None
-        )
+        due = timezone.now() + timedelta(hours=settings.DIRECT_ORDER_PAYMENT_HOURS)
         order = Order.objects.create(
             buyer=user, total_amount=total, status=Order.Status.PENDIENTE, order_type=order_type, payment_due_at=due
         )

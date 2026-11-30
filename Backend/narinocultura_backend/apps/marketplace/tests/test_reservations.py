@@ -152,6 +152,52 @@ class ExpireDirectOrdersTests(TestCase):
         self.assertEqual(order.payment_due_at, hace_un_dia + timedelta(hours=migracion.HORAS_DE_PLAZO))
         self.assertEqual(MarketplaceService.expire_unpaid_direct_orders(), 1)
 
+    def test_la_migracion_0007_vence_las_ordenes_de_subasta_que_vinieron_del_carrito(self):
+        from apps.auctions.models import Auction
+
+        hace_un_dia = timezone.now() - timedelta(days=1)
+
+        def orden(order_type, status_obra=Artwork.Status.INACTIVA, minutes_left=-5):
+            obra = ArtworkFactory(status=status_obra, price=Decimal("150000.00"))
+            order = Order.objects.create(
+                buyer=self.buyer, total_amount=Decimal("150000.00"), order_type=order_type,
+                status=Order.Status.PENDIENTE, payment_due_at=timezone.now() + timedelta(minutes=minutes_left),
+            )
+            OrderItem.objects.create(order=order, artwork=obra, price=Decimal("150000.00"))
+            return order, obra
+
+        # Orden SUBASTA de carrito (sin plazo y sin subasta): pasa a compra directa con plazo de 2 h
+        del_carrito, obra_carrito = orden(Order.Type.SUBASTA)
+        # Orden SUBASTA de una subasta real sin plazo: conserva el tipo y recibe 48 h
+        de_subasta, obra_subasta = orden(Order.Type.SUBASTA)
+        Auction.objects.create(
+            artwork=obra_subasta, seller=obra_subasta.artist.user, base_price=Decimal("1.00"),
+            current_price=Decimal("1.00"), starts_at=hace_un_dia, ends_at=hace_un_dia,
+            status=Auction.Status.CERRADA, payment_order=de_subasta,
+        )
+        # Una compra directa con plazo vigente no se toca
+        con_plazo, obra_con_plazo = orden(Order.Type.COMPRA_DIRECTA, minutes_left=60)
+        Order.objects.filter(pk__in=[del_carrito.pk, de_subasta.pk]).update(payment_due_at=None, created_at=hace_un_dia)
+
+        migracion = importlib.import_module("apps.marketplace.migrations.0007_ordenes_de_subasta_sin_plazo")
+        migracion.poner_plazo(django_apps, None)
+
+        for order in (del_carrito, de_subasta, con_plazo):
+            order.refresh_from_db()
+        plazo_carrito = hace_un_dia + timedelta(hours=migracion.HORAS_DE_PLAZO)
+        plazo_subasta = hace_un_dia + timedelta(hours=migracion.HORAS_DE_PLAZO_SUBASTA)
+        self.assertEqual(migracion.HORAS_DE_PLAZO_SUBASTA, 48)
+        self.assertEqual((del_carrito.order_type, del_carrito.payment_due_at), (Order.Type.COMPRA_DIRECTA, plazo_carrito))
+        self.assertEqual((de_subasta.order_type, de_subasta.payment_due_at), (Order.Type.SUBASTA, plazo_subasta))
+        self.assertEqual(con_plazo.order_type, Order.Type.COMPRA_DIRECTA)
+        self.assertGreater(con_plazo.payment_due_at, timezone.now())
+        # Solo la del carrito vence (las otras tienen plazo vigente o son de subasta) y su obra vuelve al catálogo
+        self.assertEqual(MarketplaceService.expire_unpaid_direct_orders(), 1)
+        del_carrito.refresh_from_db()
+        self.assertEqual(del_carrito.status, Order.Status.CANCELADO)
+        estados = [Artwork.objects.get(pk=o.pk).status for o in (obra_carrito, obra_subasta, obra_con_plazo)]
+        self.assertEqual(estados, [Artwork.Status.DISPONIBLE, Artwork.Status.INACTIVA, Artwork.Status.INACTIVA])
+
 
 @override_settings(WOMPI_EVENTS_SECRET="test_events_secret")
 class ArtistSaleEmailTests(TestCase):

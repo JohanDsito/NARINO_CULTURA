@@ -9,7 +9,8 @@ def revoke_all_sessions(user) -> None:
     """Pone en la lista negra todos los refresh vigentes de la persona: quien tuviera la clave vieja pierde la sesión.
 
     Bloquea la fila del usuario para ordenarse con una rotación simultánea de refresh. Los access ya emitidos
-    siguen valiendo hasta ACCESS_TOKEN_LIFETIME (30 min por defecto)."""
+    dejan de valer porque llevan el hash de la clave anterior (CHECK_REVOKE_TOKEN); esta lista negra cubre los
+    refresh y deja constancia de ellos."""
     with transaction.atomic():
         User.objects.select_for_update().get(pk=user.pk)
         BlacklistedToken.objects.bulk_create(

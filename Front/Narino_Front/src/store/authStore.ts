@@ -11,6 +11,7 @@ interface AuthState {
   refreshToken: string | null
   isAuthenticated: boolean
   setAuth: (user: User, access: string, refresh: string) => void
+  setTokens: (access: string, refresh: string) => void
   logout: () => void
   updateUser: (data: Partial<User>) => void
 }
@@ -27,6 +28,13 @@ export const useAuthStore = create<AuthState>()(
         localStorage.setItem('access_token', access)
         localStorage.setItem('refresh_token', refresh)
         set({ user: normalizeUser(user), accessToken: access, refreshToken: refresh, isAuthenticated: true })
+      },
+
+      // Tokens nuevos sin tocar el usuario (p. ej. tras cambiar la contraseña, que cierra las demás sesiones)
+      setTokens: (access, refresh) => {
+        localStorage.setItem('access_token', access)
+        localStorage.setItem('refresh_token', refresh)
+        set({ accessToken: access, refreshToken: refresh })
       },
 
       logout: () => {

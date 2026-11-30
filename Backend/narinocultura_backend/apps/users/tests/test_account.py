@@ -8,6 +8,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.utils import timezone
 from PIL import Image
 from rest_framework.test import APITestCase
+from rest_framework_simplejwt.token_blacklist.models import OutstandingToken
 from rest_framework_simplejwt.tokens import AccessToken, RefreshToken
 
 from apps.marketplace.models import Order, OrderItem
@@ -363,6 +364,88 @@ class SessionRevocationTests(APITestCase):
         r = self.client.post("/api/v1/auth/login/", {"email": self.user.email, "password": "NuevaClave123"}, format="json")
         self.assertEqual(r.status_code, 200)
         self.assertEqual(self.refresh_status(r.data["refresh"]), 200)
+
+
+class AccessRevocationTests(APITestCase):
+    """CHECK_REVOKE_TOKEN: los tokens llevan el hash de la clave; al cambiarla, access y refresh anteriores mueren."""
+
+    ME_URL = "/api/v1/users/me/"
+    REFRESH_URL = "/api/v1/auth/token/refresh/"
+    CHANGE_URL = "/api/v1/users/me/password/"
+
+    def setUp(self):
+        self.user = UserFactory()
+        self.old_access = str(RefreshToken.for_user(self.user).access_token)
+        self.old_refresh = str(RefreshToken.for_user(self.user))
+
+    def me_status(self, access):
+        return self.client.get(self.ME_URL, HTTP_AUTHORIZATION=f"Bearer {access}").status_code
+
+    def refresh_status(self, refresh):
+        return self.client.post(self.REFRESH_URL, {"refresh": refresh}, format="json").status_code
+
+    def change_password(self):
+        self.client.force_authenticate(user=self.user)
+        r = self.client.patch(
+            self.CHANGE_URL, {"current_password": PASSWORD, "new_password": "NuevaClave123"}, format="json"
+        )
+        self.client.force_authenticate(user=None)
+        return r
+
+    def test_tokens_carry_the_password_hash_claim(self):
+        self.assertEqual(self.me_status(self.old_access), 200)
+        self.assertIn("hash_password", AccessToken(self.old_access))
+        self.assertIn("hash_password", RefreshToken(self.old_refresh))
+
+    def test_changing_the_password_kills_the_access_token_issued_before(self):
+        self.assertEqual(self.change_password().status_code, 200)
+        self.assertEqual(self.me_status(self.old_access), 401)
+        self.assertEqual(self.refresh_status(self.old_refresh), 400)
+
+    def test_the_tokens_returned_by_the_change_keep_this_device_signed_in(self):
+        data = self.change_password().data
+        self.assertEqual(self.me_status(data["access"]), 200)
+        rotated = self.client.post(self.REFRESH_URL, {"refresh": data["refresh"]}, format="json")
+        self.assertEqual(rotated.status_code, 200)
+        # La rotación conserva el claim: el access y el refresh nuevos siguen valiendo
+        self.assertEqual(self.me_status(rotated.data["access"]), 200)
+        self.assertEqual(self.refresh_status(rotated.data["refresh"]), 200)
+
+    def test_resetting_the_password_kills_the_access_token_issued_before(self):
+        reset = PasswordReset.issue_for_user(self.user)
+        r = self.client.post(
+            "/api/v1/auth/password-reset/confirm/", {"token": reset.token, "new_password": "NuevaClave123"}, format="json"
+        )
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(self.me_status(self.old_access), 401)
+        self.assertEqual(self.refresh_status(self.old_refresh), 400)
+
+    def test_login_and_rotation_issue_tokens_with_the_current_hash(self):
+        r = self.client.post("/api/v1/auth/login/", {"email": self.user.email, "password": PASSWORD}, format="json")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(self.me_status(r.data["access"]), 200)
+        rotated = self.client.post(self.REFRESH_URL, {"refresh": r.data["refresh"]}, format="json")
+        self.assertEqual(rotated.status_code, 200)
+        self.assertEqual(self.me_status(rotated.data["access"]), 200)
+
+    def test_another_user_is_not_affected_by_the_change(self):
+        other = UserFactory()
+        other_access = str(RefreshToken.for_user(other).access_token)
+        self.change_password()
+        self.assertEqual(self.me_status(other_access), 200)
+
+    def test_a_refresh_that_is_not_registered_as_current_is_rejected(self):
+        """Con la clave vigente pero sin figurar como vigente del usuario (p. ej. purgado): no rota."""
+        orphan = RefreshToken.for_user(self.user)
+        OutstandingToken.objects.filter(jti=orphan["jti"]).delete()
+        self.assertEqual(self.refresh_status(str(orphan)), 400)
+
+    def test_tokens_without_the_claim_are_rejected(self):
+        """Los emitidos antes de activar CHECK_REVOKE_TOKEN no valen: cada persona inicia sesión una vez."""
+        legacy = RefreshToken.for_user(self.user)
+        del legacy["hash_password"]
+        self.assertEqual(self.me_status(str(legacy.access_token)), 401)
+        self.assertEqual(self.refresh_status(str(legacy)), 400)
 
 
 class PasswordStrengthTests(APITestCase):

@@ -8,6 +8,7 @@ import { changePassword } from '@/api/auth.api'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { useAuthStore } from '@/store/authStore'
 import { getApiErrorMessage } from '@/utils/apiError'
 import {
   PASSWORD_HINT_MESSAGE,
@@ -33,8 +34,8 @@ type FormData = z.infer<typeof schema>
 const EMPTY: FormData = { currentPassword: '', newPassword: '', confirmPassword: '' }
 
 /**
- * Cambio de contraseña del perfil. El backend solo cambia el hash: los tokens JWT siguen siendo válidos,
- * así que la sesión se mantiene y solo se limpia el formulario.
+ * Cambio de contraseña del perfil. El backend cierra todas las sesiones anteriores (refresh y access) y devuelve
+ * tokens nuevos: se guardan para que este dispositivo conserve la sesión, y se limpia el formulario.
  */
 export function ChangePasswordSection() {
   const {
@@ -45,7 +46,12 @@ export function ChangePasswordSection() {
   } = useForm<FormData>({ resolver: zodResolver(schema), defaultValues: EMPTY })
 
   const mutation = useMutation({
-    mutationFn: (values: FormData) => changePassword(values.currentPassword, values.newPassword),
+    mutationFn: async (values: FormData) => {
+      const result = await changePassword(values.currentPassword, values.newPassword)
+      // Se guardan de inmediato: los tokens anteriores ya no valen
+      useAuthStore.getState().setTokens(result.access, result.refresh)
+      return result
+    },
     onSuccess: () => {
       reset(EMPTY)
       toast.success('Contraseña actualizada correctamente.')

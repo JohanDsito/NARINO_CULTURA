@@ -87,7 +87,7 @@ export async function removeFavorite(artworkId: string): Promise<{ detail: strin
 // ─── Checkout ─────────────────────────────────────────────────────────────────
 // Backend: POST /api/v1/marketplace/checkout/ → { order_id, total_amount }
 export async function checkout(
-  orderType: 'COMPRA_DIRECTA' | 'SUBASTA' = 'COMPRA_DIRECTA',
+  orderType: 'COMPRA_DIRECTA' = 'COMPRA_DIRECTA',
 ): Promise<{ order_id: string; total_amount: string }> {
   const { data } = await axiosInstance.post<{ order_id: string; total_amount: string }>(
     '/api/v1/marketplace/checkout/',

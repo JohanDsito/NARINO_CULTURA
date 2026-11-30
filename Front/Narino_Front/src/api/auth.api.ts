@@ -64,12 +64,19 @@ export async function confirmPasswordReset(
   return toMessage(data, 'Contraseña actualizada.')
 }
 
-export async function changePassword(currentPassword: string, newPassword: string): Promise<{ message: string }> {
+/** El cambio cierra todas las sesiones anteriores: el backend devuelve tokens nuevos para este dispositivo. */
+export async function changePassword(
+  currentPassword: string,
+  newPassword: string,
+): Promise<{ message: string } & AuthTokens> {
   const { data } = await axiosInstance.post('/api/v1/users/me/password/', {
     current_password: currentPassword,
     new_password: newPassword,
   })
-  return toMessage(data, 'Contraseña actualizada.')
+  if (!data?.access || !data?.refresh) {
+    throw new Error('Respuesta de autenticación inválida.')
+  }
+  return { ...toMessage(data, 'Contraseña actualizada.'), access: data.access, refresh: data.refresh }
 }
 
 export interface UpdateMePayload {

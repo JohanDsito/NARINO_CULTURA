@@ -318,10 +318,18 @@ class PriceDropTests(APITestCase):
         self.assertEqual(Notification.objects.count(), 0)
 
     def test_unavailable_artwork_does_not_notify(self):
-        for current in (Artwork.Status.INACTIVA, Artwork.Status.EN_SUBASTA, Artwork.Status.VENDIDA):
+        for current in (Artwork.Status.INACTIVA, Artwork.Status.VENDIDA):
             artwork = ArtworkFactory(artist=self.profile, price="200000.00", status=current)
             Favorite.objects.create(user=self.fan, artwork=artwork)
             self.assertEqual(self.edit("100000.00", artwork).status_code, 200)
+        self.assertEqual(Notification.objects.count(), 0)
+
+    def test_an_artwork_in_auction_cannot_change_its_price(self):
+        artwork = ArtworkFactory(artist=self.profile, price="200000.00", status=Artwork.Status.EN_SUBASTA)
+        Favorite.objects.create(user=self.fan, artwork=artwork)
+        self.assertEqual(self.edit("100000.00", artwork).status_code, 400)
+        artwork.refresh_from_db()
+        self.assertEqual(str(artwork.price), "200000.00")
         self.assertEqual(Notification.objects.count(), 0)
 
 
