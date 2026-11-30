@@ -12,6 +12,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.administration.serializers import AdminCreateUserSerializer, AdminUserSerializer, ArtworkModerationSerializer
+from apps.artists.models import ArtistProfile
 from apps.artworks.models import Artwork
 from apps.auctions.models import Auction
 from apps.events.models import Event
@@ -322,3 +323,24 @@ class AdminMetricsAPIView(APIView):
             }
         )
 
+
+
+class ArtistEndorsementAPIView(APIView):
+    """RF43: el administrador marca o quita el respaldo de Corpocarnaval de un perfil de artista.
+
+    PUT {"endorsed": true|false} → el perfil, con is_endorsed y endorsed_at."""
+
+    permission_classes = [IsAdmin]
+
+    def put(self, request, slug=None):
+        endorsed = request.data.get("endorsed")
+        if not isinstance(endorsed, bool):
+            return Response({"endorsed": ["Indica true o false."]}, status=status.HTTP_400_BAD_REQUEST)
+        profile = get_object_or_404(ArtistProfile, slug=slug)
+        if profile.is_endorsed != endorsed:
+            profile.is_endorsed = endorsed
+            profile.endorsed_at = timezone.now() if endorsed else None
+            # save() y no update(): invalida la caché del directorio (register_list_cache_invalidation). Sin
+            # updated_at, que mide la actividad del artista para sus recordatorios (RF40)
+            profile.save(update_fields=["is_endorsed", "endorsed_at"])
+        return Response({"slug": profile.slug, "is_endorsed": profile.is_endorsed, "endorsed_at": profile.endorsed_at})

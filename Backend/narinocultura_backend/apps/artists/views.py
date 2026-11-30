@@ -1,5 +1,5 @@
 from django.db import transaction
-from django.db.models import Count, Exists, F, Max, OuterRef, Q
+from django.db.models import Count, Exists, F, Max, OuterRef, Prefetch, Q
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import NotFound, ValidationError
@@ -7,7 +7,7 @@ from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
-from apps.artists.models import ArtistProfile, Follow, PortfolioItem
+from apps.artists.models import ArtistProfile, Follow, PortfolioItem, WorkshopMember
 from apps.artists.serializers import (
     PORTFOLIO_MAX_ITEMS,
     ArtistProfileSerializer,
@@ -26,7 +26,10 @@ class ArtistProfileViewSet(PublicListCacheMixin, viewsets.ModelViewSet):
     serializer_class = ArtistProfileSerializer
     lookup_field = "slug"
     # ?search= en el directorio de artistas (la web filtraba en el cliente porque se ignoraba)
-    search_fields = ("artistic_name", "user__first_name", "user__last_name", "discipline", "city", "bio")
+    # RF42: los oficios y servicios del creador también se buscan
+    search_fields = (
+        "artistic_name", "user__first_name", "user__last_name", "discipline", "city", "bio", "services__name"
+    )
     ordering_fields = ("artistic_name", "followers_count", "created_at")
 
     def get_permissions(self):
@@ -63,7 +66,9 @@ class ArtistProfileViewSet(PublicListCacheMixin, viewsets.ModelViewSet):
         return Response(self.get_serializer(profile).data)
 
     def _visible_profiles(self):
-        qs = ArtistProfile.objects.select_related("user")
+        qs = ArtistProfile.objects.select_related("user").prefetch_related(
+            "services", Prefetch("members", queryset=WorkshopMember.objects.select_related("member_artist"))
+        )
         public_actions = {"list", "retrieve", "portfolio"}
         if self.action in public_actions and not self.request.user.is_authenticated:
             return qs.filter(is_public=True)

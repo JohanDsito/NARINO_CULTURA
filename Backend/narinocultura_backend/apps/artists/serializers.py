@@ -1,17 +1,54 @@
+from django.db import transaction
 from rest_framework import serializers
 
-from apps.artists.models import ArtistProfile, Follow, PortfolioItem
+from apps.artists.models import ArtistProfile, ArtistService, Follow, PortfolioItem, WorkshopMember
 from apps.artworks.models import PUBLIC_ARTWORK_STATUSES
 from utils.media import sniff_image_type, sniff_video_type, stored_file_url
+from utils.phone import validate_optional_phone
 
 MB = 1024 * 1024
 PORTFOLIO_IMAGE_MAX_BYTES = 10 * MB
 PORTFOLIO_VIDEO_MAX_BYTES = 50 * MB
 PORTFOLIO_MAX_ITEMS = 30
+SERVICES_MAX = 10
+MEMBERS_MAX = 30
+MEMBERS_ONLY_WORKSHOP = "Solo un taller o agrupación puede listar colaboradores."
+MEMBER_NOT_FOUND = "No hay un perfil público con ese enlace."
+MEMBER_IS_SELF = "El taller no puede listarse a sí mismo como colaborador."
+
+
+class WorkshopMemberSerializer(serializers.ModelSerializer):
+    """Colaborador de un taller (RF41). Se escribe con el slug del perfil del colaborador, si lo tiene."""
+
+    artist_slug = serializers.SlugField(write_only=True, required=False, allow_blank=True, max_length=120)
+    artist = serializers.SerializerMethodField()
+
+    class Meta:
+        model = WorkshopMember
+        fields = ("name", "trade", "artist_slug", "artist")
+
+    def get_artist(self, obj):
+        linked = obj.member_artist
+        if linked is None or not linked.is_public:
+            return None
+        return {"slug": linked.slug, "artistic_name": linked.artistic_name}
+
+    def validate_artist_slug(self, value):
+        if not value:
+            return None
+        linked = ArtistProfile.objects.filter(slug=value, is_public=True).first()
+        if linked is None:
+            raise serializers.ValidationError(MEMBER_NOT_FOUND)
+        return linked
 
 
 class ArtistProfileSerializer(serializers.ModelSerializer):
     user_id = serializers.UUIDField(source="user.id", read_only=True)
+    # RF42: se escriben como lista de nombres y se leen igual (ver to_representation)
+    services = serializers.ListField(
+        child=serializers.CharField(max_length=60), required=False, write_only=True, max_length=SERVICES_MAX
+    )
+    members = WorkshopMemberSerializer(many=True, required=False, max_length=MEMBERS_MAX)
     profile_image_url = serializers.SerializerMethodField(read_only=True)
     profile_image = serializers.FileField(write_only=True, required=False, allow_null=True)
     following_count = serializers.SerializerMethodField(read_only=True)
@@ -33,6 +70,13 @@ class ArtistProfileSerializer(serializers.ModelSerializer):
             "instagram_url",
             "facebook_url",
             "tiktok_url",
+            "profile_type",
+            "contact_email",
+            "contact_phone",
+            "services",
+            "members",
+            "is_endorsed",
+            "endorsed_at",
             "profile_image",
             "profile_image_url",
             "followers_count",
@@ -43,7 +87,26 @@ class ArtistProfileSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         )
-        read_only_fields = ("id", "user_id", "slug", "followers_count", "created_at", "updated_at")
+        read_only_fields = (
+            "id", "user_id", "slug", "followers_count", "is_endorsed", "endorsed_at", "created_at", "updated_at"
+        )
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data["services"] = [service.name for service in instance.services.all()]
+        return data
+
+    def validate_contact_phone(self, value):
+        return validate_optional_phone(value)
+
+    def validate_services(self, value):
+        # Sin repetidos (sin distinguir mayúsculas), en el orden en que se escribieron
+        seen, names = set(), []
+        for name in value:
+            if name.casefold() not in seen:
+                seen.add(name.casefold())
+                names.append(name)
+        return names
 
     def get_profile_image_url(self, obj):
         if not obj.profile_image:
@@ -78,12 +141,51 @@ class ArtistProfileSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError("Solo un usuario con rol ARTISTA puede crear perfil.")
             if ArtistProfile.objects.filter(user=request.user).exists():
                 raise serializers.ValidationError("Este usuario ya tiene un perfil de artista.")
+        profile_type = attrs.get("profile_type", getattr(self.instance, "profile_type", ArtistProfile.ProfileType.INDIVIDUAL))
+        members = attrs.get("members") or []
+        if members and profile_type != ArtistProfile.ProfileType.TALLER:
+            raise serializers.ValidationError({"members": MEMBERS_ONLY_WORKSHOP})
+        if self.instance is not None and any(m.get("artist_slug") == self.instance for m in members):
+            raise serializers.ValidationError({"members": MEMBER_IS_SELF})
         return attrs
 
+    @transaction.atomic
     def create(self, validated_data):
         request = self.context["request"]
+        services, members = validated_data.pop("services", None), validated_data.pop("members", None)
         slug = ArtistProfile.generate_unique_slug(validated_data["artistic_name"])
-        return ArtistProfile.objects.create(user=request.user, slug=slug, **validated_data)
+        profile = ArtistProfile.objects.create(user=request.user, slug=slug, **validated_data)
+        self._save_children(profile, services, members)
+        return profile
+
+    @transaction.atomic
+    def update(self, instance, validated_data):
+        services, members = validated_data.pop("services", None), validated_data.pop("members", None)
+        profile = super().update(instance, validated_data)
+        if profile.profile_type == ArtistProfile.ProfileType.INDIVIDUAL:
+            # Un creador individual no lista colaboradores: al dejar de ser taller se quitan
+            members = []
+        self._save_children(profile, services, members)
+        return profile
+
+    @staticmethod
+    def _save_children(profile, services, members):
+        """Reemplaza los oficios y los colaboradores que vinieron en la petición; lo que no vino no se toca."""
+        if services is not None:
+            profile.services.all().delete()
+            ArtistService.objects.bulk_create(
+                ArtistService(artist=profile, name=name, position=i) for i, name in enumerate(services)
+            )
+        if members is not None:
+            profile.members.all().delete()
+            WorkshopMember.objects.bulk_create(
+                WorkshopMember(
+                    workshop=profile, name=m["name"], trade=m["trade"], member_artist=m.get("artist_slug"), position=i
+                )
+                for i, m in enumerate(members)
+            )
+        # Los prefetch del queryset quedan viejos tras reemplazar los hijos
+        getattr(profile, "_prefetched_objects_cache", {}).clear()
 
 
 class ArtistProfileSummarySerializer(serializers.ModelSerializer):
