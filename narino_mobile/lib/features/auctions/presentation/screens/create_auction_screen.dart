@@ -6,6 +6,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/nc_theme.dart';
 import '../../../../shared/widgets/design/design.dart';
 import '../../../artworks/domain/artwork_model.dart';
+import '../../domain/auction_model.dart';
 import '../providers/auctions_provider.dart';
 import 'create_auction_screen/obra_subasta_opcion.dart';
 
@@ -29,9 +30,12 @@ String _fecha(DateTime d) =>
     '${d.day} ${_meses[d.month - 1]} · ${d.hour.toString().padLeft(2, '0')}:'
     '${d.minute.toString().padLeft(2, '0')}';
 
-/// Abrir una subasta con una obra disponible (acento oro).
+/// Abrir una subasta con una obra disponible (acento oro). Con [subasta]
+/// edita una subasta PENDIENTE: la obra no se cambia, solo precio y fechas.
 class CreateAuctionScreen extends ConsumerStatefulWidget {
-  const CreateAuctionScreen({super.key});
+  const CreateAuctionScreen({super.key, this.subasta});
+
+  final AuctionModel? subasta;
 
   @override
   ConsumerState<CreateAuctionScreen> createState() =>
@@ -45,6 +49,22 @@ class _CreateAuctionScreenState extends ConsumerState<CreateAuctionScreen> {
   late DateTime _inicio = _manana18();
   bool _isSubmitting = false;
   String? _error;
+
+  bool get _editando => widget.subasta != null;
+
+  /// Duraciones ofrecidas; al editar se suma la de la subasta si no es una de las usuales.
+  List<int> get _opcionesDuracion => {..._duraciones, _dias}.toList()..sort();
+
+  @override
+  void initState() {
+    super.initState();
+    final s = widget.subasta;
+    if (s == null) return;
+    _precioCtrl.text = s.precioBase.toStringAsFixed(0);
+    _inicio = s.fechaInicio;
+    final dias = s.fechaCierre.difference(s.fechaInicio).inDays;
+    _dias = dias < 1 ? 1 : dias;
+  }
 
   static DateTime _manana18() {
     final n = DateTime.now().add(const Duration(days: 1));
@@ -80,7 +100,7 @@ class _CreateAuctionScreenState extends ConsumerState<CreateAuctionScreen> {
     FocusScope.of(context).unfocus();
     final precio = double.tryParse(_precioCtrl.text.trim()) ?? 0;
     final faltan = <String>[
-      if (_obra == null) 'elige una obra',
+      if (!_editando && _obra == null) 'elige una obra',
       if (precio <= 0) 'escribe un precio base',
     ];
     if (faltan.isNotEmpty) {
@@ -92,6 +112,19 @@ class _CreateAuctionScreenState extends ConsumerState<CreateAuctionScreen> {
       _error = null;
     });
     try {
+      if (_editando) {
+        await ref.read(auctionsRepositoryProvider).updateAuction(
+              id: widget.subasta!.id,
+              precioBase: precio,
+              fechaInicio: _inicio,
+              fechaFin: _inicio.add(Duration(days: _dias)),
+            );
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Guardamos los cambios de tu subasta.')));
+        context.pop();
+        return;
+      }
       final auction = await ref.read(auctionsRepositoryProvider).createAuction(
             obraId: _obra!.id,
             precioBase: precio,
@@ -139,13 +172,29 @@ class _CreateAuctionScreenState extends ConsumerState<CreateAuctionScreen> {
           icon: const Icon(Icons.close_rounded),
           onPressed: () => context.pop(),
         ),
-        title: const Text('Abrir subasta'),
+        title: Text(_editando ? 'Editar subasta' : 'Abrir subasta'),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
         children: [
           // ── Obra ──
-          NcCard(
+          if (_editando)
+            NcCard(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  titulo('Obra de la subasta',
+                      hint: 'La obra no se puede cambiar. Si te equivocaste, '
+                          'cancela la subasta y abre otra.'),
+                  Text(widget.subasta!.obraTitulo,
+                      style: AppTypography.labelSemiBold(
+                          color: nc.textPrimary)),
+                ],
+              ),
+            )
+          else
+            NcCard(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -237,7 +286,7 @@ class _CreateAuctionScreenState extends ConsumerState<CreateAuctionScreen> {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    for (final d in _duraciones)
+                    for (final d in _opcionesDuracion)
                       ChoiceChip(
                         label: Text(d == 1 ? '1 día' : '$d días'),
                         selected: _dias == d,
@@ -283,8 +332,8 @@ class _CreateAuctionScreenState extends ConsumerState<CreateAuctionScreen> {
       ),
       bottomNavigationBar: NcGlassBottomBar(
         child: NcPrimaryButton(
-          label: 'Enviar a revisión',
-          icon: Icons.gavel_rounded,
+          label: _editando ? 'Guardar cambios' : 'Enviar a revisión',
+          icon: _editando ? Icons.check_rounded : Icons.gavel_rounded,
           loading: _isSubmitting,
           onPressed: _submit,
         ),

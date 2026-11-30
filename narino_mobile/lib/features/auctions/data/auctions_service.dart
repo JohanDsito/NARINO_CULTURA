@@ -146,6 +146,29 @@ class AuctionsService {
     return (r.data as Map).cast<String, dynamic>();
   }
 
+  /// Edita una subasta PENDIENTE (`PATCH auctions/{id}/`). La obra no se cambia.
+  Future<Map<String, dynamic>> updateAuction({
+    required String id,
+    required double precioBase,
+    required DateTime fechaInicio,
+    required DateTime fechaFin,
+  }) async {
+    final r = await _dio.patch(
+      '${ApiConstants.auctions}$id/',
+      data: {
+        'base_price': precioBase,
+        'starts_at': fechaInicio.toIso8601String(),
+        'ends_at': fechaFin.toIso8601String(),
+      },
+    );
+    return (r.data as Map).cast<String, dynamic>();
+  }
+
+  /// Cancela una subasta PENDIENTE (`DELETE auctions/{id}/`).
+  Future<void> deleteAuction(String id) async {
+    await _dio.delete('${ApiConstants.auctions}$id/');
+  }
+
   Future<Map<String, dynamic>> bid({
     required String auctionId,
     required double monto,
