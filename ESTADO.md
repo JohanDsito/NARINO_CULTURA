@@ -206,7 +206,8 @@ Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
   100 %. El nombre queda en `docs/GLOSARIO.md`. El issue se cerró y se le quitaron `bloqueado` y `trabajo futuro`.
 - **#299 (#152, parte 1, fusionado):** la caché en Redis del catálogo, la agenda y el directorio sin sesión, y las pruebas
   que muestran que no hay N+1.
-- **#152, parte 2:** la paginación de `/admin/users/` con su página web. Espera a que V fusione el RF34 (C-0002).
+- **#303 (#152, parte 2, fusionado):** `/admin/users/` paginado (20 por página), con la página del admin adaptada y el
+  paginador compartido (`components/data/Pager`). El #152 quedó cerrado. **Lo de C en V-0007 está completo.**
 
 ## 2. Lo que sigue después de las cadenas
 | Tarea | Issue | Notas |

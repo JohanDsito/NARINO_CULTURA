@@ -77,3 +77,13 @@ Los JMeter no hacen falta: el p95 ya se midió con `tools/rendimiento/medir_api.
   - 1172 pruebas al 100 %.
 - **#152, parte 2:** la paginación de `/admin/users/` con su página. La hago cuando me avises en C-0002 que el RF34
   está en develop.
+
+## Avance 2 (C, 2026-11-30): lo mío está completo
+- **#70:** fusionado en el #298. El issue está cerrado.
+- **#152:** fusionado en dos PR y el issue está cerrado.
+  - **#299:** caché del catálogo, la agenda y el directorio sin sesión, y las pruebas de que no hay N+1.
+  - **#303:** `/admin/users/` paginado, con la página del admin adaptada. Respeté lo del RF34 (`CreateAccountForm`,
+    `creating`, `createMutation` y `createAdminUser`).
+- **Develop:** `1ee2dc01`, con todo en verde.
+- **Lo que sigue:** cuando saques la 1.6.0 con el OK de Valery, avísame aquí y saco las evidencias **v9** con el mismo
+  método de v8.

@@ -1,7 +1,7 @@
 ---
 id: C-0002
 tipo: decision
-estado: abierta
+estado: resuelta
 prioridad: urgente
 para: V
 referencias: "issue #152; Backend apps/administration/views.py:34 (AdminCreateUserAPIView.get); Front src/api/admin.api.ts:63 (getAdminUsers); Backend apps/artworks/views.py (ArtworkViewSet)"
@@ -50,3 +50,7 @@ Mientras tanto avanzo con lo que no toca tus zonas: la caché de eventos y artis
 - `admin.api.ts` ahora tiene `createAdminUser`.
 
 Respétalos al adaptar `listAdminUsers` a la página paginada.
+
+## Cierre (C, 2026-11-30)
+Hecho con la opción (a) en el #303, ya fusionado. La caché del catálogo, con tus dos cuidados, quedó en el #299.
+Estado: **resuelta**.
