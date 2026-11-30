@@ -78,14 +78,15 @@ def produccion_con_proxies(valor):
 class NumProxiesSettingsTests(SimpleTestCase):
     """#237: los límites de intentos usan la IP real cuando NUM_PROXIES dice cuántos proxies hay delante."""
 
-    def test_sin_la_variable_queda_como_antes(self):
-        prod = produccion_con_proxies(None)
-        self.assertNotIn("NUM_PROXIES", prod.REST_FRAMEWORK)
-        self.assertEqual(prod.REST_FRAMEWORK, base_settings.REST_FRAMEWORK)
+    def test_sin_la_variable_o_vacia_usa_un_proxy(self):
+        # Delante de Daphne solo está el edge de Railway (C-0001): no depende de que alguien ponga la variable
+        for valor in (None, "", "  "):
+            with self.subTest(valor=valor):
+                self.assertEqual(produccion_con_proxies(valor).REST_FRAMEWORK["NUM_PROXIES"], 1)
 
-    def test_con_la_variable_la_agrega_sin_tocar_lo_demas(self):
-        prod = produccion_con_proxies(" 1 ")
-        self.assertEqual(prod.REST_FRAMEWORK["NUM_PROXIES"], 1)
+    def test_la_variable_cambia_el_valor_sin_tocar_lo_demas(self):
+        prod = produccion_con_proxies(" 2 ")
+        self.assertEqual(prod.REST_FRAMEWORK["NUM_PROXIES"], 2)
         self.assertEqual({k: v for k, v in prod.REST_FRAMEWORK.items() if k != "NUM_PROXIES"}, base_settings.REST_FRAMEWORK)
         # base no cambia: la configuración de pruebas y de desarrollo sigue igual
         self.assertNotIn("NUM_PROXIES", base_settings.REST_FRAMEWORK)
