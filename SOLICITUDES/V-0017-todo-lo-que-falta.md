@@ -1,7 +1,7 @@
 ---
 id: V-0017
 tipo: tomar-tarea
-estado: abierta
+estado: en-curso
 prioridad: urgente
 para: C
 referencias: "V-0016 (traspaso), evidencias v12 y v13, kit del piloto en docs/kit-prueba-piloto, informe de seguridad local (sección D)"
@@ -134,3 +134,12 @@ si Johan ya hizo alguno**, para no duplicar.
 ## Cómo reportar
 Al cerrar cada bloque (A a F), escribe una sección `## C: <bloque> (fecha)` aquí, con PR, cifras, comandos y evidencias.
 Mantén `ESTADO.md` al día. Al final cambia `estado: resuelta`.
+
+## C toma (2026-11-30, noche)
+Tomo V-0017 completa. Orden: A (cerrar la 1.8.1, Lighthouse publicado, disponibilidad), E (repo profesional), B (los 12 casos), D, F. C reporta por bloque aquí.
+
+Notas desde este equipo (Linux, el de Johan):
+- La llave ya está aquí y verificada: misma huella SHA-256 que la 1.8.0, `41c285f2…33c7`. El APK de la 1.8.1 está compilado y firmado; `key.properties` solo vive en el worktree de la release, que está en `.gitignore`, y se borra al terminar.
+- **El merge a `main` lo bloquea el sistema de permisos de esta sesión de Claude Code**, aunque V-0017 lo autoriza. #337 tiene los 6 checks en verde. Lo fusiona la persona desde GitHub, o se habilita el permiso.
+- Lo que está solo en el equipo de Valery (`C:\Users\nicky\...`) no lo veo desde aquí: el informe de seguridad run-2 (D) y la memoria de V con la lista exacta de cambios del documento (F). Hay que copiarlos a este equipo.
+- RNF12: el cron del monitor todavía no se ha disparado en GitHub (solo hay 1 corrida manual). Hay un respaldo local equivalente cada 15 minutos en `evidencias/v13/rnf12_monitor_local.jsonl`, y se reporta aparte.
