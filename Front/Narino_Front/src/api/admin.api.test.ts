@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 
 import axiosInstance from './axiosInstance'
-import { approveAuction, listAdminUsers, rejectAuction, updateAdminUser } from './admin.api'
+import { approveAuction, createAdminUser, listAdminUsers, rejectAuction, updateAdminUser } from './admin.api'
 
 vi.mock('@/api/axiosInstance', () => ({
   default: { get: vi.fn(), patch: vi.fn(), post: vi.fn() },
@@ -35,6 +35,17 @@ describe('admin.api usuarios', () => {
       params: { role: 'ARTISTA', is_active: 'false' },
     })
     expect(users[0].role).toBe('artist')
+  })
+
+  it('RF34: crea una cuenta con el rol del backend y el teléfono vacío por defecto', async () => {
+    mockedAxios.post.mockResolvedValue({ data: { id: 'n1', email: 'g@test.com', role: 'GESTOR_CULTURAL' } })
+    const user = await createAdminUser({ email: 'g@test.com', first_name: 'Gina', last_name: 'Paz', role: 'cultural_manager' })
+    expect(mockedAxios.post).toHaveBeenCalledWith('/api/v1/admin/users/', {
+      email: 'g@test.com', first_name: 'Gina', last_name: 'Paz', role: 'GESTOR_CULTURAL', phone: '',
+    })
+    expect(user.role).toBe('cultural_manager')
+    await createAdminUser({ email: 'a@test.com', first_name: 'A', last_name: 'B', role: 'admin', phone: '3001234567' })
+    expect(mockedAxios.post).toHaveBeenLastCalledWith('/api/v1/admin/users/', expect.objectContaining({ role: 'ADMINISTRADOR', phone: '3001234567' }))
   })
 
   it('cambia el rol con PATCH usando el valor del backend', async () => {
