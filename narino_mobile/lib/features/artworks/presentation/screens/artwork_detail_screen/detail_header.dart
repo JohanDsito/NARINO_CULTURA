@@ -1,9 +1,9 @@
+import '../../../../../core/utils/money.dart';
 import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/theme/nc_theme.dart';
 import '../../../../../core/utils/glosario.dart';
 import '../../../domain/artwork_model.dart';
-import '../catalog_screen/artwork_card.dart' show formatPrecioCOP;
 import '../../widgets/obra_ui/acento_estado_obra.dart';
 
 /// Chips de categoría/estado, título, vistas y precio.
@@ -75,7 +75,7 @@ class DetailHeader extends StatelessWidget {
             TextSpan(
               children: [
                 TextSpan(
-                  text: formatPrecioCOP(artwork.precio!),
+                  text: formatCOP(artwork.precio!),
                   style: AppTypography.price(color: nc.tienda.ink)
                       .copyWith(fontSize: 26),
                 ),

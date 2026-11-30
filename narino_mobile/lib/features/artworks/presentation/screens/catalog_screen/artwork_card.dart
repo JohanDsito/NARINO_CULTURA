@@ -1,3 +1,4 @@
+import '../../../../../core/utils/money.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,13 +10,6 @@ import '../../../../../shared/widgets/design/design.dart';
 import '../../../domain/artwork_model.dart';
 import 'artwork_favorite_button.dart';
 import '../../widgets/obra_ui/acento_estado_obra.dart';
-
-String formatPrecioCOP(double value) {
-  final raw = value
-      .toStringAsFixed(0)
-      .replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]}.');
-  return '\$$raw';
-}
 
 /// Tarjeta de obra del catálogo: imagen protagonista, insignia de estado,
 /// corazón de favorito en vidrio y precio en naranja.
@@ -53,7 +47,7 @@ class CatalogArtworkCard extends ConsumerWidget {
       onTap: () => context.push('/artworks/${artwork.id}'),
       pressedScale: 0.97,
       semanticLabel: '${artwork.titulo}, de ${artwork.artistaNombre}'
-          '${artwork.precio != null ? ', ${formatPrecioCOP(artwork.precio!)}' : ''}'
+          '${artwork.precio != null ? ', ${formatCOP(artwork.precio!)}' : ''}'
           '${badge != null ? ', $badge' : ''}',
       child: Container(
         decoration: BoxDecoration(
@@ -139,7 +133,7 @@ class CatalogArtworkCard extends ConsumerWidget {
                     const SizedBox(height: 6),
                     Text(
                       artwork.precio != null
-                          ? formatPrecioCOP(artwork.precio!)
+                          ? formatCOP(artwork.precio!)
                           : 'En exhibición',
                       maxLines: 1,
                       style: artwork.precio != null

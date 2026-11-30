@@ -1,3 +1,4 @@
+import '../../../core/utils/money.dart';
 import 'cart_item_model.dart';
 import 'marketplace_status.dart';
 
@@ -31,9 +32,6 @@ class CartState {
   double get total => items.fold(0, (s, i) => s + i.precio);
 
   String get totalFormateado {
-    final n = total
-        .toStringAsFixed(0)
-        .replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]}.');
-    return '\$$n COP';
+    return '${formatCOP(total)} COP';
   }
 }

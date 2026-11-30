@@ -1,4 +1,5 @@
 import '../../../core/utils/json_num.dart';
+import '../../../core/utils/money.dart';
 /// Modelo de dominio que representa un ítem dentro del carrito de compras.
 class CartItemModel {
   const CartItemModel({
@@ -46,9 +47,6 @@ class CartItemModel {
 
 
   String get precioFormateado {
-    final n = precio
-        .toStringAsFixed(0)
-        .replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]}.');
-    return '\$$n COP';
+    return '${formatCOP(precio)} COP';
   }
 }
