@@ -1,15 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
 
-import {
-  ArtworkDetailSkeleton,
-  AuctionRoomSkeleton,
-  EventDetailSkeleton,
-  FormSkeleton,
-  MediaGridSkeleton,
-  OrderDetailSkeleton,
-  ProfileSkeleton,
-} from '@/components/layout/page-skeletons'
+import { ArtworkDetailSkeleton } from '@/components/layout/skeletons/artwork-detail-skeleton'
+import { AuctionRoomSkeleton } from '@/components/layout/skeletons/auction-room-skeleton'
+import { EventDetailSkeleton } from '@/components/layout/skeletons/event-detail-skeleton'
+import { FormSkeleton } from '@/components/layout/skeletons/form-skeleton'
+import { MediaGridSkeleton } from '@/components/layout/skeletons/media-grid-skeleton'
+import { OrderDetailSkeleton } from '@/components/layout/skeletons/order-detail-skeleton'
+import { ProfileSkeleton } from '@/components/layout/skeletons/profile-skeleton'
 
 const bloques = (el: HTMLElement) => el.querySelectorAll('.motion-safe\\:animate-brillo').length
 

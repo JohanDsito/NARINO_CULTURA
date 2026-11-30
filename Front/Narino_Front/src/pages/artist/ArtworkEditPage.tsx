@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { PageShell } from '@/components/layout/page-shell'
-import { FormSkeleton } from '@/components/layout/page-skeletons'
+import { FormSkeleton } from '@/components/layout/skeletons/form-skeleton'
 import { ROUTES } from '@/constants/routes'
 
 const schema = z.object({

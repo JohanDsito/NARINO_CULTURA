@@ -8,7 +8,7 @@ import { ArrowLeft, CalendarPlus, ImagePlus, Save, Sparkles, X, Link2 } from 'lu
 import { toast } from 'sonner'
 
 import { eventsApi, FLYER_MAX_BYTES, type CreateEventPayload, type Event, type FlyerSuggestion } from '@/api/events.api'
-import { FormSkeleton } from '@/components/layout/page-skeletons'
+import { FormSkeleton } from '@/components/layout/skeletons/form-skeleton'
 import { ROUTES } from '@/constants/routes'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'

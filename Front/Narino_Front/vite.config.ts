@@ -31,11 +31,38 @@ function preconnectApi(): Plugin {
 }
 
 // Versión de la web (la misma de la release y del APK): la muestra «Descarga la app»
+/**
+ * Precarga la fuente Inter (subconjunto latino) desde el HTML. Sin esto el navegador solo la descubre al dibujar el
+ * primer texto, y a veces eso ocurre después de descargar el chunk de la página: el texto (el LCP de varias páginas)
+ * queda esperando a JS y a la fuente en cadena. El nombre lleva el hash del build, por eso se busca en el bundle.
+ */
+function preloadFont(): Plugin {
+  return {
+    name: 'preload-font',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(_html, ctx) {
+        const font = Object.keys(ctx.bundle ?? {}).find((file) => /inter-latin-wght-normal-[^/]+\.woff2$/.test(file))
+        // Si cambia el paquete de la fuente, el build falla en vez de quedar sin precarga sin que nadie lo note
+        if (!font) throw new Error('preload-font: no se encontró inter-latin-wght-normal-*.woff2 en el bundle')
+        return [
+          {
+            tag: 'link',
+            attrs: { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: true, href: `/${font}` },
+            injectTo: 'head',
+          },
+        ]
+      },
+    },
+  }
+}
+
 const appVersion = (JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf-8')) as { version: string })
   .version
 
 export default defineConfig({
-  plugins: [react(), preconnectApi()],
+  plugins: [react(), preconnectApi(), preloadFont()],
   define: { __APP_VERSION__: JSON.stringify(appVersion) },
   resolve: {
     alias: {

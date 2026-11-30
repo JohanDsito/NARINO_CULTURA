@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
 import { getMusicalWork, updateMusicalWork } from '@/api/musicians.api'
-import { FormSkeleton } from '@/components/layout/page-skeletons'
+import { FormSkeleton } from '@/components/layout/skeletons/form-skeleton'
 import { MusicalWorkEditor } from '@/components/musician/musical-work-editor'
 import { formFromWork, toUpdatePayload, type WorkForm } from '@/components/musician/musical-work-form'
 import { ROUTES } from '@/constants/routes'

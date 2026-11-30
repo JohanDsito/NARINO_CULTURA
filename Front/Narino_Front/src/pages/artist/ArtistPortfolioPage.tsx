@@ -13,7 +13,7 @@ import {
   type PortfolioItem,
   type PortfolioItemPayload,
 } from '@/api/portfolio.api'
-import { MediaGridSkeleton } from '@/components/layout/page-skeletons'
+import { MediaGridSkeleton } from '@/components/layout/skeletons/media-grid-skeleton'
 import { PortfolioItemCard } from '@/components/portfolio/portfolio-item-card'
 import { PortfolioUploadForm } from '@/components/portfolio/portfolio-upload-form'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'

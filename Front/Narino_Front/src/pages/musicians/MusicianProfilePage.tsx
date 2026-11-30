@@ -8,7 +8,7 @@ import { getMusicianBySlug, getMusicianWorks, followMusician } from '@/api/music
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
-import { ProfileSkeleton } from '@/components/layout/page-skeletons'
+import { ProfileSkeleton } from '@/components/layout/skeletons/profile-skeleton'
 import { MusicianReviews } from '@/components/musician/musician-reviews'
 import type { MusicianProfile } from '@/types'
 import { useAuthStore } from '@/store/authStore'

@@ -6,7 +6,7 @@ import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
 
 import { getOrder } from '@/api/marketplace.api'
-import { OrderDetailSkeleton } from '@/components/layout/page-skeletons'
+import { OrderDetailSkeleton } from '@/components/layout/skeletons/order-detail-skeleton'
 import { PageShell } from '@/components/layout/page-shell'
 import { OrderBadges } from '@/components/orders/order-badges'
 import { OrderPaymentSection } from '@/components/orders/order-payment-section'
