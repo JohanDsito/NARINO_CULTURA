@@ -199,6 +199,9 @@ SIMPLE_JWT = {
     "ROTATE_REFRESH_TOKENS": True,
     "BLACKLIST_AFTER_ROTATION": True,
     "UPDATE_LAST_LOGIN": True,
+    # Cada token lleva un hash de la clave del usuario: al cambiarla o restablecerla, los access y refresh
+    # emitidos antes dejan de valer al instante (simplejwt los compara en cada petición)
+    "CHECK_REVOKE_TOKEN": True,
     "TOKEN_OBTAIN_SERIALIZER": "apps.users.token_serializers.CustomTokenObtainPairSerializer",
 }
 

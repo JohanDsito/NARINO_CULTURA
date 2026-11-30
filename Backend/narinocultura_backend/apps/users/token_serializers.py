@@ -7,7 +7,7 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer, Toke
 from rest_framework_simplejwt.settings import api_settings
 from rest_framework_simplejwt.token_blacklist.models import OutstandingToken
 from rest_framework_simplejwt.tokens import RefreshToken
-from rest_framework_simplejwt.utils import datetime_from_epoch
+from rest_framework_simplejwt.utils import datetime_from_epoch, get_md5_hash_password
 
 from apps.users.models import User
 
@@ -45,11 +45,14 @@ class ActiveUserTokenRefreshSerializer(TokenRefreshSerializer):
         refresh = self.token_class(attrs["refresh"])  # TokenError: inválido, expirado o en lista negra
         user_id = refresh.get(api_settings.USER_ID_CLAIM)
         # Con la fila del usuario bloqueada: un cambio de clave simultáneo (revoke_all_sessions) y esta rotación
-        # se ordenan, y el refresh nuevo no se cuela sin revocar. El access ya emitido sigue valiendo hasta
-        # ACCESS_TOKEN_LIFETIME (30 min por defecto): la revocación solo corta los refresh.
+        # se ordenan, y el refresh nuevo no se cuela sin revocar. Con CHECK_REVOKE_TOKEN el refresh y el access
+        # llevan el hash de la clave con la que se emitieron: si la clave cambió, ambos dejan de valer.
         with transaction.atomic():
-            if not User.objects.select_for_update().filter(pk=user_id, is_active=True).exists():
+            user = User.objects.select_for_update().filter(pk=user_id, is_active=True).first()
+            if user is None:
                 raise TokenError("Usuario inactivo.")
+            if refresh.get(api_settings.REVOKE_TOKEN_CLAIM) != get_md5_hash_password(user.password):
+                raise TokenError("La contraseña cambió: inicia sesión de nuevo.")
             return self._rotate(refresh, user_id)
 
     def _rotate(self, refresh, user_id):
