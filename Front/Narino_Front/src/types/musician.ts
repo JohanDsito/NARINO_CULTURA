@@ -67,6 +67,8 @@ export interface MusicianReview {
   musician: string
   reviewer: string
   reviewer_name: string
+  /** `true` si la reseña es de quien la está viendo. */
+  is_mine: boolean
   rating: number
   comment: string
   created_at: string

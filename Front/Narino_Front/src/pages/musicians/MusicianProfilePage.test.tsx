@@ -13,6 +13,8 @@ vi.mock('@/api/musicians.api', () => ({
   getMusicianBySlug: vi.fn(),
   getMusicianWorks: vi.fn(),
   followMusician: vi.fn(),
+  getMusicianReviews: vi.fn().mockResolvedValue([]),
+  addMusicianReview: vi.fn(),
 }))
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }))
 
