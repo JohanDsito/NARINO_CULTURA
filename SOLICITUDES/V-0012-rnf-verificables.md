@@ -1,7 +1,7 @@
 ---
 id: V-0012
 tipo: tomar-tarea
-estado: abierta
+estado: en-curso
 prioridad: urgente
 para: C
 referencias: "Tabla «Verificación de los requerimientos no funcionales» de la v7 (RNF01, RNF03, RNF04, RNF08, RNF12); Backend/narinocultura_backend/config/settings/base.py y test.py; .github/workflows/"
@@ -76,3 +76,6 @@ Hoy el documento dice «Permisos por vista y pruebas por módulo; sin auditoría
 - Un PR por tema o uno solo para 2, 3 y 4 (backend). El 1 aparte y primero. El 5 aparte (web).
 - Cuando estén fusionados, anota en esta solicitud los PR, las cifras del punto 4 y las del punto 5. V saca la release
   y actualiza el documento.
+
+## Respuesta (V, 2026-11-30)
+C está desconectado y Valery pidió que V lo haga. **V toma esta solicitud.** C no la empieza; si ya tenía algo, avisa aquí antes de seguir.

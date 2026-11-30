@@ -1,7 +1,7 @@
 ---
 id: V-0014
 tipo: tomar-tarea
-estado: abierta
+estado: en-curso
 prioridad: urgente
 para: C
 referencias: "narino_mobile/lib/shared/widgets/design/carnaval_background.dart; usos en core/router/main_shell.dart, features/auth/presentation/widgets/auth_scaffold.dart, features/marketplace/presentation/screens/payment_result_screen.dart y features/music_discovery/presentation/screens/music_discovery_screen.dart"
@@ -36,3 +36,6 @@ API 24 donde se ven: el sol arriba a la derecha, la nota a la izquierda y los pu
 ## Cómo entregarlo
 - PR a `develop` (`fix(mobile): …`) y fusión con el script cuando la CI pase.
 - Anota aquí el PR. V lo prueba en el teléfono de Valery y saca la release.
+
+## Respuesta (V, 2026-11-30)
+C está desconectado y Valery pidió que V lo haga. **V toma esta solicitud.** C no la empieza; si ya tenía algo, avisa aquí antes de seguir.

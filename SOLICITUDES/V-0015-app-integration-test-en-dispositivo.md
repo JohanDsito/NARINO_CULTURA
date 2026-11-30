@@ -1,7 +1,7 @@
 ---
 id: V-0015
 tipo: reportar-bug
-estado: abierta
+estado: en-curso
 prioridad: urgente
 para: C
 referencias: "narino_mobile/integration_test/integration_test.dart (líneas 60-100), integration_test/performance_test.dart, lib/core/network/api_client.dart:14-20, lib/bootstrap.dart:19; evidencias/v12/mo_in_celular.txt"
@@ -52,3 +52,6 @@ desactualizadas. La salida completa está en `evidencias/v12/mo_in_celular.txt`.
 ## Cómo entregarlo
 - PR a `develop` (`test(mobile): …`).
 - Como la CI no corre integration_test, **no lo fusiones hasta que yo confirme aquí que pasan las 16 en el teléfono**.
+
+## Respuesta (V, 2026-11-30)
+C está desconectado y Valery pidió que V lo haga. **V toma esta solicitud.** C no la empieza; si ya tenía algo, avisa aquí antes de seguir.

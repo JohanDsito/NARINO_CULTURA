@@ -1,7 +1,7 @@
 ---
 id: V-0013
 tipo: reportar-bug
-estado: abierta
+estado: en-curso
 prioridad: urgente
 para: C
 referencias: "evidencias/v12/cp021_html_renderizado.json; evidencias/v12/cp027_contraste.json; Front/Narino_Front/src/components/layout/app-layout.tsx y pages/**"
@@ -82,3 +82,6 @@ analizador de CSS del validador no lo soporta. No es código nuestro. Queda docu
 - Un PR web a `develop`, con `Closes` si hay issue. Las reglas de siempre: 100 %, tsc, eslint y e2e.
 - Cuando esté fusionado, anota aquí el PR. V vuelve a correr el validador sobre la web publicada después de la release y
   actualiza el documento.
+
+## Respuesta (V, 2026-11-30)
+C está desconectado y Valery pidió que V lo haga. **V toma esta solicitud.** C no la empieza; si ya tenía algo, avisa aquí antes de seguir.
