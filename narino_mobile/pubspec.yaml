@@ -36,6 +36,8 @@ dev_dependencies:
     sdk: flutter
   integration_test:
     sdk: flutter
+  flutter_driver:               # Solo para correr MO-PE con flutter drive --profile
+    sdk: flutter
   flutter_lints: ^3.0.0
   mocktail: ^1.0.4
   crypto: ^3.0.7               # Solo en tests: huella SHA-256 de assets/certs/isrg_root_x1.pem
