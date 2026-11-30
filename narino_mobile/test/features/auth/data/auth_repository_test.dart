@@ -436,36 +436,38 @@ void main() {
         );
       });
 
-      test('traduce un 400 con conflicto de email a mensaje específico',
-          () async {
-        when(() => service.register(
-              firstName: any(named: 'firstName'),
-              lastName: any(named: 'lastName'),
-              phone: any(named: 'phone'),
-              email: any(named: 'email'),
-              password: any(named: 'password'),
-              role: any(named: 'role'),
-            )).thenThrow(_httpError(400, data: {
-              'email': ['Ya existe un usuario con este correo.'],
-            }));
+      for (final c in <(String, String)>[
+        ('first_name', 'Este campo no puede estar en blanco.'),
+        ('last_name', 'Asegúrese de que este campo tenga al menos 2 caracteres.'),
+        ('email', 'Ya existe un usuario con este correo.'),
+        ('phone', 'Escribe un teléfono válido (7 a 15 dígitos).'),
+      ]) {
+        test('un 400 sobre ${c.$1} se lanza como error de ese campo', () async {
+          when(() => service.register(
+                firstName: any(named: 'firstName'),
+                lastName: any(named: 'lastName'),
+                phone: any(named: 'phone'),
+                email: any(named: 'email'),
+                password: any(named: 'password'),
+                role: any(named: 'role'),
+              )).thenThrow(_httpError(400, data: {
+            c.$1: [c.$2],
+          }));
 
-        await expectLater(
-          repo.register(
-            firstName: 'Ana',
-            lastName: 'Pérez',
-            email: 'ana@test.com',
-            password: '12345678',
-            role: 'artista',
-          ),
-          throwsA(
-            isA<FormatException>().having(
-              (e) => e.message,
-              'message',
-              'Ya existe una cuenta con este correo. Inicia sesión o recupera tu contraseña.',
+          await expectLater(
+            repo.register(
+              firstName: 'Ana',
+              lastName: 'Pérez',
+              email: 'ana@test.com',
+              password: '12345678',
+              role: 'artista',
             ),
-          ),
-        );
-      });
+            throwsA(isA<CampoInvalido>()
+                .having((e) => e.campo, 'campo', c.$1)
+                .having((e) => e.mensaje, 'mensaje', c.$2)),
+          );
+        });
+      }
 
       test('un 400 sobre la clave se lanza como error del campo password',
           () async {
@@ -497,7 +499,7 @@ void main() {
         );
       });
 
-      test('un 400 sin campo de clave ni de correo muestra el primer mensaje',
+      test('un 400 sobre un campo que no está en el formulario muestra el primer mensaje',
           () async {
         when(() => service.register(
               firstName: any(named: 'firstName'),
@@ -507,7 +509,7 @@ void main() {
               password: any(named: 'password'),
               role: any(named: 'role'),
             )).thenThrow(_httpError(400, data: {
-              'last_name': ['Este campo no puede estar en blanco.'],
+              'role': ['Rol inválido.'],
             }));
 
         await expectLater(
@@ -519,7 +521,7 @@ void main() {
             role: 'artista',
           ),
           throwsA(isA<FormatException>().having((e) => e.message, 'message',
-              'Este campo no puede estar en blanco.')),
+              'Rol inválido.')),
         );
       });
 

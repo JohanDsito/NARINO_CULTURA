@@ -14,6 +14,15 @@ import 'auth_service.dart';
 class AuthRepository {
   AuthRepository({AuthService? service}) : _service = service ?? AuthService();
 
+  /// Campos del registro cuyo error del servidor se muestra en el propio campo.
+  static const camposDeRegistro = [
+    'first_name',
+    'last_name',
+    'email',
+    'phone',
+    'password',
+  ];
+
   final AuthService _service;
   Dio get _dio => ApiClient.instance.dio;
 
@@ -70,11 +79,13 @@ class AuthRepository {
         role: role,
       );
     } on DioException catch (e) {
-      // La regla de clave la dice el servidor: su mensaje va en el campo.
-      final clave = e.response?.statusCode == 400
-          ? ApiError.fieldMessage(e.response?.data, 'password')
-          : null;
-      if (clave != null) throw CampoInvalido('password', clave);
+      // Lo que el servidor dice de un campo (clave, correo repetido, nombre...) va en ese campo.
+      if (e.response?.statusCode == 400) {
+        for (final campo in camposDeRegistro) {
+          final mensaje = ApiError.fieldMessage(e.response?.data, campo);
+          if (mensaje != null) throw CampoInvalido(campo, mensaje);
+        }
+      }
       throw FormatException(_parseAuthError(e, isRegister: true));
     }
   }
@@ -158,9 +169,6 @@ class AuthRepository {
 
     if (code == 403 || code == 429) {
       return 'Hiciste demasiados intentos. Tu cuenta quedó bloqueada 15 minutos; intenta después.';
-    }
-    if (isRegister && code == 400 && body is Map && body.containsKey('email')) {
-      return 'Ya existe una cuenta con este correo. Inicia sesión o recupera tu contraseña.';
     }
     if (!isRegister && (code == 400 || code == 401)) {
       return friendlyLoginMessage(ApiError.extractMessage(body));

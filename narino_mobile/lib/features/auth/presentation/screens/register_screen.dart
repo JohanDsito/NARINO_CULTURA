@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/nc_theme.dart';
 import '../../../../shared/widgets/design/design.dart';
+import '../../data/auth_repository.dart';
 import '../../domain/auth_state.dart';
 import '../../domain/password_rules.dart';
 import '../providers/auth_provider.dart';
@@ -80,14 +81,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     return null;
   }
 
-  /// Teléfono opcional: si viene, de 7 a 20 caracteres entre dígitos, espacios, `+` y `-`,
+  /// Teléfono opcional: si viene, de 7 a 25 caracteres entre dígitos, espacios, `+` y `-`,
   /// y con entre 7 y 15 dígitos.
   String? _validatePhone(String? value) {
     final v = value?.trim() ?? '';
     if (v.isEmpty) return null;
     final digitos = RegExp(r'\d').allMatches(v).length;
     final valido = v.length >= 7 &&
-        v.length <= 20 &&
+        v.length <= 25 &&
         RegExp(r'^[0-9 +\-]+$').hasMatch(v) &&
         digitos >= 7 &&
         digitos <= 15;
@@ -132,7 +133,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final auth = ref.watch(authProvider);
     final loading = auth.isLoading;
     // La regla de clave la dice el servidor: su mensaje va en el campo, no en un aviso general.
-    final errorClave = auth.errorField == 'password' ? auth.errorMessage : null;
+    String? errorDe(String campo) =>
+        auth.errorField == campo ? auth.errorMessage : null;
+    final errorEnCampo = AuthRepository.camposDeRegistro.contains(auth.errorField);
 
     Widget label(String text) => Text(
           text,
@@ -199,6 +202,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   prefixIcon: Icon(Icons.person_outline_rounded),
                 ),
                 validator: (v) => _validateNombre(v, 'tu nombre'),
+                forceErrorText: errorDe('first_name'),
               ),
               const SizedBox(height: 14),
               TextFormField(
@@ -216,6 +220,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   prefixIcon: Icon(Icons.badge_outlined),
                 ),
                 validator: (v) => _validateNombre(v, 'tu apellido'),
+                forceErrorText: errorDe('last_name'),
               ),
               const SizedBox(height: 14),
               TextFormField(
@@ -232,6 +237,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   prefixIcon: Icon(Icons.mail_outline_rounded),
                 ),
                 validator: _validateEmail,
+                forceErrorText: errorDe('email'),
               ),
               const SizedBox(height: 14),
               TextFormField(
@@ -250,6 +256,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   counterText: '',
                 ),
                 validator: _validatePhone,
+                forceErrorText: errorDe('phone'),
               ),
               const SizedBox(height: 14),
               PasswordField(
@@ -262,7 +269,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 onChanged: (_) => _clearError(),
                 onSubmitted: (_) => _confirmFocus.requestFocus(),
                 validator: PasswordRules.validate,
-                forceErrorText: errorClave,
+                forceErrorText: errorDe('password'),
               ),
               const SizedBox(height: 10),
               PasswordHint(password: _passwordCtrl.text),
@@ -289,7 +296,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               aviso(_intentado && !_acceptedTerms,
                   'Debes aceptar los términos para registrarte'),
               const SizedBox(height: 20),
-              if (auth.hasError && errorClave == null) ...[
+              if (auth.hasError && !errorEnCampo) ...[
                 NcBanner.error(context, auth.errorMessage!),
                 const SizedBox(height: 14),
               ],

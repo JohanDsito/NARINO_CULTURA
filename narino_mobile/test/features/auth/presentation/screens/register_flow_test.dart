@@ -147,16 +147,29 @@ void main() {
     await tester.tap(find.byType(Checkbox));
     await tester.pump();
     const mensaje = 'Escribe un teléfono válido (7 a 15 dígitos)';
-    for (final malo in ['123456', '1' * 21, '1' * 16, '-------', '+++++++', '       1', '300abc4567', '300.123.4567']) {
+    for (final malo in [
+      '123456',
+      '1' * 21,
+      '1' * 16,
+      '-------',
+      '+++++++',
+      '       1',
+      '300abc4567',
+      '300.123.4567',
+      '${'1 ' * 13}1', // 27 caracteres
+    ]) {
       await llenar(tester, telefono: malo);
       await crear(tester);
       expect(find.text(mensaje), findsOneWidget, reason: malo);
       expect(repo.registros, isEmpty);
     }
-    await llenar(tester, telefono: '+57 300 123-4567');
+    // 22 caracteres con espacios y 11 dígitos: válido (el tope es 25 caracteres).
+    const largoValido = '+3 0 0 1 2 3 4 5 6 7 8';
+    expect(largoValido.length, 22);
+    await llenar(tester, telefono: largoValido);
     await crear(tester);
     expect(find.text(mensaje), findsNothing);
-    expect(repo.registros.single['telefono'], '+57 300 123-4567');
+    expect(repo.registros.single['telefono'], largoValido);
   });
 
   testWidgets('un comprador se registra con el rol COMPRADOR', (tester) async {
@@ -284,4 +297,29 @@ void main() {
     await cobdAsentar(tester);
     expect(find.text('DESTINO /login'), findsOneWidget);
   });
+
+  for (final c in <(String, String, String)>[
+    ('first_name', 'Nombre', 'Este campo no puede estar en blanco.'),
+    ('last_name', 'Apellido', 'Muy corto para el servidor.'),
+    ('email', 'Correo electrónico', 'Ya existe un usuario con este correo.'),
+    ('phone', 'Teléfono (opcional)', 'Teléfono no válido para el servidor.'),
+  ]) {
+    testWidgets('el error del servidor sobre ${c.$1} sale en su campo',
+        (tester) async {
+      repo.error = CampoInvalido(c.$1, c.$3);
+      await abrir(tester);
+      await tester.tap(find.text('Crear y vender'));
+      await llenar(tester);
+      await tester.tap(find.byType(Checkbox));
+      await tester.pump();
+      await crear(tester);
+
+      expect(find.text(c.$3), findsOneWidget);
+      expect(find.byType(NcBanner), findsNothing);
+
+      await tester.enterText(campo(c.$2), 'cambio');
+      await tester.pump();
+      expect(find.text(c.$3), findsNothing);
+    });
+  }
 }
