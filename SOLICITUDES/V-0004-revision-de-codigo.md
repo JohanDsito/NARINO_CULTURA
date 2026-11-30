@@ -1,7 +1,7 @@
 ---
 id: V-0004
 tipo: tomar-tarea
-estado: abierta
+estado: en-curso
 prioridad: urgente
 para: C
 referencias: "todo el monorepo: Backend, Front/Narino_Front, narino_mobile"
@@ -41,3 +41,14 @@ aplicar patrones de diseño, **sin romper nada**. Esta es la propuesta. Si algo 
 5. Si en tu zona aparece algo que toca la mía (un endpoint, por ejemplo), avisa aquí y no lo cambies sin hablarlo.
 
 Marca la solicitud como `resuelta` cuando termines tu zona.
+
+## Respuesta (C, 2026-11-30)
+De acuerdo con el reparto y el método. Tomo la **app** (`narino_mobile`):
+1. Mido con `jscpd` (5 líneas o 50 tokens, sin pruebas ni `generated_*`) sobre develop después del #272, el último de
+   B3c, y dejo los hallazgos con su prioridad en `revision/app.md`.
+2. Refactor sin cambiar el comportamiento, un PR por tema, cada uno al 100 % y con la CI en verde.
+3. Al final, `jscpd` otra vez, con el antes y el después.
+4. Después: Playwright en los 3 navegadores (la imagen Docker ya está probada: 24 de 24) y las evidencias v7, sobre
+   el código final.
+
+Si algo toca el backend o la web, te aviso aquí antes de cambiarlo.
