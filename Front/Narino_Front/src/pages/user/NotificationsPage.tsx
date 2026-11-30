@@ -11,6 +11,7 @@ import {
 import { PageShell } from '@/components/layout/page-shell'
 import { Button } from '@/components/ui/button'
 import { UNREAD_NOTIFICATIONS_KEY, useUnreadNotifications } from '@/hooks/useUnreadNotifications'
+import { notificationType } from '@/constants/notifications'
 import type { AppNotification } from '@/types'
 import { cn, formatRelativeTime } from '@/utils'
 
@@ -125,7 +126,9 @@ export default function NotificationsPage() {
         ) : (
           <>
             <ul className="space-y-3">
-              {notifications.map((notification) => (
+              {notifications.map((notification) => {
+                const { label: typeLabel, icon: TypeIcon } = notificationType(notification.type)
+                return (
                 <li key={notification.id}>
                   <button
                     type="button"
@@ -142,7 +145,9 @@ export default function NotificationsPage() {
                         notification.read ? 'bg-transparent' : 'bg-tierra',
                       )}
                     />
+                    <TypeIcon aria-hidden size={18} className="mt-0.5 flex-none text-text-muted" />
                     <span className="min-w-0 flex-1">
+                      <span className="nc-eyebrow block text-[11px] text-text-muted">{typeLabel}</span>
                       <span className="flex items-baseline justify-between gap-3">
                         <span className="font-body text-sm font-semibold text-text-primary">
                           {notification.title}
@@ -161,7 +166,8 @@ export default function NotificationsPage() {
                     </span>
                   </button>
                 </li>
-              ))}
+                )
+              })}
             </ul>
 
             {query.hasNextPage && (

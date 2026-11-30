@@ -23,6 +23,7 @@ describe('constantes', () => {
   it('ROUTES arma las rutas con parámetros', () => {
     expect(ROUTES.ARTIST_DETAIL('ana')).toBe('/artists/ana')
     expect(ROUTES.ARTWORK_DETAIL(5)).toBe('/artworks/5')
+    expect(ROUTES.ARTWORK_SHARE_PATH('a1')).toBe('/compartir/obras/a1/')
     expect(ROUTES.AUCTION_DETAIL('a1')).toBe('/auctions/a1')
     expect(ROUTES.EVENT_DETAIL('e1')).toBe('/events/e1')
     expect(ROUTES.MUSICIAN_DETAIL('duo')).toBe('/musicians/duo')

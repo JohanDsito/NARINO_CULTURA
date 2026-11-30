@@ -1,0 +1,47 @@
+import {
+  Bell,
+  CalendarCheck,
+  CalendarClock,
+  CalendarPlus,
+  CircleDollarSign,
+  Clock,
+  Gavel,
+  ImageOff,
+  ImagePlus,
+  ShoppingBag,
+  TrendingDown,
+  type LucideIcon,
+} from 'lucide-react'
+
+interface NotificationTypeInfo {
+  label: string
+  icon: LucideIcon
+}
+
+/**
+ * Tipos de aviso que el backend guarda en la bandeja (`services/notification_inbox.py`, `BUILDERS`).
+ * No hay ARTWORK_SOLD: la venta llega a la bandeja como PAYMENT_WEBHOOK (ARTWORK_SOLD solo se manda por correo).
+ */
+export const NOTIFICATION_TYPES = {
+  ARTWORK_APPROVED: { label: 'Obra nueva', icon: ImagePlus },
+  ARTWORK_REJECTED: { label: 'Obra no aprobada', icon: ImageOff },
+  ARTWORK_PRICE_DROP: { label: 'Bajada de precio', icon: TrendingDown },
+  AUCTION_PENDING: { label: 'Subasta en revisión', icon: Clock },
+  AUCTION_OPENED: { label: 'Subasta aprobada', icon: Gavel },
+  AUCTION_REJECTED: { label: 'Subasta no aprobada', icon: Gavel },
+  AUCTION_BID: { label: 'Puja', icon: Gavel },
+  AUCTION_CLOSED: { label: 'Subasta finalizada', icon: Gavel },
+  AUCTION_PAYMENT_EXPIRED: { label: 'Plazo de pago vencido', icon: Clock },
+  PAYMENT_WEBHOOK: { label: 'Pago', icon: CircleDollarSign },
+  ORDER_RESERVATION_EXPIRED: { label: 'Reserva vencida', icon: ShoppingBag },
+  EVENT_REGISTRATION: { label: 'Inscripción', icon: CalendarCheck },
+  EVENT_REMINDER: { label: 'Recordatorio de evento', icon: CalendarClock },
+  EVENT_PUBLISHED: { label: 'Evento publicado', icon: CalendarPlus },
+} as const satisfies Record<string, NotificationTypeInfo>
+
+export type NotificationType = keyof typeof NOTIFICATION_TYPES
+
+/** Etiqueta e ícono de un aviso; un tipo que esta versión no conoce usa uno genérico y no rompe la página. */
+export function notificationType(type: string): NotificationTypeInfo {
+  return (NOTIFICATION_TYPES as Record<string, NotificationTypeInfo>)[type] ?? { label: 'Aviso', icon: Bell }
+}

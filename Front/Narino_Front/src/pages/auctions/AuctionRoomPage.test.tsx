@@ -59,7 +59,7 @@ describe('AuctionRoomPage', () => {
     expect(screen.getByText(/Precio base:/)).toHaveTextContent('100.000')
     expect(screen.getByText('En curso')).toBeInTheDocument()
     expect(screen.getByText('Tiempo restante')).toBeInTheDocument()
-    expect(screen.getByText('Mínimo: $ 200.001')).toBeInTheDocument()
+    expect(screen.getByText('Mínimo: $200.001')).toBeInTheDocument()
     expect(mockedGet).toHaveBeenCalledWith('9')
     expect(mockedSocket).toHaveBeenLastCalledWith('9', expect.any(Function), true)
   })
@@ -138,7 +138,7 @@ describe('AuctionRoomPage', () => {
     }
     expect(screen.getByText('Pujas recientes')).toBeInTheDocument()
     expect(toast.success).toHaveBeenCalledWith(expect.stringContaining('Nueva puja'))
-    expect(screen.getByText('Mínimo: $ 241.001')).toBeInTheDocument()
+    expect(screen.getByText('Mínimo: $241.001')).toBeInTheDocument()
     expect(document.querySelectorAll('.border-b.border-border.last\\:border-0')).toHaveLength(20)
 
     act(() => emit({ type: 'auction_closed', winner_id: null }))
