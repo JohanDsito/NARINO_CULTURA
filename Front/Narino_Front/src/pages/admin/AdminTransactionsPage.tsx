@@ -6,6 +6,7 @@ import { getAdminTransactions } from '@/api/admin.api'
 import { PageShell } from '@/components/layout/page-shell'
 import { TRANSACTION_STATUS_LABELS } from '@/constants/labels'
 import { formatCurrency } from '@/utils'
+import { TableHeaderCells } from '@/components/data'
 
 export default function AdminTransactionsPage() {
   const { data: transactions = [], isLoading } = useQuery({
@@ -35,11 +36,7 @@ export default function AdminTransactionsPage() {
             <table className="w-full text-left">
               <thead className="border-b border-border bg-bg-card">
                 <tr>
-                  {['Orden', 'Comprador', 'Tipo', 'Monto', 'Pago', 'Fecha'].map((h) => (
-                    <th key={h} className="px-4 py-3 font-body text-[11px] uppercase tracking-widest text-text-muted">
-                      {h}
-                    </th>
-                  ))}
+                  <TableHeaderCells columns={['Orden', 'Comprador', 'Tipo', 'Monto', 'Pago', 'Fecha']} />
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">

@@ -9,6 +9,7 @@ import { getSales } from '@/api/marketplace.api'
 import { PageShell } from '@/components/layout/page-shell'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { formatCurrency } from '@/utils'
+import { TableHeaderCells } from '@/components/data'
 
 export default function ArtistAnalyticsPage() {
   const { data: sales = [], isLoading } = useQuery({
@@ -169,14 +170,7 @@ export default function ArtistAnalyticsPage() {
                 <table className="w-full text-left">
                   <thead className="border-b border-border">
                     <tr>
-                      {['Orden', 'Tipo', 'Total', 'Estado', 'Fecha'].map((h) => (
-                        <th
-                          key={h}
-                          className="pb-2 font-body text-[11px] uppercase tracking-widest text-text-muted"
-                        >
-                          {h}
-                        </th>
-                      ))}
+                      <TableHeaderCells columns={['Orden', 'Tipo', 'Total', 'Estado', 'Fecha']} compact />
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">

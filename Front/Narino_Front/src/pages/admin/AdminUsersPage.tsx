@@ -18,6 +18,7 @@ import { useAuthStore } from '@/store/authStore'
 import type { UserRole } from '@/types'
 import { getApiErrorMessage } from '@/utils/apiError'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
+import { TableHeaderCells } from '@/components/data'
 
 type PendingChange =
   | { kind: 'role'; user: AdminUserListItem; role: UserRole }
@@ -158,14 +159,7 @@ export default function AdminUsersPage() {
             <table className="w-full text-left">
               <thead className="border-b border-border bg-bg-subtle/40">
                 <tr>
-                  {['Usuario', 'Email', 'Rol', 'Estado', 'Acciones'].map((h) => (
-                    <th
-                      key={h}
-                      className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-text-secondary"
-                    >
-                      {h}
-                    </th>
-                  ))}
+                  <TableHeaderCells columns={['Usuario', 'Email', 'Rol', 'Estado', 'Acciones']} />
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
