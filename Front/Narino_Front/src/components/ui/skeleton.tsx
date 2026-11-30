@@ -6,7 +6,8 @@ interface SkeletonProps {
 
 export function Skeleton({ className }: SkeletonProps) {
   return (
-    <div className={cn('animate-pulse rounded-md bg-bg-subtle', className)} />
+    // Brillo de carga: la única animación infinita del sitio, solo de opacidad (V-0011)
+    <div className={cn('motion-safe:animate-brillo rounded-md bg-bg-subtle', className)} />
   )
 }
 

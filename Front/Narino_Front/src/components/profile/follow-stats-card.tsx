@@ -68,7 +68,7 @@ function FollowList({
       </button>
 
       {open && (
-        <div className="mt-2 space-y-2">
+        <div className="mt-2 space-y-2 motion-safe:animate-aparecer">
           {isLoading && (
             <div className="space-y-2">
               {[1, 2, 3].map((i) => (

@@ -32,7 +32,7 @@ export function FormField({
       </Label>
       {children}
       {error ? (
-        <p className="text-xs text-error">{error}</p>
+        <p className="text-xs text-error motion-safe:animate-aparecer">{error}</p>
       ) : hint ? (
         <p className="text-xs text-text-secondary">{hint}</p>
       ) : null}

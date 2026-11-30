@@ -72,7 +72,7 @@ export default function ArtistRoleSelectPage() {
               onClick={() => saveDiscipline(key)}
               className="focus-visible:outline-none"
             >
-              <Card className="h-full cursor-pointer transition-all duration-200 hover:border-tierra hover:shadow-md hover:-translate-y-0.5">
+              <Card className="h-full cursor-pointer transition-interactiva duration-rapida hover:border-tierra hover:shadow-md hover:-translate-y-0.5">
                 <CardContent className="flex flex-col gap-4 p-6">
                   <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-tierra/10">
                     <Icon size={22} className="text-tierra" />

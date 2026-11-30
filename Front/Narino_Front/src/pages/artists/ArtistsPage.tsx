@@ -10,6 +10,7 @@ import { PageShell } from '@/components/layout/page-shell'
 import { ENDORSEMENT_LABEL } from '@/constants/labels'
 import { ROUTES } from '@/constants/routes'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
+import { Escalonado } from '@/components/layout/escalonado'
 
 /** Máximo que acepta el backend por página (`max_page_size`). */
 const ARTISTS_PAGE_SIZE = 100
@@ -93,7 +94,7 @@ export default function ArtistsPage() {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+          <Escalonado className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
             {visualArtists.map((artist) => (
               <Link
                 key={artist.id}
@@ -139,7 +140,7 @@ export default function ArtistsPage() {
                 </Card>
               </Link>
             ))}
-          </div>
+          </Escalonado>
         )}
       </main>
     </div>

@@ -71,7 +71,7 @@ export function ChatbotWidget() {
     <div className="fixed bottom-16 right-5 z-50 md:bottom-20 md:right-8">
       {open ? (
         <div
-          className="flex w-[92vw] max-w-sm flex-col overflow-hidden rounded-xl border border-border bg-bg-card text-text-primary shadow-xl"
+          className="flex w-[92vw] max-w-sm origin-bottom-right flex-col overflow-hidden rounded-xl border border-border bg-bg-card text-text-primary shadow-xl motion-safe:animate-escalar"
           role="dialog"
           aria-label="Chat de ayuda"
         >

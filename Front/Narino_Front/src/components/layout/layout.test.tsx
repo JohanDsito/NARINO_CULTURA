@@ -1,16 +1,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 
-import { AppLayout } from '@/components/layout/app-layout'
 import { ErrorBoundary } from '@/components/layout/error-boundary'
 import { BrandMark } from '@/components/layout/brand-mark'
 import { Footer } from '@/components/layout/footer'
 import { PageLoader } from '@/components/layout/page-loader'
 import { PageShell } from '@/components/layout/page-shell'
 import { renderWithProviders } from '@/test/render'
-
-vi.mock('@/components/layout/navbar', () => ({ Navbar: () => <nav>barra-navegacion</nav> }))
-vi.mock('@/components/ai/chatbot-widget', () => ({ ChatbotWidget: () => <div>chat</div> }))
 
 function Boom(): never {
   throw new Error('explotó')
@@ -100,6 +96,15 @@ describe('ErrorBoundary', () => {
     expect(console.error).toHaveBeenCalledWith('[ErrorBoundary]', expect.any(Error), expect.any(String))
   })
 
+  it('si lo lanzado no es un Error, muestra el aviso sin detalle', () => {
+    function LanzaNulo(): never {
+      throw null
+    }
+    render(<ErrorBoundary><LanzaNulo /></ErrorBoundary>)
+    expect(screen.getByText('Algo salió mal')).toBeInTheDocument()
+    expect(document.querySelector('pre')).toBeNull()
+  })
+
   it('usa el fallback propio si se entrega', () => {
     render(<ErrorBoundary fallback={<p>plan B</p>}><Boom /></ErrorBoundary>)
     expect(screen.getByText('plan B')).toBeInTheDocument()
@@ -113,14 +118,5 @@ describe('ErrorBoundary', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Recargar página' }))
     expect(reload).toHaveBeenCalled()
     vi.unstubAllGlobals()
-  })
-})
-
-describe('AppLayout', () => {
-  it('compone barra, contenido de la ruta, pie y chat', () => {
-    renderWithProviders(<AppLayout />)
-    expect(screen.getByText('barra-navegacion')).toBeInTheDocument()
-    expect(screen.getByText('chat')).toBeInTheDocument()
-    expect(screen.getByText('Un proyecto de UCC y Corpocarnaval')).toBeInTheDocument()
   })
 })

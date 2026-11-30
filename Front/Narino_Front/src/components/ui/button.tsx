@@ -12,11 +12,12 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   asChild?: boolean
 }
 
-// Píldora con reacción al toque (escala 0.96, curva "spring"), como NcPrimaryButton en la app
+// Píldora con reacción al toque (escala 0.97, curva "spring"), como NcPrimaryButton en la app. Solo transiciona
+// colores, sombra y transform: nunca medidas (V-0011)
 const base =
   'inline-flex items-center justify-center gap-1.5 font-body text-[14px] font-semibold ' +
-  'rounded-btn border-none cursor-pointer transition-all duration-200 ease-spring ' +
-  'active:scale-[0.96] focus-visible:outline-2 ' +
+  'rounded-btn border-none cursor-pointer transition-interactiva duration-rapida ease-spring ' +
+  'active:scale-[0.97] focus-visible:outline-2 ' +
   'disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100'
 
 const sizes: Record<ButtonSize, string> = {
