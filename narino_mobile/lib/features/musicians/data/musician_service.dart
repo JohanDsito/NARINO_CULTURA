@@ -71,6 +71,11 @@ class MusicianService {
     await _dio.delete(ApiConstants.musicianWorkDetail.replaceAll('{id}', id));
   }
 
+  /// Suma una vista a una obra musical (`POST musicians/works/{id}/view/`, con sesión).
+  Future<void> registerWorkView(String id) async {
+    await _dio.post(ApiConstants.musicianWorkView.replaceAll('{id}', id));
+  }
+
   Future<List<dynamic>> getMusicianWorks(String slug) async {
     final path = ApiConstants.musicianWorks.replaceAll('{slug}', slug);
     final res = await _dio.get(path);

@@ -86,6 +86,14 @@ class MusicianRepository {
     }
   }
 
+  Future<void> registerWorkView(String id) async {
+    try {
+      await _service.registerWorkView(id);
+    } on DioException catch (e) {
+      throw _parseWorkError(e);
+    }
+  }
+
   Future<List<MusicalWorkModel>> getMusicianWorks(String slug) async {
     try {
       final list = await _service.getMusicianWorks(slug);
