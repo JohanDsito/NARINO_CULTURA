@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/musician_repository.dart';
 import '../../domain/musician_model.dart';
 import '../../domain/musician_list_state.dart';
+import '../../../../core/providers/sin_estado_tras_desechar.dart';
 
 export '../../domain/musician_list_state.dart';
 
@@ -26,7 +27,8 @@ final musicianListProvider =
   (ref) => MusicianListNotifier(ref.read(musicianRepositoryProvider)),
 );
 
-class MusicianListNotifier extends StateNotifier<MusicianListState> {
+class MusicianListNotifier extends StateNotifier<MusicianListState>
+    with SinEstadoTrasDesechar<MusicianListState> {
   MusicianListNotifier(this._repo) : super(const MusicianListState()) {
     load();
   }
