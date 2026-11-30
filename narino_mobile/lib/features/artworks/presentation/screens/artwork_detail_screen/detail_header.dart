@@ -4,6 +4,7 @@ import '../../../../../core/theme/nc_theme.dart';
 import '../../../../../core/utils/glosario.dart';
 import '../../../domain/artwork_model.dart';
 import '../catalog_screen/artwork_card.dart' show formatPrecioCOP;
+import '../../widgets/obra_ui/acento_estado_obra.dart';
 
 /// Chips de categoría/estado, título, vistas y precio.
 class DetailHeader extends StatelessWidget {
@@ -15,12 +16,7 @@ class DetailHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final nc = context.nc;
     final String estado = Glosario.obraEtiqueta(artwork.estado);
-    final NcAccent estadoAccent = switch (artwork.estado) {
-      'en_subasta' => nc.subastas,
-      'vendida' => nc.tomateA,
-      'inactiva' => nc.azulA,
-      _ => nc.successA,
-    };
+    final NcAccent estadoAccent = acentoEstadoObra(nc, artwork.estado);
 
     Widget pill(String text, NcAccent a, {bool filled = false}) => Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),

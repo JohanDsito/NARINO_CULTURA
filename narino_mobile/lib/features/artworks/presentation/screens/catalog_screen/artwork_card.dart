@@ -8,6 +8,7 @@ import '../../../../../core/utils/glosario.dart';
 import '../../../../../shared/widgets/design/design.dart';
 import '../../../domain/artwork_model.dart';
 import 'artwork_favorite_button.dart';
+import '../../widgets/obra_ui/acento_estado_obra.dart';
 
 String formatPrecioCOP(double value) {
   final raw = value
@@ -41,11 +42,10 @@ class CatalogArtworkCard extends ConsumerWidget {
       ),
     );
 
-    final NcAccent? badgeAccent = switch (artwork.estado) {
-      'en_subasta' => nc.subastas,
-      'vendida' => nc.tomateA,
-      _ => null,
-    };
+    // En el catálogo solo llevan insignia los estados que cambian lo que se puede hacer con la obra
+    final NcAccent? badgeAccent = const {'en_subasta', 'vendida'}.contains(artwork.estado)
+        ? acentoEstadoObra(nc, artwork.estado)
+        : null;
     final String? badge =
         badgeAccent == null ? null : Glosario.obraEtiqueta(artwork.estado);
 
