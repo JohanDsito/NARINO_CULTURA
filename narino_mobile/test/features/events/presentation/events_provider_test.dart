@@ -1,5 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:narino_cultura/features/events/domain/events_state.dart';
 import 'package:narino_cultura/features/events/presentation/providers/events_provider.dart';
 
@@ -140,5 +143,11 @@ void main() {
       await expectLater(
           container.read(eventDetailProvider('9').future), throwsA('boom'));
     });
+  });
+
+  test('el lector de fotos por defecto devuelve los bytes de la foto', () async {
+    final leer = container.read(leerBytesFotoProvider);
+    final bytes = await leer(XFile.fromData(Uint8List.fromList([1, 2, 3])));
+    expect(bytes, [1, 2, 3]);
   });
 }

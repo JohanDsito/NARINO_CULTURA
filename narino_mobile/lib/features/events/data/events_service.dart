@@ -43,6 +43,25 @@ class EventsService {
     await _dio.delete(ApiConstants.eventRegister.replaceFirst('{id}', id));
   }
 
+  /// `POST events/extract-from-flyer/` con el afiche como archivo (`flyer`).
+  /// La IA puede tardar: se da más tiempo que en una consulta normal.
+  Future<Map<String, dynamic>> extractFromFlyer({
+    required List<int> bytes,
+    required String filename,
+  }) async {
+    final r = await _dio.post(
+      ApiConstants.eventExtractFromFlyer,
+      data: FormData.fromMap(
+          {'flyer': MultipartFile.fromBytes(bytes, filename: filename)}),
+      options: Options(
+        contentType: 'multipart/form-data',
+        sendTimeout: const Duration(seconds: 60),
+        receiveTimeout: const Duration(seconds: 60),
+      ),
+    );
+    return (r.data as Map).cast<String, dynamic>();
+  }
+
   Future<Map<String, dynamic>> publishEvent({
     required String nombre,
     required String tipo,

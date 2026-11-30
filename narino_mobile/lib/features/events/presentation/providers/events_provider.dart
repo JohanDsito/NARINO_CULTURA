@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../data/events_repository.dart';
 import '../../domain/event_model.dart';
@@ -6,6 +9,11 @@ import '../../domain/events_state.dart';
 
 final eventsRepositoryProvider =
     Provider<EventsRepository>((ref) => EventsRepository());
+
+/// Lee los bytes de la foto elegida. Va en un provider para poder cambiarlo en las pruebas
+/// (leer del disco necesita el reloj real).
+final leerBytesFotoProvider = Provider<Future<Uint8List> Function(XFile)>(
+    (ref) => (foto) => foto.readAsBytes());
 
 final eventsProvider =
     StateNotifierProvider<EventsNotifier, EventsState>((ref) {

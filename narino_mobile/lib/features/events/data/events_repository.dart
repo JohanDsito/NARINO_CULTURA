@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../../core/network/api_error.dart';
 import '../domain/event_model.dart';
+import '../domain/event_suggestion.dart';
 import 'events_service.dart';
 
 /// Repositorio de eventos: administra lectura de agenda y publicación de eventos.
@@ -42,6 +43,25 @@ class EventsRepository {
   Future<void> unregisterFromEvent(String id) async {
     try {
       await _service.unregisterFromEvent(id);
+    } on DioException catch (e) {
+      throw _parseError(e);
+    }
+  }
+
+  /// Tamaño máximo del afiche que acepta el servidor (5 MB).
+  static const maxFlyerBytes = 5 * 1024 * 1024;
+
+  /// Pide a la IA que lea el afiche. No guarda nada: devuelve una sugerencia.
+  Future<EventSuggestion> extractFromFlyer({
+    required List<int> bytes,
+    required String filename,
+  }) async {
+    if (bytes.length > maxFlyerBytes) {
+      throw 'El afiche no puede pesar más de 5 MB.';
+    }
+    try {
+      return EventSuggestion.fromJson(
+          await _service.extractFromFlyer(bytes: bytes, filename: filename));
     } on DioException catch (e) {
       throw _parseError(e);
     }
