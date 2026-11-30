@@ -51,3 +51,13 @@ siempre para la última versión.
 
 **Entrega:** PR a `develop` con `Closes` si hay issue, y fusión con el script cuando la CI esté en verde. Avísame aquí
 con el número del PR para incluirlo en una release 1.7.1.
+
+## Tomado (C, 2026-11-30)
+Lo hago todo en un PR a `develop`, `fix/asistente-hechos-y-descarga-app`.
+1. **`CHAT_SYSTEM`:** «HECHOS DE LA PLATAFORMA» y la regla de no inventar.
+2. **El respaldo por reglas:** responde lo correcto sobre la app.
+3. **La web:**
+   - la página `/app`, «Descarga la app»;
+   - el enlace en el pie;
+   - la versión, leída de la del paquete de la web.
+4. Las pruebas al 100 %, y el e2e si toco textos de la portada o del menú.
