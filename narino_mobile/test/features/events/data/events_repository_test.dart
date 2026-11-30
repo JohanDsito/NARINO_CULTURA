@@ -156,6 +156,7 @@ void main() {
             lugar: any(named: 'lugar'),
             descripcion: any(named: 'descripcion'),
             imageUrl: any(named: 'imageUrl'),
+            ticketUrl: any(named: 'ticketUrl'),
             artistasRelacionados: any(named: 'artistasRelacionados'),
             isPublished: any(named: 'isPublished'),
           )).thenAnswer((_) async => _eventJson(id: '1'));
@@ -175,6 +176,7 @@ void main() {
             lugar: 'Pasto',
             descripcion: null,
             imageUrl: 'https://cdn.test/flyer.jpg',
+            ticketUrl: null,
             artistasRelacionados: null,
             isPublished: false,
           )).called(1);
@@ -188,6 +190,7 @@ void main() {
             lugar: any(named: 'lugar'),
             descripcion: any(named: 'descripcion'),
             imageUrl: any(named: 'imageUrl'),
+            ticketUrl: any(named: 'ticketUrl'),
             artistasRelacionados: any(named: 'artistasRelacionados'),
             isPublished: any(named: 'isPublished'),
           )).thenAnswer((_) async => _eventJson(id: '1'));
@@ -206,6 +209,41 @@ void main() {
             lugar: 'Pasto',
             descripcion: null,
             imageUrl: null,
+            ticketUrl: null,
+            artistasRelacionados: null,
+            isPublished: false,
+          )).called(1);
+    });
+
+    test('reenvía el enlace de entradas al servicio', () async {
+      when(() => service.publishEvent(
+            nombre: any(named: 'nombre'),
+            tipo: any(named: 'tipo'),
+            fecha: any(named: 'fecha'),
+            lugar: any(named: 'lugar'),
+            descripcion: any(named: 'descripcion'),
+            imageUrl: any(named: 'imageUrl'),
+            ticketUrl: any(named: 'ticketUrl'),
+            artistasRelacionados: any(named: 'artistasRelacionados'),
+            isPublished: any(named: 'isPublished'),
+          )).thenAnswer((_) async => _eventJson(id: '1'));
+
+      await repo.publishEvent(
+        nombre: 'Feria',
+        tipo: 'feria',
+        fecha: '2025-01-01T00:00:00.000Z',
+        lugar: 'Pasto',
+        ticketUrl: 'https://entradas.test/feria',
+      );
+
+      verify(() => service.publishEvent(
+            nombre: 'Feria',
+            tipo: 'feria',
+            fecha: '2025-01-01T00:00:00.000Z',
+            lugar: 'Pasto',
+            descripcion: null,
+            imageUrl: null,
+            ticketUrl: 'https://entradas.test/feria',
             artistasRelacionados: null,
             isPublished: false,
           )).called(1);
@@ -220,6 +258,7 @@ void main() {
             lugar: any(named: 'lugar'),
             descripcion: any(named: 'descripcion'),
             imageUrl: any(named: 'imageUrl'),
+            ticketUrl: any(named: 'ticketUrl'),
             artistasRelacionados: any(named: 'artistasRelacionados'),
             isPublished: any(named: 'isPublished'),
           )).thenAnswer((_) async => _eventJson(id: '42'));
@@ -243,6 +282,7 @@ void main() {
             lugar: any(named: 'lugar'),
             descripcion: any(named: 'descripcion'),
             imageUrl: any(named: 'imageUrl'),
+            ticketUrl: any(named: 'ticketUrl'),
             artistasRelacionados: any(named: 'artistasRelacionados'),
             isPublished: any(named: 'isPublished'),
           )).thenThrow(_httpError(403));
@@ -266,6 +306,7 @@ void main() {
             lugar: any(named: 'lugar'),
             descripcion: any(named: 'descripcion'),
             imageUrl: any(named: 'imageUrl'),
+            ticketUrl: any(named: 'ticketUrl'),
             artistasRelacionados: any(named: 'artistasRelacionados'),
             isPublished: any(named: 'isPublished'),
           )).thenThrow(_httpError(400, data: {

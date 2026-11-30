@@ -24,6 +24,9 @@ class EventModel {
   /// `false` = borrador (solo lo ven quien lo creó, gestores y admin).
   final bool publicado;
 
+  /// Enlace donde se compran las entradas (`ticket_url`), si el evento lo tiene.
+  final String? ticketUrl;
+
   const EventModel({
     required this.id,
     required this.nombre,
@@ -40,6 +43,7 @@ class EventModel {
     this.latitud,
     this.longitud,
     this.publicado = true,
+    this.ticketUrl,
   });
 
   factory EventModel.fromJson(Map<String, dynamic> json) {
@@ -98,6 +102,7 @@ class EventModel {
               parsedFecha.add(const Duration(hours: 2)))
           .isBefore(DateTime.now()),
       publicado: json['is_published'] as bool? ?? true,
+      ticketUrl: _urlNoVacia(json['ticket_url']),
       estaSuscrito: json['is_registered'] as bool? ??
           json['esta_suscrito'] as bool? ??
           json['is_subscribed'] as bool? ??
@@ -107,6 +112,12 @@ class EventModel {
       longitud: parseJsonDouble(json['longitud']) ??
           parseJsonDouble(json['longitude']),
     );
+  }
+
+  /// El backend manda "" cuando no hay enlace: se normaliza a `null`.
+  static String? _urlNoVacia(Object? v) {
+    final s = v?.toString().trim();
+    return (s == null || s.isEmpty) ? null : s;
   }
 
   String get tipoLabel {

@@ -8,6 +8,7 @@ import '../../../../shared/widgets/design/design.dart';
 import '../providers/events_provider.dart';
 import 'publish_event_screen/evento_cuando_section.dart';
 import 'publish_event_screen/evento_datos_section.dart';
+import 'publish_event_screen/evento_entradas_section.dart';
 import 'publish_event_screen/evento_flyer_section.dart';
 import 'publish_event_screen/evento_tipo_section.dart';
 
@@ -25,6 +26,7 @@ class _PublishEventScreenState extends ConsumerState<PublishEventScreen> {
   final _lugarCtrl = TextEditingController();
   final _descCtrl = TextEditingController();
   final _flyerCtrl = TextEditingController();
+  final _entradasCtrl = TextEditingController();
 
   String _tipo = 'concierto';
   DateTime? _inicio;
@@ -44,6 +46,7 @@ class _PublishEventScreenState extends ConsumerState<PublishEventScreen> {
     _lugarCtrl.dispose();
     _descCtrl.dispose();
     _flyerCtrl.dispose();
+    _entradasCtrl.dispose();
     super.dispose();
   }
 
@@ -81,6 +84,7 @@ class _PublishEventScreenState extends ConsumerState<PublishEventScreen> {
           lugar: _lugarCtrl.text.trim(),
           descripcion: _descCtrl.text.trim(),
           imageUrl: _flyerCtrl.text.trim(),
+          ticketUrl: _entradasCtrl.text.trim(),
           isPublished: publicar,
           duracion: _duracion,
         );
@@ -150,6 +154,8 @@ class _PublishEventScreenState extends ConsumerState<PublishEventScreen> {
             ),
             const SizedBox(height: 16),
             EventoFlyerSection(flyer: _flyerCtrl),
+            const SizedBox(height: 16),
+            EventoEntradasSection(entradas: _entradasCtrl),
           ],
         ),
       ),

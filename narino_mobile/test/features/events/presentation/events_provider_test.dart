@@ -107,12 +107,14 @@ void main() {
         fecha: '2030-01-01T10:00:00',
         lugar: 'Pasto',
         isPublished: true,
+        ticketUrl: 'https://entradas.test/x',
         duracion: const Duration(hours: 3),
       );
       expect(ok, isTrue);
       expect(state().events.first.nombre, 'Nuevo');
       expect(state().events, hasLength(3));
       expect(repo.publicados.single['isPublished'], isTrue);
+      expect(repo.publicados.single['ticketUrl'], 'https://entradas.test/x');
       expect(repo.publicados.single['duracion'], const Duration(hours: 3));
     });
 

@@ -61,6 +61,14 @@ class _EventDetailViewState extends ConsumerState<EventDetailView> {
     if (!ok && mounted) _snack('No se pudo abrir el mapa.');
   }
 
+  Future<void> _comprarEntradas() async {
+    final ok = await launchUrl(
+      Uri.parse(widget.event.ticketUrl!),
+      mode: LaunchMode.externalApplication,
+    );
+    if (!ok && mounted) _snack('No se pudo abrir el enlace de las entradas.');
+  }
+
   Future<void> _cancelar() async {
     final ok = await confirmarAccion(
       context,
@@ -154,6 +162,17 @@ class _EventDetailViewState extends ConsumerState<EventDetailView> {
                 accion: 'Abrir en el mapa',
                 onAccion: _abrirMapa,
               ),
+              if (e.ticketUrl != null && !e.esPasado) ...[
+                const SizedBox(height: 10),
+                EventInfoTile(
+                  icon: Icons.confirmation_number_outlined,
+                  accent: nc.tienda,
+                  titulo: 'Entradas',
+                  texto: Uri.tryParse(e.ticketUrl!)?.host ?? e.ticketUrl!,
+                  accion: 'Comprar entradas',
+                  onAccion: _comprarEntradas,
+                ),
+              ],
               if (e.artistasRelacionados.isNotEmpty) ...[
                 const SizedBox(height: 10),
                 EventInfoTile(

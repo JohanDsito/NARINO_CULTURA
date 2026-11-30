@@ -18,6 +18,7 @@ EventModel cobdEvento({
   double? latitud,
   double? longitud,
   bool publicado = true,
+  String? ticketUrl,
 }) =>
     EventModel(
       id: id,
@@ -35,6 +36,7 @@ EventModel cobdEvento({
       latitud: latitud,
       longitud: longitud,
       publicado: publicado,
+      ticketUrl: ticketUrl,
     );
 
 /// Repositorio de eventos controlado por el test: devuelve [eventos] o lanza
@@ -98,6 +100,7 @@ class CobdRepoEventos extends EventsRepository {
     required String lugar,
     String? descripcion,
     String? imageUrl,
+    String? ticketUrl,
     List<String>? artistasRelacionados,
     bool isPublished = false,
     Duration duracion = const Duration(hours: 2),
@@ -111,6 +114,7 @@ class CobdRepoEventos extends EventsRepository {
       'lugar': lugar,
       'descripcion': descripcion,
       'imageUrl': imageUrl,
+      'ticketUrl': ticketUrl,
       'isPublished': isPublished,
       'duracion': duracion,
     });

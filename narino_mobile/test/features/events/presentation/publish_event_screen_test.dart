@@ -239,4 +239,50 @@ void main() {
     expect(find.text('Nuevo evento'), findsNothing);
     expect(find.text('abrir'), findsOneWidget);
   });
+
+  group('entradas', () {
+    Finder campoEntradas() =>
+        find.widgetWithText(TextFormField, 'Enlace para comprar entradas');
+
+    testWidgets('el enlace de entradas se envía con el evento', (tester) async {
+      await abrir(tester, rol: 'gestor');
+      await llenar(tester);
+      await tester.enterText(campoEntradas(), ' https://entradas.test/noche ');
+      await elegirFecha(tester);
+      await tester.tap(find.text('Publicar en la agenda'));
+      await tester.pumpAndSettle();
+
+      expect(repo.publicados.single['ticketUrl'], 'https://entradas.test/noche');
+    });
+
+    testWidgets('sin enlace se envía vacío', (tester) async {
+      await abrir(tester, rol: 'gestor');
+      await llenar(tester);
+      await elegirFecha(tester);
+      await tester.tap(find.text('Publicar en la agenda'));
+      await tester.pumpAndSettle();
+
+      expect(repo.publicados.single['ticketUrl'], '');
+    });
+
+    testWidgets('solo acepta enlaces http o https con dominio', (tester) async {
+      await abrir(tester, rol: 'gestor');
+      await llenar(tester);
+      await elegirFecha(tester);
+
+      for (final malo in ['entradas', 'ftp://entradas.test/x', 'https://']) {
+        await tester.enterText(campoEntradas(), malo);
+        await tester.tap(find.text('Publicar en la agenda'));
+        await tester.pumpAndSettle();
+        expect(find.text('Debe empezar por https://'), findsOneWidget,
+            reason: malo);
+        expect(repo.publicados, isEmpty);
+      }
+
+      await tester.enterText(campoEntradas(), 'http://entradas.test/x');
+      await tester.tap(find.text('Publicar en la agenda'));
+      await tester.pumpAndSettle();
+      expect(repo.publicados.single['ticketUrl'], 'http://entradas.test/x');
+    });
+  });
 }
