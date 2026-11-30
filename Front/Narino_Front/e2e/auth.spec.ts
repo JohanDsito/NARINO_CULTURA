@@ -8,7 +8,7 @@ test.describe('Registro e inicio de sesión', () => {
     await page.goto('/register')
     await page.getByLabel('Nombre', { exact: true }).fill('Camila')
     await page.getByLabel('Apellido').fill('Prueba')
-    await page.getByLabel('Email').fill(email)
+    await page.getByLabel('Correo electrónico').fill(email)
     await page.getByLabel('Contraseña', { exact: true }).fill(DEMO_PASSWORD)
     await page.getByLabel('Confirmar contraseña').fill(DEMO_PASSWORD)
     await page.getByRole('checkbox').check()
@@ -22,7 +22,7 @@ test.describe('Registro e inicio de sesión', () => {
     await expect(page.getByRole('button', { name: 'Iniciar sesión' })).toBeVisible()
 
     // Sin verificar el correo el acceso se rechaza (el enlace llega por correo, que aquí no sale a la red)
-    await page.getByLabel('Email').fill(email)
+    await page.getByLabel('Correo electrónico').fill(email)
     await page.getByLabel('Contraseña', { exact: true }).fill(DEMO_PASSWORD)
     await page.getByRole('button', { name: 'Iniciar sesión' }).click()
     await expect(page.locator('[data-sonner-toast][data-type="error"]')).toBeVisible()
@@ -37,7 +37,7 @@ test.describe('Registro e inicio de sesión', () => {
 
   test('una contraseña incorrecta no inicia sesión', async ({ page }) => {
     await page.goto('/login')
-    await page.getByLabel('Email').fill(BUYER.email)
+    await page.getByLabel('Correo electrónico').fill(BUYER.email)
     await page.getByLabel('Contraseña', { exact: true }).fill('Equivocada1!')
     await page.getByRole('button', { name: 'Iniciar sesión' }).click()
 
