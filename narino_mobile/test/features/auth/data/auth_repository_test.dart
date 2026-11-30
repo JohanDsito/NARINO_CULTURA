@@ -499,6 +499,37 @@ void main() {
         );
       });
 
+      test('si el servidor rechaza varios campos, los devuelve todos', () async {
+        when(() => service.register(
+              firstName: any(named: 'firstName'),
+              lastName: any(named: 'lastName'),
+              phone: any(named: 'phone'),
+              email: any(named: 'email'),
+              password: any(named: 'password'),
+              role: any(named: 'role'),
+            )).thenThrow(_httpError(400, data: {
+          'email': ['Ya existe un usuario con este correo.'],
+          'phone': ['Teléfono no válido.'],
+          'role': ['Rol inválido.'],
+        }));
+
+        await expectLater(
+          repo.register(
+            firstName: 'Ana',
+            lastName: 'Pérez',
+            email: 'ana@test.com',
+            password: '12345678',
+            role: 'artista',
+          ),
+          throwsA(isA<CampoInvalido>()
+              .having((e) => e.campo, 'campo', 'email')
+              .having((e) => e.errores, 'errores', {
+            'email': 'Ya existe un usuario con este correo.',
+            'phone': 'Teléfono no válido.',
+          })),
+        );
+      });
+
       test('un 400 sobre un campo que no está en el formulario muestra el primer mensaje',
           () async {
         when(() => service.register(

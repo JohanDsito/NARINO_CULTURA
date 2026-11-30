@@ -81,9 +81,15 @@ class AuthRepository {
     } on DioException catch (e) {
       // Lo que el servidor dice de un campo (clave, correo repetido, nombre...) va en ese campo.
       if (e.response?.statusCode == 400) {
-        for (final campo in camposDeRegistro) {
-          final mensaje = ApiError.fieldMessage(e.response?.data, campo);
-          if (mensaje != null) throw CampoInvalido(campo, mensaje);
+        final errores = <String, String>{
+          for (final campo in camposDeRegistro)
+            if (ApiError.fieldMessage(e.response?.data, campo) case final m?)
+              campo: m,
+        };
+        if (errores.isNotEmpty) {
+          final primero = errores.entries.first;
+          throw CampoInvalido(primero.key, primero.value,
+              otros: Map.of(errores)..remove(primero.key));
         }
       }
       throw FormatException(_parseAuthError(e, isRegister: true));

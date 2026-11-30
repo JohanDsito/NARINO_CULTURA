@@ -128,9 +128,11 @@ void main() {
           password: 'x',
           role: 'COMPRADOR');
       expect(state().errorField, 'password');
+      expect(state().errorFields, {'password': 'Clave no válida.'});
       expect(state().errorMessage, 'Clave no válida.');
       notifier().clearError();
       expect(state().errorField, isNull);
+      expect(state().errorFields, isEmpty);
       expect(state().errorMessage, isNull);
     });
   });

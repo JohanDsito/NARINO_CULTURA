@@ -322,4 +322,28 @@ void main() {
       expect(find.text(c.$3), findsNothing);
     });
   }
+
+  testWidgets('si el servidor rechaza varios campos, cada uno muestra su error',
+      (tester) async {
+    repo.error = const CampoInvalido('email', 'Ya existe un usuario con este correo.',
+        otros: {
+          'phone': 'Teléfono no válido para el servidor.',
+          'last_name': 'Apellido no válido para el servidor.',
+        });
+    await abrir(tester);
+    await tester.tap(find.text('Crear y vender'));
+    await llenar(tester);
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
+    await crear(tester);
+
+    expect(find.text('Ya existe un usuario con este correo.'), findsOneWidget);
+    expect(find.text('Teléfono no válido para el servidor.'), findsOneWidget);
+    expect(find.text('Apellido no válido para el servidor.'), findsOneWidget);
+    expect(find.byType(NcBanner), findsNothing);
+
+    await tester.enterText(campo('Correo electrónico'), 'otro@correo.co');
+    await tester.pump();
+    expect(find.text('Teléfono no válido para el servidor.'), findsNothing);
+  });
 }

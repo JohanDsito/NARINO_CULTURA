@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/nc_theme.dart';
 import '../../../../shared/widgets/design/design.dart';
-import '../../data/auth_repository.dart';
 import '../../domain/auth_state.dart';
 import '../../domain/password_rules.dart';
 import '../providers/auth_provider.dart';
@@ -133,9 +132,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final auth = ref.watch(authProvider);
     final loading = auth.isLoading;
     // La regla de clave la dice el servidor: su mensaje va en el campo, no en un aviso general.
-    String? errorDe(String campo) =>
-        auth.errorField == campo ? auth.errorMessage : null;
-    final errorEnCampo = AuthRepository.camposDeRegistro.contains(auth.errorField);
+    String? errorDe(String campo) => auth.errorFields[campo];
+    final errorEnCampo = auth.errorFields.isNotEmpty;
 
     Widget label(String text) => Text(
           text,

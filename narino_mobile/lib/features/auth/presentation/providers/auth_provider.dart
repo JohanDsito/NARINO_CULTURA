@@ -86,6 +86,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         status: AuthStatus.error,
         errorMessage: _mapError(e),
         errorField: e is CampoInvalido ? e.campo : null,
+        errorFields: e is CampoInvalido ? e.errores : null,
         successMessage: null,
       );
     }
