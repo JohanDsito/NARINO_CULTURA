@@ -67,6 +67,25 @@ class MusicianRepository {
     }
   }
 
+  Future<MusicalWorkModel> updateWork(
+    String id,
+    Map<String, dynamic> payload,
+  ) async {
+    try {
+      return MusicalWorkModel.fromJson(await _service.updateWork(id, payload));
+    } on DioException catch (e) {
+      throw _parseWorkError(e);
+    }
+  }
+
+  Future<void> deleteWork(String id) async {
+    try {
+      await _service.deleteWork(id);
+    } on DioException catch (e) {
+      throw _parseWorkError(e);
+    }
+  }
+
   Future<List<MusicalWorkModel>> getMusicianWorks(String slug) async {
     try {
       final list = await _service.getMusicianWorks(slug);
@@ -150,6 +169,9 @@ class MusicianRepository {
       throw _parseDioError(e);
     }
   }
+
+  String _parseWorkError(DioException e) =>
+      ApiError.message(e, byStatus: const {404: 'Obra no encontrada.'});
 
   String _parseDioError(DioException e) =>
       ApiError.message(e, byStatus: const {404: 'Músico no encontrado.'});

@@ -70,6 +70,8 @@ abstract final class ApiConstants {
   static const String musicianFollow = '/api/v1/musicians/{slug}/follow/';
   static const String musicianWorks = '/api/v1/musicians/{slug}/works/';
   static const String musicianAddWork = '/api/v1/musicians/{slug}/works/add/';
+  /// Obra musical propia: `PATCH` para editarla y `DELETE` para borrarla.
+  static const String musicianWorkDetail = '/api/v1/musicians/works/{id}/';
   static const String musicianReviews = '/api/v1/musicians/{slug}/reviews/';
 
   // Descubrimiento musical

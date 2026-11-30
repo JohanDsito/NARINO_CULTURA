@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:narino_cultura/core/network/api_client.dart';
+import 'package:narino_cultura/features/musicians/domain/musical_work_model.dart';
 import 'package:narino_cultura/features/musicians/presentation/screens/publish_musical_work_screen.dart';
 import 'package:narino_cultura/features/musicians/presentation/screens/publish_musical_work_screen/duracion.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -185,5 +186,119 @@ void main() {
     await tester.tap(find.byTooltip('Cerrar'));
     await tester.pumpAndSettle();
     expect(find.text('abrir'), findsOneWidget);
+  });
+
+  group('editar una obra', () {
+    const edit = '/api/v1/musicians/works/w1/';
+    final obra = MusicalWorkModel(
+      id: 'w1',
+      title: 'Canción del Galeras',
+      description: 'Sobre el volcán',
+      createdAt: DateTime(2025, 1, 1),
+      workType: 'LIVE',
+      youtubeUrl: 'https://youtu.be/x',
+      soundcloudEmbed: 'https://soundcloud.com/x',
+      spotifyTrackUrl: 'https://open.spotify.com/t',
+      releaseDate: '2020-03-05',
+      durationSeconds: 185,
+    );
+
+    Future<void> abrirEdicion(WidgetTester tester, MusicalWorkModel o) async {
+      http.on('PATCH', edit, body: {'id': 'w1', 'title': 'Editada'});
+      cobdPantalla(tester, alto: 2200);
+      await tester.pumpWidget(cobdApp(
+        Builder(
+          builder: (c) => Scaffold(
+            body: TextButton(
+                onPressed: () => c.push('/editar'), child: const Text('abrir')),
+          ),
+        ),
+        rutas: [
+          GoRoute(
+              path: '/editar',
+              builder: (_, __) => PublishMusicalWorkScreen(obra: o)),
+        ],
+      ));
+      await tester.tap(find.text('abrir'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('trae los datos de la obra y guarda los cambios con PATCH',
+        (tester) async {
+      await abrirEdicion(tester, obra);
+      expect(find.text('Editar obra musical'), findsOneWidget);
+      expect(find.text('Guardar cambios'), findsOneWidget);
+      expect(find.widgetWithText(TextFormField, 'Canción del Galeras'),
+          findsOneWidget);
+      expect(find.widgetWithText(TextFormField, '3:05'), findsOneWidget);
+      expect(find.text('5/3/2020'), findsOneWidget);
+
+      await campo(tester, 'Título', 'Editada');
+      await tester.tap(find.text('Guardar cambios'));
+      await tester.pumpAndSettle();
+
+      final body = http.de('PATCH', edit).single.data as Map;
+      expect(body['title'], 'Editada');
+      expect(body['work_type'], 'LIVE');
+      expect(body['description'], 'Sobre el volcán');
+      expect(body['youtube_url'], 'https://youtu.be/x');
+      expect(body['spotify_track_url'], 'https://open.spotify.com/t');
+      expect(body['soundcloud_embed'], 'https://soundcloud.com/x');
+      expect(body['release_date'], '2020-03-05');
+      expect(body['duration_seconds'], 185);
+      expect(http.de('POST', add), isEmpty);
+      expect(find.text('Guardamos los cambios de tu obra'), findsOneWidget);
+    });
+
+    testWidgets('un campo vaciado se envía vacío para borrarlo en el servidor',
+        (tester) async {
+      await abrirEdicion(tester, obra);
+      await campo(tester, 'Descripción (opcional)', '');
+      await campo(tester, 'YouTube', '');
+      await campo(tester, 'Duración', '');
+      await tester.tap(find.text('Guardar cambios'));
+      await tester.pumpAndSettle();
+
+      final body = http.de('PATCH', edit).single.data as Map;
+      expect(body['description'], '');
+      expect(body['youtube_url'], '');
+      expect(body.containsKey('duration_seconds'), isTrue);
+      expect(body['duration_seconds'], isNull);
+    });
+
+    testWidgets('una obra sin fecha, duración ni tipo conocido se edita igual',
+        (tester) async {
+      await abrirEdicion(
+          tester,
+          MusicalWorkModel(
+              id: 'w1', title: 'Simple', createdAt: DateTime(2025, 1, 1)));
+      expect(find.text('Lanzamiento'), findsOneWidget);
+      await tester.tap(find.text('Guardar cambios'));
+      await tester.pumpAndSettle();
+
+      final body = http.de('PATCH', edit).single.data as Map;
+      expect(body['work_type'], 'STUDIO');
+      expect(body['release_date'], isNull);
+      expect(body['duration_seconds'], isNull);
+      expect(body['description'], '');
+    });
+
+    testWidgets('un tipo desconocido deja el de estudio y muestra errores',
+        (tester) async {
+      http.on('PATCH', edit, status: 400, body: {'detail': 'No se pudo.'});
+      await abrirEdicion(
+          tester,
+          MusicalWorkModel(
+              id: 'w1',
+              title: 'Rara',
+              createdAt: DateTime(2025, 1, 1),
+              workType: 'OTRO'));
+      http.on('PATCH', edit, status: 400, body: {'detail': 'No se pudo.'});
+      await tester.tap(find.text('Guardar cambios'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('No se pudo.'), findsOneWidget);
+      expect((http.de('PATCH', edit).single.data as Map)['work_type'], 'STUDIO');
+    });
   });
 }

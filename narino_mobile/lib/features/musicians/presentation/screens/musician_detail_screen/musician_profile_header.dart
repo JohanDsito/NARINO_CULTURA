@@ -170,7 +170,7 @@ class MusicianProfileHeader extends ConsumerWidget {
           ],
           body: TabBarView(
             children: [
-              MusicianWorksTab(slug: m.slug),
+              MusicianWorksTab(slug: m.slug, esMio: esMio),
               MusicianReviewsTab(musician: m, puedeResenar: logueado && !esMio),
             ],
           ),

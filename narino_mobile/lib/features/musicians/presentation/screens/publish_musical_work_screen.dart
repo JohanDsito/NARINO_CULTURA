@@ -4,14 +4,18 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../shared/widgets/design/design.dart';
 import '../../data/musician_repository.dart';
+import '../../domain/musical_work_model.dart';
 import '../providers/musician_provider.dart';
 import 'publish_musical_work_screen/duracion.dart';
 import 'publish_musical_work_screen/obra_musical_datos_section.dart';
 import 'publish_musical_work_screen/obra_musical_enlaces_section.dart';
 
 /// Publicar una obra musical con enlaces para escucharla (acento azul).
+/// Con [obra] edita esa obra (`PATCH musicians/works/{id}/`) en vez de crear una.
 class PublishMusicalWorkScreen extends ConsumerStatefulWidget {
-  const PublishMusicalWorkScreen({super.key});
+  const PublishMusicalWorkScreen({super.key, this.obra});
+
+  final MusicalWorkModel? obra;
 
   @override
   ConsumerState<PublishMusicalWorkScreen> createState() =>
@@ -32,6 +36,27 @@ class _PublishMusicalWorkScreenState
   DateTime? _releaseDate;
   bool _isSaving = false;
   String? _error;
+
+  bool get _editando => widget.obra != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final o = widget.obra;
+    if (o == null) return;
+    _titleCtrl.text = o.title;
+    _descriptionCtrl.text = o.description ?? '';
+    _youtubeCtrl.text = o.youtubeUrl ?? '';
+    _soundcloudCtrl.text = o.soundcloudEmbed ?? '';
+    _spotifyCtrl.text = o.spotifyTrackUrl ?? '';
+    final segundos = o.durationSeconds;
+    if (segundos != null) {
+      _durationCtrl.text =
+          '${segundos ~/ 60}:${(segundos % 60).toString().padLeft(2, '0')}';
+    }
+    if (kTiposObraMusical.containsKey(o.workType)) _workType = o.workType;
+    _releaseDate = DateTime.tryParse(o.releaseDate ?? '');
+  }
 
   @override
   void dispose() {
@@ -71,7 +96,7 @@ class _PublishMusicalWorkScreenState
         return;
       }
       final d = _releaseDate;
-      await _musicianRepo.addWork(slug, {
+      final payload = <String, dynamic>{
         'title': _titleCtrl.text.trim(),
         if (_workType != null) 'work_type': _workType,
         if (_descriptionCtrl.text.trim().isNotEmpty)
@@ -88,11 +113,26 @@ class _PublishMusicalWorkScreenState
               '${d.day.toString().padLeft(2, '0')}',
         if (segundosDeDuracion(_durationCtrl.text) != null)
           'duration_seconds': segundosDeDuracion(_durationCtrl.text),
-      });
+      };
+      if (_editando) {
+        // Al editar se envía todo: un campo vaciado también se borra en el servidor.
+        payload
+          ..['description'] = _descriptionCtrl.text.trim()
+          ..['youtube_url'] = _youtubeCtrl.text.trim()
+          ..['soundcloud_embed'] = _soundcloudCtrl.text.trim()
+          ..['spotify_track_url'] = _spotifyCtrl.text.trim()
+          ..putIfAbsent('release_date', () => null)
+          ..putIfAbsent('duration_seconds', () => null);
+        await _musicianRepo.updateWork(widget.obra!.id, payload);
+      } else {
+        await _musicianRepo.addWork(slug, payload);
+      }
       if (!mounted) return;
       ref.invalidate(musicianWorksProvider(slug));
-      ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('¡Tu obra ya está en tu perfil!')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(_editando
+              ? 'Guardamos los cambios de tu obra'
+              : '¡Tu obra ya está en tu perfil!')));
       context.pop();
     } catch (e) {
       if (mounted) {
@@ -113,7 +153,7 @@ class _PublishMusicalWorkScreenState
           icon: const Icon(Icons.close_rounded),
           onPressed: () => context.pop(),
         ),
-        title: const Text('Subir obra musical'),
+        title: Text(_editando ? 'Editar obra musical' : 'Subir obra musical'),
       ),
       body: Form(
         key: _formKey,
@@ -144,8 +184,10 @@ class _PublishMusicalWorkScreenState
       ),
       bottomNavigationBar: NcGlassBottomBar(
         child: NcPrimaryButton(
-          label: 'Publicar obra',
-          icon: Icons.library_music_outlined,
+          label: _editando ? 'Guardar cambios' : 'Publicar obra',
+          icon: _editando
+              ? Icons.check_rounded
+              : Icons.library_music_outlined,
           loading: _isSaving,
           onPressed: _submit,
         ),

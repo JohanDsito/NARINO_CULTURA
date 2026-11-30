@@ -7,9 +7,12 @@ import '../../../domain/musician_model.dart';
 import '../../widgets/musica_ui.dart';
 
 class MusicalWorkCard extends StatelessWidget {
-  const MusicalWorkCard({super.key, required this.obra});
+  const MusicalWorkCard({super.key, required this.obra, this.acciones});
 
   final MusicalWorkModel obra;
+
+  /// Menú de editar y borrar; solo lo recibe el dueño de la obra.
+  final Widget? acciones;
 
   @override
   Widget build(BuildContext context) {
@@ -64,6 +67,7 @@ class MusicalWorkCard extends StatelessWidget {
                   ],
                 ),
               ),
+              if (acciones != null) acciones!,
             ],
           ),
           if ((o.description ?? '').trim().isNotEmpty) ...[

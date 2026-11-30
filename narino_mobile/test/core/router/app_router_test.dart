@@ -9,6 +9,7 @@ import 'package:narino_cultura/core/router/app_router.dart';
 import 'package:narino_cultura/core/router/main_shell.dart';
 import 'package:narino_cultura/core/theme/app_theme.dart';
 import 'package:narino_cultura/features/auth/presentation/providers/auth_guard_provider.dart';
+import 'package:narino_cultura/features/musicians/domain/musical_work_model.dart';
 import 'package:narino_cultura/shared/widgets/design/design.dart';
 
 import '../../support/cobd_harness.dart';
@@ -197,6 +198,23 @@ void main() {
         expect(await ir(tester, r, destino), Uri.parse(destino).path);
       });
     }
+
+    testWidgets('editar una obra musical recibe la obra por extra', (tester) async {
+      conSesion();
+      final r = await abrir(tester);
+      r.go('/musicians/works/w1/edit',
+          extra: MusicalWorkModel(
+              id: 'w1', title: 'Mi obra', createdAt: DateTime(2025, 1, 1)));
+      await cobdAsentar(tester, pasos: 12);
+      expect(ruta(r), '/musicians/works/w1/edit');
+    });
+
+    testWidgets('editar una obra musical sin la obra vuelve a Músicos',
+        (tester) async {
+      conSesion();
+      final r = await abrir(tester);
+      expect(await ir(tester, r, '/musicians/works/w1/edit'), '/musicians');
+    });
 
     testWidgets('el detalle de obra recibe la obra por extra', (tester) async {
       conSesion();
