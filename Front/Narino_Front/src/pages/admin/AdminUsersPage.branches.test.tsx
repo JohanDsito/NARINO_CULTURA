@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { AxiosError, type AxiosResponse } from 'axios'
 
 import { deleteAdminUser, listAdminUsers, updateAdminUser, type AdminUserListItem } from '@/api/admin.api'
@@ -94,10 +94,24 @@ describe('AdminUsersPage: eliminación, búsqueda y estados', () => {
     expect(screen.getByText('0 usuarios registrados')).toBeInTheDocument()
   })
 
-  it('si no carga el listado lo avisa', async () => {
-    mockedList.mockRejectedValue(new Error('x'))
-    renderWithProviders(<AdminUsersPage />)
-    expect(await screen.findByText(/No se pudo cargar el listado de usuarios/, undefined, { timeout: 8000 })).toBeInTheDocument()
+  it('si no carga el listado lo reintenta una vez y después lo avisa', async () => {
+    // La página reintenta una vez (retry: 1) y TanStack Query espera 1 s antes del reintento: el reloj es falso
+    vi.useFakeTimers()
+    try {
+      mockedList.mockRejectedValue(new Error('x'))
+      renderWithProviders(<AdminUsersPage />)
+      await act(() => vi.advanceTimersByTimeAsync(0))
+      expect(mockedList).toHaveBeenCalledTimes(1)
+      expect(screen.queryByText(/No se pudo cargar el listado de usuarios/)).not.toBeInTheDocument()
+
+      await act(() => vi.advanceTimersByTimeAsync(1000))
+      expect(mockedList).toHaveBeenCalledTimes(2)
+      // TanStack Query avisa a la pantalla con un setTimeout(0) (notifyManager); el reloj falso lo corre 1 ms después
+      await act(() => vi.advanceTimersByTimeAsync(1))
+      expect(screen.getByText(/No se pudo cargar el listado de usuarios/)).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('cambiar al mismo rol no abre confirmación', async () => {

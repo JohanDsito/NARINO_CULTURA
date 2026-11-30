@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { fireEvent, screen } from '@testing-library/react'
+import { act, fireEvent, screen } from '@testing-library/react'
 
 import type { FollowItem } from '@/api/artists.api'
 import { FollowStatsCard } from '@/components/profile/follow-stats-card'
@@ -75,10 +75,24 @@ describe('FollowStatsCard', () => {
     expect(await screen.findByText('No hay siguiendo aún.')).toBeInTheDocument()
   })
 
-  it('error: avisa que el endpoint no está disponible', async () => {
-    setup({ followers: () => Promise.reject(new Error('404')) })
-    fireEvent.click(getButton(/Ver seguidores/))
-    expect(await screen.findByText(/El servidor aún no tiene este endpoint activo/, undefined, { timeout: 8000 })).toBeInTheDocument()
+  it('error: reintenta una vez y después avisa que el endpoint no está disponible', async () => {
+    // La lista reintenta una vez (retry: 1) y TanStack Query espera 1 s antes del reintento: el reloj es falso
+    vi.useFakeTimers()
+    try {
+      const { fetchFollowers } = setup({ followers: () => Promise.reject(new Error('404')) })
+      fireEvent.click(getButton(/Ver seguidores/))
+      await act(() => vi.advanceTimersByTimeAsync(0))
+      expect(fetchFollowers).toHaveBeenCalledTimes(1)
+      expect(screen.queryByText(/El servidor aún no tiene este endpoint activo/)).not.toBeInTheDocument()
+
+      await act(() => vi.advanceTimersByTimeAsync(1000))
+      expect(fetchFollowers).toHaveBeenCalledTimes(2)
+      // TanStack Query avisa a la pantalla con un setTimeout(0) (notifyManager); el reloj falso lo corre 1 ms después
+      await act(() => vi.advanceTimersByTimeAsync(1))
+      expect(screen.getByText(/El servidor aún no tiene este endpoint activo/)).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('más de 8 elementos: muestra 8 y cuántos faltan', async () => {
