@@ -58,6 +58,21 @@ no tienen violaciones. Salieron cuatro:
 - Si el token mismo no llega a 4,5, corrígelo en el token. Así se arregla en todas partes.
 - Las pruebas de contraste que ya existan deben cubrir estos pares.
 
+### 5. `/events` no tiene `h1` (CP-EXP-029)
+- `EventsPage.tsx` no tiene título de página: el primero es el `<h2>Eventos</h2>` de `event-calendar.tsx`, y la vista de
+  lista no tiene ninguno.
+- El recorrido de la barra y el pie de página, en `evidencias/v12/cp_exp_web.json`, encontró `h1` en todas las demás páginas.
+- **Arreglo:** un `h1` «Eventos» en la página, igual en las dos vistas, y el resto de los títulos baja un nivel.
+
+### 6. El registro con un correo ya usado muestra un mensaje de Django sin traducir (CP-EXP-030, backend)
+- Hoy la pantalla de registro dice literalmente **«Ya existe un/a user con este/a email.»**. Es el mensaje por defecto
+  de la restricción `unique` del modelo, que sale tal cual por el `400`.
+- **Arreglo en el backend**, para que la web y la app digan lo mismo: un mensaje propio en el validador único del
+  `email` de `RegisterSerializer`, por ejemplo «Ya existe una cuenta con este correo.». Si `docs/GLOSARIO.md` tiene el
+  texto, usa ese.
+- Agrega la prueba del backend con el texto exacto y ajusta las pruebas de la web y la app que muestran ese error.
+- Revisa si otros `unique` del modelo dejan pasar mensajes parecidos, como el teléfono o el slug del artista.
+
 ### Lo que **no** se arregla, y por qué
 El «CSS: Parse Error» que sale 3 veces por página es del `<style>` que inyecta la librería **sonner**:
 `calc(var(--toasts-before) * 0.05 + 1)` dentro de una propiedad personalizada. Es CSS válido para los navegadores y el
