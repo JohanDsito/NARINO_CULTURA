@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/theme/nc_theme.dart';
+import '../../../../../core/utils/glosario.dart';
 import '../../../domain/artwork_model.dart';
 import '../catalog_screen/artwork_card.dart' show formatPrecioCOP;
 
@@ -13,14 +14,13 @@ class DetailHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nc = context.nc;
-    final estadoInfo = switch (artwork.estado) {
-      'en_subasta' => ('En subasta', nc.subastas),
-      'vendida' => ('Vendida', nc.tomateA),
-      'inactiva' => ('Inactiva', nc.azulA),
-      _ => ('Disponible', nc.successA),
+    final String estado = Glosario.obraEtiqueta(artwork.estado);
+    final NcAccent estadoAccent = switch (artwork.estado) {
+      'en_subasta' => nc.subastas,
+      'vendida' => nc.tomateA,
+      'inactiva' => nc.azulA,
+      _ => nc.successA,
     };
-    final String estado = estadoInfo.$1;
-    final NcAccent estadoAccent = estadoInfo.$2;
 
     Widget pill(String text, NcAccent a, {bool filled = false}) => Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),

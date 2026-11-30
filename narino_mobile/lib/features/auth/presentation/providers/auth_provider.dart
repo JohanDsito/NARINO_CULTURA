@@ -2,8 +2,10 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_error.dart';
+import '../../../../core/network/campo_invalido.dart';
 import '../../data/auth_repository.dart';
 import '../../domain/auth_state.dart';
+import '../../domain/email_no_verificado.dart';
 import '../../domain/user_model.dart';
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
@@ -44,6 +46,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       state = state.copyWith(
         status: AuthStatus.error,
         errorMessage: _mapError(e),
+        errorCode: e is EmailNoVerificado ? EmailNoVerificado.code : null,
         successMessage: null,
       );
       return null;
@@ -52,6 +55,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
   Future<void> register({
     required String firstName,
+    required String lastName,
+    String? phone,
     required String email,
     required String password,
     required String role,
@@ -65,6 +70,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
     try {
       await _repository.register(
         firstName: firstName,
+        lastName: lastName,
+        phone: phone,
         email: email,
         password: password,
         role: role,
@@ -78,6 +85,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
       state = state.copyWith(
         status: AuthStatus.error,
         errorMessage: _mapError(e),
+        errorField: e is CampoInvalido ? e.campo : null,
+        errorFields: e is CampoInvalido ? e.errores : null,
+        errorGeneral: e is CampoInvalido ? e.general : null,
         successMessage: null,
       );
     }
@@ -93,7 +103,25 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }
 
   void clearError() {
-    state = state.copyWith(errorMessage: null);
+    state = state.copyWith(errorMessage: null, errorField: null);
+  }
+
+  /// Limpia el error de un solo campo: los de los demás campos y el aviso general
+  /// siguen. Si el error no era de campos, se limpia todo como antes.
+  void clearFieldError(String campo) {
+    if (state.errorFields.isEmpty) return clearError();
+    if (!state.errorFields.containsKey(campo)) return;
+    final restantes = Map.of(state.errorFields)..remove(campo);
+    if (restantes.isEmpty && state.errorGeneral == null) return clearError();
+    state = state.copyWith(
+      status: state.status,
+      // Sin más campos con error, lo que queda por mostrar es el aviso general.
+      errorMessage: restantes.isEmpty ? state.errorGeneral : state.errorMessage,
+      errorField: restantes.isEmpty ? null : restantes.keys.first,
+      errorFields: restantes,
+      errorGeneral: state.errorGeneral,
+      errorCode: state.errorCode,
+    );
   }
 
   void clearMessages() {
@@ -103,6 +131,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   /// El repositorio ya traduce los errores de la API a `FormatException`
   /// con un mensaje para el usuario; esto cubre lo que llegue sin traducir.
   String _mapError(Object error) {
+    if (error is CampoInvalido) return error.mensaje;
     if (error is FormatException) return error.message;
     if (error is DioException) return ApiError.message(error);
     return ApiError.inesperado;

@@ -145,8 +145,8 @@ void main() {
 
     final roles = <String?, String>{
       'gestor': 'Gestor cultural',
-      'admin': 'Administración',
-      'comprador': 'Amante del arte',
+      'admin': 'Administrador',
+      'comprador': 'Comprador',
       null: 'Visitante',
     };
     roles.forEach((rol, etiqueta) {

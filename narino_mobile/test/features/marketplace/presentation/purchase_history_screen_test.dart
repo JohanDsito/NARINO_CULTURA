@@ -79,10 +79,10 @@ void main() {
     expect(find.text('Cóndor Andino y 1 más'), findsOneWidget);
     expect(find.text('Orden #CANCELAD'), findsOneWidget);
     // Etiquetas de estado (las de las tarjetas, no las de los filtros).
-    expect(find.text('Pagada'), findsOneWidget);
-    expect(find.text('Pendiente de pago'), findsOneWidget);
-    expect(find.text('Cancelada'), findsOneWidget);
-    expect(find.text('Reembolsada'), findsOneWidget);
+    expect(find.text('Pagado'), findsOneWidget);
+    expect(find.text('Pendiente'), findsOneWidget);
+    expect(find.text('Cancelado'), findsOneWidget);
+    expect(find.text('Reembolsado'), findsOneWidget);
     // Orden: pendiente (25 nov) antes que pagada (20 nov).
     final pend = tester.getTopLeft(find.text('Cóndor Andino y 1 más')).dy;
     final pag = tester.getTopLeft(find.text('Cóndor Andino').first).dy;
@@ -99,7 +99,7 @@ void main() {
     expect(find.text('Cóndor Andino y 1 más'), findsOneWidget);
     expect(find.text('Orden #CANCELAD'), findsNothing);
 
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Canceladas'));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Cancelados'));
     await mktSettle(tester);
     expect(find.text('Orden #CANCELAD'), findsOneWidget);
     expect(find.text('Cóndor Andino y 1 más'), findsNothing);
@@ -112,7 +112,7 @@ void main() {
   testWidgets('un filtro sin resultados lo dice', (tester) async {
     await abrir(tester, [ordenes[0]]);
 
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Reembolsadas'));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Reembolsados'));
     await mktSettle(tester);
 
     expect(find.text('Nada por aquí'), findsOneWidget);

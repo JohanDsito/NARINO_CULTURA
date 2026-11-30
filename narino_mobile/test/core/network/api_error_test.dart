@@ -114,4 +114,39 @@ void main() {
       expect(AuthRepository.friendlyLoginMessage('Otro motivo.'), 'Otro motivo.');
     });
   });
+
+  group('fieldMessage', () {
+    test('devuelve el primer mensaje del campo (lista o texto)', () {
+      expect(ApiError.fieldMessage({'password': ['Muy corta.', 'x']}, 'password'),
+          'Muy corta.');
+      expect(ApiError.fieldMessage({'token': 'Inválido.'}, 'token'), 'Inválido.');
+    });
+
+    test('devuelve null si falta el campo, está vacío o la respuesta no es un mapa',
+        () {
+      expect(ApiError.fieldMessage({'otro': ['x']}, 'password'), isNull);
+      expect(ApiError.fieldMessage({'password': <String>[]}, 'password'), isNull);
+      expect(ApiError.fieldMessage('texto', 'password'), isNull);
+      expect(ApiError.fieldMessage(null, 'password'), isNull);
+    });
+  });
+
+  group('messagesOutside', () {
+    test('une los mensajes de los campos que no están en la lista', () {
+      final data = {
+        'email': ['Ya existe.'],
+        'accept_privacy_policy': ['Debes aceptar la política.'],
+        'non_field_errors': ['Algo general.'],
+      };
+      expect(ApiError.messagesOutside(data, {'email'}),
+          'Debes aceptar la política. Algo general.');
+    });
+
+    test('devuelve null si no queda nada o la respuesta no es un mapa', () {
+      expect(ApiError.messagesOutside({'email': ['x']}, {'email'}), isNull);
+      expect(ApiError.messagesOutside({'role': <String>[]}, {'email'}), isNull);
+      expect(ApiError.messagesOutside('texto', {'email'}), isNull);
+      expect(ApiError.messagesOutside(null, {'email'}), isNull);
+    });
+  });
 }

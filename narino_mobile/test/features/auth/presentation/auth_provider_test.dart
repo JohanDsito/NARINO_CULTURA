@@ -4,7 +4,9 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narino_cultura/core/network/api_client.dart';
 import 'package:narino_cultura/core/network/api_error.dart';
+import 'package:narino_cultura/core/network/campo_invalido.dart';
 import 'package:narino_cultura/features/auth/domain/auth_state.dart';
+import 'package:narino_cultura/features/auth/domain/email_no_verificado.dart';
 import 'package:narino_cultura/features/auth/domain/user_model.dart';
 import 'package:narino_cultura/features/auth/presentation/providers/auth_guard_provider.dart';
 import 'package:narino_cultura/features/auth/presentation/providers/auth_provider.dart';
@@ -81,10 +83,22 @@ void main() {
     });
   });
 
+  test('un login con correo sin verificar guarda el código del servidor',
+      () async {
+    repo.error = const EmailNoVerificado('Primero confirma tu correo.');
+    await notifier().login(email: 'a', password: 'b');
+    expect(state().errorCode, 'email_not_verified');
+    expect(state().errorMessage, 'Primero confirma tu correo.');
+    repo.error = const FormatException('Otro error.');
+    await notifier().login(email: 'a', password: 'b');
+    expect(state().errorCode, isNull);
+  });
+
   group('register', () {
     test('éxito deja registro pendiente de verificar', () async {
       await notifier().register(
           firstName: 'Ana',
+          lastName: 'Pérez',
           email: 'a@a.co',
           password: 'Clave123',
           role: 'ARTISTA');
@@ -95,9 +109,92 @@ void main() {
     test('un error queda en el estado', () async {
       repo.error = const FormatException('Ya existe una cuenta.');
       await notifier().register(
-          firstName: 'Ana', email: 'a@a.co', password: 'x', role: 'COMPRADOR');
+          firstName: 'Ana',
+          lastName: 'Pérez',
+          email: 'a@a.co',
+          password: 'x',
+          role: 'COMPRADOR');
       expect(state().status, AuthStatus.error);
       expect(state().errorMessage, 'Ya existe una cuenta.');
+      expect(state().errorField, isNull);
+    });
+
+    test('un error de campo guarda el campo y su mensaje', () async {
+      repo.error = const CampoInvalido('password', 'Clave no válida.');
+      await notifier().register(
+          firstName: 'Ana',
+          lastName: 'Pérez',
+          email: 'a@a.co',
+          password: 'x',
+          role: 'COMPRADOR');
+      expect(state().errorField, 'password');
+      expect(state().errorFields, {'password': 'Clave no válida.'});
+      expect(state().errorMessage, 'Clave no válida.');
+      notifier().clearError();
+      expect(state().errorField, isNull);
+      expect(state().errorFields, isEmpty);
+      expect(state().errorMessage, isNull);
+    });
+  });
+
+  group('clearFieldError', () {
+    Future<void> conErrores({String? general}) async {
+      repo.error = CampoInvalido('email', 'Ya existe.',
+          otros: const {'phone': 'No válido.'}, general: general);
+      await notifier().register(
+          firstName: 'Ana',
+          lastName: 'Pérez',
+          email: 'a@a.co',
+          password: 'x',
+          role: 'COMPRADOR');
+    }
+
+    test('quita solo el error de ese campo', () async {
+      await conErrores();
+      notifier().clearFieldError('email');
+      expect(state().errorFields, {'phone': 'No válido.'});
+      expect(state().errorField, 'phone');
+      expect(state().errorMessage, 'Ya existe.');
+    });
+
+    test('un campo sin error no cambia nada', () async {
+      await conErrores();
+      notifier().clearFieldError('password');
+      expect(state().errorFields, {'email': 'Ya existe.', 'phone': 'No válido.'});
+    });
+
+    test('al quitar el último error de campo, el aviso general se queda',
+        () async {
+      await conErrores(general: 'Debes aceptar la política.');
+      notifier().clearFieldError('email');
+      notifier().clearFieldError('phone');
+      expect(state().errorFields, isEmpty);
+      expect(state().errorField, isNull);
+      expect(state().errorGeneral, 'Debes aceptar la política.');
+      expect(state().errorMessage, 'Debes aceptar la política.');
+      expect(state().hasError, isTrue);
+    });
+
+    test('al quitar el último error de campo sin aviso general, se limpia todo',
+        () async {
+      await conErrores();
+      notifier().clearFieldError('email');
+      notifier().clearFieldError('phone');
+      expect(state().hasError, isFalse);
+      expect(state().errorFields, isEmpty);
+    });
+
+    test('si el error no era de campos, escribir en cualquiera lo limpia',
+        () async {
+      repo.error = const FormatException('Sin conexión.');
+      await notifier().register(
+          firstName: 'Ana',
+          lastName: 'Pérez',
+          email: 'a@a.co',
+          password: 'x',
+          role: 'COMPRADOR');
+      notifier().clearFieldError('email');
+      expect(state().hasError, isFalse);
     });
   });
 

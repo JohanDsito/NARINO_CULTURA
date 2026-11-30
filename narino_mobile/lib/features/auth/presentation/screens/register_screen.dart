@@ -6,12 +6,12 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/nc_theme.dart';
 import '../../../../shared/widgets/design/design.dart';
 import '../../domain/auth_state.dart';
+import '../../domain/password_rules.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/auth_fields.dart';
 import '../widgets/auth_scaffold.dart';
-
-/// Roles que el backend permite en el auto-registro.
-enum _Rol { artista, comprador }
+import 'register_screen/register_rol.dart';
+import 'register_screen/rol_selector.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -23,14 +23,18 @@ class RegisterScreen extends ConsumerStatefulWidget {
 class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameCtrl = TextEditingController();
+  final _lastNameCtrl = TextEditingController();
   final _emailCtrl = TextEditingController();
+  final _phoneCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
   final _confirmCtrl = TextEditingController();
+  final _lastNameFocus = FocusNode();
   final _emailFocus = FocusNode();
+  final _phoneFocus = FocusNode();
   final _passwordFocus = FocusNode();
   final _confirmFocus = FocusNode();
 
-  _Rol? _rol;
+  RegisterRol? _rol;
   bool _acceptedTerms = false;
   bool _intentado = false;
   late final ProviderSubscription<AuthState> _authSub;
@@ -51,24 +55,45 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   void dispose() {
     _authSub.close();
     _nameCtrl.dispose();
+    _lastNameCtrl.dispose();
     _emailCtrl.dispose();
+    _phoneCtrl.dispose();
     _passwordCtrl.dispose();
     _confirmCtrl.dispose();
+    _lastNameFocus.dispose();
     _emailFocus.dispose();
+    _phoneFocus.dispose();
     _passwordFocus.dispose();
     _confirmFocus.dispose();
     super.dispose();
   }
 
-  void _clearError() => ref.read(authProvider.notifier).clearError();
+  /// Al escribir en un campo se limpia solo el error de ese campo.
+  void _clearError(String campo) =>
+      ref.read(authProvider.notifier).clearFieldError(campo);
 
   // ─── Validadores ──────────────────────────────────────────────────────────
 
-  String? _validateName(String? value) {
+  /// Nombre y apellido: obligatorios y de 2 caracteres como mínimo, igual que en la web.
+  String? _validateNombre(String? value, String que) {
     final v = value?.trim() ?? '';
-    if (v.isEmpty) return 'Ingresa tu nombre';
-    if (v.length < 3) return 'Mínimo 3 caracteres';
+    if (v.isEmpty) return 'Ingresa $que';
+    if (v.length < 2) return 'Mínimo 2 caracteres';
     return null;
+  }
+
+  /// Teléfono opcional: si viene, de 7 a 25 caracteres entre dígitos, espacios, `+` y `-`,
+  /// y con entre 7 y 15 dígitos.
+  String? _validatePhone(String? value) {
+    final v = value?.trim() ?? '';
+    if (v.isEmpty) return null;
+    final digitos = RegExp(r'\d').allMatches(v).length;
+    final valido = v.length >= 7 &&
+        v.length <= 25 &&
+        RegExp(r'^[0-9 +\-]+$').hasMatch(v) &&
+        digitos >= 7 &&
+        digitos <= 15;
+    return valido ? null : 'Escribe un teléfono válido (7 a 15 dígitos)';
   }
 
   String? _validateEmail(String? value) {
@@ -76,15 +101,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     if (v.isEmpty) return 'Ingresa tu correo';
     if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(v)) {
       return 'Revisa el formato del correo';
-    }
-    return null;
-  }
-
-  String? _validatePassword(String? value) {
-    final v = value ?? '';
-    if (v.isEmpty) return 'Crea una contraseña';
-    if (!RegExp(r'^(?=.*[A-Z])(?=.*\d).{8,}$').hasMatch(v)) {
-      return 'Cumple los tres requisitos de abajo';
     }
     return null;
   }
@@ -104,9 +120,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     if (!formOk || _rol == null || !_acceptedTerms) return;
     await ref.read(authProvider.notifier).register(
           firstName: _nameCtrl.text.trim(),
+          lastName: _lastNameCtrl.text.trim(),
+          phone: _phoneCtrl.text.trim(),
           email: _emailCtrl.text.trim(),
           password: _passwordCtrl.text,
-          role: _rol == _Rol.artista ? 'ARTISTA' : 'COMPRADOR',
+          role: _rol!.valor,
         );
   }
 
@@ -115,6 +133,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final nc = context.nc;
     final auth = ref.watch(authProvider);
     final loading = auth.isLoading;
+    // La regla de clave la dice el servidor: su mensaje va en el campo, no en un aviso general.
+    String? errorDe(String campo) => auth.errorFields[campo];
+    final errorEnCampo = auth.errorFields.isNotEmpty;
+    // Lo que el servidor dice y el formulario no tiene como campo va en el aviso.
+    final avisoGeneral =
+        errorEnCampo ? auth.errorGeneral : (auth.hasError ? auth.errorMessage : null);
 
     Widget label(String text) => Text(
           text,
@@ -156,39 +180,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               // ── Rol ──
               label('¿Cómo quieres participar?'),
               const SizedBox(height: 12),
-              IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(
-                      child: RoleOption(
-                        emoji: '🎨',
-                        title: 'Crear y vender',
-                        description: 'Publica tus obras, subástalas y crea '
-                            'eventos.',
-                        accent: nc.catalogo,
-                        selected: _rol == _Rol.artista,
-                        onTap: loading
-                            ? null
-                            : () => setState(() => _rol = _Rol.artista),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: RoleOption(
-                        emoji: '🛍️',
-                        title: 'Descubrir y comprar',
-                        description: 'Compra, puja y asiste a la agenda '
-                            'cultural.',
-                        accent: nc.tienda,
-                        selected: _rol == _Rol.comprador,
-                        onTap: loading
-                            ? null
-                            : () => setState(() => _rol = _Rol.comprador),
-                      ),
-                    ),
-                  ],
-                ),
+              RolSelector(
+                selected: _rol,
+                enabled: !loading,
+                onSelected: (r) => setState(() => _rol = r),
               ),
               aviso(_intentado && _rol == null, 'Elige una opción para continuar'),
               const SizedBox(height: 24),
@@ -201,15 +196,34 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 keyboardType: TextInputType.name,
                 textCapitalization: TextCapitalization.words,
                 textInputAction: TextInputAction.next,
-                autofillHints: const [AutofillHints.name],
+                autofillHints: const [AutofillHints.givenName],
                 enabled: !loading,
-                onChanged: (_) => _clearError(),
-                onFieldSubmitted: (_) => _emailFocus.requestFocus(),
+                onChanged: (_) => _clearError('first_name'),
+                onFieldSubmitted: (_) => _lastNameFocus.requestFocus(),
                 decoration: const InputDecoration(
-                  labelText: 'Nombre completo',
+                  labelText: 'Nombre',
                   prefixIcon: Icon(Icons.person_outline_rounded),
                 ),
-                validator: _validateName,
+                validator: (v) => _validateNombre(v, 'tu nombre'),
+                forceErrorText: errorDe('first_name'),
+              ),
+              const SizedBox(height: 14),
+              TextFormField(
+                controller: _lastNameCtrl,
+                focusNode: _lastNameFocus,
+                keyboardType: TextInputType.name,
+                textCapitalization: TextCapitalization.words,
+                textInputAction: TextInputAction.next,
+                autofillHints: const [AutofillHints.familyName],
+                enabled: !loading,
+                onChanged: (_) => _clearError('last_name'),
+                onFieldSubmitted: (_) => _emailFocus.requestFocus(),
+                decoration: const InputDecoration(
+                  labelText: 'Apellido',
+                  prefixIcon: Icon(Icons.badge_outlined),
+                ),
+                validator: (v) => _validateNombre(v, 'tu apellido'),
+                forceErrorText: errorDe('last_name'),
               ),
               const SizedBox(height: 14),
               TextFormField(
@@ -219,13 +233,33 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.email],
                 enabled: !loading,
-                onChanged: (_) => _clearError(),
-                onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
+                onChanged: (_) => _clearError('email'),
+                onFieldSubmitted: (_) => _phoneFocus.requestFocus(),
                 decoration: const InputDecoration(
                   labelText: 'Correo electrónico',
                   prefixIcon: Icon(Icons.mail_outline_rounded),
                 ),
                 validator: _validateEmail,
+                forceErrorText: errorDe('email'),
+              ),
+              const SizedBox(height: 14),
+              TextFormField(
+                controller: _phoneCtrl,
+                focusNode: _phoneFocus,
+                keyboardType: TextInputType.phone,
+                textInputAction: TextInputAction.next,
+                autofillHints: const [AutofillHints.telephoneNumber],
+                enabled: !loading,
+                maxLength: 30,
+                onChanged: (_) => _clearError('phone'),
+                onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
+                decoration: const InputDecoration(
+                  labelText: 'Teléfono (opcional)',
+                  prefixIcon: Icon(Icons.phone_outlined),
+                  counterText: '',
+                ),
+                validator: _validatePhone,
+                forceErrorText: errorDe('phone'),
               ),
               const SizedBox(height: 14),
               PasswordField(
@@ -235,12 +269,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 enabled: !loading,
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.newPassword],
-                onChanged: (_) => _clearError(),
+                onChanged: (_) => _clearError('password'),
                 onSubmitted: (_) => _confirmFocus.requestFocus(),
-                validator: _validatePassword,
+                validator: PasswordRules.validate,
+                forceErrorText: errorDe('password'),
               ),
               const SizedBox(height: 10),
-              PasswordStrength(password: _passwordCtrl.text),
+              PasswordHint(password: _passwordCtrl.text),
               const SizedBox(height: 14),
               PasswordField(
                 controller: _confirmCtrl,
@@ -248,7 +283,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 label: 'Confirmar contraseña',
                 enabled: !loading,
                 autofillHints: const [AutofillHints.newPassword],
-                onChanged: (_) => _clearError(),
+                onChanged: (_) => _clearError('confirm'),
                 onSubmitted: (_) => _submit(),
                 validator: _validateConfirm,
               ),
@@ -264,8 +299,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               aviso(_intentado && !_acceptedTerms,
                   'Debes aceptar los términos para registrarte'),
               const SizedBox(height: 20),
-              if (auth.hasError) ...[
-                NcBanner.error(context, auth.errorMessage!),
+              if (avisoGeneral != null) ...[
+                NcBanner.error(context, avisoGeneral),
                 const SizedBox(height: 14),
               ],
               NcPrimaryButton(

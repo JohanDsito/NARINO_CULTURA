@@ -33,11 +33,14 @@ void main() {
     expect(o.extra['__skipAuthRefresh'], isTrue);
   });
 
-  test('register envía nombre, correo, contraseña y rol', () async {
+  test('register envía nombre, apellido, teléfono, correo, contraseña y rol',
+      () async {
     http.on('POST', ApiConstants.register, status: 201, body: {'id': 1});
 
     final r = await AuthService().register(
         firstName: 'Ana',
+        lastName: 'Pérez',
+        phone: '3001234567',
         email: 'a@a.co',
         password: 'Clave123',
         role: 'ARTISTA');
@@ -45,12 +48,32 @@ void main() {
     expect(r['id'], 1);
     expect(http.peticiones.single.data, {
       'first_name': 'Ana',
+      'last_name': 'Pérez',
+      'phone': '3001234567',
       'email': 'a@a.co',
       'password': 'Clave123',
       'role': 'ARTISTA',
       'accept_privacy_policy': true,
     });
     expect(http.peticiones.single.extra['__skipAuth'], isTrue);
+  });
+
+  test('register no envía el teléfono cuando está vacío o falta', () async {
+    http.on('POST', ApiConstants.register, status: 201, body: {'id': 1});
+
+    for (final phone in <String?>[null, '']) {
+      await AuthService().register(
+          firstName: 'Ana',
+          lastName: 'Pérez',
+          phone: phone,
+          email: 'a@a.co',
+          password: 'Clave123',
+          role: 'COMPRADOR');
+    }
+
+    for (final o in http.peticiones) {
+      expect((o.data as Map).containsKey('phone'), isFalse);
+    }
   });
 
   test('un 400 del backend se propaga como DioException', () async {

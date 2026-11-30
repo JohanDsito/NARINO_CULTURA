@@ -112,7 +112,7 @@ class ProfileService {
             await _fetchArtistSlug(userData['id']?.toString());
         if (slug != null && slug.isNotEmpty) {
           final detailRes = await _dio.get(
-            ApiConstants.artistDetail.replaceAll('{id}', slug),
+            ApiConstants.artistDetail.replaceAll('{slug}', slug),
           );
           final artistData = Map<String, dynamic>.from(detailRes.data as Map);
           // El serializer del backend no trae artworks_count.
@@ -183,7 +183,7 @@ class ProfileService {
 
         if (slug != null && slug.isNotEmpty) {
           await _dio.patch(
-            ApiConstants.artistDetail.replaceAll('{id}', slug),
+            ApiConstants.artistDetail.replaceAll('{slug}', slug),
             data: artistUpdates,
             options: Options(contentType: 'application/json'),
           );
@@ -209,20 +209,20 @@ class ProfileService {
     return getMyProfile();
   }
 
-  Future<Map<String, dynamic>> getProfileById(String id) async {
-    final url = ApiConstants.profileById.replaceAll('{id}', id);
+  Future<Map<String, dynamic>> getProfileById(String slug) async {
+    final url = ApiConstants.profileById.replaceAll('{slug}', slug);
     final response = await _dio.get(url);
     return response.data as Map<String, dynamic>;
   }
 
   Future<Map<String, dynamic>> followArtist(String profileId) async {
-    final url = ApiConstants.artistFollow.replaceAll('{id}', profileId);
+    final url = ApiConstants.artistFollow.replaceAll('{slug}', profileId);
     final response = await _dio.post(url, data: {});
     return response.data as Map<String, dynamic>;
   }
 
   Future<Map<String, dynamic>> unfollowArtist(String profileId) async {
-    final url = ApiConstants.artistFollow.replaceAll('{id}', profileId);
+    final url = ApiConstants.artistFollow.replaceAll('{slug}', profileId);
     final response = await _dio.post(url, data: {});
     return response.data as Map<String, dynamic>;
   }

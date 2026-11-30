@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/theme/nc_theme.dart';
+import '../../../../../core/utils/glosario.dart';
 import '../../../../../shared/widgets/design/design.dart';
 import '../../../domain/artwork_model.dart';
 
@@ -27,10 +28,13 @@ class MisObrasFiltros extends StatelessWidget {
     int contar(String e) => obras.where((a) => a.estado == e).length;
     final stats = <(String?, String, int, NcAccent)>[
       (null, 'Todas', obras.length, nc.catalogo),
-      ('disponible', 'Disponibles', contar('disponible'), nc.successA),
-      ('en_subasta', 'En subasta', contar('en_subasta'), nc.subastas),
-      ('vendida', 'Vendidas', contar('vendida'), nc.tomateA),
-      ('inactiva', 'Inactivas', contar('inactiva'), nc.azulA),
+      for (final (estado, accent) in [
+        ('disponible', nc.successA),
+        ('en_subasta', nc.subastas),
+        ('vendida', nc.tomateA),
+        ('inactiva', nc.azulA),
+      ])
+        (estado, Glosario.obraPlural(estado), contar(estado), accent),
     ];
     return SizedBox(
       height: 96,

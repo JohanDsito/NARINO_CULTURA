@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/theme/nc_theme.dart';
+import '../../../../../core/utils/glosario.dart';
 import 'fase_subasta.dart';
 import 'live_dot.dart';
 
 String faseLabel(FaseSubasta f) => switch (f) {
-      FaseSubasta.pendiente => 'Esperando aprobación',
+      FaseSubasta.pendiente => Glosario.subastaEtiqueta('pendiente'),
       FaseSubasta.programada => 'Próximamente',
       FaseSubasta.enVivo => 'En vivo',
-      FaseSubasta.cerrada => 'Finalizada',
-      FaseSubasta.cancelada => 'Cancelada',
+      FaseSubasta.cerrada => Glosario.subastaEtiqueta('cerrada'),
+      FaseSubasta.cancelada => Glosario.subastaEtiqueta('cancelada'),
     };
 
 NcAccent faseAccent(NcColors nc, FaseSubasta f) => switch (f) {

@@ -7,7 +7,9 @@ import 'package:mocktail/mocktail.dart';
 import 'package:narino_cultura/core/constants/api_constants.dart';
 import 'package:narino_cultura/core/network/api_client.dart';
 import 'package:narino_cultura/core/network/api_error.dart';
+import 'package:narino_cultura/core/network/campo_invalido.dart';
 import 'package:narino_cultura/features/auth/data/auth_repository.dart';
+import 'package:narino_cultura/features/auth/domain/email_no_verificado.dart';
 import 'package:narino_cultura/features/auth/data/auth_service.dart';
 
 class _MockAuthService extends Mock implements AuthService {}
@@ -309,6 +311,39 @@ void main() {
         );
       });
 
+      test('con code email_not_verified lanza EmailNoVerificado con el mensaje de siempre',
+          () async {
+        when(() => service.login(
+              email: any(named: 'email'),
+              password: any(named: 'password'),
+            )).thenThrow(_httpError(400, data: {
+          'detail': 'Debe verificar su email antes de iniciar sesión.',
+          'code': 'email_not_verified',
+        }));
+
+        await expectLater(
+          repo.login(email: 'ana@test.com', password: '12345678'),
+          throwsA(isA<EmailNoVerificado>().having((e) => e.message, 'message',
+              AuthRepository.friendlyLoginMessage('verificar'))),
+        );
+      });
+
+      test('sin code, el mismo mensaje sigue siendo un FormatException común',
+          () async {
+        when(() => service.login(
+              email: any(named: 'email'),
+              password: any(named: 'password'),
+            )).thenThrow(_httpError(400, data: {
+          'detail': 'Debe verificar su email antes de iniciar sesión.',
+        }));
+
+        await expectLater(
+          repo.login(email: 'ana@test.com', password: '12345678'),
+          throwsA(isA<FormatException>()
+              .having((e) => e is EmailNoVerificado, 'es EmailNoVerificado', false)),
+        );
+      });
+
       test('lanza FormatException cuando la respuesta no trae tokens',
           () async {
         when(() => service.login(
@@ -382,6 +417,8 @@ void main() {
       test('completa sin lanzar cuando el servicio responde bien', () async {
         when(() => service.register(
               firstName: any(named: 'firstName'),
+              lastName: any(named: 'lastName'),
+              phone: any(named: 'phone'),
               email: any(named: 'email'),
               password: any(named: 'password'),
               role: any(named: 'role'),
@@ -390,6 +427,7 @@ void main() {
         await expectLater(
           repo.register(
             firstName: 'Ana',
+            lastName: 'Pérez',
             email: 'ana@test.com',
             password: '12345678',
             role: 'artista',
@@ -398,65 +436,191 @@ void main() {
         );
       });
 
-      test('traduce un 400 con conflicto de email a mensaje específico',
-          () async {
-        when(() => service.register(
-              firstName: any(named: 'firstName'),
-              email: any(named: 'email'),
-              password: any(named: 'password'),
-              role: any(named: 'role'),
-            )).thenThrow(_httpError(400, data: {
-              'email': ['Ya existe un usuario con este correo.'],
-            }));
+      for (final c in <(String, String)>[
+        ('first_name', 'Este campo no puede estar en blanco.'),
+        ('last_name', 'Asegúrese de que este campo tenga al menos 2 caracteres.'),
+        ('email', 'Ya existe un usuario con este correo.'),
+        ('phone', 'Escribe un teléfono válido (7 a 15 dígitos).'),
+      ]) {
+        test('un 400 sobre ${c.$1} se lanza como error de ese campo', () async {
+          when(() => service.register(
+                firstName: any(named: 'firstName'),
+                lastName: any(named: 'lastName'),
+                phone: any(named: 'phone'),
+                email: any(named: 'email'),
+                password: any(named: 'password'),
+                role: any(named: 'role'),
+              )).thenThrow(_httpError(400, data: {
+            c.$1: [c.$2],
+          }));
 
-        await expectLater(
-          repo.register(
-            firstName: 'Ana',
-            email: 'ana@test.com',
-            password: '12345678',
-            role: 'artista',
-          ),
-          throwsA(
-            isA<FormatException>().having(
-              (e) => e.message,
-              'message',
-              'Ya existe una cuenta con este correo. Inicia sesión o recupera tu contraseña.',
+          await expectLater(
+            repo.register(
+              firstName: 'Ana',
+              lastName: 'Pérez',
+              email: 'ana@test.com',
+              password: '12345678',
+              role: 'artista',
             ),
-          ),
-        );
-      });
+            throwsA(isA<CampoInvalido>()
+                .having((e) => e.campo, 'campo', c.$1)
+                .having((e) => e.mensaje, 'mensaje', c.$2)),
+          );
+        });
+      }
 
-      test('extrae el primer mensaje de error en un 400 sin conflicto de email',
+      test('un 400 sobre la clave se lanza como error del campo password',
           () async {
         when(() => service.register(
               firstName: any(named: 'firstName'),
+              lastName: any(named: 'lastName'),
+              phone: any(named: 'phone'),
               email: any(named: 'email'),
               password: any(named: 'password'),
               role: any(named: 'role'),
             )).thenThrow(_httpError(400, data: {
-              'password': ['La contraseña es demasiado corta.'],
+              'password': ['La contraseña debe tener entre 8 y 128 caracteres.'],
             }));
 
         await expectLater(
           repo.register(
             firstName: 'Ana',
+            lastName: 'Pérez',
             email: 'ana@test.com',
             password: '123',
             role: 'artista',
           ),
           throwsA(
-            isA<FormatException>().having(
-              (e) => e.message,
-              'message',
-              'La contraseña es demasiado corta.',
-            ),
+            isA<CampoInvalido>()
+                .having((e) => e.campo, 'campo', 'password')
+                .having((e) => e.mensaje, 'mensaje',
+                    'La contraseña debe tener entre 8 y 128 caracteres.'),
           ),
         );
+      });
+
+      test('si el servidor rechaza varios campos, los devuelve todos', () async {
+        when(() => service.register(
+              firstName: any(named: 'firstName'),
+              lastName: any(named: 'lastName'),
+              phone: any(named: 'phone'),
+              email: any(named: 'email'),
+              password: any(named: 'password'),
+              role: any(named: 'role'),
+            )).thenThrow(_httpError(400, data: {
+          'email': ['Ya existe un usuario con este correo.'],
+          'phone': ['Teléfono no válido.'],
+          'role': ['Rol inválido.'],
+        }));
+
+        await expectLater(
+          repo.register(
+            firstName: 'Ana',
+            lastName: 'Pérez',
+            email: 'ana@test.com',
+            password: '12345678',
+            role: 'artista',
+          ),
+          throwsA(isA<CampoInvalido>()
+              .having((e) => e.campo, 'campo', 'email')
+              .having((e) => e.errores, 'errores', {
+            'email': 'Ya existe un usuario con este correo.',
+            'phone': 'Teléfono no válido.',
+          })),
+        );
+      });
+
+      test('lo que no tiene campo en el formulario viaja como mensaje general',
+          () async {
+        when(() => service.register(
+              firstName: any(named: 'firstName'),
+              lastName: any(named: 'lastName'),
+              phone: any(named: 'phone'),
+              email: any(named: 'email'),
+              password: any(named: 'password'),
+              role: any(named: 'role'),
+            )).thenThrow(_httpError(400, data: {
+          'email': ['Ya existe un usuario con este correo.'],
+          'accept_privacy_policy': ['Debes aceptar la política.'],
+          'non_field_errors': ['Intenta más tarde.'],
+        }));
+
+        await expectLater(
+          repo.register(
+            firstName: 'Ana',
+            lastName: 'Pérez',
+            email: 'ana@test.com',
+            password: '12345678',
+            role: 'artista',
+          ),
+          throwsA(isA<CampoInvalido>()
+              .having((e) => e.errores,
+                  'errores', {'email': 'Ya existe un usuario con este correo.'})
+              .having((e) => e.general, 'general',
+                  'Debes aceptar la política. Intenta más tarde.')),
+        );
+      });
+
+      test('un 400 sobre un campo que no está en el formulario muestra el primer mensaje',
+          () async {
+        when(() => service.register(
+              firstName: any(named: 'firstName'),
+              lastName: any(named: 'lastName'),
+              phone: any(named: 'phone'),
+              email: any(named: 'email'),
+              password: any(named: 'password'),
+              role: any(named: 'role'),
+            )).thenThrow(_httpError(400, data: {
+              'role': ['Rol inválido.'],
+            }));
+
+        await expectLater(
+          repo.register(
+            firstName: 'Ana',
+            lastName: 'Pérez',
+            email: 'ana@test.com',
+            password: '12345678',
+            role: 'artista',
+          ),
+          throwsA(isA<FormatException>().having((e) => e.message, 'message',
+              'Rol inválido.')),
+        );
+      });
+
+      test('envía apellido y teléfono al servicio', () async {
+        when(() => service.register(
+              firstName: any(named: 'firstName'),
+              lastName: any(named: 'lastName'),
+              phone: any(named: 'phone'),
+              email: any(named: 'email'),
+              password: any(named: 'password'),
+              role: any(named: 'role'),
+            )).thenAnswer((_) async => <String, dynamic>{});
+
+        await repo.register(
+          firstName: 'Ana',
+          lastName: 'Pérez',
+          phone: '3001234567',
+          email: 'ana@test.com',
+          password: '12345678',
+          role: 'artista',
+        );
+
+        verify(() => service.register(
+              firstName: 'Ana',
+              lastName: 'Pérez',
+              phone: '3001234567',
+              email: 'ana@test.com',
+              password: '12345678',
+              role: 'artista',
+            )).called(1);
       });
 
       test('traduce un error de conexión a mensaje entendible', () async {
         when(() => service.register(
               firstName: any(named: 'firstName'),
+              lastName: any(named: 'lastName'),
+              phone: any(named: 'phone'),
               email: any(named: 'email'),
               password: any(named: 'password'),
               role: any(named: 'role'),
@@ -465,6 +629,7 @@ void main() {
         await expectLater(
           repo.register(
             firstName: 'Ana',
+            lastName: 'Pérez',
             email: 'ana@test.com',
             password: '12345678',
             role: 'artista',

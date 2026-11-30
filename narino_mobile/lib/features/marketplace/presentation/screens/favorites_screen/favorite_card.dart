@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/theme/nc_theme.dart';
+import '../../../../../core/utils/glosario.dart';
 import '../../../../../shared/widgets/design/design.dart';
 import '../../../domain/favorite_model.dart';
 import '../../widgets/tienda_ui.dart';
@@ -16,13 +17,13 @@ class FavoriteCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nc = context.nc;
-    final badgeInfo = fav.isVendida
-        ? ('Vendida', nc.tomateA)
+    final NcAccent? accent = fav.isVendida
+        ? nc.tomateA
         : fav.isEnSubasta
-            ? ('En subasta', nc.subastas)
-            : (null, null);
-    final String? badge = badgeInfo.$1;
-    final NcAccent? accent = badgeInfo.$2;
+            ? nc.subastas
+            : null;
+    final String? badge =
+        accent == null ? null : Glosario.obraEtiqueta(fav.estado);
     final url = fav.imagenUrl;
     final fallback = DecoratedBox(
       decoration: BoxDecoration(

@@ -178,38 +178,23 @@ void main() {
   });
 
   group('getFavorites', () {
-    test('completa precio, estado, imagen y artista desde el catálogo',
+    test('usa los datos que ya manda el backend, sin consultar el catálogo',
         () async {
-      adapter.reply('GET', favs, 200, [
-        {'id': 'f1', 'artwork': 'oA', 'artwork_title': 'Con título'},
-        {'id': 'f2', 'artwork_id': 'oB', 'artwork_title': ''},
-        {'id': 'f3'},
-      ]);
-      adapter.reply('GET', artworks, 200, {
-        'results': [
-          {
-            'id': 'oA',
-            'title': 'Del catálogo A',
-            'status': 'DISPONIBLE',
-            'price': '120000',
-            'main_image_url': 'https://img/a.png',
-            'artist_slug': 'luis-perez',
-          },
-          {'id': 'oB', 'title': 'Del catálogo B', 'artista_nombre': 'Ana'},
-        ],
-      });
+      final fila = {
+        'id': 'f1',
+        'artwork': 'oA',
+        'artwork_title': 'Con título',
+        'artwork_price': '120000.00',
+        'artwork_status': 'DISPONIBLE',
+        'artwork_image_url': 'https://img/a.png',
+        'artist_name': 'Luis Pérez',
+      };
+      adapter.reply('GET', favs, 200, [fila]);
 
       final r = await service.getFavorites();
 
-      final a = r[0] as Map;
-      expect(a['artista_nombre'], 'Luis Perez');
-      expect(a['price'], '120000');
-      expect(a['main_image_url'], 'https://img/a.png');
-      // Tiene título propio: no se pisa.
-      expect(a.containsKey('title'), isFalse);
-      // Sin título propio se toma el del catálogo.
-      expect((r[1] as Map)['title'], 'Del catálogo B');
-      expect((r[1] as Map)['artista_nombre'], 'Ana');
+      expect(r, [fila]);
+      expect(adapter.requests.map((q) => q.uri.path), [favs]);
     });
 
     test('acepta la lista paginada ({results}) y una lista vacía', () async {

@@ -15,7 +15,9 @@ void main() {
     await tester.pumpWidget(wrap(const RegisterScreen()));
 
     expect(find.text('Crear cuenta'), findsWidgets);
-    expect(find.text('Nombre completo'), findsOneWidget);
+    expect(find.text('Nombre'), findsOneWidget);
+    expect(find.text('Apellido'), findsOneWidget);
     expect(find.text('Correo electrónico'), findsOneWidget);
+    expect(find.text('Teléfono (opcional)'), findsOneWidget);
   });
 }

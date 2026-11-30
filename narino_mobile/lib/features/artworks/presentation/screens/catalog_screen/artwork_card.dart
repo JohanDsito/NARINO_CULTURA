@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/theme/nc_theme.dart';
+import '../../../../../core/utils/glosario.dart';
 import '../../../../../shared/widgets/design/design.dart';
 import '../../../domain/artwork_model.dart';
 import 'artwork_favorite_button.dart';
@@ -40,13 +41,13 @@ class CatalogArtworkCard extends ConsumerWidget {
       ),
     );
 
-    final badgeInfo = switch (artwork.estado) {
-      'en_subasta' => ('En subasta', nc.subastas),
-      'vendida' => ('Vendida', nc.tomateA),
-      _ => (null, null),
+    final NcAccent? badgeAccent = switch (artwork.estado) {
+      'en_subasta' => nc.subastas,
+      'vendida' => nc.tomateA,
+      _ => null,
     };
-    final String? badge = badgeInfo.$1;
-    final NcAccent? badgeAccent = badgeInfo.$2;
+    final String? badge =
+        badgeAccent == null ? null : Glosario.obraEtiqueta(artwork.estado);
 
     return NcPressable(
       onTap: () => context.push('/artworks/${artwork.id}'),

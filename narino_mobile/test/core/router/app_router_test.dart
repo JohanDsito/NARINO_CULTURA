@@ -77,6 +77,7 @@ void main() {
       final r = await abrir(tester);
       expect(await ir(tester, r, '/register'), '/register');
       expect(await ir(tester, r, '/forgot-password'), '/forgot-password');
+      expect(await ir(tester, r, '/reset-password'), '/reset-password');
       r.go('/verify-email-pending', extra: 'ana@correo.co');
       await cobdAsentar(tester, pasos: 12);
       expect(ruta(r), '/verify-email-pending');

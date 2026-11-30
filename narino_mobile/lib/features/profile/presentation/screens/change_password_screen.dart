@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/network/campo_invalido.dart';
 import '../../../../core/theme/nc_theme.dart';
 import '../../../../shared/widgets/design/design.dart';
+import '../../../auth/domain/password_rules.dart';
 import '../../../auth/presentation/widgets/auth_fields.dart';
 import '../providers/account_security_provider.dart';
 import '../widgets/cuenta_ui.dart';
@@ -24,6 +26,8 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
   final _repetirCtrl = TextEditingController();
   bool _enviando = false;
   String? _error;
+  // Mensaje del servidor sobre la clave nueva (regla de clave): va en su campo.
+  String? _errorNueva;
 
   @override
   void dispose() {
@@ -39,6 +43,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
     setState(() {
       _enviando = true;
       _error = null;
+      _errorNueva = null;
     });
     try {
       await ref.read(accountSecurityRepositoryProvider).changePassword(
@@ -49,6 +54,12 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
           content: Text('Listo, tu contraseña quedó cambiada')));
       context.pop();
+    } on CampoInvalido catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _enviando = false;
+        _errorNueva = e.mensaje;
+      });
     } catch (e) {
       if (!mounted) return;
       var msg = e.toString();
@@ -101,13 +112,12 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                 enabled: !_enviando,
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.newPassword],
-                onChanged: (_) => setState(() {}),
+                onChanged: (_) => setState(() => _errorNueva = null),
+                forceErrorText: _errorNueva,
                 validator: (v) {
                   final s = v ?? '';
                   if (s.isEmpty) return 'Crea una contraseña nueva';
-                  if (!RegExp(r'^(?=.*[A-Z])(?=.*\d).{8,}$').hasMatch(s)) {
-                    return 'Cumple los tres requisitos de abajo';
-                  }
+                  if (!PasswordRules.cumple(s)) return PasswordRules.message;
                   if (s == _actualCtrl.text) {
                     return 'Debe ser distinta a la actual';
                   }
@@ -115,7 +125,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                 },
               ),
               const SizedBox(height: 10),
-              PasswordStrength(password: _nuevaCtrl.text),
+              PasswordHint(password: _nuevaCtrl.text),
               const SizedBox(height: 14),
               PasswordField(
                 controller: _repetirCtrl,

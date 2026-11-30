@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/theme/nc_theme.dart';
+import '../../../../../core/utils/glosario.dart';
 import '../../../../../shared/widgets/design/design.dart';
 import '../../../domain/artwork_model.dart';
 import '../catalog_screen/artwork_card.dart' show formatPrecioCOP;
@@ -31,14 +32,13 @@ class MyArtworkCard extends StatelessWidget {
     final image = artwork.imagenes.isNotEmpty ? artwork.imagenes.first : null;
     final puedeSubastar = artwork.estado == 'disponible';
     final puedeEliminar = puedeSubastar || artwork.estado == 'inactiva';
-    final labelInfo = switch (artwork.estado) {
-      'en_subasta' => ('En subasta', nc.subastas),
-      'vendida' => ('Vendida', nc.tomateA),
-      'inactiva' => ('Inactiva', nc.azulA),
-      _ => ('Disponible', nc.successA),
+    final String label = Glosario.obraEtiqueta(artwork.estado);
+    final NcAccent accent = switch (artwork.estado) {
+      'en_subasta' => nc.subastas,
+      'vendida' => nc.tomateA,
+      'inactiva' => nc.azulA,
+      _ => nc.successA,
     };
-    final String label = labelInfo.$1;
-    final NcAccent accent = labelInfo.$2;
 
     final fallback = DecoratedBox(
       decoration: BoxDecoration(

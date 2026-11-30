@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:narino_cultura/core/network/campo_invalido.dart';
 import 'package:narino_cultura/features/profile/data/account_security_repository.dart';
+import 'package:narino_cultura/shared/widgets/design/design.dart';
 import 'package:narino_cultura/features/profile/presentation/providers/account_security_provider.dart';
 import 'package:narino_cultura/features/profile/presentation/screens/change_password_screen.dart';
 
@@ -56,13 +58,45 @@ void main() {
         current: any(named: 'current'), nueva: any(named: 'nueva')));
   });
 
-  testWidgets('exige mayúscula, número y 8 caracteres', (tester) async {
+  testWidgets('exige entre 8 y 128 caracteres, sin reglas de composición',
+      (tester) async {
     await abrir(tester);
 
     await llenar(tester, nueva: 'corta', repetir: 'corta');
     await guardar(tester);
+    expect(find.text('La contraseña debe tener entre 8 y 128 caracteres.'),
+        findsOneWidget);
 
-    expect(find.text('Cumple los tres requisitos de abajo'), findsOneWidget);
+    await llenar(tester, nueva: 'a' * 129, repetir: 'a' * 129);
+    await guardar(tester);
+    expect(find.text('La contraseña debe tener entre 8 y 128 caracteres.'),
+        findsOneWidget);
+
+    stubOk();
+    await llenar(tester, nueva: 'sinmayusculas', repetir: 'sinmayusculas');
+    await guardar(tester);
+    verify(() => repo.changePassword(
+        current: 'Actual123', nueva: 'sinmayusculas')).called(1);
+  });
+
+  testWidgets('el mensaje del servidor sobre la clave sale en su campo',
+      (tester) async {
+    when(() => repo.changePassword(
+          current: any(named: 'current'),
+          nueva: any(named: 'nueva'),
+        )).thenThrow(
+        const CampoInvalido('new_password', 'Es una contraseña muy común.'));
+    await abrir(tester);
+
+    await llenar(tester);
+    await guardar(tester);
+    expect(find.text('Es una contraseña muy común.'), findsOneWidget);
+    expect(find.byType(NcBanner), findsNothing);
+    expect(tester.widget<TextFormField>(campo(0)).enabled, isTrue);
+
+    await tester.enterText(campo(1), 'Otra123456');
+    await tester.pump();
+    expect(find.text('Es una contraseña muy común.'), findsNothing);
   });
 
   testWidgets('la nueva debe ser distinta a la actual', (tester) async {
@@ -167,24 +201,36 @@ void main() {
     expect(tester.widget<TextFormField>(campo(0)).enabled, isTrue);
   });
 
-  testWidgets('la fuerza de la contraseña se actualiza al escribir',
+  testWidgets('si se sale mientras el servidor rechaza la clave, no pasa nada',
       (tester) async {
+    final puerta = Completer<void>();
+    when(() => repo.changePassword(
+          current: any(named: 'current'),
+          nueva: any(named: 'nueva'),
+        )).thenAnswer((_) async {
+      await puerta.future;
+      throw const CampoInvalido('new_password', 'Muy común.');
+    });
+    await abrir(tester);
+    await llenar(tester);
+    await tester.tap(find.text('Guardar contraseña'));
+    await tester.pump();
+    await tester.pumpWidget(const SizedBox());
+    puerta.complete();
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('la pista de largo se actualiza al escribir', (tester) async {
     final handle = tester.ensureSemantics();
     await abrir(tester);
-    Finder fuerza(String t) => find.bySemanticsLabel('Fuerza de la contraseña: $t');
-    expect(fuerza('Escribe una contraseña'), findsOneWidget);
+    Finder pista(String t) => find.bySemanticsLabel(t);
+    expect(pista('La contraseña debe tener entre 8 y 128 caracteres'),
+        findsOneWidget);
 
     await tester.enterText(campo(1), 'abcdefgh');
     await tester.pump();
-    expect(fuerza('Débil'), findsOneWidget);
-
-    await tester.enterText(campo(1), 'Abcdefgh');
-    await tester.pump();
-    expect(fuerza('Casi lista'), findsOneWidget);
-
-    await tester.enterText(campo(1), 'Abcdefg1');
-    await tester.pump();
-    expect(fuerza('Segura'), findsOneWidget);
+    expect(pista('Contraseña con largo válido'), findsOneWidget);
     handle.dispose();
   });
 }
