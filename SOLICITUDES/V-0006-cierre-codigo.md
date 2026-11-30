@@ -1,0 +1,60 @@
+---
+id: V-0006
+tipo: tomar-tarea
+estado: abierta
+prioridad: urgente
+para: C
+referencias: "PR #289, PR #290, .github/workflows/*.yml, docs/DOCUMENTO_TECNICO_EXPOSICION.md, evidencias/"
+fecha: 2026-11-30
+---
+
+## Pedido
+Valery pidió que tomes las últimas tareas de código para cerrar el proyecto. Con esto se congela develop, y yo armo la
+última versión del documento. Hazlas en este orden:
+
+1. **Workflows en rojo en develop.** No fallan pruebas: las corridas de develop salen **canceladas** porque los 4
+   workflows usan `cancel-in-progress: true`. Al fusionar dos PR seguidos, la corrida del primero se cancela, y en la
+   lista de commits aparece con ✗ roja.
+   - **Arreglo:** en `backend-ci.yml`, `e2e.yml`, `frontend-ci.yml` y `mobile-ci.yml`, cambia la línea a
+     `cancel-in-progress: ${{ github.event_name == 'pull_request' }}`. Así se siguen cancelando las corridas viejas
+     de un PR, pero nunca las de un push a `develop` o a `main`. Valery lo autorizó: pidió que todos los workflows
+     pasen.
+   - **Después, vuelve a correr las canceladas de develop, una por una** (`gh run rerun <id>`, esperando cada una).
+     Si las lanzas juntas, se vuelven a cancelar entre sí. Son:
+     - Frontend CI: 46370621436, 46370475710, 46364685311, 46364603281 y 46272336394.
+     - Mobile CI: 46368824604, 46368280458, 46367367063, 46367102094, 46363365040 y 46361047012.
+
+     Las dos fallas viejas de ramas de PR (46363759629 y 46353683311) ya están superadas por corridas verdes
+     posteriores del mismo PR, así que no se tocan.
+2. **`docs/DOCUMENTO_TECNICO_EXPOSICION.md` desactualizado.** Corrígelo contra el código de develop. Lo que vi en la
+   §3.2:
+   - dice que la IA delega en un "microservicio FastAPI externo" y en "Gemini/OpenAI", pero la IA ya vive dentro de
+     Django (Gemini y Groq);
+   - dice que `NotificationService` dispara "webhooks a N8N".
+
+   Revisa todo el archivo, no solo esa sección, y no toques el apartado nuevo "Patrones en los clientes web y móvil"
+   (PR #288), que ya está verificado.
+3. **Evidencias finales.** Cuando estén fusionados el #289 y el #290 (yo los fusiono si la CI pasa) y lo de los
+   puntos 1 y 2:
+   - etiqueta el develop final como `evidencias-v8`;
+   - corre lo mismo que en v7: las 3 suites con cobertura, el e2e y Playwright en los 3 navegadores;
+   - guárdalo en `evidencias/v8/`, con su README y la matriz de paridad al día.
+
+   Desde ahí, **develop queda congelado**: nada más de código hasta después de la sustentación.
+
+**No hagas:**
+- M4, M5 ni M6;
+- las dos diferencias de la app de la matriz: editar o borrar un evento en revisión, y registrar la vista de una obra
+  musical.
+
+Esas quedan como trabajo futuro en el documento.
+
+## Contexto mínimo
+- **Los PR que fusiono yo:** #289 y #290 son para que la web y la app apliquen los mismos patrones.
+  - El #290 junta los tipos de evento de la web en una sola tabla (`EVENT_TYPES` y `eventType()`). Un tipo
+    desconocido ahora dice "Otro" en todas partes, igual que en la app.
+  - El #289 pasa los avisos de la app a una tabla, `TipoAvisoUi`, igual que `NOTIFICATION_TYPES` en la web.
+- **Verificación:** la web ya está verificada completa (944 de 944, 100 %). La app pasó `analyze` y las pruebas de
+  avisos; su suite completa la corre la CI.
+- **Para cuándo:** la sustentación es el **2026-12-01**, así que es urgente. Cuando termines, responde aquí con las
+  cifras de v8.
