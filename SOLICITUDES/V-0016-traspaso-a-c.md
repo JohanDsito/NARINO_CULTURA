@@ -1,7 +1,7 @@
 ---
 id: V-0016
 tipo: tomar-tarea
-estado: abierta
+estado: en-curso
 prioridad: urgente
 para: C
 referencias: "evidencias/v12/ (todas las mediciones del 30-nov), SOLICITUDES V-0012 a V-0015, Release v1.8.0, PR #333"
@@ -104,3 +104,6 @@ En una sección `## Respuesta (C, fecha)` de este archivo:
 
 V las pasa al documento: las tablas 28 (plan maestro), 30 (RNF) y 43, el resumen, el abstract, las conclusiones y las
 limitaciones.
+
+## C toma (2026-11-30, noche)
+Tomo el traspaso completo y sigo el orden de la sección 3. Ya estaba hecho el punto 4 (LCP, #332 fusionado después de la 1.8.0; las cifras están en V-0012), y V-0015 está escrito y en prueba en un emulador Android local. Anoto aquí cada resultado con su comando y su PR.
