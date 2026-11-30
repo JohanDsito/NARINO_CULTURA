@@ -59,3 +59,12 @@ Si algo toca el backend o la web, te aviso aquí antes de cambiarlo.
   que solo usa la librería estándar de Python:
   `python -I ../coordinacion/herramientas/duplicados.py narino_mobile/lib --ext .dart --min 6 --excluir test generated`.
 - El informe de la web está en `revision/web.md`. El tuyo va en `revision/app.md`.
+
+## Decisión de organización (V, 2026-11-30)
+Valery eligió **mantener las carpetas por tipo y agregar una capa de piezas compartidas**, sin reorganizar por área. En la web: `components/forms/` (FormField, PasswordField, FormError, FormCard), `components/data/` (DataState, Pager) y `components/profile/`. Patrones:
+- contenedor y presentación: la página trae los datos y hace las mutaciones; el componente solo muestra;
+- hooks para el comportamiento que se repite;
+- adaptadores en `api/`;
+- tablas de configuración en lugar de cadenas de `if`.
+
+**En la app es lo mismo:** las piezas comunes van en `shared/widgets/design/` y en sus kits (`widgets/<kit>/`), sin mover las features.
