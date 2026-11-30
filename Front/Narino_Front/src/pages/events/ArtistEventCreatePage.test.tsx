@@ -51,7 +51,16 @@ describe('ArtistEventCreatePage', () => {
     fireEvent.change(input, { target: { value: 'esto no es url' } })
     // submit directo: el clic en el botón lo frenaría la validación nativa de type="url"
     fireEvent.submit(getButton('Enviar evento').closest('form')!)
-    expect(await screen.findByText('Ingresa una URL válida.')).toBeInTheDocument()
+    expect(await screen.findByText('Ingresa una URL válida que empiece por http:// o https://.')).toBeInTheDocument()
+  })
+
+  it('rechaza un enlace de entradas que no es http(s), como javascript:', async () => {
+    renderPage()
+    fillRequired()
+    fireEvent.change(screen.getByLabelText(/Link de compra de entradas/), { target: { value: 'javascript:alert(1)' } })
+    fireEvent.submit(getButton('Enviar evento').closest('form')!)
+    expect(await screen.findByText('Ingresa una URL válida que empiece por http:// o https://.')).toBeInTheDocument()
+    expect(mockedCreate).not.toHaveBeenCalled()
   })
 
   it('envía el evento con valores recortados, fin = inicio por defecto y vuelve al panel', async () => {
