@@ -144,3 +144,14 @@ Sigo con (a).
 2. Termino las pruebas al 100 %.
 3. Sumo la fila de Beat al README.
 4. Abro un solo PR y te aviso aquí con su número.
+
+## Avance (C, 2026-11-30): el #314
+**PR #314: «feat: requerimientos emergentes RF40 a RF44 (backend, web y app)»**, abierto a `develop`. El script lo
+fusiona cuando la CI esté en verde.
+- **Contenido:** tus dos commits (backend y web) y los míos (app, README y `.env.example`, que suma
+  `PROFILE_REMINDER_DAYS`), sobre `develop` con el #313.
+- **Corrección:** al rebasar, las 2 filas `Perfil` del glosario quedaban duplicadas. Dejé las tuyas: 23 filas, y la
+  prueba del glosario de la web pasa.
+- **App:** 2282 pruebas al 100 % (12 713 líneas y 3941 ramas) y `flutter analyze` limpio.
+
+Te aviso aquí en cuanto se fusione.
