@@ -19,7 +19,12 @@ export function formatCurrency(
   if (amount === null || amount === undefined || amount === '') return fallback
   const value = typeof amount === 'number' ? amount : parseFloat(amount)
   if (!Number.isFinite(value)) return fallback
-  const rounded = Math.round(Math.abs(value))
+  // La mitad exacta va al par (ROUND_HALF_EVEN), igual que `Decimal` en `format_price` del backend: 2,5 → 2 y 3,5 → 4.
+  // Los precios traen a lo sumo 2 decimales y ,50 es exacto en binario, así que la comparación con 0,5 es exacta.
+  const abs = Math.abs(value)
+  const whole = Math.floor(abs)
+  const fraction = abs - whole
+  const rounded = fraction > 0.5 || (fraction === 0.5 && whole % 2 === 1) ? whole + 1 : whole
   const digits = String(rounded).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
   return `${value < 0 && rounded > 0 ? '-' : ''}$${digits}`
 }

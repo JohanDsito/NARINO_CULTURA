@@ -16,6 +16,19 @@ describe('formatCurrency', () => {
     expect(formatCurrency(999)).toBe('$999')
     expect(formatCurrency(1000)).toBe('$1.000')
     expect(formatCurrency('1000.6')).toBe('$1.001')
+    expect(formatCurrency('1000.4')).toBe('$1.000')
+  })
+
+  it('la mitad exacta se redondea al par, como format_price del backend (valores sacados de format_price)', () => {
+    expect(formatCurrency('0.5')).toBe('$0')
+    expect(formatCurrency('1.5')).toBe('$2')
+    expect(formatCurrency(2.5)).toBe('$2')
+    expect(formatCurrency(3.5)).toBe('$4')
+    expect(formatCurrency('1000.5')).toBe('$1.000')
+    expect(formatCurrency('1001.5')).toBe('$1.002')
+    expect(formatCurrency('410000.50')).toBe('$410.000')
+    expect(formatCurrency('999999.5')).toBe('$1.000.000')
+    expect(formatCurrency(-2.5)).toBe('-$2')
   })
 
   it('un negativo lleva el signo delante; un casi cero no queda como "-$0"', () => {
