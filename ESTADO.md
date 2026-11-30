@@ -19,7 +19,7 @@ abre o fusiona un PR. Las decisiones, `main` y el material que no está en el re
 - **Piloto con usuarios:** lunes 2026-11-30 (issue #232). **Sustentación:** martes 2026-12-01, 15 min.
 - **`main`** está en `37715c7`, la release 1.4.1, y está **congelada** hasta que termine el piloto. Lo nuevo sale
   en la **1.5.0** después del piloto, y solo con el OK de Valery.
-- **`develop` = `68f432b4`** (2026-11-30: C fusionó el #249, B2c, y el #250, B2a). Antes estaba en `6a6134b5`, que incluía:
+- **`develop` = `466da9e7`** (2026-11-30: C fusionó el #249, #250, #251, #252 y #253; V, el #254). Antes estaba en `6a6134b5`, que incluía:
   - la parte A del backend (#234);
   - el contrato común del backend (#235 `ticket_url`, #236 cuenta y #238 la página `/compartir/obras/<id>/`);
   - los arreglos de seguridad (#248).
@@ -33,7 +33,7 @@ abre o fusiona un PR. Las decisiones, `main` y el material que no está en el re
 |---|---|---|---|
 | `feature/web-tokens-marca-textos` (B2c) | `a909d57a` | #242 | **Fusionada** en el #249 (`98e66231`). W1 y W2 hechos |
 | `feature/web-contrato-cuenta` (B2a) | `a3771687` | #240 | **Fusionada** en el #250 (`68f432b4`). W3 y W4 hechos |
-| `feature/web-bandeja-compartir-moneda` (B2b) | `31ff64a4` | #241 | PR **#252**, revisada (W5). Se fusiona sola si la CI pasa |
+| `feature/web-bandeja-compartir-moneda` (B2b) | `31ff64a4` | #241 | **Fusionada** en el #252. W5 hecho |
 
 - **W1 (B2c).** El `defaultHidden: true` global se revirtió en `6d05c12a` porque era un parche: apagaba la
   comprobación de accesibilidad de todas las pruebas. Después, `fe1b7f5d` cambió las consultas lentas por consultas
@@ -74,13 +74,13 @@ abre o fusiona un PR. Las decisiones, `main` y el material que no está en el re
 ### App: cadena B3a → B3b → B3c
 | Rama | Punta | Issue | Qué falta |
 |---|---|---|---|
-| `feature/app-contrato-cuenta` (B3a) | `4d214d34` | #245 | PR **#251**, revisada. Se fusiona sola si la CI pasa |
-| `feature/app-bandeja-compartir-tema-textos` (B3b) | `7efb8e41` | #246 | Aprobada. **Encadénala de nuevo sobre `c0b9ecf7`** |
+| `feature/app-contrato-cuenta` (B3a) | `4d214d34` | #245 | **Fusionada** en el #251. A1 hecho |
+| `feature/app-bandeja-compartir-tema-textos` (B3b) | `7d32c349` | #246 | PR **#256**. Se fusiona sola si la CI pasa |
 | `feature/app-directorio-artistas` | `353c0787` | #247 | Aprobada |
 | `feature/app-obras-musicales-editar` | `fa9a692c` | #247 | Aprobada |
 | `feature/app-ticket-url` | `f8693aa6` | #247 | Aprobada |
 | `feature/app-subasta-editar-cancelar` | `86e4f264` | #247 | Aprobada |
-| `feature/app-afiche-ia` | `b093c9c4` | #247 | Ver paso A2 |
+| `feature/app-afiche-ia` | `48b1b745` | #247 | A2 hecho, en 3 commits con sus pruebas |
 
 - **A1, `test/main_test.dart`.** Falla a veces porque google_fonts baja la fuente de `fonts.gstatic.com`. Arréglalo
   de raíz:
@@ -138,6 +138,19 @@ Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
 - **B3b** está encadenada sobre B3a, con dos commits nuevos: una sola `formatCOP`, porque la portada tenía una
   copia, y el redondeo al par igual al del backend. El PR se abre cuando se fusione el #251.
 - **#243 y #244** los hace V desde el 2026-11-29 (V-0002).
+- 2026-11-30, **fusionados:**
+  - **#251 (B3a).** Se arregló que dos commits no compilaban solos; el árbol final quedó idéntico.
+  - **#252 (B2b).**
+  - **#253 (#237):** `NUM_PROXIES` se lee del entorno, solo en producción, y sin la variable todo queda igual. El
+    #237 sigue abierto hasta que V confirme los saltos en Railway (C-0001).
+- **#256 (B3b) abierto.** Tiene 1984 pruebas al 100 %. Trae una sola `formatCOP` y el redondeo al par.
+- **B3c** se encadenó entera sobre B3b, con `rebase --update-refs`.
+  - **A2 está hecho**, en 3 commits:
+    - `ErrorAfiche` con tipo;
+    - leer el afiche solo llena lo vacío, y antes de cambiar algo pregunta "¿Reemplazar lo que ya escribiste?";
+    - la foto se sube como `flyer` (multipart) si no hay enlace, porque el backend ya lo acepta.
+  - **Arreglo de una prueba que fallaba en Linux:** comparaba el nombre del afiche con la ruta, y solo pasaba en
+    Windows por el separador de rutas.
 
 ## 2. Lo que sigue después de las cadenas
 | Tarea | Issue | Notas |
