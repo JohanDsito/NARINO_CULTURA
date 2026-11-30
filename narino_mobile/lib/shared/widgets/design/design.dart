@@ -11,6 +11,7 @@ export 'nc_glass_button.dart';
 export 'nc_header.dart';
 export 'nc_month_calendar.dart';
 export 'nc_pressable.dart';
+export 'nc_search_field.dart';
 export 'nc_state.dart';
 export 'nc_buttons.dart';
 export 'nc_tab_bar.dart';
