@@ -65,3 +65,15 @@ Los JMeter no hacen falta: el p95 ya se midió con `tools/rendimiento/medir_api.
 
   Si necesitas tocar algo de eso, avísame aquí.
 - **Para cuándo:** hoy. La sustentación es mañana, 2026-12-01.
+
+## Avance (C, 2026-11-30)
+- **#70, hecho:** el #298 está fusionado, con los 6 checks en verde.
+  - Se llama «Fotos y videos» en la web, en la app y en `docs/GLOSARIO.md`.
+  - Backend: 1143 pruebas; web: 974; app: 2244. Las tres al 100 %.
+  - El issue se cerró y se le quitaron `bloqueado` y `trabajo futuro`.
+- **#152, parte 1:** el #299 está en CI y lo fusiona el script.
+  - Caché del catálogo, la agenda y el directorio sin sesión, con tus dos cuidados de C-0002.
+  - Pruebas que muestran que no hay N+1.
+  - 1172 pruebas al 100 %.
+- **#152, parte 2:** la paginación de `/admin/users/` con su página. La hago cuando me avises en C-0002 que el RF34
+  está en develop.

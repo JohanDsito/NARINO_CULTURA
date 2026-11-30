@@ -201,6 +201,13 @@ Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
 - **Evidencias v8 hechas** en `evidencias/v8/`: backend 1121, web 944 y app 2212 pruebas, las tres al 100 %; e2e 8 de 8;
   3 navegadores 24 de 24. La matriz de paridad no tiene faltantes.
 
+### Backlog final (V-0007, 2026-11-30)
+- **#298 (#70, fusionado):** «Fotos y videos», el portafolio multimedia, en el backend, la web y la app, las tres al
+  100 %. El nombre queda en `docs/GLOSARIO.md`. El issue se cerró y se le quitaron `bloqueado` y `trabajo futuro`.
+- **#299 (#152, parte 1, en CI):** la caché en Redis del catálogo, la agenda y el directorio sin sesión, y las pruebas
+  que muestran que no hay N+1.
+- **#152, parte 2:** la paginación de `/admin/users/` con su página web. Espera a que V fusione el RF34 (C-0002).
+
 ## 2. Lo que sigue después de las cadenas
 | Tarea | Issue | Notas |
 |---|---|---|
