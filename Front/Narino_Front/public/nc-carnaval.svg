@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-labelledby="t">
+  <title id="t">Careta del Carnaval de Negros y Blancos sobre el Sol de los Pastos, con una guacamaya y un colibrí</title>
+  <!-- Fondo y franjas diagonales -->
+  <rect width="1200" height="900" fill="#F2E9E6"/>
+  <polygon points="0,0 520,0 1200,560 1200,900 980,900 0,140" fill="#E50050"/>
+  <polygon points="0,170 0,420 470,900 760,900" fill="#0055FF"/>
+  <polygon points="1200,0 1200,300 860,0" fill="#6A2BD9"/>
+  <polygon points="760,900 1200,620 1200,900" fill="#6A2BD9"/>
+  <g stroke="#D4AF37" stroke-width="10">
+    <line x1="620" y1="0" x2="1200" y2="470"/>
+    <line x1="660" y1="0" x2="1200" y2="437"/>
+    <line x1="700" y1="0" x2="1200" y2="404"/>
+  </g>
+  <!-- Sol de los Pastos: estrella de ocho puntas con espiral, emblema de Nariño -->
+  <g transform="translate(600 470)">
+    <rect x="-250" y="-250" width="500" height="500" fill="#D4AF37"/>
+    <rect x="-250" y="-250" width="500" height="500" fill="#D4AF37" transform="rotate(45)"/>
+    <rect x="-200" y="-200" width="400" height="400" fill="#FF6600"/>
+    <rect x="-200" y="-200" width="400" height="400" fill="#FF6600" transform="rotate(45)"/>
+    <circle r="215" fill="#6A2BD9"/>
+    <g fill="#F2E9E6">
+      <circle cx="0" cy="-232" r="10"/><circle cx="0" cy="232" r="10"/><circle cx="-232" cy="0" r="10"/><circle cx="232" cy="0" r="10"/>
+      <circle cx="164" cy="164" r="10"/><circle cx="-164" cy="164" r="10"/><circle cx="164" cy="-164" r="10"/><circle cx="-164" cy="-164" r="10"/>
+    </g>
+  </g>
+  <!-- Corona de plumas de la careta -->
+  <g>
+    <polygon points="600,110 558,300 642,300" fill="#0055FF"/>
+    <polygon points="480,150 520,310 580,300" fill="#F2E9E6"/>
+    <polygon points="720,150 680,310 620,300" fill="#F2E9E6"/>
+    <polygon points="380,220 470,330 530,310" fill="#00C46A"/>
+    <polygon points="820,220 730,330 670,310" fill="#00C46A"/>
+    <polygon points="320,320 440,370 480,340" fill="#FF3300"/>
+    <polygon points="880,320 760,370 720,340" fill="#FF3300"/>
+    <circle cx="600" cy="150" r="16" fill="#F2E9E6"/><circle cx="600" cy="150" r="7" fill="#1D1D1F"/>
+    <circle cx="488" cy="178" r="12" fill="#1D1D1F"/>
+    <circle cx="712" cy="178" r="12" fill="#1D1D1F"/>
+  </g>
+  <!-- Cara: mitad negra (día de negros) y mitad blanca (día de blancos) -->
+  <path d="M600 300 C470 300 430 400 440 500 C450 630 520 720 600 740 Z" fill="#1D1D1F"/>
+  <path d="M600 300 C730 300 770 400 760 500 C750 630 680 720 600 740 Z" fill="#FFFFFF"/>
+  <path d="M600 300 L600 740" stroke="#D4AF37" stroke-width="12"/>
+  <!-- Frente: banda de barniz de Pasto -->
+  <rect x="470" y="352" width="260" height="34" rx="17" fill="#E50050"/>
+  <g fill="#F2E9E6">
+    <circle cx="505" cy="369" r="7"/><circle cx="545" cy="369" r="7"/><circle cx="585" cy="369" r="7"/>
+    <circle cx="615" cy="369" r="7"/><circle cx="655" cy="369" r="7"/><circle cx="695" cy="369" r="7"/>
+  </g>
+  <!-- Ojos -->
+  <circle cx="530" cy="470" r="52" fill="#FF6600"/>
+  <circle cx="530" cy="470" r="34" fill="#F2E9E6"/>
+  <circle cx="530" cy="470" r="18" fill="#0055FF"/>
+  <circle cx="536" cy="462" r="6" fill="#FFFFFF"/>
+  <circle cx="670" cy="470" r="52" fill="#0055FF"/>
+  <circle cx="670" cy="470" r="34" fill="#F2E9E6"/>
+  <circle cx="670" cy="470" r="18" fill="#E50050"/>
+  <circle cx="676" cy="462" r="6" fill="#FFFFFF"/>
+  <!-- Mejillas: flores geométricas del barniz -->
+  <g transform="translate(480 575)">
+    <circle r="22" fill="#E50050"/><circle r="9" fill="#D4AF37"/>
+    <circle cx="0" cy="-30" r="9" fill="#00C46A"/><circle cx="0" cy="30" r="9" fill="#00C46A"/>
+    <circle cx="-30" cy="0" r="9" fill="#00C46A"/><circle cx="30" cy="0" r="9" fill="#00C46A"/>
+  </g>
+  <g transform="translate(720 575)">
+    <circle r="22" fill="#FF6600"/><circle r="9" fill="#0055FF"/>
+    <circle cx="0" cy="-30" r="9" fill="#E50050"/><circle cx="0" cy="30" r="9" fill="#E50050"/>
+    <circle cx="-30" cy="0" r="9" fill="#E50050"/><circle cx="30" cy="0" r="9" fill="#E50050"/>
+  </g>
+  <!-- Nariz -->
+  <polygon points="600,500 575,575 625,575" fill="#D4AF37"/>
+  <!-- Boca con dientes -->
+  <path d="M520 615 Q600 700 680 615 Z" fill="#FF3300"/>
+  <g fill="#FFFFFF">
+    <polygon points="540,625 556,625 548,648"/><polygon points="566,632 582,632 574,656"/>
+    <polygon points="592,636 608,636 600,662"/><polygon points="618,632 634,632 626,656"/>
+    <polygon points="644,625 660,625 652,648"/>
+  </g>
+  <!-- Guacamaya geométrica (izquierda) -->
+  <g transform="translate(150 520)">
+    <polygon points="0,0 120,-60 170,40 60,120" fill="#FF3300"/>
+    <polygon points="120,-60 200,-40 170,40" fill="#D4AF37"/>
+    <polygon points="170,40 230,70 160,110" fill="#2B2B2E"/>
+    <polygon points="60,120 170,40 160,110 90,190" fill="#6A2BD9"/>
+    <polygon points="0,0 60,120 -20,220" fill="#00C46A"/>
+    <circle cx="125" cy="10" r="22" fill="#F2E9E6"/>
+    <circle cx="125" cy="10" r="10" fill="#1D1D1F"/>
+  </g>
+  <!-- Colibrí geométrico (derecha) -->
+  <g transform="translate(900 470)">
+    <polygon points="0,60 90,0 160,40 70,110" fill="#00C46A"/>
+    <polygon points="90,0 150,-90 175,-10" fill="#0055FF"/>
+    <polygon points="160,40 260,30 165,58" fill="#1D1D1F"/>
+    <polygon points="70,110 160,40 120,150" fill="#E50050"/>
+    <polygon points="0,60 -60,140 70,110" fill="#D4AF37"/>
+    <circle cx="125" cy="40" r="14" fill="#F2E9E6"/>
+    <circle cx="125" cy="40" r="6" fill="#1D1D1F"/>
+  </g>
+  <!-- Serpentinas y confeti -->
+  <g fill="none" stroke-width="9" stroke-linecap="round">
+    <path d="M60 760 q60 -50 120 0 t120 0" stroke="#D4AF37"/>
+    <path d="M880 770 q60 -50 120 0 t120 0" stroke="#F2E9E6"/>
+    <path d="M820 120 q40 40 0 80 t0 80" stroke="#00C46A"/>
+  </g>
+  <g>
+    <circle cx="90" cy="320" r="11" fill="#D4AF37"/><circle cx="1110" cy="380" r="11" fill="#00C46A"/>
+    <circle cx="260" cy="90" r="9" fill="#F2E9E6"/><circle cx="1010" cy="200" r="13" fill="#FF6600"/>
+    <circle cx="420" cy="820" r="10" fill="#F2E9E6"/><circle cx="1060" cy="690" r="9" fill="#D4AF37"/>
+    <rect x="300" y="760" width="22" height="22" fill="#FF6600" transform="rotate(25 311 771)"/>
+    <rect x="760" y="80" width="20" height="20" fill="#0055FF" transform="rotate(35 770 90)"/>
+  </g>
+</svg>
