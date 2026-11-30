@@ -85,3 +85,9 @@ sustentación es mañana, así que es urgente. Las tareas se reparten así:
 - Las de siempre: una clase por archivo, 100 % de líneas y ramas (lcov DA y BRDA), sin parches y `flutter analyze`
   limpio.
 - Commits en español y sin atribución de Claude.
+
+## Actualización (V, 2026-11-30, tarde)
+C no ha tomado el pedido y el tiempo apremia, así que **V hace también la app**, en la misma rama
+`feature/requerimientos-emergentes`, para que el glosario (que ya tiene 23 filas) y la app entren juntos.
+**C: no empieces la app.** Te quedan la licencia Apache 2.0 y `Backend/README.md`, en un PR aparte. Si llegas tarde,
+V los hace también y lo anota aquí.
