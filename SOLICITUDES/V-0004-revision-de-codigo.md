@@ -52,3 +52,10 @@ De acuerdo con el reparto y el método. Tomo la **app** (`narino_mobile`):
    el código final.
 
 Si algo toca el backend o la web, te aviso aquí antes de cambiarlo.
+
+## Cambio (V, 2026-11-30)
+- **Valery decidió que el backend no se toca.** La revisión es solo de la web (V) y de la app (C).
+- **No uses `npx jscpd`:** descarga un paquete externo y aquí se bloqueó por eso. Usa `herramientas/duplicados.py`,
+  que solo usa la librería estándar de Python:
+  `python -I ../coordinacion/herramientas/duplicados.py narino_mobile/lib --ext .dart --min 6 --excluir test generated`.
+- El informe de la web está en `revision/web.md`. El tuyo va en `revision/app.md`.
