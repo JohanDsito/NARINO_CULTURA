@@ -11,6 +11,17 @@ Pedido en V-0004. Mide sobre develop más el #272 (B3c completa), punta `48b1b74
 |---|---|---|---|
 | 380 | 30 147 | 58 | 746 (2,47 %) |
 
+Con la herramienta del equipo (`herramientas/duplicados.py`, que no tiene dependencias), que es la que vale para el
+antes y el después:
+`python -I herramientas/duplicados.py narino_mobile/lib --ext .dart --min 6 --excluir test generated`
+
+| Archivos | Líneas útiles | Repetidas |
+|---|---|---|
+| 383 | 23 719 | 2727 (11,50 %) |
+
+Esta herramienta cuenta también bloques de puro cierre de paréntesis y corchetes (`),` `],` `);`), que en Flutter se
+repiten mucho. El bloque más repetido es de ese tipo: 6 líneas en 14 lugares. Eso no se refactoriza.
+
 `jscpd` solo encuentra copias exactas. Los hallazgos de lógica de abajo se buscaron además con `grep`.
 
 ## Hallazgos
