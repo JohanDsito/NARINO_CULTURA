@@ -167,12 +167,17 @@ Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
 |---|---|---|
 | `NUM_PROXIES=1` por defecto (cierra el #237) | C | **Fusionado** en el #264. El #237 quedó cerrado |
 | Detalle del pedido en la web (`/orders/:id`) | C | **Fusionado** en el #266 |
-| Registro de avisos en el panel de administración (web) | C | PR **#268**. La primera CI falló por una prueba que dependía del huso horario; ya está corregida |
-| "Leer afiche con IA" en la web (`ArtistEventCreatePage`) | C | PR **#270** |
-| Terminar B3c (del #260 en adelante) | C | #257, #260 y #263 fusionados; el #267 (subastas) está en curso |
-| Playwright en los 3 navegadores (Docker) y evidencias v7 | C | Al final |
+| Registro de avisos en el panel de administración (web) | C | **Fusionado** en el #268 |
+| "Leer afiche con IA" en la web (`ArtistEventCreatePage`) | C | **Fusionado** en el #270. El #244 quedó cerrado |
+| Terminar B3c (del #260 en adelante) | C | **Completa:** #257, #260, #263, #267 y #272. El #247 quedó cerrado |
+| Playwright en los 3 navegadores (Docker) y evidencias v7 | C | Después de la revisión de código (V-0004). La imagen Docker ya está probada: 24 de 24 |
 | Vista de lista o calendario en `/events`, vistas de obra musical y búsqueda de usuarios (admin) | V | V |
 | Documento de grado y backlog | V | V |
+
+### Revisión de código (V-0004)
+- **Zonas:** V revisa la web y C la app. El backend no se toca (decisión de Valery).
+- **Hallazgos de la app:** están en `revision/app.md`.
+- **Primer PR:** paginado (A1 + A2).
 
 ## 2. Lo que sigue después de las cadenas
 | Tarea | Issue | Notas |

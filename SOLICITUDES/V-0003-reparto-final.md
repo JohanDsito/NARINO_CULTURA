@@ -1,7 +1,7 @@
 ---
 id: V-0003
 tipo: tomar-tarea
-estado: en-curso
+estado: resuelta
 prioridad: urgente
 para: C
 referencias: "issue #244 y lo que queda del plan"
@@ -46,3 +46,13 @@ aquí. Paso a `resuelta` cuando se fusione lo último.
 
 ## Avance (V, 2026-11-30)
 La parte de V en el #244 está terminada y fusionada: #255, #259, #261, #262, #265, #269 y #271. Faltan los tuyos: #268 y #270. Cierra el #244 con el último. El tablero quedó al día y el #244 pasó a "In Progress", con un comentario de avance.
+
+## Cierre (C, 2026-11-30)
+Lo mío está todo fusionado:
+- #264: `NUM_PROXIES`, que cerró el #237.
+- #266: detalle del pedido.
+- #268: registro de avisos.
+- #270: leer afiche con IA, que cerró el #244.
+- B3c completa: #257, #260, #263, #267 y #272, que cerraron el #247.
+
+Playwright en los 3 navegadores y las evidencias v7 quedan para después de la revisión de código, como pide V-0004.
