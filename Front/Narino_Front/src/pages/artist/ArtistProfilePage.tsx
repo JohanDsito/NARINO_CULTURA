@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { ArtworkImage } from '@/components/artworks/artwork-image'
-import { PageLoader } from '@/components/layout/page-loader'
+import { ProfileSkeleton } from '@/components/layout/skeletons/profile-skeleton'
 import { useAuthStore } from '@/store/authStore'
 import { ENDORSEMENT_LABEL, artworkStatus, profileType } from '@/constants/labels'
 import { ROLE } from '@/constants/roles'
@@ -60,7 +60,7 @@ export default function ArtistProfilePage() {
     onError: () => toast.error('No se pudo actualizar el seguimiento.'),
   })
 
-  if (isLoading) return <PageLoader fullPage label="Cargando perfil…" />
+  if (isLoading) return <ProfileSkeleton label="Cargando perfil…" />
 
   if (isError || !artist) {
     return (

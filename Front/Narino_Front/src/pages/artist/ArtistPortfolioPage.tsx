@@ -13,7 +13,7 @@ import {
   type PortfolioItem,
   type PortfolioItemPayload,
 } from '@/api/portfolio.api'
-import { PageLoader } from '@/components/layout/page-loader'
+import { MediaGridSkeleton } from '@/components/layout/skeletons/media-grid-skeleton'
 import { PortfolioItemCard } from '@/components/portfolio/portfolio-item-card'
 import { PortfolioUploadForm } from '@/components/portfolio/portfolio-upload-form'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -97,7 +97,7 @@ export default function ArtistPortfolioPage() {
         />
 
         {isLoading ? (
-          <PageLoader label="Cargando tus fotos y videos…" />
+          <MediaGridSkeleton label="Cargando tus fotos y videos…" />
         ) : isError ? (
           <p className="text-sm text-error">No pudimos cargar tus fotos y videos. Recarga la página.</p>
         ) : items.length === 0 ? (

@@ -1,14 +1,11 @@
-import { cn } from '@/utils'
+import { Hueso } from '@/components/layout/page-loader'
 
 interface SkeletonProps {
   className?: string
 }
 
 export function Skeleton({ className }: SkeletonProps) {
-  return (
-    // Brillo de carga: la única animación infinita del sitio, solo de opacidad (V-0011)
-    <div className={cn('motion-safe:animate-brillo rounded-md bg-bg-subtle', className)} />
-  )
+  return <Hueso className={className} />
 }
 
 export function ArtworkCardSkeleton() {

@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { PageShell } from '@/components/layout/page-shell'
-import { PageLoader } from '@/components/layout/page-loader'
+import { FormSkeleton } from '@/components/layout/skeletons/form-skeleton'
 import { ROUTES } from '@/constants/routes'
 
 const schema = z.object({
@@ -95,7 +95,7 @@ export default function ArtworkEditPage() {
     }
   }
 
-  if (isLoading) return <PageLoader label="Cargando obra…" />
+  if (isLoading) return <FormSkeleton label="Cargando obra…" campos={8} />
 
   return (
     <div className="min-h-screen pt-16">
