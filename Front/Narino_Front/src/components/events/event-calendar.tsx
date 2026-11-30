@@ -4,15 +4,12 @@ import { format, startOfMonth, endOfMonth } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { Calendar } from '@/components/ui/calendar'
 import { PageLoader } from '@/components/layout/page-loader'
-import {
-  eventsApi,
-  normalizeEventsResponse,
-  type Event,
-} from '@/api/events.api'
+import { eventsApi, normalizeEventsResponse } from '@/api/events.api'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/store/authStore'
+import { eventType } from '@/constants/labels'
 
 // El formulario (react-hook-form + zod) solo lo usa el administrador: no se descarga en la portada de los demás
 const EventFormModal = lazy(() =>
@@ -22,26 +19,6 @@ const EventFormModal = lazy(() =>
 interface EventCalendarProps {
   showCreateButton?: boolean
 }
-
-const eventTypeStyles: Record<Event['event_type'], string> = {
-  CONCIERTO: 'bg-azul-tint text-azul',
-  EXPOSICION: 'bg-magenta-tint text-magenta',
-  TALLER: 'bg-verde-tint text-verde',
-  FERIA: 'bg-naranja-tint text-naranja',
-  ESPECTACULO: 'bg-tomate-tint text-tomate',
-  OTRO: 'bg-bg-subtle text-text-secondary',
-}
-
-const eventTypeLabels: Record<Event['event_type'], string> = {
-  CONCIERTO: 'Concierto',
-  EXPOSICION: 'Exposición',
-  TALLER: 'Taller',
-  FERIA: 'Feria',
-  ESPECTACULO: 'Espectáculo',
-  OTRO: 'Otro',
-}
-
-const fallbackEventTypeStyle = 'bg-bg-subtle text-text-secondary'
 
 export function EventCalendar({ showCreateButton = false }: EventCalendarProps) {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date())
@@ -172,10 +149,7 @@ export function EventCalendar({ showCreateButton = false }: EventCalendarProps) 
             ) : (
               <div className="space-y-3">
                 {selectedDayEvents.map((event) => {
-                  const eventTypeLabel =
-                    eventTypeLabels[event.event_type] ?? 'Otro'
-                  const eventTypeStyle =
-                    eventTypeStyles[event.event_type] ?? fallbackEventTypeStyle
+                  const { label: eventTypeLabel, className: eventTypeStyle } = eventType(event.event_type)
 
                   return (
                     <Card

@@ -79,7 +79,7 @@ describe('EventsList', () => {
     const despues = await screen.findByRole('region', { name: 'Más adelante' })
     const titles = within(despues).getAllByText(/Evento /).map((e) => e.textContent)
     expect(titles).toEqual(['Evento a', 'Evento b'])
-    expect(within(despues).getByText('RARO')).toBeInTheDocument()
+    expect(within(despues).getByText('Otro')).toBeInTheDocument()
   })
 
   it('sin próximos muestra el vacío de la app y no muestra secciones', async () => {

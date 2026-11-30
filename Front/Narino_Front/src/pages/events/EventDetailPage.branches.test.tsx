@@ -56,7 +56,7 @@ describe('EventDetailPage: casos de borde', () => {
     } as never)
     renderPage()
     expect(await screen.findByText('Borrador')).toBeInTheDocument()
-    expect(screen.getByText('RARO')).toBeInTheDocument()
+    expect(screen.getByText('Otro')).toBeInTheDocument()
     expect(screen.getByAltText('Concierto andino')).toHaveAttribute('src', 'https://img.test/e.jpg')
     expect(screen.getByRole('link', { name: 'Ver en el mapa →' })).toHaveAttribute('href', 'https://www.google.com/maps?q=1.2,-77.3')
     expect(screen.queryByRole('button', { name: /Inscribirme/ })).not.toBeInTheDocument()

@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
 import { eventsApi, type CreateEventPayload } from '@/api/events.api'
 import { X } from 'lucide-react'
+import { EVENT_TYPES } from '@/constants/labels'
 
 const eventFormSchema = z.object({
   title: z.string().min(3, 'El título debe tener al menos 3 caracteres'),
@@ -124,12 +125,11 @@ export function EventFormModal({ open, onOpenChange, onSuccess }: EventFormModal
                 {...register('event_type')}
               >
                 <option value="">Selecciona un tipo</option>
-                <option value="CONCIERTO">Concierto</option>
-                <option value="EXPOSICION">Exposición</option>
-                <option value="TALLER">Taller</option>
-                <option value="FERIA">Feria</option>
-                <option value="ESPECTACULO">Espectáculo</option>
-                <option value="OTRO">Otro</option>
+                {EVENT_TYPES.map((t) => (
+                  <option key={t.value} value={t.value}>
+                    {t.label}
+                  </option>
+                ))}
               </select>
               {errors.event_type && (
                 <p className="text-sm text-error">{errors.event_type.message}</p>

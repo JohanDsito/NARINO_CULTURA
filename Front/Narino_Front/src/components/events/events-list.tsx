@@ -8,10 +8,8 @@ import { CalendarDays, MapPin } from 'lucide-react'
 import { eventsApi, normalizeEventsResponse, type Event } from '@/api/events.api'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { EVENT_TYPES } from '@/constants/labels'
+import { eventType } from '@/constants/labels'
 import { ROUTES } from '@/constants/routes'
-
-const TYPE_LABEL: Record<string, string> = Object.fromEntries(EVENT_TYPES.map((t) => [t.value, t.label]))
 
 function EventRow({ event }: { event: Event }) {
   return (
@@ -33,7 +31,7 @@ function EventRow({ event }: { event: Event }) {
             </span>
           </p>
         </div>
-        <Badge variant="tomate">{TYPE_LABEL[event.event_type] ?? event.event_type}</Badge>
+        <Badge variant="tomate">{eventType(event.event_type).label}</Badge>
       </Link>
     </li>
   )
