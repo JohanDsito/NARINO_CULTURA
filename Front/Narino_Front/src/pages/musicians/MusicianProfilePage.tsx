@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { PageLoader } from '@/components/layout/page-loader'
+import { MusicianReviews } from '@/components/musician/musician-reviews'
 import type { MusicianProfile } from '@/types'
 import { useAuthStore } from '@/store/authStore'
 import { ROUTES } from '@/constants/routes'
@@ -434,6 +435,10 @@ export default function MusicianProfilePage() {
             )}
           </div>
         )}
+
+        <div className="mt-14">
+          <MusicianReviews slug={slug!} musicianName={musician.artistic_name} average={musician.average_rating} />
+        </div>
       </div>
     </div>
   )

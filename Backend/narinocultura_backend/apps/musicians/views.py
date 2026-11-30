@@ -147,7 +147,7 @@ class MusicianProfileViewSet(viewsets.ModelViewSet):
         profile = self.get_object()
         if request.method == "GET":
             qs = profile.reviews.select_related("reviewer").all()
-            serializer = MusicianReviewSerializer(qs, many=True)
+            serializer = MusicianReviewSerializer(qs, many=True, context={"request": request})
             return Response(serializer.data)
         if not request.user.is_authenticated:
             return Response({"detail": "Autenticación requerida."}, status=status.HTTP_401_UNAUTHORIZED)
