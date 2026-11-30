@@ -290,10 +290,14 @@ class LegacyFlyerFilesTests(APITestCase):
     def test_an_event_without_image_has_nothing_to_delete(self):
         event = EventFactory()
 
-        with self.captureOnCommitCallbacks(execute=True) as callbacks:
+        # Al confirmar corren otras tareas (como invalidar la caché de la agenda), pero ningún borrado de archivo
+        with patch("utils.file_cleanup.delete_stored_file") as cleanup, patch(
+            "apps.events.signals.delete_stored_file"
+        ) as legacy, self.captureOnCommitCallbacks(execute=True):
             event.delete()
 
-        self.assertEqual(callbacks, [])
+        cleanup.assert_not_called()
+        legacy.assert_not_called()
 
     def test_replacing_the_legacy_flyer_with_a_new_file_deletes_the_old_one(self):
         manager = CulturalManagerFactory()
@@ -348,10 +352,13 @@ class LegacyFlyerFilesTests(APITestCase):
         Event.objects.filter(pk=event.pk).update(organizer=manager)
         self.client.force_authenticate(user=manager)
 
-        with self.captureOnCommitCallbacks(execute=True) as callbacks:
+        with patch("utils.file_cleanup.delete_stored_file") as cleanup, patch(
+            "apps.events.signals.delete_stored_file"
+        ) as legacy, self.captureOnCommitCallbacks(execute=True):
             self.client.patch(f"/api/v1/events/{event.id}/", {"title": "Otro"}, format="json")
 
-        self.assertEqual(callbacks, [])
+        cleanup.assert_not_called()
+        legacy.assert_not_called()
         self.assertTrue(default_storage.exists("events/flyers/intacto.png"))
 
     def test_two_events_sharing_a_legacy_flyer_delete_it_once_when_the_account_goes(self):

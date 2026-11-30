@@ -89,10 +89,11 @@ class EmptyFieldsTests(TestCase):
         user = UserFactory()
         ArtistProfileFactory(user=user)
 
-        with self.captureOnCommitCallbacks(execute=True) as callbacks:
+        # Al confirmar corren otras tareas (como invalidar la caché del directorio), pero ningún borrado de archivo
+        with patch("utils.file_cleanup.delete_stored_file") as cleanup, self.captureOnCommitCallbacks(execute=True):
             user.delete()
 
-        self.assertEqual(callbacks, [])
+        cleanup.assert_not_called()
         self.assertFalse(User.objects.filter(pk=user.pk).exists())
 
 
