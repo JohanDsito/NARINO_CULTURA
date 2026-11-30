@@ -1,5 +1,7 @@
+import os
+
 from .base import *  # noqa: F401,F403
-from .base import ALLOWED_HOSTS, SECRET_KEY, WOMPI_EVENTS_SECRET
+from .base import ALLOWED_HOSTS, REST_FRAMEWORK, SECRET_KEY, WOMPI_EVENTS_SECRET
 
 DEBUG = False
 
@@ -37,6 +39,16 @@ X_FRAME_OPTIONS = "DENY"
 # Proxy confiado (Railway usa proxy inverso)
 USE_X_FORWARDED_HOST = True
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+# Límites de intentos con la IP real (#237). DRF arma el identificador con X-Forwarded-For: con NUM_PROXIES = n toma
+# la IP que agregó el n-ésimo proxy contando desde la derecha, y una IP falsificada al inicio de la cabecera ya no
+# cambia el identificador. Sin la variable queda como antes (la cabecera completa): el número de saltos hasta Daphne
+# lo confirma quien tiene acceso al despliegue.
+_num_proxies = os.environ.get("NUM_PROXIES", "").strip()
+if _num_proxies:
+    if not _num_proxies.isdigit() or int(_num_proxies) < 1:
+        raise RuntimeError("NUM_PROXIES debe ser un entero mayor o igual a 1 (los proxies delante de Daphne).")
+    REST_FRAMEWORK = {**REST_FRAMEWORK, "NUM_PROXIES": int(_num_proxies)}
 
 # Los estáticos usan STORAGES["staticfiles"] de base.py (WhiteNoise con manifiesto): el contenedor
 # corre collectstatic al arrancar, si no, el admin responde 500 por falta del manifiesto.
