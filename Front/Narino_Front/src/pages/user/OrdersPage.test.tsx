@@ -95,6 +95,13 @@ describe('OrdersPage', () => {
     expect(link).toHaveAttribute('rel', 'noopener noreferrer')
   })
 
+  it('cada orden enlaza a su detalle', async () => {
+    mockedGetOrders.mockResolvedValue([order({})])
+    renderPage()
+    expect(await screen.findByText('Volcán Galeras')).toBeInTheDocument()
+    expect(getLink('Ver detalle')).toHaveAttribute('href', '/orders/a1b2c3d4-0000-0000-0000-000000000000')
+  })
+
   it('sin comprobante todavía no muestra el enlace', async () => {
     mockedGetOrders.mockResolvedValue([
       order({

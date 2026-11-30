@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { ShoppingBag } from 'lucide-react'
 import { format } from 'date-fns'
@@ -8,6 +9,7 @@ import { Card } from '@/components/ui/card'
 import { PageShell } from '@/components/layout/page-shell'
 import { OrderBadges } from '@/components/orders/order-badges'
 import { OrderPaymentSection } from '@/components/orders/order-payment-section'
+import { ROUTES } from '@/constants/routes'
 import { useStartPayment } from '@/hooks/useStartPayment'
 import { formatCurrency } from '@/utils'
 
@@ -52,6 +54,12 @@ export default function OrdersPage() {
                       <p className="font-body text-text-muted text-[12px] mt-0.5">
                         {format(new Date(order.created_at), "d 'de' MMMM yyyy", { locale: es })}
                       </p>
+                      <Link
+                        to={ROUTES.ORDER_DETAIL(order.id)}
+                        className="mt-1 inline-block font-body text-[13px] font-semibold text-naranja hover:underline"
+                      >
+                        Ver detalle
+                      </Link>
                     </div>
 
                     <div className="text-right">

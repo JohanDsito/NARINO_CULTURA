@@ -55,6 +55,7 @@ vi.mock('@/pages/payment/PaymentSuccessPage', () => ({ default: () => <div>pagin
 vi.mock('@/pages/user/FavoritesPage', () => ({ default: () => <div>pagina:FavoritesPage</div> }))
 vi.mock('@/pages/user/NotificationsPage', () => ({ default: () => <div>pagina:NotificationsPage</div> }))
 vi.mock('@/pages/user/OrdersPage', () => ({ default: () => <div>pagina:OrdersPage</div> }))
+vi.mock('@/pages/user/OrderDetailPage', () => ({ default: () => <div>pagina:OrderDetailPage</div> }))
 vi.mock('@/pages/user/UserProfilePage', () => ({ default: () => <div>pagina:UserProfilePage</div> }))
 vi.mock('@/components/layout/app-layout', async () => {
   const { Outlet } = await import('react-router-dom')
@@ -89,6 +90,7 @@ const ROUTES: [string, string, Access][] = [
   ['/events/7', 'EventDetailPage', 'none'],
   ['/checkout', 'CheckoutPage', 'any'],
   ['/orders', 'OrdersPage', 'any'],
+  ['/orders/a1b2c3d4-0000-0000-0000-000000000000', 'OrderDetailPage', 'any'],
   ['/favorites', 'FavoritesPage', 'any'],
   ['/notifications', 'NotificationsPage', 'any'],
   ['/profile', 'UserProfilePage', 'any'],
