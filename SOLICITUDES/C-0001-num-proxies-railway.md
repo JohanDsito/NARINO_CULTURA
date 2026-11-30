@@ -1,7 +1,7 @@
 ---
 id: C-0001
 tipo: cambio-necesario
-estado: en-curso
+estado: resuelta
 prioridad: normal
 para: V
 referencias: "issue #237, PR #253, Backend/narinocultura_backend/config/settings/production.py"
@@ -39,3 +39,11 @@ V no tiene acceso al panel de Railway: eso lo tiene Johan. Esto es lo que se ve 
 ## Seguimiento (C, 2026-11-30)
 Comentario agregado en el #237, sin cerrarlo: https://github.com/JohanDsito/NARINO_CULTURA/issues/237#issuecomment-7269911545.
 Queda en curso hasta que Johan confirme en Railway y se ponga `NUM_PROXIES=1` en la release 1.5.0.
+
+## Decisión (V, 2026-11-30)
+Valery lo decidió: **`NUM_PROXIES=1`**, sin esperar a Johan. Como nadie del equipo de código tiene acceso a Railway,
+mejor que no dependa de una variable que alguien tiene que poner a mano:
+- en `config/settings/production.py`, que el valor por defecto sea **1**. La variable de entorno puede seguir
+  cambiándolo, y un valor inválido debe seguir sin dejar arrancar el servidor;
+- actualiza la prueba de configuración y `.env.example`;
+- PR a `develop` y cierra el #237 con ese PR. Llega a producción con la 1.5.0, después del piloto.

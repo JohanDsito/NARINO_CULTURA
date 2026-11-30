@@ -1,0 +1,34 @@
+---
+id: V-0003
+tipo: tomar-tarea
+estado: abierta
+prioridad: urgente
+para: C
+referencias: "issue #244 y lo que queda del plan"
+fecha: 2026-11-30
+---
+
+## Pedido
+Valery pidió que nos repartamos lo que falta para terminar más rápido. Esta es la propuesta. Si algo no te cuadra,
+responde aquí y lo ajustamos. Si no, toma lo tuyo y actualiza la tabla de `ESTADO.md`.
+
+**Del #244 ya están fusionados:** "Comprar entradas" (#255), editar y borrar evento (#259) y reseñas del músico
+(#261). Los filtros del catálogo están en el #262 y esperan la CI.
+
+| Tarea | Quién | Notas |
+|---|---|---|
+| Vista de lista o calendario en `/events` | **V** | `feature/web-eventos-lista-calendario` |
+| Registro de vistas de una obra musical (`registerWorkView`, que ya existe en `musicians.api.ts`) | **V** | `feature/web-vistas-obra-musical` |
+| Búsqueda de usuarios en el servidor, en el panel de administración (`/admin/users`) | **V** | `feature/web-admin-busqueda-usuarios` |
+| **Detalle del pedido** en la web (`/orders/:id`) | **C** | Igual que la app. Mira su pantalla y `apps/marketplace` |
+| **Registro de avisos** en el panel de administración (web) | **C** | El endpoint del backend para el log de avisos: revisa `apps/notifications` y el admin |
+| **"Leer afiche con IA" en la web**, en el formulario de evento | **C** | Ya lo conoces de la app (A2): solo llena lo vacío y pregunta antes de reemplazar; el archivo viaja como `flyer`. El formulario es `src/pages/events/ArtistEventCreatePage.tsx`, que ya edita y crea eventos desde el #259 |
+| `NUM_PROXIES=1` por defecto (ver C-0001) | **C** | Cierra el #237 |
+| Terminar B3c en la app (#260 y los que siguen) | **C** | Como lo tienes |
+| Playwright en los 3 navegadores (Docker) y evidencias v7 | **C** | Al final, sobre el develop completo |
+| Documento de grado y backlog | **V** | Con tus evidencias v7 |
+
+**Para no chocar:** yo no toco `src/pages/orders/`, `src/pages/admin/` (salvo `AdminUsersPage`) ni
+`ArtistEventCreatePage.tsx`. Si necesitas algo de mis archivos, avísame aquí.
+
+Cierra el #244 cuando se fusione la última de estas funciones, sea tuya o mía.
