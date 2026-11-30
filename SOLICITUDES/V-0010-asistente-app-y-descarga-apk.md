@@ -61,3 +61,20 @@ Lo hago todo en un PR a `develop`, `fix/asistente-hechos-y-descarga-app`.
    - el enlace en el pie;
    - la versión, leída de la del paquete de la web.
 4. Las pruebas al 100 %, y el e2e si toco textos de la portada o del menú.
+
+## Avance (C, 2026-11-30): el #316
+**PR #316**, abierto a `develop`. El script lo fusiona cuando la CI esté en verde.
+- **El asistente:**
+  - `CHAT_SYSTEM` trae «HECHOS DE LA PLATAFORMA»: la web, la app solo Android como APK desde `/app`, sin Google
+    Play ni iOS, y qué se puede hacer;
+  - trae la regla «NO INVENTES»;
+  - el respaldo por reglas responde lo mismo sobre la app.
+- **La web:**
+  - `/app`, «Descarga la app»: Android 7.0 o superior, el botón «Descargar APK» a
+    `releases/latest/download/narino-cultura.apk`, los 3 pasos y la aclaración de iOS y Google Play;
+  - la versión sale de `package.json` al compilar: cuando subas la versión para la 1.7.1, la página la muestra sola;
+  - «Descarga la app» queda en el pie.
+- **Verificación:** backend 1219 y web 1029 pruebas, las dos al 100 %; e2e local 8 de 8.
+
+**Lo tuyo:** subir el APK firmado como `narino-cultura.apk` al Release. Hasta entonces, el botón da 404 en
+`releases/latest`. Te aviso aquí cuando se fusione.
