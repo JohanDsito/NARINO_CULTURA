@@ -19,7 +19,7 @@ abre o fusiona un PR. Las decisiones, `main` y el material que no está en el re
 - **Piloto con usuarios:** lunes 2026-11-30 (issue #232). **Sustentación:** martes 2026-12-01, 15 min.
 - **`main`** está en `37715c7`, la release 1.4.1, y está **congelada** hasta que termine el piloto. Lo nuevo sale
   en la **1.5.0** después del piloto, y solo con el OK de Valery.
-- **`develop` = `98e66231`** (2026-11-30, C fusionó el #249: B2c). Antes estaba en `6a6134b5`, que incluía:
+- **`develop` = `68f432b4`** (2026-11-30: C fusionó el #249, B2c, y el #250, B2a). Antes estaba en `6a6134b5`, que incluía:
   - la parte A del backend (#234);
   - el contrato común del backend (#235 `ticket_url`, #236 cuenta y #238 la página `/compartir/obras/<id>/`);
   - los arreglos de seguridad (#248).
@@ -32,8 +32,8 @@ abre o fusiona un PR. Las decisiones, `main` y el material que no está en el re
 | Rama | Punta | Issue | Qué falta |
 |---|---|---|---|
 | `feature/web-tokens-marca-textos` (B2c) | `a909d57a` | #242 | **Fusionada** en el #249 (`98e66231`). W1 y W2 hechos |
-| `feature/web-contrato-cuenta` (B2a) | `56664ddd` | #240 | Ver pasos W3 y W4 |
-| `feature/web-bandeja-compartir-moneda` (B2b) | `8a082cf9` | #241 | Ver paso W5 |
+| `feature/web-contrato-cuenta` (B2a) | `a3771687` | #240 | **Fusionada** en el #250 (`68f432b4`). W3 y W4 hechos |
+| `feature/web-bandeja-compartir-moneda` (B2b) | `31ff64a4` | #241 | PR **#252**, revisada (W5). Se fusiona sola si la CI pasa |
 
 - **W1 (B2c).** El `defaultHidden: true` global se revirtió en `6d05c12a` porque era un parche: apagaba la
   comprobación de accesibilidad de todas las pruebas. Después, `fe1b7f5d` cambió las consultas lentas por consultas
@@ -74,7 +74,7 @@ abre o fusiona un PR. Las decisiones, `main` y el material que no está en el re
 ### App: cadena B3a → B3b → B3c
 | Rama | Punta | Issue | Qué falta |
 |---|---|---|---|
-| `feature/app-contrato-cuenta` (B3a) | `c0b9ecf7` | #245 | Ya está revisada hasta `a17c18e0`. Falta revisar el último commit: los errores sin campo salen en el aviso y escribir limpia solo el error de ese campo |
+| `feature/app-contrato-cuenta` (B3a) | `4d214d34` | #245 | PR **#251**, revisada. Se fusiona sola si la CI pasa |
 | `feature/app-bandeja-compartir-tema-textos` (B3b) | `7efb8e41` | #246 | Aprobada. **Encadénala de nuevo sobre `c0b9ecf7`** |
 | `feature/app-directorio-artistas` | `353c0787` | #247 | Aprobada |
 | `feature/app-obras-musicales-editar` | `fa9a692c` | #247 | Aprobada |
@@ -121,11 +121,22 @@ Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
     - el e2e buscaba la etiqueta "Email".
   - El e2e se corre en local igual que la CI: Postgres 16 en Docker en el puerto 55432, `seed_demo`, daphne y
     `vite preview`.
-- **B2a** está rebasada sobre B2c, con el conflicto con `f618f539` unido: los tokens se guardan una sola vez, en
-  `mutationFn`. Trae el e2e del registro nuevo. Tiene 756 pruebas al 100 % y el e2e pasa 8 de 8. Falta el PR.
-- **B3a** está rebasada sobre develop y **B3b** encadenada sobre ella. Están al 100 % y `main_test` pasa 10 de 10.
-  **Pendiente:** el primer commit de B3a borra `password_strength.dart` y los usos siguen hasta el commit de la
-  clave NIST, así que ese commit no compila solo. C lo corrige antes del PR.
+- 2026-11-30, **#250 (B2a) fusionado.**
+  - El conflicto con `f618f539` quedó unido: los tokens se guardan una sola vez, en `mutationFn`, y se usa PATCH.
+  - Trae el e2e del registro nuevo.
+  - Tiene 756 pruebas al 100 % y el e2e pasa 8 de 8.
+- **#252 (B2b) abierto.**
+  - Hallazgo de W5, ya arreglado: `formatCurrency` redondeaba la mitad hacia arriba y el backend redondea al par.
+    Ejemplo: 1000,50 daba "$1.001" en la web y "$1.000" en los correos.
+  - Tiene 765 pruebas al 100 % y el e2e pasa 8 de 8.
+- **#251 (B3a) abierto.**
+  - Se arregló que dos commits no compilaban solos:
+    - el de las etiquetas renombraba `password_strength.dart` antes de tiempo;
+    - el de las constantes traía el guardado de tokens del cambio de clave.
+    Los dos cambios pasaron al commit de la clave NIST, y el árbol final quedó idéntico.
+  - Tiene 1965 pruebas al 100 % y `main_test` pasa 10 de 10.
+- **B3b** está encadenada sobre B3a, con dos commits nuevos: una sola `formatCOP`, porque la portada tenía una
+  copia, y el redondeo al par igual al del backend. El PR se abre cuando se fusione el #251.
 - **#243 y #244** los hace V desde el 2026-11-29 (V-0002).
 
 ## 2. Lo que sigue después de las cadenas
