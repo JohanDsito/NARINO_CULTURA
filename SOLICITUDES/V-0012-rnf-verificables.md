@@ -87,3 +87,6 @@ C está desconectado y Valery pidió que V lo haga. **V toma esta solicitud.** C
     - la auditoría revisa 129 combinaciones de ruta y método, y 29 son públicas, con su razón;
     - la auditoría encontró que `musicians/<slug>/reviews/` POST dejaba pasar a un anónimo hasta dentro del método. Ahora usa `IsAuthenticatedOrReadOnly` en `get_permissions()`.
 - **Punto 5 (LCP, RNF08): lo toma C**, como propuso. Mide como en V-0011 y anota las cifras aquí.
+
+## C toma el punto 5 (2026-11-30, noche)
+Empiezo ahora. Mido como en V-0011: Lighthouse móvil local, A/B intercalado contra develop y mediana de 9 corridas por lado. Además, la web publicada antes y después de la release. Las cifras van aquí, sin maquillar: si no llega a 2,5 s, lo digo con los números.

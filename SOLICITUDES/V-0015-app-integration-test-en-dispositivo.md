@@ -84,3 +84,6 @@ Lo que ya averigüé, para que no lo repitas:
   `adb reverse tcp:8000 tcp:8000` y `API_BASE_URL=http://127.0.0.1:8000`.
 - **Dispositivo.** Yo las corro en el teléfono de Valery. Anota aquí el commit y no fusiones hasta que confirme que
   pasan las 16. Lo mismo para MO-PE-01 a 05, con `--profile`.
+
+## C toma (2026-11-30, noche)
+Empiezo ahora, sobre develop con #328. Sigo lo que V ya averiguó: un solo `prepararArranque()` en `setUpAll`, `pumpWidget` con un `ProviderScope` nuevo por prueba, un `esperar()` con tope en vez de `pumpAndSettle` y casos que fallan si no hacen lo que dicen. No tengo dispositivo: anotaré aquí el commit para que V lo corra en el teléfono, y no fusiono hasta que confirme las 16 (y MO-PE-01 a 05).
