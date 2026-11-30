@@ -53,7 +53,7 @@ export default function ArtistRoleSelectPage() {
 
   return (
     <div className="min-h-screen pt-16">
-      <main className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-6 py-12 md:px-10">
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-6 py-12 md:px-10">
         <section>
           <p className="text-sm font-medium text-text-secondary">Panel de artista</p>
           <h1 className="text-3xl font-semibold tracking-tight text-text-primary">
@@ -72,7 +72,7 @@ export default function ArtistRoleSelectPage() {
               onClick={() => saveDiscipline(key)}
               className="focus-visible:outline-none"
             >
-              <Card className="h-full cursor-pointer transition-all duration-200 hover:border-tierra hover:shadow-md hover:-translate-y-0.5">
+              <Card className="h-full cursor-pointer transition-interactiva duration-rapida hover:border-tierra hover:shadow-md hover:-translate-y-0.5">
                 <CardContent className="flex flex-col gap-4 p-6">
                   <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-tierra/10">
                     <Icon size={22} className="text-tierra" />
@@ -88,7 +88,7 @@ export default function ArtistRoleSelectPage() {
             </Link>
           ))}
         </div>
-      </main>
+      </div>
     </div>
   )
 }

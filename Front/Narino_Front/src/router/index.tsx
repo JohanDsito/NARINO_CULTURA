@@ -1,414 +1,362 @@
-import { Suspense, lazy, type ComponentType } from 'react'
-import { createBrowserRouter, Navigate } from 'react-router-dom'
+import type { ComponentType, ReactNode } from 'react'
+import { createBrowserRouter, Navigate, type RouteObject } from 'react-router-dom'
 
 import { AppLayout } from '@/components/layout/app-layout'
+import { ErrorRuta } from '@/components/layout/error-ruta'
 import { ProtectedRoute } from '@/components/auth/protected-route'
 import { PageLoader } from '@/components/layout/page-loader'
 import HomePage from '@/pages/home/HomePage'
 import { ANY_AUTH, ROLE } from '@/constants/roles'
+import { registrarRutas } from '@/router/precarga'
 
-function lazyPage<T extends { default: ComponentType }>(
-  importer: () => Promise<T>,
-  label?: string,
+/**
+ * Ruta perezosa del router de datos: la página anterior sigue en pantalla mientras llega el chunk de la nueva
+ * (no hay cargador a pantalla completa) y la barra de progreso de AppLayout avisa que algo carga.
+ */
+export function ruta(
+  importer: () => Promise<{ default: ComponentType }>,
+  envolver: (pagina: ReactNode) => ReactNode = (pagina) => pagina,
 ) {
-  const Component = lazy(importer)
-  return (
-    <Suspense fallback={<PageLoader fullPage label={label ?? 'Cargando…'} />}>
-      <Component />
-    </Suspense>
-  )
+  return async () => {
+    const { default: Pagina } = await importer()
+    return { element: envolver(<Pagina />) }
+  }
 }
 
-export const router = createBrowserRouter([
+export const routes: RouteObject[] = [
   {
     path: '/',
     element: <AppLayout />,
+    // Solo en la primera carga, si la URL de entrada es una ruta perezosa
+    hydrateFallbackElement: <PageLoader fullPage />,
     children: [
-      // ── Inicio ───────────────────────────────────────────────────────────
       {
-        index: true,
-        // La portada va en el paquete inicial: así no espera otra descarga después de arrancar (LCP)
-        element: <HomePage />,
-      },
+        // Ruta sin camino: sus errores (un chunk que no llega) se muestran dentro de AppLayout
+        errorElement: <ErrorRuta />,
+        children: [
+          // ── Inicio ───────────────────────────────────────────────────────
+          {
+            index: true,
+            // La portada va en el paquete inicial: así no espera otra descarga después de arrancar (LCP)
+            element: <HomePage />,
+          },
 
-      // ── Auth ─────────────────────────────────────────────────────────────
-      {
-        path: 'login',
-        element: lazyPage(() => import('@/pages/auth/LoginPage'), 'Cargando login…'),
-      },
-      {
-        path: 'register',
-        element: lazyPage(() => import('@/pages/auth/RegisterPage'), 'Cargando registro…'),
-      },
-      {
-        path: 'verify-email',
-        element: lazyPage(() => import('@/pages/auth/VerifyEmailPage'), 'Verificando correo…'),
-      },
-      {
-        path: 'forgot-password',
-        element: lazyPage(() => import('@/pages/auth/ForgotPasswordPage'), 'Cargando recuperación…'),
-      },
-      {
-        path: 'reset-password',
-        element: lazyPage(() => import('@/pages/auth/ResetPasswordPage'), 'Restableciendo contraseña…'),
-      },
+          // ── Auth ─────────────────────────────────────────────────────────
+          {
+            path: 'login',
+            lazy: ruta(() => import('@/pages/auth/LoginPage')),
+          },
+          {
+            path: 'register',
+            lazy: ruta(() => import('@/pages/auth/RegisterPage')),
+          },
+          {
+            path: 'verify-email',
+            lazy: ruta(() => import('@/pages/auth/VerifyEmailPage')),
+          },
+          {
+            path: 'forgot-password',
+            lazy: ruta(() => import('@/pages/auth/ForgotPasswordPage')),
+          },
+          {
+            path: 'reset-password',
+            lazy: ruta(() => import('@/pages/auth/ResetPasswordPage')),
+          },
 
-      {
-        path: 'app',
-        element: lazyPage(() => import('@/pages/app/AppDownloadPage'), 'Cargando…'),
-      },
-      {
-        path: 'privacidad',
-        element: lazyPage(() => import('@/pages/privacy/PrivacyPage'), 'Cargando política…'),
-      },
+          {
+            path: 'app',
+            lazy: ruta(() => import('@/pages/app/AppDownloadPage')),
+          },
+          {
+            path: 'privacidad',
+            lazy: ruta(() => import('@/pages/privacy/PrivacyPage')),
+          },
 
-      // ── Artistas ──────────────────────────────────────────────────────────
-      {
-        path: 'artists',
-        element: lazyPage(() => import('@/pages/artists/ArtistsPage'), 'Cargando artistas…'),
-      },
-      {
-        path: 'artists/:slug',
-        element: lazyPage(() => import('@/pages/artist/ArtistProfilePage'), 'Cargando perfil…'),
-      },
+          // ── Artistas ──────────────────────────────────────────────────────
+          {
+            path: 'artists',
+            lazy: ruta(() => import('@/pages/artists/ArtistsPage')),
+          },
+          {
+            path: 'artists/:slug',
+            lazy: ruta(() => import('@/pages/artist/ArtistProfilePage')),
+          },
 
-      // ── Obras ─────────────────────────────────────────────────────────────
-      {
-        path: 'artworks',
-        element: lazyPage(() => import('@/pages/artworks/ArtworksCatalogPage'), 'Cargando catálogo…'),
-      },
-      {
-        path: 'artworks/:id',
-        element: lazyPage(() => import('@/pages/artworks/ArtworkDetailPage'), 'Cargando obra…'),
-      },
+          // ── Obras ─────────────────────────────────────────────────────────
+          {
+            path: 'artworks',
+            lazy: ruta(() => import('@/pages/artworks/ArtworksCatalogPage')),
+          },
+          {
+            path: 'artworks/:id',
+            lazy: ruta(() => import('@/pages/artworks/ArtworkDetailPage')),
+          },
 
-      // ── Músicos ───────────────────────────────────────────────────────────
-      {
-        path: 'musicians',
-        element: lazyPage(() => import('@/pages/musicians/MusicianDirectoryPage'), 'Cargando músicos…'),
-      },
-      {
-        path: 'musicians/:slug',
-        element: lazyPage(() => import('@/pages/musicians/MusicianProfilePage'), 'Cargando perfil…'),
-      },
-      {
-        path: 'music-discovery',
-        element: lazyPage(() => import('@/pages/musicians/MusicDiscoveryPage'), 'Cargando descubrimiento…'),
-      },
+          // ── Músicos ───────────────────────────────────────────────────────
+          {
+            path: 'musicians',
+            lazy: ruta(() => import('@/pages/musicians/MusicianDirectoryPage')),
+          },
+          {
+            path: 'musicians/:slug',
+            lazy: ruta(() => import('@/pages/musicians/MusicianProfilePage')),
+          },
+          {
+            path: 'music-discovery',
+            lazy: ruta(() => import('@/pages/musicians/MusicDiscoveryPage')),
+          },
 
-      // ── Marketplace ───────────────────────────────────────────────────────
-      {
-        path: 'marketplace',
-        element: lazyPage(() => import('@/pages/marketplace/MarketplacePage'), 'Cargando marketplace…'),
-      },
+          // ── Marketplace ───────────────────────────────────────────────────
+          {
+            path: 'marketplace',
+            lazy: ruta(() => import('@/pages/marketplace/MarketplacePage')),
+          },
 
-      // ── Subastas ──────────────────────────────────────────────────────────
-      {
-        path: 'auctions',
-        element: lazyPage(() => import('@/pages/auctions/AuctionsPage'), 'Cargando subastas…'),
-      },
-      {
-        path: 'auctions/new',
-        element: (
-          <ProtectedRoute allowedRoles={[ROLE.artist]}>
-            {lazyPage(() => import('@/pages/auctions/AuctionFormPage'), 'Cargando…')}
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: 'auctions/history',
-        element: (
-          <ProtectedRoute allowedRoles={ANY_AUTH}>
-            {lazyPage(() => import('@/pages/auctions/AuctionHistoryPage'), 'Cargando tu historial…')}
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: 'auctions/:id/edit',
-        element: (
-          <ProtectedRoute allowedRoles={[ROLE.artist]}>
-            {lazyPage(() => import('@/pages/auctions/AuctionFormPage'), 'Cargando…')}
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: 'auctions/:id',
-        element: (
-          <ProtectedRoute allowedRoles={ANY_AUTH}>
-            {lazyPage(() => import('@/pages/auctions/AuctionRoomPage'), 'Entrando a la sala…')}
-          </ProtectedRoute>
-        ),
-      },
+          // ── Subastas ──────────────────────────────────────────────────────
+          {
+            path: 'auctions',
+            lazy: ruta(() => import('@/pages/auctions/AuctionsPage')),
+          },
+          {
+            path: 'auctions/new',
+            lazy: ruta(() => import('@/pages/auctions/AuctionFormPage'), (pagina) => (
+              <ProtectedRoute allowedRoles={[ROLE.artist]}>{pagina}</ProtectedRoute>
+            )),
+          },
+          {
+            path: 'auctions/history',
+            lazy: ruta(() => import('@/pages/auctions/AuctionHistoryPage'), (pagina) => (
+              <ProtectedRoute allowedRoles={ANY_AUTH}>{pagina}</ProtectedRoute>
+            )),
+          },
+          {
+            path: 'auctions/:id/edit',
+            lazy: ruta(() => import('@/pages/auctions/AuctionFormPage'), (pagina) => (
+              <ProtectedRoute allowedRoles={[ROLE.artist]}>{pagina}</ProtectedRoute>
+            )),
+          },
+          {
+            path: 'auctions/:id',
+            lazy: ruta(() => import('@/pages/auctions/AuctionRoomPage'), (pagina) => (
+              <ProtectedRoute allowedRoles={ANY_AUTH}>{pagina}</ProtectedRoute>
+            )),
+          },
 
-      // ── Eventos ───────────────────────────────────────────────────────────
-      {
-        path: 'events',
-        element: lazyPage(() => import('@/pages/events/EventsPage'), 'Cargando eventos…'),
-      },
-      {
-        path: 'events/:id',
-        element: lazyPage(() => import('@/pages/events/EventDetailPage'), 'Cargando evento…'),
-      },
+          // ── Eventos ───────────────────────────────────────────────────────
+          {
+            path: 'events',
+            lazy: ruta(() => import('@/pages/events/EventsPage')),
+          },
+          {
+            path: 'events/:id',
+            lazy: ruta(() => import('@/pages/events/EventDetailPage')),
+          },
 
-      // ── Rutas protegidas (cualquier usuario autenticado) ──────────────────
-      {
-        path: 'checkout',
-        element: (
-          <ProtectedRoute allowedRoles={ANY_AUTH}>
-            {lazyPage(() => import('@/pages/checkout/CheckoutPage'), 'Cargando checkout…')}
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: 'orders',
-        element: (
-          <ProtectedRoute allowedRoles={ANY_AUTH}>
-            {lazyPage(() => import('@/pages/user/OrdersPage'), 'Cargando pedidos…')}
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: 'orders/:id',
-        element: (
-          <ProtectedRoute allowedRoles={ANY_AUTH}>
-            {lazyPage(() => import('@/pages/user/OrderDetailPage'), 'Cargando pedido…')}
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: 'favorites',
-        element: (
-          <ProtectedRoute allowedRoles={ANY_AUTH}>
-            {lazyPage(() => import('@/pages/user/FavoritesPage'), 'Cargando favoritos…')}
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: 'notifications',
-        element: (
-          <ProtectedRoute allowedRoles={ANY_AUTH}>
-            {lazyPage(() => import('@/pages/user/NotificationsPage'), 'Cargando notificaciones…')}
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: 'profile',
-        element: (
-          <ProtectedRoute allowedRoles={ANY_AUTH}>
-            {lazyPage(() => import('@/pages/user/UserProfilePage'), 'Cargando perfil…')}
-          </ProtectedRoute>
-        ),
-      },
+          // ── Rutas protegidas (cualquier usuario autenticado) ──────────────
+          {
+            path: 'checkout',
+            lazy: ruta(() => import('@/pages/checkout/CheckoutPage'), (pagina) => (
+              <ProtectedRoute allowedRoles={ANY_AUTH}>{pagina}</ProtectedRoute>
+            )),
+          },
+          {
+            path: 'orders',
+            lazy: ruta(() => import('@/pages/user/OrdersPage'), (pagina) => (
+              <ProtectedRoute allowedRoles={ANY_AUTH}>{pagina}</ProtectedRoute>
+            )),
+          },
+          {
+            path: 'orders/:id',
+            lazy: ruta(() => import('@/pages/user/OrderDetailPage'), (pagina) => (
+              <ProtectedRoute allowedRoles={ANY_AUTH}>{pagina}</ProtectedRoute>
+            )),
+          },
+          {
+            path: 'favorites',
+            lazy: ruta(() => import('@/pages/user/FavoritesPage'), (pagina) => (
+              <ProtectedRoute allowedRoles={ANY_AUTH}>{pagina}</ProtectedRoute>
+            )),
+          },
+          {
+            path: 'notifications',
+            lazy: ruta(() => import('@/pages/user/NotificationsPage'), (pagina) => (
+              <ProtectedRoute allowedRoles={ANY_AUTH}>{pagina}</ProtectedRoute>
+            )),
+          },
+          {
+            path: 'profile',
+            lazy: ruta(() => import('@/pages/user/UserProfilePage'), (pagina) => (
+              <ProtectedRoute allowedRoles={ANY_AUTH}>{pagina}</ProtectedRoute>
+            )),
+          },
 
-      // ── Pagos ─────────────────────────────────────────────────────────────
-      {
-        path: 'payment/success',
-        element: (
-          <ProtectedRoute allowedRoles={ANY_AUTH}>
-            {lazyPage(() => import('@/pages/payment/PaymentSuccessPage'))}
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: 'payment/pending',
-        element: (
-          <ProtectedRoute allowedRoles={ANY_AUTH}>
-            {lazyPage(() => import('@/pages/payment/PaymentPendingPage'))}
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: 'payment/declined',
-        element: (
-          <ProtectedRoute allowedRoles={ANY_AUTH}>
-            {lazyPage(() => import('@/pages/payment/PaymentDeclinedPage'))}
-          </ProtectedRoute>
-        ),
-      },
+          // ── Pagos ─────────────────────────────────────────────────────────
+          {
+            path: 'payment/success',
+            lazy: ruta(() => import('@/pages/payment/PaymentSuccessPage'), (pagina) => (
+              <ProtectedRoute allowedRoles={ANY_AUTH}>{pagina}</ProtectedRoute>
+            )),
+          },
+          {
+            path: 'payment/pending',
+            lazy: ruta(() => import('@/pages/payment/PaymentPendingPage'), (pagina) => (
+              <ProtectedRoute allowedRoles={ANY_AUTH}>{pagina}</ProtectedRoute>
+            )),
+          },
+          {
+            path: 'payment/declined',
+            lazy: ruta(() => import('@/pages/payment/PaymentDeclinedPage'), (pagina) => (
+              <ProtectedRoute allowedRoles={ANY_AUTH}>{pagina}</ProtectedRoute>
+            )),
+          },
 
-      // ── Dashboard del artista ─────────────────────────────────────────────
-      {
-        path: 'dashboard',
-        element: (
-          <ProtectedRoute allowedRoles={[ROLE.artist]}>
-            {lazyPage(() => import('@/pages/artist/ArtistRoleSelectPage'), 'Cargando panel…')}
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: 'dashboard/profile',
-        element: (
-          <ProtectedRoute allowedRoles={[ROLE.artist]}>
-            {lazyPage(() => import('@/pages/artist/ArtistDashboardPage'), 'Cargando dashboard…')}
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: 'dashboard/artworks',
-        element: (
-          <ProtectedRoute allowedRoles={[ROLE.artist]}>
-            {lazyPage(() => import('@/pages/artist/ArtistArtworksPage'), 'Cargando mis obras…')}
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: 'dashboard/artworks/new',
-        element: (
-          <ProtectedRoute allowedRoles={[ROLE.artist]}>
-            {lazyPage(() => import('@/pages/artist/ArtworkCreatePage'), 'Cargando nueva obra…')}
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: 'dashboard/artworks/:id/edit',
-        element: (
-          <ProtectedRoute allowedRoles={[ROLE.artist]}>
-            {lazyPage(() => import('@/pages/artist/ArtworkEditPage'), 'Cargando edición…')}
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: 'dashboard/sales',
-        element: (
-          <ProtectedRoute allowedRoles={[ROLE.artist]}>
-            {lazyPage(() => import('@/pages/artist/ArtistAnalyticsPage'), 'Cargando analítica…')}
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: 'dashboard/analytics',
-        element: (
-          <ProtectedRoute allowedRoles={[ROLE.artist]}>
-            {lazyPage(() => import('@/pages/artist/ArtistAnalyticsPage'), 'Cargando analítica…')}
-          </ProtectedRoute>
-        ),
-      },
+          // ── Dashboard del artista ─────────────────────────────────────────
+          {
+            path: 'dashboard',
+            lazy: ruta(() => import('@/pages/artist/ArtistRoleSelectPage'), (pagina) => (
+              <ProtectedRoute allowedRoles={[ROLE.artist]}>{pagina}</ProtectedRoute>
+            )),
+          },
+          {
+            path: 'dashboard/profile',
+            lazy: ruta(() => import('@/pages/artist/ArtistDashboardPage'), (pagina) => (
+              <ProtectedRoute allowedRoles={[ROLE.artist]}>{pagina}</ProtectedRoute>
+            )),
+          },
+          {
+            path: 'dashboard/artworks',
+            lazy: ruta(() => import('@/pages/artist/ArtistArtworksPage'), (pagina) => (
+              <ProtectedRoute allowedRoles={[ROLE.artist]}>{pagina}</ProtectedRoute>
+            )),
+          },
+          {
+            path: 'dashboard/artworks/new',
+            lazy: ruta(() => import('@/pages/artist/ArtworkCreatePage'), (pagina) => (
+              <ProtectedRoute allowedRoles={[ROLE.artist]}>{pagina}</ProtectedRoute>
+            )),
+          },
+          {
+            path: 'dashboard/artworks/:id/edit',
+            lazy: ruta(() => import('@/pages/artist/ArtworkEditPage'), (pagina) => (
+              <ProtectedRoute allowedRoles={[ROLE.artist]}>{pagina}</ProtectedRoute>
+            )),
+          },
+          {
+            path: 'dashboard/sales',
+            lazy: ruta(() => import('@/pages/artist/ArtistAnalyticsPage'), (pagina) => (
+              <ProtectedRoute allowedRoles={[ROLE.artist]}>{pagina}</ProtectedRoute>
+            )),
+          },
+          {
+            path: 'dashboard/analytics',
+            lazy: ruta(() => import('@/pages/artist/ArtistAnalyticsPage'), (pagina) => (
+              <ProtectedRoute allowedRoles={[ROLE.artist]}>{pagina}</ProtectedRoute>
+            )),
+          },
 
-      // ── Crear evento (artista / músico) ───────────────────────────────────
-      {
-        path: 'dashboard/events/new',
-        element: (
-          <ProtectedRoute allowedRoles={[ROLE.artist]}>
-            {lazyPage(() => import('@/pages/events/ArtistEventCreatePage'), 'Cargando formulario…')}
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: 'dashboard/events/:id/edit',
-        element: (
-          <ProtectedRoute allowedRoles={[ROLE.artist]}>
-            {lazyPage(() => import('@/pages/events/ArtistEventCreatePage'), 'Cargando formulario…')}
-          </ProtectedRoute>
-        ),
-      },
+          // ── Crear evento (artista / músico) ───────────────────────────────
+          {
+            path: 'dashboard/events/new',
+            lazy: ruta(() => import('@/pages/events/ArtistEventCreatePage'), (pagina) => (
+              <ProtectedRoute allowedRoles={[ROLE.artist]}>{pagina}</ProtectedRoute>
+            )),
+          },
+          {
+            path: 'dashboard/events/:id/edit',
+            lazy: ruta(() => import('@/pages/events/ArtistEventCreatePage'), (pagina) => (
+              <ProtectedRoute allowedRoles={[ROLE.artist]}>{pagina}</ProtectedRoute>
+            )),
+          },
 
-      {
-        path: 'dashboard/portfolio',
-        element: (
-          <ProtectedRoute allowedRoles={[ROLE.artist]}>
-            {lazyPage(() => import('@/pages/artist/ArtistPortfolioPage'), 'Cargando fotos y videos…')}
-          </ProtectedRoute>
-        ),
-      },
+          {
+            path: 'dashboard/portfolio',
+            lazy: ruta(() => import('@/pages/artist/ArtistPortfolioPage'), (pagina) => (
+              <ProtectedRoute allowedRoles={[ROLE.artist]}>{pagina}</ProtectedRoute>
+            )),
+          },
 
-      // ── Dashboard del músico ──────────────────────────────────────────────
-      {
-        path: 'dashboard/musician/profile',
-        element: (
-          <ProtectedRoute allowedRoles={[ROLE.artist]}>
-            {lazyPage(() => import('@/pages/musicians/MusicianDashboardPage'), 'Cargando panel musical…')}
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: 'dashboard/musician/works',
-        element: (
-          <ProtectedRoute allowedRoles={[ROLE.artist]}>
-            {lazyPage(() => import('@/pages/musicians/MusicianWorksPage'), 'Cargando obras…')}
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: 'dashboard/musician/works/new',
-        element: (
-          <ProtectedRoute allowedRoles={[ROLE.artist]}>
-            {lazyPage(() => import('@/pages/musicians/MusicianWorkCreatePage'), 'Cargando formulario…')}
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: 'dashboard/musician/works/:id/edit',
-        element: (
-          <ProtectedRoute allowedRoles={[ROLE.artist]}>
-            {lazyPage(() => import('@/pages/musicians/MusicianWorkEditPage'), 'Cargando edición…')}
-          </ProtectedRoute>
-        ),
-      },
+          // ── Dashboard del músico ──────────────────────────────────────────
+          {
+            path: 'dashboard/musician/profile',
+            lazy: ruta(() => import('@/pages/musicians/MusicianDashboardPage'), (pagina) => (
+              <ProtectedRoute allowedRoles={[ROLE.artist]}>{pagina}</ProtectedRoute>
+            )),
+          },
+          {
+            path: 'dashboard/musician/works',
+            lazy: ruta(() => import('@/pages/musicians/MusicianWorksPage'), (pagina) => (
+              <ProtectedRoute allowedRoles={[ROLE.artist]}>{pagina}</ProtectedRoute>
+            )),
+          },
+          {
+            path: 'dashboard/musician/works/new',
+            lazy: ruta(() => import('@/pages/musicians/MusicianWorkCreatePage'), (pagina) => (
+              <ProtectedRoute allowedRoles={[ROLE.artist]}>{pagina}</ProtectedRoute>
+            )),
+          },
+          {
+            path: 'dashboard/musician/works/:id/edit',
+            lazy: ruta(() => import('@/pages/musicians/MusicianWorkEditPage'), (pagina) => (
+              <ProtectedRoute allowedRoles={[ROLE.artist]}>{pagina}</ProtectedRoute>
+            )),
+          },
 
-      // ── Admin ─────────────────────────────────────────────────────────────
-      {
-        path: 'admin',
-        element: <Navigate to="/admin/dashboard" replace />,
-      },
-      {
-        path: 'admin/dashboard',
-        element: (
-          <ProtectedRoute allowedRoles={[ROLE.admin]}>
-            {lazyPage(() => import('@/pages/admin/AdminDashboardPage'), 'Cargando admin…')}
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: 'admin/users',
-        element: (
-          <ProtectedRoute allowedRoles={[ROLE.admin]}>
-            {lazyPage(() => import('@/pages/admin/AdminUsersPage'), 'Cargando usuarios…')}
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: 'admin/artworks',
-        element: (
-          <ProtectedRoute allowedRoles={[ROLE.admin]}>
-            {lazyPage(() => import('@/pages/admin/AdminArtworksPage'), 'Cargando moderación…')}
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: 'admin/notifications',
-        element: (
-          <ProtectedRoute allowedRoles={[ROLE.admin]}>
-            {lazyPage(() => import('@/pages/admin/AdminNotificationsLogPage'), 'Cargando registro de avisos…')}
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: 'admin/events',
-        element: (
-          <ProtectedRoute allowedRoles={[ROLE.admin]}>
-            {lazyPage(() => import('@/pages/admin/AdminEventsPage'), 'Cargando eventos…')}
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: 'admin/auctions',
-        element: (
-          <ProtectedRoute allowedRoles={[ROLE.admin]}>
-            {lazyPage(() => import('@/pages/admin/AdminAuctionsPage'), 'Cargando subastas…')}
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: 'admin/transactions',
-        element: (
-          <ProtectedRoute allowedRoles={[ROLE.admin]}>
-            {lazyPage(() => import('@/pages/admin/AdminTransactionsPage'), 'Cargando transacciones…')}
-          </ProtectedRoute>
-        ),
-      },
+          // ── Admin ─────────────────────────────────────────────────────────
+          {
+            path: 'admin',
+            element: <Navigate to="/admin/dashboard" replace />,
+          },
+          {
+            path: 'admin/dashboard',
+            lazy: ruta(() => import('@/pages/admin/AdminDashboardPage'), (pagina) => (
+              <ProtectedRoute allowedRoles={[ROLE.admin]}>{pagina}</ProtectedRoute>
+            )),
+          },
+          {
+            path: 'admin/users',
+            lazy: ruta(() => import('@/pages/admin/AdminUsersPage'), (pagina) => (
+              <ProtectedRoute allowedRoles={[ROLE.admin]}>{pagina}</ProtectedRoute>
+            )),
+          },
+          {
+            path: 'admin/artworks',
+            lazy: ruta(() => import('@/pages/admin/AdminArtworksPage'), (pagina) => (
+              <ProtectedRoute allowedRoles={[ROLE.admin]}>{pagina}</ProtectedRoute>
+            )),
+          },
+          {
+            path: 'admin/notifications',
+            lazy: ruta(() => import('@/pages/admin/AdminNotificationsLogPage'), (pagina) => (
+              <ProtectedRoute allowedRoles={[ROLE.admin]}>{pagina}</ProtectedRoute>
+            )),
+          },
+          {
+            path: 'admin/events',
+            lazy: ruta(() => import('@/pages/admin/AdminEventsPage'), (pagina) => (
+              <ProtectedRoute allowedRoles={[ROLE.admin]}>{pagina}</ProtectedRoute>
+            )),
+          },
+          {
+            path: 'admin/auctions',
+            lazy: ruta(() => import('@/pages/admin/AdminAuctionsPage'), (pagina) => (
+              <ProtectedRoute allowedRoles={[ROLE.admin]}>{pagina}</ProtectedRoute>
+            )),
+          },
+          {
+            path: 'admin/transactions',
+            lazy: ruta(() => import('@/pages/admin/AdminTransactionsPage'), (pagina) => (
+              <ProtectedRoute allowedRoles={[ROLE.admin]}>{pagina}</ProtectedRoute>
+            )),
+          },
 
-      // ── 404 ───────────────────────────────────────────────────────────────
-      { path: '*', element: lazyPage(() => import('@/pages/not-found/NotFoundPage')) },
+          // ── 404 ───────────────────────────────────────────────────────────
+          { path: '*', lazy: ruta(() => import('@/pages/not-found/NotFoundPage')) },
+        ],
+      },
     ],
   },
-])
+]
+
+registrarRutas(routes)
+
+export const router = createBrowserRouter(routes)

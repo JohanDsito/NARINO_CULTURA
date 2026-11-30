@@ -1,5 +1,8 @@
+import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { FaFacebookF, FaInstagram, FaTiktok } from 'react-icons/fa'
+
+import { usePrecargaVisible } from '@/components/layout/precarga-visible'
 
 const socialLinks = [
   {
@@ -20,6 +23,8 @@ const socialLinks = [
 ]
 
 export function Footer() {
+  const enlaces = useRef<HTMLElement>(null)
+  usePrecargaVisible(enlaces)
   return (
     <footer className="nc-glass relative mt-auto border-t border-border">
       {/* Serpentina: el detalle de color del carnaval */}
@@ -36,6 +41,7 @@ export function Footer() {
           </div>
 
           <nav
+            ref={enlaces}
             className="flex flex-wrap gap-x-4 gap-y-2 text-sm"
             aria-label="Enlaces del sitio"
           >

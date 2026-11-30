@@ -59,7 +59,7 @@ export function MusicalWorkEditor({
 
   return (
     <div className="min-h-screen pt-16">
-      <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-6 py-8 md:px-10">
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-6 py-8 md:px-10">
         <section className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="text-sm font-medium text-text-secondary">Panel del músico</p>
@@ -159,7 +159,7 @@ export function MusicalWorkEditor({
             </form>
           </CardContent>
         </Card>
-      </main>
+      </div>
     </div>
   )
 }

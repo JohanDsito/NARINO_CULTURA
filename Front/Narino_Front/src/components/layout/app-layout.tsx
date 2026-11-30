@@ -1,17 +1,29 @@
-import { Outlet } from 'react-router-dom'
+import { Outlet, ScrollRestoration } from 'react-router-dom'
 
 import { Navbar } from '@/components/layout/navbar'
 import { Footer } from '@/components/layout/footer'
 import { ErrorBoundary } from '@/components/layout/error-boundary'
 import { ChatbotWidget } from '@/components/ai/chatbot-widget'
+import { BarraProgreso } from '@/components/layout/barra-progreso'
+import { TransicionRuta } from '@/components/layout/transicion-ruta'
+import { usePrecargaAlIntentar } from '@/components/layout/precarga-al-intentar'
 
 export function AppLayout() {
+  usePrecargaAlIntentar()
   return (
     <div className="flex min-h-screen flex-col">
+      {/* Cada página nueva empieza arriba, de un salto (sin desplazamiento suave), y al volver atrás recupera su
+          posición */}
+      <ScrollRestoration />
+      <BarraProgreso />
       <Navbar />
-      <main className="flex-1">
+      {/* El encabezado es fijo y cada página ya deja su espacio arriba: main reserva una pantalla entera para que el
+          pie nunca suba mientras llega el contenido */}
+      <main className="min-h-[100dvh] flex-1">
         <ErrorBoundary>
-          <Outlet />
+          <TransicionRuta>
+            <Outlet />
+          </TransicionRuta>
         </ErrorBoundary>
       </main>
       <Footer />
@@ -19,4 +31,3 @@ export function AppLayout() {
     </div>
   )
 }
-

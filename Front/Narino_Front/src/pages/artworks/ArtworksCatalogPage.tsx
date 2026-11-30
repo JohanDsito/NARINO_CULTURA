@@ -7,6 +7,7 @@ import { CatalogFilters, type CatalogFilterValues } from '@/components/artworks/
 import { Pager } from '@/components/data'
 import { PageShell } from '@/components/layout/page-shell'
 import { rememberCategory } from '@/utils/recentCategories'
+import { Escalonado } from '@/components/layout/escalonado'
 
 const NO_FILTERS: CatalogFilterValues = { ordering: '-created_at', technique: '', priceMin: '', priceMax: '' }
 
@@ -77,7 +78,7 @@ export default function ArtworksCatalogPage() {
         subtitle="Arte nariñense disponible para adquirir o subastar"
       />
 
-      <main className="mx-auto max-w-6xl px-6 py-8">
+      <div className="mx-auto max-w-6xl px-6 py-8">
         {/* Filtros */}
         <div className="flex flex-col sm:flex-row gap-4 mb-4">
           <div className="relative flex-1">
@@ -136,14 +137,14 @@ export default function ArtworksCatalogPage() {
             <p className="font-body text-sm">No se encontraron obras con esos filtros.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          <Escalonado className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
             {artworks.map((artwork) => <ArtworkCard key={artwork.id} artwork={artwork} />)}
-          </div>
+          </Escalonado>
         )}
 
         {/* Paginación */}
         <Pager page={page} hasPrev={hasPrev} hasNext={hasNext} onChange={setPage} />
-      </main>
+      </div>
     </div>
   )
 }

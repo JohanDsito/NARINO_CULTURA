@@ -9,7 +9,7 @@ import { eventsApi } from '@/api/events.api'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import { PageLoader } from '@/components/layout/page-loader'
+import { EventDetailSkeleton } from '@/components/layout/skeletons/event-detail-skeleton'
 import { useAuthStore } from '@/store/authStore'
 import { ROUTES } from '@/constants/routes'
 import { getApiErrorMessage } from '@/utils/apiError'
@@ -70,7 +70,7 @@ export default function EventDetailPage() {
     },
   })
 
-  if (isLoading) return <PageLoader fullPage label="Cargando evento…" />
+  if (isLoading) return <EventDetailSkeleton label="Cargando evento…" />
 
   if (isError || !event) {
     return (

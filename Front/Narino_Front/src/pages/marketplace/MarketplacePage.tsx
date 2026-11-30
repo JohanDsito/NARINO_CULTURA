@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge'
 import { AUCTION_STATUS } from '@/constants/labels'
 import { ROUTES } from '@/constants/routes'
 import { formatCurrency } from '@/utils'
+import { Escalonado } from '@/components/layout/escalonado'
 
 export default function MarketplacePage() {
   const { data: artworksData } = useQuery({
@@ -42,16 +43,17 @@ export default function MarketplacePage() {
             Adquiere obras originales directamente de artistas locales o participa en subastas exclusivas.
           </p>
           <div className="flex flex-wrap gap-3 justify-center">
-            <Link to={ROUTES.ARTWORKS}>
-              <Button variant="primary" className="gap-2">
+            {/* Enlaces con forma de botón: un <button> dentro de un <a> no es HTML válido */}
+            <Button asChild variant="primary" className="gap-2">
+              <Link to={ROUTES.ARTWORKS}>
                 <ShoppingBag size={18} /> Ver catálogo completo
-              </Button>
-            </Link>
-            <Link to={ROUTES.AUCTIONS}>
-              <Button variant="secondary" className="gap-2">
+              </Link>
+            </Button>
+            <Button asChild variant="secondary" className="gap-2">
+              <Link to={ROUTES.AUCTIONS}>
                 <Gavel size={18} /> Subastas activas
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>
@@ -83,7 +85,7 @@ export default function MarketplacePage() {
               Ver todas →
             </Link>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <Escalonado className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {featuredArtworks.map((artwork) => {
               const mainImage =
                 artwork.main_image_url ||
@@ -111,7 +113,7 @@ export default function MarketplacePage() {
                 </Link>
               )
             })}
-          </div>
+          </Escalonado>
         </section>
       )}
 

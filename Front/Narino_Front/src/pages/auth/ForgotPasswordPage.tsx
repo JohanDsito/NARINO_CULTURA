@@ -13,7 +13,7 @@ export default function ForgotPasswordPage() {
     >
       <Card className="mx-auto max-w-xl">
         <CardHeader>
-          <CardTitle>Recuperación</CardTitle>
+          <CardTitle nivel={2}>Recuperación</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <ForgotPasswordForm />

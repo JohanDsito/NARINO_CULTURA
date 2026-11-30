@@ -6,8 +6,9 @@ export function Card({ className, children, ...props }: HTMLAttributes<HTMLDivEl
     <div
       className={cn(
         'nc-card bg-bg-card border border-border rounded-card p-5 md:p-6',
-        'transition-all duration-[350ms] ease-smooth',
-        'hover:-translate-y-1 hover:shadow-card',
+        // Se eleva al pasar el cursor; solo transform y sombra (V-0011)
+        'transition-interactiva duration-base ease-smooth',
+        'hover:-translate-y-1 hover:shadow-card motion-reduce:hover:translate-y-0',
         className
       )}
       {...props}
@@ -25,11 +26,21 @@ export function CardHeader({ className, children, ...props }: HTMLAttributes<HTM
   )
 }
 
-export function CardTitle({ className, children, ...props }: HTMLAttributes<HTMLHeadingElement>) {
+/**
+ * Título de la tarjeta. Por defecto es un `h3`; si la tarjeta va justo bajo el `h1` de la página, usa `nivel={2}`
+ * para no saltar niveles de título (WCAG 1.3.1).
+ */
+export function CardTitle({
+  className,
+  children,
+  nivel = 3,
+  ...props
+}: HTMLAttributes<HTMLHeadingElement> & { nivel?: 2 | 3 }) {
+  const Etiqueta = nivel === 2 ? 'h2' : 'h3'
   return (
-    <h3 className={cn('text-2xl font-bold leading-none', className)} {...props}>
+    <Etiqueta className={cn('text-2xl font-bold leading-none', className)} {...props}>
       {children}
-    </h3>
+    </Etiqueta>
   )
 }
 

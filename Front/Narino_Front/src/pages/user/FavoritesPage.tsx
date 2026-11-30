@@ -18,7 +18,7 @@ export default function FavoritesPage() {
     <div className="min-h-screen pt-16">
       <PageShell eyebrow="Tu colección" accent="magenta" title="Mis favoritos" subtitle="Las obras que guardaste para ver después" />
 
-      <main className="mx-auto max-w-6xl px-6 py-8">
+      <div className="mx-auto max-w-6xl px-6 py-8">
         {isLoading ? (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-hidden>
             {Array.from({ length: 3 }).map((_, i) => (
@@ -107,7 +107,7 @@ export default function FavoritesPage() {
             ))}
           </ul>
         )}
-      </main>
+      </div>
     </div>
   )
 }

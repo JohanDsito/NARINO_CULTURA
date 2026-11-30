@@ -1,13 +1,11 @@
-import { cn } from '@/utils'
+import { Hueso } from '@/components/layout/page-loader'
 
 interface SkeletonProps {
   className?: string
 }
 
 export function Skeleton({ className }: SkeletonProps) {
-  return (
-    <div className={cn('animate-pulse rounded-md bg-bg-subtle', className)} />
-  )
+  return <Hueso className={className} />
 }
 
 export function ArtworkCardSkeleton() {

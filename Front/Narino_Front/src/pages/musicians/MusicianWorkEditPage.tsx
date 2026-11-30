@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
 import { getMusicalWork, updateMusicalWork } from '@/api/musicians.api'
-import { PageLoader } from '@/components/layout/page-loader'
+import { FormSkeleton } from '@/components/layout/skeletons/form-skeleton'
 import { MusicalWorkEditor } from '@/components/musician/musical-work-editor'
 import { formFromWork, toUpdatePayload, type WorkForm } from '@/components/musician/musical-work-form'
 import { ROUTES } from '@/constants/routes'
@@ -32,7 +32,7 @@ export default function MusicianWorkEditPage() {
     },
   })
 
-  if (isLoading) return <PageLoader label="Cargando obra..." />
+  if (isLoading) return <FormSkeleton label="Cargando obra..." />
 
   if (isError || !work) {
     return (

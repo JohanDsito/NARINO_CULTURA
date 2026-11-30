@@ -88,7 +88,7 @@ export function ConfirmDialog({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 motion-safe:animate-fundido">
       <form
         ref={dialogRef}
         role="alertdialog"
@@ -96,7 +96,7 @@ export function ConfirmDialog({
         aria-labelledby={titleId}
         aria-describedby={description ? descId : undefined}
         onSubmit={submit}
-        className="nc-card w-full max-w-md space-y-4 rounded-card border border-border bg-bg-card p-6 text-text-primary shadow-xl"
+        className="nc-card w-full max-w-md space-y-4 rounded-card border border-border bg-bg-card p-6 text-text-primary shadow-xl motion-safe:animate-escalar"
       >
         <h2 id={titleId} className="font-display text-[18px] font-bold">
           {title}

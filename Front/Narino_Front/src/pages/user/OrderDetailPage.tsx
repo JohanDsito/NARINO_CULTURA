@@ -6,7 +6,7 @@ import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
 
 import { getOrder } from '@/api/marketplace.api'
-import { PageLoader } from '@/components/layout/page-loader'
+import { OrderDetailSkeleton } from '@/components/layout/skeletons/order-detail-skeleton'
 import { PageShell } from '@/components/layout/page-shell'
 import { OrderBadges } from '@/components/orders/order-badges'
 import { OrderPaymentSection } from '@/components/orders/order-payment-section'
@@ -40,7 +40,7 @@ export default function OrderDetailPage() {
   // Hora de referencia para el plazo, tomada al abrir la página (el render debe ser puro)
   const [now] = useState(() => Date.now())
 
-  if (isLoading) return <PageLoader fullPage label="Cargando pedido…" />
+  if (isLoading) return <OrderDetailSkeleton label="Cargando pedido…" />
 
   if (isError) {
     return (
@@ -72,7 +72,7 @@ export default function OrderDetailPage() {
         subtitle={`Creada el ${format(new Date(order.created_at), "d 'de' MMMM yyyy", { locale: es })}`}
       />
 
-      <main className="mx-auto max-w-4xl px-6 py-8 space-y-6">
+      <div className="mx-auto max-w-4xl px-6 py-8 space-y-6">
         <BackToOrders />
 
         <Card className="p-5">
@@ -143,7 +143,7 @@ export default function OrderDetailPage() {
             </div>
           </Card>
         </section>
-      </main>
+      </div>
     </div>
   )
 }

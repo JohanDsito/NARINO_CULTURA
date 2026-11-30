@@ -5,6 +5,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.utils import timezone
 from rest_framework import serializers
 from rest_framework.exceptions import APIException
+from rest_framework.validators import UniqueValidator
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.users.models import User
@@ -26,9 +27,17 @@ class EmailNotVerifiedError(APIException):
 PRIVACY_REQUIRED_MESSAGE = "Actualiza la app para registrarte: falta aceptar la política de privacidad."
 LAST_NAME_REQUIRED_MESSAGE = "Actualiza la app para registrarte: falta el apellido."
 FIRST_NAME_REQUIRED_MESSAGE = "Actualiza la app para registrarte: falta el nombre."
+# Mismo texto que el panel de administración y que muestran la web y la app. Sin esto, la restricción `unique` del
+# modelo devolvía el mensaje por defecto de Django: «Ya existe un/a user con este/a email».
+EMAIL_IN_USE_MESSAGE = "Ya existe un usuario con este correo."
 
 
 class RegisterSerializer(serializers.ModelSerializer):
+    # Sin distinguir mayúsculas: «Ana@x.co» y «ana@x.co» son la misma persona
+    email = serializers.EmailField(
+        max_length=254,
+        validators=[UniqueValidator(queryset=User.objects.all(), lookup="iexact", message=EMAIL_IN_USE_MESSAGE)],
+    )
     password = serializers.CharField(write_only=True)
     # Nombre y apellido: obligatorios y de 2 caracteres como mínimo. Las apps que no los envían reciben el aviso
     # de actualizar, igual que con la política de privacidad

@@ -61,7 +61,7 @@ class NcColors extends ThemeExtension<NcColors> {
         fill: azul,
         onFill: onAzul,
         ink: azul,
-        tint: azul.withValues(alpha: isDark ? 0.14 : 0.10),
+        tint: azul.withValues(alpha: isDark ? 0.14 : 0.08),
       );
 
   // ── Atajos (relleno neón) — para decoración, rellenos y bordes ──
@@ -220,7 +220,7 @@ class NcColors extends ThemeExtension<NcColors> {
       fill: AppColors.tomate,
       onFill: Colors.black,
       ink: AppColors.tomateInk,
-      tint: Color(0x1AFF3300),
+      tint: Color(0x14FF3300),
     ),
     naranjaA: NcAccent(
       fill: AppColors.naranjaNeon,

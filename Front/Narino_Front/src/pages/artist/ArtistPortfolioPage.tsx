@@ -13,7 +13,7 @@ import {
   type PortfolioItem,
   type PortfolioItemPayload,
 } from '@/api/portfolio.api'
-import { PageLoader } from '@/components/layout/page-loader'
+import { MediaGridSkeleton } from '@/components/layout/skeletons/media-grid-skeleton'
 import { PortfolioItemCard } from '@/components/portfolio/portfolio-item-card'
 import { PortfolioUploadForm } from '@/components/portfolio/portfolio-upload-form'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -79,7 +79,7 @@ export default function ArtistPortfolioPage() {
 
   return (
     <div className="min-h-screen pt-16">
-      <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-6 py-8 md:px-10">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-6 py-8 md:px-10">
         <Link to={ROUTES.DASHBOARD.PROFILE} className="flex items-center gap-1.5 text-sm text-text-muted no-underline">
           <ArrowLeft size={14} aria-hidden /> Volver al panel
         </Link>
@@ -97,7 +97,7 @@ export default function ArtistPortfolioPage() {
         />
 
         {isLoading ? (
-          <PageLoader label="Cargando tus fotos y videos…" />
+          <MediaGridSkeleton label="Cargando tus fotos y videos…" />
         ) : isError ? (
           <p className="text-sm text-error">No pudimos cargar tus fotos y videos. Recarga la página.</p>
         ) : items.length === 0 ? (
@@ -121,7 +121,7 @@ export default function ArtistPortfolioPage() {
             ))}
           </div>
         )}
-      </main>
+      </div>
 
       <ConfirmDialog
         open={toDelete !== null}

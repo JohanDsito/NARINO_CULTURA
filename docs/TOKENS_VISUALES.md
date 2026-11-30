@@ -43,8 +43,8 @@ La tinta es el color para texto; el relleno es para botones, chips activos e ins
 
 | Uso | Variable web | Claro | Oscuro |
 |---|---|---|---|
-| Azul, tinte | `--azul-tint` | `rgba(0, 85, 255, 0.10)` | `rgba(0, 229, 255, 0.14)` |
-| Tomate, tinte | `--tomate-tint` | `rgba(255, 51, 0, 0.10)` | `rgba(255, 51, 0, 0.16)` |
+| Azul, tinte | `--azul-tint` | `rgba(0, 85, 255, 0.08)` | `rgba(0, 229, 255, 0.14)` |
+| Tomate, tinte | `--tomate-tint` | `rgba(255, 51, 0, 0.08)` | `rgba(255, 51, 0, 0.16)` |
 | Naranja, tinte | `--naranja-tint` | `rgba(255, 102, 0, 0.10)` | `rgba(255, 102, 0, 0.16)` |
 | Oro, tinte | `--oro-tint` | `rgba(212, 175, 55, 0.12)` | `rgba(212, 175, 55, 0.16)` |
 | Magenta, tinte | `--magenta-tint` | `rgba(229, 0, 80, 0.10)` | `rgba(255, 0, 85, 0.16)` |

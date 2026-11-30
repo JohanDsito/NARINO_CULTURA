@@ -54,7 +54,7 @@ export default function AdminAuctionsPage() {
     <div className="min-h-screen pt-16">
       <PageShell title="Gestión de Subastas" subtitle="Aprueba o rechaza las subastas propuestas por los artistas" />
 
-      <main className="mx-auto max-w-6xl space-y-10 px-6 py-8">
+      <div className="mx-auto max-w-6xl space-y-10 px-6 py-8">
         <section>
           <div className="mb-4 flex items-center gap-2">
             <Gavel size={18} className="text-oro" />
@@ -134,7 +134,7 @@ export default function AdminAuctionsPage() {
             </div>
           )}
         </section>
-      </main>
+      </div>
     </div>
   )
 }
