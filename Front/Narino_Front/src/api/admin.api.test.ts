@@ -18,6 +18,14 @@ describe('admin.api usuarios', () => {
     expect(mockedAxios.get).toHaveBeenCalledWith('/api/v1/admin/users/', { params: {} })
   })
 
+  it('la búsqueda viaja recortada y no viaja si solo tiene espacios', async () => {
+    mockedAxios.get.mockResolvedValue({ data: [] })
+    await listAdminUsers({ search: '  ana pérez  ' })
+    expect(mockedAxios.get).toHaveBeenLastCalledWith('/api/v1/admin/users/', { params: { search: 'ana pérez' } })
+    await listAdminUsers({ search: '   ' })
+    expect(mockedAxios.get).toHaveBeenLastCalledWith('/api/v1/admin/users/', { params: {} })
+  })
+
   it('traduce los filtros de rol y estado a los parámetros del backend', async () => {
     mockedAxios.get.mockResolvedValueOnce({
       data: [{ id: 'u1', email: 'a@test.com', first_name: 'A', last_name: 'B', role: 'ARTISTA', is_active: false }],

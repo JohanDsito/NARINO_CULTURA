@@ -73,18 +73,34 @@ describe('AdminUsersPage: eliminación, búsqueda y estados', () => {
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('El usuario tiene ventas'))
   })
 
-  it('busca por correo o por nombre y avisa cuando no hay resultados', async () => {
+  it('la búsqueda va al servidor (recortada y sin una petición por tecla) y avisa cuando no hay resultados', async () => {
+    const all = await mockedList()
+    // El servidor responde solo con quienes coinciden; aquí se imita su búsqueda por palabras
+    mockedList.mockImplementation(async (filters = {}) => {
+      const words = (filters.search ?? '').toLowerCase().split(/\s+/).filter(Boolean)
+      return all.filter((u) =>
+        words.every((w) => [u.email, u.first_name, u.last_name].some((f) => f.toLowerCase().includes(w))),
+      )
+    })
     renderWithProviders(<AdminUsersPage />)
     await screen.findByText('Ana Mora')
     const search = screen.getByLabelText('Buscar usuarios')
-    fireEvent.change(search, { target: { value: 'ANA@' } })
+    fireEvent.change(search, { target: { value: 'A' } })
+    fireEvent.change(search, { target: { value: '  ANA@ ' } })
+    await waitFor(() => expect(screen.getByText('1 usuario encontrado')).toBeInTheDocument())
+    expect(mockedList).toHaveBeenLastCalledWith({ role: undefined, is_active: undefined, search: 'ANA@' })
+    // La letra suelta "A" nunca llegó al servidor: se esperó a que dejara de escribir
+    expect(mockedList.mock.calls.some(([f]) => f?.search === 'A')).toBe(false)
     expect(screen.queryByText('Yo Admin')).not.toBeInTheDocument()
-    expect(screen.getByText('1 usuario encontrado')).toBeInTheDocument()
     fireEvent.change(search, { target: { value: 'yo adm' } })
-    expect(screen.getByText('(tú)')).toBeInTheDocument()
+    expect(await screen.findByText('(tú)')).toBeInTheDocument()
     expect(screen.getByText('yo@test.com', { selector: 'td' })).toBeInTheDocument()
     fireEvent.change(search, { target: { value: 'nadie' } })
-    expect(screen.getByText('Sin resultados para tu búsqueda.')).toBeInTheDocument()
+    expect(await screen.findByText('Sin resultados para tu búsqueda.')).toBeInTheDocument()
+    // Sin búsqueda vuelve la lista completa (la consulta inicial, que ya estaba en caché)
+    fireEvent.change(search, { target: { value: '' } })
+    expect(await screen.findByText('Ana Mora')).toBeInTheDocument()
+    expect(screen.getByText('(tú)')).toBeInTheDocument()
   })
 
   it('sin usuarios registrados muestra el mensaje de vacío y el plural', async () => {
@@ -149,10 +165,10 @@ describe('AdminUsersPage: eliminación, búsqueda y estados', () => {
     renderWithProviders(<AdminUsersPage />)
     await screen.findByText('Ana Mora')
     fireEvent.change(screen.getByLabelText('Filtrar por rol'), { target: { value: 'artist' } })
-    await waitFor(() => expect(mockedList).toHaveBeenLastCalledWith({ role: 'artist', is_active: undefined }))
+    await waitFor(() => expect(mockedList).toHaveBeenLastCalledWith({ role: 'artist', is_active: undefined, search: undefined }))
     fireEvent.change(screen.getByLabelText('Filtrar por estado'), { target: { value: 'active' } })
-    await waitFor(() => expect(mockedList).toHaveBeenLastCalledWith({ role: 'artist', is_active: true }))
+    await waitFor(() => expect(mockedList).toHaveBeenLastCalledWith({ role: 'artist', is_active: true, search: undefined }))
     fireEvent.change(screen.getByLabelText('Filtrar por estado'), { target: { value: 'suspended' } })
-    await waitFor(() => expect(mockedList).toHaveBeenLastCalledWith({ role: 'artist', is_active: false }))
+    await waitFor(() => expect(mockedList).toHaveBeenLastCalledWith({ role: 'artist', is_active: false, search: undefined }))
   })
 })

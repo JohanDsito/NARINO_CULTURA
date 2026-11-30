@@ -17,6 +17,7 @@ import { ROLE_LABELS } from '@/constants/labels'
 import { useAuthStore } from '@/store/authStore'
 import type { UserRole } from '@/types'
 import { getApiErrorMessage } from '@/utils/apiError'
+import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 
 type PendingChange =
   | { kind: 'role'; user: AdminUserListItem; role: UserRole }
@@ -34,9 +35,12 @@ export default function AdminUsersPage() {
   const [status, setStatus] = useState<StatusFilter>('all')
   const [pending, setPending] = useState<PendingChange | null>(null)
 
+  // La búsqueda va al servidor (correo, nombre o apellido), sin una petición por cada tecla
+  const debouncedSearch = useDebouncedValue(search.trim(), 300)
   const filters = {
     role: role || undefined,
     is_active: status === 'all' ? undefined : status === 'active',
+    search: debouncedSearch || undefined,
   }
 
   const { data: users = [], isLoading, isError } = useQuery({
@@ -112,21 +116,14 @@ export default function AdminUsersPage() {
     })
   }
 
-  const term = search.trim().toLowerCase()
-  const filtered = users.filter(
-    (u) =>
-      !term ||
-      u.email.toLowerCase().includes(term) ||
-      `${u.first_name} ${u.last_name}`.toLowerCase().includes(term),
-  )
-  const hasFilters = Boolean(term || role || status !== 'all')
+  const hasFilters = Boolean(debouncedSearch || role || status !== 'all')
   const busy = updateMutation.isPending || deleteMutation.isPending
 
   return (
     <div className="min-h-screen pt-16">
       <PageShell
         title="Gestión de Usuarios"
-        subtitle={`${filtered.length} usuario${filtered.length === 1 ? '' : 's'} ${hasFilters ? 'encontrado' : 'registrado'}${filtered.length === 1 ? '' : 's'}`}
+        subtitle={`${users.length} usuario${users.length === 1 ? '' : 's'} ${hasFilters ? 'encontrado' : 'registrado'}${users.length === 1 ? '' : 's'}`}
       />
 
       <main className="mx-auto max-w-6xl px-6 py-8">
@@ -149,7 +146,7 @@ export default function AdminUsersPage() {
           <div className="rounded-card border border-error/30 bg-error/5 p-6 text-sm text-error">
             No se pudo cargar el listado de usuarios. Intenta de nuevo más tarde.
           </div>
-        ) : filtered.length === 0 ? (
+        ) : users.length === 0 ? (
           <div className="flex flex-col items-center gap-3 py-24 text-text-secondary">
             <Users size={40} className="opacity-30" />
             <p className="text-sm">
@@ -172,7 +169,7 @@ export default function AdminUsersPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {filtered.map((user) => (
+                {users.map((user) => (
                   <AdminUserRow
                     key={user.id}
                     user={user}

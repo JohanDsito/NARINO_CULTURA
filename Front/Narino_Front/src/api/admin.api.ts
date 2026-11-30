@@ -50,12 +50,15 @@ export async function getAdminMetrics() {
 export interface AdminUserFilters {
   role?: UserRole
   is_active?: boolean
+  /** Palabras a buscar en el correo, el nombre o el apellido (en el servidor). */
+  search?: string
 }
 
 export async function listAdminUsers(filters: AdminUserFilters = {}): Promise<AdminUserListItem[]> {
   const params: Record<string, string> = {}
   if (filters.role) params.role = mapRoleToBackendRole(filters.role)
   if (filters.is_active !== undefined) params.is_active = String(filters.is_active)
+  if (filters.search?.trim()) params.search = filters.search.trim()
   const { data } = await axiosInstance.get<AdminUserListItem[]>('/api/v1/admin/users/', { params })
   // El backend envía roles en mayúsculas (ARTISTA, ADMINISTRADOR...): se normalizan
   return data.map((user) => normalizeUser(user) as AdminUserListItem)
