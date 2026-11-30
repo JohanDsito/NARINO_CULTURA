@@ -59,3 +59,15 @@ dentro de ella):
 docker run --rm --network host mcr.microsoft.com/playwright:v1.49.1-noble \
   npx playwright test --config playwright.navegadores.config.ts
 ```
+
+## Agregado de V: la web sobre el develop final
+Después de la etiqueta entraron dos cambios que solo tocan la web: el **#304** (el calendario del inicio se dibuja al
+acercarse a la pantalla, y Lighthouse en la CI toma la mediana de 3 corridas) y el **#305** (fotos de Cloudinary
+optimizadas). La suite de la web se corrió de nuevo sobre el develop final, `cb681555`:
+
+| Suite | Pruebas | Cobertura | Archivo |
+|---|---|---|---|
+| Web (React + Vitest) | 1003 de 1003 | **100 % en las 4 métricas**: 2961/2961 sentencias, 2408/2408 ramas, 1209/1209 funciones y 2679/2679 líneas | `06_web_final.txt` |
+
+El backend y la app no cambiaron desde `evidencias-v9`: `git diff 98728083 cb681555 -- Backend narino_mobile` está
+vacío. Sus cifras de arriba siguen valiendo.
