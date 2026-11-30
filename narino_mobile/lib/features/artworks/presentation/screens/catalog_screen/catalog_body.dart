@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/theme/nc_theme.dart';
 import '../../../../../shared/widgets/design/nc_artwork_grid.dart';
+import '../../../../../shared/widgets/design/nc_state.dart';
 import '../../../domain/artwork_state.dart';
 import '../../providers/artwork_provider.dart';
 import 'artwork_card.dart';
 import 'catalog_skeleton_card.dart';
-import 'catalog_state_message.dart';
 
 /// Cuerpo del catálogo como sliver: esqueletos, error, vacío o grilla.
 class CatalogBody extends ConsumerWidget {
@@ -30,7 +30,7 @@ class CatalogBody extends ConsumerWidget {
     }
     if (state.hasError) {
       return SliverToBoxAdapter(
-        child: CatalogStateMessage(
+        child: NcEmptyState(
           icon: Icons.cloud_off_rounded,
           accent: context.nc.tomateA,
           title: 'No pudimos cargar el catálogo',
@@ -43,7 +43,7 @@ class CatalogBody extends ConsumerWidget {
     if (state.artworks.isEmpty) {
       final filtros = state.hayFiltrosActivos;
       return SliverToBoxAdapter(
-        child: CatalogStateMessage(
+        child: NcEmptyState(
           icon: Icons.palette_outlined,
           accent: context.nc.catalogo,
           title: filtros ? 'Nada con esos filtros' : 'Aún no hay obras',

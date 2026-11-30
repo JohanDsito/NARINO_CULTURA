@@ -10,13 +10,13 @@ import 'package:narino_cultura/features/artworks/presentation/screens/catalog_sc
 import 'package:narino_cultura/features/artworks/presentation/screens/catalog_screen/catalog_load_more_footer.dart';
 import 'package:narino_cultura/features/artworks/presentation/screens/catalog_screen/catalog_search_field.dart';
 import 'package:narino_cultura/features/artworks/presentation/screens/catalog_screen/catalog_skeleton_card.dart';
-import 'package:narino_cultura/features/artworks/presentation/screens/catalog_screen/catalog_state_message.dart';
 import 'package:narino_cultura/features/artworks/presentation/screens/catalog_screen/category_chip.dart';
 import 'package:narino_cultura/features/artworks/presentation/screens/catalog_screen/category_chips.dart';
 import 'package:narino_cultura/features/marketplace/domain/favorite_model.dart';
 import 'package:narino_cultura/features/marketplace/domain/marketplace_state.dart';
 import 'package:narino_cultura/features/marketplace/presentation/providers/favorites_provider.dart';
 import 'package:narino_cultura/core/theme/nc_theme.dart';
+import 'package:narino_cultura/shared/widgets/design/design.dart';
 
 import '../../../../support/covb_app.dart';
 import '../../../../support/covb_artwork_notifier.dart';
@@ -212,12 +212,12 @@ void main() {
     });
   });
 
-  group('CatalogStateMessage', () {
+  group('NcEmptyState en el catálogo (antes CatalogStateMessage)', () {
     testWidgets('con acción muestra el botón y lo dispara', (tester) async {
       var n = 0;
       await tester.pumpWidget(covbApp(Scaffold(
         body: Builder(
-          builder: (context) => CatalogStateMessage(
+          builder: (context) => NcEmptyState(
             icon: Icons.info,
             accent: context.nc.catalogo,
             title: 'T',
@@ -234,7 +234,7 @@ void main() {
     testWidgets('sin acción no muestra botón', (tester) async {
       await tester.pumpWidget(covbApp(Scaffold(
         body: Builder(
-          builder: (context) => CatalogStateMessage(
+          builder: (context) => NcEmptyState(
             icon: Icons.info,
             accent: context.nc.catalogo,
             title: 'T',
