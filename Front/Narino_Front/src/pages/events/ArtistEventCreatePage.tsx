@@ -4,13 +4,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowLeft, CalendarPlus, ImagePlus, Save, X, Link2 } from 'lucide-react'
+import { ArrowLeft, CalendarPlus, ImagePlus, Save, Sparkles, X, Link2 } from 'lucide-react'
 import { toast } from 'sonner'
 
-import { eventsApi, type CreateEventPayload, type Event } from '@/api/events.api'
+import { eventsApi, FLYER_MAX_BYTES, type CreateEventPayload, type Event, type FlyerSuggestion } from '@/api/events.api'
 import { PageLoader } from '@/components/layout/page-loader'
 import { ROUTES } from '@/constants/routes'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -22,6 +23,7 @@ import { getArtistDiscipline } from '@/utils/artistDiscipline'
 import { useAuthStore } from '@/store/authStore'
 import { isHttpUrl } from '@/utils/safeUrl'
 import { localInputToIso, toLocalInput } from '@/utils/datetime'
+import { enumerarEnEspanol } from '@/utils/enumerar'
 
 const schema = z.object({
   title: z.string().min(1, 'El nombre del evento es obligatorio.'),
@@ -38,6 +40,31 @@ const schema = z.object({
 })
 
 type FormValues = z.infer<typeof schema>
+
+/** Campos que la lectura del afiche puede llenar, con el nombre que se usa al preguntar si se reemplazan. */
+type FlyerField = 'title' | 'location' | 'description' | 'event_type' | 'start_date' | 'end_date'
+const FLYER_FIELD_NAMES: Record<FlyerField, string> = {
+  title: 'el nombre',
+  location: 'el lugar',
+  description: 'la descripción',
+  event_type: 'el tipo',
+  start_date: 'la fecha de inicio',
+  end_date: 'la fecha de fin',
+}
+
+/** Lo que el afiche propone para cada campo, en el formato del formulario. */
+function proposedValues(s: FlyerSuggestion): [FlyerField, string][] {
+  const proposed: [FlyerField, string | undefined][] = [
+    ['title', s.title],
+    ['location', s.location],
+    ['description', s.description],
+    ['event_type', s.event_type],
+    ['start_date', s.start ? toLocalInput(s.start) : undefined],
+    // El fin solo si viene después del inicio
+    ['end_date', s.start && s.end && s.end > s.start ? toLocalInput(s.end) : undefined],
+  ]
+  return proposed.filter((entry): entry is [FlyerField, string] => entry[1] !== undefined)
+}
 
 const EMPTY: FormValues = {
   title: '',
@@ -78,6 +105,14 @@ export default function ArtistEventCreatePage() {
   const [flyerTab, setFlyerTab] = useState<'url' | 'file'>('url')
   const [flyerUrl, setFlyerUrl] = useState('')
   const fileInputRef = useRef<HTMLInputElement>(null)
+  // El flyer elegido ahora: si cambia mientras la IA lee, la respuesta que llegue tarde no se aplica
+  const currentFlyer = useRef<File | null>(null)
+  const [flyerNotice, setFlyerNotice] = useState<string | null>(null)
+  const [flyerError, setFlyerError] = useState<string | null>(null)
+  // Lectura que cambiaría lo ya escrito: espera a que la persona decida
+  const [pendingFlyer, setPendingFlyer] = useState<{ proposed: [FlyerField, string][]; conflicts: FlyerField[] } | null>(
+    null,
+  )
 
   const eventQuery = useQuery({
     queryKey: ['event', id],
@@ -89,6 +124,8 @@ export default function ArtistEventCreatePage() {
   const {
     register,
     handleSubmit,
+    getValues,
+    setValue,
     formState: { errors, dirtyFields },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -164,14 +201,70 @@ export default function ArtistEventCreatePage() {
     mutation.mutate(values)
   })
 
+  /** Llena lo vacío (o todo, si la persona eligió reemplazar) y explica qué se hizo. */
+  const applyFlyer = (proposed: [FlyerField, string][], conflicts: FlyerField[], replace: boolean) => {
+    setPendingFlyer(null)
+    for (const [field, value] of proposed) {
+      if (replace || getValues(field).trim() === '') setValue(field, value, { shouldDirty: true, shouldValidate: true })
+    }
+    const kept = conflicts.length > 0 && !replace
+    const whatWeDid = kept
+      ? 'Llenamos lo que estaba vacío con lo que leímos del afiche y conservamos lo que ya escribiste.'
+      : 'Llenamos el formulario con lo que leímos del afiche.'
+    const noDate = getValues('start_date') === '' ? ' No encontramos la fecha: elígela tú.' : ''
+    setFlyerNotice(`${whatWeDid} Revisa los datos antes de enviar.${noDate}`)
+  }
+
+  const readFlyer = useMutation({
+    mutationFn: (file: File) => eventsApi.extractFromFlyer(file),
+    onSuccess: (suggestion, file) => {
+      if (currentFlyer.current !== file) return
+      if (!suggestion.readByAi) {
+        setFlyerNotice('Ahora no podemos leer afiches. Completa los datos a mano.')
+        return
+      }
+      const proposed = proposedValues(suggestion)
+      const conflicts = proposed
+        .filter(([field, value]) => {
+          const current = getValues(field).trim()
+          return current !== '' && current !== value.trim()
+        })
+        .map(([field]) => field)
+      if (conflicts.length > 0) setPendingFlyer({ proposed, conflicts })
+      else applyFlyer(proposed, conflicts, false)
+    },
+    onError: (error, file) => {
+      if (currentFlyer.current !== file) return
+      setFlyerError(getApiErrorMessage(error))
+    },
+  })
+
+  const readFlyerWithAi = () => {
+    const file = flyerFile!
+    setFlyerNotice(null)
+    setFlyerError(null)
+    // Mismo límite que el backend: no se sube algo que va a rechazar
+    if (file.size > FLYER_MAX_BYTES) {
+      setFlyerError('El afiche no puede pesar más de 5 MB.')
+      return
+    }
+    readFlyer.mutate(file)
+  }
+
   const handleFlyerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
+    currentFlyer.current = file
+    setFlyerNotice(null)
+    setFlyerError(null)
     setFlyerFile(file)
     setFlyerPreview(URL.createObjectURL(file))
   }
 
   const removeFlyerFile = () => {
+    currentFlyer.current = null
+    setFlyerNotice(null)
+    setFlyerError(null)
     setFlyerFile(null)
     setFlyerPreview(null)
     // El input de archivo está siempre montado (solo cambia la vista de arriba)
@@ -371,6 +464,17 @@ export default function ArtistEventCreatePage() {
                           <X size={12} />
                         </button>
                         <p className="mt-1 text-xs text-text-secondary truncate">{flyerFile?.name}</p>
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          className="mt-3 gap-2"
+                          onClick={readFlyerWithAi}
+                          disabled={readFlyer.isPending}
+                        >
+                          <Sparkles size={14} />
+                          {readFlyer.isPending ? 'Leyendo el afiche…' : 'Leer afiche con IA'}
+                        </Button>
                       </div>
                     ) : (
                       <button
@@ -387,9 +491,20 @@ export default function ArtistEventCreatePage() {
                         </span>
                       </button>
                     )}
-                    <p className="text-xs text-oro">
-                      ⚠ La subida de archivos requiere activación en el servidor. Usa la opción URL mientras tanto.
+                    <p className="text-xs text-text-secondary">
+                      Con el afiche subido, "Leer afiche con IA" llena el nombre, el lugar y la fecha por ti. Tú
+                      revisas todo antes de enviar.
                     </p>
+                    {flyerNotice && (
+                      <p role="status" className="text-xs text-azul">
+                        {flyerNotice}
+                      </p>
+                    )}
+                    {flyerError && (
+                      <p role="alert" className="text-xs text-error">
+                        {flyerError}
+                      </p>
+                    )}
                   </>
                 )}
 
@@ -422,6 +537,20 @@ export default function ArtistEventCreatePage() {
           </CardContent>
         </Card>
       </main>
+
+      <ConfirmDialog
+        open={pendingFlyer !== null}
+        title="¿Reemplazar lo que ya escribiste?"
+        description={
+          pendingFlyer &&
+          `El afiche trae otros datos para ${enumerarEnEspanol(pendingFlyer.conflicts.map((f) => FLYER_FIELD_NAMES[f]))}. ` +
+            'Si no los reemplazas, solo llenamos lo que está vacío.'
+        }
+        confirmLabel="Reemplazar"
+        cancelLabel="Conservar lo mío"
+        onConfirm={() => applyFlyer(pendingFlyer!.proposed, pendingFlyer!.conflicts, true)}
+        onCancel={() => applyFlyer(pendingFlyer!.proposed, pendingFlyer!.conflicts, false)}
+      />
     </div>
   )
 }

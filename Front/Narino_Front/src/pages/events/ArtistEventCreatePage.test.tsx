@@ -150,7 +150,7 @@ describe('ArtistEventCreatePage', () => {
     const { container } = renderPage()
     fillRequired()
     fireEvent.click(getButton(/Subir archivo/))
-    expect(screen.getByText(/La subida de archivos requiere activación/)).toBeInTheDocument()
+    expect(screen.getByText(/"Leer afiche con IA" llena el nombre, el lugar y la fecha por ti/)).toBeInTheDocument()
     const input = container.querySelector('input[type="file"]') as HTMLInputElement
     const clicked = vi.spyOn(input, 'click')
     fireEvent.click(getButton(/Subir flyer desde tu computador/))
