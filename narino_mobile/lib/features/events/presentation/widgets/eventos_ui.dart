@@ -6,44 +6,17 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/nc_theme.dart';
 import '../../../../shared/widgets/design/design.dart';
 import '../../domain/event_model.dart';
+import 'tipo_evento_ui.dart';
 
-/// Tipos que acepta el backend (`Event.Type`), en minúscula.
-const kTiposEvento = [
-  'concierto',
-  'exposicion',
-  'taller',
-  'feria',
-  'espectaculo',
-  'otro',
-];
+/// Tipos que acepta el backend (`Event.Type`), en minúscula. La lista es la del dominio.
+const kTiposEvento = EventTypes.all;
 
-String tipoNombre(String tipo) => switch (tipo) {
-      'concierto' => 'Concierto',
-      'exposicion' => 'Exposición',
-      'taller' => 'Taller',
-      'feria' => 'Feria',
-      'espectaculo' => 'Espectáculo',
-      _ => 'Otro',
-    };
+String tipoNombre(String tipo) => TipoEventoUi.de(tipo).nombre;
 
-IconData tipoIcon(String tipo) => switch (tipo) {
-      'concierto' => Icons.music_note_rounded,
-      'exposicion' => Icons.palette_outlined,
-      'taller' => Icons.brush_outlined,
-      'feria' => Icons.storefront_outlined,
-      'espectaculo' => Icons.theater_comedy_outlined,
-      _ => Icons.celebration_outlined,
-    };
+IconData tipoIcon(String tipo) => TipoEventoUi.de(tipo).icono;
 
 /// Cada tipo de evento con su color de carnaval.
-NcAccent tipoAccent(NcColors nc, String tipo) => switch (tipo) {
-      'concierto' => nc.musica,
-      'exposicion' => nc.catalogo,
-      'taller' => nc.naranjaA,
-      'feria' => nc.oroA,
-      'espectaculo' => nc.tomateA,
-      _ => nc.azulA,
-    };
+NcAccent tipoAccent(NcColors nc, String tipo) => TipoEventoUi.de(tipo).acento(nc);
 
 const _diasLargos = [
   'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo',
