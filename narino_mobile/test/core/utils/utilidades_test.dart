@@ -19,6 +19,29 @@ void main() {
       // Formato del producto: sin espacio y sin decimales, igual que el backend y la web.
       expect(formatCOP(410000), r'$410.000');
     });
+
+    test(
+        'la mitad exacta va al par, como format_price del backend (valores sacados de format_price)',
+        () {
+      expect(formatCOP(0.5), r'$0');
+      expect(formatCOP(1.5), r'$2');
+      expect(formatCOP(2.5), r'$2');
+      expect(formatCOP(3.5), r'$4');
+      expect(formatCOP(1000.4), r'$1.000');
+      expect(formatCOP(1000.5), r'$1.000');
+      expect(formatCOP(1000.6), r'$1.001');
+      expect(formatCOP(1001.5), r'$1.002');
+      expect(formatCOP(410000.50), r'$410.000');
+      expect(formatCOP(999999.5), r'$1.000.000');
+    });
+
+    test(
+        'un negativo lleva el signo después del \$, como el backend; un casi cero queda \$0',
+        () {
+      expect(formatCOP(-5000), r'$-5.000');
+      expect(formatCOP(-2.5), r'$-2');
+      expect(formatCOP(-0.2), r'$0');
+    });
   });
 
   group('StorageUtils', () {
