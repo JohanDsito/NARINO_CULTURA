@@ -58,6 +58,14 @@ export const TRANSACTION_STATUS_LABELS: Record<string, { label: string; color: s
   REEMBOLSADO: { label: 'Reembolsado', color: 'bg-indigo-pale text-indigo' },
 }
 
+/** Estado del envío de un aviso (NotificationLog.Status del backend, con sus mismas etiquetas). */
+export const NOTIFICATION_LOG_STATUS: Record<string, { label: string; color: string }> = {
+  PENDIENTE: { label: 'Pendiente', color: 'bg-oro-pale text-oro' },
+  ENVIADO: { label: 'Enviado', color: 'bg-selva-pale text-selva' },
+  FALLIDO: { label: 'Fallido', color: 'bg-error/10 text-error' },
+  SIN_CORREO: { label: 'Sin correo', color: 'bg-bg-subtle text-text-muted' },
+}
+
 /** Estado de una subasta: etiqueta y plural (pestañas). */
 export const AUCTION_STATUS: Record<string, { label: string; plural: string }> = {
   PENDIENTE: { label: 'En revisión', plural: 'En revisión' },

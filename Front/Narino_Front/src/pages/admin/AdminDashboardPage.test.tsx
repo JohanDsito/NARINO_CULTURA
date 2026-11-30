@@ -84,6 +84,7 @@ describe('AdminDashboardPage', () => {
     expect(screen.getByText('Usuarios totales').closest('a')).toHaveAttribute('href', '/admin/users')
     expect(screen.getByText('Obras publicadas').closest('a')).toHaveAttribute('href', '/admin/artworks')
     expect(screen.getByText('Transacciones').closest('a')).toHaveAttribute('href', '/admin/transactions')
+    expect(screen.getByText('Registro de avisos').closest('a')).toHaveAttribute('href', '/admin/notifications')
     expect(screen.getAllByText('Operativo')).toHaveLength(3)
   })
 

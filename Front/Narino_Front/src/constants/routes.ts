@@ -54,5 +54,6 @@ export const ROUTES = {
     EVENTS: '/admin/events',
     AUCTIONS: '/admin/auctions',
     TRANSACTIONS: '/admin/transactions',
+    NOTIFICATIONS: '/admin/notifications',
   },
 } as const
