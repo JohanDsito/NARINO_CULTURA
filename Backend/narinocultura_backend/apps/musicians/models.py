@@ -1,21 +1,16 @@
 from django.conf import settings
-from django.core.files.storage import storages
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils.text import slugify
 
 from utils.models import TimeStampedUUIDModel
+from utils.storage import video_storage
 
 
 def audio_storage():
-    """Almacenamiento del audio. Cloudinary guarda el audio como recurso `video` (el almacenamiento por
-    defecto solo sube imágenes y fallaría con un mp3). Es un callable para que las migraciones no dependan
-    del entorno: sin Cloudinary configurado se usa el almacenamiento por defecto."""
-    if settings.CLOUDINARY_CLOUD_NAME and settings.CLOUDINARY_API_KEY and settings.CLOUDINARY_API_SECRET:
-        from cloudinary_storage.storage import VideoMediaCloudinaryStorage
-
-        return VideoMediaCloudinaryStorage()
-    return storages["default"]
+    """Almacenamiento del audio: el de video de Cloudinary (ver `video_storage`). Se conserva con este nombre
+    porque las migraciones lo referencian."""
+    return video_storage()
 
 
 class MusicGenre(models.Model):
