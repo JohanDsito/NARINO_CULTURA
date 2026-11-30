@@ -14,3 +14,18 @@ double? parseJsonDouble(Object? value) {
 /// Igual que [parseJsonDouble] pero con valor por defecto cuando no se puede leer.
 double parseJsonDoubleOr(Object? value, double fallback) =>
     parseJsonDouble(value) ?? fallback;
+
+/// Entero tolerante: acepta `int`, cualquier `num` (se trunca) o texto numérico; si no se puede leer, [fallback].
+int parseJsonInt(Object? value, [int fallback = 0]) {
+  if (value is int) return value;
+  if (value is num) return value.toInt();
+  if (value == null) return fallback;
+  return int.tryParse(value.toString()) ?? fallback;
+}
+
+/// El texto de [value] sin espacios en los extremos, o `null` si queda vacío. El backend manda `""` (no `null`) en
+/// las URL de imagen que no existen: así la UI muestra el respaldo.
+String? textoNoVacio(Object? value) {
+  final s = value?.toString().trim();
+  return (s == null || s.isEmpty) ? null : s;
+}

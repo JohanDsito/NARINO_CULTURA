@@ -1,3 +1,4 @@
+import '../../../core/utils/json_num.dart';
 /// Modelo de dominio que representa un ítem dentro del carrito de compras.
 class CartItemModel {
   const CartItemModel({
@@ -38,15 +39,11 @@ class CartItemModel {
               (json['artwork_price'] ?? json['precio'] ?? 0).toString(),
             ) ??
             0,
-        imagenUrl: _nonEmpty(json['artwork_image_url']) ??
-            _nonEmpty(json['imagen_url']),
+        imagenUrl: textoNoVacio(json['artwork_image_url']) ??
+            textoNoVacio(json['imagen_url']),
         estadoObra: json['artwork_status']?.toString() ?? 'DISPONIBLE',
       );
 
-  static String? _nonEmpty(Object? v) {
-    final s = v?.toString().trim();
-    return (s == null || s.isEmpty) ? null : s;
-  }
 
   String get precioFormateado {
     final n = precio

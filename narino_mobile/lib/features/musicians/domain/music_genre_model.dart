@@ -1,4 +1,4 @@
-import 'json_parsing.dart';
+import '../../../core/utils/json_num.dart';
 
 class MusicGenreModel {
   final int id;
