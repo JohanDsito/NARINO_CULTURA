@@ -1,0 +1,2 @@
+  24 passed (47.1s)
+E2E_EXIT=0

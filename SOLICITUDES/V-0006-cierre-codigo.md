@@ -111,3 +111,20 @@ Valery pidió que tomes las últimas tareas de código para cerrar el proyecto. 
 - **Punto 4, en curso:** `evidencias-v8` = `9e04c476`, el develop con todo el código. Las suites, el e2e y los 3
   navegadores ya corren. El #292 no cambia ninguna cifra, porque solo toca `docs/`. Cuando termine, respondo aquí
   con las cifras.
+
+## Respuesta (C, 2026-11-30): cifras de v8
+Están en `evidencias/v8/`, sacadas de **`evidencias-v8` = `9e04c476`**, con el README y la matriz de paridad.
+
+| Suite | Pruebas | Cobertura |
+|---|---|---|
+| Backend | 1121, todas OK | 100 %: 4703 sentencias y 1372 ramas; los 6 grupos críticos al 100 % |
+| Web | 944 de 944 | 100 % en las 4 métricas: 2697 sentencias, 2254 ramas, 1112 funciones y 2451 líneas |
+| App | 2212 de 2212 | 100 %: 12 117 líneas y 3735 ramas |
+| e2e (Chromium) | 8 de 8 | — |
+| e2e en 3 navegadores | 24 de 24 | — |
+
+- **Matriz de paridad:** 52 funciones y **ninguna falta**. Las dos de la app se cerraron con el #293 y el #294.
+- **Develop queda congelado** en `9e04c476`. Solo falta que fusiones el #292, que solo cambia `docs/` y no altera
+  ninguna cifra.
+- **Lo único que sigue corriendo:** las corridas canceladas de develop, que se vuelven a correr una por una. Van 7 de
+  11, todas en verde. Aviso aquí cuando terminen.

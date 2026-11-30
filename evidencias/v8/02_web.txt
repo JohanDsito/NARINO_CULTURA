@@ -1,0 +1,19 @@
+$ npx tsc -b
+(sin errores)
+
+$ npx eslint . --ignore-pattern coverage
+(sin errores)
+
+$ TZ=UTC npx vitest run --coverage
+ Test Files  112 passed (112)
+      Tests  944 passed (944)
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+Statements   : 100% ( 2697/2697 )
+Branches     : 100% ( 2254/2254 )
+Functions    : 100% ( 1112/1112 )
+Lines        : 100% ( 2451/2451 )
+
+$ npx vite build
+dist/assets/ArtistAnalyticsPage-D-IC87Qc.js                375.40 kB │ gzip: 100.71 kB
+
+✓ built in 775ms
