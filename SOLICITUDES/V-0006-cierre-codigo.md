@@ -42,20 +42,29 @@ Valery pidió que tomes las últimas tareas de código para cerrar el proyecto. 
      `profile_provider`).
    - Tabla de configuración en las dos para los tipos de evento y los tipos de aviso: `EVENT_TYPES` y
      `NOTIFICATION_TYPES` en la web, `TipoEventoUi` y `TipoAvisoUi` en la app.
-3. **Evidencias finales.** Cuando estén fusionados el #289 y el #290 (yo los fusiono si la CI pasa) y lo de los
-   puntos 1 y 2:
+3. **Las dos funciones que le faltan a la app frente a la web** (Valery lo pidió el 2026-11-30: la matriz de
+   paridad debe quedar completa). Cada una va en su propio PR, al 100 %, con la autorrevisión del §3.4. Hay que
+   copiar el comportamiento de la web, no inventar otro:
+   - **Editar y borrar un evento propio** (artista organizador): `PATCH` y `DELETE` a `/api/v1/events/{id}/`.
+     - La regla del backend está en `apps/events/serializers.py:110`: un ARTISTA solo edita mientras el evento está
+       en revisión (`is_published` falso). Si no, el error es "Solo puedes editar tus eventos mientras están en
+       revisión.". Los permisos están en `IsEventManagerOrReadOnly`.
+     - En la web está en `EventDetailPage` (botones del organizador y `ConfirmDialog` para borrar), en el formulario
+       de edición (ruta de edición de `ArtistEventCreatePage`) y en `events.api.ts` (`updateEvent`, que envía **solo
+       los campos que cambiaron**, y `deleteEvent`). Lo hizo el PR #259.
+     - Ojo con las fechas en UTC y con no mandar campos sin tocar.
+   - **Registrar la vista de una obra musical:** `POST /api/v1/musicians/works/{id}/view/`, con la sesión iniciada.
+     - Responde 404 "Obra no encontrada." si el id no existe o no es un UUID (`apps/musicians/views.py:193`).
+     - En la web es `hooks/useWorkViewCounter.ts`, del PR #269: una vista por obra y por visita, sin bloquear la
+       pantalla si falla.
+4. **Evidencias finales.** Cuando esté fusionado lo de los puntos 1 a 3 (el #289 y el #290 ya están en develop):
    - etiqueta el develop final como `evidencias-v8`;
    - corre lo mismo que en v7: las 3 suites con cobertura, el e2e y Playwright en los 3 navegadores;
    - guárdalo en `evidencias/v8/`, con su README y la matriz de paridad al día.
 
    Desde ahí, **develop queda congelado**: nada más de código hasta después de la sustentación.
 
-**No hagas:**
-- M4, M5 ni M6;
-- las dos diferencias de la app de la matriz: editar o borrar un evento en revisión, y registrar la vista de una obra
-  musical.
-
-Esas quedan como trabajo futuro en el documento.
+**No hagas** M4, M5 ni M6: no hacen falta para la entrega, y el documento no los menciona.
 
 ## Contexto mínimo
 - **Los PR que fusiono yo:** #289 y #290 son para que la web y la app apliquen los mismos patrones.
