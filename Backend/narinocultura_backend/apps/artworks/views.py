@@ -88,7 +88,16 @@ class ArtworkViewSet(viewsets.ModelViewSet):
     @transaction.atomic
     def perform_update(self, serializer):
         # La fila bloqueada fija el precio anterior aunque dos ediciones lleguen a la vez
-        old_price = Artwork.objects.select_for_update().get(pk=serializer.instance.pk).price
+        locked = Artwork.objects.select_for_update().get(pk=serializer.instance.pk)
+        old_price = locked.price
+        # Una obra en subasta no cambia de título ni de precio: quienes pujan vieron esos datos
+        data = serializer.validated_data
+        if locked.status == Artwork.Status.EN_SUBASTA and (
+            data.get("title", locked.title) != locked.title or data.get("price", locked.price) != locked.price
+        ):
+            raise ValidationError(
+                {"detail": "La obra está en subasta: no se puede cambiar su título ni su precio hasta que termine."}
+            )
         artwork = serializer.save()
         # Solo una obra a la venta que baja de precio avisa a quienes la tienen en favoritos, y solo si el
         # precio nuevo queda por debajo de todo lo ya anunciado (subir y volver a bajar no repite el aviso)
@@ -102,6 +111,12 @@ class ArtworkViewSet(viewsets.ModelViewSet):
                 {"artwork_id": str(artwork.id), "old_price": str(old_price), "new_price": str(artwork.price)},
                 user=self.request.user,
             )
+
+    def perform_destroy(self, instance):
+        # El savepoint deja utilizable la transacción que envuelva esta llamada (llamadas anidadas, pruebas) si una
+        # subasta viva o un pago en curso lo impide (409); en producción no hay transacción exterior
+        with transaction.atomic():
+            instance.delete()
 
     @staticmethod
     def _lowest_announced_price(artwork, *, default):

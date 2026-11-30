@@ -28,7 +28,7 @@ from apps.users.sessions import revoke_all_sessions
 from apps.users.token_serializers import ActiveUserTokenRefreshSerializer, CustomTokenObtainPairSerializer
 from services.email_service import EmailService
 from services.notification_service import NotificationService
-from utils.exceptions import PaymentInProgressError
+from utils.exceptions import AuctionInProgressError, PaymentInProgressError
 from utils.throttling import (
     AuthAnonThrottle,
     PasswordResetConfirmThrottle,
@@ -310,9 +310,12 @@ class DeleteAccountAPIView(APIView):
             logger.info(f"Usuario {user_email} (ID: {user_id}) eliminó su cuenta exitosamente.")
 
             return Response(status=status.HTTP_204_NO_CONTENT)
-        except PaymentInProgressError as exc:
-            # Una obra tiene un pago en curso: la cuenta no se toca (la transacción se revirtió); reintentar luego
-            logger.info(f"Usuario {user_email} (ID: {user_id}) no puede eliminar su cuenta aún: hay un pago en curso.")
+        except (PaymentInProgressError, AuctionInProgressError) as exc:
+            # Una obra tiene un pago en curso o una subasta viva: la cuenta no se toca (la transacción se revirtió)
+            logger.info(
+                f"Usuario {user_email} (ID: {user_id}) no puede eliminar su cuenta aún: "
+                "hay un pago en curso o una subasta viva."
+            )
             return Response(
                 {"detail": str(exc.detail), "code": exc.default_code},
                 status=status.HTTP_409_CONFLICT,
