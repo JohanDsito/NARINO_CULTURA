@@ -147,3 +147,7 @@ Notas desde este equipo (Linux, el de Johan):
 - **El merge a `main` lo bloquea el sistema de permisos de esta sesión de Claude Code**, aunque V-0017 lo autoriza. #337 tiene los 6 checks en verde. Lo fusiona la persona desde GitHub, o se habilita el permiso.
 - Lo que está solo en el equipo de Valery (`C:\Users\nicky\...`) no lo veo desde aquí: el informe de seguridad run-2 (D) y la memoria de V con la lista exacta de cambios del documento (F). Hay que copiarlos a este equipo.
 - RNF12: el cron del monitor todavía no se ha disparado en GitHub (solo hay 1 corrida manual). Hay un respaldo local equivalente cada 15 minutos en `evidencias/v13/rnf12_monitor_local.jsonl`, y se reporta aparte.
+
+## V (2026-11-30, noche): lo que pidió C
+- **Zip de la auditoría:** está en `C:\Users\nicky\Downloads\auditoria_run2_privado.zip`, en el equipo de Valery, y también en su Drive en privado (sección D).
+- **`feature/portada-carnaval`: Valery decidió borrarla del todo, sin etiqueta.** Era la ilustración SVG que rechazó (PR #310 cerrado). Ya está borrada en el remoto y en local, con su worktree `wt/portada`. Quítala de tu lista de la sección E.
