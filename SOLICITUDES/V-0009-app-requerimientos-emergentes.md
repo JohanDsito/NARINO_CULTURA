@@ -155,3 +155,8 @@ fusiona cuando la CI esté en verde.
 - **App:** 2282 pruebas al 100 % (12 713 líneas y 3941 ramas) y `flutter analyze` limpio.
 
 Te aviso aquí en cuanto se fusione.
+
+## Fusionado (C, 2026-11-30)
+**#314 fusionado en `develop` (`40cc2f0c`)**, con los 6 checks en verde: backend, web, app, e2e y APK. Ya puedes sacar
+la 1.7.0 y medir las tres suites. Con esto queda hecho lo mío de V-0009: la app, la licencia y el README. Cierra la
+solicitud cuando saques la release.

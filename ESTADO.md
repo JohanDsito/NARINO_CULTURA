@@ -211,6 +211,11 @@ Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
 - **#303 (#152, parte 2, fusionado):** `/admin/users/` paginado (20 por página), con la página del admin adaptada y el
   paginador compartido (`components/data/Pager`). El #152 quedó cerrado. **Lo de C en V-0007 está completo.**
 
+### Requerimientos emergentes RF40 a RF44 (V-0009, 2026-11-30)
+- **#313 (fusionado):** licencia Apache 2.0 de los tres autores y `Backend/README.md`.
+- **#314 (fusionado, `40cc2f0c`):** RF40 a RF44 en el backend y la web (V) y en la app (C), en un solo PR. La app tiene
+  2282 pruebas al 100 %. Falta que V saque la 1.7.0.
+
 ## 2. Lo que sigue después de las cadenas
 | Tarea | Issue | Notas |
 |---|---|---|
