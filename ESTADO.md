@@ -1,6 +1,6 @@
 # Estado del proyecto y traspaso a C
 
-Última actualización: 2026-11-29 (noche), por V, al pasarle el trabajo a C.
+Última actualización: 2026-11-30, por C, al fusionar el #249 (B2c).
 
 **Desde el 2026-11-29, C continúa todas las ramas y tareas de abajo.** C actualiza las tablas de este archivo cuando
 abre o fusiona un PR. Las decisiones, `main` y el material que no está en el repo se le piden a V con una solicitud.
@@ -19,7 +19,7 @@ abre o fusiona un PR. Las decisiones, `main` y el material que no está en el re
 - **Piloto con usuarios:** lunes 2026-11-30 (issue #232). **Sustentación:** martes 2026-12-01, 15 min.
 - **`main`** está en `37715c7`, la release 1.4.1, y está **congelada** hasta que termine el piloto. Lo nuevo sale
   en la **1.5.0** después del piloto, y solo con el OK de Valery.
-- **`develop` = `6a6134b5`.** Incluye:
+- **`develop` = `98e66231`** (2026-11-30, C fusionó el #249: B2c). Antes estaba en `6a6134b5`, que incluía:
   - la parte A del backend (#234);
   - el contrato común del backend (#235 `ticket_url`, #236 cuenta y #238 la página `/compartir/obras/<id>/`);
   - los arreglos de seguridad (#248).
@@ -31,7 +31,7 @@ abre o fusiona un PR. Las decisiones, `main` y el material que no está en el re
 ### Web: cadena B2c → B2a → B2b
 | Rama | Punta | Issue | Qué falta |
 |---|---|---|---|
-| `feature/web-tokens-marca-textos` (B2c) | `fe1b7f5d` | #242 | Ver pasos W1 y W2 |
+| `feature/web-tokens-marca-textos` (B2c) | `a909d57a` | #242 | **Fusionada** en el #249 (`98e66231`). W1 y W2 hechos |
 | `feature/web-contrato-cuenta` (B2a) | `56664ddd` | #240 | Ver pasos W3 y W4 |
 | `feature/web-bandeja-compartir-moneda` (B2b) | `8a082cf9` | #241 | Ver paso W5 |
 
@@ -109,6 +109,24 @@ abre o fusiona un PR. Las decisiones, `main` y el material que no está en el re
 5. Las 5 ramas de B3c, cada una en su PR, en el orden de la tabla
 
 Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
+
+### Registro de C
+- 2026-11-30, **#249 (B2c) fusionado.**
+  - La suite tiene 735 pruebas, con el 100 % en las 4 métricas. Ninguna pasa de 1 s con la máquina cargada; antes
+    la más lenta tardaba 2,2 s.
+  - Arreglos que entraron:
+    - los botones de solo ícono no tenían nombre accesible;
+    - `getButton` y `getLink` encontraban lo oculto;
+    - los reintentos esperaban 1 s real;
+    - el e2e buscaba la etiqueta "Email".
+  - El e2e se corre en local igual que la CI: Postgres 16 en Docker en el puerto 55432, `seed_demo`, daphne y
+    `vite preview`.
+- **B2a** está rebasada sobre B2c, con el conflicto con `f618f539` unido: los tokens se guardan una sola vez, en
+  `mutationFn`. Trae el e2e del registro nuevo. Tiene 756 pruebas al 100 % y el e2e pasa 8 de 8. Falta el PR.
+- **B3a** está rebasada sobre develop y **B3b** encadenada sobre ella. Están al 100 % y `main_test` pasa 10 de 10.
+  **Pendiente:** el primer commit de B3a borra `password_strength.dart` y los usos siguen hasta el commit de la
+  clave NIST, así que ese commit no compila solo. C lo corrige antes del PR.
+- **#243 y #244** los hace V desde el 2026-11-29 (V-0002).
 
 ## 2. Lo que sigue después de las cadenas
 | Tarea | Issue | Notas |
