@@ -1,0 +1,10 @@
+commit: 40cc2f0ca3ecfeedac1eb3187d6c14abe226d1ad Merge pull request #314 from JohanDsito/feature/app-requerimientos-emergentes
+Flutter 3.44.4 • channel stable • https://github.com/flutter/flutter.git
+Analyzing narino_mobile...                                      
+No issues found! (ran in 28.3s)
+ANALYZE_EXIT=0
+13:20 +2282: All tests passed!
+TEST_EXIT=0
+Líneas: 12713/12713 (100,00 %)
+Ramas: 3941/3941 (100,00 %)
+Sin cubrir:
