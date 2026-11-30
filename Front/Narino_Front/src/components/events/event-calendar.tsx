@@ -23,6 +23,10 @@ interface EventCalendarProps {
 }
 
 export function EventCalendar({ showCreateButton = false, conEncabezado = true }: EventCalendarProps) {
+  // Con su encabezado (h2 «Eventos», en la portada) los títulos del mes y del día son h3. Sin él, la página ya tiene el
+  // h1 «Eventos» justo encima y suben a h2 para no saltar un nivel (lo marcó el validador del W3C en /events).
+  const nivelTitulos = conEncabezado ? 3 : 2
+  const TituloDia = conEncabezado ? 'h3' : 'h2'
   const [selectedDate, setSelectedDate] = useState<Date>(new Date())
   const [visibleMonth, setVisibleMonth] = useState<Date>(new Date())
   const [showEventForm, setShowEventForm] = useState(false)
@@ -133,14 +137,15 @@ export function EventCalendar({ showCreateButton = false, conEncabezado = true }
             selectedDate={selectedDate}
             onMonthChange={handleMonthChange}
             onSelectDate={handleSelectDate}
+            nivelTitulo={nivelTitulos}
           />
         </div>
 
         <div className="space-y-4">
           <div>
-            <h3 className="text-lg font-semibold mb-4">
+            <TituloDia className="text-lg font-semibold mb-4">
               Eventos: {format(selectedDate, 'd \'de\' MMMM', { locale: es })}
-            </h3>
+            </TituloDia>
 
             {selectedDayEvents.length === 0 ? (
               <Card>
