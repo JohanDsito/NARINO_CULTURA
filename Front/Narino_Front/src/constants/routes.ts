@@ -4,6 +4,7 @@ export const ROUTES = {
   REGISTER: '/register',
   FORGOT_PASSWORD: '/forgot-password',
   RESET_PASSWORD: '/reset-password',
+  APP_DOWNLOAD: '/app',
   ARTISTS: '/artists',
   ARTIST_DETAIL: (slug: string) => `/artists/${slug}`,
   ARTWORKS: '/artworks',

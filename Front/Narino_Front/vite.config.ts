@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { configDefaults, defineConfig } from 'vitest/config'
 import type { Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -29,8 +30,13 @@ function preconnectApi(): Plugin {
   }
 }
 
+// Versión de la web (la misma de la release y del APK): la muestra «Descarga la app»
+const appVersion = (JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf-8')) as { version: string })
+  .version
+
 export default defineConfig({
   plugins: [react(), preconnectApi()],
+  define: { __APP_VERSION__: JSON.stringify(appVersion) },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),

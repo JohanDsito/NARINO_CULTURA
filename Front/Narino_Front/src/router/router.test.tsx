@@ -51,6 +51,7 @@ vi.mock('@/pages/musicians/MusicianWorkEditPage', () => ({ default: () => <div>p
 vi.mock('@/pages/musicians/MusicianWorksPage', () => ({ default: () => <div>pagina:MusicianWorksPage</div> }))
 vi.mock('@/pages/not-found/NotFoundPage', () => ({ default: () => <div>pagina:NotFoundPage</div> }))
 vi.mock('@/pages/privacy/PrivacyPage', () => ({ default: () => <div>pagina:PrivacyPage</div> }))
+vi.mock('@/pages/app/AppDownloadPage', () => ({ default: () => <div>pagina:AppDownloadPage</div> }))
 vi.mock('@/pages/payment/PaymentDeclinedPage', () => ({ default: () => <div>pagina:PaymentDeclinedPage</div> }))
 vi.mock('@/pages/payment/PaymentPendingPage', () => ({ default: () => <div>pagina:PaymentPendingPage</div> }))
 vi.mock('@/pages/payment/PaymentSuccessPage', () => ({ default: () => <div>pagina:PaymentSuccessPage</div> }))
@@ -79,6 +80,7 @@ const ROUTES: [string, string, Access][] = [
   ['/artists/demo', 'ArtistProfilePage', 'none'],
   ['/artworks', 'ArtworksCatalogPage', 'none'],
   ['/artworks/7', 'ArtworkDetailPage', 'none'],
+  ['/app', 'AppDownloadPage', 'none'],
   ['/musicians', 'MusicianDirectoryPage', 'none'],
   ['/musicians/demo', 'MusicianProfilePage', 'none'],
   ['/music-discovery', 'MusicDiscoveryPage', 'none'],
