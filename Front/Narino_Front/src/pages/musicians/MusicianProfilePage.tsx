@@ -15,6 +15,7 @@ import { useAuthStore } from '@/store/authStore'
 import { useWorkViewCounter } from '@/hooks/useWorkViewCounter'
 import { ROUTES } from '@/constants/routes'
 import { AGGREGATION_TYPE_LABELS, MUSICAL_WORK_TYPE_LABELS } from '@/constants/labels'
+import { ProfileStat, SocialLinks } from '@/components/profile/public-profile'
 
 export default function MusicianProfilePage() {
   const { slug } = useParams<{ slug: string }>()
@@ -98,13 +99,7 @@ export default function MusicianProfilePage() {
       hover: 'hover:text-azul',
       extra: <ExternalLink size={11} className="opacity-60" />,
     },
-  ].filter(Boolean) as {
-    href: string
-    label: string
-    icon: ReactNode
-    hover: string
-    extra?: ReactNode
-  }[]
+  ]
 
   return (
     <div className="min-h-screen pt-16">
@@ -184,23 +179,7 @@ export default function MusicianProfilePage() {
             )}
 
             {/* Social links */}
-            {socialLinks.length > 0 && (
-              <div className="flex flex-wrap gap-x-5 gap-y-2.5 mb-6">
-                {socialLinks.map((link) => (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`flex items-center gap-1.5 no-underline text-text-secondary font-body text-[13px] transition-colors ${link.hover}`}
-                  >
-                    {link.icon}
-                    {link.label}
-                    {link.extra}
-                  </a>
-                ))}
-              </div>
-            )}
+            <SocialLinks links={socialLinks} />
 
             {/* Actions */}
             {isAuthenticated && (
@@ -219,24 +198,8 @@ export default function MusicianProfilePage() {
 
           {/* Stats column */}
           <div className="flex md:flex-col gap-6 md:gap-4 md:text-right text-center flex-none">
-            <div>
-              <p className="font-display font-bold text-azul leading-none" style={{ fontSize: '2rem' }}>
-                {musician.followers_count}
-              </p>
-              <p className="font-body text-text-muted text-[11px] mt-0.5 uppercase tracking-wide">
-                Seguidores
-              </p>
-            </div>
-            {hasWorks && (
-              <div>
-                <p className="font-display font-bold text-azul leading-none" style={{ fontSize: '2rem' }}>
-                  {works.length}
-                </p>
-                <p className="font-body text-text-muted text-[11px] mt-0.5 uppercase tracking-wide">
-                  Obras
-                </p>
-              </div>
-            )}
+            <ProfileStat value={musician.followers_count} label="Seguidores" colorClass="text-azul" />
+            {hasWorks && <ProfileStat value={works.length} label="Obras" colorClass="text-azul" />}
           </div>
         </div>
       </section>
