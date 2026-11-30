@@ -97,6 +97,11 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
           ],
         ),
         actions: [
+          NcIconButton(
+            icon: Icons.groups_outlined,
+            tooltip: 'Artistas',
+            onPressed: () => context.push('/artists'),
+          ),
           if (canPublish)
             NcIconButton(
               icon: Icons.add_rounded,
