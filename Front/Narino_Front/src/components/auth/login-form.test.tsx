@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 
@@ -105,15 +105,9 @@ describe('LoginForm', () => {
 
     renderLoginForm()
 
-    await user.type(
-      screen.getByLabelText(/correo electrónico/i),
-      'buyer@test.com',
-    )
+    fireEvent.change(screen.getByLabelText(/correo electrónico/i), { target: { value: 'buyer@test.com' } })
 
-    await user.type(
-      screen.getByLabelText(/contraseña/i),
-      'secret',
-    )
+    fireEvent.change(screen.getByLabelText(/contraseña/i), { target: { value: 'secret' } })
 
     await user.click(
       getButton(/iniciar sesión/i),
@@ -164,15 +158,9 @@ describe('LoginForm', () => {
 
     renderWithProviders(<LoginForm />, { route: '/login', path: '/login' })
 
-    await user.type(
-      screen.getByLabelText(/correo electrónico/i),
-      'artist@test.com',
-    )
+    fireEvent.change(screen.getByLabelText(/correo electrónico/i), { target: { value: 'artist@test.com' } })
 
-    await user.type(
-      screen.getByLabelText(/contraseña/i),
-      'secret',
-    )
+    fireEvent.change(screen.getByLabelText(/contraseña/i), { target: { value: 'secret' } })
 
     await user.click(
       getButton(/iniciar sesión/i),

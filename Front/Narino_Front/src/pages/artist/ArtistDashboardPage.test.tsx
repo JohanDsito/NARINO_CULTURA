@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 
@@ -99,21 +99,9 @@ describe('ArtistDashboardPage', () => {
         /nombre artístico/i,
       )
 
-    await user.clear(nameInput)
+    fireEvent.change(nameInput, { target: { value: '  Ana del Sur  ' } })
 
-    await user.type(
-      nameInput,
-      '  Ana del Sur  ',
-    )
-
-    await user.clear(
-      screen.getByLabelText(/ciudad/i),
-    )
-
-    await user.type(
-      screen.getByLabelText(/ciudad/i),
-      ' Pasto ',
-    )
+    fireEvent.change(screen.getByLabelText(/ciudad/i), { target: { value: ' Pasto ' } })
 
     await user.click(
       getButton(/guardar perfil/i),
@@ -168,10 +156,7 @@ describe('ArtistDashboardPage', () => {
         /biografía/i,
       )
 
-    await user.type(
-      bioInput,
-      'Cantante nariñense',
-    )
+    fireEvent.change(bioInput, { target: { value: 'Cantante nariñense' } })
 
     await user.click(
       getButton(/guardar perfil/i),
