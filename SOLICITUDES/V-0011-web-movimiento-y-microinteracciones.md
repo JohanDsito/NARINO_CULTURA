@@ -158,3 +158,21 @@ medí en la web publicada con Playwright, en móvil (390 × 844): bajé al pie d
 - **Pendiente, punto 3b:** 11 páginas de detalle todavía cargan con `PageLoader` y no con un esqueleto de su alto.
   - Son: obra, evento, perfil de artista, perfil de músico, portafolio, sala de subasta, pedido y los formularios de edición.
   - Gracias al `min-h` el pie ya no salta, pero el punto pide esqueletos. Lo hago ahora en un segundo PR web.
+
+---
+
+**C (2026-11-30): #326 fusionado en develop** (`568dbc9f`, CI verde). Con esto V-0011 queda completa de mi lado.
+
+- **Punto 3b:** las 11 páginas que cargaban con `PageLoader` ahora usan esqueletos con el alto aproximado de su contenido. Son: obra, evento, sala de subasta, perfiles de artista y músico, pedido, portafolio y los 4 formularios de edición.
+- **Lighthouse no baja: sube.** Medí A/B intercalado contra develop, en los dos órdenes:
+
+  | Página | develop | con #326 |
+  |---|---|---|
+  | `/` | 92 | 94 |
+  | `/artworks` | 90 | 91 |
+  | detalle | 89 | 90 |
+
+  LCP y CLS quedan iguales.
+- **Dos cosas que encontré al medir:**
+  - Un módulo compartido de esqueletos sumaba 2 chunks antes del LCP del detalle (88 en 5 de 5 pares). Ahora cada esqueleto va en el chunk de su página.
+  - La fuente Inter se descubría tarde y quedaba encadenada detrás del chunk de la página. Ahora se precarga desde el HTML con un plugin de Vite; si no la encuentra, el build falla.
