@@ -1,0 +1,10 @@
+  ✓  1 [chromium] › auction.spec.ts:6:3 › Subasta en tiempo real › una puja de una persona se ve en vivo en otra sesión por WebSocket (2.4s)
+  ✓  2 [chromium] › auth.spec.ts:5:3 › Registro e inicio de sesión › una persona se registra y no entra hasta verificar su correo (886ms)
+  ✓  3 [chromium] › auth.spec.ts:36:3 › Registro e inicio de sesión › un usuario verificado inicia sesión y llega al marketplace (649ms)
+  ✓  4 [chromium] › auth.spec.ts:42:3 › Registro e inicio de sesión › una contraseña incorrecta no inicia sesión (664ms)
+  ✓  5 [chromium] › auth.spec.ts:52:3 › Registro e inicio de sesión › las rutas privadas piden iniciar sesión (181ms)
+  ✓  6 [chromium] › events-admin.spec.ts:6:3 › Eventos y administración › el artista crea un evento, el admin lo aprueba y aparece en eventos (3.8s)
+  ✓  7 [chromium] › events-admin.spec.ts:44:3 › Eventos y administración › el administrador ve la lista de usuarios (1.6s)
+  ✓  8 [chromium] › purchase.spec.ts:14:3 › Compra con Wompi simulado › catálogo, carrito, pago y orden pagada tras el webhook firmado (3.1s)
+  8 passed (13.6s)
+E2E_EXIT=0

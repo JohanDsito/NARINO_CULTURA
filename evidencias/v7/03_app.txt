@@ -1,0 +1,10 @@
+$ flutter analyze
+Analyzing narino_mobile...                                      
+No issues found! (ran in 3.2s)
+
+$ TZ=UTC flutter test --coverage --branch-coverage
+01:27 +2160: All tests passed!
+
+Cobertura (coverage/lcov.info: DA y BRDA)
+Líneas: 11945/11945 (100,00 %)
+Ramas: 3665/3665 (100,00 %)

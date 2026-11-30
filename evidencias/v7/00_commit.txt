@@ -1,0 +1,4 @@
+Commit: 848ea3f40ebbd2340660cd9657f08eb0f9297de2
+Etiqueta: evidencias-v7
+Fecha: 2026-11-30T02:52:03-05:00
+Python: Python 3.12.16 · Node: v24.21.0 · Flutter: Flutter 3.44.4 • channel [user-branch] • unknown source

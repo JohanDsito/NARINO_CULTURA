@@ -1,0 +1,19 @@
+$ npx tsc -b
+(sin errores)
+
+$ npx eslint . --ignore-pattern coverage
+(sin errores)
+
+$ TZ=UTC npx vitest run --coverage
+ Test Files  112 passed (112)
+      Tests  944 passed (944)
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+Statements   : 100% ( 2702/2702 )
+Branches     : 100% ( 2264/2264 )
+Functions    : 100% ( 1111/1111 )
+Lines        : 100% ( 2456/2456 )
+
+$ npx vite build
+dist/assets/ArtistAnalyticsPage-UNu_HtEG.js                375.40 kB │ gzip: 100.71 kB
+
+✓ built in 762ms

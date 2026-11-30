@@ -1,7 +1,8 @@
 # Matriz de paridad v7: web, app y backend por función
 
-Hecha por C el 2026-11-30, sobre `develop` después de B2 (#249, #250, #252), B3 (#251, #256, #257, #260, #263, #267,
-#272), el #244 (#255, #259, #261, #262, #265, #266, #268, #269, #270, #271) y el #253/#264.
+Hecha por C el 2026-11-30 y verificada sobre la etiqueta **`evidencias-v7`** (`848ea3f4`), la misma de las cifras de las
+suites. Es `develop` después de B2 (#249, #250, #252), B3 (#251, #256, #257, #260, #263, #267,
+#272), el #244 (#255, #259, #261, #262, #265, #266, #268, #269, #270, #271), el #253/#264 y la revisión de código de la web y la app (V-0004), que no cambió funciones.
 
 **Método:**
 - Se partió de la tabla B de `referencia/COMPARACION_WEB_APP_BACKEND.md`, tomada antes de la paridad.
