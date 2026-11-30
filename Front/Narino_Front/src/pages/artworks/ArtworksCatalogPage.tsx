@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/card'
 import { ArtworkImage } from '@/components/artworks/artwork-image'
 import { CatalogFilters, type CatalogFilterValues } from '@/components/artworks/catalog-filters'
 import { Badge } from '@/components/ui/badge'
+import { Pager } from '@/components/data'
 import { PageShell } from '@/components/layout/page-shell'
 import { ROUTES } from '@/constants/routes'
 import { formatCurrency } from '@/utils'
@@ -186,25 +187,7 @@ export default function ArtworksCatalogPage() {
         )}
 
         {/* Paginación */}
-        {(hasNext || hasPrev) && (
-          <div className="flex items-center justify-center gap-4 mt-8">
-            <button
-              onClick={() => setPage((p) => p - 1)}
-              disabled={!hasPrev}
-              className="rounded-btn border border-border px-4 py-2 font-body text-sm text-text-primary hover:bg-bg-card disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-            >
-              ← Anterior
-            </button>
-            <span className="font-body text-sm text-text-muted">Página {page}</span>
-            <button
-              onClick={() => setPage((p) => p + 1)}
-              disabled={!hasNext}
-              className="rounded-btn border border-border px-4 py-2 font-body text-sm text-text-primary hover:bg-bg-card disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-            >
-              Siguiente →
-            </button>
-          </div>
-        )}
+        <Pager page={page} hasPrev={hasPrev} hasNext={hasNext} onChange={setPage} />
       </main>
     </div>
   )

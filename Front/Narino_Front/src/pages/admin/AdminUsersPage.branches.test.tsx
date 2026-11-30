@@ -5,6 +5,7 @@ import { AxiosError, type AxiosResponse } from 'axios'
 import { deleteAdminUser, listAdminUsers, updateAdminUser, type AdminUserListItem } from '@/api/admin.api'
 import AdminUsersPage from '@/pages/admin/AdminUsersPage'
 import { useAuthStore } from '@/store/authStore'
+import { paginaDeUsuarios } from '@/test/fixtures'
 import { renderWithProviders } from '@/test/render'
 import { findButton, getButton } from '@/test/queries'
 
@@ -30,7 +31,7 @@ describe('AdminUsersPage: eliminación, búsqueda y estados', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     useAuthStore.setState({ user: ME as never, isAuthenticated: true })
-    mockedList.mockResolvedValue([ME, ANA])
+    mockedList.mockResolvedValue(paginaDeUsuarios([ME, ANA]))
   })
   afterEach(() => vi.restoreAllMocks())
 
@@ -74,12 +75,14 @@ describe('AdminUsersPage: eliminación, búsqueda y estados', () => {
   })
 
   it('la búsqueda va al servidor (recortada y sin una petición por tecla) y avisa cuando no hay resultados', async () => {
-    const all = await mockedList()
+    const all = (await mockedList()).results
     // El servidor responde solo con quienes coinciden; aquí se imita su búsqueda por palabras
     mockedList.mockImplementation(async (filters = {}) => {
       const words = (filters.search ?? '').toLowerCase().split(/\s+/).filter(Boolean)
-      return all.filter((u) =>
-        words.every((w) => [u.email, u.first_name, u.last_name].some((f) => f.toLowerCase().includes(w))),
+      return paginaDeUsuarios(
+        all.filter((u) =>
+          words.every((w) => [u.email, u.first_name, u.last_name].some((f) => f.toLowerCase().includes(w))),
+        ),
       )
     })
     renderWithProviders(<AdminUsersPage />)
@@ -88,7 +91,7 @@ describe('AdminUsersPage: eliminación, búsqueda y estados', () => {
     fireEvent.change(search, { target: { value: 'A' } })
     fireEvent.change(search, { target: { value: '  ANA@ ' } })
     await waitFor(() => expect(screen.getByText('1 usuario encontrado')).toBeInTheDocument())
-    expect(mockedList).toHaveBeenLastCalledWith({ role: undefined, is_active: undefined, search: 'ANA@' })
+    expect(mockedList).toHaveBeenLastCalledWith({ role: undefined, is_active: undefined, search: 'ANA@', page: 1 })
     // La letra suelta "A" nunca llegó al servidor: se esperó a que dejara de escribir
     expect(mockedList.mock.calls.some(([f]) => f?.search === 'A')).toBe(false)
     expect(screen.queryByText('Yo Admin')).not.toBeInTheDocument()
@@ -104,7 +107,7 @@ describe('AdminUsersPage: eliminación, búsqueda y estados', () => {
   })
 
   it('sin usuarios registrados muestra el mensaje de vacío y el plural', async () => {
-    mockedList.mockResolvedValue([])
+    mockedList.mockResolvedValue(paginaDeUsuarios([]))
     renderWithProviders(<AdminUsersPage />)
     expect(await screen.findByText('No hay usuarios registrados.')).toBeInTheDocument()
     expect(screen.getByText('0 usuarios registrados')).toBeInTheDocument()
@@ -137,7 +140,7 @@ describe('AdminUsersPage: eliminación, búsqueda y estados', () => {
   })
 
   it('usuario sin nombre se muestra por su correo en el aviso, y su inicial sale del correo', async () => {
-    mockedList.mockResolvedValue([ME, user({ id: 'u9', email: 'zeta@test.com', first_name: '', last_name: '', is_verified: false })])
+    mockedList.mockResolvedValue(paginaDeUsuarios([ME, user({ id: 'u9', email: 'zeta@test.com', first_name: '', last_name: '', is_verified: false })]))
     renderWithProviders(<AdminUsersPage />)
     await screen.findByText('zeta@test.com', { selector: 'td' })
     expect(screen.getByText('Z')).toBeInTheDocument()
@@ -165,10 +168,10 @@ describe('AdminUsersPage: eliminación, búsqueda y estados', () => {
     renderWithProviders(<AdminUsersPage />)
     await screen.findByText('Ana Mora')
     fireEvent.change(screen.getByLabelText('Filtrar por rol'), { target: { value: 'artist' } })
-    await waitFor(() => expect(mockedList).toHaveBeenLastCalledWith({ role: 'artist', is_active: undefined, search: undefined }))
+    await waitFor(() => expect(mockedList).toHaveBeenLastCalledWith({ role: 'artist', is_active: undefined, search: undefined, page: 1 }))
     fireEvent.change(screen.getByLabelText('Filtrar por estado'), { target: { value: 'active' } })
-    await waitFor(() => expect(mockedList).toHaveBeenLastCalledWith({ role: 'artist', is_active: true, search: undefined }))
+    await waitFor(() => expect(mockedList).toHaveBeenLastCalledWith({ role: 'artist', is_active: true, search: undefined, page: 1 }))
     fireEvent.change(screen.getByLabelText('Filtrar por estado'), { target: { value: 'suspended' } })
-    await waitFor(() => expect(mockedList).toHaveBeenLastCalledWith({ role: 'artist', is_active: false, search: undefined }))
+    await waitFor(() => expect(mockedList).toHaveBeenLastCalledWith({ role: 'artist', is_active: false, search: undefined, page: 1 }))
   })
 })

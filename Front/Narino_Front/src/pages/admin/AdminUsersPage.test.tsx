@@ -7,6 +7,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { createAdminUser, listAdminUsers, updateAdminUser, type AdminUserListItem } from '@/api/admin.api'
 import AdminUsersPage from '@/pages/admin/AdminUsersPage'
 import { useAuthStore } from '@/store/authStore'
+import { paginaDeUsuarios } from '@/test/fixtures'
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }))
 vi.mock('sonner', () => ({ toast }))
@@ -53,7 +54,39 @@ describe('AdminUsersPage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     useAuthStore.getState().setAuth(ME as never, 'access', 'refresh')
-    mockedList.mockResolvedValue([ME, ANA, SUSPENDIDA])
+    mockedList.mockResolvedValue(paginaDeUsuarios([ME, ANA, SUSPENDIDA]))
+  })
+
+  it('pagina en el servidor: muestra el total, avanza de página y vuelve a la primera al filtrar', async () => {
+    mockedList.mockImplementation(async (filters = {}) =>
+      filters.page === 2
+        ? paginaDeUsuarios([SUSPENDIDA], { count: 21, previous: 'p1', page: 2 })
+        : paginaDeUsuarios([ME, ANA], { count: 21, next: 'p2' }),
+    )
+    renderPage()
+    expect(await screen.findByText('21 usuarios registrados')).toBeInTheDocument()
+    expect(screen.getByText('Página 1')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '← Anterior' })).toBeDisabled()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Siguiente →' }))
+    expect(await screen.findByText('sus@test.com')).toBeInTheDocument()
+    expect(screen.getByText('Página 2')).toBeInTheDocument()
+    expect(mockedList).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2 }))
+
+    fireEvent.change(screen.getByRole('combobox', { name: 'Filtrar por rol' }), { target: { value: 'artist' } })
+    await waitFor(() => expect(mockedList).toHaveBeenLastCalledWith(expect.objectContaining({ page: 1, role: 'artist' })))
+  })
+
+  it('si la página pedida quedó vacía, muestra el número de la que llegó', async () => {
+    // Pedir la página 2 devuelve la 1 (listAdminUsers retrocede cuando la página ya no existe)
+    mockedList.mockImplementation(async (filters = {}) =>
+      paginaDeUsuarios([ME], { count: 1, next: filters.page === 2 ? null : 'p2' }),
+    )
+    renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: 'Siguiente →' }))
+    await waitFor(() => expect(mockedList).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2 })))
+    expect(await screen.findByText('1 usuario registrado')).toBeInTheDocument()
+    expect(screen.queryByText('Página 2')).not.toBeInTheDocument()
   })
 
   it('muestra la insignia "Suspendida" en las cuentas inactivas', async () => {
@@ -134,13 +167,13 @@ describe('AdminUsersPage', () => {
     renderPage()
     await screen.findByText('Ana Mora')
     fireEvent.change(screen.getByLabelText('Filtrar por rol'), { target: { value: 'artist' } })
-    await waitFor(() => expect(mockedList).toHaveBeenLastCalledWith({ role: 'artist', is_active: undefined }))
+    await waitFor(() => expect(mockedList).toHaveBeenLastCalledWith({ role: 'artist', is_active: undefined, page: 1 }))
 
     fireEvent.change(screen.getByLabelText('Filtrar por estado'), { target: { value: 'suspended' } })
-    await waitFor(() => expect(mockedList).toHaveBeenLastCalledWith({ role: 'artist', is_active: false }))
+    await waitFor(() => expect(mockedList).toHaveBeenLastCalledWith({ role: 'artist', is_active: false, page: 1 }))
 
     fireEvent.change(screen.getByLabelText('Filtrar por estado'), { target: { value: 'active' } })
-    await waitFor(() => expect(mockedList).toHaveBeenLastCalledWith({ role: 'artist', is_active: true }))
+    await waitFor(() => expect(mockedList).toHaveBeenLastCalledWith({ role: 'artist', is_active: true, page: 1 }))
   })
 
   describe('RF34: crear cuentas', () => {
