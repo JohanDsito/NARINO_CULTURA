@@ -42,11 +42,11 @@ export default function ArtistAnalyticsPage() {
     return (
       <div className="min-h-screen pt-16">
         <PageShell title="Analíticas" subtitle="Resumen de ventas y rendimiento" />
-        <main className="mx-auto max-w-5xl px-6 py-8 space-y-6">
+        <div className="mx-auto max-w-5xl px-6 py-8 space-y-6">
           {Array.from({ length: 3 }).map((_, i) => (
             <div key={i} className="rounded-card border border-border bg-bg-card animate-pulse h-32" />
           ))}
-        </main>
+        </div>
       </div>
     )
   }
@@ -55,7 +55,7 @@ export default function ArtistAnalyticsPage() {
     <div className="min-h-screen pt-16">
       <PageShell title="Analíticas" subtitle="Resumen de ventas y rendimiento" />
 
-      <main className="mx-auto max-w-5xl px-6 py-8 space-y-6">
+      <div className="mx-auto max-w-5xl px-6 py-8 space-y-6">
         {/* KPI cards */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Card>
@@ -209,7 +209,7 @@ export default function ArtistAnalyticsPage() {
             )}
           </CardContent>
         </Card>
-      </main>
+      </div>
     </div>
   )
 }

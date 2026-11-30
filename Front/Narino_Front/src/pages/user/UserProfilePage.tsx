@@ -84,7 +84,7 @@ export default function UserProfilePage() {
     <div className="min-h-screen pt-16">
       <PageShell title="Mi perfil" subtitle="Administra tu información personal" />
 
-      <main className="mx-auto grid max-w-4xl gap-6 px-6 py-8 md:grid-cols-[1fr_280px]">
+      <div className="mx-auto grid max-w-4xl gap-6 px-6 py-8 md:grid-cols-[1fr_280px]">
         <div className="space-y-8">
           {/* Info de solo lectura */}
           <div className="rounded-card border border-border bg-bg-card p-5 space-y-3">
@@ -152,7 +152,7 @@ export default function UserProfilePage() {
           onUpload={(file) => avatarMutation.mutateAsync(file)}
           isPending={avatarMutation.isPending}
         />
-      </main>
+      </div>
     </div>
   )
 }

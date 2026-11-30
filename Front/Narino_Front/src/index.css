@@ -34,8 +34,8 @@
   --shadow-card:    0 4px 24px rgba(0, 0, 0, 0.05);
   --orb-opacity:    0.28;
 
-  --azul:           #0055FF;  --azul-fill:    #0055FF;  --on-azul:    #FFFFFF;  --azul-tint:    rgba(0, 85, 255, 0.10);
-  --tomate:         #C82800;  --tomate-fill:  #FF3300;  --on-tomate:  #000000;  --tomate-tint:  rgba(255, 51, 0, 0.10);
+  --azul:           #0055FF;  --azul-fill:    #0055FF;  --on-azul:    #FFFFFF;  --azul-tint:    rgba(0, 85, 255, 0.08);
+  --tomate:         #C82800;  --tomate-fill:  #FF3300;  --on-tomate:  #000000;  --tomate-tint:  rgba(255, 51, 0, 0.08);
   --naranja:        #B34700;  --naranja-fill: #FF6600;  --on-naranja: #000000;  --naranja-tint: rgba(255, 102, 0, 0.10);
   --oro:            #8A6400;  --oro-fill:     #D4AF37;  --on-oro:     #000000;  --oro-tint:     rgba(212, 175, 55, 0.12);
   --magenta:        #C8004A;  --magenta-fill: #E50050;  --on-magenta: #FFFFFF;  --magenta-tint: rgba(229, 0, 80, 0.10);

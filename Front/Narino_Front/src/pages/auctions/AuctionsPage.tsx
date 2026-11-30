@@ -55,7 +55,7 @@ export default function AuctionsPage() {
         }
       />
 
-      <main className="mx-auto max-w-6xl px-6 py-8">
+      <div className="mx-auto max-w-6xl px-6 py-8">
         {/* Tabs */}
         <div className="flex gap-2 mb-8 border-b border-border">
           {TABS.map((tab) => (
@@ -143,7 +143,7 @@ export default function AuctionsPage() {
             ))}
           </div>
         )}
-      </main>
+      </div>
     </div>
   )
 }

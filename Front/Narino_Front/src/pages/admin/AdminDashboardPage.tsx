@@ -116,7 +116,7 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="min-h-screen pt-16">
-      <main className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-6 py-8 md:px-10">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-6 py-8 md:px-10">
 
         {/* Header */}
         <section className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
@@ -427,7 +427,7 @@ export default function AdminDashboardPage() {
           </Card>
         </section>
 
-      </main>
+      </div>
     </div>
   )
 }

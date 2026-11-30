@@ -104,7 +104,7 @@ export default function ArtworkEditPage() {
         subtitle={artwork?.title ?? ''}
       />
 
-      <main className="mx-auto max-w-2xl px-6 py-8">
+      <div className="mx-auto max-w-2xl px-6 py-8">
         <form onSubmit={handleSubmit((data) => updateMutation.mutate(data))} className="space-y-5">
           <div className="space-y-1.5">
             <Label htmlFor="title">Título *</Label>
@@ -179,7 +179,7 @@ export default function ArtworkEditPage() {
             </Button>
           </div>
         </form>
-      </main>
+      </div>
     </div>
   )
 }

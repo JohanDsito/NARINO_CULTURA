@@ -7,7 +7,12 @@ import { renderWithProviders } from '@/test/render'
 import type { User } from '@/types'
 
 vi.mock('@/components/events', () => ({
-  EventCalendar: ({ showCreateButton }: { showCreateButton: boolean }) => <div>calendario:{String(showCreateButton)}</div>,
+  EventCalendar: ({ showCreateButton, conEncabezado }: { showCreateButton: boolean; conEncabezado?: boolean }) => (
+    <div>
+      calendario:{String(showCreateButton)}
+      {conEncabezado === false ? '' : ' con-encabezado'}
+    </div>
+  ),
   EventsList: () => <div>lista</div>,
 }))
 
@@ -22,7 +27,7 @@ describe('EventsPage', () => {
   ])('rol %s: ofrece crear eventos = %s', (role, expected) => {
     useAuthStore.setState({ user: { id: 'u', email: 'a@b.c', first_name: 'A', last_name: 'B', role } as User })
     renderWithProviders(<EventsPage />)
-    expect(screen.getByText(`calendario:${expected}`)).toBeInTheDocument()
+    expect(screen.getByText(`calendario:${expected}`, { exact: true })).toBeInTheDocument()
   })
 
   it('invitado: no ofrece crear', () => {
@@ -41,5 +46,13 @@ describe('EventsPage', () => {
     expect(screen.getByText('Lista').closest('button')).toHaveAttribute('aria-pressed', 'true')
     fireEvent.click(screen.getByText('Calendario'))
     expect(screen.getByText('calendario:false')).toBeInTheDocument()
+  })
+
+  it('tiene un solo h1 «Eventos» en las dos vistas, y el calendario no repite su título', () => {
+    renderWithProviders(<EventsPage />)
+    expect(screen.getByRole('heading', { level: 1, name: 'Eventos' })).toBeInTheDocument()
+    expect(screen.queryByText(/con-encabezado/)).not.toBeInTheDocument()
+    fireEvent.click(screen.getByText('Lista'))
+    expect(screen.getByRole('heading', { level: 1, name: 'Eventos' })).toBeInTheDocument()
   })
 })

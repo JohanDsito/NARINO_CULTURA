@@ -48,7 +48,7 @@ export default function MusicianDirectoryPage() {
         subtitle="Artistas sonoros del departamento — solos, bandas, colectivos y más"
       />
 
-      <main className="mx-auto max-w-6xl px-6 py-8">
+      <div className="mx-auto max-w-6xl px-6 py-8">
         {/* Filtros */}
         <div className="flex flex-col sm:flex-row gap-4 mb-8">
           <div className="relative flex-1">
@@ -84,7 +84,8 @@ export default function MusicianDirectoryPage() {
             <p className="font-body font-semibold text-text-primary text-sm">
               🎵 Búsqueda con IA
             </p>
-            <p className="font-body text-text-muted text-[13px]">
+            {/* Sobre el tinte azul, el texto tenue no llega a 4,5:1 (4,4): va el secundario */}
+            <p className="font-body text-text-secondary text-[13px]">
               Describe en lenguaje natural qué tipo de música buscas y nuestra IA encontrará músicos para ti.
             </p>
           </div>
@@ -128,9 +129,9 @@ export default function MusicianDirectoryPage() {
                     )}
                   </div>
 
-                  <h3 className="font-display font-bold text-text-primary text-[16px] mb-1 group-hover:text-azul transition-colors line-clamp-1">
+                  <h2 className="font-display font-bold text-text-primary text-[16px] mb-1 group-hover:text-azul transition-colors line-clamp-1">
                     {musician.artistic_name}
-                  </h3>
+                  </h2>
 
                   <div className="flex flex-wrap gap-1.5 mb-3">
                     <Badge variant="azul" className="text-[10px]">
@@ -172,7 +173,7 @@ export default function MusicianDirectoryPage() {
             ))}
           </Escalonado>
         )}
-      </main>
+      </div>
     </div>
   )
 }

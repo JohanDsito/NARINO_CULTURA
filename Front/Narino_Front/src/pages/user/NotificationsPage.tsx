@@ -67,7 +67,7 @@ export default function NotificationsPage() {
     <div className="min-h-screen pt-16">
       <PageShell title="Notificaciones" subtitle="Pujas, ventas, pagos y eventos de tu cuenta" />
 
-      <main className="mx-auto max-w-2xl px-6 py-8">
+      <div className="mx-auto max-w-2xl px-6 py-8">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div role="tablist" aria-label="Filtrar notificaciones" className="flex gap-2">
             {FILTERS.map(({ value, label }) => (
@@ -184,7 +184,7 @@ export default function NotificationsPage() {
             )}
           </>
         )}
-      </main>
+      </div>
     </div>
   )
 }

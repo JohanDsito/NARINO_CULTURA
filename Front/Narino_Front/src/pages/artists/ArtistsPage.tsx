@@ -56,7 +56,7 @@ export default function ArtistsPage() {
         subtitle="Descubre los creadores visuales del departamento"
       />
 
-      <main className="mx-auto max-w-6xl px-6 py-8">
+      <div className="mx-auto max-w-6xl px-6 py-8">
         {/* Buscador */}
         <div className="relative mb-8 max-w-md">
           <Search
@@ -142,7 +142,7 @@ export default function ArtistsPage() {
             ))}
           </Escalonado>
         )}
-      </main>
+      </div>
     </div>
   )
 }

@@ -83,7 +83,7 @@ export default function AdminEventsPage() {
         subtitle="Aprueba, rechaza y supervisa todos los eventos de la plataforma"
       />
 
-      <main className="mx-auto max-w-6xl space-y-10 px-6 py-8">
+      <div className="mx-auto max-w-6xl space-y-10 px-6 py-8">
 
         {/* Pending queue */}
         <section>
@@ -274,7 +274,7 @@ export default function AdminEventsPage() {
           <EventCalendar showCreateButton={isAdmin} />
         </section>
 
-      </main>
+      </div>
     </div>
   )
 }

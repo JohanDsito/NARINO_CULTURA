@@ -72,7 +72,7 @@ export default function OrderDetailPage() {
         subtitle={`Creada el ${format(new Date(order.created_at), "d 'de' MMMM yyyy", { locale: es })}`}
       />
 
-      <main className="mx-auto max-w-4xl px-6 py-8 space-y-6">
+      <div className="mx-auto max-w-4xl px-6 py-8 space-y-6">
         <BackToOrders />
 
         <Card className="p-5">
@@ -143,7 +143,7 @@ export default function OrderDetailPage() {
             </div>
           </Card>
         </section>
-      </main>
+      </div>
     </div>
   )
 }
