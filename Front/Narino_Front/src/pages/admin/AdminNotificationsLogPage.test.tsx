@@ -21,7 +21,14 @@ function entry(overrides: Partial<AdminNotificationLogEntry> = {}): AdminNotific
   }
 }
 
-const rows = () => screen.getAllByRole('row').slice(1) // sin el encabezado
+// Consultas dirigidas: con cientos de filas, getByRole/getAllByRole sobre la página entera revisa la accesibilidad de
+// cada elemento y, con la máquina cargada, la prueba se pasaba de los 20 s. Lo que se comprueba no cambia.
+const rows = () => document.querySelectorAll<HTMLElement>('tbody tr')
+const status = () => {
+  const el = screen.getByText(/^Mostrando \d+ de \d+$/)
+  expect(el).toHaveAttribute('role', 'status')
+  return el
+}
 
 describe('AdminNotificationsLogPage', () => {
   beforeEach(() => vi.clearAllMocks())
@@ -55,7 +62,7 @@ describe('AdminNotificationsLogPage', () => {
     expect(within(venta).getByText('Fallido')).toBeInTheDocument()
     // Un estado que esta versión no conoce se muestra tal cual
     expect(within(puja).getByText('ESTADO_NUEVO')).toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent('Mostrando 3 de 3')
+    expect(status()).toHaveTextContent('Mostrando 3 de 3')
   })
 
   it('filtra por estado y por tipo, y avisa si nada coincide', async () => {
@@ -77,7 +84,7 @@ describe('AdminNotificationsLogPage', () => {
     expect(rows()).toHaveLength(2)
     fireEvent.change(tipo, { target: { value: 'AUCTION_BID' } })
     expect(rows()).toHaveLength(1)
-    expect(screen.getByRole('status')).toHaveTextContent('Mostrando 1 de 1')
+    expect(status()).toHaveTextContent('Mostrando 1 de 1')
 
     fireEvent.change(estado, { target: { value: 'SIN_CORREO' } })
     expect(screen.getByText('Ningún aviso coincide con los filtros.')).toBeInTheDocument()
@@ -92,7 +99,7 @@ describe('AdminNotificationsLogPage', () => {
       ),
     )
     renderWithProviders(<AdminNotificationsLogPage />)
-    expect(await screen.findByRole('status')).toHaveTextContent(`Mostrando 100 de ${total}`)
+    expect(await screen.findByText(/^Mostrando \d+ de \d+$/)).toHaveTextContent(`Mostrando 100 de ${total}`)
     expect(rows()).toHaveLength(100)
 
     fireEvent.click(getButton('Mostrar 100 más'))
@@ -102,9 +109,9 @@ describe('AdminNotificationsLogPage', () => {
     expect(screen.queryByText(/^Mostrar \d+ más$/)).not.toBeInTheDocument()
 
     fireEvent.change(screen.getByLabelText('Estado'), { target: { value: 'ENVIADO' } })
-    expect(screen.getByRole('status')).toHaveTextContent('Mostrando 100 de 115')
+    expect(status()).toHaveTextContent('Mostrando 100 de 115')
     fireEvent.change(screen.getByLabelText('Tipo'), { target: { value: 'PAYMENT_WEBHOOK' } })
-    expect(screen.getByRole('status')).toHaveTextContent('Mostrando 100 de 115')
+    expect(status()).toHaveTextContent('Mostrando 100 de 115')
   })
 
   it('sin avisos lo dice', async () => {
