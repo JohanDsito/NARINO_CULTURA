@@ -16,9 +16,13 @@ from apps.artists.serializers import (
 )
 from apps.artworks.models import PUBLIC_ARTWORK_STATUSES
 from apps.users.serializers import PublicUserSummarySerializer
+from utils.list_cache import PublicListCacheMixin
 
 
-class ArtistProfileViewSet(viewsets.ModelViewSet):
+class ArtistProfileViewSet(PublicListCacheMixin, viewsets.ModelViewSet):
+    # El directorio sin sesión se cachea (#152); se invalida al guardar un perfil, un seguimiento o una obra
+    # (ArtistsConfig.ready), que cambian los contadores
+    list_cache_namespace = "artists"
     serializer_class = ArtistProfileSerializer
     lookup_field = "slug"
     # ?search= en el directorio de artistas (la web filtraba en el cliente porque se ignoraba)

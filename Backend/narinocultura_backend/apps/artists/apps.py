@@ -7,9 +7,12 @@ class ArtistsConfig(AppConfig):
     label = "artists"
 
     def ready(self):
+        from apps.artworks.models import Artwork
         from utils.file_cleanup import register_file_cleanup
+        from utils.list_cache import register_list_cache_invalidation
 
-        from .models import ArtistProfile, PortfolioItem
+        from .models import ArtistProfile, Follow, PortfolioItem
 
         register_file_cleanup(ArtistProfile, "profile_image")
         register_file_cleanup(PortfolioItem, "image", "video")
+        register_list_cache_invalidation("artists", ArtistProfile, Follow, Artwork)

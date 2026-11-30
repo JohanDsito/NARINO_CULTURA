@@ -17,11 +17,14 @@ from apps.events.serializers import (
 )
 from services.event_service import EventService
 from services.notification_service import NotificationService
+from utils.list_cache import PublicListCacheMixin
 from utils.permissions import IsAdmin
 from utils.throttling import AIBurstThrottle
 
 
-class EventViewSet(viewsets.ModelViewSet):
+class EventViewSet(PublicListCacheMixin, viewsets.ModelViewSet):
+    # La agenda sin sesión se cachea (#152); se invalida al guardar un evento (EventsConfig.ready)
+    list_cache_namespace = "events"
     serializer_class = EventSerializer
     permission_classes = [IsEventManagerOrReadOnly]
     filterset_class = EventFilter
