@@ -3,13 +3,13 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:narino_cultura/shared/widgets/design/design.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:narino_cultura/features/artworks/domain/artwork_model.dart';
 import 'package:narino_cultura/features/artworks/presentation/screens/publish_artwork_screen/obra_clasificacion_section.dart';
 import 'package:narino_cultura/features/artworks/presentation/screens/publish_artwork_screen/obra_datos_section.dart';
 import 'package:narino_cultura/features/artworks/presentation/screens/publish_artwork_screen/obra_precio_section.dart';
 import 'package:narino_cultura/features/artworks/presentation/screens/publish_artwork_screen/portada_obra.dart';
-import 'package:narino_cultura/features/artworks/presentation/screens/publish_artwork_screen/publicar_obra_bottom_bar.dart';
 
 import '../../../../support/covb_app.dart';
 
@@ -218,9 +218,9 @@ void main() {
     });
   });
 
-  testWidgets('PublicarObraBottomBar muestra su contenido', (tester) async {
+  testWidgets('la barra de publicar obra (NcGlassBottomBar) muestra su contenido', (tester) async {
     await tester.pumpWidget(covbApp(const Scaffold(
-      bottomNavigationBar: PublicarObraBottomBar(child: Text('Acción')),
+      bottomNavigationBar: NcGlassBottomBar(child: Text('Acción')),
     )));
     expect(find.text('Acción'), findsOneWidget);
   });

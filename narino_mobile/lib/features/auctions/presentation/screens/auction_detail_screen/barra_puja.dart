@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../../core/theme/app_typography.dart';
@@ -30,16 +29,7 @@ class BarraPuja extends StatelessWidget {
         .toSet()
         .toList();
 
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-        child: Container(
-          padding: EdgeInsets.fromLTRB(
-              16, 12, 16, 12 + MediaQuery.paddingOf(context).bottom),
-          decoration: BoxDecoration(
-            color: nc.bgGlass,
-            border: Border(top: BorderSide(color: nc.border)),
-          ),
+    return NcGlassBottomBar(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -114,8 +104,6 @@ class BarraPuja extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ),
     );
   }
 }
