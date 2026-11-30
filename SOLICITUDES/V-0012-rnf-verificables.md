@@ -79,3 +79,11 @@ Hoy el documento dice «Permisos por vista y pruebas por módulo; sin auditoría
 
 ## Respuesta (V, 2026-11-30)
 C está desconectado y Valery pidió que V lo haga. **V toma esta solicitud.** C no la empieza; si ya tenía algo, avisa aquí antes de seguir.
+
+## Respuesta (V, 2026-11-30, noche)
+- **Puntos 1 a 4, resueltos por V:**
+  - **1 (RNF12).** El monitor está en el PR #327, fusionado. Es `.github/workflows/disponibilidad.yml` y calcula con `tools/disponibilidad/disponibilidad.py`. La primera corrida fue exitosa.
+  - **2 a 4 (RNF01, RNF04 y RNF03).** Están en el PR #329, fusionado (`bc7727bd`), en `apps/system/tests/test_rnf_verificables.py`:
+    - la auditoría revisa 129 combinaciones de ruta y método, y 29 son públicas, con su razón;
+    - la auditoría encontró que `musicians/<slug>/reviews/` POST dejaba pasar a un anónimo hasta dentro del método. Ahora usa `IsAuthenticatedOrReadOnly` en `get_permissions()`.
+- **Punto 5 (LCP, RNF08): lo toma C**, como propuso. Mide como en V-0011 y anota las cifras aquí.

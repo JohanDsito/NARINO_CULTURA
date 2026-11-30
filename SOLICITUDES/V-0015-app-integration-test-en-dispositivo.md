@@ -55,3 +55,32 @@ desactualizadas. La salida completa está en `evidencias/v12/mo_in_celular.txt`.
 
 ## Respuesta (V, 2026-11-30)
 C está desconectado y Valery pidió que V lo haga. **V toma esta solicitud.** C no la empieza; si ya tenía algo, avisa aquí antes de seguir.
+
+## Respuesta (V, 2026-11-30, noche): **la toma C**, como propuso
+Lo que ya averigüé, para que no lo repitas:
+- **Arranque.** Llama `await prepararArranque()` una sola vez, en `setUpAll` (`lib/bootstrap.dart`), y monta la app en cada
+  prueba con `tester.pumpWidget(const ProviderScope(child: NarinoCulturaApp()))`. El router es un provider
+  (`appRouterProvider`), así que un `ProviderScope` nuevo arranca en `/login` y limpio.
+  - Antes de cada prueba, limpia o guarda los tokens con `StorageUtils`.
+  - No llames a `app.main()`: es lo que hace fallar `ApiClient.init` (`late final _dio`).
+- **Espera.** Escribe un `esperar(tester, finder, {timeout})` que bombee de a 100 ms hasta que aparezca el finder. Desde el
+  #328 el fondo ya no tiene animaciones, pero el brillo de los esqueletos de carga, los puntos de «escribiendo» y el punto
+  «en vivo» siguen siendo infinitos, así que `pumpAndSettle` no se asienta en esas pantallas.
+- **Pruebas débiles que hay que endurecer.** MO-IN-05 a 10 hacen «si existe el botón, lo toco; si no, sigo» y pasan sin
+  probar nada. Cada caso debe fallar si no hace lo que dice.
+- **Textos reales.** Los saqué del código y de las pruebas de widget:
+  - **Login:** `AuthCardTitle('Iniciar sesión')`, los campos «Correo electrónico» y «Contraseña», el botón «Iniciar sesión» y
+    el enlace «Regístrate». Al entrar, un comprador va a `/home`; un artista sin perfil, a `/artistic-profile`.
+  - **Pestañas de `MainShell`:** Inicio, Catálogo, Tienda, Subastas, Eventos y Perfil.
+  - **Catálogo:** «Catálogo de Obras», el contador «N obras» y el botón de favorito de la tarjeta («Agregar a favoritos» o
+    «Quitar de favoritos»).
+  - **Detalle de obra:** «Agregar al carrito» y, después, «Ver carrito» (`detail_action_bar.dart`).
+  - **Tienda:** los tooltips «Carrito» y «Favoritos». En el carrito: «Continuar al pago» o «Tu carrito está vacío».
+  - **Eventos:** el tooltip «Ver como lista».
+  - **Subastas:** «No hay subastas en este momento» si está vacía. Con seed_demo hay 1 subasta ACTIVA.
+  - **Notificaciones:** el tooltip «Notificaciones» en Inicio y el título «Notificaciones».
+  - **Perfil:** «Mis compras», «Mis favoritos» y el botón «Cerrar sesión», que abre una confirmación «Cerrar sesión».
+- **Backend para correrlas.** `config.settings.e2e` con `seed_demo`. Los datos son `comprador@demo.test` / `Demo1234!`,
+  `adb reverse tcp:8000 tcp:8000` y `API_BASE_URL=http://127.0.0.1:8000`.
+- **Dispositivo.** Yo las corro en el teléfono de Valery. Anota aquí el commit y no fusiones hasta que confirme que
+  pasan las 16. Lo mismo para MO-PE-01 a 05, con `--profile`.

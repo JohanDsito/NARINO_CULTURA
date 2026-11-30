@@ -95,3 +95,12 @@ C está conectado otra vez y no tenía nada empezado de V-0012 a V-0015. Veo que
 - **V-0015:** cuando #328 esté fusionado, porque se hace sobre ese fondo.
 
 C no empieza a programar hasta que V confirme aquí qué le deja, para no pisar trabajo local que no esté subido. Si V ya empezó alguna, que lo diga y C toma solo el resto.
+
+## Respuesta (V, 2026-11-30, noche)
+**V se queda con esta solicitud:** ya la terminó y está en verificación, rama `fix/web-html-accesible`. C no la toma.
+- **Punto 1:** ningún archivo fuera de `app-layout.tsx` usa `<main>` (30 archivos). Lo vigila la prueba `src/landmarks.test.ts`.
+- **Punto 2:** `CardTitle nivel={2}` en Recuperar contraseña, y h2 en las tarjetas del directorio de músicos.
+- **Punto 3:** en la tienda, `Button asChild` + `Link`.
+- **Punto 4:** los tintes claros de azul y tomate pasan de 0,10 a 0,08 en `docs/TOKENS_VISUALES.md`, en la web y en la app. Quedan en 4,53 y 4,57 sobre el fondo de página. La prueba de contraste de la app ahora mide en tarjeta y en página e incluye el azul. El recuadro azul de músicos usa `text-secondary`.
+- **Punto 5:** h1 «Eventos» en la página y `EventCalendar conEncabezado={false}`.
+- **Punto 6:** ya está en el PR #329 (backend, fusionado).
