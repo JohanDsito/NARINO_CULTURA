@@ -1,0 +1,479 @@
+Resolving dependencies...
+Downloading packages...
+  cached_network_image 3.4.1 (4.0.7 available)
+  cached_network_image_platform_interface 4.1.1 (5.0.4 available)
+  cached_network_image_web 1.3.1 (2.0.5 available)
+  cli_util 0.4.2 (0.6.2 available)
+  clock 1.1.2 (1.1.3 available)
+  cross_file 0.3.5+2 (0.4.0 available)
+  crypto 3.0.7 (3.0.8 available)
+  dbus 0.8.0 (0.8.1 available)
+  dio 5.9.2 (5.11.1 available)
+  dio_web_adapter 2.1.2 (2.2.2 available)
+  file_selector_linux 0.9.4 (0.9.4+1 available)
+  file_selector_macos 0.9.5 (0.9.5+2 available)
+  file_selector_windows 0.9.3+5 (0.9.3+6 available)
+  flutter_cache_manager 3.4.1 (3.5.0 available)
+  flutter_lints 3.0.2 (6.0.0 available)
+  flutter_map 6.2.1 (8.3.2 available)
+  flutter_plugin_android_lifecycle 2.0.34 (2.0.35 available)
+  flutter_riverpod 2.6.1 (3.5.0 available)
+  flutter_secure_storage 9.2.4 (11.2.0 available)
+  flutter_secure_storage_linux 1.2.3 (3.0.3 available)
+  flutter_secure_storage_macos 3.1.3 (4.0.0 available)
+  flutter_secure_storage_platform_interface 1.1.2 (2.1.1 available)
+  flutter_secure_storage_web 1.2.1 (2.1.1 available)
+  flutter_secure_storage_windows 3.1.2 (4.2.2 available)
+  go_router 13.2.5 (18.1.4 available)
+  google_fonts 6.3.3 (9.0.0 available)
+  html 0.15.6 (0.15.7 available)
+  image_picker 1.2.1 (1.2.4 available)
+  image_picker_android 0.8.13+16 (0.8.13+25 available)
+  image_picker_ios 0.8.13+3 (0.8.13+16 available)
+  image_picker_platform_interface 2.11.1 (2.11.2 available)
+  intl 0.19.0 (0.20.3 available)
+  js 0.6.7 (0.7.2 available)
+  json_annotation 4.11.0 (4.12.0 available)
+  latlong2 0.9.1 (0.10.1 available)
+  lints 3.0.0 (6.1.0 available)
+  logger 2.7.0 (2.8.0 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.0 (1.19.0 available)
+  mgrs_dart 2.0.0 (3.0.0 available)
+  mime 2.0.0 (2.1.0 available)
+  octo_image 2.1.0 (2.1.5 available)
+  path_provider 2.1.5 (2.1.6 available)
+  path_provider_android 2.2.23 (2.3.1 available)
+  path_provider_foundation 2.5.1 (2.6.0 available)
+  path_provider_linux 2.2.1 (2.2.2 available)
+  path_provider_platform_interface 2.1.2 (2.1.3 available)
+  petitparser 7.0.2 (7.1.0 available)
+  platform 3.1.6 (3.2.0 available)
+  process 5.0.5 (5.0.6 available)
+  proj4dart 2.1.0 (3.0.0 available)
+  riverpod 2.6.1 (3.5.0 available)
+  share_plus 10.1.4 (13.3.1 available)
+  share_plus_platform_interface 5.0.2 (7.2.0 available)
+  sqflite 2.4.2 (2.4.6 available)
+  sqflite_android 2.4.2+2 (2.4.6 available)
+  sqflite_common 2.5.6 (2.5.17 available)
+  sqflite_darwin 2.4.2 (2.4.6 available)
+  sqflite_platform_interface 2.4.0 (2.4.4 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  synchronized 3.4.0 (3.6.1+1 available)
+  test_api 0.7.11 (0.7.15 available)
+  unicode 0.3.1 (1.1.9 available)
+  url_launcher 6.3.2 (6.3.3 available)
+  url_launcher_android 6.3.29 (6.3.35 available)
+  url_launcher_ios 6.3.6 (6.4.2 available)
+  url_launcher_linux 3.2.2 (3.2.3 available)
+  url_launcher_macos 3.2.5 (3.2.6 available)
+  url_launcher_web 2.4.1 (2.4.3 available)
+  url_launcher_windows 3.1.5 (3.1.6 available)
+  uuid 4.5.3 (4.6.0 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.1.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+  web_socket_channel 2.4.0 (3.0.3 available)
+  webdriver 3.1.0 (3.2.0 available)
+  win32 5.15.0 (6.4.0 available)
+  xml 6.6.1 (7.1.0 available)
+  yaml 3.1.3 (3.1.4 available)
+Got dependencies!
+80 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Running Gradle task 'assembleProfile'...                        
+Warning: Flutter support for your project's Gradle version (8.12.0) will soon be dropped. Please upgrade your Gradle version to a version of at least 8.14.0 soon.
+Alternatively, use the flag "--android-skip-build-dependency-validation" to bypass this check.
+
+Potential fix: Your project's gradle version is typically defined in the gradle wrapper file. By default, this can be found at <repo> 
+For more information, see https://docs.gradle.org/current/userguide/gradle_wrapper.html.
+
+Warning: Flutter support for your project's Android Gradle Plugin version (Android Gradle Plugin version 8.9.1) will soon be dropped. Please upgrade your Android Gradle Plugin version to a version of at least Android Gradle Plugin version 8.11.1 soon.
+Alternatively, use the flag "--android-skip-build-dependency-validation" to bypass this check.
+
+Potential fix: Your project's AGP version is typically defined in the plugins block of the `settings.gradle` file (<repo> by a plugin with the id of com.android.application. 
+If you don't see a plugins block, your project was likely created with an older template version. In this case it is most likely defined in the top-level build.gradle file (<repo> by the following line in the dependencies block of the buildscript: "classpath 'com.android.tools.build:gradle:<version>'".
+
+Warning: Flutter support for your project's Kotlin version (2.1.0) will soon be dropped. Please upgrade your Kotlin version to a version of at least 2.2.20 soon.
+Alternatively, use the flag "--android-skip-build-dependency-validation" to bypass this check.
+
+Potential fix: Your project's KGP version is typically defined in the plugins block of the `settings.gradle` file (<repo> by a plugin with the id of org.jetbrains.kotlin.android. 
+If you don't see a plugins block, your project was likely created with an older template version, in which case it is most likely defined in the top-level build.gradle file (<repo> by the ext.kotlin_version property.
+
+WARNING: Your Android app project: app located at: <repo>
+applies the Kotlin Gradle Plugin, which will cause build failures in future versions of Flutter. 
+Please migrate your app to Built-in Kotlin using this guide: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-app-developers
+
+WARNING: Your app uses the following plugins that apply Kotlin Gradle Plugin (KGP): share_plus
+Future versions of Flutter will fail to build if your app uses plugins that apply KGP.
+
+Please check the changelogs of these plugins and upgrade to a version that supports Built-in Kotlin.
+If no such version exists, report the issue to the plugin. If necessary, here is a guide on filing 
+an issue against a plugin: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-app-developers#report-incompatible-kotlin-gradle-plugin-usage-to-plugin-authors
+
+If you are a plugin author, please migrate your plugin to Built-in Kotlin using this guide: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-plugin-authors
+warning: [options] source value 8 is obsolete and will be removed in a future release
+warning: [options] target value 8 is obsolete and will be removed in a future release
+warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.
+3 warnings
+Running Gradle task 'assembleProfile'...                           89.1s
+✓ Built build/app/outputs/flutter-apk/app-profile.apk (34.2MB)
+Installing build/app/outputs/flutter-apk/app-profile.apk...      2,543ms
+I/rinocultura.app(21371): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo;->getSourceNodeId()J (runtime_flags=0, domain=platform, api=unsupported,test-api) from Lio/flutter/view/AccessibilityViewEmbedder$ReflectionAccessors; (domain=app, TargetSdkVersion=36) using reflection: allowed
+I/rinocultura.app(21371): hiddenapi: Accessing hidden method Landroid/view/accessibility/AccessibilityRecord;->getSourceNodeId()J (runtime_flags=0, domain=platform, api=unsupported) from Lio/flutter/view/AccessibilityViewEmbedder$ReflectionAccessors; (domain=app, TargetSdkVersion=36) using reflection: allowed
+I/rinocultura.app(21371): hiddenapi: Accessing hidden field Landroid/view/accessibility/AccessibilityNodeInfo;->mChildNodeIds:Landroid/util/LongArray; (runtime_flags=0, domain=platform, api=unsupported) from Lio/flutter/view/AccessibilityViewEmbedder$ReflectionAccessors; (domain=app, TargetSdkVersion=36) using reflection: allowed
+I/rinocultura.app(21371): hiddenapi: Accessing hidden method Landroid/util/LongArray;->get(I)J (runtime_flags=0, domain=platform, api=unsupported) from Lio/flutter/view/AccessibilityViewEmbedder$ReflectionAccessors; (domain=app, TargetSdkVersion=36) using reflection: allowed
+D/InputMethodManager(21371): restartInput()
+D/CompatChangeReporter(21371): Compat change id reported: 377864165; UID 10345; state: ENABLED
+I/ActivityThread(21371): add activity client record, r= ActivityRecord{b30f286 token=android.os.BinderProxy@b2344ba {uk.narinocultura.app/uk.narinocultura.app.MainActivity}} token= android.os.BinderProxy@b2344ba
+I/ContentCaptureHelper(21371): Setting logging level to OFF
+I/DecorView[](21371): set decor visibility 4
+D/FullScreenUtils(21371): isNeedToHideStatusBar: splitscreenstate=0
+D/VRI[MainActivity](21371): WindowInsets changed: 1200x2664 statusBars:[0,126,0,0] navigationBars:[0,0,0,62] mandatorySystemGestures:[0,126,0,130] 
+I/VRI[MainActivity](21371): addSurfaceChangedCallback: callback = android.view.HnViewRootImplEx@1fe7518
+W/libc    (21371): Access denied finding property "itouch.predict_opt"
+W/rinocultura.app(21371): type=1400 audit(0.0:246522): avc:  denied  { read } for  name="u:object_r:itouch_prop:s0" dev="tmpfs" ino=486 scontext=u:r:untrusted_app_34:s0:c89,c257,c512,c768 tcontext=u:object_r:itouch_prop:s0 tclass=file permissive=0
+D/InputEventReceiver(21371): dispatchInputInterval 1000000
+I/HwForceDarkManager(21371): isSystemInDarkMode isResUiModeYes: true, isDarkMode: true
+I/DecorView[](21371): set decor visibility 0
+E/RtgSchedIpcFile(21371): RtgSchedIpcFile xxx failed to open /proc/21371/rtg
+E/RtgSchedIpcFile(21371): RtgSchedIpcFile xxx failed to open /proc/rtg_gki/ioctl.
+I/RmeSchedManager(21371): init Rme, version is: v1.0
+E/RtgSchedIpcFile(21371): RtgSchedIpcFile xxx failed to open /proc/21371/rtg
+E/RtgSchedIpcFile(21371): RtgSchedIpcFile xxx failed to open /proc/rtg_gki/ioctl.
+I/RmeSchedManager(21371): init Rme, version is: v1.0
+E/RtgSchedIpcFile(21371): RtgSchedIpcFile xxx failed to open /proc/21371/rtg
+E/RtgSchedIpcFile(21371): RtgSchedIpcFile xxx failed to open /proc/rtg_gki/ioctl.
+E/RtgSchedIpcFile(21371): setCommandByIoctl not opened
+D/RtgSched(21371): resetRtgSchedHandle failed enable:1
+D/WindowOnBackDispatcher(21371): setTopOnBackInvokedCallback (unwrapped): android.app.Activity$$ExternalSyntheticLambda12@aa291d7
+D/PhoneWindow(21371): onViewRootImplSet activityToken android.os.BinderProxy@b2344ba,activityClientRecord ActivityRecord{b30f286 token=android.os.BinderProxy@b2344ba {uk.narinocultura.app/uk.narinocultura.app.MainActivity}},isHnNavigationHide false isHidePrivateFlag = false
+D/HwPhoneWindow(21371): onViewRootImplSet activityToken android.os.BinderProxy@b2344ba,activityClientRecord ActivityRecord{b30f286 token=android.os.BinderProxy@b2344ba {uk.narinocultura.app/uk.narinocultura.app.MainActivity}},isHwNavigationHide false
+D/HiTouch_PressGestureDetector(21371): onAttached:1
+I/WindowExtensionsImpl(21371): isActivityEmbeddingEnabled
+I/WindowExtensionsImpl(21371): Initializing Window Extensions, vendor API level=10, activity embedding enabled=true
+W/UiContextUtils(21371): Requested context is a non-UI Context. Creating a UI-Context with display: 0. Context: Context=android.app.Application@e5f2ac8, of which baseContext=android.app.ContextImpl@dfa78db
+I/SurfaceView(21371): 117773965 attach
+I/VRI[MainActivity](21371): addSurfaceChangedCallback: callback = io.flutter.embedding.android.FlutterSurfaceView{705168d V.E...... ......I. 0,0-0,0}
+I/SurfaceView(21371): 117773965 win vis 0
+D/FullScreenUtils(21371): isNeedToHideStatusBar: splitscreenstate=0
+I/NavigationBarController(21371): VRI[MainActivity] is gesture and indicator enabled
+I/NavigationBarController(21371): Not create navigation bar surface! VRI[MainActivity]
+I/NavigationBarController(21371): updateShowNavigationBarSurface show false defaultColor = 0 window = VRI[MainActivity]
+I/VariableRefreshRateUtils(21371): isEnabled featureEnabled: 0 logMode: 1
+I/SurfaceControl(21371): nativeRelease 0xb4000072f5c67cf0 count: 1 name: VRI-uk.narinocultura.app/uk.narinocultura.app.MainActivity#41903
+D/VRI[MainActivity](21371): relayoutWindow: mRelayoutRequested = true
+I/BufferQueueConsumer(21371): [](id:537b00000000,api:0,p:-1,c:21371) connect: controlledByApp=false
+I/Surface (21371): Creating surface for consumer unnamed-21371-0 with slotExpansion=1 for 64 slots
+I/BufferQueueCore(21371): BLASTBufferQueue : comm:rinocultura.app isTargetApp:0
+I/Surface (21371): Creating surface for consumer VRI[MainActivity]#0(BLAST Consumer)0 with slotExpansion=1 for 64 slots
+D/FullScreenUtils(21371): isNeedToHideStatusBar: splitscreenstate=0
+V/VRI[MainActivity](21371): Visible with new config: {0.85 732mcc123mnc [es_CO] feminine ldltr sw434dp w434dp h964dp 442dpi nrml long compactNeeded hdr widecg port night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1200, 2664) mAppBounds=Rect(0, 0 - 1200, 2664) mMaxBounds=Rect(0, 0 - 1200, 2664) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_0 mPopOverMode=undefined} as.6 suim:4 fontWeightScale:94 changeUserFlag:0 changeUiModeFlag:0 fullScreenVideoFlag:0 splitScreenState:0 landScapeFreeformFlag:1 hoverMode:0 changeIconStyleFlag:0 changeThemeStyleFlag:0 transparent_mode:yes transparent_degree:0 transparent_texture:liquid s.2 fontWeightAdjustment=0}
+V/VRI[MainActivity](21371): Applying new config to window uk.narinocultura.app/uk.narinocultura.app.MainActivity, globalConfig: {0.85 732mcc123mnc [es_CO] feminine ldltr sw434dp w434dp h964dp 442dpi nrml long compactNeeded hdr widecg port night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1200, 2664) mAppBounds=Rect(0, 0 - 1200, 2664) mMaxBounds=Rect(0, 0 - 1200, 2664) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0 mPopOverMode=undefined} as.6 suim:4 fontWeightScale:94 changeUserFlag:0 changeUiModeFlag:0 fullScreenVideoFlag:0 splitScreenState:0 landScapeFreeformFlag:1 hoverMode:0 changeIconStyleFlag:0 changeThemeStyleFlag:0 transparent_mode:yes transparent_degree:0 transparent_texture:liquid s.2100 fontWeightAdjustment=0}, overrideConfig: {0.85 732mcc123mnc [es_CO] feminine ldltr sw434dp w434dp h964dp 442dpi nrml long compactNeeded hdr widecg port night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1200, 2664) mAppBounds=Rect(0, 0 - 1200, 2664) mMaxBounds=Rect(0, 0 - 1200, 2664) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_0 mPopOverMode=undefined} as.6 suim:4 fontWeightScale:94 changeUserFlag:0 changeUiModeFlag:0 fullScreenVideoFlag:0 splitScreenState:0 landScapeFreeformFlag:1 hoverMode:0 changeIconStyleFlag:0 changeThemeStyleFlag:0 transparent_mode:yes transparent_degree:0 transparent_texture:liquid s.2 fontWeightAdjustment=0}
+D/libEGL  (21371): [eglCreateWindowSurface] start window is 0xb400007235c6f160
+I/BufferQueueProducer(21371): [VRI[MainActivity]#0(BLAST Consumer)0](id:537b00000000,api:0,p:-1,c:21371) connect: api=1 producerControlledByApp=true
+I/SurfaceView(21371): 117773965 setWindowStopped false
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+I/BufferQueueConsumer(21371): [](id:537b00000001,api:0,p:-1,c:21371) connect: controlledByApp=false
+I/Surface (21371): Creating surface for consumer unnamed-21371-1 with slotExpansion=1 for 64 slots
+I/SurfaceView(21371): 117773965 create Surface(name=705168d SurfaceView[uk.narinocultura.app/uk.narinocultura.app.MainActivity]#41907)/@0x1398e89 Surface(name=Background for 705168d SurfaceView[uk.narinocultura.app/uk.narinocultura.app.MainActivity]#41909)/@0x5e59e8e Surface(name=705168d SurfaceView[uk.narinocultura.app/uk.narinocultura.app.MainActivity](BLAST)#41908)/@0x8e7f6af android.graphics.BLASTBufferQueue@2478abc
+I/Surface (21371): Creating surface for consumer 705168d SurfaceView[uk.narinocultura.app/uk.narinocultura.app.MainActivity]#1(BLAST Consumer)1 with slotExpansion=1 for 64 slots
+I/BufferQueueProducer(21371): [705168d SurfaceView[uk.narinocultura.app/uk.narinocultura.app.MainActivity]#1(BLAST Consumer)1](id:537b00000001,api:0,p:-1,c:21371) connect: api=1 producerControlledByApp=true
+E/qdgralloc(21371): GetSize: Unrecognized pixel format: 0x3b
+W/qdgralloc(21371): gralloc failed to allocate buffer for size 0 format 59 AWxAH 1x1 usage 2816
+E/Gralloc4(21371): isSupported(1, 1, 59, 1, ...) failed with 7
+E/GraphicBufferAllocator(21371): Failed to allocate (4 x 4) layerCount 1 format 59 usage b00: 7
+D/GraphicBufferAllocator(21371): Allocated buffers:
+D/GraphicBufferAllocator(21371): Total allocated (estimate): 0.00 KB
+E/AHardwareBuffer(21371): GraphicBuffer(w=4, h=4, lc=1) failed (Unknown error -7), handle=0x0
+E/qdgralloc(21371): GetSize: Unrecognized pixel format: 0x3b
+W/qdgralloc(21371): gralloc failed to allocate buffer for size 0 format 59 AWxAH 1x1 usage 2816
+E/Gralloc4(21371): isSupported(1, 1, 59, 1, ...) failed with 7
+E/GraphicBufferAllocator(21371): Failed to allocate (4 x 4) layerCount 1 format 59 usage b00: 7
+D/GraphicBufferAllocator(21371): Allocated buffers:
+D/GraphicBufferAllocator(21371): Total allocated (estimate): 0.00 KB
+E/AHardwareBuffer(21371): GraphicBuffer(w=4, h=4, lc=1) failed (Unknown error -7), handle=0x0
+W/qdgralloc(21371): getInterlacedFlag: getMetaData returned 3, defaulting to interlaced_flag = 0
+W/qdgralloc(21371): getInterlacedFlag: getMetaData returned 3, defaulting to interlaced_flag = 0
+W/qdgralloc(21371): getInterlacedFlag: getMetaData returned 3, defaulting to interlaced_flag = 0
+W/qdgralloc(21371): getInterlacedFlag: getMetaData returned 3, defaulting to interlaced_flag = 0
+W/qdgralloc(21371): getInterlacedFlag: getMetaData returned 3, defaulting to interlaced_flag = 0
+I/SurfaceView(21371): updateSurface: handleSyncNoBuffer
+I/SurfaceCallbackHelper(21371): Run surfaceRedrawNeededAsync of app because callback is Callback2
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+D/WindowLayoutComponentImpl(21371): Register WindowLayoutInfoListener on Context=uk.narinocultura.app.MainActivity@6e3feda, of which baseContext=android.app.ContextImpl@bf785c1
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+I/rinocultura.app(21371): Compiler allocated 8119KB to compile void android.view.ViewRootImpl.performTraversals(long)
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/FlutterAnimationAdvance(21490): FlutterAnimationAdvance getInstance()
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+VMServiceFlutterDriver: Connecting to Flutter application at http://127.0.0.1:35381/U0MtkG42W20=/
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+VMServiceFlutterDriver: Isolate found with number: 2667385495440851
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+VMServiceFlutterDriver: Isolate 2667385495440851 is runnable.
+VMServiceFlutterDriver: Isolate is paused at start.
+VMServiceFlutterDriver: Attempting to resume isolate
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+I/flutter (21371): 00:00 +0: (setUpAll)
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+VMServiceFlutterDriver: Connected to Flutter application.
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+I/flutter (21371): 00:00 +1: MO-PE-01: Tiempo de arranque de la app
+W/ViewTreeObserver(21371): onPreDraw return false io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2@d05a590
+I/HwForceDarkManager(21371): setAllowedHwForceDark:false package:uk.narinocultura.app mCurrProcessState:0 mIsPackageNameChange:false hwForceDarkState:0 isViewAllowedForceDark:true isLastHonorForceDark:false
+E/HWUI    (21371): ShaderCache::load value buffer allocate failed after tried 3 times
+I/HwViewRootImpl(21371): removeInvalidNode jank list is null
+I/VRI[MainActivity](21371): send MSG_WINDOW_FOCUS_CHANGED msg
+I/InputEventReceiver(21371): consumeEvents focus, 1
+I/ImeFocusController(21371): onWindowFocus: com.android.internal.policy.DecorView{2d7171c V.E...... R....... 0,0-1200,2664}[MainActivity] softInputMode=STATE_UNSPECIFIED|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+I/InputMethodManager(21371): onViewFocusChangedInternal, view=DecorView{2d7171c},focus=false,windowFocus=true,window=android.view.ViewRootImpl$W@a478f25,displayId=0,temporaryDetach=false,hasImeFocus=true
+I/InputMethodManager(21371): Restarting due to mRestartOnNextWindowFocus as true
+I/InputMethodManager(21371): checkFocus: view=null next=com.android.internal.policy.DecorView{2d7171c V.E...... R....... 0,0-1200,2664}[MainActivity] force=true package=<none>
+I/InputMethodManager(21371): Starting input: view=DecorView{2d7171c},focus=false,windowFocus=true,window=android.view.ViewRootImpl$W@a478f25,displayId=0,temporaryDetach=false,hasImeFocus=true reason=WINDOW_FOCUS_GAIN
+W/InputMethodManager(21371): startInputReason = 1
+W/InputMethodManager(21371): Starting input: editorInfo=android.view.inputmethod.EditorInfo@9b368fa ic=null
+I/InputMethodManager(21371): START INPUT: view=DecorView{2d7171c},focus=false,windowFocus=true,window=android.view.ViewRootImpl$W@a478f25,displayId=0,temporaryDetach=false,hasImeFocus=true ic=null editorInfo=android.view.inputmethod.EditorInfo@9b368fa startInputFlags=VIEW_HAS_FOCUS|INITIAL_CONNECTION imeRequestedVisible=false
+D/InsetsController(21371): hide(ime())
+I/ImeTracker(21371): uk.narinocultura.app:5414dd09: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+I/InputMethodManager(21371): handleMessage: MSG_SET_ACTIVE true, was false
+V/InputMethodManager(21371): Starting input: Bind result=InputBindResult{result=SUCCESS_WAITING_IME_SESSION method=null id=com.touchtype.swiftkey/com.touchtype.KeyboardService sequence=3103 result=1 isInputMethodSuppressingSpellChecker=false}
+I/InputMethodManager(21371): handleMessage: MSG_BIND 3103,com.touchtype.swiftkey/com.touchtype.KeyboardService
+I/InputMethodManager(21371): Starting input: view=DecorView{2d7171c},focus=false,windowFocus=true,window=android.view.ViewRootImpl$W@a478f25,displayId=0,temporaryDetach=false,hasImeFocus=true reason=BOUND_TO_IMMS
+W/InputMethodManager(21371): startInputReason = 6
+W/InputMethodManager(21371): Starting input: editorInfo=android.view.inputmethod.EditorInfo@3f97ddd ic=null
+I/InputMethodManager(21371): Starting input: finished by someone else. view=DecorView{2d7171c},focus=false,windowFocus=true,window=android.view.ViewRootImpl$W@a478f25,displayId=0,temporaryDetach=false,hasImeFocus=true servedView=DecorView{2d7171c},focus=false,windowFocus=true,window=android.view.ViewRootImpl$W@a478f25,displayId=0,temporaryDetach=false,hasImeFocus=true mServedConnecting=false
+I/SurfaceControl(21371): nativeRelease 0xb4000072f5c7e610 count: 1 name: Surface(name=43c8523 NavigationBar0#77)/@0x97ba99c - animation-leash of insets_animation#41904
+I/SurfaceControl(21371): nativeRelease 0xb4000072f5c81310 count: 1 name: Surface(name=7807a92 StatusBar#81)/@0x76ea493 - animation-leash of insets_animation#41905
+I/flutter (21371): ⏱ MO-PE-01 arranque: 277 ms → ✅ dentro del umbral
+I/flutter (21371): 00:00 +2: MO-PE-02: Fluidez de scroll en el catálogo (60 fps)
+I/AwareBitmapCacher(21371): init lrucache size: 4194304 pid=21371
+V/Resource(21371): printErrorResource, maybe not an error because module has entative action to load resource.
+D/ProfileInstaller(21371): Installing profile for uk.narinocultura.app
+D/DesktopExperienceFlags(21371): Toggle override initialized to: false
+I/flutter (21371): ✅ MO-PE-02: traza capturada (mo_pe_02_catalog_scroll)
+I/flutter (21371): 00:08 +3: MO-PE-03: Tiempo de carga del catálogo
+I/flutter (21371): ⏱ MO-PE-03 catálogo: 395 ms → ✅ dentro del umbral
+I/flutter (21371): 00:09 +4: MO-PE-04: Velocidad de transición entre pantallas
+I/flutter (21371): ⏱ MO-PE-04 Catálogo  293 ms → ✅ dentro del umbral
+I/flutter (21371): ⏱ MO-PE-04 Tienda    291 ms → ✅ dentro del umbral
+I/flutter (21371): ⏱ MO-PE-04 Subastas  288 ms → ✅ dentro del umbral
+I/flutter (21371): ⏱ MO-PE-04 Eventos   329 ms → ✅ dentro del umbral
+I/flutter (21371): ⏱ MO-PE-04 Perfil    294 ms → ✅ dentro del umbral
+I/flutter (21371): ⏱ MO-PE-04 Inicio    285 ms → ✅ dentro del umbral
+I/flutter (21371): 00:11 +5: MO-PE-05: Uso de memoria durante la sesión completa
+I/flutter (21371): ✅ MO-PE-05: recorrido completo; revisa DevTools > Memory
+I/flutter (21371): 00:19 +6: (tearDownAll)
+I/flutter (21371): 00:20 +7: All tests passed!
+All tests passed.

@@ -1,0 +1,34 @@
+light light /                              violaciones 0 ok 102 revisar 1
+light light /artworks                      violaciones 0 ok 45 revisar 1
+light light /artists                       violaciones 0 ok 52 revisar 16
+light light /musicians                     violaciones 0 ok 56 revisar 8
+light light /music-discovery               violaciones 0 ok 26 revisar 1
+light light /marketplace                   violaciones 0 ok 29 revisar 1
+light light /auctions                      violaciones 0 ok 24 revisar 1
+light light /events                        violaciones 0 ok 59 revisar 8
+light light /login                         violaciones 0 ok 30 revisar 2
+light light /register                      violaciones 0 ok 42 revisar 2
+light light /forgot-password               violaciones 0 ok 17 revisar 8
+light light /privacidad                    violaciones 0 ok 124 revisar 1
+light light /app                           violaciones 0 ok 28 revisar 1
+light light /artworks/ac5ec36a-e7aa-45f9-8 violaciones 0 ok 27 revisar 1
+light light /artists/slash                 violaciones 0 ok 21 revisar 8
+light light /events/8b7f775b-e56a-4dfc-903 violaciones 0 ok 27 revisar 1
+dark dark /                              violaciones 0 ok 30 revisar 73
+dark dark /artworks                      violaciones 0 ok 32 revisar 14
+dark dark /artists                       violaciones 0 ok 14 revisar 54
+dark dark /musicians                     violaciones 0 ok 35 revisar 29
+dark dark /music-discovery               violaciones 0 ok 26 revisar 1
+dark dark /marketplace                   violaciones 0 ok 29 revisar 1
+dark dark /auctions                      violaciones 0 ok 24 revisar 1
+dark dark /events                        violaciones 0 ok 15 revisar 52
+dark dark /login                         violaciones 0 ok 24 revisar 8
+dark dark /register                      violaciones 0 ok 29 revisar 15
+dark dark /forgot-password               violaciones 0 ok 14 revisar 11
+dark dark /privacidad                    violaciones 0 ok 124 revisar 1
+dark dark /app                           violaciones 0 ok 20 revisar 9
+dark dark /artworks/ac5ec36a-e7aa-45f9-8 violaciones 0 ok 27 revisar 1
+dark dark /artists/slash                 violaciones 0 ok 21 revisar 8
+dark dark /events/8b7f775b-e56a-4dfc-903 violaciones 0 ok 27 revisar 1
+TOTAL violaciones 0
+AXE EXIT 0

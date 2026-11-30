@@ -1,0 +1,263 @@
+{
+  "fecha": "2026-11-30T23:00:34.573Z",
+  "axe": "4.14.1",
+  "regla": "color-contrast (WCAG 2 AA)",
+  "resultados": [
+    {
+      "tema": "light",
+      "tema_aplicado": "light",
+      "ruta": "/",
+      "violaciones": [],
+      "aprobados": 102,
+      "incompletos": 1
+    },
+    {
+      "tema": "light",
+      "tema_aplicado": "light",
+      "ruta": "/artworks",
+      "violaciones": [],
+      "aprobados": 45,
+      "incompletos": 1
+    },
+    {
+      "tema": "light",
+      "tema_aplicado": "light",
+      "ruta": "/artists",
+      "violaciones": [],
+      "aprobados": 52,
+      "incompletos": 16
+    },
+    {
+      "tema": "light",
+      "tema_aplicado": "light",
+      "ruta": "/musicians",
+      "violaciones": [],
+      "aprobados": 56,
+      "incompletos": 8
+    },
+    {
+      "tema": "light",
+      "tema_aplicado": "light",
+      "ruta": "/music-discovery",
+      "violaciones": [],
+      "aprobados": 26,
+      "incompletos": 1
+    },
+    {
+      "tema": "light",
+      "tema_aplicado": "light",
+      "ruta": "/marketplace",
+      "violaciones": [],
+      "aprobados": 29,
+      "incompletos": 1
+    },
+    {
+      "tema": "light",
+      "tema_aplicado": "light",
+      "ruta": "/auctions",
+      "violaciones": [],
+      "aprobados": 24,
+      "incompletos": 1
+    },
+    {
+      "tema": "light",
+      "tema_aplicado": "light",
+      "ruta": "/events",
+      "violaciones": [],
+      "aprobados": 59,
+      "incompletos": 8
+    },
+    {
+      "tema": "light",
+      "tema_aplicado": "light",
+      "ruta": "/login",
+      "violaciones": [],
+      "aprobados": 30,
+      "incompletos": 2
+    },
+    {
+      "tema": "light",
+      "tema_aplicado": "light",
+      "ruta": "/register",
+      "violaciones": [],
+      "aprobados": 42,
+      "incompletos": 2
+    },
+    {
+      "tema": "light",
+      "tema_aplicado": "light",
+      "ruta": "/forgot-password",
+      "violaciones": [],
+      "aprobados": 17,
+      "incompletos": 8
+    },
+    {
+      "tema": "light",
+      "tema_aplicado": "light",
+      "ruta": "/privacidad",
+      "violaciones": [],
+      "aprobados": 124,
+      "incompletos": 1
+    },
+    {
+      "tema": "light",
+      "tema_aplicado": "light",
+      "ruta": "/app",
+      "violaciones": [],
+      "aprobados": 28,
+      "incompletos": 1
+    },
+    {
+      "tema": "light",
+      "tema_aplicado": "light",
+      "ruta": "/artworks/ac5ec36a-e7aa-45f9-85f1-8843f8b5876b",
+      "violaciones": [],
+      "aprobados": 27,
+      "incompletos": 1
+    },
+    {
+      "tema": "light",
+      "tema_aplicado": "light",
+      "ruta": "/artists/slash",
+      "violaciones": [],
+      "aprobados": 21,
+      "incompletos": 8
+    },
+    {
+      "tema": "light",
+      "tema_aplicado": "light",
+      "ruta": "/events/8b7f775b-e56a-4dfc-9035-a14a7b6d9fba",
+      "violaciones": [],
+      "aprobados": 27,
+      "incompletos": 1
+    },
+    {
+      "tema": "dark",
+      "tema_aplicado": "dark",
+      "ruta": "/",
+      "violaciones": [],
+      "aprobados": 30,
+      "incompletos": 73
+    },
+    {
+      "tema": "dark",
+      "tema_aplicado": "dark",
+      "ruta": "/artworks",
+      "violaciones": [],
+      "aprobados": 32,
+      "incompletos": 14
+    },
+    {
+      "tema": "dark",
+      "tema_aplicado": "dark",
+      "ruta": "/artists",
+      "violaciones": [],
+      "aprobados": 14,
+      "incompletos": 54
+    },
+    {
+      "tema": "dark",
+      "tema_aplicado": "dark",
+      "ruta": "/musicians",
+      "violaciones": [],
+      "aprobados": 35,
+      "incompletos": 29
+    },
+    {
+      "tema": "dark",
+      "tema_aplicado": "dark",
+      "ruta": "/music-discovery",
+      "violaciones": [],
+      "aprobados": 26,
+      "incompletos": 1
+    },
+    {
+      "tema": "dark",
+      "tema_aplicado": "dark",
+      "ruta": "/marketplace",
+      "violaciones": [],
+      "aprobados": 29,
+      "incompletos": 1
+    },
+    {
+      "tema": "dark",
+      "tema_aplicado": "dark",
+      "ruta": "/auctions",
+      "violaciones": [],
+      "aprobados": 24,
+      "incompletos": 1
+    },
+    {
+      "tema": "dark",
+      "tema_aplicado": "dark",
+      "ruta": "/events",
+      "violaciones": [],
+      "aprobados": 15,
+      "incompletos": 52
+    },
+    {
+      "tema": "dark",
+      "tema_aplicado": "dark",
+      "ruta": "/login",
+      "violaciones": [],
+      "aprobados": 24,
+      "incompletos": 8
+    },
+    {
+      "tema": "dark",
+      "tema_aplicado": "dark",
+      "ruta": "/register",
+      "violaciones": [],
+      "aprobados": 29,
+      "incompletos": 15
+    },
+    {
+      "tema": "dark",
+      "tema_aplicado": "dark",
+      "ruta": "/forgot-password",
+      "violaciones": [],
+      "aprobados": 14,
+      "incompletos": 11
+    },
+    {
+      "tema": "dark",
+      "tema_aplicado": "dark",
+      "ruta": "/privacidad",
+      "violaciones": [],
+      "aprobados": 124,
+      "incompletos": 1
+    },
+    {
+      "tema": "dark",
+      "tema_aplicado": "dark",
+      "ruta": "/app",
+      "violaciones": [],
+      "aprobados": 20,
+      "incompletos": 9
+    },
+    {
+      "tema": "dark",
+      "tema_aplicado": "dark",
+      "ruta": "/artworks/ac5ec36a-e7aa-45f9-85f1-8843f8b5876b",
+      "violaciones": [],
+      "aprobados": 27,
+      "incompletos": 1
+    },
+    {
+      "tema": "dark",
+      "tema_aplicado": "dark",
+      "ruta": "/artists/slash",
+      "violaciones": [],
+      "aprobados": 21,
+      "incompletos": 8
+    },
+    {
+      "tema": "dark",
+      "tema_aplicado": "dark",
+      "ruta": "/events/8b7f775b-e56a-4dfc-9035-a14a7b6d9fba",
+      "violaciones": [],
+      "aprobados": 27,
+      "incompletos": 1
+    }
+  ]
+}
