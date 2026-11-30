@@ -1,3 +1,5 @@
+import axios from 'axios'
+
 import axiosInstance from './axiosInstance'
 import type { Order, PaginatedResponse, Sale } from '@/types'
 
@@ -104,6 +106,20 @@ export async function getOrders(): Promise<Order[]> {
     { params: { page_size: 100 } },
   )
   return Array.isArray(data) ? data : data.results ?? []
+}
+
+/**
+ * Una orden del comprador autenticado (el administrador ve cualquiera), o `null` si no existe o no es suya: el
+ * backend responde 404 en los dos casos.
+ */
+export async function getOrder(id: string): Promise<Order | null> {
+  try {
+    const { data } = await axiosInstance.get<Order>(`/api/v1/marketplace/orders/${id}/`)
+    return data
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response?.status === 404) return null
+    throw error
+  }
 }
 
 export async function getSales(): Promise<Sale[]> {

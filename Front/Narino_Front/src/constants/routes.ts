@@ -23,6 +23,7 @@ export const ROUTES = {
   MUSIC_DISCOVERY: '/music-discovery',
   CHECKOUT: '/checkout',
   ORDERS: '/orders',
+  ORDER_DETAIL: (id: string) => `/orders/${id}`,
   FAVORITES: '/favorites',
   NOTIFICATIONS: '/notifications',
   PROFILE: '/profile',

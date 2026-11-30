@@ -516,6 +516,17 @@ describe('marketplace.api', () => {
     http.get.mockReturnValueOnce(ok({}))
     expect(await market.getOrders()).toEqual([])
 
+    http.get.mockReturnValueOnce(ok({ id: 'o1' }))
+    expect(await market.getOrder('o1')).toEqual({ id: 'o1' })
+    expect(http.get).toHaveBeenLastCalledWith('/api/v1/marketplace/orders/o1/')
+    // 404: no existe o no es del comprador; cualquier otro error sigue hacia la pantalla
+    http.get.mockRejectedValueOnce(new AxiosError('x', 'ERR', undefined, undefined, { status: 404 } as AxiosResponse))
+    expect(await market.getOrder('otra')).toBeNull()
+    http.get.mockRejectedValueOnce(new AxiosError('x', 'ERR', undefined, undefined, { status: 500 } as AxiosResponse))
+    await expect(market.getOrder('o1')).rejects.toBeInstanceOf(AxiosError)
+    http.get.mockRejectedValueOnce(new Error('red'))
+    await expect(market.getOrder('o1')).rejects.toThrow('red')
+
     http.get.mockReturnValueOnce(ok([{ id: 3 }]))
     expect(await market.getSales()).toEqual([{ id: 3 }])
     http.get.mockReturnValueOnce(ok({ results: [{ id: 4 }] }))

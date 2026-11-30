@@ -164,6 +164,14 @@ export const router = createBrowserRouter([
         ),
       },
       {
+        path: 'orders/:id',
+        element: (
+          <ProtectedRoute allowedRoles={ANY_AUTH}>
+            {lazyPage(() => import('@/pages/user/OrderDetailPage'), 'Cargando pedido…')}
+          </ProtectedRoute>
+        ),
+      },
+      {
         path: 'favorites',
         element: (
           <ProtectedRoute allowedRoles={ANY_AUTH}>
