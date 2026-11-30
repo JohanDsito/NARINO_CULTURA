@@ -83,16 +83,7 @@ class _MainShellState extends ConsumerState<MainShell> {
   void _goTo(int index) {
     if (index == _selectedIndex) return;
     setState(() => _selectedIndex = index);
-    carnavalScrollOffset.value = 0;
     context.go(MainShell._tabs[index].path);
-  }
-
-  /// Mueve el fondo carnaval con el scroll vertical de la pestaña activa.
-  bool _onScroll(ScrollNotification n) {
-    if (n.depth == 0 && n.metrics.axis == Axis.vertical) {
-      carnavalScrollOffset.value = n.metrics.pixels.clamp(0, 4000).toDouble();
-    }
-    return false;
   }
 
   @override
@@ -102,10 +93,7 @@ class _MainShellState extends ConsumerState<MainShell> {
       body: Stack(
         children: [
           const Positioned.fill(child: CarnavalBackground()),
-          NotificationListener<ScrollNotification>(
-            onNotification: _onScroll,
-            child: widget.child,
-          ),
+          widget.child,
         ],
       ),
       bottomNavigationBar: NcTabBar(

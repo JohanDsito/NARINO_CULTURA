@@ -20,38 +20,21 @@ void main() {
     ));
   }
 
-  double fondo(WidgetTester tester) => tester
-      .widget<CarnavalBackground>(find.byType(CarnavalBackground))
-      .scrollOffset!
-      .value;
-
-  testWidgets('al desplazar la pantalla el fondo se mueve con ella',
+  testWidgets('al desplazar la pantalla el fondo se queda quieto',
       (tester) async {
     await abrir(tester, const SizedBox(height: 900, child: Text('largo')));
-    expect(fondo(tester), 0);
+    Offset orbe() => tester.getTopLeft(find
+        .descendant(
+            of: find.byType(CarnavalBackground),
+            matching: find.byType(Container))
+        .first);
+    final antes = orbe();
 
     await tester.drag(find.byType(SingleChildScrollView), const Offset(0, -200));
     await tester.pump();
 
-    expect(fondo(tester), 200);
-  });
-
-  testWidgets('el desplazamiento de una lista interna no mueve el fondo',
-      (tester) async {
-    await abrir(
-      tester,
-      SizedBox(
-        height: 200,
-        child: ListView(
-          children: [for (var i = 0; i < 30; i++) Text('fila $i')],
-        ),
-      ),
-    );
-
-    await tester.drag(find.text('fila 1'), const Offset(0, -100));
-    await tester.pump();
-
-    expect(fondo(tester), 0);
+    expect(find.text('largo'), findsOneWidget);
+    expect(orbe(), antes);
   });
 
   // `dato` evita que el analizador pida `const`: se construye sin `const` a propósito: así la línea del constructor queda ejecutada.

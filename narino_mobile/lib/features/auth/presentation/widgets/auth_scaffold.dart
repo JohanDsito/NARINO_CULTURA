@@ -45,14 +45,6 @@ class AuthScaffold extends ConsumerStatefulWidget {
 }
 
 class _AuthScaffoldState extends ConsumerState<AuthScaffold> {
-  final _offset = ValueNotifier<double>(0);
-
-  @override
-  void dispose() {
-    _offset.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     final nc = context.nc;
@@ -152,31 +144,25 @@ class _AuthScaffoldState extends ConsumerState<AuthScaffold> {
       backgroundColor: nc.bg,
       body: Stack(
         children: [
-          Positioned.fill(child: CarnavalBackground(scrollOffset: _offset)),
+          const Positioned.fill(child: CarnavalBackground()),
           SafeArea(
-            child: NotificationListener<ScrollNotification>(
-              onNotification: (n) {
-                if (n.depth == 0) _offset.value = n.metrics.pixels;
-                return false;
-              },
-              child: LayoutBuilder(
-                builder: (context, constraints) => SingleChildScrollView(
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  child: Column(
-                    children: [
-                      topBar,
-                      // Centra el contenido si cabe; si no, se desplaza.
-                      ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: (constraints.maxHeight - 60)
-                              .clamp(0, double.infinity)
-                              .toDouble(),
-                        ),
-                        child: Center(child: content),
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                child: Column(
+                  children: [
+                    topBar,
+                    // Centra el contenido si cabe; si no, se desplaza.
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: (constraints.maxHeight - 60)
+                            .clamp(0, double.infinity)
+                            .toDouble(),
                       ),
-                    ],
-                  ),
+                      child: Center(child: content),
+                    ),
+                  ],
                 ),
               ),
             ),
