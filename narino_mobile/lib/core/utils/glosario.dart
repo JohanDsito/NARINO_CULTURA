@@ -44,6 +44,16 @@ abstract final class Glosario {
     'ADMINISTRADOR': EtiquetaGlosario('Administrador', 'Administrador'),
   };
 
+  /// Tipo de perfil de artista (RF41). No tiene plural: se repite la etiqueta.
+  static const Map<String, EtiquetaGlosario> perfil = {
+    'INDIVIDUAL': EtiquetaGlosario('Creador individual', 'Creador individual'),
+    'TALLER': EtiquetaGlosario('Taller o agrupación', 'Taller o agrupación'),
+  };
+
+  /// Un tipo de perfil que esta versión no conoce se muestra como «Creador individual».
+  static String perfilEtiqueta(String valor) =>
+      (perfil[valor.toUpperCase()] ?? perfil['INDIVIDUAL']!).etiqueta;
+
   /// Motivo de una recomendación (RF31). No tiene plural: se repite la etiqueta.
   static const Map<String, EtiquetaGlosario> recomendacion = {
     'FOLLOWED_ARTIST': EtiquetaGlosario('Artista que sigues', 'Artista que sigues'),

@@ -94,6 +94,8 @@ void main() {
       ..add(_pagina(1, 3, total: 3))
       ..add(_pagina(7, 1, total: 1));
     await abrir(tester);
+    // RF44: el buscador también encuentra por oficio
+    expect(find.text('Buscar por nombre, disciplina, ciudad u oficio…'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), '  ana ');
     await tester.pump(const Duration(milliseconds: 200));

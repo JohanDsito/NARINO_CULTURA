@@ -31,6 +31,11 @@ class ProfileRepository {
     Map<String, String>? redesSociales,
     String? artistId,
     String? ciudad,
+    String? tipoPerfil,
+    String? correoContacto,
+    String? telefonoContacto,
+    List<String>? servicios,
+    List<ColaboradorTaller>? colaboradores,
   }) async {
     try {
       final data = await _service.updateMyProfile(
@@ -41,6 +46,11 @@ class ProfileRepository {
         redesSociales: redesSociales,
         artistId: artistId,
         ciudad: ciudad,
+        tipoPerfil: tipoPerfil,
+        correoContacto: correoContacto,
+        telefonoContacto: telefonoContacto,
+        servicios: servicios,
+        colaboradores: colaboradores,
       );
       return ProfileModel.fromJson(data);
     } on DioException catch (e) {

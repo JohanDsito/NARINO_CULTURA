@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/api_client.dart';
+import '../domain/colaborador_taller.dart';
 import '../../../core/network/paginado.dart';
 
 class ProfileService {
@@ -119,6 +120,11 @@ class ProfileService {
     Map<String, String>? redesSociales,
     String? artistId,
     String? ciudad,
+    String? tipoPerfil,
+    String? correoContacto,
+    String? telefonoContacto,
+    List<String>? servicios,
+    List<ColaboradorTaller>? colaboradores,
   }) async {
     // ─── 1. Obtener userId del usuario actual ─────────────────────────────────
     final userResponse = await _dio.get(ApiConstants.myProfile);
@@ -158,6 +164,18 @@ class ProfileService {
         artistUpdates['tiktok_url'] = toUrl(redesSociales['tiktok']);
         // Se envía aunque esté vacío para poder quitar el sitio web.
         artistUpdates['website_url'] = toUrl(redesSociales['website']);
+      }
+      // RF41 y RF42: tipo de perfil, contacto, oficios y colaboradores. Mandar `services` o `members` reemplaza la
+      // lista entera; `members` solo se manda para un taller (el backend rechaza colaboradores de un individual).
+      if (tipoPerfil != null) artistUpdates['profile_type'] = tipoPerfil;
+      if (correoContacto != null) artistUpdates['contact_email'] = correoContacto.trim();
+      if (telefonoContacto != null) artistUpdates['contact_phone'] = telefonoContacto.trim();
+      if (servicios != null) artistUpdates['services'] = servicios;
+      if (colaboradores != null) {
+        artistUpdates['members'] = [
+          for (final c in colaboradores)
+            {'name': c.nombre, 'trade': c.oficio, 'artist_slug': c.artistaSlug ?? ''},
+        ];
       }
 
       if (artistUpdates.isNotEmpty) {

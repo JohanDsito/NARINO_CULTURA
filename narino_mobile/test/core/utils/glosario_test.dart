@@ -15,9 +15,10 @@ void main() {
     'Pedido': Glosario.pedido,
     'Rol': Glosario.rol,
     'Recomendación': Glosario.recomendacion,
+    'Perfil': Glosario.perfil,
   };
 
-  test('el documento trae las cinco tablas y ninguna más', () {
+  test('el documento trae las seis tablas y ninguna más', () {
     expect(filas.map((f) => f['Objeto']).toSet(), tablas.keys.toSet());
   });
 
@@ -41,6 +42,12 @@ void main() {
       () {
     expect(Glosario.motivoRecomendacion('CATEGORY'), 'Por tus categorías');
     expect(Glosario.motivoRecomendacion('OTRO'), 'Recomendado');
+  });
+
+  test('tipo de perfil: un taller se nombra como taller; uno desconocido, como creador individual', () {
+    expect(Glosario.perfilEtiqueta('TALLER'), 'Taller o agrupación');
+    expect(Glosario.perfilEtiqueta('individual'), 'Creador individual');
+    expect(Glosario.perfilEtiqueta('COLECTIVO'), 'Creador individual');
   });
 
   test('los estados internos de la app se traducen sin tocar su valor', () {

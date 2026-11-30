@@ -10,7 +10,11 @@ import '../../../../artworks/presentation/providers/artwork_provider.dart';
 import '../../../../portfolio/presentation/widgets/portafolio_seccion.dart';
 import '../../../domain/profile_model.dart';
 import '../../providers/profile_provider.dart';
+import '../../../../../core/utils/glosario.dart';
 import 'artist_artworks_grid.dart';
+import 'artist_colaboradores.dart';
+import 'artist_contacto.dart';
+import 'artist_oficios.dart';
 import 'artist_avatar.dart';
 import 'artist_links_wrap.dart';
 import 'artist_profile_app_bar.dart';
@@ -138,6 +142,16 @@ class _ArtistProfileViewState extends ConsumerState<ArtistProfileView> {
                         label: p.ciudad!,
                         accent: nc.naranjaA,
                         icon: Icons.place_outlined),
+                  if (p.esTaller)
+                    NcStatusPill(
+                        label: Glosario.perfilEtiqueta(p.tipoPerfil),
+                        accent: nc.azulA,
+                        icon: Icons.groups_outlined),
+                  if (p.respaldado)
+                    NcStatusPill(
+                        label: 'Respaldo de Corpocarnaval',
+                        accent: nc.oroA,
+                        icon: Icons.workspace_premium_outlined),
                 ],
               ),
               const SizedBox(height: 18),
@@ -162,6 +176,20 @@ class _ArtistProfileViewState extends ConsumerState<ArtistProfileView> {
                 Text(p.biografia!.trim(),
                     style: AppTypography.bodyLarge(color: nc.textSecondary)
                         .copyWith(fontSize: 15)),
+              ],
+              if (p.servicios.isNotEmpty) ...[
+                const SizedBox(height: 20),
+                ArtistOficios(oficios: p.servicios),
+              ],
+              if (p.correoContacto.isNotEmpty ||
+                  p.telefonoContacto.isNotEmpty) ...[
+                const SizedBox(height: 20),
+                ArtistContacto(
+                    correo: p.correoContacto, telefono: p.telefonoContacto),
+              ],
+              if (p.esTaller && p.colaboradores.isNotEmpty) ...[
+                const SizedBox(height: 20),
+                ArtistColaboradores(colaboradores: p.colaboradores),
               ],
               if (links.isNotEmpty) ...[
                 const SizedBox(height: 18),

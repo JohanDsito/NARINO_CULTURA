@@ -16,6 +16,16 @@ class CobdRepoPerfil extends ProfileRepository {
   Future<void>? puertaGuardar;
   final List<String?> disciplinasGuardadas = [];
 
+  /// Lo que se guardó de RF41 y RF42 en cada llamada.
+  final List<
+      ({
+        String? tipo,
+        String? correo,
+        String? telefono,
+        List<String>? servicios,
+        List<ColaboradorTaller>? colaboradores,
+      })> talleresGuardados = [];
+
   @override
   Future<ProfileModel?> getMyProfile() async {
     if (errorLeer != null) throw errorLeer!;
@@ -31,10 +41,22 @@ class CobdRepoPerfil extends ProfileRepository {
     Map<String, String>? redesSociales,
     String? artistId,
     String? ciudad,
+    String? tipoPerfil,
+    String? correoContacto,
+    String? telefonoContacto,
+    List<String>? servicios,
+    List<ColaboradorTaller>? colaboradores,
   }) async {
     if (puertaGuardar != null) await puertaGuardar;
     if (errorGuardar != null) throw errorGuardar!;
     disciplinasGuardadas.add(disciplina);
+    talleresGuardados.add((
+      tipo: tipoPerfil,
+      correo: correoContacto,
+      telefono: telefonoContacto,
+      servicios: servicios,
+      colaboradores: colaboradores,
+    ));
     return perfil ?? ProfileModel.fromJson({'discipline': disciplina});
   }
 }
