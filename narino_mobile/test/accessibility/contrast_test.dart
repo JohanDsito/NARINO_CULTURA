@@ -62,10 +62,19 @@ void main() {
       }
     });
 
-    test('tintas de acento sobre su fondo tintado ($modo)', () {
-      for (final a in [nc.tomateA, nc.naranjaA, nc.magentaA, nc.oroA]) {
-        expect(_contrast(a.ink, _over(a.tint, nc.bgCard)),
-            greaterThanOrEqualTo(aa));
+    test('tintas de acento sobre su fondo tintado, en tarjeta y en página ($modo)', () {
+      // Las insignias y avisos van sobre tarjetas y también sobre el fondo de la página, que es más oscuro en
+      // claro: ahí el azul y el tomate con tinte al 10 % daban 4,40 y 4,44 (axe, CP-ACC-027).
+      final acentos = {
+        'azul': nc.azulA, 'tomate': nc.tomateA, 'naranja': nc.naranjaA,
+        'magenta': nc.magentaA, 'oro': nc.oroA, 'verde': nc.successA,
+      };
+      for (final a in acentos.entries) {
+        for (final f in {'tarjeta': nc.bgCard, 'página': nc.bg}.entries) {
+          expect(_contrast(a.value.ink, _over(a.value.tint, f.value)),
+              greaterThanOrEqualTo(aa),
+              reason: '${a.key} sobre su tinte en ${f.key}');
+        }
       }
     });
   }

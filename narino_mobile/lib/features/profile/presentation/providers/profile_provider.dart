@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/profile_repository.dart';
 import '../../domain/profile_model.dart';
 import '../../domain/profile_state.dart';
+import '../../../../core/providers/sin_estado_tras_desechar.dart';
 
 final profileRepositoryProvider = Provider<ProfileRepository>((ref) {
   return ProfileRepository();
@@ -28,7 +29,8 @@ final myFollowingProvider = FutureProvider<List<ProfileModel>>((ref) async {
 
 final followingProvider = myFollowingProvider;
 
-class ProfileNotifier extends StateNotifier<ProfileState> {
+class ProfileNotifier extends StateNotifier<ProfileState>
+    with SinEstadoTrasDesechar<ProfileState> {
   ProfileNotifier(this._repo) : super(const ProfileState());
 
   final ProfileRepository _repo;

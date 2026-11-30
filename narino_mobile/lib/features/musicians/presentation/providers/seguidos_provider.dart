@@ -2,12 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/musician_repository.dart';
 import 'musician_provider.dart';
+import '../../../../core/providers/sin_estado_tras_desechar.dart';
 
 final seguidosProvider = StateNotifierProvider<SeguidosNotifier, SeguidosState>(
   (ref) => SeguidosNotifier(ref.read(musicianRepositoryProvider)),
 );
 
-class SeguidosNotifier extends StateNotifier<SeguidosState> {
+class SeguidosNotifier extends StateNotifier<SeguidosState>
+    with SinEstadoTrasDesechar<SeguidosState> {
   SeguidosNotifier(this._repo) : super(const SeguidosState()) {
     cargar();
   }

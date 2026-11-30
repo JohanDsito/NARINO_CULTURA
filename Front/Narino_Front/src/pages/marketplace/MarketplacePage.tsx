@@ -43,16 +43,17 @@ export default function MarketplacePage() {
             Adquiere obras originales directamente de artistas locales o participa en subastas exclusivas.
           </p>
           <div className="flex flex-wrap gap-3 justify-center">
-            <Link to={ROUTES.ARTWORKS}>
-              <Button variant="primary" className="gap-2">
+            {/* Enlaces con forma de botón: un <button> dentro de un <a> no es HTML válido */}
+            <Button asChild variant="primary" className="gap-2">
+              <Link to={ROUTES.ARTWORKS}>
                 <ShoppingBag size={18} /> Ver catálogo completo
-              </Button>
-            </Link>
-            <Link to={ROUTES.AUCTIONS}>
-              <Button variant="secondary" className="gap-2">
+              </Link>
+            </Button>
+            <Button asChild variant="secondary" className="gap-2">
+              <Link to={ROUTES.AUCTIONS}>
                 <Gavel size={18} /> Subastas activas
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>

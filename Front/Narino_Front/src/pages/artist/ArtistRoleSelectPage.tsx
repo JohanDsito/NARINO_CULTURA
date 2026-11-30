@@ -53,7 +53,7 @@ export default function ArtistRoleSelectPage() {
 
   return (
     <div className="min-h-screen pt-16">
-      <main className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-6 py-12 md:px-10">
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-6 py-12 md:px-10">
         <section>
           <p className="text-sm font-medium text-text-secondary">Panel de artista</p>
           <h1 className="text-3xl font-semibold tracking-tight text-text-primary">
@@ -88,7 +88,7 @@ export default function ArtistRoleSelectPage() {
             </Link>
           ))}
         </div>
-      </main>
+      </div>
     </div>
   )
 }

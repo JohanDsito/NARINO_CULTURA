@@ -19,7 +19,10 @@ export default function EventsPage() {
 
   return (
     <div className="min-h-screen pt-16">
-      <main className="mx-auto max-w-6xl px-6 py-8">
+      <div className="mx-auto max-w-6xl px-6 py-8">
+        {/* Título de la página: es el mismo en las dos vistas (el calendario no repite el suyo) */}
+        <p className="nc-eyebrow text-tomate">Agenda cultural</p>
+        <h1 className="mb-6 text-2xl font-extrabold text-text-primary">Eventos</h1>
         <div role="group" aria-label="Ver la agenda como" className="mb-6 inline-flex rounded-input border border-border p-1">
           {VIEWS.map((v) => (
             <button
@@ -36,8 +39,8 @@ export default function EventsPage() {
             </button>
           ))}
         </div>
-        {view === 'calendar' ? <EventCalendar showCreateButton={canCreate} /> : <EventsList />}
-      </main>
+        {view === 'calendar' ? <EventCalendar showCreateButton={canCreate} conEncabezado={false} /> : <EventsList />}
+      </div>
     </div>
   )
 }

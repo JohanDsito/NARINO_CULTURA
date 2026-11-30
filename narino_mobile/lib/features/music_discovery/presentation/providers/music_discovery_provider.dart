@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/music_discovery_repository.dart';
 import '../../domain/music_discovery_state.dart';
+import '../../../../core/providers/sin_estado_tras_desechar.dart';
 
 export '../../domain/music_discovery_state.dart';
 
@@ -13,7 +14,8 @@ final musicDiscoveryProvider = StateNotifierProvider.autoDispose<
   (ref) => MusicDiscoveryNotifier(ref.read(musicDiscoveryRepositoryProvider)),
 );
 
-class MusicDiscoveryNotifier extends StateNotifier<MusicDiscoveryState> {
+class MusicDiscoveryNotifier extends StateNotifier<MusicDiscoveryState>
+    with SinEstadoTrasDesechar<MusicDiscoveryState> {
   MusicDiscoveryNotifier(this._repo) : super(const MusicDiscoveryState());
 
   final MusicDiscoveryRepository _repo;

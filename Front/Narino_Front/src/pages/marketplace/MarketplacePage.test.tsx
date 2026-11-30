@@ -81,6 +81,9 @@ describe('MarketplacePage', () => {
     expect(screen.queryByText('Subastas en Curso')).not.toBeInTheDocument()
     expect(getLink(/Ver catálogo completo/)).toHaveAttribute('href', '/artworks')
     expect(getLink(/Subastas activas/)).toHaveAttribute('href', '/auctions')
+    // Son enlaces con forma de botón: no hay un <button> anidado dentro del <a> (HTML inválido)
+    expect(getLink(/Ver catálogo completo/).querySelector('button')).toBeNull()
+    expect(getLink(/Subastas activas/).querySelector('button')).toBeNull()
   })
 
   it('mientras carga el total de obras se muestra un signo más', () => {

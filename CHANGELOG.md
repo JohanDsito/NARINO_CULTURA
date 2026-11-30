@@ -5,6 +5,52 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+## [1.8.0] — 2026-11-30
+
+La web gana movimiento y deja de saltar al cambiar de página; su HTML es válido y el contraste llega a AA. La app quita
+los íconos que se movían en el fondo. Suma pruebas automáticas de seguridad y un monitor de disponibilidad. Sin migraciones.
+
+### Funciones nuevas
+
+- **Movimiento y microinteracciones en la web (#325).** Solo CSS, sin librerías:
+  - tokens de duración y curvas;
+  - respuesta al toque en los botones;
+  - tarjetas que se elevan al pasar el puntero;
+  - contadores que laten cuando cambian;
+  - diálogos y paneles que se abren con escala;
+  - listas que entran escalonadas.
+
+  Todo respeta «reducir movimiento».
+- **Cambio de página sin saltos (#325).** Cada página nueva empieza arriba, y al volver atrás recupera la posición. La
+  página anterior sigue en pantalla con una barra fina de progreso hasta que llega la nueva, y el pie ya no sube.
+- **Esqueletos con la forma de cada página (#326).** Las 11 páginas que cargaban con un cargador pequeño (detalle de
+  obra y de evento, sala de subasta, perfiles, pedido, portafolio y formularios) dibujan un esqueleto con su alto
+  aproximado.
+- **Monitor de disponibilidad (#327).** Un workflow consulta cada 15 minutos la salud de la API y la portada de la web
+  (RNF12). `tools/disponibilidad/disponibilidad.py` calcula el porcentaje a partir de las corridas.
+
+### Correcciones
+
+- **App: el fondo Carnaval ya no tiene íconos que se mueven (#328).** Se quitaron el sol que giraba, la nota, el lente y
+  las partículas. Quedan los orbes de color, quietos.
+- **Web: HTML válido y accesible (#330).** Lo encontraron el validador del W3C, axe y la exploración:
+  - un solo `<main>`;
+  - títulos sin saltos de nivel y un h1 «Eventos»;
+  - los botones de la tienda ya no son un `<button>` dentro de un `<a>`;
+  - las insignias azul y tomate llegan a 4,5:1, porque sus tintes claros bajan al 8 % en la web, la app y
+    `docs/TOKENS_VISUALES.md`.
+- **Registro con un correo ya usado (#329).** Ahora dice «Ya existe un usuario con este correo.» en lugar del mensaje por
+  defecto de Django, y compara sin distinguir mayúsculas.
+- **Reseñas de músicos (#329).** Publicar una exige sesión desde el permiso, antes de buscar el perfil.
+
+### Pruebas
+
+- **RNF01, RNF03 y RNF04 verificados con pruebas automáticas (#329):**
+  - las claves se guardan con Argon2;
+  - los límites de tasa de producción responden 429, y el login se corta en el intento 21;
+  - una auditoría recorre las 129 combinaciones de ruta y método de `/api/v1/`: sin token solo responden las 29 públicas
+    de la lista, y `admin/` rechaza a quien no es administrador.
+
 ## [1.7.1] — 2026-11-30
 
 El asistente ya no inventa datos de la plataforma, y la web tiene una página para descargar la app (#316). Sin migraciones.

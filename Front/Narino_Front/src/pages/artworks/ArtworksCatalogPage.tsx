@@ -78,7 +78,7 @@ export default function ArtworksCatalogPage() {
         subtitle="Arte nariñense disponible para adquirir o subastar"
       />
 
-      <main className="mx-auto max-w-6xl px-6 py-8">
+      <div className="mx-auto max-w-6xl px-6 py-8">
         {/* Filtros */}
         <div className="flex flex-col sm:flex-row gap-4 mb-4">
           <div className="relative flex-1">
@@ -144,7 +144,7 @@ export default function ArtworksCatalogPage() {
 
         {/* Paginación */}
         <Pager page={page} hasPrev={hasPrev} hasNext={hasNext} onChange={setPage} />
-      </main>
+      </div>
     </div>
   )
 }

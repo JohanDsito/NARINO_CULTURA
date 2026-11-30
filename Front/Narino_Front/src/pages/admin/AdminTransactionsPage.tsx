@@ -19,7 +19,7 @@ export default function AdminTransactionsPage() {
     <div className="min-h-screen pt-16">
       <PageShell title="Transacciones" subtitle="Auditoría de los pagos de la plataforma" />
 
-      <main className="mx-auto max-w-6xl px-6 py-8">
+      <div className="mx-auto max-w-6xl px-6 py-8">
         {isLoading ? (
           <div className="space-y-3">
             {Array.from({ length: 5 }).map((_, i) => (
@@ -71,7 +71,7 @@ export default function AdminTransactionsPage() {
             </table>
           </div>
         )}
-      </main>
+      </div>
     </div>
   )
 }

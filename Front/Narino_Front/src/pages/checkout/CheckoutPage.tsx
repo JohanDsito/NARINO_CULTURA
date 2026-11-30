@@ -53,7 +53,7 @@ export default function CheckoutPage() {
     <div className="min-h-screen pt-16">
       <PageShell eyebrow="Tienda" accent="naranja" title="Tu carrito" subtitle="Revisa tu orden antes de pagar" />
 
-      <main className="mx-auto max-w-3xl px-6 py-8">
+      <div className="mx-auto max-w-3xl px-6 py-8">
         {isLoading ? (
           <div className="space-y-4">
             {Array.from({ length: 2 }).map((_, i) => (
@@ -146,7 +146,7 @@ export default function CheckoutPage() {
             </div>
           </div>
         )}
-      </main>
+      </div>
     </div>
   )
 }
