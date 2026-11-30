@@ -113,4 +113,31 @@ describe('EventDetailPage', () => {
     expect(await screen.findByText('Este evento ya terminó.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /inscribirme/i })).not.toBeInTheDocument()
   })
+
+  it('con enlace de entradas muestra "Comprar entradas", que abre en otra pestaña sin dar acceso a la página', async () => {
+    api.getEventById.mockResolvedValue({ data: event({ ticket_url: 'https://tuboleta.com/x' }) } as never)
+    renderPage()
+    const link = (await screen.findByText('Comprar entradas')).closest('a')!
+    expect(link).toHaveAttribute('href', 'https://tuboleta.com/x')
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+  })
+
+  it.each([
+    ['sin enlace', { ticket_url: null }],
+    ['con un enlace que no es http(s)', { ticket_url: 'javascript:alert(1)' }],
+    [
+      'si el evento ya terminó',
+      {
+        ticket_url: 'https://tuboleta.com/x',
+        start_date: new Date(Date.now() - 2 * DAY).toISOString(),
+        end_date: new Date(Date.now() - DAY).toISOString(),
+      },
+    ],
+  ])('no muestra "Comprar entradas" %s', async (_caso, overrides) => {
+    api.getEventById.mockResolvedValue({ data: event(overrides) } as never)
+    renderPage()
+    expect(await screen.findByText('Concierto andino')).toBeInTheDocument()
+    expect(screen.queryByText('Comprar entradas')).not.toBeInTheDocument()
+  })
 })

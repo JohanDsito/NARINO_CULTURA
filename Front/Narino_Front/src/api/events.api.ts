@@ -11,6 +11,8 @@ export interface Event {
   latitude?: string                  // DecimalField: DRF lo serializa como texto
   longitude?: string
   image_url?: string
+  /** Enlace http(s) para comprar entradas; vacío o null si el evento no lo tiene. */
+  ticket_url?: string | null
   is_published: boolean
   is_registered?: boolean            // solo con sesión: si el usuario ya está inscrito
   organizer: {
