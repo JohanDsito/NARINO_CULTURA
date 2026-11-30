@@ -33,6 +33,7 @@ export const ROUTES = {
   DASHBOARD: {
     SELECT: '/dashboard',
     PROFILE: '/dashboard/profile',
+    PORTFOLIO: '/dashboard/portfolio',
     ARTWORKS: '/dashboard/artworks',
     ARTWORKS_NEW: '/dashboard/artworks/new',
     ARTWORK_EDIT: (id: string | number) => `/dashboard/artworks/${id}/edit`,

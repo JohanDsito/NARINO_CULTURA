@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 
 import { followArtist, getArtistBySlug } from '@/api/artists.api'
 import { getArtworks } from '@/api/artworks.api'
+import { getArtistPortfolio } from '@/api/portfolio.api'
 import ArtistProfilePage from '@/pages/artist/ArtistProfilePage'
 import { useAuthStore } from '@/store/authStore'
 import { makeArtwork, paginated } from '@/test/fixtures'
@@ -13,11 +14,13 @@ import { findButton, getButton, getLink } from '@/test/queries'
 
 vi.mock('@/api/artists.api', () => ({ getArtistBySlug: vi.fn(), followArtist: vi.fn() }))
 vi.mock('@/api/artworks.api', () => ({ getArtworks: vi.fn() }))
+vi.mock('@/api/portfolio.api', () => ({ getArtistPortfolio: vi.fn() }))
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }))
 
 const mockedArtist = vi.mocked(getArtistBySlug)
 const mockedFollow = vi.mocked(followArtist)
 const mockedArtworks = vi.mocked(getArtworks)
+const mockedPortfolio = vi.mocked(getArtistPortfolio)
 
 const ARTIST: ArtistProfile = {
   id: 'a1',
@@ -50,6 +53,27 @@ describe('ArtistProfilePage', () => {
     useAuthStore.setState({ isAuthenticated: false })
     mockedArtist.mockResolvedValue(ARTIST)
     mockedArtworks.mockResolvedValue(paginated([makeArtwork()], { count: 5 }))
+    mockedPortfolio.mockResolvedValue([])
+  })
+
+  it('muestra «Fotos y videos» cuando el artista subió alguno, y nada si no', async () => {
+    mockedPortfolio.mockResolvedValue([
+      { id: 'p1', kind: 'IMAGEN', title: 'Mural', description: 'En Pasto', position: 0, media_url: 'https://img.test/m.jpg', created_at: '', updated_at: '' },
+      { id: 'p2', kind: 'VIDEO', title: 'Taller', description: '', position: 1, media_url: 'https://img.test/t.mp4', created_at: '', updated_at: '' },
+    ])
+    renderPage()
+    expect(await screen.findByRole('heading', { name: 'Fotos y videos' })).toBeInTheDocument()
+    expect(mockedPortfolio).toHaveBeenCalledWith('ana-barniz')
+    expect(screen.getByRole('img', { name: 'Mural' })).toHaveAttribute('src', 'https://img.test/m.jpg')
+    expect(screen.getByText('En Pasto')).toBeInTheDocument()
+    expect(screen.getByLabelText('Taller')).toHaveAttribute('src', 'https://img.test/t.mp4')
+  })
+
+  it('sin fotos ni videos no muestra la sección', async () => {
+    renderPage()
+    await screen.findByText('Ana Barniz', { selector: 'h1' })
+    await waitFor(() => expect(mockedPortfolio).toHaveBeenCalled())
+    expect(screen.queryByRole('heading', { name: 'Fotos y videos' })).not.toBeInTheDocument()
   })
 
   it('muestra el perfil completo con redes, estadísticas y portafolio', async () => {

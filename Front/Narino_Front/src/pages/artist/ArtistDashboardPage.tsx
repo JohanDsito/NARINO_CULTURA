@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { CalendarPlus, ImagePlus, Palette } from 'lucide-react'
+import { CalendarPlus, ImagePlus, Images, Palette } from 'lucide-react'
 
 import {
   getArtistFollowers,
@@ -72,6 +72,12 @@ export default function ArtistDashboardPage() {
                     <Link to={ROUTES.DASHBOARD.ARTWORKS_NEW}>Añadir obra</Link>
                   </Button>
                 </div>
+              </DashboardActionCard>
+
+              <DashboardActionCard icon={Images} title="Fotos y videos" description="Sube imágenes y videos de tu proceso, tus exposiciones o tus presentaciones, con su título y descripción.">
+                <Button asChild variant="outline" className="w-full">
+                  <Link to={ROUTES.DASHBOARD.PORTFOLIO}>Gestionar fotos y videos</Link>
+                </Button>
               </DashboardActionCard>
 
               <DashboardActionCard icon={CalendarPlus} title="Eventos" description="Publica exposiciones, talleres o presentaciones. Será revisado por el administrador antes de aparecer en el calendario.">

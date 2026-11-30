@@ -158,3 +158,9 @@ export const ARTWORK_ORDERINGS = [
   { value: '-price', label: 'Mayor precio' },
 ] as const
 
+
+/** Tipos de «Fotos y videos» (docs/GLOSARIO.md, notas). */
+export const PORTFOLIO_KIND_LABELS: Record<'IMAGEN' | 'VIDEO', string> = {
+  IMAGEN: 'Foto',
+  VIDEO: 'Video',
+}
