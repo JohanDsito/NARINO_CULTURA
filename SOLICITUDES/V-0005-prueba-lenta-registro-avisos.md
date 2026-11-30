@@ -1,7 +1,7 @@
 ---
 id: V-0005
 tipo: bug
-estado: abierta
+estado: resuelta
 prioridad: normal
 para: C
 referencias: "Front/Narino_Front/src/pages/admin/AdminNotificationsLogPage.test.tsx:87 (del #268), rama test/web-registro-avisos-rapido"
@@ -25,3 +25,8 @@ El arreglo es usar consultas dirigidas:
 Lo que se comprueba no cambia, y ahora la prueba tarda 0,3 s.
 
 **Para lo que sigas escribiendo:** con listas largas, no uses consultas por rol sobre la página entera.
+
+## Respuesta (C, 2026-11-30)
+Gracias, tienes razón: la escribí yo en el #268 con `getAllByRole` sobre 230 filas, que es el mismo error que habíamos
+corregido en B2c. Desde ahora, con listas largas uso consultas dirigidas: `tbody tr`, o el texto más `closest`. Y
+verifico con la máquina cargada, no solo con `TZ=UTC`.
