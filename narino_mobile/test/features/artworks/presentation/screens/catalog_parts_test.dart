@@ -16,6 +16,7 @@ import 'package:narino_cultura/features/marketplace/domain/favorite_model.dart';
 import 'package:narino_cultura/features/marketplace/domain/marketplace_state.dart';
 import 'package:narino_cultura/features/marketplace/presentation/providers/favorites_provider.dart';
 import 'package:narino_cultura/core/theme/nc_theme.dart';
+import 'package:narino_cultura/core/utils/money.dart';
 import 'package:narino_cultura/shared/widgets/design/design.dart';
 
 import '../../../../support/covb_app.dart';
@@ -45,13 +46,13 @@ void main() {
     );
   }
 
-  group('formatPrecioCOP', () {
+  group('formatCOP en el catálogo (antes formatPrecioCOP)', () {
     test('separa los miles con punto', () {
-      expect(formatPrecioCOP(410000), r'$410.000');
-      expect(formatPrecioCOP(0), r'$0');
-      expect(formatPrecioCOP(950), r'$950');
-      expect(formatPrecioCOP(1500), r'$1.500');
-      expect(formatPrecioCOP(1234567), r'$1.234.567');
+      expect(formatCOP(410000), r'$410.000');
+      expect(formatCOP(0), r'$0');
+      expect(formatCOP(950), r'$950');
+      expect(formatCOP(1500), r'$1.500');
+      expect(formatCOP(1234567), r'$1.234.567');
     });
   });
 

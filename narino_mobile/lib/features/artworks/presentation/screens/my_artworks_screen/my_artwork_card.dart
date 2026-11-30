@@ -1,3 +1,4 @@
+import '../../../../../core/utils/money.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -6,7 +7,6 @@ import '../../../../../core/theme/nc_theme.dart';
 import '../../../../../core/utils/glosario.dart';
 import '../../../../../shared/widgets/design/design.dart';
 import '../../../domain/artwork_model.dart';
-import '../catalog_screen/artwork_card.dart' show formatPrecioCOP;
 import 'my_artwork_menu.dart';
 import '../../widgets/obra_ui/acento_estado_obra.dart';
 
@@ -130,7 +130,7 @@ class MyArtworkCard extends StatelessWidget {
                   const SizedBox(height: 6),
                   Text(
                     artwork.precio != null
-                        ? formatPrecioCOP(artwork.precio!)
+                        ? formatCOP(artwork.precio!)
                         : 'En exhibición',
                     style: artwork.precio != null
                         ? AppTypography.labelSemiBold(color: nc.tienda.ink)

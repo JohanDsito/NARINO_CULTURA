@@ -1,4 +1,5 @@
 import '../../../core/utils/json_num.dart';
+import '../../../core/utils/money.dart';
 class OrderItemModel {
   const OrderItemModel({
     required this.obraId,
@@ -16,10 +17,7 @@ class OrderItemModel {
   final String? imagenUrl;
 
   String get precioFormateado {
-    final n = precio
-        .toStringAsFixed(0)
-        .replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]}.');
-    return '\$$n COP';
+    return '${formatCOP(precio)} COP';
   }
 
   factory OrderItemModel.fromJson(Map<String, dynamic> json) => OrderItemModel(

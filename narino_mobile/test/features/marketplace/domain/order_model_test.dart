@@ -209,5 +209,12 @@ void main() {
 
       expect(order.totalFormateado, r'$250.000 COP');
     });
+
+    test('redondea la mitad al par, igual que formatCOP y el backend', () {
+      final order = OrderModel(id: '1', estado: 'pendiente', total: 2.5, creadoEn: DateTime(2025, 1, 1), items: const []);
+      expect(order.totalFormateado, r'$2 COP');
+      const linea = OrderItemModel(obraId: '1', obraTitulo: 'O', artistaNombre: 'A', precio: 1001.5);
+      expect(linea.precioFormateado, r'$1.002 COP');
+    });
   });
 }

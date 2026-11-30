@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narino_cultura/features/marketplace/domain/cart_item_model.dart';
+import 'package:narino_cultura/features/marketplace/domain/cart_state.dart';
 
 void main() {
   group('CartItemModel.fromJson', () {
@@ -57,6 +58,12 @@ void main() {
       );
 
       expect(item.precioFormateado, r'$150.000 COP');
+    });
+
+    test('redondea la mitad al par, igual que formatCOP y el backend (antes daba 1.001)', () {
+      const item = CartItemModel(id: '1', obraId: '1', obraTitulo: 'O', artistaNombre: 'A', precio: 1000.5);
+      expect(item.precioFormateado, r'$1.000 COP');
+      expect(const CartState(items: [item]).totalFormateado, r'$1.000 COP');
     });
   });
 }
