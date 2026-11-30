@@ -2,6 +2,7 @@ from rest_framework import serializers
 
 from apps.artworks.models import Artwork
 from apps.users.models import User
+from apps.users.serializers import EMAIL_IN_USE_MESSAGE
 from utils.phone import validate_optional_phone
 
 
@@ -46,8 +47,8 @@ class AdminCreateUserSerializer(serializers.Serializer):
         return validate_optional_phone(value)
 
     def validate_email(self, value):
-        if User.objects.filter(email=value).exists():
-            raise serializers.ValidationError("Ya existe un usuario con este correo.")
+        if User.objects.filter(email__iexact=value).exists():
+            raise serializers.ValidationError(EMAIL_IN_USE_MESSAGE)
         return value
 
 
