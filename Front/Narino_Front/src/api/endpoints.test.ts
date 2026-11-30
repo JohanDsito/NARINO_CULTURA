@@ -238,6 +238,22 @@ describe('artworks.api', () => {
   })
 })
 
+describe('eventsApi.updateEvent', () => {
+  it('sin archivo manda JSON; con archivo, multipart con solo los campos enviados', async () => {
+    http.patch.mockReturnValue(ok({ id: 'e1' }))
+    await eventsApi.updateEvent('e1', { title: 'Nuevo' })
+    expect(http.patch).toHaveBeenLastCalledWith('/api/v1/events/e1/', { title: 'Nuevo' })
+    const flyer = new File(['x'], 'a.png', { type: 'image/png' })
+    await eventsApi.updateEvent('e1', { flyer, location: 'Pasto', ticket_url: undefined })
+    const [url, body, config] = http.patch.mock.calls[1]
+    expect(url).toBe('/api/v1/events/e1/')
+    expect((body as FormData).get('flyer')).toBe(flyer)
+    expect((body as FormData).get('location')).toBe('Pasto')
+    expect((body as FormData).has('ticket_url')).toBe(false)
+    expect(config).toEqual({ headers: { 'Content-Type': 'multipart/form-data' } })
+  })
+})
+
 describe('auctions.api', () => {
   it('lista, detalle, pujar y cerrar', async () => {
     http.get.mockReturnValueOnce(ok([{ id: 1 }]))

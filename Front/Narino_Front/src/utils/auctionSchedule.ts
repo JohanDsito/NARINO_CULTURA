@@ -1,4 +1,7 @@
 import type { Auction, AuctionCreatePayload, AuctionUpdatePayload } from '@/types'
+import { toLocalInput } from '@/utils/datetime'
+
+export { toLocalInput }
 
 /** Duraciones que se ofrecen al abrir una subasta, en días (las mismas de la app). */
 export const DURATION_DAYS = [1, 3, 7, 14, 30] as const
@@ -25,15 +28,6 @@ export function exactDurationLabel(ms: number): string {
   const minutes = Math.round((ms % HOUR) / MINUTE)
   if (hours === 0) return `${minutes} min`
   return minutes === 0 ? `${hours} h` : `${hours} h ${minutes} min`
-}
-
-/** Fecha en el formato del campo `datetime-local` (hora local, sin segundos). */
-export function toLocalInput(date: Date): string {
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return (
-    `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` +
-    `T${pad(date.getHours())}:${pad(date.getMinutes())}`
-  )
 }
 
 /** Inicio propuesto al abrir una subasta: mañana a esta misma hora, en punto. */

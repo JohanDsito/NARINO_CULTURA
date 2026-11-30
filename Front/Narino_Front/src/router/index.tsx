@@ -281,6 +281,14 @@ export const router = createBrowserRouter([
           </ProtectedRoute>
         ),
       },
+      {
+        path: 'dashboard/events/:id/edit',
+        element: (
+          <ProtectedRoute allowedRoles={[ROLE.artist]}>
+            {lazyPage(() => import('@/pages/events/ArtistEventCreatePage'), 'Cargando formulario…')}
+          </ProtectedRoute>
+        ),
+      },
 
       // ── Dashboard del músico ──────────────────────────────────────────────
       {

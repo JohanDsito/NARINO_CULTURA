@@ -44,6 +44,7 @@ export const ROUTES = {
       WORK_EDIT: (id: string) => `/dashboard/musician/works/${id}/edit`,
     },
     EVENTS_NEW: '/dashboard/events/new',
+    EVENT_EDIT: (id: string | number) => `/dashboard/events/${id}/edit`,
   },
   ADMIN: {
     DASHBOARD: '/admin/dashboard',

@@ -103,6 +103,7 @@ const ROUTES: [string, string, Access][] = [
   ['/dashboard/sales', 'ArtistAnalyticsPage', 'artist'],
   ['/dashboard/analytics', 'ArtistAnalyticsPage', 'artist'],
   ['/dashboard/events/new', 'ArtistEventCreatePage', 'artist'],
+  ['/dashboard/events/e1/edit', 'ArtistEventCreatePage', 'artist'],
   ['/dashboard/musician/profile', 'MusicianDashboardPage', 'artist'],
   ['/dashboard/musician/works', 'MusicianWorksPage', 'artist'],
   ['/dashboard/musician/works/new', 'MusicianWorkCreatePage', 'artist'],
