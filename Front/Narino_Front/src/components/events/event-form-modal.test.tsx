@@ -1,10 +1,11 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import { eventsApi } from '@/api/events.api'
 import { EventFormModal } from '@/components/events/event-form-modal'
+import { getButton } from '@/test/queries'
 
 vi.mock('@/api/events.api', () => ({
   eventsApi: {
@@ -71,9 +72,7 @@ describe('EventFormModal', () => {
     renderEventFormModal()
 
     await user.click(
-      screen.getByRole('button', {
-        name: /crear evento/i,
-      }),
+      getButton(/crear evento/i),
     )
 
     expect(
@@ -99,44 +98,23 @@ describe('EventFormModal', () => {
       >,
     )
 
-    await user.type(
-      screen.getByLabelText(/título del evento/i),
-      'Concierto andino',
-    )
+    fireEvent.change(screen.getByLabelText(/título del evento/i), { target: { value: 'Concierto andino' } })
 
-    await user.type(
-      screen.getByLabelText(/descripción/i),
-      'Una muestra musical tradicional',
-    )
+    fireEvent.change(screen.getByLabelText(/descripción/i), { target: { value: 'Una muestra musical tradicional' } })
 
     await user.selectOptions(
       screen.getByLabelText(/tipo de evento/i),
       'CONCIERTO',
     )
 
-    await user.type(
-      screen.getByLabelText(/ubicación/i),
-      'Teatro Pasto',
-    )
+    fireEvent.change(screen.getByLabelText(/ubicación/i), { target: { value: 'Teatro Pasto' } })
 
-    await user.type(
-      screen.getByLabelText(
-        /fecha y hora de inicio/i,
-      ),
-      '2026-01-01T10:00',
-    )
+    fireEvent.change(screen.getByLabelText(/fecha y hora de inicio/i), { target: { value: '2026-01-01T10:00' } })
 
-    await user.type(
-      screen.getByLabelText(
-        /fecha y hora de fin/i,
-      ),
-      '2026-01-01T12:00',
-    )
+    fireEvent.change(screen.getByLabelText(/fecha y hora de fin/i), { target: { value: '2026-01-01T12:00' } })
 
     await user.click(
-      screen.getByRole('button', {
-        name: /crear evento/i,
-      }),
+      getButton(/crear evento/i),
     )
 
     await waitFor(() => {

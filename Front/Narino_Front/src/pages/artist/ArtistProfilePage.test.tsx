@@ -9,6 +9,7 @@ import { useAuthStore } from '@/store/authStore'
 import { makeArtwork, paginated } from '@/test/fixtures'
 import { renderWithProviders } from '@/test/render'
 import type { ArtistProfile } from '@/types'
+import { findButton, getButton, getLink } from '@/test/queries'
 
 vi.mock('@/api/artists.api', () => ({ getArtistBySlug: vi.fn(), followArtist: vi.fn() }))
 vi.mock('@/api/artworks.api', () => ({ getArtworks: vi.fn() }))
@@ -54,7 +55,7 @@ describe('ArtistProfilePage', () => {
   it('muestra el perfil completo con redes, estadísticas y portafolio', async () => {
     renderPage()
     expect(screen.getByText('Cargando perfil…')).toBeInTheDocument()
-    expect(await screen.findByRole('heading', { name: 'Ana Barniz' })).toBeInTheDocument()
+    expect(await screen.findByText('Ana Barniz', { selector: 'h1' })).toBeInTheDocument()
     expect(mockedArtist).toHaveBeenCalledWith('ana-barniz')
     expect(mockedArtworks).toHaveBeenCalledWith({ artist: 'ana-barniz', page_size: 9 })
     expect(screen.getByText('Perfil público')).toBeInTheDocument()
@@ -63,15 +64,15 @@ describe('ArtistProfilePage', () => {
     expect(screen.getByText('Pintora de Pasto')).toBeInTheDocument()
     expect(screen.getByText('20 años de oficio')).toBeInTheDocument()
     expect(screen.getByAltText('Ana Barniz')).toHaveAttribute('src', 'https://img.test/ana.jpg')
-    expect(screen.getByRole('link', { name: /Instagram/ })).toHaveAttribute('href', 'https://instagram.com/ana')
-    expect(screen.getByRole('link', { name: /Facebook/ })).toHaveAttribute('href', 'https://facebook.com/ana')
-    expect(screen.getByRole('link', { name: /TikTok/ })).toHaveAttribute('href', 'https://tiktok.com/@ana')
-    expect(screen.getByRole('link', { name: /Sitio web/ })).toHaveAttribute('href', 'https://ana.test')
+    expect(getLink(/Instagram/)).toHaveAttribute('href', 'https://instagram.com/ana')
+    expect(getLink(/Facebook/)).toHaveAttribute('href', 'https://facebook.com/ana')
+    expect(getLink(/TikTok/)).toHaveAttribute('href', 'https://tiktok.com/@ana')
+    expect(getLink(/Sitio web/)).toHaveAttribute('href', 'https://ana.test')
     expect(screen.getByText('42')).toBeInTheDocument()
     expect(screen.getByText('5')).toBeInTheDocument()
-    expect(await screen.findByRole('link', { name: /Volcán Galeras/ })).toHaveAttribute('href', '/artworks/art-1')
+    expect((await screen.findByText('Volcán Galeras')).closest('a')).toHaveAttribute('href', '/artworks/art-1')
     expect(screen.getByText('Disponible')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Seguir artista/ })).not.toBeInTheDocument()
+    expect(screen.queryByText(/Seguir artista/)).not.toBeInTheDocument()
   })
 
   it('perfil mínimo: inicial como avatar, sin redes, sin textos opcionales y portafolio vacío', async () => {
@@ -84,9 +85,9 @@ describe('ArtistProfilePage', () => {
     expect(await screen.findByText('A')).toBeInTheDocument()
     expect(screen.queryByText('Perfil público')).not.toBeInTheDocument()
     expect(screen.queryByText(/📍/)).not.toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: /Instagram/ })).not.toBeInTheDocument()
+    expect(screen.queryByText(/Instagram/)).not.toBeInTheDocument()
     expect(await screen.findByText('Aún no hay obras publicadas')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: '← Explorar más artistas' })).toHaveAttribute('href', '/artists')
+    expect(getLink('← Explorar más artistas')).toHaveAttribute('href', '/artists')
     expect(screen.queryByText('Obras')).not.toBeInTheDocument()
   })
 
@@ -111,20 +112,20 @@ describe('ArtistProfilePage', () => {
     mockedArtist.mockRejectedValue(new Error('404'))
     renderPage()
     expect(await screen.findByText('No se encontró este perfil de artista.')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: '← Volver al directorio' })).toHaveAttribute('href', '/artists')
+    expect(getLink('← Volver al directorio')).toHaveAttribute('href', '/artists')
   })
 
   it('con sesión: sigue y deja de seguir al artista con cambio inmediato del botón', async () => {
     useAuthStore.setState({ isAuthenticated: true })
     mockedFollow.mockResolvedValue({ detail: 'Ahora sigues a Ana' })
     renderPage()
-    fireEvent.click(await screen.findByRole('button', { name: /Seguir artista/ }))
-    expect(await screen.findByRole('button', { name: /Siguiendo/ })).toBeInTheDocument()
+    fireEvent.click(await findButton(/Seguir artista/))
+    expect(await findButton(/Siguiendo/)).toBeInTheDocument()
     expect(toast.success).toHaveBeenCalledWith('Ahora sigues a Ana')
     expect(mockedFollow).toHaveBeenCalledWith('ana-barniz')
     mockedFollow.mockResolvedValue({ detail: 'Dejaste de seguir' })
-    fireEvent.click(screen.getByRole('button', { name: /Siguiendo/ }))
-    expect(await screen.findByRole('button', { name: /Seguir artista/ })).toBeInTheDocument()
+    fireEvent.click(getButton(/Siguiendo/))
+    expect(await findButton(/Seguir artista/)).toBeInTheDocument()
   })
 
   it('si el artista ya es seguido arranca como "Siguiendo"; si falla el cambio avisa', async () => {
@@ -132,15 +133,15 @@ describe('ArtistProfilePage', () => {
     mockedArtist.mockResolvedValue({ ...ARTIST, is_following: true })
     mockedFollow.mockRejectedValue(new Error('x'))
     renderPage()
-    fireEvent.click(await screen.findByRole('button', { name: /Siguiendo/ }))
+    fireEvent.click(await findButton(/Siguiendo/))
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('No se pudo actualizar el seguimiento.'))
-    expect(screen.getByRole('button', { name: /Siguiendo/ })).toBeInTheDocument()
+    expect(getButton(/Siguiendo/)).toBeInTheDocument()
   })
 
   it('sin is_following definido se asume que no lo sigue', async () => {
     useAuthStore.setState({ isAuthenticated: true })
     mockedArtist.mockResolvedValue({ ...ARTIST, is_following: undefined })
     renderPage()
-    expect(await screen.findByRole('button', { name: /Seguir artista/ })).toBeInTheDocument()
+    expect(await findButton(/Seguir artista/)).toBeInTheDocument()
   })
 })

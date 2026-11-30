@@ -58,7 +58,7 @@ describe('EventFormModal: validaciones, cierre y errores', () => {
   it('la X y "Cancelar" cierran el diálogo', () => {
     const { onOpenChange } = renderModal()
     fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
-    fireEvent.click(screen.getByRole('heading', { name: 'Crear nuevo evento' }).nextElementSibling!)
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }))
     expect(onOpenChange).toHaveBeenCalledTimes(2)
     expect(onOpenChange).toHaveBeenCalledWith(false)
   })

@@ -6,6 +6,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { getOrders } from '@/api/marketplace.api'
 import OrdersPage from '@/pages/user/OrdersPage'
 import type { Order } from '@/types'
+import { getButton, getLink } from '@/test/queries'
 
 vi.mock('@/api/marketplace.api', () => ({ getOrders: vi.fn() }))
 vi.mock('@/hooks/useStartPayment', () => ({
@@ -61,7 +62,7 @@ describe('OrdersPage', () => {
     ])
     renderPage()
     expect(await screen.findByText(/paga antes del .* o las obras volverán al catálogo/i)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /pagar ahora/i })).toBeInTheDocument()
+    expect(getButton(/pagar ahora/i)).toBeInTheDocument()
   })
 
   it('con el plazo vencido no deja pagar y explica qué pasó', async () => {
@@ -88,7 +89,7 @@ describe('OrdersPage', () => {
     ])
     renderPage()
     expect(await screen.findByText('Pagado con tarjeta')).toBeInTheDocument()
-    const link = screen.getByRole('link', { name: /ver comprobante/i })
+    const link = getLink(/ver comprobante/i)
     expect(link).toHaveAttribute('href', 'https://comprobantes.wompi.test/r/1')
     expect(link).toHaveAttribute('target', '_blank')
     expect(link).toHaveAttribute('rel', 'noopener noreferrer')

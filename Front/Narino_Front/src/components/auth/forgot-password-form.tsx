@@ -47,7 +47,7 @@ export function ForgotPasswordForm() {
       aria-label="Formulario de recuperación de contraseña"
     >
       <div className="space-y-2">
-        <Label htmlFor="email">Email</Label>
+        <Label htmlFor="email">Correo electrónico</Label>
         <Input id="email" type="email" autoComplete="email" {...register('email')} />
         {errors.email ? <p className="text-sm text-error">{errors.email.message}</p> : null}
       </div>

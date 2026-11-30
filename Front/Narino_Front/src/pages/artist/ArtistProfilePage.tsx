@@ -12,6 +12,7 @@ import { Card } from '@/components/ui/card'
 import { ArtworkImage } from '@/components/artworks/artwork-image'
 import { PageLoader } from '@/components/layout/page-loader'
 import { useAuthStore } from '@/store/authStore'
+import { artworkStatus } from '@/constants/labels'
 import { ROUTES } from '@/constants/routes'
 import { formatCurrency } from '@/utils'
 
@@ -314,21 +315,9 @@ export default function ArtistProfilePage() {
                             {formatCurrency(parseFloat(artwork.price))}
                           </p>
                           <Badge
-                            variant={
-                              artwork.status === 'DISPONIBLE'
-                                ? 'verde'
-                                : artwork.status === 'EN_SUBASTA'
-                                  ? 'oro'
-                                  : 'secondary'
-                            }
+                            variant={artworkStatus(artwork.status).variant}
                           >
-                            {artwork.status === 'DISPONIBLE'
-                              ? 'Disponible'
-                              : artwork.status === 'EN_SUBASTA'
-                                ? 'En subasta'
-                                : artwork.status === 'VENDIDA'
-                                  ? 'Vendida'
-                                  : 'Inactiva'}
+                            {artworkStatus(artwork.status).label}
                           </Badge>
                         </div>
                       </div>

@@ -1,11 +1,12 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 
 import { createArtwork, getArtworkCategories } from '@/api/artworks.api'
 import ArtworkCreatePage from '@/pages/artist/ArtworkCreatePage'
+import { getButton } from '@/test/queries'
 
 vi.mock('@/api/artworks.api', () => ({
   createArtwork: vi.fn(),
@@ -51,7 +52,7 @@ describe('ArtworkCreatePage', () => {
 
     renderArtworkCreatePage()
 
-    await user.click(screen.getByRole('button', { name: /guardar obra/i }))
+    await user.click(getButton(/guardar obra/i))
 
     expect(await screen.findByText(/el título es obligatorio/i)).toBeInTheDocument()
     expect(mockedCreateArtwork).not.toHaveBeenCalled()
@@ -64,16 +65,16 @@ describe('ArtworkCreatePage', () => {
 
     renderArtworkCreatePage()
 
-    await user.type(screen.getByLabelText(/título/i), '  Montaña viva  ')
-    await user.type(screen.getByLabelText(/descripción/i), 'Paisaje inspirado en Nariño')
+    fireEvent.change(screen.getByLabelText(/título/i), { target: { value: '  Montaña viva  ' } })
+    fireEvent.change(screen.getByLabelText(/descripción/i), { target: { value: 'Paisaje inspirado en Nariño' } })
     // Esperar a que carguen las categorías antes de elegir una
     await screen.findByRole('option', { name: 'Pintura' })
     await user.selectOptions(screen.getByLabelText(/categoría/i), '1')
-    await user.type(screen.getByLabelText(/técnica/i), 'Óleo')
-    await user.type(screen.getByLabelText(/precio/i), '120000')
-    await user.type(screen.getByLabelText(/dimensiones/i), '40 x 60 cm')
+    fireEvent.change(screen.getByLabelText(/técnica/i), { target: { value: 'Óleo' } })
+    fireEvent.change(screen.getByLabelText(/precio/i), { target: { value: '120000' } })
+    fireEvent.change(screen.getByLabelText(/dimensiones/i), { target: { value: '40 x 60 cm' } })
 
-    await user.click(screen.getByRole('button', { name: /guardar obra/i }))
+    await user.click(getButton(/guardar obra/i))
 
     await waitFor(() => {
       expect(mockedCreateArtwork).toHaveBeenCalledWith({

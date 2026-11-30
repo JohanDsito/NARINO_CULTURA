@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Mountain } from 'lucide-react'
+import { BrandMark } from '@/components/layout/brand-mark'
 
 import { Button } from '@/components/ui/button'
 import { LoginForm } from '@/components/auth/login-form'
@@ -10,9 +10,7 @@ export default function LoginPage() {
       {/* Left Section - Welcome */}
       <div className="hidden lg:flex lg:w-1/2 flex-col justify-center px-16 py-20">
         <div className="flex items-center gap-3 mb-16">
-          <div className="nc-brand w-12 h-12 rounded-[14px] flex items-center justify-center">
-            <Mountain size={24} color="white" />
-          </div>
+          <BrandMark size={48} />
           <h1 className="font-display text-3xl font-extrabold text-text-primary">Nariño Cultura</h1>
         </div>
 

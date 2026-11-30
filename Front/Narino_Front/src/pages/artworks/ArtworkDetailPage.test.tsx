@@ -79,7 +79,7 @@ describe('ArtworkDetailPage', () => {
   it('sin descripción alguna no pinta el bloque de texto', async () => {
     mockedGet.mockResolvedValue(makeArtwork({ description: '', ai_description: '' }))
     renderPage()
-    await screen.findByRole('heading', { name: 'Volcán Galeras' })
+    await screen.findByText('Volcán Galeras', { selector: 'h1' })
     expect(screen.queryByText('Óleo sobre lienzo')).not.toBeInTheDocument()
   })
 
@@ -94,7 +94,7 @@ describe('ArtworkDetailPage', () => {
       }),
     )
     renderPage()
-    await screen.findByRole('heading', { name: 'Volcán Galeras' })
+    await screen.findByText('Volcán Galeras', { selector: 'h1' })
     const thumbs = screen.getAllByRole('button').filter((b) => b.querySelector('img[alt=""]'))
     expect(thumbs.map((b) => b.querySelector('img')!.getAttribute('src'))).toEqual([
       'https://img.test/main.jpg',

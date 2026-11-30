@@ -20,6 +20,7 @@ import { useAuthStore } from '@/store/authStore'
 import { makeArtwork } from '@/test/fixtures'
 import { renderWithProviders } from '@/test/render'
 import type { ArtistProfile, User } from '@/types'
+import { findButton, getButton } from '@/test/queries'
 
 vi.mock('@/api/admin.api', () => ({
   getAdminMetrics: vi.fn(),
@@ -94,8 +95,8 @@ describe('ArtworkDetailPage: IA en curso y galería sin lista', () => {
     vi.mocked(getArtworkById).mockResolvedValue(makeArtwork({ images: undefined as never }))
     vi.mocked(aiEnhanceArtwork).mockReturnValue(new Promise(() => {}))
     renderWithProviders(<ArtworkDetailPage />, { route: '/artworks/art-1', path: '/artworks/:id' })
-    fireEvent.click(await screen.findByRole('button', { name: /Mejorar descripción con IA/ }))
-    expect(await screen.findByRole('button', { name: /Mejorando con IA…/ })).toBeDisabled()
+    fireEvent.click(await findButton(/Mejorar descripción con IA/))
+    expect(await findButton(/Mejorando con IA…/)).toBeDisabled()
   })
 })
 
@@ -134,10 +135,10 @@ describe('CheckoutPage: quitar obra en curso', () => {
     } as never)
     vi.mocked(removeCartItem).mockReturnValue(new Promise(() => {}))
     renderWithProviders(<CheckoutPage />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Quitar «Volcán» del carrito' }))
+    fireEvent.click(await screen.findByLabelText('Quitar «Volcán» del carrito'))
     await waitFor(() => expect(removeCartItem).toHaveBeenCalledWith('w1'))
-    expect(screen.getByRole('button', { name: 'Quitar «Volcán» del carrito' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Quitar «Carnaval» del carrito' })).toBeEnabled()
+    expect(screen.getByLabelText('Quitar «Volcán» del carrito')).toBeDisabled()
+    expect(screen.getByLabelText('Quitar «Carnaval» del carrito')).toBeEnabled()
   })
 })
 
@@ -150,9 +151,9 @@ describe('ArtistEventCreatePage: flyer por archivo sin elegir y envío en curso'
     fireEvent.change(screen.getByLabelText('Tipo de evento *'), { target: { value: 'OTRO' } })
     fireEvent.change(screen.getByLabelText('Lugar *'), { target: { value: 'Pasto' } })
     fireEvent.change(screen.getByLabelText('Fecha y hora de inicio *'), { target: { value: '2026-06-01T19:00' } })
-    fireEvent.click(screen.getByRole('button', { name: /Subir archivo/ }))
-    fireEvent.click(screen.getByRole('button', { name: 'Enviar evento' }))
-    expect(await screen.findByRole('button', { name: 'Enviando...' })).toBeDisabled()
+    fireEvent.click(getButton(/Subir archivo/))
+    fireEvent.click(getButton('Enviar evento'))
+    expect(await findButton('Enviando...')).toBeDisabled()
     expect(vi.mocked(eventsApi.createArtistEvent).mock.calls[0][0]).toMatchObject({ flyer: undefined, image_url: undefined })
     expect(toast.success).not.toHaveBeenCalled()
   })

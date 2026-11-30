@@ -126,7 +126,7 @@ describe('MusicianProfilePage', () => {
   it('solo obras de audio: no hay sección de videos; solo videos sin enlace de YouTube cuentan como obra pero no se listan', async () => {
     mockedWorks.mockResolvedValue([work({ id: 'v0', title: 'Video vacío', work_type: 'VIDEO', youtube_url: '' })])
     renderPage()
-    await screen.findByRole('heading', { name: 'Dúo Andino' })
+    await screen.findByText('Dúo Andino', { selector: 'h1' })
     await waitFor(() => expect(screen.queryByText('Aún no hay obras publicadas')).not.toBeInTheDocument())
     expect(screen.queryByText('Videos')).not.toBeInTheDocument()
     expect(screen.queryByText('Música')).not.toBeInTheDocument()

@@ -30,7 +30,7 @@ describe('ProfileImageUpload', () => {
     const { container } = render(<ProfileImageUpload name="ana" onUpload={vi.fn()} isPending={false} />)
     const click = vi.spyOn(picker(container), 'click')
     fireEvent.click(screen.getByRole('button', { name: 'Cambiar foto' }))
-    fireEvent.click(container.querySelector('button.absolute')!)
+    fireEvent.click(screen.getByRole('button', { name: 'Elegir foto' }))
     expect(click).toHaveBeenCalledTimes(2)
   })
 
@@ -81,6 +81,7 @@ describe('ProfileImageUpload', () => {
   it('con disabled el botón de cambiar foto queda inactivo', () => {
     render(<ProfileImageUpload name="ana" onUpload={vi.fn()} isPending={false} disabled />)
     expect(screen.getByRole('button', { name: 'Cambiar foto' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Elegir foto' })).toBeDisabled()
   })
 
   it('si la subida falla no deja un rechazo sin manejar y conserva la foto elegida para reintentar', async () => {

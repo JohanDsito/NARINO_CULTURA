@@ -6,6 +6,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { getFavorites, removeFavorite, type FavoriteItem } from '@/api/marketplace.api'
 import FavoritesPage from '@/pages/user/FavoritesPage'
 import { useAuthStore } from '@/store/authStore'
+import { findButton } from '@/test/queries'
 
 vi.mock('@/api/marketplace.api', () => ({
   getFavorites: vi.fn(),
@@ -65,7 +66,7 @@ describe('FavoritesPage', () => {
   it('quita una obra de la lista al instante', async () => {
     renderPage()
     mockedGet.mockResolvedValue([VENDIDA])
-    fireEvent.click(await screen.findByRole('button', { name: 'Quitar «Volcán Galeras» de favoritos' }))
+    fireEvent.click(await screen.findByLabelText('Quitar «Volcán Galeras» de favoritos'))
     await waitFor(() => expect(screen.queryByText('Volcán Galeras')).not.toBeInTheDocument())
     expect(mockedRemove).toHaveBeenCalledWith('a1')
   })
@@ -79,7 +80,7 @@ describe('FavoritesPage', () => {
   it('permite reintentar si falla la carga', async () => {
     mockedGet.mockRejectedValueOnce(new Error('sin red'))
     renderPage()
-    fireEvent.click(await screen.findByRole('button', { name: 'Reintentar' }))
+    fireEvent.click(await findButton('Reintentar'))
     expect(await screen.findByText('Volcán Galeras')).toBeInTheDocument()
   })
 })

@@ -7,6 +7,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { deleteAccount } from '@/api/auth.api'
 import { DeleteAccountSection } from '@/components/profile/delete-account-section'
 import { useAuthStore } from '@/store/authStore'
+import { getButton } from '@/test/queries'
 
 const toastSuccess = vi.hoisted(() => vi.fn())
 vi.mock('sonner', () => ({ toast: { success: toastSuccess, error: vi.fn() } }))
@@ -36,7 +37,7 @@ function renderSection() {
 }
 
 function openDialog() {
-  fireEvent.click(screen.getByRole('button', { name: 'Eliminar mi cuenta' }))
+  fireEvent.click(getButton('Eliminar mi cuenta'))
 }
 
 describe('DeleteAccountSection', () => {
@@ -61,7 +62,7 @@ describe('DeleteAccountSection', () => {
   it('no permite confirmar sin contraseña', () => {
     renderSection()
     openDialog()
-    expect(screen.getByRole('button', { name: 'Eliminar definitivamente' })).toBeDisabled()
+    expect(getButton('Eliminar definitivamente')).toBeDisabled()
   })
 
   it('enfoca la contraseña al abrir y no pierde el foco al escribir', () => {
@@ -77,12 +78,12 @@ describe('DeleteAccountSection', () => {
   it('Escape cierra el diálogo, Tab no sale de él y el foco vuelve al botón que lo abrió', () => {
     renderSection()
     // En el navegador el clic enfoca el botón; fireEvent.click no, así que se enfoca a mano
-    const opener = screen.getByRole('button', { name: 'Eliminar mi cuenta' })
+    const opener = getButton('Eliminar mi cuenta')
     opener.focus()
     openDialog()
     const input = screen.getByLabelText('Confirma con tu contraseña')
     fireEvent.change(input, { target: { value: 'x' } })
-    const confirm = screen.getByRole('button', { name: 'Eliminar definitivamente' })
+    const confirm = getButton('Eliminar definitivamente')
     confirm.focus()
     fireEvent.keyDown(document, { key: 'Tab' })
     expect(input).toHaveFocus()
@@ -98,7 +99,7 @@ describe('DeleteAccountSection', () => {
     renderSection()
     openDialog()
     fireEvent.change(screen.getByLabelText('Confirma con tu contraseña'), { target: { value: 'x' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+    fireEvent.click(getButton('Cancelar'))
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
     expect(mockedDelete).not.toHaveBeenCalled()
   })
@@ -108,7 +109,7 @@ describe('DeleteAccountSection', () => {
     renderSection()
     openDialog()
     fireEvent.change(screen.getByLabelText('Confirma con tu contraseña'), { target: { value: 'Secreta123' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Eliminar definitivamente' }))
+    fireEvent.click(getButton('Eliminar definitivamente'))
 
     expect(await screen.findByText('Inicio')).toBeInTheDocument()
     expect(mockedDelete).toHaveBeenCalledWith('Secreta123')
@@ -122,7 +123,7 @@ describe('DeleteAccountSection', () => {
     renderSection()
     openDialog()
     fireEvent.change(screen.getByLabelText('Confirma con tu contraseña'), { target: { value: 'mala' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Eliminar definitivamente' }))
+    fireEvent.click(getButton('Eliminar definitivamente'))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('La contraseña no es correcta.')
     expect(useAuthStore.getState().isAuthenticated).toBe(true)
@@ -141,7 +142,7 @@ describe('DeleteAccountSection', () => {
     renderSection()
     openDialog()
     fireEvent.change(screen.getByLabelText('Confirma con tu contraseña'), { target: { value: 'Secreta123' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Eliminar definitivamente' }))
+    fireEvent.click(getButton('Eliminar definitivamente'))
 
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Intenta de nuevo en unas horas'))
     expect(screen.getByRole('alertdialog')).toBeInTheDocument()
@@ -153,7 +154,7 @@ describe('DeleteAccountSection', () => {
     renderSection()
     openDialog()
     fireEvent.change(screen.getByLabelText('Confirma con tu contraseña'), { target: { value: 'Secreta123' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Eliminar definitivamente' }))
+    fireEvent.click(getButton('Eliminar definitivamente'))
 
     await waitFor(() =>
       expect(screen.getByRole('alert')).toHaveTextContent('Ocurrió un error al eliminar tu cuenta.'),

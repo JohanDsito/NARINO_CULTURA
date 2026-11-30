@@ -7,6 +7,7 @@ import MusicianDashboardPage from '@/pages/musicians/MusicianDashboardPage'
 import { useAuthStore } from '@/store/authStore'
 import { renderWithProviders } from '@/test/render'
 import type { MusicianProfile, User } from '@/types'
+import { findButton, getButton, getLink } from '@/test/queries'
 
 vi.mock('@/api/musicians.api', () => ({
   getMyMusicianProfile: vi.fn(),
@@ -53,12 +54,12 @@ describe('MusicianDashboardPage', () => {
   it('muestra el perfil, los accesos y los componentes laterales con los datos del perfil', async () => {
     renderWithProviders(<MusicianDashboardPage />)
     expect(await screen.findByText('formulario:duo')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: '← Cambiar disciplina' })).toHaveAttribute('href', '/dashboard')
-    expect(screen.getByRole('link', { name: 'Ver mis obras' })).toHaveAttribute('href', '/dashboard/musician/works')
-    expect(screen.getByRole('link', { name: 'Crear evento' })).toHaveAttribute('href', '/dashboard/events/new')
-    expect(screen.getByRole('link', { name: 'Añadir obra' })).toHaveAttribute('href', '/dashboard/musician/works/new')
-    expect(screen.getByRole('button', { name: 'foto:Dúo Andino:https://img.test/d.jpg' })).toBeEnabled()
-    fireEvent.click(screen.getByRole('button', { name: 'seguidores:9:true' }))
+    expect(getLink('← Cambiar disciplina')).toHaveAttribute('href', '/dashboard')
+    expect(getLink('Ver mis obras')).toHaveAttribute('href', '/dashboard/musician/works')
+    expect(getLink('Crear evento')).toHaveAttribute('href', '/dashboard/events/new')
+    expect(getLink('Añadir obra')).toHaveAttribute('href', '/dashboard/musician/works/new')
+    expect(getButton('foto:Dúo Andino:https://img.test/d.jpg')).toBeEnabled()
+    fireEvent.click(getButton('seguidores:9:true'))
   })
 
   it('mientras carga muestra un esqueleto y sin perfil ofrece el formulario nuevo con la foto deshabilitada', async () => {
@@ -66,34 +67,34 @@ describe('MusicianDashboardPage', () => {
     const { container } = renderWithProviders(<MusicianDashboardPage />)
     expect(container.querySelector('.animate-pulse, [class*="skeleton"], [class*="h-[560px]"]')).not.toBeNull()
     expect(await screen.findByText('formulario:nuevo')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'foto:Ana:undefined' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'seguidores:0:false' })).toBeInTheDocument()
+    expect(getButton('foto:Ana:undefined')).toBeDisabled()
+    expect(getButton('seguidores:0:false')).toBeInTheDocument()
   })
 
   it('sin perfil ni usuario usa un signo de interrogación como nombre', async () => {
     useAuthStore.setState({ user: null })
     mockedProfile.mockResolvedValue(null)
     renderWithProviders(<MusicianDashboardPage />)
-    expect(await screen.findByRole('button', { name: 'foto:?:undefined' })).toBeInTheDocument()
+    expect(await findButton('foto:?:undefined')).toBeInTheDocument()
   })
 
   it('sube la foto con el slug del perfil y avisa; si falla muestra el error', async () => {
     mockedUpload.mockResolvedValueOnce(PROFILE)
     renderWithProviders(<MusicianDashboardPage />)
-    fireEvent.click(await screen.findByRole('button', { name: /foto:Dúo Andino/ }))
+    fireEvent.click(await findButton(/foto:Dúo Andino/))
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Foto de perfil actualizada.'))
     expect(mockedUpload.mock.calls[0][0]).toBe('duo')
 
     mockedUpload.mockRejectedValueOnce(new Error('Muy pesada'))
-    fireEvent.click(screen.getByRole('button', { name: /foto:Dúo Andino/ }))
+    fireEvent.click(getButton(/foto:Dúo Andino/))
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Muy pesada'))
   })
 
   it('intentar subir una foto sin perfil guardado avisa que primero se guarda el perfil', async () => {
     mockedProfile.mockResolvedValue(null)
     renderWithProviders(<MusicianDashboardPage />)
-    await screen.findByRole('button', { name: 'foto:Ana:undefined' })
-    fireEvent.click(screen.getByRole('button', { name: 'forzar-subida' }))
+    await findButton('foto:Ana:undefined')
+    fireEvent.click(getButton('forzar-subida'))
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Guarda el perfil antes de subir una foto.'))
     expect(mockedUpload).not.toHaveBeenCalled()
   })

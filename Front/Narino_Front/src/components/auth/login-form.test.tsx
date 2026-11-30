@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 
@@ -10,6 +10,7 @@ import { LoginForm } from '@/components/auth/login-form'
 import { useAuthStore } from '@/store/authStore'
 import { renderWithProviders } from '@/test/render'
 import { setPendingArtistProfile } from '@/utils/pendingArtistProfile'
+import { getButton } from '@/test/queries'
 
 vi.mock('@/api/auth.api', () => ({
   login: vi.fn(),
@@ -72,9 +73,7 @@ describe('LoginForm', () => {
     renderLoginForm()
 
     await user.click(
-      screen.getByRole('button', {
-        name: /ingresar/i,
-      }),
+      getButton(/iniciar sesión/i),
     )
 
     expect(
@@ -106,20 +105,12 @@ describe('LoginForm', () => {
 
     renderLoginForm()
 
-    await user.type(
-      screen.getByLabelText(/email/i),
-      'buyer@test.com',
-    )
+    fireEvent.change(screen.getByLabelText(/correo electrónico/i), { target: { value: 'buyer@test.com' } })
 
-    await user.type(
-      screen.getByLabelText(/contraseña/i),
-      'secret',
-    )
+    fireEvent.change(screen.getByLabelText(/contraseña/i), { target: { value: 'secret' } })
 
     await user.click(
-      screen.getByRole('button', {
-        name: /ingresar/i,
-      }),
+      getButton(/iniciar sesión/i),
     )
 
     await waitFor(() => {
@@ -167,20 +158,12 @@ describe('LoginForm', () => {
 
     renderWithProviders(<LoginForm />, { route: '/login', path: '/login' })
 
-    await user.type(
-      screen.getByLabelText(/email/i),
-      'artist@test.com',
-    )
+    fireEvent.change(screen.getByLabelText(/correo electrónico/i), { target: { value: 'artist@test.com' } })
 
-    await user.type(
-      screen.getByLabelText(/contraseña/i),
-      'secret',
-    )
+    fireEvent.change(screen.getByLabelText(/contraseña/i), { target: { value: 'secret' } })
 
     await user.click(
-      screen.getByRole('button', {
-        name: /ingresar/i,
-      }),
+      getButton(/iniciar sesión/i),
     )
 
     await waitFor(() => {

@@ -67,7 +67,7 @@ describe('EventDetailPage: casos de borde', () => {
       data: event({ location: '', description: '', organizer: undefined as never, latitude: 1.2 }),
     } as never)
     renderPage()
-    await screen.findByRole('heading', { name: 'Concierto andino' })
+    await screen.findByText('Concierto andino', { selector: 'h1' })
     expect(screen.queryByText('Organizador')).not.toBeInTheDocument()
     expect(screen.queryByText('Música de los Andes')).not.toBeInTheDocument()
     expect(screen.queryByText('Ver en el mapa →')).not.toBeInTheDocument()

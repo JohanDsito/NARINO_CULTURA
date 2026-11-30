@@ -7,6 +7,7 @@ import { toast } from 'sonner'
 import { eventsApi, type Event } from '@/api/events.api'
 import EventDetailPage from '@/pages/events/EventDetailPage'
 import { useAuthStore } from '@/store/authStore'
+import { findButton } from '@/test/queries'
 
 vi.mock('@/api/events.api', () => ({
   eventsApi: { getEventById: vi.fn(), registerToEvent: vi.fn(), unregisterFromEvent: vi.fn() },
@@ -66,7 +67,7 @@ describe('EventDetailPage', () => {
       .mockResolvedValueOnce({ data: event() } as never)
       .mockResolvedValue({ data: event({ is_registered: true }) } as never)
     renderPage()
-    fireEvent.click(await screen.findByRole('button', { name: /inscribirme en este evento/i }))
+    fireEvent.click(await findButton(/inscribirme en este evento/i))
     await waitFor(() => expect(api.registerToEvent).toHaveBeenCalledWith('e1'))
     expect(await screen.findByText('Ya estás inscrito')).toBeInTheDocument()
     expect(toast.success).toHaveBeenCalledWith(expect.stringMatching(/te recordaremos/i))
@@ -77,9 +78,9 @@ describe('EventDetailPage', () => {
       .mockResolvedValueOnce({ data: event({ is_registered: true }) } as never)
       .mockResolvedValue({ data: event({ is_registered: false }) } as never)
     renderPage()
-    fireEvent.click(await screen.findByRole('button', { name: /cancelar inscripción/i }))
+    fireEvent.click(await findButton(/cancelar inscripción/i))
     await waitFor(() => expect(api.unregisterFromEvent).toHaveBeenCalledWith('e1'))
-    expect(await screen.findByRole('button', { name: /inscribirme en este evento/i })).toBeInTheDocument()
+    expect(await findButton(/inscribirme en este evento/i)).toBeInTheDocument()
   })
 
   it('muestra el mensaje del servidor si no se puede inscribir', async () => {
@@ -89,7 +90,7 @@ describe('EventDetailPage', () => {
       response: { status: 400, data: { detail: 'El evento ya finalizó.' } },
     })
     renderPage()
-    fireEvent.click(await screen.findByRole('button', { name: /inscribirme en este evento/i }))
+    fireEvent.click(await findButton(/inscribirme en este evento/i))
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('El evento ya finalizó.'))
   })
 

@@ -6,6 +6,7 @@ import AuctionsPage from '@/pages/auctions/AuctionsPage'
 import { paginated } from '@/test/fixtures'
 import { renderWithProviders } from '@/test/render'
 import type { Auction, AuctionStatus } from '@/types'
+import { getButton } from '@/test/queries'
 
 vi.mock('@/api/auctions.api', () => ({ getAuctions: vi.fn() }))
 const mockedGet = vi.mocked(getAuctions)
@@ -50,13 +51,13 @@ describe('AuctionsPage', () => {
     expect(await screen.findByText('No hay subastas activas en este momento.')).toBeInTheDocument()
 
     mockedGet.mockResolvedValue([makeAuction('s2', 'CERRADA', '1000', '2000')])
-    fireEvent.click(screen.getByRole('button', { name: 'Finalizadas' }))
+    fireEvent.click(getButton('Finalizadas'))
     expect(await screen.findByText('Finalizada')).toBeInTheDocument()
     expect(mockedGet).toHaveBeenLastCalledWith({ status: 'CERRADA', page_size: 20 })
     expect(screen.queryByText(/Cierra/)).not.toBeInTheDocument()
 
     mockedGet.mockResolvedValue(paginated([makeAuction('s3', 'CANCELADA', '1000', '2000')]))
-    fireEvent.click(screen.getByRole('button', { name: 'Canceladas' }))
+    fireEvent.click(getButton('Canceladas'))
     expect(await screen.findByText('Cancelada')).toBeInTheDocument()
   })
 
@@ -64,9 +65,9 @@ describe('AuctionsPage', () => {
     mockedGet.mockResolvedValue(paginated([]))
     renderWithProviders(<AuctionsPage />)
     await screen.findByText('No hay subastas activas en este momento.')
-    fireEvent.click(screen.getByRole('button', { name: 'Finalizadas' }))
+    fireEvent.click(getButton('Finalizadas'))
     await waitFor(() => expect(screen.getByText('No hay subastas finalizadas en este momento.')).toBeInTheDocument())
-    fireEvent.click(screen.getByRole('button', { name: 'Canceladas' }))
+    fireEvent.click(getButton('Canceladas'))
     await waitFor(() => expect(screen.getByText('No hay subastas canceladas en este momento.')).toBeInTheDocument())
   })
 })

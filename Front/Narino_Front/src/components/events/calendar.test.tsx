@@ -8,6 +8,7 @@ import { Calendar } from '@/components/ui/calendar'
 import { useAuthStore } from '@/store/authStore'
 import { renderWithProviders } from '@/test/render'
 import type { User } from '@/types'
+import { findButton, getButton } from '@/test/queries'
 
 vi.mock('@/api/events.api', async () => {
   const actual = await vi.importActual<typeof import('@/api/events.api')>('@/api/events.api')
@@ -58,17 +59,17 @@ describe('Calendar', () => {
     const onMonthChange = vi.fn()
     render(<Calendar events={[]} onMonthChange={onMonthChange} />)
     expect(screen.getByRole('heading', { name: 'mayo 2026' })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Mes siguiente' }))
+    fireEvent.click(screen.getByLabelText('Mes siguiente'))
     expect(screen.getByRole('heading', { name: 'junio 2026' })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Mes anterior' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Mes anterior' }))
+    fireEvent.click(screen.getByLabelText('Mes anterior'))
+    fireEvent.click(screen.getByLabelText('Mes anterior'))
     expect(screen.getByRole('heading', { name: 'abril 2026' })).toBeInTheDocument()
     expect(onMonthChange).toHaveBeenCalledTimes(3)
   })
 
   it('sin control externo ni callback tampoco falla', () => {
     render(<Calendar events={[]} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Mes siguiente' }))
+    fireEvent.click(screen.getByLabelText('Mes siguiente'))
     fireEvent.click(screen.getByText('10', { selector: 'div.text-sm' }))
     expect(screen.getByRole('heading', { name: 'junio 2026' })).toBeInTheDocument()
   })
@@ -76,7 +77,7 @@ describe('Calendar', () => {
   it('con mes controlado no cambia solo: delega en onMonthChange', () => {
     const onMonthChange = vi.fn()
     render(<Calendar events={[]} currentMonth={new Date('2026-08-10T00:00:00')} onMonthChange={onMonthChange} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Mes siguiente' }))
+    fireEvent.click(screen.getByLabelText('Mes siguiente'))
     expect(screen.getByRole('heading', { name: 'agosto 2026' })).toBeInTheDocument()
     expect(onMonthChange).toHaveBeenCalledWith(expect.any(Date))
   })
@@ -161,7 +162,7 @@ describe('EventCalendar', () => {
     expect(screen.getByText('Eventos: 16 de mayo')).toBeInTheDocument()
     expect(screen.queryByText('No hay eventos para este día')).not.toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Mes siguiente' }))
+    fireEvent.click(screen.getByLabelText('Mes siguiente'))
     await waitFor(() => expect(mockedRange).toHaveBeenLastCalledWith('2026-06-01', '2026-06-30'))
     expect(screen.getByText('Eventos: 16 de junio')).toBeInTheDocument()
   })
@@ -176,16 +177,16 @@ describe('EventCalendar', () => {
     respond([])
     useAuthStore.setState({ user: { id: 'u', role: 'admin' } as User })
     const { unmount } = renderWithProviders(<EventCalendar showCreateButton />)
-    fireEvent.click(await screen.findByRole('button', { name: '+ Agregar evento' }))
+    fireEvent.click(await findButton('+ Agregar evento'))
     expect(await screen.findByText(/modal-evento/)).toBeInTheDocument()
     const calls = mockedRange.mock.calls.length
-    fireEvent.click(screen.getByRole('button', { name: 'guardar-evento' }))
+    fireEvent.click(getButton('guardar-evento'))
     expect(screen.queryByText(/modal-evento/)).not.toBeInTheDocument()
     await waitFor(() => expect(mockedRange.mock.calls.length).toBeGreaterThan(calls))
     unmount()
 
     renderWithProviders(<EventCalendar />)
-    await screen.findByText('Agenda Cultural')
+    await screen.findByText('Eventos')
     expect(screen.queryByRole('button', { name: '+ Agregar evento' })).not.toBeInTheDocument()
   })
 
@@ -193,11 +194,11 @@ describe('EventCalendar', () => {
     respond([])
     useAuthStore.setState({ user: { id: 'u', role: 'admin' } as User })
     renderWithProviders(<EventCalendar showCreateButton />)
-    fireEvent.click(await screen.findByRole('button', { name: '+ Agregar evento' }))
+    fireEvent.click(await findButton('+ Agregar evento'))
     fireEvent.change(await screen.findByLabelText('borrador'), { target: { value: 'Concierto en la plaza' } })
-    fireEvent.click(screen.getByRole('button', { name: 'cerrar-modal' }))
+    fireEvent.click(getButton('cerrar-modal'))
     expect(screen.queryByText(/modal-evento/)).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: '+ Agregar evento' }))
+    fireEvent.click(getButton('+ Agregar evento'))
     expect(await screen.findByLabelText('borrador')).toHaveValue('Concierto en la plaza')
   })
 
@@ -205,14 +206,14 @@ describe('EventCalendar', () => {
     respond([])
     useAuthStore.setState({ user: { id: 'u', role: 'cultural_manager' } as User })
     const { unmount } = renderWithProviders(<EventCalendar showCreateButton />)
-    fireEvent.click(await screen.findByRole('button', { name: '+ Agregar evento' }))
-    fireEvent.click(screen.getByRole('button', { name: 'cerrar-modal' }))
+    fireEvent.click(await findButton('+ Agregar evento'))
+    fireEvent.click(getButton('cerrar-modal'))
     expect(screen.queryByText(/modal-evento/)).not.toBeInTheDocument()
     unmount()
 
     useAuthStore.setState({ user: { id: 'u', role: 'buyer' } as User })
     renderWithProviders(<EventCalendar showCreateButton />)
-    await screen.findByText('Agenda Cultural')
+    await screen.findByText('Eventos')
     expect(screen.queryByRole('button', { name: '+ Agregar evento' })).not.toBeInTheDocument()
   })
 })
