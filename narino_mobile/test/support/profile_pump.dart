@@ -35,8 +35,8 @@ Future<GoRouter> pumpProfileRouted(
       overrides: overrides,
       child: MaterialApp.router(
         routerConfig: router,
-        // Sin animaciones: los fondos con animación infinita (Carnaval)
-        // impedirían que pumpAndSettle termine.
+        // Sin animaciones: las animaciones infinitas (el brillo de los
+        // esqueletos de carga) impedirían que pumpAndSettle termine.
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(disableAnimations: true),
           child: child!,

@@ -314,7 +314,7 @@ void main() {
       expect(find.byType(MainShell), findsOneWidget);
     });
 
-    testWidgets('el scroll de la pestaña mueve el fondo sin romper',
+    testWidgets('el scroll de la pestaña funciona sin romper',
         (tester) async {
       conSesion();
       final r = await abrir(tester);

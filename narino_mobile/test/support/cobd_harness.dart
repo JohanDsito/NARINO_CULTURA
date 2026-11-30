@@ -49,8 +49,8 @@ void cobdPantalla(WidgetTester tester, {double ancho = 390, double alto = 1400})
 }
 
 /// Avanza el reloj en pasos cortos. Sirve donde `pumpAndSettle` nunca termina
-/// porque hay una animación infinita (el fondo Carnaval de las pantallas de
-/// acceso).
+/// porque hay una animación infinita (por ejemplo, el brillo de los esqueletos
+/// de carga).
 Future<void> cobdAsentar(WidgetTester tester, {int pasos = 8}) async {
   for (var i = 0; i < pasos; i++) {
     await tester.pump(const Duration(milliseconds: 100));
