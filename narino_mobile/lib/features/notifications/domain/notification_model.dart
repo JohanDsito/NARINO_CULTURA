@@ -52,6 +52,8 @@ class NotificationModel {
     // (p. ej. la venta de una obra solo trae `/dashboard/sales`).
     return switch (_idOTexto(data['url'])) {
       '/dashboard/sales' => '/marketplace/sales',
+      // RF40: el recordatorio lleva a editar el perfil del artista
+      '/dashboard/profile' => '/profile/edit',
       '/orders' => '/marketplace/purchases',
       _ => null,
     };

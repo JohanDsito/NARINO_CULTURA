@@ -7,8 +7,10 @@ import {
   ARTWORK_STATUS,
   AUCTION_STATUS,
   ORDER_STATUS_LABELS,
+  PROFILE_TYPES,
   RECOMMENDATION_REASONS,
   ROLE_LABELS,
+  profileType,
   recommendationReason,
 } from '@/constants/labels'
 import { normalizeUserRole } from '@/types'
@@ -24,8 +26,8 @@ const filas = doc
 const porObjeto = (objeto: string) => filas.filter(([o]) => o === objeto)
 
 describe('glosario de estados (docs/GLOSARIO.md)', () => {
-  it('el documento trae los 21 valores', () => {
-    expect(filas).toHaveLength(21)
+  it('el documento trae los 23 valores', () => {
+    expect(filas).toHaveLength(23)
   })
 
   it('las obras usan la etiqueta y el plural del glosario', () => {
@@ -50,6 +52,15 @@ describe('glosario de estados (docs/GLOSARIO.md)', () => {
     for (const [, valor, etiqueta, plural] of filasPedido) {
       expect(ORDER_STATUS_LABELS[valor]).toMatchObject({ label: etiqueta, plural })
     }
+  })
+
+  it('los tipos de perfil usan la etiqueta del glosario y uno desconocido es «Creador individual»', () => {
+    const filasPerfil = porObjeto('Perfil')
+    expect(Object.keys(PROFILE_TYPES).sort()).toEqual(filasPerfil.map(([, valor]) => valor).sort())
+    for (const [, valor, etiqueta] of filasPerfil) {
+      expect(profileType(valor)).toBe(etiqueta)
+    }
+    expect(profileType('INVENTADO')).toBe('Creador individual')
   })
 
   it('los motivos de las recomendaciones usan la etiqueta del glosario', () => {

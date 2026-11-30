@@ -7,7 +7,21 @@ from utils.storage import video_storage
 
 
 class ArtistProfile(TimeStampedUUIDModel):
+    class ProfileType(models.TextChoices):
+        # RF41: un taller o agrupación lista a sus colaboradores con su oficio
+        INDIVIDUAL = "INDIVIDUAL", "Creador individual"
+        TALLER = "TALLER", "Taller o agrupación"
+
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    profile_type = models.CharField(max_length=12, choices=ProfileType.choices, default=ProfileType.INDIVIDUAL)
+    # RF44: contacto profesional que se muestra en el perfil público (distinto del correo de la cuenta)
+    contact_email = models.EmailField(blank=True)
+    contact_phone = models.CharField(max_length=30, blank=True)
+    # RF43: respaldo institucional; solo lo cambia un administrador
+    is_endorsed = models.BooleanField(default=False)
+    endorsed_at = models.DateTimeField(null=True, blank=True)
+    # RF40: último recordatorio para mantener el perfil activo (se guarda con update(): no cuenta como actividad)
+    last_reminder_at = models.DateTimeField(null=True, blank=True)
     slug = models.SlugField(unique=True, max_length=120)
     artistic_name = models.CharField(max_length=120)
     bio = models.TextField(blank=True)
@@ -88,3 +102,39 @@ class PortfolioItem(TimeStampedUUIDModel):
     def file(self):
         return self.video if self.kind == self.Kind.VIDEO else self.image
 
+
+
+class ArtistService(TimeStampedUUIDModel):
+    """RF42: oficio o servicio adicional del creador (p. ej. «Talla en madera»), visible y buscable."""
+
+    artist = models.ForeignKey(ArtistProfile, on_delete=models.CASCADE, related_name="services")
+    name = models.CharField(max_length=60)
+    position = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["position", "created_at"]
+        indexes = [models.Index(fields=["artist", "position"])]
+
+    def __str__(self):
+        return self.name
+
+
+class WorkshopMember(TimeStampedUUIDModel):
+    """RF41: colaborador de un taller o agrupación, con su oficio («del maestro a la costurera»).
+
+    Si el colaborador tiene perfil en la plataforma, se enlaza; si no, basta su nombre."""
+
+    workshop = models.ForeignKey(ArtistProfile, on_delete=models.CASCADE, related_name="members")
+    name = models.CharField(max_length=120)
+    trade = models.CharField(max_length=80)
+    member_artist = models.ForeignKey(
+        ArtistProfile, on_delete=models.SET_NULL, null=True, blank=True, related_name="workshops"
+    )
+    position = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["position", "created_at"]
+        indexes = [models.Index(fields=["workshop", "position"])]
+
+    def __str__(self):
+        return f"{self.name} ({self.trade})"

@@ -8,6 +8,7 @@ import {
   Gavel,
   ImageOff,
   ImagePlus,
+  PenLine,
   ShoppingBag,
   TrendingDown,
   type LucideIcon,
@@ -37,6 +38,7 @@ export const NOTIFICATION_TYPES = {
   EVENT_REGISTRATION: { label: 'Inscripción', icon: CalendarCheck },
   EVENT_REMINDER: { label: 'Recordatorio de evento', icon: CalendarClock },
   EVENT_PUBLISHED: { label: 'Evento publicado', icon: CalendarPlus },
+  PROFILE_REMINDER: { label: 'Recordatorio de perfil', icon: PenLine },
 } as const satisfies Record<string, NotificationTypeInfo>
 
 export type NotificationType = keyof typeof NOTIFICATION_TYPES

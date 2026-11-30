@@ -1,10 +1,10 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 
 import axiosInstance from './axiosInstance'
-import { approveAuction, createAdminUser, listAdminUsers, rejectAuction, updateAdminUser } from './admin.api'
+import { approveAuction, createAdminUser, listAdminUsers, rejectAuction, setArtistEndorsement, updateAdminUser } from './admin.api'
 
 vi.mock('@/api/axiosInstance', () => ({
-  default: { get: vi.fn(), patch: vi.fn(), post: vi.fn() },
+  default: { get: vi.fn(), patch: vi.fn(), post: vi.fn(), put: vi.fn() },
 }))
 
 const mockedAxios = vi.mocked(axiosInstance)
@@ -95,5 +95,13 @@ describe('admin.api subastas', () => {
     expect(mockedAxios.post).toHaveBeenLastCalledWith('/api/v1/auctions/a1/approve/')
     expect(await rejectAuction('a1')).toEqual({ detail: 'ok' })
     expect(mockedAxios.post).toHaveBeenLastCalledWith('/api/v1/auctions/a1/reject/')
+  })
+})
+
+describe('admin.api respaldo de Corpocarnaval (RF43)', () => {
+  it('marca o quita el respaldo con PUT y devuelve el estado nuevo', async () => {
+    mockedAxios.put.mockResolvedValueOnce({ data: { slug: 'ana', is_endorsed: true, endorsed_at: '2026-11-30T10:00:00Z' } })
+    expect(await setArtistEndorsement('ana', true)).toEqual({ slug: 'ana', is_endorsed: true, endorsed_at: '2026-11-30T10:00:00Z' })
+    expect(mockedAxios.put).toHaveBeenCalledWith('/api/v1/admin/artists/ana/endorsement/', { endorsed: true })
   })
 })

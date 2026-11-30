@@ -136,6 +136,7 @@ describe('ArtistDashboardPage', () => {
         instagram_url: '',
         facebook_url: '',
         tiktok_url: '',
+        profile_type: 'INDIVIDUAL', contact_email: '', contact_phone: '', services: [], members: [], is_endorsed: false, endorsed_at: null,
         followers_count: 0,
         is_public: true,
         created_at: '',

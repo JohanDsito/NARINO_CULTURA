@@ -32,6 +32,11 @@ ProfileModel _perfil({
   String? ciudad = 'Pasto',
   String? foto,
   Map<String, String> redes = const {'instagram': 'https://instagram.com/ana'},
+  String tipo = 'INDIVIDUAL',
+  String correo = '',
+  String telefono = '',
+  List<String> servicios = const [],
+  List<ColaboradorTaller> colaboradores = const [],
 }) =>
     ProfileModel(
       id: 'ana',
@@ -48,6 +53,11 @@ ProfileModel _perfil({
       redesSociales: redes,
       totalObras: 0,
       obrasDisponibles: 0,
+      tipoPerfil: tipo,
+      correoContacto: correo,
+      telefonoContacto: telefono,
+      servicios: servicios,
+      colaboradores: colaboradores,
     );
 
 const _generos = [
@@ -94,6 +104,11 @@ void main() {
           redesSociales: any(named: 'redesSociales'),
           artistId: any(named: 'artistId'),
           ciudad: any(named: 'ciudad'),
+          tipoPerfil: any(named: 'tipoPerfil'),
+          correoContacto: any(named: 'correoContacto'),
+          telefonoContacto: any(named: 'telefonoContacto'),
+          servicios: any(named: 'servicios'),
+          colaboradores: any(named: 'colaboradores'),
         )).thenAnswer((_) async => _perfil());
     when(() => musicians.getGenres()).thenAnswer((_) async => _generos);
     when(() => musicians.getMyProfile()).thenAnswer((_) async => null);
@@ -223,6 +238,11 @@ void main() {
           redesSociales: any(named: 'redesSociales'),
           artistId: any(named: 'artistId'),
           ciudad: any(named: 'ciudad'),
+          tipoPerfil: any(named: 'tipoPerfil'),
+          correoContacto: any(named: 'correoContacto'),
+          telefonoContacto: any(named: 'telefonoContacto'),
+          servicios: any(named: 'servicios'),
+          colaboradores: any(named: 'colaboradores'),
         )).called(1);
   });
 
@@ -242,6 +262,11 @@ void main() {
             redesSociales: any(named: 'redesSociales'),
             artistId: any(named: 'artistId'),
             ciudad: any(named: 'ciudad'),
+            tipoPerfil: any(named: 'tipoPerfil'),
+            correoContacto: any(named: 'correoContacto'),
+            telefonoContacto: any(named: 'telefonoContacto'),
+            servicios: any(named: 'servicios'),
+            colaboradores: any(named: 'colaboradores'),
           ));
     });
 
@@ -298,6 +323,11 @@ void main() {
             },
             artistId: 'ana',
             ciudad: 'Ipiales',
+            tipoPerfil: any(named: 'tipoPerfil'),
+            correoContacto: any(named: 'correoContacto'),
+            telefonoContacto: any(named: 'telefonoContacto'),
+            servicios: any(named: 'servicios'),
+            colaboradores: any(named: 'colaboradores'),
           )).called(1);
       expect(find.text('Tu perfil quedó actualizado'), findsOneWidget);
       expect(find.text('INICIO'), findsOneWidget);
@@ -319,6 +349,11 @@ void main() {
             redesSociales: any(named: 'redesSociales'),
             artistId: any(named: 'artistId'),
             ciudad: any(named: 'ciudad'),
+            tipoPerfil: any(named: 'tipoPerfil'),
+            correoContacto: any(named: 'correoContacto'),
+            telefonoContacto: any(named: 'telefonoContacto'),
+            servicios: any(named: 'servicios'),
+            colaboradores: any(named: 'colaboradores'),
           )).called(1);
     });
 
@@ -335,6 +370,11 @@ void main() {
             redesSociales: any(named: 'redesSociales'),
             artistId: any(named: 'artistId'),
             ciudad: any(named: 'ciudad'),
+            tipoPerfil: any(named: 'tipoPerfil'),
+            correoContacto: any(named: 'correoContacto'),
+            telefonoContacto: any(named: 'telefonoContacto'),
+            servicios: any(named: 'servicios'),
+            colaboradores: any(named: 'colaboradores'),
           )).called(1);
       expect(find.text('INICIO'), findsOneWidget);
     });
@@ -349,6 +389,11 @@ void main() {
             redesSociales: any(named: 'redesSociales'),
             artistId: any(named: 'artistId'),
             ciudad: any(named: 'ciudad'),
+            tipoPerfil: any(named: 'tipoPerfil'),
+            correoContacto: any(named: 'correoContacto'),
+            telefonoContacto: any(named: 'telefonoContacto'),
+            servicios: any(named: 'servicios'),
+            colaboradores: any(named: 'colaboradores'),
           )).thenThrow('El nombre ya existe.');
       await abrir(tester);
 
@@ -405,6 +450,11 @@ void main() {
             redesSociales: any(named: 'redesSociales'),
             artistId: any(named: 'artistId'),
             ciudad: any(named: 'ciudad'),
+            tipoPerfil: any(named: 'tipoPerfil'),
+            correoContacto: any(named: 'correoContacto'),
+            telefonoContacto: any(named: 'telefonoContacto'),
+            servicios: any(named: 'servicios'),
+            colaboradores: any(named: 'colaboradores'),
           ));
     });
   });
@@ -435,6 +485,11 @@ void main() {
             redesSociales: any(named: 'redesSociales'),
             artistId: any(named: 'artistId'),
             ciudad: any(named: 'ciudad'),
+            tipoPerfil: any(named: 'tipoPerfil'),
+            correoContacto: any(named: 'correoContacto'),
+            telefonoContacto: any(named: 'telefonoContacto'),
+            servicios: any(named: 'servicios'),
+            colaboradores: any(named: 'colaboradores'),
           )).captured.single as File;
       expect(capturado.path, pngPath);
     });
@@ -551,6 +606,11 @@ void main() {
             redesSociales: any(named: 'redesSociales'),
             artistId: any(named: 'artistId'),
             ciudad: any(named: 'ciudad'),
+            tipoPerfil: any(named: 'tipoPerfil'),
+            correoContacto: any(named: 'correoContacto'),
+            telefonoContacto: any(named: 'telefonoContacto'),
+            servicios: any(named: 'servicios'),
+            colaboradores: any(named: 'colaboradores'),
           )).thenAnswer((_) async {
         await gate.future;
         return _perfil();
@@ -748,6 +808,156 @@ void main() {
           rol: 'comprador', perfil: _perfil(disciplina: 'Música'));
 
       expect(find.text('Perfil musical'), findsNothing);
+    });
+  });
+
+  group('taller, contacto y oficios (RF41 y RF42)', () {
+    List<ColaboradorTaller>? colaboradoresGuardados() => verify(() => repo.updateMyProfile(
+          nombreArtistico: any(named: 'nombreArtistico'),
+          disciplina: any(named: 'disciplina'),
+          biografia: any(named: 'biografia'),
+          foto: any(named: 'foto'),
+          redesSociales: any(named: 'redesSociales'),
+          artistId: any(named: 'artistId'),
+          ciudad: any(named: 'ciudad'),
+          tipoPerfil: any(named: 'tipoPerfil'),
+          correoContacto: any(named: 'correoContacto'),
+          telefonoContacto: any(named: 'telefonoContacto'),
+          servicios: any(named: 'servicios'),
+          colaboradores: captureAny(named: 'colaboradores'),
+        )).captured.single as List<ColaboradorTaller>?;
+
+    Map<String, Object?> guardado() {
+      final c = verify(() => repo.updateMyProfile(
+            nombreArtistico: any(named: 'nombreArtistico'),
+            disciplina: any(named: 'disciplina'),
+            biografia: any(named: 'biografia'),
+            foto: any(named: 'foto'),
+            redesSociales: any(named: 'redesSociales'),
+            artistId: any(named: 'artistId'),
+            ciudad: any(named: 'ciudad'),
+            tipoPerfil: captureAny(named: 'tipoPerfil'),
+            correoContacto: captureAny(named: 'correoContacto'),
+            telefonoContacto: captureAny(named: 'telefonoContacto'),
+            servicios: captureAny(named: 'servicios'),
+            colaboradores: any(named: 'colaboradores'),
+          )).captured;
+      return {'tipo': c[0], 'correo': c[1], 'telefono': c[2], 'servicios': c[3]};
+    }
+
+    Future<void> tocar(WidgetTester tester, Finder f) async {
+      await tester.ensureVisible(f);
+      await tester.pumpAndSettle();
+      await tester.tap(f);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('arranca con lo guardado y lo vuelve a mandar', (tester) async {
+      await abrir(tester,
+          perfil: _perfil(
+              correo: 'taller@narino.co',
+              telefono: '+57 300 123 4567',
+              servicios: const ['Barniz de Pasto']));
+      expect(tester.widget<TextFormField>(campo('Correo de contacto')).controller!.text,
+          'taller@narino.co');
+      expect(find.text('Barniz de Pasto'), findsOneWidget);
+      expect(find.text('Colaboradores del taller'), findsNothing);
+
+      await guardar(tester);
+      expect(guardado(), {
+        'tipo': 'INDIVIDUAL',
+        'correo': 'taller@narino.co',
+        'telefono': '+57 300 123 4567',
+        'servicios': ['Barniz de Pasto'],
+      });
+    });
+
+    testWidgets('un individual no manda colaboradores', (tester) async {
+      await abrir(tester);
+      await guardar(tester);
+      expect(colaboradoresGuardados(), isNull);
+    });
+
+    testWidgets('los oficios se agregan sin repetir, se quitan desde su etiqueta y llegan hasta 10',
+        (tester) async {
+      await abrir(tester, perfil: _perfil(servicios: const ['Talla']));
+      final campoOficio = find.widgetWithText(TextField, 'Oficio o servicio');
+      await tester.ensureVisible(campoOficio);
+      await tester.enterText(campoOficio, '  ');
+      await tocar(tester, find.text('Agregar'));
+      await tester.enterText(campoOficio, 'TALLA');
+      await tocar(tester, find.text('Agregar'));
+      expect(find.text('Talla'), findsOneWidget);
+      expect(find.text('TALLA'), findsNothing);
+
+      await tocar(tester, find.byTooltip('Quitar Talla'));
+      expect(find.text('Talla'), findsNothing);
+
+      for (var i = 1; i <= 10; i++) {
+        await tester.enterText(campoOficio, 'Oficio $i');
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('Oficio 10'), findsOneWidget);
+      final agregar = tester.widget<TextButton>(find.widgetWithText(TextButton, 'Agregar'));
+      expect(agregar.onPressed, isNull);
+    });
+
+    testWidgets('un taller: los colaboradores incompletos no se guardan; los completos sí, con el enlace como slug',
+        (tester) async {
+      await abrir(tester);
+      await tocar(tester, find.text('Taller o agrupación'));
+      expect(find.text('Colaboradores del taller'), findsOneWidget);
+
+      await tocar(tester, find.text('Agregar colaborador'));
+      await tocar(tester, find.text('Agregar colaborador'));
+      await tester.enterText(find.widgetWithText(TextFormField, 'Nombre').first, ' Rosa ');
+      await tester.enterText(find.widgetWithText(TextFormField, 'Oficio').first, 'Tejedora');
+      await tester.enterText(find.widgetWithText(TextFormField, 'Enlace de su perfil (opcional)').first,
+          'https://narinocultura.co/artistas/rosa-tejidos/');
+
+      // El segundo está vacío: no se guarda y se avisa
+      await guardar(tester);
+      expect(find.text('Cada colaborador necesita nombre y oficio.'), findsOneWidget);
+      verifyNever(() => repo.updateMyProfile(
+            nombreArtistico: any(named: 'nombreArtistico'),
+            disciplina: any(named: 'disciplina'),
+            biografia: any(named: 'biografia'),
+            foto: any(named: 'foto'),
+            redesSociales: any(named: 'redesSociales'),
+            artistId: any(named: 'artistId'),
+            ciudad: any(named: 'ciudad'),
+            tipoPerfil: any(named: 'tipoPerfil'),
+            correoContacto: any(named: 'correoContacto'),
+            telefonoContacto: any(named: 'telefonoContacto'),
+            servicios: any(named: 'servicios'),
+            colaboradores: any(named: 'colaboradores'),
+          ));
+
+      await tocar(tester, find.byTooltip('Quitar colaborador 2'));
+      await guardar(tester);
+      final c = colaboradoresGuardados()!;
+      expect(c.single.nombre, 'Rosa');
+      expect(c.single.oficio, 'Tejedora');
+      expect(c.single.artistaSlug, 'rosa-tejidos');
+    });
+
+    testWidgets('un taller guardado arranca con sus colaboradores; sin enlace se manda sin slug',
+        (tester) async {
+      await abrir(tester,
+          perfil: _perfil(tipo: 'TALLER', colaboradores: const [
+            ColaboradorTaller(nombre: 'Luis', oficio: 'Carpintero'),
+          ]));
+      expect(find.widgetWithText(TextFormField, 'Luis'), findsOneWidget);
+      await guardar(tester);
+      expect(colaboradoresGuardados()!.single.artistaSlug, isNull);
+    });
+
+    testWidgets('un tipo de perfil desconocido se trata como creador individual', (tester) async {
+      await abrir(tester, perfil: _perfil(tipo: 'COLECTIVO'));
+      final selector = tester.widget<SegmentedButton<String>>(find.byType(SegmentedButton<String>));
+      expect(selector.selected, {'INDIVIDUAL'});
+      expect(find.text('Colaboradores del taller'), findsNothing);
     });
   });
 }

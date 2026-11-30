@@ -25,6 +25,8 @@ class TipoAvisoUi {
     'ARTWORK_PRICE_DROP': TipoAvisoUi(Icons.trending_down_rounded, (nc) => nc.tienda),
     'ARTWORK_REJECTED': TipoAvisoUi(Icons.cancel_outlined, (nc) => nc.tomateA),
     'EVENT_REGISTRATION': TipoAvisoUi(Icons.event_available_rounded, (nc) => nc.eventos),
+    // RF40: «Mantén tu perfil al día»
+    'PROFILE_REMINDER': TipoAvisoUi(Icons.manage_accounts_outlined, (nc) => nc.catalogo),
   };
 
   /// Los demás tipos toman el estilo de su familia, según el prefijo.

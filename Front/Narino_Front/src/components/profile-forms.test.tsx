@@ -35,7 +35,16 @@ describe('ArtistProfileForm', () => {
     fireEvent.change(screen.getByLabelText('Biografía'), { target: { value: ' Hola ' } })
     fireEvent.click(getButton('Guardar perfil'))
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Perfil de artista guardado.'))
-    expect(createArtistProfile).toHaveBeenCalledWith({ artistic_name: 'Ana Paz', city: 'Pasto', discipline: 'Música', bio: 'Hola' })
+    expect(createArtistProfile).toHaveBeenCalledWith({
+      artistic_name: 'Ana Paz',
+      city: 'Pasto',
+      discipline: 'Música',
+      bio: 'Hola',
+      profile_type: 'INDIVIDUAL',
+      contact_email: '',
+      contact_phone: '',
+      services: [],
+    })
   })
 
   it('sin perfil ni usuario deja el nombre vacío y no deja guardar', async () => {

@@ -28,6 +28,12 @@ ProfileModel _perfil({
   Map<String, String> redes = const {},
   int obras = 4,
   int disponibles = 2,
+  String tipo = 'INDIVIDUAL',
+  bool respaldado = false,
+  String correo = '',
+  String telefono = '',
+  List<String> servicios = const [],
+  List<ColaboradorTaller> colaboradores = const [],
 }) =>
     ProfileModel(
       id: slug,
@@ -43,6 +49,12 @@ ProfileModel _perfil({
       totalObras: obras,
       obrasDisponibles: disponibles,
       ciudad: ciudad,
+      tipoPerfil: tipo,
+      respaldado: respaldado,
+      correoContacto: correo,
+      telefonoContacto: telefono,
+      servicios: servicios,
+      colaboradores: colaboradores,
     );
 
 void main() {
@@ -324,4 +336,82 @@ void main() {
 
     expect(find.text('INICIO'), findsOneWidget);
   });
+
+  group('taller, contacto, oficios y respaldo (RF41 a RF43)', () {
+    Future<void> verYTocar(WidgetTester tester, Finder f) async {
+      await tester.scrollUntilVisible(f, 200, scrollable: find.byType(Scrollable).first);
+      await tester.pumpAndSettle();
+      await tester.tap(f);
+      await tester.pumpAndSettle();
+    }
+
+    final taller = _perfil(
+      tipo: 'TALLER',
+      respaldado: true,
+      correo: 'taller@narino.co',
+      telefono: '+57 (300) 123-4567',
+      servicios: const ['Barniz de Pasto', 'Talla'],
+      colaboradores: const [
+        ColaboradorTaller(nombre: 'Rosa', oficio: 'Tejedora', artistaSlug: 'rosa-tejidos'),
+        ColaboradorTaller(nombre: 'Luis', oficio: 'Carpintero'),
+      ],
+    );
+
+    testWidgets('un taller respaldado muestra sus insignias, oficios y contacto', (tester) async {
+      await abrir(tester, perfil: taller);
+      expect(find.text('Taller o agrupación'), findsOneWidget);
+      expect(find.text('Respaldo de Corpocarnaval'), findsOneWidget);
+      expect(find.text('Barniz de Pasto'), findsOneWidget);
+
+      await verYTocar(tester, find.text('taller@narino.co'));
+      expect(lanzados.last.arguments['url'], 'mailto:taller@narino.co');
+
+      await verYTocar(tester, find.text('+57 (300) 123-4567'));
+      // Solo dígitos y +
+      expect(lanzados.last.arguments['url'], 'tel:+573001234567');
+    });
+
+    testWidgets('quien tiene perfil lleva a él; quien no, no se puede tocar', (tester) async {
+      await abrir(tester, perfil: taller);
+      await tester.scrollUntilVisible(find.text('Luis'), 200, scrollable: find.byType(Scrollable).first);
+      final luis = tester.widget<ListTile>(find.ancestor(of: find.text('Luis'), matching: find.byType(ListTile)));
+      expect(luis.onTap, isNull);
+      expect(find.text('Colaboradores del taller'), findsOneWidget);
+
+      await verYTocar(tester, find.text('Rosa'));
+      expect(find.text('RUTA /artistas/rosa-tejidos'), findsOneWidget);
+    });
+
+    testWidgets('si no se pueden abrir el correo o la llamada, lo dice', (tester) async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+          const MethodChannel('plugins.flutter.io/url_launcher'), (call) async => false);
+      await abrir(tester, perfil: taller);
+      await verYTocar(tester, find.text('taller@narino.co'));
+      expect(find.text('No se pudo abrir el correo.'), findsOneWidget);
+      await verYTocar(tester, find.text('+57 (300) 123-4567'));
+      expect(find.text('No se pudo abrir la llamada.'), findsOneWidget);
+    });
+
+    testWidgets('solo con teléfono sale la llamada; un teléfono sin dígitos no se ofrece', (tester) async {
+      await abrir(tester, perfil: _perfil(telefono: '3001234567'));
+      await tester.scrollUntilVisible(find.text('Contacto'), 200, scrollable: find.byType(Scrollable).first);
+      expect(find.byIcon(Icons.mail_outline_rounded), findsNothing);
+      expect(find.text('3001234567'), findsOneWidget);
+
+      await abrir(tester, perfil: _perfil(correo: 'ana@narino.co', telefono: 'sin número'));
+      await tester.scrollUntilVisible(find.text('Contacto'), 200, scrollable: find.byType(Scrollable).first);
+      expect(find.text('sin número'), findsNothing);
+    });
+
+    testWidgets('un creador individual sin esos datos no muestra nada de eso', (tester) async {
+      await abrir(tester,
+          perfil: _perfil(colaboradores: const [ColaboradorTaller(nombre: 'Rosa', oficio: 'Tejedora')]));
+      expect(find.text('Taller o agrupación'), findsNothing);
+      expect(find.text('Respaldo de Corpocarnaval'), findsNothing);
+      expect(find.text('Oficios y servicios'), findsNothing);
+      expect(find.text('Contacto'), findsNothing);
+      expect(find.text('Colaboradores del taller'), findsNothing);
+    });
+  });
 }
+

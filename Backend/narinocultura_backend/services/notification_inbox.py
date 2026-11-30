@@ -265,6 +265,16 @@ def _event_reminder(payload):
     return [InboxItem(payload["user_id"], "Tu evento está por empezar", body, data)]
 
 
+def _profile_reminder(payload):
+    if not payload.get("user_id"):
+        return []
+    days = payload.get("days")
+    body = f"Hace {days} días que tu perfil no tiene novedades. " if days else "Tu perfil no tiene novedades. "
+    body += "Publica una obra o actualiza tu perfil para que más personas te encuentren."
+    data = {"artist_id": payload.get("artist_id", ""), "url": "/dashboard/profile"}
+    return [InboxItem(payload["user_id"], "Mantén tu perfil al día", body, data)]
+
+
 def _event_published(payload):
     from apps.events.models import Event
 
@@ -290,6 +300,7 @@ BUILDERS = {
     "EVENT_REMINDER": _event_reminder,
     "ORDER_RESERVATION_EXPIRED": _order_reservation_expired,
     "EVENT_PUBLISHED": _event_published,
+    "PROFILE_REMINDER": _profile_reminder,
 }
 
 

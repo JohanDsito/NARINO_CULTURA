@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { UserPlus, UserCheck, Globe, ExternalLink, ArrowLeft, Palette } from 'lucide-react'
+import { UserPlus, UserCheck, Globe, ExternalLink, ArrowLeft, Palette, BadgeCheck } from 'lucide-react'
 import { FaInstagram, FaFacebook, FaTiktok } from 'react-icons/fa'
 import { toast } from 'sonner'
 import { getArtistBySlug, followArtist } from '@/api/artists.api'
@@ -14,7 +14,10 @@ import { Card } from '@/components/ui/card'
 import { ArtworkImage } from '@/components/artworks/artwork-image'
 import { PageLoader } from '@/components/layout/page-loader'
 import { useAuthStore } from '@/store/authStore'
-import { artworkStatus } from '@/constants/labels'
+import { ENDORSEMENT_LABEL, artworkStatus, profileType } from '@/constants/labels'
+import { ROLE } from '@/constants/roles'
+import { ArtistContact, ArtistServices, WorkshopMembersList } from '@/components/artist/artist-public-details'
+import { EndorsementToggle } from '@/components/artist/endorsement-toggle'
 import { ROUTES } from '@/constants/routes'
 import { formatCurrency } from '@/utils'
 import { ProfileStat, SocialLinks } from '@/components/profile/public-profile'
@@ -22,6 +25,7 @@ import { ProfileStat, SocialLinks } from '@/components/profile/public-profile'
 export default function ArtistProfilePage() {
   const { slug } = useParams<{ slug: string }>()
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  const isAdmin = useAuthStore((s) => s.user?.role === ROLE.admin)
   const queryClient = useQueryClient()
   // null = usar lo que diga el backend; boolean = estado optimista tras seguir/dejar de seguir
   const [followOverride, setFollowOverride] = useState<boolean | null>(null)
@@ -141,6 +145,12 @@ export default function ArtistProfilePage() {
             {/* Badge */}
             <div className="flex flex-wrap gap-2 mb-3">
               {artist.is_public && <Badge variant="magenta">Perfil público</Badge>}
+              {artist.profile_type === 'TALLER' && <Badge variant="azul">{profileType(artist.profile_type)}</Badge>}
+              {artist.is_endorsed && (
+                <Badge variant="oro" className="gap-1">
+                  <BadgeCheck size={13} /> {ENDORSEMENT_LABEL}
+                </Badge>
+              )}
             </div>
 
             {/* Nombre */}
@@ -181,6 +191,10 @@ export default function ArtistProfilePage() {
               </p>
             )}
 
+            {/* Oficios y servicios (RF42) y contacto profesional (RF44) */}
+            <ArtistServices services={artist.services ?? []} />
+            <ArtistContact email={artist.contact_email ?? ''} phone={artist.contact_phone ?? ''} />
+
             {/* Redes sociales */}
             <SocialLinks links={socialLinks} />
 
@@ -197,6 +211,13 @@ export default function ArtistProfilePage() {
                   : <><UserPlus size={16} /> Seguir artista</>}
               </Button>
             )}
+
+            {/* RF43: solo el administrador marca el respaldo */}
+            {isAdmin && (
+              <div className="mt-3">
+                <EndorsementToggle slug={artist.slug} endorsed={artist.is_endorsed} />
+              </div>
+            )}
           </div>
 
           {/* Stats */}
@@ -212,6 +233,7 @@ export default function ArtistProfilePage() {
 
       {/* Contenido */}
       <div className="max-w-5xl mx-auto px-6 md:px-16 py-12">
+        <WorkshopMembersList members={artist.members ?? []} />
         {artworks.length === 0 ? (
           /* Empty state */
           <div className="flex flex-col items-center gap-5 py-16 text-center">

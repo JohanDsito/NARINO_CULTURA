@@ -178,3 +178,17 @@ export const RECOMMENDATION_REASONS: Record<string, string> = {
 export function recommendationReason(code: string): string {
   return RECOMMENDATION_REASONS[code] ?? 'Recomendado'
 }
+
+/** Tipo de perfil del artista (RF41), con la etiqueta del glosario. */
+export const PROFILE_TYPES: Record<string, string> = {
+  INDIVIDUAL: 'Creador individual',
+  TALLER: 'Taller o agrupación',
+}
+
+/** Un tipo que esta versión no conoce se muestra como «Creador individual» y no rompe la página. */
+export function profileType(code: string): string {
+  return PROFILE_TYPES[code] ?? PROFILE_TYPES.INDIVIDUAL
+}
+
+/** Insignia del respaldo institucional (RF43). */
+export const ENDORSEMENT_LABEL = 'Respaldo de Corpocarnaval'
