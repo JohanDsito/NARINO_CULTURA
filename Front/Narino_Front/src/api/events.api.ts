@@ -1,4 +1,5 @@
 import axiosInstance from './axiosInstance'
+import { listFrom } from './paginated'
 
 export interface Event {
   id: string
@@ -47,15 +48,7 @@ interface PaginatedEventsResponse {
 export type EventsResponse = Event[] | PaginatedEventsResponse | null | undefined
 
 export function normalizeEventsResponse(data: EventsResponse): Event[] {
-  if (Array.isArray(data)) {
-    return data
-  }
-
-  if (Array.isArray(data?.results)) {
-    return data.results
-  }
-
-  return []
+  return listFrom(data)
 }
 
 /** Peso máximo del afiche, el mismo que valida el backend (`FLYER_MAX_BYTES`). */

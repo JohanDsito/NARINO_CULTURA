@@ -1,4 +1,5 @@
 import axiosInstance from './axiosInstance'
+import { listFrom } from './paginated'
 import type { PaginatedResponse, Transaction } from '@/types'
 
 /** Respuesta de `POST /payments/initiate/`: datos para abrir el Web Checkout de Wompi. */
@@ -40,7 +41,7 @@ export async function getTransactions(): Promise<Transaction[]> {
   const { data } = await axiosInstance.get<Transaction[] | PaginatedResponse<Transaction>>(
     '/api/v1/payments/transactions/',
   )
-  return Array.isArray(data) ? data : data.results ?? []
+  return listFrom(data)
 }
 
 export async function getTransactionReceipt(id: string): Promise<{ receipt_url: string }> {

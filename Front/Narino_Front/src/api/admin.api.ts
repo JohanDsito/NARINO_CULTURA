@@ -1,4 +1,5 @@
 import axiosInstance from './axiosInstance'
+import { listFrom } from './paginated'
 import { mapRoleToBackendRole, normalizeUser, type Artwork, type User, type UserRole } from '@/types'
 import type { Event } from './events.api'
 
@@ -113,7 +114,7 @@ export async function getAllArtworks(params?: { status?: string; page?: number }
     '/api/v1/artworks/',
     { params },
   )
-  return Array.isArray(data) ? data : data.results ?? []
+  return listFrom(data)
 }
 
 // ── Events ────────────────────────────────────────────────────────────────────
@@ -122,14 +123,14 @@ export async function getPendingEvents(): Promise<Event[]> {
   const { data } = await axiosInstance.get<Event[] | { results: Event[] }>('/api/v1/events/', {
     params: { is_published: false },
   })
-  return Array.isArray(data) ? data : data.results ?? []
+  return listFrom(data)
 }
 
 export async function getApprovedEvents(): Promise<Event[]> {
   const { data } = await axiosInstance.get<Event[] | { results: Event[] }>('/api/v1/events/', {
     params: { is_published: true },
   })
-  return Array.isArray(data) ? data : data.results ?? []
+  return listFrom(data)
 }
 
 // Acciones dedicadas: además de publicar, notifican; y `reject` se niega a borrar

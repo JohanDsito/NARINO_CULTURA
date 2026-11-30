@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { listFrom } from './paginated'
 
 import axiosInstance from './axiosInstance'
 import type { Order, PaginatedResponse, Sale } from '@/types'
@@ -67,7 +68,7 @@ export async function getFavorites(): Promise<FavoriteItem[]> {
   const { data } = await axiosInstance.get<FavoriteItem[] | { results: FavoriteItem[] }>(
     '/api/v1/marketplace/favorites/',
   )
-  return Array.isArray(data) ? data : data.results ?? []
+  return listFrom(data)
 }
 
 export async function addFavorite(artworkId: string): Promise<{ detail: string }> {
@@ -105,7 +106,7 @@ export async function getOrders(): Promise<Order[]> {
     '/api/v1/marketplace/orders/',
     { params: { page_size: 100 } },
   )
-  return Array.isArray(data) ? data : data.results ?? []
+  return listFrom(data)
 }
 
 /**
@@ -126,5 +127,5 @@ export async function getSales(): Promise<Sale[]> {
   const { data } = await axiosInstance.get<Sale[] | PaginatedResponse<Sale>>(
     '/api/v1/marketplace/sales/',
   )
-  return Array.isArray(data) ? data : data.results ?? []
+  return listFrom(data)
 }
