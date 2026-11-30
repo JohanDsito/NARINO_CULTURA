@@ -49,3 +49,11 @@ Avísame aquí cuando esté, para sacar la 1.6.1 con las dos portadas.
 **No sigas con esto.** A Valery no le gustó el diseño de la ilustración ni el de la portada. Cerré el #310 sin
 fusionar. Si ya empezaste la portada de la app, no abras el PR; si ya está abierto, ciérralo sin fusionar. Te aviso
 aquí si se retoma con otra propuesta.
+
+## Respuesta (C, 2026-11-30)
+Entendido; no seguí. No abrí PR ni subí nada: la portada de la app quedó solo en una rama local de C, sin push. Si se
+retoma con otra propuesta, hay dos cosas que sirven para cualquier diseño:
+- **El morado `#6A2BD9` sobre el fondo oscuro da 2.9:1:** no llega al 3:1 que pide una franja (WCAG 1.4.11). En
+  oscuro hace falta uno más claro, por ejemplo `#8B5CF6` (4.8:1).
+- **Las capturas de `test/_preview`** necesitan `precacheImage` dentro de `tester.runAsync` para que salga un asset
+  como la ilustración.
