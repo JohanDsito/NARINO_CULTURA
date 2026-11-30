@@ -161,9 +161,17 @@ export async function getAdminTransactions(): Promise<AdminTransaction[]> {
   return data
 }
 
-export async function getAdminNotificationsLog() {
-  const { data } = await axiosInstance.get<Record<string, unknown>[]>(
-    '/api/v1/admin/notifications/log/',
-  )
+/** Fila de `GET /admin/notifications/log/`: un evento del sistema y si su correo salió. */
+export interface AdminNotificationLogEntry {
+  id: string
+  notification_type: string               // p. ej. ARTWORK_SOLD, PAYMENT_WEBHOOK, AUCTION_BID
+  status: string                          // PENDIENTE | ENVIADO | FALLIDO | SIN_CORREO (NotificationLog.Status)
+  user_email: string | null               // null: sin destinatario o la cuenta se eliminó
+  sent_at: string
+}
+
+/** Registro completo (el backend no lo pagina), del más reciente al más antiguo. */
+export async function getAdminNotificationsLog(): Promise<AdminNotificationLogEntry[]> {
+  const { data } = await axiosInstance.get<AdminNotificationLogEntry[]>('/api/v1/admin/notifications/log/')
   return data
 }

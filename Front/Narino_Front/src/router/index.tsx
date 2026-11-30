@@ -354,6 +354,14 @@ export const router = createBrowserRouter([
         ),
       },
       {
+        path: 'admin/notifications',
+        element: (
+          <ProtectedRoute allowedRoles={[ROLE.admin]}>
+            {lazyPage(() => import('@/pages/admin/AdminNotificationsLogPage'), 'Cargando registro de avisos…')}
+          </ProtectedRoute>
+        ),
+      },
+      {
         path: 'admin/events',
         element: (
           <ProtectedRoute allowedRoles={[ROLE.admin]}>
