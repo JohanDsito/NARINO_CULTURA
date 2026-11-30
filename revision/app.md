@@ -67,4 +67,36 @@ Cada PR sin cambiar el comportamiento: los mismos textos, el mismo contrato y la
 Suite al 100 %, `analyze` limpio y CI en verde.
 
 ## Después
-(se completa al terminar, con `jscpd` otra vez)
+
+Medido sobre develop más el #276, el último PR de la revisión de la app, punta `3c7c7e51`, con las mismas
+herramientas y los mismos parámetros.
+
+| Herramienta | Antes | Después | Diferencia |
+|---|---|---|---|
+| `herramientas/duplicados.py` (la del equipo) | 2727 de 23 719 líneas útiles (11,50 %) | 2510 de 23 499 (10,68 %) | 217 líneas repetidas menos |
+| `jscpd` (5 líneas o 50 tokens) | 58 clones, 746 líneas (2,47 %) | 49 clones, 612 líneas (2,04 %) | 9 clones menos |
+
+El porcentaje baja poco porque la lógica repetida más peligrosa no era una copia literal. Eran 5 recorridos de
+paginación escritos de forma distinta y 19 normalizaciones con variantes. Las herramientas no los cuentan como
+repetidos, pero ahora hay **una sola implementación** de cada cosa.
+
+### Lo que se hizo (cada PR, sin cambiar el comportamiento, al 100 % y con la CI en verde)
+| PR | Hallazgo | Qué cambió |
+|---|---|---|
+| #273 | A1 y A2 | `resultadosDe`, `siguienteDe`, `recorrerPaginas` y `obrasPorId`. Además, 4 lecturas que rompían con una respuesta de texto o `null` ahora devuelven una lista vacía |
+| #275 | A3 | `parseJsonInt` y `textoNoVacio` en `core/utils`. El perfil también descarta las URL de solo espacios, que antes no descartaba. Los avisos conservan su regla del texto `"null"` |
+| #276 | A6 | Todo el dinero pasa por `formatCOP`. **Corrige un bug:** carrito y pedidos mostraban "$1.001" donde el backend y la web dicen "$1.000" |
+| #278 | A4 y A5 | Registro de tipos de evento (una entrada por tipo) y `acentoEstadoObra` |
+| #280 | M1 | `NcSearchField` en el kit de diseño. Los 4 buscadores lo usan |
+| #281 | M2 y M3 | Se usan `NcGlassBottomBar` y `NcEmptyState`, que ya existían. Se borraron 2 copias idénticas |
+
+### Lo que queda recomendado (no se hizo antes de la sustentación, por riesgo visual)
+- **M4:** `NcHeroAppBar`, para el app bar con imagen de las 5 pantallas de detalle.
+- **M5:** las piezas comunes de las tarjetas de obra.
+- **M6:** la sección común de "olvidé" y "restablecer la clave".
+- **Bajo:** `EventTypes.labels` es código muerto. Solo lo usan dos pruebas, así que borrarlo es decisión del equipo.
+
+### Dos cosas que se aprendieron en la revisión
+- **La CI corre en UTC:** las pruebas se verifican también con `TZ=UTC`.
+- **Una sola versión de cada regla:** las copias de una regla terminan divergiendo. Pasó con `_nonEmpty`, con el
+  formato del dinero y con la regla del texto `"null"` de los avisos.
