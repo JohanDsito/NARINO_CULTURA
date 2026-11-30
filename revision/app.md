@@ -33,6 +33,7 @@ repiten mucho. El bloque más repetido es de ese tipo: 6 líneas en 14 lugares. 
 | A2 | Recorrer las páginas siguiendo `next` está implementado 5 veces, con diferencias de detalle | auctions_service:76, marketplace_service:23, artwork_service:91, profile_service:64 y artist_directory_service:25 | Un solo `recorrerPaginas(...)` con límite de páginas, en el mismo archivo |
 | A3 | `parseJsonInt` está copiado; `_nonEmpty` está copiado 5 veces | musicians/domain/json_parsing.dart, profile_model, order_item, favorite, cart_item y notification_model | Juntarlos en `core/utils/json_num.dart` (`parseJsonInt` y `textoNoVacio`) |
 | A4 | Los tipos de evento tienen 3 `switch` paralelos (nombre, ícono y acento): agregar un tipo exige 3 cambios | events/presentation/widgets/eventos_ui.dart:20, 29 y 39 | **Registry**: un mapa `tipo → (nombre, ícono, acento)` con respaldo, como `NOTIFICATION_TYPES` en la web |
+| A6 | **El formato del dinero está copiado 5 veces fuera de `formatCOP`, y ya divergió:** las copias no tienen el redondeo al par del #256, así que carrito y pedidos mostraban 1000,50 como "$1.001" | artwork_card (`formatPrecioCOP`), order_item, order_model, cart_item y cart_state | **Value Object**: todo pasa por `formatCOP` |
 | A5 | El color de cada estado de obra se decide en 3 lugares | artwork_card:44, my_artwork_card:36 y detail_header:18 | Una función `acentoEstadoObra(nc, estado)` |
 
 ### Media: UI o infraestructura repetida
@@ -53,13 +54,14 @@ secundario. Solo se tocan si quedan al paso de un PR de arriba.
 y `price`) porque vienen de endpoints distintos.
 
 ## Plan: un PR por tema, en este orden
-1. A1 + A2: paginado.
-2. A3: JSON.
-3. A4 + A5: Registry de tipos de evento y acento de estado de obra.
-4. M1: `NcSearchField`.
-5. M2 + M3: usar los componentes compartidos que ya existen.
-6. M5 + M6: piezas de tarjeta y formulario de clave.
-7. M4: `NcHeroAppBar`, al final, por ser lo más visual.
+1. A1 + A2: paginado (#273).
+2. A3: JSON (#275).
+3. A6: dinero.
+4. A4 + A5: Registry de tipos de evento y acento de estado de obra.
+5. M1: `NcSearchField`.
+6. M2 + M3: usar los componentes compartidos que ya existen.
+7. M5 + M6: piezas de tarjeta y formulario de clave.
+8. M4: `NcHeroAppBar`, al final, por ser lo más visual.
 
 Cada PR sin cambiar el comportamiento: los mismos textos, el mismo contrato y las pruebas existentes sin debilitar.
 Suite al 100 %, `analyze` limpio y CI en verde.
