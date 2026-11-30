@@ -14,10 +14,10 @@ import '../../../domain/notification_model.dart';
     'AUCTION_PENDING' => (Icons.hourglass_top_rounded, nc.oroA),
     'AUCTION_REJECTED' => (Icons.block_rounded, nc.tomateA),
     'AUCTION_PAYMENT_EXPIRED' => (Icons.timer_off_outlined, nc.tomateA),
-    'ARTWORK_APPROVED' => (Icons.check_circle_outline_rounded, nc.successA),
+    // Nueva obra de un artista que sigues.
+    'ARTWORK_APPROVED' => (Icons.new_releases_outlined, nc.catalogo),
     'ARTWORK_PRICE_DROP' => (Icons.trending_down_rounded, nc.tienda),
     'ARTWORK_REJECTED' => (Icons.cancel_outlined, nc.tomateA),
-    'ARTWORK_SOLD' => (Icons.sell_outlined, nc.tienda),
     'EVENT_REGISTRATION' => (Icons.event_available_rounded, nc.eventos),
     _ when t.startsWith('EVENT') => (Icons.event_rounded, nc.eventos),
     _ when t.startsWith('ORDER') || t.startsWith('PAYMENT') => (

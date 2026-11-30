@@ -57,18 +57,47 @@ void main() {
     expect(servicio.consultas, base + 2);
   });
 
-  testWidgets('lo vuelve a pedir al volver la app a primer plano',
+  testWidgets('en segundo plano no consulta y al volver pide una vez y retoma los 60 s',
       (tester) async {
     await abrir(tester);
 
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await tester.pump();
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
     await tester.pump();
+    await tester.pump(const Duration(minutes: 5));
     expect(servicio.consultas, base);
 
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pump();
     await tester.pump();
     expect(servicio.consultas, base + 1);
+
+    await tester.pump(const Duration(seconds: 59));
+    expect(servicio.consultas, base + 1);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(servicio.consultas, base + 2);
+  });
+
+  testWidgets('hidden también detiene el ciclo e inactive no lo toca',
+      (tester) async {
+    await abrir(tester);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    await tester.pump(const Duration(minutes: 5));
+    expect(servicio.consultas, base);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    await tester.pump();
+    expect(servicio.consultas, base + 1);
+
+    // Pasar a "inactive" (p. ej. una llamada) no detiene el ciclo.
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await tester.pump(kRefrescoNoLeidas);
+    await tester.pump();
+    expect(servicio.consultas, base + 2);
   });
 
   testWidgets('al cerrar la pantalla deja de consultar', (tester) async {
@@ -78,5 +107,18 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pump();
     expect(servicio.consultas, base);
+  });
+
+  testWidgets('detached no detiene el ciclo; al volver a primer plano refresca',
+      (tester) async {
+    await abrir(tester);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.detached);
+    await tester.pump(const Duration(minutes: 2));
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    await tester.pump();
+    expect(servicio.consultas, greaterThan(base));
   });
 }

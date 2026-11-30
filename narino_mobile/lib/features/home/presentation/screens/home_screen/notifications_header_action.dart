@@ -11,8 +11,8 @@ import '../../../../notifications/presentation/providers/notifications_provider.
 const kRefrescoNoLeidas = Duration(seconds: 60);
 
 /// Campana con el contador de avisos sin leer. El contador se actualiza al
-/// abrir la pantalla, cada 60 s mientras está abierta y al volver la app a
-/// primer plano.
+/// abrir la pantalla, cada 60 s mientras la app está en primer plano y al
+/// volver a ella. Con la app en segundo plano no consulta.
 class NotificationsHeaderAction extends ConsumerStatefulWidget {
   const NotificationsHeaderAction({super.key});
 
@@ -30,6 +30,11 @@ class _NotificationsHeaderActionState
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _iniciarCiclo();
+  }
+
+  void _iniciarCiclo() {
+    _timer?.cancel();
     _timer = Timer.periodic(kRefrescoNoLeidas, (_) => _refrescar());
   }
 
@@ -42,7 +47,18 @@ class _NotificationsHeaderActionState
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _refrescar();
+    switch (state) {
+      case AppLifecycleState.paused:
+      case AppLifecycleState.hidden:
+        _timer?.cancel();
+        _timer = null;
+      case AppLifecycleState.resumed:
+        _refrescar();
+        _iniciarCiclo();
+      case AppLifecycleState.inactive:
+      case AppLifecycleState.detached:
+        break;
+    }
   }
 
   void _refrescar() => ref.invalidate(unreadNotificationsCountProvider);
