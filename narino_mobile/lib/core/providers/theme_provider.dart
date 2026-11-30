@@ -10,8 +10,8 @@ final themeModeProvider =
 );
 
 class ThemeModeNotifier extends StateNotifier<ThemeMode> {
-  // El design system parte en modo oscuro ("body.dark" por defecto).
-  ThemeModeNotifier() : super(ThemeMode.dark) {
+  // Sin preferencia guardada se sigue el tema del sistema, igual que en la web.
+  ThemeModeNotifier() : super(ThemeMode.system) {
     _load();
   }
 
@@ -29,8 +29,8 @@ class ThemeModeNotifier extends StateNotifier<ThemeMode> {
     if (!mounted) return;
     state = switch (value) {
       'light' => ThemeMode.light,
-      'system' => ThemeMode.system,
-      _ => ThemeMode.dark,
+      'dark' => ThemeMode.dark,
+      _ => ThemeMode.system,
     };
   }
 

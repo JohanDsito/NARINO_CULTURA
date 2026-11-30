@@ -29,7 +29,7 @@ class HeroSection extends ConsumerWidget {
           'Publicar un evento',
           () => context.push('/events/new')
         ),
-      _ => ('Ver la agenda cultural', onSecondaryFallback),
+      _ => ('Ver eventos', onSecondaryFallback),
     };
 
     final title = Text(
@@ -71,7 +71,7 @@ class HeroSection extends ConsumerWidget {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: () => context.go('/catalog'),
-              child: const Text('Explorar obras'),
+              child: const Text('Ver catálogo'),
             ),
           ),
           const SizedBox(height: 12),

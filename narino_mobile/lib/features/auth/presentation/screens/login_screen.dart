@@ -106,7 +106,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const AuthCardTitle('Inicia sesión'),
+              const AuthCardTitle('Iniciar sesión'),
               const SizedBox(height: 20),
               if (_sessionExpired && !auth.hasError) ...[
                 NcBanner(

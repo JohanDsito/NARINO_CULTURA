@@ -87,12 +87,12 @@ void main() {
     expect(find.text('Reintentar'), findsOneWidget);
   });
 
-  testWidgets('"Ver la agenda cultural" desplaza hasta la agenda',
+  testWidgets('"Ver eventos" desplaza hasta la agenda',
       (tester) async {
     await abrir(tester, alto: 2000);
     final lista = tester.state<ScrollableState>(find.byType(Scrollable).first);
     expect(lista.position.pixels, 0);
-    await tester.tap(find.text('Ver la agenda cultural'));
+    await tester.tap(find.text('Ver eventos'));
     await tester.pumpAndSettle();
     expect(lista.position.pixels, greaterThan(0));
   });
@@ -101,7 +101,7 @@ void main() {
       (tester) async {
     await abrir(tester, alto: 2000, sinAnimaciones: true);
     final lista = tester.state<ScrollableState>(find.byType(Scrollable).first);
-    await tester.tap(find.text('Ver la agenda cultural'));
+    await tester.tap(find.text('Ver eventos'));
     await tester.pump();
     await tester.pump();
     expect(lista.position.pixels, greaterThan(0));
@@ -112,7 +112,7 @@ void main() {
     await abrir(tester, alto: 900);
     expect(find.text('Agenda & Eventos'), findsNothing);
     final lista = tester.state<ScrollableState>(find.byType(Scrollable).first);
-    await tester.tap(find.text('Ver la agenda cultural'));
+    await tester.tap(find.text('Ver eventos'));
     await tester.pumpAndSettle();
     expect(lista.position.pixels, 0);
   });

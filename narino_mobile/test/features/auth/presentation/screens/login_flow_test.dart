@@ -190,7 +190,7 @@ void main() {
     await cobdAsentar(tester);
     final c =
         ProviderScope.containerOf(tester.element(find.byType(LoginScreen)));
-    expect(c.read(themeModeProvider), ThemeMode.dark);
+    expect(c.read(themeModeProvider), ThemeMode.system);
 
     await tester.tap(find.byTooltip('Cambiar a modo claro'));
     await cobdAsentar(tester);

@@ -15,6 +15,8 @@ void main() {
 
     expect(find.text('Correo electrónico'), findsOneWidget);
     expect(find.text('Contraseña'), findsOneWidget);
+    // Título y botón dicen "Iniciar sesión" (glosario de textos del producto).
+    expect(find.text('Iniciar sesión'), findsNWidgets(2));
   });
 
   // MO-SEG-04: al llegar por sesión expirada se explica por qué.

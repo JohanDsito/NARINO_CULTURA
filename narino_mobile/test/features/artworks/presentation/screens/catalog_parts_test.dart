@@ -47,6 +47,7 @@ void main() {
 
   group('formatPrecioCOP', () {
     test('separa los miles con punto', () {
+      expect(formatPrecioCOP(410000), r'$410.000');
       expect(formatPrecioCOP(0), r'$0');
       expect(formatPrecioCOP(950), r'$950');
       expect(formatPrecioCOP(1500), r'$1.500');

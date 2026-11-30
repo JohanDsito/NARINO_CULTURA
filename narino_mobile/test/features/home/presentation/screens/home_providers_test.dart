@@ -37,12 +37,6 @@ void main() {
     return c;
   }
 
-  test('formatCOP separa los miles con punto', () {
-    expect(formatCOP(0), r'$0');
-    expect(formatCOP(999), r'$999');
-    expect(formatCOP(1000), r'$1.000');
-    expect(formatCOP(2500000), r'$2.500.000');
-  });
 
   group('homeFeaturedArtworksProvider', () {
     test('pide el catálogo por relevancia y recorta al límite', () async {

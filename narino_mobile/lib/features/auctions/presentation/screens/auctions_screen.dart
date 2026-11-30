@@ -37,7 +37,7 @@ class AuctionsScreen extends ConsumerWidget {
               children: [
                 LiveDot(color: nc.enVivo.ink, size: 7),
                 const SizedBox(width: 6),
-                Text('PUJAS EN TIEMPO REAL',
+                Text('SUBASTAS EN VIVO',
                     style: AppTypography.caption(color: nc.enVivo.ink)
                         .copyWith(letterSpacing: 0.8)),
               ],

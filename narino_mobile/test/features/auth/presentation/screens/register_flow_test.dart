@@ -286,14 +286,14 @@ void main() {
     expect(repo.registros, hasLength(1));
   });
 
-  testWidgets('volver y "Inicia sesión" llevan al login', (tester) async {
+  testWidgets('volver y "Iniciar sesión" llevan al login', (tester) async {
     await abrir(tester);
     await tester.tap(find.byTooltip('Volver'));
     await cobdAsentar(tester);
     expect(find.text('DESTINO /login'), findsOneWidget);
 
     await abrir(tester);
-    await tester.tap(find.text('Inicia sesión'));
+    await tester.tap(find.text('Iniciar sesión'));
     await cobdAsentar(tester);
     expect(find.text('DESTINO /login'), findsOneWidget);
   });

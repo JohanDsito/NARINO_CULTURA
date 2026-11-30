@@ -29,6 +29,10 @@ abstract final class ApiConstants {
   static const String profileById = '/api/v1/artists/{slug}/';
   static const String artistFollow = '/api/v1/artists/{slug}/follow/';
 
+  /// Página pública para compartir una obra (la sirve el backend, con vista previa para redes).
+  static String compartirObra(String id) =>
+      '${EnvConstants.backendOrigin}/compartir/obras/$id/';
+
   // Obras
   static const String artworks = '/api/v1/artworks/';
   static const String artworkDetail = '/api/v1/artworks/{id}/';
