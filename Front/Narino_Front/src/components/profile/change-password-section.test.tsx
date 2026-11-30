@@ -52,13 +52,31 @@ describe('ChangePasswordSection', () => {
   })
 
   it('cambia la contraseña, limpia el formulario y conserva la sesión', async () => {
-    mockedChange.mockResolvedValue({ message: 'ok' })
+    mockedChange.mockResolvedValue({ message: 'ok', access: 'access-2', refresh: 'refresh-2' })
     fill('Vieja1234', 'Nueva1234', 'Nueva1234')
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Contraseña actualizada correctamente.'))
     expect(mockedChange).toHaveBeenCalledWith('Vieja1234', 'Nueva1234')
     await waitFor(() => expect(screen.getByLabelText('Contraseña actual')).toHaveValue(''))
     expect(screen.getByLabelText('Nueva contraseña')).toHaveValue('')
     expect(useAuthStore.getState().isAuthenticated).toBe(true)
+  })
+
+  it('guarda los tokens nuevos: los anteriores dejaron de valer al cambiar la contraseña', async () => {
+    mockedChange.mockResolvedValue({ message: 'ok', access: 'access-2', refresh: 'refresh-2' })
+    fill('Vieja1234', 'Nueva1234', 'Nueva1234')
+    await waitFor(() => expect(toast.success).toHaveBeenCalled())
+    expect(useAuthStore.getState().accessToken).toBe('access-2')
+    expect(useAuthStore.getState().refreshToken).toBe('refresh-2')
+    expect(localStorage.getItem('access_token')).toBe('access-2')
+    expect(localStorage.getItem('refresh_token')).toBe('refresh-2')
+  })
+
+  it('si el cambio falla no toca los tokens de la sesión', async () => {
+    mockedChange.mockRejectedValue(apiError({ detail: 'La contrasena actual no es correcta.' }))
+    fill('Mala12345', 'Nueva1234', 'Nueva1234')
+    await waitFor(() => expect(toast.error).toHaveBeenCalled())
+    expect(useAuthStore.getState().accessToken).toBe('access')
+    expect(useAuthStore.getState().refreshToken).toBe('refresh')
   })
 
   it('muestra el mensaje del servidor si la contraseña actual es incorrecta', async () => {
@@ -69,12 +87,12 @@ describe('ChangePasswordSection', () => {
   })
 
   it('mientras guarda deshabilita el botón y muestra el progreso', async () => {
-    let resolve!: (v: { message: string }) => void
+    let resolve!: (v: { message: string; access: string; refresh: string }) => void
     mockedChange.mockReturnValue(new Promise((r) => (resolve = r)))
     fill('Vieja1234', 'Nueva1234', 'Nueva1234')
     const busy = await screen.findByRole('button', { name: 'Actualizando…' })
     expect(busy).toBeDisabled()
-    resolve({ message: 'ok' })
+    resolve({ message: 'ok', access: 'a', refresh: 'r' })
     expect(await screen.findByRole('button', { name: 'Cambiar contraseña' })).toBeEnabled()
   })
 })

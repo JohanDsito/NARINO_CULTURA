@@ -76,6 +76,21 @@ describe('authStore', () => {
     ).toBeNull()
   })
 
+  it('replaces the tokens without touching the user (state and localStorage)', () => {
+    useAuthStore.getState().setAuth(user, 'access-token', 'refresh-token')
+
+    useAuthStore.getState().setTokens('new-access', 'new-refresh')
+
+    expect(useAuthStore.getState()).toMatchObject({
+      accessToken: 'new-access',
+      refreshToken: 'new-refresh',
+      isAuthenticated: true,
+      user: { email: 'ana@test.com' },
+    })
+    expect(localStorage.getItem('access_token')).toBe('new-access')
+    expect(localStorage.getItem('refresh_token')).toBe('new-refresh')
+  })
+
   it('updates and normalizes the current user', () => {
     useAuthStore.getState().setAuth(
       user,
