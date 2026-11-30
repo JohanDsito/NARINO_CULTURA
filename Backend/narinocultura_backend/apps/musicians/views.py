@@ -6,7 +6,7 @@ from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import NotFound, ValidationError
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated, IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
 
 from apps.musicians.models import MusicalWork, MusicGenre, MusicianFollower, MusicianProfile
@@ -42,9 +42,11 @@ class MusicianProfileViewSet(viewsets.ModelViewSet):
         return MusicianProfileSerializer
 
     def get_permissions(self):
-        # works and reviews (GET) are public; POST auth is checked inside the method
-        if self.action in {"list", "retrieve", "works", "reviews"}:
+        # Perfil, obras y reseñas se leen sin cuenta; publicar una reseña exige sesión
+        if self.action in {"list", "retrieve", "works"}:
             return [AllowAny()]
+        if self.action == "reviews":
+            return [IsAuthenticatedOrReadOnly()]
         return [IsAuthenticated()]
 
     # Actions where any user can look up the profile by slug (active only)
@@ -144,15 +146,14 @@ class MusicianProfileViewSet(viewsets.ModelViewSet):
         serializer.save(musician=profile)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
-    @action(detail=True, methods=["get", "post"], url_path="reviews", permission_classes=[AllowAny])
+    # Leer las reseñas es público; publicar una exige sesión (401 antes de buscar al músico, como el resto de la API)
+    @action(detail=True, methods=["get", "post"], url_path="reviews", permission_classes=[IsAuthenticatedOrReadOnly])
     def reviews(self, request, slug=None):
         profile = self.get_object()
         if request.method == "GET":
             qs = profile.reviews.select_related("reviewer").all()
             serializer = MusicianReviewSerializer(qs, many=True, context={"request": request})
             return Response(serializer.data)
-        if not request.user.is_authenticated:
-            return Response({"detail": "Autenticación requerida."}, status=status.HTTP_401_UNAUTHORIZED)
         serializer = MusicianReviewSerializer(
             data=request.data,
             context={"request": request, "musician": profile},
