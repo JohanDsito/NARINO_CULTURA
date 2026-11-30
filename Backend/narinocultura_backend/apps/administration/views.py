@@ -36,9 +36,9 @@ class AdminCreateUserAPIView(APIView):
         `?is_verified=` (true/false). Sigue siendo una lista sin paginar: la web la consume así."""
         users = User.objects.all().order_by("-created_at")
         params = request.query_params
-        term = params.get("search", "").strip()
-        if term:
-            users = users.filter(Q(email__icontains=term) | Q(first_name__icontains=term) | Q(last_name__icontains=term))
+        # Cada palabra debe aparecer en el correo, el nombre o el apellido: así "Ana Pérez" encuentra a Ana Pérez
+        for word in params.get("search", "").split():
+            users = users.filter(Q(email__icontains=word) | Q(first_name__icontains=word) | Q(last_name__icontains=word))
         if params.get("role"):
             users = users.filter(role=params["role"].upper())
         for flag in ("is_active", "is_verified"):
