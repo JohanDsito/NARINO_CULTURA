@@ -1,5 +1,7 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { screen } from '@testing-library/react'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { act, screen, waitFor } from '@testing-library/react'
+
+import { getRecommendations } from '@/api/recommendations.api'
 
 import HomePage from '@/pages/home/HomePage'
 import { useAuthStore } from '@/store/authStore'
@@ -58,5 +60,37 @@ describe('HomePage', () => {
     signIn({ role: 'artist', id: 'u1' })
     renderWithProviders(<HomePage />)
     expect(screen.getByText('Ir a mi panel').closest('a')).toHaveAttribute('href', '/dashboard/profile')
+  })
+
+  describe('recomendaciones bajo el pliegue', () => {
+    type Aviso = (entries: Partial<IntersectionObserverEntry>[]) => void
+    let observadores: Aviso[]
+    const avisar: Aviso = (entries) => observadores.forEach((cb) => cb(entries))
+    beforeEach(() => {
+      vi.mocked(getRecommendations).mockClear()
+      observadores = []
+      vi.stubGlobal(
+        'IntersectionObserver',
+        class {
+          constructor(cb: Aviso) {
+            observadores.push(cb)
+          }
+          observe() {}
+          disconnect() {}
+        },
+      )
+    })
+    afterEach(() => vi.unstubAllGlobals())
+
+    it('no se piden a la API hasta que la sección se acerca a la pantalla (no compiten con el LCP)', async () => {
+      renderWithProviders(<HomePage />)
+      expect(screen.getByAltText(/Carnaval de Negros y Blancos/)).toBeInTheDocument()
+      expect(getRecommendations).not.toHaveBeenCalled()
+
+      // Las recomendaciones y el calendario observan cada uno lo suyo: el aviso llega a todos
+      act(() => avisar([{ isIntersecting: true }]))
+
+      await waitFor(() => expect(getRecommendations).toHaveBeenCalledTimes(1))
+    })
   })
 })

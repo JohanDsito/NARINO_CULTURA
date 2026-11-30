@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { PageShell } from '@/components/layout/page-shell'
 import { RenderWhenVisible } from '@/components/layout/render-when-visible'
-import { RecommendationsSection } from '@/components/home/recommendations-section'
 import { useAuthStore } from '@/store/authStore'
 import { getArtistDashboardPath } from '@/utils/artistDiscipline'
 
@@ -13,6 +12,12 @@ import { getArtistDashboardPath } from '@/utils/artistDiscipline'
 // El espacio reservado evita que el pie salte mientras llega.
 const EventCalendar = lazy(() =>
   import('@/components/events/event-calendar').then((m) => ({ default: m.EventCalendar })),
+)
+
+// Las recomendaciones también quedan bajo el pliegue: se piden (y se descarga su código, con date-fns) al acercarse
+// a la pantalla. Antes su petición a la API salía junto a la imagen de portada y Lighthouse la contaba en el LCP.
+const RecommendationsSection = lazy(() =>
+  import('@/components/home/recommendations-section').then((m) => ({ default: m.RecommendationsSection })),
 )
 
 /** Accesos a cada sección con su color (como en la app): catálogo magenta, tienda naranja, subastas oro y eventos tomate. */
@@ -152,7 +157,12 @@ export default function HomePage() {
           ))}
         </section>
 
-        <RecommendationsSection signedIn={isAuthenticated} />
+        {/* Sin espacio reservado: si no hay recomendaciones la sección no se muestra, igual que antes */}
+        <RenderWhenVisible fallback={null}>
+          <Suspense fallback={null}>
+            <RecommendationsSection signedIn={isAuthenticated} />
+          </Suspense>
+        </RenderWhenVisible>
 
         {/* Sección de calendario de eventos */}
         <section className="mt-16 pb-8">

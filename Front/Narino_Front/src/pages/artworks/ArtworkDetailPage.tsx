@@ -18,6 +18,7 @@ import { useCartStore } from '@/store/cartStore'
 import { ROUTES } from '@/constants/routes'
 import { formatCurrency } from '@/utils'
 import { getApiErrorMessage } from '@/utils/apiError'
+import { useTrasPintar } from '@/hooks/useTrasPintar'
 import { optimizeImage } from '@/utils/cloudinary'
 import { rememberCategory } from '@/utils/recentCategories'
 import { artworkStatus } from '@/constants/labels'
@@ -52,11 +53,13 @@ export default function ArtworkDetailPage() {
     onError: (error) => toast.error(getApiErrorMessage(error)),
   })
 
-  // Nombre artístico para el texto de compartir (la obra solo trae el slug del artista)
+  // Nombre artístico para el texto de compartir (la obra solo trae el slug del artista). Se pide después de pintar la
+  // obra: es secundario y, pedido antes, Lighthouse lo sumaba al LCP del detalle.
+  const obraPintada = useTrasPintar(Boolean(artwork))
   const { data: artistProfile } = useQuery({
     queryKey: ['artist', artwork?.artist_slug],
     queryFn: () => getArtistBySlug(artwork!.artist_slug!),
-    enabled: Boolean(artwork?.artist_slug),
+    enabled: obraPintada && Boolean(artwork?.artist_slug),
   })
 
   // Solo la dueña o el dueño de la obra puede mejorarla con IA (el backend responde 403 a cualquier otra cuenta):
