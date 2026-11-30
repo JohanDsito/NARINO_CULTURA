@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { isInaccessible, screen, waitFor } from '@testing-library/react'
 
 // Consultas dirigidas para pruebas de páginas grandes.
 //
@@ -7,6 +7,8 @@ import { screen, waitFor } from '@testing-library/react'
 // pruebas se pasaban del tiempo. Estas consultas buscan primero el texto (barato) y suben al elemento interactivo.
 // Se siguen usando `getByRole` donde lo que se prueba es el rol (diálogos, títulos principales, formularios), y
 // `getByLabelText` para los botones cuyo nombre viene de `aria-label`.
+// Igual que `getByRole`, no encuentran lo que está oculto a las tecnologías de apoyo (aria-hidden, hidden, display: none):
+// `isInaccessible` solo revisa el elemento encontrado y sus ancestros, no toda la página.
 
 type Name = string | RegExp
 
@@ -15,7 +17,7 @@ function interactive(selector: string, name: Name): HTMLElement[] {
   const found = screen
     .queryAllByText(name)
     .map((element) => element.closest<HTMLElement>(selector))
-    .filter((element): element is HTMLElement => element !== null)
+    .filter((element): element is HTMLElement => element !== null && !isInaccessible(element))
   return [...new Set(found)]
 }
 
