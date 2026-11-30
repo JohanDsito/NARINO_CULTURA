@@ -1,0 +1,125 @@
+{
+  "fecha": "2026-11-30T20:45:22.812Z",
+  "entorno": "local: daphne + SQLite, Argon2, seed_demo",
+  "casos": {
+    "CP-003": {
+      "n": 100,
+      "p50": 119.2,
+      "p95": 161,
+      "max": 246.1,
+      "descripcion": "POST /auth/login/ en serie, 100 solicitudes, Argon2"
+    },
+    "CP-006": {
+      "n": 300,
+      "p50": 726.6,
+      "p95": 1078.2,
+      "max": 1340.4,
+      "descripcion": "POST /auth/login/, 300 solicitudes con concurrencia 10",
+      "estados": {
+        "200": 300
+      },
+      "exitosas": 300,
+      "solicitudes_por_segundo": 13.2
+    },
+    "CP-009": {
+      "descripcion": "30 intentos con clave incorrecta desde la misma IP en menos de un minuto, y luego la clave correcta",
+      "estados": [
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        429,
+        429,
+        429,
+        429,
+        429,
+        429,
+        429,
+        429,
+        429,
+        429
+      ],
+      "primer_429_en_intento": 21,
+      "conteo": {
+        "400": 20,
+        "429": 10
+      },
+      "clave_correcta_despues": 429
+    },
+    "CP-012": {
+      "n": 100,
+      "p50": 433.9,
+      "p95": 677.1,
+      "max": 832.9,
+      "descripcion": "POST /auth/register/, 100 registros con concurrencia 5 (Argon2, correo en memoria)",
+      "estados": {
+        "201": 5,
+        "500": 95
+      },
+      "solicitudes_por_segundo": 11.5,
+      "error_ejemplo": "\n<!doctype html>\n<html lang=\"en\">\n<head>\n  <title>Server Error (500)</title>\n</head>\n<body>\n  <h1>Server Error (500)</h1><p></p>\n</body>\n</html>\n"
+    },
+    "CP-013": {
+      "n": 60,
+      "p50": 103.9,
+      "p95": 202.4,
+      "max": 245.5,
+      "descripcion": "POST /artworks/, 60 obras con concurrencia 5 (sin imagen)",
+      "estados": {
+        "201": 41,
+        "500": 19
+      },
+      "solicitudes_por_segundo": 42.7,
+      "error_ejemplo": "\n<!doctype html>\n<html lang=\"en\">\n<head>\n  <title>Server Error (500)</title>\n</head>\n<body>\n  <h1>Server Error (500)</h1><p></p>\n</body>\n</html>\n"
+    },
+    "CP-015": {
+      "n": 40,
+      "p50": 40.3,
+      "p95": 50.7,
+      "max": 59.2,
+      "descripcion": "POST /marketplace/checkout/ en serie, 40 compras de una obra (crea la orden y reserva la obra)",
+      "estados": {
+        "201": 40
+      },
+      "carrito_agregar": {
+        "n": 40,
+        "p50": 40.5,
+        "p95": 46.6,
+        "max": 56.8
+      }
+    },
+    "CP-014": {
+      "n": 40,
+      "p50": 48.3,
+      "p95": 51.7,
+      "max": 54.5,
+      "descripcion": "POST /auctions/{id}/bid/ en serie, 40 pujas; además, tiempo hasta que el aviso bid_placed llega por WebSocket",
+      "estados": {
+        "201": 40
+      },
+      "aviso_websocket": {
+        "n": 40,
+        "p50": 30.2,
+        "p95": 33.5,
+        "max": 34.6
+      },
+      "avisos_recibidos": 40
+    }
+  }
+}

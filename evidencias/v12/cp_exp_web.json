@@ -1,0 +1,114 @@
+{
+  "fecha": "2026-11-30T20:53:22.211Z",
+  "casos": {
+    "CP-EXP-029": {
+      "descripcion": "Recorrer cada enlace público de la barra y el pie de página",
+      "visitas": [
+        {
+          "ruta": "/",
+          "url_final": "/",
+          "h1": "Nariño Cultura",
+          "errores": 0
+        },
+        {
+          "ruta": "/artists",
+          "url_final": "/artists",
+          "h1": "Artistas de Nariño",
+          "errores": 0
+        },
+        {
+          "ruta": "/artworks",
+          "url_final": "/artworks",
+          "h1": "Catálogo de Obras",
+          "errores": 0
+        },
+        {
+          "ruta": "/musicians",
+          "url_final": "/musicians",
+          "h1": "Músicos de Nariño",
+          "errores": 0
+        },
+        {
+          "ruta": "/marketplace",
+          "url_final": "/marketplace",
+          "h1": "Arte Nariñensepara el Mundo",
+          "errores": 0
+        },
+        {
+          "ruta": "/auctions",
+          "url_final": "/auctions",
+          "h1": "Subastas",
+          "errores": 0
+        },
+        {
+          "ruta": "/events",
+          "url_final": "/events",
+          "h1": null,
+          "errores": 0
+        },
+        {
+          "ruta": "/checkout",
+          "url_final": "/login",
+          "h1": "Nariño Cultura",
+          "errores": 0
+        },
+        {
+          "ruta": "/notifications",
+          "url_final": "/login",
+          "h1": "Nariño Cultura",
+          "errores": 0
+        },
+        {
+          "ruta": "/login",
+          "url_final": "/login",
+          "h1": "Nariño Cultura",
+          "errores": 0
+        },
+        {
+          "ruta": "/app",
+          "url_final": "/app",
+          "h1": "Descarga la app",
+          "errores": 0
+        },
+        {
+          "ruta": "/privacidad",
+          "url_final": "/privacidad",
+          "h1": "Política de Privacidad",
+          "errores": 0
+        }
+      ],
+      "ok": false
+    },
+    "CP-EXP-030": {
+      "descripcion": "Registro con un correo ya registrado (comprador@demo.test)",
+      "estado_api": 400,
+      "mensaje_en_pantalla": [
+        "Ya existe un/a user con este/a email."
+      ],
+      "sigue_en_registro": true
+    },
+    "CP-EXP-032": {
+      "descripcion": "Login del comprador, edición de nombre y teléfono, recarga y verificación",
+      "tras_login": "/marketplace",
+      "estado_api": 200,
+      "nombre_guardado": "Compradora Exploratoria",
+      "telefono_guardado": "+57 300 555 0101",
+      "ok": true
+    },
+    "CP-EXP-033": {
+      "descripcion": "Botón «Cambiar modo de color», recarga y vuelta al tema inicial",
+      "inicial": "claro",
+      "tras_clic": "oscuro",
+      "tras_recargar": "oscuro",
+      "tras_segundo_clic": "claro",
+      "ok": true
+    }
+  },
+  "errores": [
+    {
+      "url": "http://127.0.0.1:4173/register",
+      "tipo": "consola",
+      "texto": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+# CP-005 — tracert a producción (2026-11-30T20:02Z)
+
+## narinocultura-production.up.railway.app
+
+Traza a la dirección narinocultura-production.up.railway.app [153.52.255.97]
+sobre un máximo de 30 saltos:
+
+  1     1 ms     1 ms     2 ms  192.168.40.1 
+  2     6 ms     3 ms     3 ms  10.245.192.1 
+  3    30 ms    34 ms    31 ms  62.115.41.29 
+  4    63 ms     *        *     66.110.9.197 
+  5     *        *      115 ms  66.110.72.46 
+  6     *        *        *     Tiempo de espera agotado para esta solicitud.
+  7   118 ms   123 ms     *     66.110.56.8 
+  8   119 ms     *        *     66.198.29.34 
+  9   114 ms   116 ms   114 ms  153.52.255.97 
+
+Traza completa.
+
+## narinocultura.up.railway.app
+
+Traza a la dirección narinocultura.up.railway.app [153.52.255.116]
+sobre un máximo de 30 saltos:
+
+  1     4 ms     7 ms     9 ms  192.168.40.1 
+  2     4 ms     2 ms     5 ms  10.245.192.1 
+  3    27 ms    36 ms    31 ms  62.115.41.29 
+  4   106 ms   122 ms    58 ms  62.115.41.28 
+  5    54 ms    54 ms    54 ms  213.248.70.130 
+  6    59 ms    60 ms    57 ms  79.127.195.12 
+  7    56 ms    57 ms    56 ms  153.52.255.116 
+
+Traza completa.

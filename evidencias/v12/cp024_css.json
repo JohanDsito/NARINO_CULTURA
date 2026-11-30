@@ -1,0 +1,1019 @@
+{
+  "cssvalidation" : {
+     "uri"       : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+     "checkedby" : "http://www.w3.org/2005/07/css-validator",
+     "csslevel"  : "css3",
+     "date"      : "2026-11-30T08:31:48Z",
+     "timestamp" : "1796070708010",
+     "validity"  : false,
+     "result"    : {
+		"errorcount"   : 81,
+		"warningcount" : 44
+                   }
+       ,
+     "errors"    : [
+ 
+      { 
+	"source" : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+	"line"  : 1, 
+	"context" : ".dark .nc-card",
+        "type"    : "java.lang.NullPointerException: Cannot invoke \"Object.toString()\" because \"<local4>\" is null",
+	"message" : ""
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+     ,
+  
+      { 
+	"source" : "$errSource",
+	"context" : "$esc.java($!error_content.get("CtxMsg"))",
+        "type"    : "$esc.java($error_content.get("Type"))",
+	"message" : "$esc.java($error_content.get("ErrorMsg"))"
+      }
+                   ]
+       ,
+     "warnings"   : [
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "\u201C-webkit-text-size-adjust\u201D is a vendor extension",
+         "type"    :  "vendor-extension",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "\u201C-webkit-tap-highlight-color\u201D is a vendor extension",
+         "type"    :  "vendor-extension",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "\u201C-webkit-text-decoration\u201D is a vendor extension",
+         "type"    :  "vendor-extension",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "\u201C-webkit-text-decoration\u201D is a vendor extension",
+         "type"    :  "vendor-extension",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "\u201C-webkit-appearance\u201D is a vendor extension",
+         "type"    :  "vendor-extension",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "\u201C:-moz-focusring\u201D is a vendor extended pseudo-class",
+         "type"    :  "vendor-ext-pseudo-class",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "\u201C:-moz-ui-invalid\u201D is a vendor extended pseudo-class",
+         "type"    :  "vendor-ext-pseudo-class",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "\u201C::-webkit-inner-spin-button\u201D is a vendor extended pseudo-element",
+         "type"    :  "vendor-ext-pseudo-element",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "\u201C::-webkit-outer-spin-button\u201D is a vendor extended pseudo-element",
+         "type"    :  "vendor-ext-pseudo-element",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "\u201C-webkit-appearance\u201D is a vendor extension",
+         "type"    :  "vendor-extension",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "\u201C::-webkit-search-decoration\u201D is a vendor extended pseudo-element",
+         "type"    :  "vendor-ext-pseudo-element",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "\u201C-webkit-appearance\u201D is a vendor extension",
+         "type"    :  "vendor-extension",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "\u201C::-webkit-file-upload-button\u201D is a vendor extended pseudo-element",
+         "type"    :  "vendor-ext-pseudo-element",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "\u201C-webkit-appearance\u201D is a vendor extension",
+         "type"    :  "vendor-extension",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "\u201C::-moz-placeholder\u201D is a vendor extended pseudo-element",
+         "type"    :  "vendor-ext-pseudo-element",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "\u201C::-moz-placeholder\u201D is a vendor extended pseudo-element",
+         "type"    :  "vendor-ext-pseudo-element",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "Due to their dynamic nature, CSS variables are currently not statically checked",
+         "type"    :  "css-variable",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "\u201C-webkit-backdrop-filter\u201D is a vendor extension",
+         "type"    :  "vendor-extension",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "The property \u201Cclip\u201D is deprecated",
+         "type"    :  "deprecatedproperty",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "\u201C-webkit-line-clamp\u201D is a vendor extension",
+         "type"    :  "vendor-extension",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "\u201C-webkit-box-orient\u201D is a vendor extension",
+         "type"    :  "vendor-extension",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "\u201C-webkit-box\u201D is a vendor extension",
+         "type"    :  "vendor-extension",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "\u201C-webkit-line-clamp\u201D is a vendor extension",
+         "type"    :  "vendor-extension",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "\u201C-webkit-box-orient\u201D is a vendor extension",
+         "type"    :  "vendor-extension",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "\u201C-webkit-box\u201D is a vendor extension",
+         "type"    :  "vendor-extension",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "\u201C-moz-column-gap\u201D is a vendor extension",
+         "type"    :  "vendor-extension",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "\u201C-moz-column-gap\u201D is a vendor extension",
+         "type"    :  "vendor-extension",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "\u201C-moz-column-gap\u201D is a vendor extension",
+         "type"    :  "vendor-extension",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "\u201C-o-object-fit\u201D is a vendor extension",
+         "type"    :  "vendor-extension",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "Due to their dynamic nature, CSS variables are currently not statically checked",
+         "type"    :  "css-variable",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "Due to their dynamic nature, CSS variables are currently not statically checked",
+         "type"    :  "css-variable",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "Due to their dynamic nature, CSS variables are currently not statically checked",
+         "type"    :  "css-variable",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "Due to their dynamic nature, CSS variables are currently not statically checked",
+         "type"    :  "css-variable",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "Due to their dynamic nature, CSS variables are currently not statically checked",
+         "type"    :  "css-variable",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "Due to their dynamic nature, CSS variables are currently not statically checked",
+         "type"    :  "css-variable",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "Due to their dynamic nature, CSS variables are currently not statically checked",
+         "type"    :  "css-variable",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "Due to their dynamic nature, CSS variables are currently not statically checked",
+         "type"    :  "css-variable",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "\u201C-webkit-font-smoothing\u201D is a vendor extension",
+         "type"    :  "vendor-extension",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "Due to their dynamic nature, CSS variables are currently not statically checked",
+         "type"    :  "css-variable",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "Due to their dynamic nature, CSS variables are currently not statically checked",
+         "type"    :  "css-variable",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "Due to their dynamic nature, CSS variables are currently not statically checked",
+         "type"    :  "css-variable",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "Due to their dynamic nature, CSS variables are currently not statically checked",
+         "type"    :  "css-variable",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "Due to their dynamic nature, CSS variables are currently not statically checked",
+         "type"    :  "css-variable",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://narinocultura.up.railway.app/assets/index-CT4FGKCs.css",
+         "line"    : 1,
+         "message" :  "The property \u201Cclip\u201D is deprecated",
+         "type"    :  "deprecatedproperty",
+         "level"   : 0
+      }
+                     ]
+    }
+}

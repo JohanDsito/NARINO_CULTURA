@@ -1,0 +1,231 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+	<title>W3C I18n Checker</title>
+	<link rel="icon" type="image/png" href="https://www.w3.org/assets/logos/w3c-2025/favicons/favicon-32.png" />
+	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+	<link rev="start" href="/i18n-checker/" title="Home Page" />
+	<link href="/i18n-checker/style/base_ucn.css" type="text/css" media="screen" rel="stylesheet" />
+	<script type="text/javascript" src="/i18n-checker/scripts/mootools-1.6.0.js"></script>
+	<script type="text/javascript" src="/i18n-checker/scripts/w3c_unicorn_index.js"></script>
+	<script type="text/javascript" src="/i18n-checker/scripts/w3c_unicorn_results.js"></script>
+</head>
+<body>
+	<div id="banner">
+		<h1>
+			<a href="https://www.w3.org/"><img alt="W3C" id="logo" src="https://www.w3.org/assets/logos/w3c-2025/svg/margins/w3c-letters-bg-white.svg" /></a>
+			<a href="/i18n-checker/"><span>W3C Internationalization Checker</span></a>
+		</h1>
+		<p>Is your page world ready?</p>
+	</div>
+	<div id="frontforms">
+		<ul id="tabset_tabs">
+			<li><a href="#validate-by-uri">By URI</a></li><li><a href="#validate-by-upload">By File Upload</a></li>
+			 
+		</ul>
+
+		<div id="fields">
+			<form action="check" method="get" id="validate-by-uri" class="ucn_form">
+				<fieldset>
+					<legend>Validate by URI</legend>
+					<div class="input">
+						<p class="instructions">Enter the URI of a document you would like checked</p>
+						<p>
+							<label title="Address of page to Validate" for="ucn_uri"><span>Address:</span>
+								<input type="text" name="uri" id="ucn_uri" size="45" value="https://narinocultura.up.railway.app/"/>
+							</label>
+						</p>
+					</div>
+										<div class="submit">
+												<input type="submit" value="Check" />
+					</div>
+				</fieldset>
+			</form>
+			<form action="check" method="post" enctype="multipart/form-data" id="validate-by-upload" class="ucn_form">
+				<fieldset>
+					<legend>Validate by File Upload</legend>
+					<div class="input">
+						<p class="instructions">Choose the document you would like checked</p>
+						<p>
+							<label title="Choose the document you would like checked" for="ucn_file"><span>Local file:</span>
+								<input type="file" id="ucn_file" name="file" size="30" />
+							</label>
+							<label><span style="padding-left:5px">Served as:</span><select name="mimetype" class="option_input">
+							 		<option value="auto" selected="selected">auto</option>
+									<option value="html">text/html</option>
+									<option value="xml">application/xhtml+xml</option>
+								</select>
+							</label>
+						</p>
+					</div>
+					<div class="submit">
+												<input type="submit" value="Check" />
+					</div>
+				</fieldset>
+			</form>
+					</div>
+	</div>
+<script type="text/javascript">
+	window.addEvent('domready', W3Cr.start);
+</script>
+
+
+<div id="results" class="section">
+	<h1 class="title">
+		<a href="#result">Results for https://narinocultura.up.railway.app/</a>
+	</h1>
+	
+	<div class="block noissues">
+		No issues to report !	</div>
+</div>
+
+<div id="infos" class="section">
+	<h1 class="title">
+		<span class="meta">HTML5&nbsp;&nbsp;-&nbsp;&nbsp;text/html</span>
+		<a href="#infos">Information</a>
+	</h1>
+	<div class="block">
+		<table>
+		<tr>
+<th>Character encoding</th>
+<th></th>
+<th>Code</th>
+</tr>
+<tr>
+<td>HTTP Content-Type</td>
+<td><strong class="charset_http_0">utf-8</strong> </td>
+<td>
+<code class="charset_http_0">Content-Type: text/html; charset=utf-8</code></td></tr><tr>
+<td>Byte order mark (BOM)</td>
+<td>No</td>
+<td>
+</td></tr><tr>
+<td>Meta tag</td>
+<td><strong class="charset_meta_0">UTF-8</strong> </td>
+<td>
+<code class="charset_meta_0">&lt;meta charset=&quot;UTF-8&quot;/&gt;</code></td></tr><tr>
+<th>Language</th>
+<th></th>
+<th>Code</th>
+</tr>
+<tr>
+<td>HTML tag</td>
+<td><strong class="lang_attr_lang_0">es</strong> </td>
+<td>
+<code class="lang_attr_lang_0">&lt;html lang=&quot;es&quot;&gt;</code></td></tr><tr>
+<td>HTTP Content-Language</td>
+<td>None found</td>
+<td>
+</td></tr><tr>
+<td>All language tags</td>
+<td><strong class="lang_tags_0"><a target="_blank" href="http://r12a.github.io/app-subtags/?check=es">es</a></strong> </td>
+<td>
+<code class="lang_tags_0">Click each tag to check it.</code></td></tr><tr>
+<th>Text direction</th>
+<th></th>
+<th>Code</th>
+</tr>
+<tr>
+<td>Default direction</td>
+<td>LTR (by default)</td>
+<td>
+</td></tr><tr>
+<td>Unicode control codes</td>
+<td>None found</td>
+<td>
+</td></tr><tr>
+<th>Markup</th>
+<th></th>
+<th>Code</th>
+</tr>
+<tr>
+<td>Non-ascii class or id names</td>
+<td>None</td>
+<td>
+</td></tr><tr>
+<td>Non-NFC class or id names</td>
+<td>None</td>
+<td>
+</td></tr><tr>
+<td>Notable attributes</td>
+<td><strong class="classId_i18n_attributes_0"><span title="Number indicates how many.">lang<span class="valCount"> 1</span></span></strong> </td>
+<td>
+</td></tr><tr>
+<td>Notable elements</td>
+<td>None found</td>
+<td>
+</td></tr><tr>
+<th>Request headers</th>
+<th></th>
+<th>Code</th>
+</tr>
+<tr>
+<td>Accept-Language</td>
+<td>None found</td>
+<td>
+</td></tr><tr>
+<td>Accept-Charset</td>
+<td>None found</td>
+<td>
+</td></tr>		</table>
+		<p class="backtop"><a href="#">TOP</a></p>
+	</div>
+</div>
+
+
+
+
+<div id="w3c-include" class="intro">
+    <script type="text/javascript" src="//www.w3.org/QA/Tools/w3c-include.js"></script>
+</div>
+	
+	<ul id="menu">
+			<li><a href="/i18n-checker/" title="Go to the Home Page for The  W3C Internationalization Checker Service">Home</a></li>
+			<li><a href="/i18n-checker/about" title="Information About this Service">About</a></li>
+			<li><a href="https://github.com/w3c/i18n-checker" title="Source code and instructions to build and test">GitHub</a></li>
+			<!-- <li><a href="/i18n-checker/translation.html" hreflang="en" title="Help us translate this service">Translations</a></li> -->
+			<li><a href="https://github.com/w3c/i18n-checker/issues" hreflang="en" title="How to provide feedback on this service">Feedback</a></li>
+			<li><a href="/i18n-checker/versions" title="Follow the link for change log">Version 2.0.3</a></li>
+	</ul>
+	
+		
+	<div id="footer">
+		<div class="leftCol w3cLargeLogo">
+			<p id="activity_logos">
+				<a class="w3cLarge" href="https://www.w3.org/International/"><span>W3C Internationalization Activity</span></a>
+			</p>
+		</div>
+		
+		<p id="support_logo">
+			<a href="https://www.w3.org/QA/Tools/Donate" title="Validators Donation Program">
+				<img src="/i18n-checker/images/I_heart_validator.png" alt="I heart Validator logo"/>
+			</a>
+		</p>
+		<p class="copyright" xml:lang="en" lang="en" dir="ltr">
+			<a rel="Copyright" href="https://www.w3.org/Consortium/Legal/ipr-notice#Copyright">Copyright</a> &copy; 2013-2016
+			<a href="https://www.w3.org/"><acronym title="World Wide Web Consortium">W3C</acronym></a>&reg;
+
+			(<a href="http://www.csail.mit.edu/"><acronym title="Massachusetts Institute of Technology">MIT</acronym></a>,
+			<a href="http://www.ercim.eu/"><acronym title="European Research Consortium for Informatics and Mathematics">ERCIM</acronym></a>,
+			<a href="http://www.keio.ac.jp/">Keio</a>,
+			<a href="http://ev.buaa.edu.cn/">Beihang</a>),
+			All Rights Reserved.
+			W3C <a href="https://www.w3.org/Consortium/Legal/ipr-notice#Legal_Disclaimer">liability</a>,
+			<a href="https://www.w3.org/Consortium/Legal/ipr-notice#W3C_Trademarks">trademark</a>,
+			<a rel="Copyright" href="https://www.w3.org/Consortium/Legal/copyright-documents">document use</a>
+			and <a rel="Copyright" href="https://www.w3.org/Consortium/Legal/copyright-software">software licensing</a>
+
+			rules apply. Your interactions with this site are in accordance
+			with our <a href="https://www.w3.org/Consortium/Legal/privacy-statement#Public">public</a> and
+			<a href="https://www.w3.org/Consortium/Legal/privacy-statement#Members">Member</a> privacy
+			statements.
+		</p>
+	</div>
+	
+	<script type="text/javascript">
+		if(typeof W3C != 'undefined')
+			W3C.start();
+	</script>
+	
+</body>
+</html>

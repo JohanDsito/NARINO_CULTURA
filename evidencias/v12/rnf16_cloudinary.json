@@ -1,0 +1,11 @@
+{
+  "fecha": "2026-11-30",
+  "metodo": "GET de solo lectura a /api/v1/artworks/ en producción y GET de cada URL de imagen",
+  "obras_en_produccion": 5,
+  "obras_con_imagen": 2,
+  "imagenes": [
+    {"url": "https://res.cloudinary.com/mgkt0p0u/artworks/covers/mar_o5qs8s", "http": 200, "tipo": "image/jpeg", "bytes": 207518},
+    {"url": "https://res.cloudinary.com/mgkt0p0u/artworks/covers/luna__xe7xyp", "http": 200, "tipo": "image/jpeg", "bytes": 19847}
+  ],
+  "conclusion": "Las imágenes subidas se guardan y se sirven desde Cloudinary (res.cloudinary.com). Las obras sin imagen no tienen URL."
+}

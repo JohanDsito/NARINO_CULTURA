@@ -1,0 +1,585 @@
+[
+  {
+    "href": "https://narinocultura.up.railway.app/",
+    "estado": 200,
+    "ok": true,
+    "detalle": "",
+    "desde": [
+      "/",
+      "/artworks",
+      "/artists",
+      "/musicians",
+      "/music-discovery",
+      "/marketplace",
+      "/auctions",
+      "/events",
+      "/login",
+      "/register",
+      "/forgot-password",
+      "/privacidad",
+      "/app",
+      "/artworks/ac5ec36a-e7aa-45f9-85f1-8843f8b5876b",
+      "/artists/slash",
+      "/events/8b7f775b-e56a-4dfc-9035-a14a7b6d9fba"
+    ]
+  },
+  {
+    "href": "https://narinocultura.up.railway.app/artists",
+    "estado": 200,
+    "ok": true,
+    "detalle": "",
+    "desde": [
+      "/",
+      "/artworks",
+      "/artists",
+      "/musicians",
+      "/music-discovery",
+      "/marketplace",
+      "/auctions",
+      "/events",
+      "/login",
+      "/register",
+      "/forgot-password",
+      "/privacidad",
+      "/app",
+      "/artworks/ac5ec36a-e7aa-45f9-85f1-8843f8b5876b",
+      "/artists/slash",
+      "/events/8b7f775b-e56a-4dfc-9035-a14a7b6d9fba"
+    ]
+  },
+  {
+    "href": "https://narinocultura.up.railway.app/artworks",
+    "estado": 200,
+    "ok": true,
+    "detalle": "",
+    "desde": [
+      "/",
+      "/artworks",
+      "/artists",
+      "/musicians",
+      "/music-discovery",
+      "/marketplace",
+      "/auctions",
+      "/events",
+      "/login",
+      "/register",
+      "/forgot-password",
+      "/privacidad",
+      "/app",
+      "/artworks/ac5ec36a-e7aa-45f9-85f1-8843f8b5876b",
+      "/artists/slash",
+      "/events/8b7f775b-e56a-4dfc-9035-a14a7b6d9fba"
+    ]
+  },
+  {
+    "href": "https://narinocultura.up.railway.app/musicians",
+    "estado": 200,
+    "ok": true,
+    "detalle": "",
+    "desde": [
+      "/",
+      "/artworks",
+      "/artists",
+      "/musicians",
+      "/music-discovery",
+      "/marketplace",
+      "/auctions",
+      "/events",
+      "/login",
+      "/register",
+      "/forgot-password",
+      "/privacidad",
+      "/app",
+      "/artworks/ac5ec36a-e7aa-45f9-85f1-8843f8b5876b",
+      "/artists/slash",
+      "/events/8b7f775b-e56a-4dfc-9035-a14a7b6d9fba"
+    ]
+  },
+  {
+    "href": "https://narinocultura.up.railway.app/marketplace",
+    "estado": 200,
+    "ok": true,
+    "detalle": "",
+    "desde": [
+      "/",
+      "/artworks",
+      "/artists",
+      "/musicians",
+      "/music-discovery",
+      "/marketplace",
+      "/auctions",
+      "/events",
+      "/login",
+      "/register",
+      "/forgot-password",
+      "/privacidad",
+      "/app",
+      "/artworks/ac5ec36a-e7aa-45f9-85f1-8843f8b5876b",
+      "/artists/slash",
+      "/events/8b7f775b-e56a-4dfc-9035-a14a7b6d9fba"
+    ]
+  },
+  {
+    "href": "https://narinocultura.up.railway.app/auctions",
+    "estado": 200,
+    "ok": true,
+    "detalle": "",
+    "desde": [
+      "/",
+      "/artworks",
+      "/artists",
+      "/musicians",
+      "/music-discovery",
+      "/marketplace",
+      "/auctions",
+      "/events",
+      "/login",
+      "/register",
+      "/forgot-password",
+      "/privacidad",
+      "/app",
+      "/artworks/ac5ec36a-e7aa-45f9-85f1-8843f8b5876b",
+      "/artists/slash",
+      "/events/8b7f775b-e56a-4dfc-9035-a14a7b6d9fba"
+    ]
+  },
+  {
+    "href": "https://narinocultura.up.railway.app/events",
+    "estado": 200,
+    "ok": true,
+    "detalle": "",
+    "desde": [
+      "/",
+      "/artworks",
+      "/artists",
+      "/musicians",
+      "/music-discovery",
+      "/marketplace",
+      "/auctions",
+      "/events",
+      "/login",
+      "/register",
+      "/forgot-password",
+      "/privacidad",
+      "/app",
+      "/artworks/ac5ec36a-e7aa-45f9-85f1-8843f8b5876b",
+      "/artists/slash",
+      "/events/8b7f775b-e56a-4dfc-9035-a14a7b6d9fba"
+    ]
+  },
+  {
+    "href": "https://narinocultura.up.railway.app/checkout",
+    "estado": 200,
+    "ok": true,
+    "detalle": "",
+    "desde": [
+      "/",
+      "/artworks",
+      "/artists",
+      "/musicians",
+      "/music-discovery",
+      "/marketplace",
+      "/auctions",
+      "/events",
+      "/login",
+      "/register",
+      "/forgot-password",
+      "/privacidad",
+      "/app",
+      "/artworks/ac5ec36a-e7aa-45f9-85f1-8843f8b5876b",
+      "/artists/slash",
+      "/events/8b7f775b-e56a-4dfc-9035-a14a7b6d9fba"
+    ]
+  },
+  {
+    "href": "https://narinocultura.up.railway.app/notifications",
+    "estado": 200,
+    "ok": true,
+    "detalle": "",
+    "desde": [
+      "/",
+      "/artworks",
+      "/artists",
+      "/musicians",
+      "/music-discovery",
+      "/marketplace",
+      "/auctions",
+      "/events",
+      "/login",
+      "/register",
+      "/forgot-password",
+      "/privacidad",
+      "/app",
+      "/artworks/ac5ec36a-e7aa-45f9-85f1-8843f8b5876b",
+      "/artists/slash",
+      "/events/8b7f775b-e56a-4dfc-9035-a14a7b6d9fba"
+    ]
+  },
+  {
+    "href": "https://narinocultura.up.railway.app/login",
+    "estado": 200,
+    "ok": true,
+    "detalle": "",
+    "desde": [
+      "/",
+      "/artworks",
+      "/artists",
+      "/musicians",
+      "/music-discovery",
+      "/marketplace",
+      "/auctions",
+      "/events",
+      "/login",
+      "/register",
+      "/forgot-password",
+      "/privacidad",
+      "/app",
+      "/artworks/ac5ec36a-e7aa-45f9-85f1-8843f8b5876b",
+      "/artists/slash",
+      "/events/8b7f775b-e56a-4dfc-9035-a14a7b6d9fba"
+    ]
+  },
+  {
+    "href": "https://narinocultura.up.railway.app/register",
+    "estado": 200,
+    "ok": true,
+    "detalle": "",
+    "desde": [
+      "/",
+      "/login"
+    ]
+  },
+  {
+    "href": "https://narinocultura.up.railway.app/artworks/9a99256b-3ac0-4b86-8a64-a864b5e68a3b",
+    "estado": 200,
+    "ok": true,
+    "detalle": "",
+    "desde": [
+      "/",
+      "/artworks",
+      "/marketplace"
+    ]
+  },
+  {
+    "href": "https://narinocultura.up.railway.app/artworks/cdfe79d2-6cf5-49d0-b222-397b0495f149",
+    "estado": 200,
+    "ok": true,
+    "detalle": "",
+    "desde": [
+      "/",
+      "/artworks",
+      "/marketplace"
+    ]
+  },
+  {
+    "href": "https://narinocultura.up.railway.app/artworks/95993841-c1b1-4b42-89e4-5ac5d13bc550",
+    "estado": 200,
+    "ok": true,
+    "detalle": "",
+    "desde": [
+      "/",
+      "/artworks",
+      "/marketplace"
+    ]
+  },
+  {
+    "href": "https://narinocultura.up.railway.app/app",
+    "estado": 200,
+    "ok": true,
+    "detalle": "",
+    "desde": [
+      "/",
+      "/artworks",
+      "/artists",
+      "/musicians",
+      "/music-discovery",
+      "/marketplace",
+      "/auctions",
+      "/events",
+      "/login",
+      "/register",
+      "/forgot-password",
+      "/privacidad",
+      "/app",
+      "/artworks/ac5ec36a-e7aa-45f9-85f1-8843f8b5876b",
+      "/artists/slash",
+      "/events/8b7f775b-e56a-4dfc-9035-a14a7b6d9fba"
+    ]
+  },
+  {
+    "href": "https://narinocultura.up.railway.app/privacidad",
+    "estado": 200,
+    "ok": true,
+    "detalle": "",
+    "desde": [
+      "/",
+      "/artworks",
+      "/artists",
+      "/musicians",
+      "/music-discovery",
+      "/marketplace",
+      "/auctions",
+      "/events",
+      "/login",
+      "/register",
+      "/forgot-password",
+      "/privacidad",
+      "/app",
+      "/artworks/ac5ec36a-e7aa-45f9-85f1-8843f8b5876b",
+      "/artists/slash",
+      "/events/8b7f775b-e56a-4dfc-9035-a14a7b6d9fba"
+    ]
+  },
+  {
+    "href": "https://www.instagram.com/",
+    "estado": 200,
+    "ok": true,
+    "detalle": "",
+    "desde": [
+      "/",
+      "/artworks",
+      "/artists",
+      "/musicians",
+      "/music-discovery",
+      "/marketplace",
+      "/auctions",
+      "/events",
+      "/login",
+      "/register",
+      "/forgot-password",
+      "/privacidad",
+      "/app",
+      "/artworks/ac5ec36a-e7aa-45f9-85f1-8843f8b5876b",
+      "/artists/slash",
+      "/events/8b7f775b-e56a-4dfc-9035-a14a7b6d9fba"
+    ]
+  },
+  {
+    "href": "https://www.facebook.com/",
+    "estado": 200,
+    "ok": true,
+    "detalle": "",
+    "desde": [
+      "/",
+      "/artworks",
+      "/artists",
+      "/musicians",
+      "/music-discovery",
+      "/marketplace",
+      "/auctions",
+      "/events",
+      "/login",
+      "/register",
+      "/forgot-password",
+      "/privacidad",
+      "/app",
+      "/artworks/ac5ec36a-e7aa-45f9-85f1-8843f8b5876b",
+      "/artists/slash",
+      "/events/8b7f775b-e56a-4dfc-9035-a14a7b6d9fba"
+    ]
+  },
+  {
+    "href": "https://www.tiktok.com/",
+    "estado": 200,
+    "ok": true,
+    "detalle": "",
+    "desde": [
+      "/",
+      "/artworks",
+      "/artists",
+      "/musicians",
+      "/music-discovery",
+      "/marketplace",
+      "/auctions",
+      "/events",
+      "/login",
+      "/register",
+      "/forgot-password",
+      "/privacidad",
+      "/app",
+      "/artworks/ac5ec36a-e7aa-45f9-85f1-8843f8b5876b",
+      "/artists/slash",
+      "/events/8b7f775b-e56a-4dfc-9035-a14a7b6d9fba"
+    ]
+  },
+  {
+    "href": "https://narinocultura.up.railway.app/artworks/ac5ec36a-e7aa-45f9-85f1-8843f8b5876b",
+    "estado": 200,
+    "ok": true,
+    "detalle": "",
+    "desde": [
+      "/artworks"
+    ]
+  },
+  {
+    "href": "https://narinocultura.up.railway.app/artworks/540c443f-16de-4cd9-9376-47cefc6969ae",
+    "estado": 200,
+    "ok": true,
+    "detalle": "",
+    "desde": [
+      "/artworks"
+    ]
+  },
+  {
+    "href": "https://narinocultura.up.railway.app/artists/slash",
+    "estado": 200,
+    "ok": true,
+    "detalle": "",
+    "desde": [
+      "/artists"
+    ]
+  },
+  {
+    "href": "https://narinocultura.up.railway.app/artists/artista-prueba-humo",
+    "estado": 200,
+    "ok": true,
+    "detalle": "",
+    "desde": [
+      "/artists"
+    ]
+  },
+  {
+    "href": "https://narinocultura.up.railway.app/artists/luna-del-sur",
+    "estado": 200,
+    "ok": true,
+    "detalle": "",
+    "desde": [
+      "/artists"
+    ]
+  },
+  {
+    "href": "https://narinocultura.up.railway.app/artists/valery-rosero",
+    "estado": 200,
+    "ok": true,
+    "detalle": "",
+    "desde": [
+      "/artists"
+    ]
+  },
+  {
+    "href": "https://narinocultura.up.railway.app/artists/ubeimar-lizardo-yepes-portilla",
+    "estado": 200,
+    "ok": true,
+    "detalle": "",
+    "desde": [
+      "/artists"
+    ]
+  },
+  {
+    "href": "https://narinocultura.up.railway.app/artists/juan-mc",
+    "estado": 200,
+    "ok": true,
+    "detalle": "",
+    "desde": [
+      "/artists"
+    ]
+  },
+  {
+    "href": "https://narinocultura.up.railway.app/artists/el-beto",
+    "estado": 200,
+    "ok": true,
+    "detalle": "",
+    "desde": [
+      "/artists"
+    ]
+  },
+  {
+    "href": "https://narinocultura.up.railway.app/artists/lala",
+    "estado": 200,
+    "ok": true,
+    "detalle": "",
+    "desde": [
+      "/artists"
+    ]
+  },
+  {
+    "href": "https://narinocultura.up.railway.app/music-discovery",
+    "estado": 200,
+    "ok": true,
+    "detalle": "",
+    "desde": [
+      "/musicians"
+    ]
+  },
+  {
+    "href": "https://narinocultura.up.railway.app/musicians/hypertitanfuzz",
+    "estado": 200,
+    "ok": true,
+    "detalle": "",
+    "desde": [
+      "/musicians"
+    ]
+  },
+  {
+    "href": "https://narinocultura.up.railway.app/musicians/valery-rosero",
+    "estado": 200,
+    "ok": true,
+    "detalle": "",
+    "desde": [
+      "/musicians"
+    ]
+  },
+  {
+    "href": "https://narinocultura.up.railway.app/musicians/juan-manuel-cabrera",
+    "estado": 200,
+    "ok": true,
+    "detalle": "",
+    "desde": [
+      "/musicians"
+    ]
+  },
+  {
+    "href": "https://narinocultura.up.railway.app/musicians/angela-tulcan",
+    "estado": 200,
+    "ok": true,
+    "detalle": "",
+    "desde": [
+      "/musicians"
+    ]
+  },
+  {
+    "href": "https://narinocultura.up.railway.app/musicians/juanmc",
+    "estado": 200,
+    "ok": true,
+    "detalle": "",
+    "desde": [
+      "/musicians"
+    ]
+  },
+  {
+    "href": "https://narinocultura.up.railway.app/musicians/ubeimar-lizardo-yepes-portilla",
+    "estado": 200,
+    "ok": true,
+    "detalle": "",
+    "desde": [
+      "/musicians"
+    ]
+  },
+  {
+    "href": "https://narinocultura.up.railway.app/forgot-password",
+    "estado": 200,
+    "ok": true,
+    "detalle": "",
+    "desde": [
+      "/login"
+    ]
+  },
+  {
+    "href": "mailto:privacidad@nariniocultura.edu.co",
+    "estado": "-",
+    "ok": true,
+    "detalle": "mailto:",
+    "desde": [
+      "/privacidad"
+    ]
+  },
+  {
+    "href": "https://github.com/JohanDsito/NARINO_CULTURA/releases/latest/download/narino-cultura.apk",
+    "estado": 200,
+    "ok": true,
+    "detalle": "",
+    "desde": [
+      "/app"
+    ]
+  }
+]
