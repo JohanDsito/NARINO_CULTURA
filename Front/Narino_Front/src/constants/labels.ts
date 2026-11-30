@@ -109,3 +109,31 @@ export const SHARE_LABELS = {
   copyFailed: 'No se pudo copiar el enlace.',
   invite: 'Descubre esta obra en Nariño Cultura:',
 } as const
+
+/** Técnicas del filtro del catálogo: la misma lista de la app (kTecnicasNarino). */
+export const ARTWORK_TECHNIQUES = [
+  'Barniz de Pasto',
+  'Tamo',
+  'Talla en madera',
+  'Acuarela',
+  'Óleo',
+  'Acrílico',
+  'Lápiz',
+  'Carboncillo',
+  'Serigrafía',
+  'Tejido',
+  'Cerámica a mano',
+  'Fundición',
+  'Fotografía análoga',
+  'Fotografía digital',
+  'Otra',
+] as const
+
+/** Orden del catálogo, igual que la app: valor de ?ordering= y su nombre. */
+export const ARTWORK_ORDERINGS = [
+  { value: '-created_at', label: 'Más recientes' },
+  { value: '-views_count', label: 'Más vistas' },
+  { value: 'price', label: 'Menor precio' },
+  { value: '-price', label: 'Mayor precio' },
+] as const
+

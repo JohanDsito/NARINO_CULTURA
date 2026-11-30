@@ -14,6 +14,10 @@ export interface GetArtworksParams {
   search?: string
   ordering?: string
   status?: string
+  /** Contiene (sin distinguir mayúsculas). */
+  technique?: string
+  price_min?: number
+  price_max?: number
   page?: number
   page_size?: number
 }

@@ -5,16 +5,45 @@ import { Search, Image } from 'lucide-react'
 import { getArtworks, getArtworkCategories } from '@/api/artworks.api'
 import { Card } from '@/components/ui/card'
 import { ArtworkImage } from '@/components/artworks/artwork-image'
+import { CatalogFilters, type CatalogFilterValues } from '@/components/artworks/catalog-filters'
 import { Badge } from '@/components/ui/badge'
 import { PageShell } from '@/components/layout/page-shell'
 import { ROUTES } from '@/constants/routes'
 import { formatCurrency } from '@/utils'
 import { artworkStatus } from '@/constants/labels'
 
+const NO_FILTERS: CatalogFilterValues = { ordering: '-created_at', technique: '', priceMin: '', priceMax: '' }
+
+/** Rango de precio que se manda al servidor, o el error que impide mandarlo. */
+function priceRange({ priceMin, priceMax }: CatalogFilterValues): { min?: number; max?: number; error: string | null } {
+  const min = priceMin === '' ? undefined : Number(priceMin)
+  const max = priceMax === '' ? undefined : Number(priceMax)
+  if ((min !== undefined && min < 0) || (max !== undefined && max < 0)) {
+    return { error: 'El precio no puede ser negativo.' }
+  }
+  if (min !== undefined && max !== undefined && min > max) {
+    return { error: 'El mínimo no puede ser mayor que el máximo' }
+  }
+  return { min, max, error: null }
+}
+
 export default function ArtworksCatalogPage() {
   const [search, setSearch] = useState('')
   const [categoryId, setCategoryId] = useState<string>('')
   const [page, setPage] = useState(1)
+  const [filters, setFilters] = useState<CatalogFilterValues>(NO_FILTERS)
+  // Con un rango inválido se sigue mostrando la última búsqueda válida
+  const [applied, setApplied] = useState<CatalogFilterValues>(NO_FILTERS)
+  const price = priceRange(applied)
+  const draftError = priceRange(filters).error
+
+  function changeFilters(next: CatalogFilterValues) {
+    setFilters(next)
+    if (!priceRange(next).error) {
+      setApplied(next)
+      setPage(1)
+    }
+  }
 
   const { data: categoriesData = [] } = useQuery({
     queryKey: ['artwork-categories'],
@@ -23,11 +52,15 @@ export default function ArtworksCatalogPage() {
   })
 
   const { data: paginatedArtworks, isLoading } = useQuery({
-    queryKey: ['artworks', search, categoryId, page],
+    queryKey: ['artworks', search, categoryId, applied, page],
     queryFn: () =>
       getArtworks({
         search: search || undefined,
         category: categoryId || undefined,
+        ordering: applied.ordering,
+        technique: applied.technique || undefined,
+        price_min: price.min,
+        price_max: price.max,
         page,
         page_size: 12,
       }),
@@ -50,7 +83,7 @@ export default function ArtworksCatalogPage() {
 
       <main className="mx-auto max-w-6xl px-6 py-8">
         {/* Filtros */}
-        <div className="flex flex-col sm:flex-row gap-4 mb-8">
+        <div className="flex flex-col sm:flex-row gap-4 mb-4">
           <div className="relative flex-1">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none" />
             <input
@@ -73,6 +106,12 @@ export default function ArtworksCatalogPage() {
             ))}
           </select>
         </div>
+        <CatalogFilters
+          values={filters}
+          priceError={draftError}
+          onChange={changeFilters}
+          onClear={() => changeFilters(NO_FILTERS)}
+        />
 
         {/* Contador */}
         {!isLoading && (
