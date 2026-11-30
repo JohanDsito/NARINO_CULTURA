@@ -12,6 +12,7 @@ import { PageShell } from '@/components/layout/page-shell'
 import { useAuthStore } from '@/store/authStore'
 import { EventCalendar } from '@/components/events'
 import { EVENT_TYPES } from '@/constants/labels'
+import { TableHeaderCells } from '@/components/data'
 
 const EVENT_TYPE_LABEL: Record<string, string> = Object.fromEntries(
   EVENT_TYPES.map((t) => [t.value, t.label]),
@@ -220,11 +221,7 @@ export default function AdminEventsPage() {
               <table className="w-full text-left">
                 <thead className="border-b border-border bg-bg-subtle/40">
                   <tr>
-                    {['Evento', 'Tipo', 'Lugar', 'Fecha', 'Organizador', 'Acciones'].map((h) => (
-                      <th key={h} className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
-                        {h}
-                      </th>
-                    ))}
+                    <TableHeaderCells columns={['Evento', 'Tipo', 'Lugar', 'Fecha', 'Organizador', 'Acciones']} />
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">

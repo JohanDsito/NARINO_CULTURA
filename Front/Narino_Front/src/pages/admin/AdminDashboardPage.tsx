@@ -28,6 +28,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { TRANSACTION_STATUS_LABELS } from '@/constants/labels'
 import { formatCurrency } from '@/utils'
+import { TableHeaderCells } from '@/components/data'
 
 const REFETCH_INTERVAL = 30_000
 
@@ -383,14 +384,7 @@ export default function AdminDashboardPage() {
                   <table className="w-full text-left">
                     <thead>
                       <tr className="border-b border-border">
-                        {['Orden', 'Tipo', 'Total', 'Estado', 'Fecha'].map((h) => (
-                          <th
-                            key={h}
-                            className="pb-2 pr-4 text-[11px] font-semibold uppercase tracking-wider text-text-secondary"
-                          >
-                            {h}
-                          </th>
-                        ))}
+                        <TableHeaderCells columns={['Orden', 'Tipo', 'Total', 'Estado', 'Fecha']} compact />
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border">

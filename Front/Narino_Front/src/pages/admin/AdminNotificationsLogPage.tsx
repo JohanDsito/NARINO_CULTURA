@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { NOTIFICATION_LOG_STATUS } from '@/constants/labels'
 import { NOTIFICATION_TYPES } from '@/constants/notifications'
+import { TableHeaderCells } from '@/components/data'
 
 /** Cuántas filas se pintan de una vez: el backend entrega el registro completo, sin paginar. */
 export const LOG_PAGE_SIZE = 100
@@ -116,11 +117,7 @@ export default function AdminNotificationsLogPage() {
                 <table className="w-full text-left">
                   <thead className="border-b border-border bg-bg-card">
                     <tr>
-                      {['Fecha', 'Tipo', 'Destinatario', 'Estado'].map((h) => (
-                        <th key={h} className="px-4 py-3 font-body text-[11px] uppercase tracking-widest text-text-muted">
-                          {h}
-                        </th>
-                      ))}
+                      <TableHeaderCells columns={['Fecha', 'Tipo', 'Destinatario', 'Estado']} />
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
