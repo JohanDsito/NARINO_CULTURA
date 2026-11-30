@@ -1,4 +1,5 @@
 import axiosInstance from './axiosInstance'
+import { listFrom } from './paginated'
 import type {
   Auction,
   AuctionCreatePayload,
@@ -65,7 +66,7 @@ export async function getAuctionBids(id: string | number): Promise<BidHistoryIte
   const { data } = await axiosInstance.get<PaginatedResponse<BidHistoryItem> | BidHistoryItem[]>(
     `/api/v1/auctions/${id}/bids/`,
   )
-  return Array.isArray(data) ? data : data.results
+  return listFrom(data)
 }
 
 export async function placeBid(
