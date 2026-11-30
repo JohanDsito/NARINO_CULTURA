@@ -275,6 +275,7 @@ export default function ArtistEventCreatePage() {
                         <button
                           type="button"
                           onClick={removeFlyerFile}
+                          aria-label="Quitar flyer"
                           className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-tomate-fill text-on-tomate hover:bg-tomate-fill/90"
                         >
                           <X size={12} />

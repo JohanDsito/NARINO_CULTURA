@@ -131,7 +131,7 @@ describe('ArtistEventCreatePage', () => {
     expect(screen.getByText('flyer.png')).toBeInTheDocument()
 
     // quitar y volver a elegir
-    fireEvent.click(screen.getByAltText('Vista previa del flyer').nextElementSibling!)
+    fireEvent.click(screen.getByRole('button', { name: 'Quitar flyer' }))
     expect(screen.queryByAltText('Vista previa del flyer')).not.toBeInTheDocument()
     fireEvent.change(input, { target: { files: [file] } })
 

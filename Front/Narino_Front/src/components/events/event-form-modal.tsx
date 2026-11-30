@@ -74,7 +74,9 @@ export function EventFormModal({ open, onOpenChange, onSuccess }: EventFormModal
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle>Crear nuevo evento</CardTitle>
           <button
+            type="button"
             onClick={() => onOpenChange(false)}
+            aria-label="Cerrar"
             className="text-text-secondary hover:text-text-primary"
           >
             <X className="h-5 w-5" />
