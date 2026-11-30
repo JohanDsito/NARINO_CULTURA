@@ -62,10 +62,13 @@ class _EventDetailViewState extends ConsumerState<EventDetailView> {
   }
 
   Future<void> _comprarEntradas() async {
-    final ok = await launchUrl(
-      Uri.parse(widget.event.ticketUrl!),
-      mode: LaunchMode.externalApplication,
-    );
+    // Solo http(s): con otro esquema (p. ej. `intent:` en Android) no se abre nada.
+    final uri = Uri.tryParse(widget.event.ticketUrl!);
+    if (uri == null || (uri.scheme != 'http' && uri.scheme != 'https')) {
+      _snack('El enlace de las entradas no es válido.');
+      return;
+    }
+    final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!ok && mounted) _snack('No se pudo abrir el enlace de las entradas.');
   }
 

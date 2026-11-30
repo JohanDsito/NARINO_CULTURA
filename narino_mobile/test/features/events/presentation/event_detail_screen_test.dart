@@ -222,6 +222,23 @@ void main() {
           findsOneWidget);
     });
 
+    testWidgets('un enlace que no es http(s) no se abre', (tester) async {
+      for (final malo in [
+        'intent://scan/#Intent;scheme=zxing;end',
+        'javascript:alert(1)',
+        'ftp://entradas.test/x',
+        'http://[',
+      ]) {
+        await abrirVista(tester, cobdEvento(ticketUrl: malo));
+        await tester.tap(find.text('Comprar entradas'));
+        await tester.pumpAndSettle();
+        expect(canales.abiertos, isEmpty, reason: malo);
+        expect(find.text('El enlace de las entradas no es válido.'),
+            findsOneWidget,
+            reason: malo);
+      }
+    });
+
     testWidgets('un enlace ilegible se muestra completo', (tester) async {
       await abrirVista(tester, cobdEvento(ticketUrl: 'http://['));
       expect(find.text('http://['), findsOneWidget);
