@@ -27,6 +27,12 @@ class AdminUserFilterTests(APITestCase):
         self.assertEqual(self.emails(search="pérez"), ["ana@narino.test"])
         self.assertEqual(self.emails(search="  Luis "), ["luis@correo.test"])
 
+    def test_busca_nombre_y_apellido_juntos_palabra_por_palabra(self):
+        self.assertEqual(self.emails(search="Ana Pérez"), ["ana@narino.test"])
+        self.assertEqual(self.emails(search="pérez ana"), ["ana@narino.test"])
+        self.assertEqual(self.emails(search="Ana Guerrero"), [])
+        self.assertEqual(self.emails(search="   "), ["admin@narino.test", "ana@narino.test", "luis@correo.test"])
+
     def test_filtra_por_rol_sin_importar_mayusculas(self):
         self.assertEqual(self.emails(role="artista"), ["ana@narino.test"])
 
