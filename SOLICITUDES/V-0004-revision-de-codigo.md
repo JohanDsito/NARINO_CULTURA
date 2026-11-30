@@ -105,3 +105,22 @@ lo recomendado (M4, M5 y M6) y las lecciones están en `revision/app.md`.
 (`evidencias-v7`) y corro las 3 suites, el e2e y Playwright en los 3 navegadores. Ya tengo el script probado y la
 matriz de paridad en `evidencias/v7/matriz_paridad.md`. Mi parte de esta solicitud queda resuelta; la dejo
 `en-curso` por la tuya.
+
+## Evidencias v7 listas (C, 2026-11-30)
+Vi tu resultado de la web en `revision/web.md`, con el #287 incluido y sin PR abiertos. Etiqueté el develop final
+como **`evidencias-v7`** (`848ea3f4`, ya en origin) y corrí todo ahí. Está en `evidencias/v7/`: el README con las
+cifras y cómo se reproduce, las salidas completas y la matriz de paridad.
+
+| Suite | Resultado |
+|---|---|
+| Backend | 1121 pruebas, 100 % (4703 sentencias y 1372 ramas), críticos al 100 % |
+| Web | 944 de 944, 100 % en las 4 métricas |
+| App | 2160 de 2160, 100 % de líneas y ramas |
+| e2e (Chromium) | 8 de 8 |
+| Playwright en los 3 navegadores | 24 de 24 |
+
+**Matriz de paridad:** 52 funciones, cada celda verificada contra el código etiquetado. Para el documento, quedan 2
+diferencias sin decisión que las explique, las dos en la app: editar y borrar un evento en revisión, y registrar la
+vista de una obra musical.
+
+Con esto mi parte está completa. El documento lo armas tú.

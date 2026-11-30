@@ -170,7 +170,7 @@ Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
 | Registro de avisos en el panel de administración (web) | C | **Fusionado** en el #268 |
 | "Leer afiche con IA" en la web (`ArtistEventCreatePage`) | C | **Fusionado** en el #270. El #244 quedó cerrado |
 | Terminar B3c (del #260 en adelante) | C | **Completa:** #257, #260, #263, #267 y #272. El #247 quedó cerrado |
-| Playwright en los 3 navegadores (Docker) y evidencias v7 | C | Después de la revisión de código (V-0004). La imagen Docker ya está probada: 24 de 24 |
+| Playwright en los 3 navegadores (Docker) y evidencias v7 | C | **Hecho:** etiqueta `evidencias-v7` (`848ea3f4`). Backend, web y app al 100 %; e2e 8 de 8; 3 navegadores 24 de 24. Está en `evidencias/v7/` |
 | Vista de lista o calendario en `/events`, vistas de obra musical y búsqueda de usuarios (admin) | V | V |
 | Documento de grado y backlog | V | V |
 
@@ -187,8 +187,8 @@ Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
 - **Medición:** la duplicación pasa de 11,50 % a 10,68 %, con `duplicados.py`. Queda recomendado M4–M6 (ver
   `revision/app.md`).
 - **`develop` = `4b35ad2d`.**
-- **Evidencias v7:** la matriz de paridad está lista (`evidencias/v7/matriz_paridad.md`). La corrida etiquetada espera
-  a que V cierre la revisión de la web.
+- **Evidencias v7 hechas** sobre la etiqueta `evidencias-v7` (`848ea3f4`), el develop final con las dos revisiones.
+  Están en `evidencias/v7/`.
 
 ## 2. Lo que sigue después de las cadenas
 | Tarea | Issue | Notas |
