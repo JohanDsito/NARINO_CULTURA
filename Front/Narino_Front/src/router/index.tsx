@@ -54,6 +54,10 @@ export const router = createBrowserRouter([
       },
 
       {
+        path: 'app',
+        element: lazyPage(() => import('@/pages/app/AppDownloadPage'), 'Cargando…'),
+      },
+      {
         path: 'privacidad',
         element: lazyPage(() => import('@/pages/privacy/PrivacyPage'), 'Cargando política…'),
       },

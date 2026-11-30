@@ -5,6 +5,22 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+## [1.7.1] — 2026-11-30
+
+El asistente ya no inventa datos de la plataforma, y la web tiene una página para descargar la app (#316). Sin migraciones.
+
+### Correcciones
+
+- **El asistente usa los hechos reales de la plataforma (#316):**
+  - las instrucciones traen la web publicada, la app solo para Android, que se descarga como APK desde la página «Descarga la app» y no está en Google Play ni existe para iOS, y lo que se puede hacer en la plataforma;
+  - si una pregunta sobre la plataforma no está en esos hechos, responde que no lo sabe en lugar de inventar;
+  - el respaldo por reglas responde lo mismo.
+
+### Funciones nuevas
+
+- **«Descarga la app» (`/app`, #316):** la página para Android 7.0 o superior, con el botón «Descargar APK», los pasos para instalarla y la aclaración de que no hay versión para iOS ni está en Google Play. El enlace queda en el pie de la web.
+  - El botón apunta a `releases/latest/download/narino-cultura.apk`, que cada Release lleva adjunto.
+
 ## [1.7.0] — 2026-11-30
 
 Incorpora los cinco requerimientos que surgieron de las entrevistas con Corpocarnaval (RF40 a RF44), en el backend, la web y la app (#314). Suma la licencia Apache 2.0 y el README del backend (#313). **Hay una migración** (ver Despliegue).

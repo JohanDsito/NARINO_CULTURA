@@ -5,6 +5,8 @@ Se usa cuando no hay proveedor configurado o cuando Gemini y Groq no responden
 """
 from __future__ import annotations
 
+import re
+
 TECHNIQUE_TAGS: dict[str, list[str]] = {
     "óleo": ["óleo", "pintura", "arte-tradicional"],
     "oleo": ["óleo", "pintura", "arte-tradicional"],
@@ -102,8 +104,23 @@ def artwork_description(*, title: str, description: str, technique: str, materia
     return " ".join(parts)
 
 
+# «¿Hay app?»: la palabra app (no «happy» ni «apple»), aplicación, móvil, celular, Android, iOS, iPhone o Play Store
+_APP_RE = re.compile(
+    r"\b(app|apps|aplicaci[oó]n|aplicativo|m[oó]vil|celular|android|ios|iphone|apk|play store|google play)\b"
+)
+
+APP_REPLY = (
+    "La app de Nariño Cultura es solo para Android (7.0 o superior) y se descarga como APK desde la página "
+    "«Descarga la app» de la web: https://narinocultura.up.railway.app/app. No está en Google Play ni existe para "
+    "iOS; en un iPhone puedes usar la web desde el navegador."
+)
+
+
 def chat_reply(message: str) -> str:
     text = message.lower()
+    # Primero la app: un saludo como «hola, ¿hay app?» debe recibir el dato, no el saludo
+    if _APP_RE.search(text):
+        return APP_REPLY
     if any(word in text for word in ("hola", "buenas", "buenos días", "buenas tardes", "hi")):
         return (
             "¡Hola! Bienvenido a Nariño Cultura. Puedo ayudarte a encontrar obras, artistas, "
