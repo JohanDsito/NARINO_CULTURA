@@ -8,6 +8,7 @@ import '../../../../../shared/widgets/design/design.dart';
 import '../../../domain/artwork_model.dart';
 import '../catalog_screen/artwork_card.dart' show formatPrecioCOP;
 import 'my_artwork_menu.dart';
+import '../../widgets/obra_ui/acento_estado_obra.dart';
 
 /// Tarjeta de una obra propia con menú de acciones (editar, subastar,
 /// eliminar). Subastar solo aplica a obras disponibles; eliminar, a disponibles e
@@ -33,12 +34,7 @@ class MyArtworkCard extends StatelessWidget {
     final puedeSubastar = artwork.estado == 'disponible';
     final puedeEliminar = puedeSubastar || artwork.estado == 'inactiva';
     final String label = Glosario.obraEtiqueta(artwork.estado);
-    final NcAccent accent = switch (artwork.estado) {
-      'en_subasta' => nc.subastas,
-      'vendida' => nc.tomateA,
-      'inactiva' => nc.azulA,
-      _ => nc.successA,
-    };
+    final NcAccent accent = acentoEstadoObra(nc, artwork.estado);
 
     final fallback = DecoratedBox(
       decoration: BoxDecoration(
