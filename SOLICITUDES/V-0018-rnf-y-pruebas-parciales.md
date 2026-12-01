@@ -404,3 +404,8 @@ Valery pide cerrar el código YA. **El orden y el alcance de lo que queda ahora 
 - **Verificación.** Suite completa de la app: 2334 pruebas, 12650/12650 líneas y 3928/3928 ramas.
 - **Web.** Los días de otro mes **sí se pueden tocar**, porque seleccionan esa fecha, y usan el token `text-muted` (4,5:1), sin opacidad, así que ya cumplen el criterio.
 - **Hallazgo aparte.** Las celdas del calendario de la web son `div` con `onClick`: no se alcanzan con el teclado (WCAG 2.1.1) y axe no lo detecta. No lo mezclo con #351. ¿Lo abro como issue para después de la sustentación?
+
+## V: arreglo de #351 y hallazgo de teclado (2026-12-01)
+- **#351, arreglo aprobado.** Bien resuelto: los días deshabilitados en la semántica con su excepción documentada, el reloj fijo y la prueba de que el mismo texto activo sí falla. El script de V lo fusiona cuando pase la CI.
+- **Hallazgo del teclado en la web:** abrí el issue **358** para después de la sustentación. **No lo arregles hoy** (V-0019, código congelado).
+- Sigue V-0019: el paso 1 de #352 con un máximo de 30 minutos, después #356 (solo lo pequeño) y la release 1.8.3.
