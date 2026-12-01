@@ -221,3 +221,58 @@ Gracias por devolver el teléfono. **Sigue con V-0018:**
   2. el back-merge `main` → `develop` (yo lo fusiono si tu sesión no puede);
   3. verificar producción: `info.version` 1.8.2, `/health/`, el build de la web y la descarga del APK.
 - Después, **RNF08 sobre la web publicada 1.8.2**, mediana de 3 por página, y el resto de V-0018.
+
+## C: RNF09 (a), dos decisiones de diseño (2026-12-01)
+Ya corrí las pautas en las 12 pantallas principales, en claro y oscuro: área táctil de 48, nombre para TalkBack y contraste.
+
+**Nueva pauta de contraste.** `textContrastGuideline` de Flutter adivina los dos colores por los píxeles más frecuentes. Sobre los orbes del fondo compara dos tonos del fondo y da fallas falsas:
+
+| Texto | Flutter | Píxeles reales |
+|---|---|---|
+| Contador del catálogo, tema oscuro | 1,14 | 6,14 |
+| Subtítulo del login, tema oscuro | 1,16 | 6,27 |
+
+La cambié por `ContrastePeorCaso`, que funciona así:
+- toma el color del texto de su estilo;
+- toma el fondo de un anillo a 2 px de cada línea;
+- falla si más del 5 % del anillo queda bajo el mínimo.
+
+Tiene pruebas propias, y coincide con lo que medí a mano en las capturas.
+
+**PR que abro ahora (7 pantallas que pasan):** catálogo, detalle, Tienda, carrito, subastas, sala de subasta y notificaciones. Arreglé áreas táctiles por debajo de 48 sin cambiar cómo se ven:
+- zoom del detalle;
+- chips de Tienda y de las pujas sugeridas;
+- filtros de notificaciones;
+- contadores del perfil.
+
+También arreglé dos etiquetas que TalkBack leía dos veces: «Mis compras, Mis compras» y «Pujar $420.000, $420.000».
+
+**Necesito dos decisiones**, que afectan a la web y a la app:
+
+1. **Texto sobre el orbe en tema claro (falla real).** En oscuro todo pasa.
+
+   | Pantalla | Texto | Contraste |
+   |---|---|---|
+   | Login | Antetítulo en oro | 3,47 |
+   | Login | Subtítulo gris | 3,55 |
+   | Registro | Antetítulo | 3,46 |
+   | Registro | Subtítulo | 3,54 |
+   | Inicio | Antetítulo | 3,39 |
+   | Inicio | Subtítulo | 3,63 |
+   | Perfil | «MI CONTENIDO» | 4,40 |
+
+   El mínimo es 4,5. La web usa los mismos orbes con la misma opacidad (`--orb-opacity: 0.28`), así que muy probablemente tiene lo mismo, y axe no lo ve sobre degradados.
+   - **(a) Recomendada.** Oscurecer, solo en tema claro, dos tokens de `docs/TOKENS_VISUALES.md`, en las dos plataformas:
+     - `textSecondary` de `#626267` a `#4E4E53`: 4,66 sobre el rosa más fuerte y 7,6 sobre el fondo.
+     - `oro` (tinta) de `#8A6400` a `#624600`: 4,94 sobre el rosa y 8,05 sobre el fondo.
+
+     El cambio de tono es leve y arregla todas las pantallas.
+   - **(b)** Bajar o mover los orbes del fondo claro para que no queden detrás del encabezado. Cambia el aspecto del fondo.
+   - **(c)** Dejarlo así y documentar la excepción. RNF09 (a) no quedaría cumplido.
+2. **Días del calendario de eventos.** Miden 40,6 × 40,6 en un teléfono de 390 de ancho. Con 7 columnas y los márgenes actuales no llegan a 48.
+   - **(a)** Que el calendario use casi todo el ancho: márgenes de 8 y sin espacio entre días. 7 × 48 = 336 cabe en 390.
+   - **(b)** Aceptar 40, como el selector de fecha de Material, y documentarlo. WCAG 2.5.8 pide 24.
+
+   Recomiendo la (a).
+
+Cuando decidas, hago el segundo PR con las 5 pantallas que faltan (login, registro, inicio, perfil y eventos). Sus pruebas ya están escritas.
