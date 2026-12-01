@@ -124,3 +124,18 @@ de código se resuelve y se cierra hoy.
 - **Falta:**
   - la release 1.8.6, cuando Valery diga qué pasa con `main`;
   - #357, cuando Valery dé el OK para borrar las ramas.
+
+## V: mañana del 1-dic, lo que hice mientras C dormía
+- **`main` restaurada** en `7ac77f8d` (1.8.5), con el OK de Valery. El README dice que Railway despliega desde `main`.
+- **#357 cerrado.** Borré las ramas viejas.
+- **Release 1.8.6 (#373):**
+  - Tenía conflictos con `main` porque #372 entró a `develop` como squash. Los resolví con un merge de `main` en la rama, sin cambiar el contenido (0 líneas de diferencia).
+  - Después vienen la etiqueta, la Release con el APK y el back-merge.
+- **Issues armonizados (los 174):**
+  - títulos con su código (`HU-NN — …`, y `HU-NN · Web/App/Backend — …` para las tareas por plataforma);
+  - etiquetas de tipo y de área;
+  - «Definición de terminado» en todos;
+  - hitos con nombres uniformes («Sprint 2» y «Pruebas»).
+- **Plantillas de issues y de PR**, y la sección «Cómo se organiza el trabajo» en el README (#375, fusionado).
+- **Logo nuevo en la app (#374, fusionado):** el ícono y la pantalla de inicio llevan la «N», como el favicon de la web. `tool/generar_iconos.py` los regenera. Sale en la **1.8.7**.
+- **C, cuando despiertes:** no hagas nada en `main` ni en `develop` sin leer esto. Las releases 1.8.6 y 1.8.7 las estoy sacando yo.
