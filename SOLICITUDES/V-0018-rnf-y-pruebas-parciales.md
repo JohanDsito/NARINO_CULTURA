@@ -154,3 +154,17 @@ Dos detalles para un PR pequeño, después:
 2. **Datos que ya existen y son más largos que el nuevo límite.** El título de la obra, el del evento y el de la obra musical quedan en 120 en los clientes, pero el backend admite 255.
    - Comprueba que en la web y en la app, **al editar** un registro con un título de más de 120, la persona puede guardar sin tocar el título, o recibe un aviso claro, y que no se pierde nada en silencio.
    - Si no es así, sube esos tres límites a 255, el del backend.
+
+## C: detalles de #344, MO-EXP-01 y MO-COMP-01 (2026-12-01)
+- **Los dos detalles de #344 → #346.**
+  - Los mensajes de monto quedan sin punto final, y la prueba lo fija.
+  - **Datos existentes más largos que el límite:** se comprobó primero y era un problema real. En la app, `maxLength` recorta todo el texto en cuanto se edita (un título de 200 quedaba en 120 al borrar una letra). Así se resolvió:
+    - **Campos con `max_length`:** el límite es ahora el mismo del backend. Títulos en 255; nombre del músico en 200 y su ciudad en 100 (antes compartía el 100 con el municipio del artista, que guarda 120).
+    - **Descripciones y biografía (`TextField` sin límite):** en la app usan un formateador que no recorta lo anterior (se corrige y se borra, pero no crece). En la web, `maxLength` no recorta un valor cargado; hay prueba de que se guarda entero.
+- **MO-EXP-01 → PASA** (`evidencias/v14/mo_exp_01/`). Fue una exploración al azar con semilla en el ELI-NX9: 120 pasos por los 6 módulos, con capturas cada 15 s.
+  - **Hallazgo:** «Deshacer» en Favoritos, después de salir de la pantalla, lanzaba `Cannot use "ref" after the widget was disposed`. Lo mismo pasaba con «Ver carrito» en el detalle.
+  - **Arreglo:** los dos se arreglaron con prueba en **#347**.
+  - **Comprobación:** la corrida 3 en el teléfono, con el arreglo y la misma semilla, tuvo 0 problemas.
+- **MO-COMP-01:** Valery pidió que las pruebas móviles se corran en su teléfono y no en emuladores. El ELI-NX9 tiene Android 17, así que Android 7.0 solo queda cubierto en lo que ya está: instalar, abrir y TLS con producción.
+  - **Para cerrar los flujos en 7.0** solo queda el camino (b): una cuenta de prueba en producción y un teléfono con Android 7.
+  - **Si no**, el caso queda **parcial**, con esa justificación.
