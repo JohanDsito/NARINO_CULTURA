@@ -4,6 +4,7 @@
 # Uso: revalidar_curl.sh <carpeta de cp021_sesion>
 set -u
 D="$1"
+mkdir -p "$D/nu"
 for f in "$D"/html/*.html; do
   n=$(basename "$f" .html)
   curl -s --max-time 60 -X POST -H "Content-Type: text/html; charset=utf-8" \

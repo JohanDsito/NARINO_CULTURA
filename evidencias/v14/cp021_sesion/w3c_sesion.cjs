@@ -43,6 +43,9 @@ const ROLES = {
   fs.mkdirSync(path.join(OUT, 'html'), { recursive: true })
   for (const h of html) fs.writeFileSync(path.join(OUT, 'html', `${h.rol}${h.ruta.replaceAll('/', '_')}.html`), h.contenido)
 
+  // SOLO_RENDERIZAR=1: deja el HTML en html/ y no valida (se valida con revalidar_curl.sh)
+  if (process.env.SOLO_RENDERIZAR) return
+
   // El validador público a veces responde con una página HTML (límite de uso): se reintenta con más espera
   async function validar(contenido) {
     for (let intento = 1; intento <= 4; intento++) {
