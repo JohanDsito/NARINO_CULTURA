@@ -36,6 +36,14 @@ class ActivityLogMiddlewareTests(APITestCase):
             self.client.post(LOGIN, {"email": "nadie@narino.test", "password": "x"}, format="json")
         self.assertEqual(ActivityLog.objects.get().action, f"POST {LOGIN}")
 
+    def test_una_ruta_larga_y_una_ip_que_no_es_ip_no_impiden_el_registro(self):
+        ruta = "/api/v1/" + "x" * 400 + "/"
+        self.client.post(ruta, {}, format="json", HTTP_X_FORWARDED_FOR="no-es-una-ip", REMOTE_ADDR="10.0.0.9")
+        registro = ActivityLog.objects.get()
+        self.assertEqual(registro.action, f"POST {ruta}"[:255])
+        self.assertEqual(registro.entity_id, ruta[:100])
+        self.assertEqual(registro.ip_address, "10.0.0.9")
+
     def test_si_todo_falla_no_rompe_la_peticion(self):
         with (
             mock.patch("apps.system.tasks.create_activity_log.delay", side_effect=RuntimeError("sin broker")),

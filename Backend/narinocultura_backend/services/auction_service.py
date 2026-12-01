@@ -255,7 +255,12 @@ class AuctionService:
 
     @staticmethod
     def expire_unpaid_orders() -> int:
-        """Cancela las órdenes de subasta cuyo plazo de pago venció y libera sus obras."""
+        """Cancela las órdenes de subasta cuyo plazo de pago venció y libera sus obras.
+
+        Como en la compra directa, no toca una orden con un pago ya iniciado en Wompi (transacción PENDIENTE con id de
+        Wompi, p. ej. un PSE en curso): ese pago se resuelve con el webhook."""
+        from apps.payments.models import Transaction
+
         expired_ids = list(
             Order.objects.filter(
                 order_type=Order.Type.SUBASTA,
@@ -269,6 +274,11 @@ class AuctionService:
                 # Se vuelve a leer con bloqueo: el webhook de pago pudo confirmarla mientras tanto
                 order = Order.objects.select_for_update().filter(id=order_id, status=Order.Status.PENDIENTE).first()
                 if not order:
+                    continue
+                paying = Transaction.objects.filter(
+                    order=order, status=Transaction.Status.PENDIENTE
+                ).exclude(wompi_transaction_id="")
+                if paying.exists():
                     continue
                 order.status = Order.Status.CANCELADO
                 order.save(update_fields=["status", "updated_at"])

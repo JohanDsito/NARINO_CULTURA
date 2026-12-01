@@ -14,7 +14,8 @@ import socket
 from datetime import datetime, timedelta
 from urllib.parse import urlparse
 
-import requests
+import certifi
+import urllib3
 from django.core.cache import cache
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
@@ -87,15 +88,21 @@ def _delimit(message: str) -> str:
 class AIService:
     # ------------------------------------------------------------------ chat
     @staticmethod
-    def chat(message: str, *, session_id: str, history=None) -> dict:
-        """Responde un mensaje del chat. Usa el historial que envía el cliente o, si no
-        envía ninguno, el guardado en caché para la sesión (Redis en producción)."""
+    def chat(message: str, *, session_id: str, history=None, guardar_historial: bool = True) -> dict:
+        """Responde un mensaje del chat. Usa el historial que envía el cliente (una lista vacía es una conversación
+        vacía) o, si no envía ninguno y `guardar_historial`, el guardado en caché para la sesión (Redis en producción).
+        Sin `guardar_historial` (una visita sin sesión) no lee ni escribe la caché: solo cuenta lo que envía el cliente."""
         message = (message or "").strip()
         if not message:
             raise ValueError("El mensaje no puede estar vacío.")
 
         cache_key = f"ai:chat:{session_id}"
-        turns = _clean_history(history) if history else _clean_history(cache.get(cache_key))
+        if history is not None:
+            turns = _clean_history(history)
+        elif guardar_historial:
+            turns = _clean_history(cache.get(cache_key))
+        else:
+            turns = []
         try:
             result = llm.generate(
                 _delimit(message),
@@ -108,7 +115,8 @@ class AIService:
             reply, model_used = ai_rules.chat_reply(message), RULES
 
         turns += [{"role": "user", "text": message}, {"role": "model", "text": reply}]
-        cache.set(cache_key, turns[-CHAT_HISTORY_TURNS:], CHAT_HISTORY_TTL)
+        if guardar_historial:
+            cache.set(cache_key, turns[-CHAT_HISTORY_TURNS:], CHAT_HISTORY_TTL)
         return {"reply": reply, "session_id": session_id, "model_used": model_used}
 
     # ---------------------------------------------------------------- obras
@@ -343,6 +351,31 @@ def _parse_event_datetime(value) -> datetime | None:
     return parsed
 
 
+def _abrir_en_ip(ip: str, host: str, port: int, ruta: str):
+    """Abre `GET ruta` por HTTPS hacia `ip`, que ya se comprobó que es pública, con `host` para SNI, la verificación del
+    certificado y el encabezado Host. La conexión va a la dirección comprobada, no a la que resuelva el nombre después.
+    El encabezado Host lleva el puerto cuando no es el 443, como lo pide HTTP/1.1."""
+    encabezado_host = host if port == 443 else f"{host}:{port}"
+    pool = urllib3.HTTPSConnectionPool(
+        ip,
+        port=port,
+        server_hostname=host,
+        assert_hostname=host,
+        cert_reqs="CERT_REQUIRED",
+        ca_certs=certifi.where(),
+        timeout=urllib3.Timeout(connect=10, read=10),
+        retries=False,
+        maxsize=1,
+    )
+    return pool.urlopen("GET", ruta, headers={"Host": encabezado_host}, preload_content=False, redirect=False)
+
+
+def _direcciones_en_orden(addresses) -> list[str]:
+    """Las direcciones comprobadas, primero las IPv4 y después las IPv6. Si el servidor no tiene salida por IPv6, la
+    descarga no depende del orden en que las devolvió el DNS."""
+    return sorted(addresses, key=lambda address: (ipaddress.ip_address(address).version, address))
+
+
 def _fetch_image(url: str) -> llm.Image | None:
     """Descarga el afiche para enviarlo a Gemini. Solo HTTPS hacia direcciones públicas,
     sin redirecciones y con tamaño máximo, para que la URL del usuario no sirva para
@@ -357,17 +390,30 @@ def _fetch_image(url: str) -> llm.Image | None:
     if not addresses or not all(ipaddress.ip_address(address).is_global for address in addresses):
         return None
 
-    try:
-        with requests.get(url, timeout=10, stream=True, allow_redirects=False) as response:
-            response.raise_for_status()
-            mime_type = response.headers.get("Content-Type", "").split(";")[0].strip().lower()
-            if mime_type not in FLYER_MIME_TYPES:
-                return None
-            data = bytearray()
-            for chunk in response.iter_content(64 * 1024):
-                data += chunk
-                if len(data) > FLYER_MAX_BYTES:
-                    return None
-    except requests.RequestException:
+    ruta = (parsed.path or "/") + (f"?{parsed.query}" if parsed.query else "")
+    response = None
+    # Prueba las direcciones en orden (IPv4 primero) hasta que una conecte
+    for address in _direcciones_en_orden(addresses):
+        try:
+            response = _abrir_en_ip(address, parsed.hostname, parsed.port or 443, ruta)
+            break
+        except urllib3.exceptions.HTTPError:
+            continue
+    if response is None:
         return None
+    try:
+        if not 200 <= response.status < 300:
+            return None
+        mime_type = response.headers.get("Content-Type", "").split(";")[0].strip().lower()
+        if mime_type not in FLYER_MIME_TYPES:
+            return None
+        data = bytearray()
+        for chunk in response.stream(64 * 1024):
+            data += chunk
+            if len(data) > FLYER_MAX_BYTES:
+                return None
+    except urllib3.exceptions.HTTPError:
+        return None
+    finally:
+        response.release_conn()
     return llm.Image(mime_type=mime_type, data=bytes(data)) if data else None
