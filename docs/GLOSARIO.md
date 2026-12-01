@@ -19,6 +19,9 @@ El **plural** es el que se usa en las pestañas y los filtros.
 | Pedido | PAGADO | Pagado | Pagados |
 | Pedido | CANCELADO | Cancelado | Cancelados |
 | Pedido | REEMBOLSADO | Reembolsado | Reembolsados |
+| Liquidación | PENDIENTE | Pendiente | Pendientes |
+| Liquidación | PAGADA | Pagada | Pagadas |
+| Liquidación | ANULADA | Anulada | Anuladas |
 | Rol | ARTISTA | Artista | — |
 | Rol | COMPRADOR | Comprador | — |
 | Rol | GESTOR_CULTURAL | Gestor cultural | — |
@@ -48,5 +51,14 @@ El **plural** es el que se usa en las pestañas y los filtros.
   insignia y en el botón del administrador («Marcar respaldo» / «Quitar respaldo»).
 - **«Contacto profesional»** (RF44): el correo y el teléfono que el artista publica en su perfil, distintos de los de
   su cuenta.
+- **Pagos a los artistas** (#480). El comprador le paga todo a la plataforma, y la plataforma le transfiere a cada
+  artista lo suyo:
+  - **«Datos de pago»:** el titular, el documento y la cuenta bancaria o el Nequi del artista. Fuera de su
+    formulario, la cuenta se muestra enmascarada («•••• 1234»).
+  - **«Mis pagos»:** la página del artista con sus liquidaciones, lo que falta por pagarle y lo ya pagado.
+  - **«Pagos a artistas»:** la página del administrador para registrar cada transferencia (fecha y referencia).
+  - Una **liquidación** es lo de un artista en una orden pagada: el valor bruto, la comisión de la plataforma y el
+    neto que se le transfiere. Si el pago se reembolsa antes de transferirle, queda «Anulada». Al marcarla pagada,
+    el artista recibe el aviso «Te pagamos una venta».
 - **«Mantén tu perfil al día»** (RF40): el aviso que llega cuando el perfil lleva 30 días sin novedades. En la lista
   de avisos su tipo se llama «Recordatorio de perfil».

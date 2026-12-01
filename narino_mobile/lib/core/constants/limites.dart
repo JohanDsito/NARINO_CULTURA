@@ -52,4 +52,11 @@ abstract final class Limites {
   static const nombreColaborador = 120;
   static const oficioColaborador = 80;
   static const perfilColaborador = 120;
+
+  // Datos de pago del artista (PayoutAccount)
+  static const titularPago = 120;
+  static const documentoPago = 20;
+  static const bancoPago = 80;
+  static const cuentaPago = 20;
+  static const celularNequi = 10;
 }

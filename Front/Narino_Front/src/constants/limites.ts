@@ -51,4 +51,10 @@ export const LARGO = {
   nombreColaborador: 120,
   oficioColaborador: 80,
   perfilColaborador: 120,
+  // Datos de pago del artista (PayoutAccount)
+  titularPago: 120,
+  documentoPago: 20,
+  bancoPago: 80,
+  cuentaPago: 20,
+  celularNequi: 10,
 } as const

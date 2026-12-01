@@ -248,6 +248,12 @@ export const routes: RouteObject[] = [
             )),
           },
           {
+            path: 'dashboard/payouts',
+            lazy: ruta(() => import('@/pages/artist/ArtistPayoutsPage'), (pagina) => (
+              <ProtectedRoute allowedRoles={[ROLE.artist]}>{pagina}</ProtectedRoute>
+            )),
+          },
+          {
             path: 'dashboard/analytics',
             lazy: ruta(() => import('@/pages/artist/ArtistAnalyticsPage'), (pagina) => (
               <ProtectedRoute allowedRoles={[ROLE.artist]}>{pagina}</ProtectedRoute>
@@ -345,6 +351,12 @@ export const routes: RouteObject[] = [
           {
             path: 'admin/transactions',
             lazy: ruta(() => import('@/pages/admin/AdminTransactionsPage'), (pagina) => (
+              <ProtectedRoute allowedRoles={[ROLE.admin]}>{pagina}</ProtectedRoute>
+            )),
+          },
+          {
+            path: 'admin/payouts',
+            lazy: ruta(() => import('@/pages/admin/AdminPayoutsPage'), (pagina) => (
               <ProtectedRoute allowedRoles={[ROLE.admin]}>{pagina}</ProtectedRoute>
             )),
           },

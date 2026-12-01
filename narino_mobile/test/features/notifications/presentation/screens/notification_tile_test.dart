@@ -36,6 +36,7 @@ void main() {
       'AUCTION_PENDING': Icons.hourglass_top_rounded,
       'AUCTION_REJECTED': Icons.block_rounded,
       'AUCTION_PAYMENT_EXPIRED': Icons.timer_off_outlined,
+      'PAYOUT_PAID': Icons.account_balance_wallet_outlined,
       'EVENT_REGISTRATION': Icons.event_available_rounded,
       'EVENT_REMINDER': Icons.event_rounded,
       'ORDER_PAID': Icons.shopping_bag_outlined,

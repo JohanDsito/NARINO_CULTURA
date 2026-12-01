@@ -55,6 +55,8 @@ class NotificationModel {
       // RF40: el recordatorio lleva a editar el perfil del artista
       '/dashboard/profile' => '/profile/edit',
       '/orders' => '/marketplace/purchases',
+      // «Te pagamos una venta» (#480)
+      '/dashboard/payouts' => '/profile/payouts',
       _ => null,
     };
   }

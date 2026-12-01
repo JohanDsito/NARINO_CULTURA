@@ -27,6 +27,8 @@ import '../../features/marketplace/presentation/screens/checkout_screen.dart';
 import '../../features/marketplace/presentation/screens/favorites_screen.dart';
 import '../../features/marketplace/presentation/screens/order_detail_screen.dart';
 import '../../features/marketplace/presentation/screens/payment_result_screen.dart';
+import '../../features/payouts/presentation/screens/my_payouts_screen.dart';
+import '../../features/payouts/presentation/screens/payout_account_screen.dart';
 import '../../features/marketplace/presentation/screens/purchase_history_screen.dart';
 import '../../features/marketplace/presentation/screens/sales_history_screen.dart';
 import '../../features/profile/presentation/screens/my_profile_screen.dart';
@@ -306,6 +308,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/profile/portfolio',
             builder: (_, __) => const MyPortfolioScreen(),
+          ),
+          GoRoute(
+            path: '/profile/payouts',
+            builder: (_, __) => const MyPayoutsScreen(),
+          ),
+          GoRoute(
+            path: '/profile/payout-account',
+            builder: (_, __) => const PayoutAccountScreen(),
           ),
           GoRoute(
             path: '/profile/stats',
