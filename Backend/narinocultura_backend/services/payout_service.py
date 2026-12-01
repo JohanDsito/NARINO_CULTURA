@@ -67,7 +67,11 @@ class PayoutService:
     def mark_paid(*, payout_id, paid_at, transfer_reference: str, admin) -> Payout:
         """Registra que se le transfirió al artista y le avisa (bandeja y correo). No se puede marcar dos veces ni
         marcar una anulada."""
-        payout = Payout.objects.select_for_update().select_related("artist", "order").filter(id=payout_id).first()
+        # Solo se bloquea la liquidación: PostgreSQL no deja bloquear el lado opcional de un JOIN (el artista puede
+        # haber eliminado su cuenta)
+        payout = (
+            Payout.objects.select_for_update(of=("self",)).select_related("artist", "order").filter(id=payout_id).first()
+        )
         if payout is None:
             raise NotFound("Liquidación no encontrada.")
         if payout.status == Payout.Status.PAGADA:
