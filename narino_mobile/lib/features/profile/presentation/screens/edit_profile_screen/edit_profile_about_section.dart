@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'edit_profile_section.dart';
 import '../../../../../core/constants/limites.dart';
+import '../../../../../core/utils/limite_sin_recortar.dart';
 
 /// "Sobre ti": nombre y, para artistas, municipio y biografía.
 class EditProfileAboutSection extends StatelessWidget {
@@ -60,6 +62,9 @@ class EditProfileAboutSection extends StatelessWidget {
             minLines: 3,
             maxLines: 6,
             maxLength: Limites.biografia,
+            // TextField sin límite en el backend: un texto anterior más largo no se recorta
+            maxLengthEnforcement: MaxLengthEnforcement.none,
+            inputFormatters: const [LimiteSinRecortar(Limites.biografia)],
             textCapitalization: TextCapitalization.sentences,
             decoration: const InputDecoration(
               labelText: 'Biografía (opcional)',
