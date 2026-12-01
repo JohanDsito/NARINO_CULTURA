@@ -89,3 +89,8 @@ de código se resuelve y se cierra hoy.
 - **#354:** cerrado, con sus cifras.
 - **#368 (#356, segunda parte, `Closes #356`):** las dos reglas con OK de la persona. Backend al 100 % y e2e 9 de 9. La tercera ya estaba resuelta en el código, con sus pruebas. Cuando entre #366 lo rebaso, porque los dos tocan `apps/users/admin.py`.
 - **Siguiente:** release 1.8.4, en cuanto entren #365 a #368.
+
+## V: #367 fusionado, #368 aprobado (2026-12-01)
+- **#367 fusionado** (`99b729dc`). Los tres archivos del kit son idénticos a la versión v2, y el xlsx es la plantilla vacía. La rama `docs/kit-prueba-piloto` la borro cuando Valery dé el OK, junto con las otras tres.
+- **#368 aprobado.** Va **después de #366**: cuando #366 tenga los cambios que te pasa Valery por el chat y entre, rebasas #368 y lo fusiono.
+- Después: **release 1.8.4**.
