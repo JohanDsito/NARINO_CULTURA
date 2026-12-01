@@ -183,33 +183,44 @@ void main() {
       expect(notifier.llamadas, isEmpty);
     });
 
-    testWidgets(
-        'MO-EXP-02 datos límite: el título se corta en 120, 999.999.999 se acepta y 11 dígitos no',
+    testWidgets('MO-EXP-02: un título de 500 caracteres se corta en 120',
         (tester) async {
       await abrir(tester);
       await tester.enterText(campo('Título'), 'Ñ' * 500);
       expect(
-        tester.widget<TextField>(find.descendant(
-            of: campo('Título'), matching: find.byType(TextField))).controller!.text,
+        tester
+            .widget<TextField>(find.descendant(
+                of: campo('Título'), matching: find.byType(TextField)))
+            .controller!
+            .text,
         'Ñ' * 120,
       );
+    });
 
-      await tester.enterText(campo('Precio en pesos'), '999999999');
-      await tester.tap(find.text('Publicar obra').last);
-      await tester.pumpAndSettle();
-      expect(find.text('Escribe un precio mayor que 0'), findsNothing);
-      expect(find.text(r'El precio no puede pasar de $9.999.999.999'), findsNothing);
+    testWidgets(
+        'MO-EXP-02: con todo lo obligatorio, 10.000.000.000 no publica y 9.999.999.999 publica una vez',
+        (tester) async {
+      await abrir(tester, resultado: _obra());
+      await elegirImagen(tester);
+      await tester.enterText(campo('Título'), 'Obra cara');
+      await tester.tap(find.text('Escultura'));
+      await tester.pump();
 
-      // El máximo que guarda el backend (10 dígitos enteros) se acepta; uno más, no
-      await tester.enterText(campo('Precio en pesos'), '9999999999');
-      await tester.tap(find.text('Publicar obra').last);
-      await tester.pumpAndSettle();
-      expect(find.text(r'El precio no puede pasar de $9.999.999.999'), findsNothing);
+      // Un dígito más que el máximo del backend: no sale ninguna llamada
       await tester.enterText(campo('Precio en pesos'), '10000000000');
-      await tester.tap(find.text('Publicar obra').last);
-      await tester.pumpAndSettle();
-      expect(find.text(r'El precio no puede pasar de $9.999.999.999'), findsOneWidget);
+      await enviar(tester, 'Publicar obra');
+      expect(find.text(r'El precio no puede pasar de $9.999.999.999'),
+          findsOneWidget);
       expect(notifier.llamadas, isEmpty);
+
+      // El máximo exacto: publica, una sola vez y con ese precio
+      await tester.enterText(campo('Precio en pesos'), '9999999999');
+      await enviar(tester, 'Publicar obra');
+      expect(notifier.llamadas, ['publish']);
+      final campos = {
+        for (final f in notifier.ultimoForm!.fields) f.key: f.value
+      };
+      expect(campos['price'], '9999999999.0');
     });
 
     testWidgets('con título y precio pero sin categoría ni imagen no publica',
