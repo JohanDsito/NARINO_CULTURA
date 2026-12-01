@@ -220,13 +220,14 @@ class PaymentService:
                 item.artwork.save(update_fields=["status", "updated_at"])
             payouts = PayoutService.create_for_paid_order(order)
             PaymentService._notify_artists_of_sale(order, payouts)
-        elif new_order_status == Order.Status.REEMBOLSADO:
-            PayoutService.void_for_order(order)
         elif new_order_status == Order.Status.CANCELADO:
             for item in order.items.exclude(artwork=None).select_related("artwork"):
                 if item.artwork.status == Artwork.Status.INACTIVA:
                     item.artwork.status = Artwork.Status.DISPONIBLE
                     item.artwork.save(update_fields=["status", "updated_at"])
+        else:
+            # REEMBOLSADO, la otra transición posible (ORDER_TRANSITIONS): el dinero volvió al comprador
+            PayoutService.void_for_order(order)
 
         NotificationService.send(
             "PAYMENT_WEBHOOK",
