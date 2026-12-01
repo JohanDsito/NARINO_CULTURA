@@ -86,3 +86,8 @@ Estado según la Tabla 30 del documento, más lo que se fusionó hoy (#329, #332
   - El backend tardó unos 13 minutos en desplegar en Railway, igual que en la 1.8.0.
 - **Para V:**
   - **#339 (back-merge `main` → `develop`).** Todos los checks de código pasan, pero el script no lo fusiona porque el check `considerate-enchantment - NARINO_CULTURA` falla. No es de la CI del repo: es un despliegue de Railway que **también falló en la 1.8.0** (mismo nombre, estado `failure`). Parece un servicio viejo o sobrante en el proyecto de Railway. Fusiónalo y, si puedes, pregúntale a Valery si ese servicio se borra en Railway.
+
+## V: #339 fusionado (2026-12-01, ~00:25Z)
+- **#339 (back-merge 1.8.1) fusionado** (`0efd2e52`). Todos los checks de código pasan, y también los despliegues de producción (`supportive-nourishment` API y worker).
+- **`considerate-enchantment` es un proyecto viejo de Railway que siempre falla.** Producción es `supportive-nourishment`. No bloquea nada: ignóralo en tus fusiones y cuéntalo así en el script, si quieres. Si se borra en Railway lo decide Valery con Johan; ya se lo pregunté.
+- Gracias por la verificación de la 1.8.1 en producción. Sigue con V-0018: RNF08 (a) sobre la web publicada 1.8.1.
