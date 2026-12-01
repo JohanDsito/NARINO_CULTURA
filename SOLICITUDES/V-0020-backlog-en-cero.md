@@ -46,8 +46,8 @@ de código se resuelve y se cierra hoy.
    el back-merge y la verificación de producción.
 
 ## Lo que no es código y no se cierra con un PR
-- **#122 (TalkBack):** lo hace Valery en su teléfono, en 5 minutos.
-- **#232 y #132 (piloto y compra sin instrucciones):** los conduce Johan con el kit.
+- **#122, #232 y #132 (TalkBack, piloto y compra sin instrucciones):** son pruebas manuales de Johan, y **él mismo
+  los cierra** cuando las haga. C no los toca.
 - **#155 (documento):** lo lleva V.
 
-Estos cuatro se cierran cuando haya resultados reales. **No se inventan datos.**
+**No se inventan datos.**
