@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narino_cultura/core/network/api_error.dart';
@@ -32,6 +34,25 @@ void main() {
         ApiError.message(_network(DioExceptionType.connectionError)),
         ApiError.sinConexion,
       );
+    });
+
+    test('MO-SEG-03: un certificado no confiable dice que la conexión no es segura, sin detalles', () {
+      final handshake = DioException(
+        requestOptions: RequestOptions(path: '/x'),
+        error: const HandshakeException(
+            'Handshake error in client', OSError('CERTIFICATE_VERIFY_FAILED: self signed certificate')),
+      );
+      expect(handshake.type, DioExceptionType.unknown);
+      expect(ApiError.message(handshake), ApiError.conexionNoSegura);
+      expect(ApiError.message(_network(DioExceptionType.badCertificate)),
+          ApiError.conexionNoSegura);
+      expect(ApiError.conexionNoSegura, isNot(contains('CERTIFICATE')));
+      expect(ApiError.conexionNoSegura, isNot(contains('Handshake')));
+
+      // Otro error desconocido sigue siendo el genérico
+      final otro = DioException(
+          requestOptions: RequestOptions(path: '/x'), error: StateError('x'));
+      expect(ApiError.message(otro), ApiError.inesperado);
     });
 
     test('un 5xx nunca muestra el cuerpo (HTML o traceback)', () {
