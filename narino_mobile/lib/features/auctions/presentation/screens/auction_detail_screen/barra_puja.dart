@@ -40,20 +40,24 @@ class BarraPuja extends StatelessWidget {
                       child: NcPressable(
                         onTap: () => controller.text = s.toStringAsFixed(0),
                         semanticLabel: 'Pujar ${formatCOP(s)}',
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 9),
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: nc.subastas.tint,
-                            borderRadius: BorderRadius.circular(99),
-                            border: Border.all(
-                                color:
-                                    nc.subastas.fill.withValues(alpha: 0.45)),
+                        // RNF09: al menos 48 de alto, y TalkBack lee «Pujar $X» una sola vez
+                        child: ExcludeSemantics(
+                          child: Container(
+                            constraints: const BoxConstraints(minHeight: 48),
+                            padding: const EdgeInsets.symmetric(vertical: 9),
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: nc.subastas.tint,
+                              borderRadius: BorderRadius.circular(99),
+                              border: Border.all(
+                                  color: nc.subastas.fill
+                                      .withValues(alpha: 0.45)),
+                            ),
+                            child: Text(formatCOP(s),
+                                style: AppTypography.labelMedium(
+                                        color: nc.subastas.ink)
+                                    .copyWith(fontWeight: FontWeight.w700)),
                           ),
-                          child: Text(formatCOP(s),
-                              style: AppTypography.labelMedium(
-                                      color: nc.subastas.ink)
-                                  .copyWith(fontWeight: FontWeight.w700)),
                         ),
                       ),
                     ),

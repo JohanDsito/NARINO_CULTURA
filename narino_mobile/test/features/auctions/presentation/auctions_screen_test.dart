@@ -17,6 +17,8 @@ import 'package:narino_cultura/features/auctions/presentation/screens/auctions_s
 import '../support/auc_install_fake_path_provider.dart';
 import '../support/auc_model_factory.dart';
 import '../support/auc_pump_app.dart';
+import '../../../support/pautas_accesibilidad.dart';
+import 'package:narino_cultura/shared/widgets/design/design.dart';
 
 class _MockRepo extends Mock implements AuctionsRepository {}
 
@@ -252,5 +254,15 @@ void main() {
     expect(find.byType(CachedNetworkImage), findsOneWidget);
     // Mientras no llega (o si falla) se ve el respaldo con el martillo.
     expect(find.byIcon(Icons.gavel_rounded), findsWidgets);
+  });
+
+  // RNF09 (a): con subastas, sobre el fondo del shell
+  testWidgets('cumple las pautas de accesibilidad en claro y oscuro', (tester) async {
+    stubList([aucModel(titulo: 'Volcán Galeras'), aucModel(id: 'a2', titulo: 'Laguna de la Cocha')]);
+    await expectPautasAccesibilidad(tester, (tema) async {
+      await aucPumpApp(tester, NcFondoCarnaval(child: AuctionsScreen(key: UniqueKey())),
+          overrides: overrides(), dark: tema.brightness == Brightness.dark);
+      await aucSettle(tester);
+    });
   });
 }

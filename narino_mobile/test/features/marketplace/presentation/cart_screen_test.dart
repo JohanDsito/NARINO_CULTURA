@@ -13,6 +13,7 @@ import 'package:narino_cultura/features/marketplace/presentation/screens/cart_sc
 
 import '../support/mkt_factories.dart';
 import '../support/mkt_pump_app.dart';
+import '../../../support/pautas_accesibilidad.dart';
 
 class _MockRepo extends Mock implements MarketplaceRepository {}
 
@@ -21,11 +22,13 @@ void main() {
 
   setUp(() => repo = _MockRepo());
 
-  Future<void> abrir(WidgetTester tester, List<CartItemModel> items) async {
+  Future<void> abrir(WidgetTester tester, List<CartItemModel> items,
+      {bool oscuro = false}) async {
     when(() => repo.getCart()).thenAnswer((_) async => items);
     await mktPumpApp(
       tester,
-      const CartScreen(),
+      CartScreen(key: UniqueKey()),
+      dark: oscuro,
       overrides: [marketplaceRepositoryProvider.overrideWithValue(repo)],
     );
   }
@@ -265,5 +268,13 @@ void main() {
         dark: true,
         overrides: [marketplaceRepositoryProvider.overrideWithValue(repo)]);
     expect(find.text('Cóndor Andino'), findsOneWidget);
+  });
+
+  // RNF09 (a)
+  testWidgets('cumple las pautas de accesibilidad en claro y oscuro', (tester) async {
+    await expectPautasAccesibilidad(
+        tester,
+        (tema) => abrir(tester, [mktCartItem()],
+            oscuro: tema.brightness == Brightness.dark));
   });
 }

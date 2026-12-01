@@ -16,7 +16,16 @@ class ZoomButton extends StatelessWidget {
       label: 'Ver la imagen en pantalla completa',
       onTap: onTap,
       excludeSemantics: true,
-      child: _boton(),
+      // RNF09: el área que se toca mide al menos 48 × 48 (el borde alrededor del chip también responde); el chip se
+      // ve igual, centrado en ella
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          child: Align(widthFactor: 1, heightFactor: 1, child: _boton()),
+        ),
+      ),
     );
   }
 

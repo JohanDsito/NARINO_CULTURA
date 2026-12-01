@@ -60,24 +60,35 @@ class TiendaBanner extends StatelessWidget {
                   NcPressable(
                     onTap: () => context.push(a.$3),
                     semanticLabel: a.$2,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 10),
-                      decoration: BoxDecoration(
-                        color: a.$4.tint,
-                        borderRadius: BorderRadius.circular(99),
-                        border: Border.all(
-                            color: a.$4.fill.withValues(alpha: 0.45)),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(a.$1, size: 16, color: a.$4.ink),
-                          const SizedBox(width: 6),
-                          Text(a.$2,
-                              style: AppTypography.labelMedium(color: a.$4.ink)
-                                  .copyWith(fontWeight: FontWeight.w600)),
-                        ],
+                    // RNF09: el área que se toca mide al menos 48 de alto; el chip se ve igual, centrado en ella.
+                    // TalkBack lee la etiqueta una vez: el texto del chip es el mismo
+                    child: ExcludeSemantics(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        child: Align(
+                          widthFactor: 1,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 14, vertical: 10),
+                            decoration: BoxDecoration(
+                              color: a.$4.tint,
+                              borderRadius: BorderRadius.circular(99),
+                              border: Border.all(
+                                  color: a.$4.fill.withValues(alpha: 0.45)),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(a.$1, size: 16, color: a.$4.ink),
+                                const SizedBox(width: 6),
+                                Text(a.$2,
+                                    style: AppTypography.labelMedium(
+                                            color: a.$4.ink)
+                                        .copyWith(fontWeight: FontWeight.w600)),
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),

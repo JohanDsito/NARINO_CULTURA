@@ -28,7 +28,12 @@ class NotificationFilterChip extends StatelessWidget {
       child: NcPressable(
         onTap: onTap,
         pressedScale: 0.94,
-        child: AnimatedContainer(
+        // RNF09: el área que se toca mide al menos 48 de alto; el chip se ve igual, centrado en ella
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Align(
+            widthFactor: 1,
+            child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
           decoration: BoxDecoration(
@@ -40,6 +45,8 @@ class NotificationFilterChip extends StatelessWidget {
               style: AppTypography.labelMedium(
                       color: selected ? a.onFill : nc.textPrimary)
                   .copyWith(fontWeight: FontWeight.w600)),
+            ),
+          ),
         ),
       ),
     );
