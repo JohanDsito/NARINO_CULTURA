@@ -231,6 +231,25 @@ void main() {
       expect(n, 1);
     });
 
+    testWidgets('ZoomButton: TalkBack anuncia qué hace y el doble toque abre el zoom',
+        (tester) async {
+      final semantica = tester.ensureSemantics();
+      var n = 0;
+      await tester
+          .pumpWidget(covbApp(Scaffold(body: ZoomButton(onTap: () => n++))));
+      expect(
+        tester.getSemantics(find.byType(ZoomButton)),
+        matchesSemantics(
+          label: 'Ver la imagen en pantalla completa',
+          isButton: true,
+          hasTapAction: true,
+        ),
+      );
+      tester.semantics.tap(find.semantics.byLabel('Ver la imagen en pantalla completa'));
+      expect(n, 1);
+      semantica.dispose();
+    });
+
     testWidgets('ZoomButton responde al toque', (tester) async {
       var n = 0;
       await tester
@@ -263,6 +282,26 @@ void main() {
       expect(find.byType(PageDots), findsNothing);
       await tester.tap(find.byType(ZoomButton));
       expect(zoom, 1);
+    });
+
+    testWidgets('para TalkBack la imagen es una imagen con el título, no un botón sin nombre',
+        (tester) async {
+      final semantica = tester.ensureSemantics();
+      await tester.pumpWidget(app(
+        _obra(imagenes: const ['http://localhost/a.png']),
+      ));
+      expect(find.bySemanticsLabel('Imagen de «Máscara»'), findsOneWidget);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Imagen de «Máscara»')),
+        matchesSemantics(label: 'Imagen de «Máscara»', isImage: true),
+      );
+
+      await tester.pumpWidget(app(_obra()));
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('«Máscara» no tiene imágenes')),
+        matchesSemantics(label: '«Máscara» no tiene imágenes'),
+      );
+      semantica.dispose();
     });
 
     testWidgets('con varias imágenes muestra los puntos de página',

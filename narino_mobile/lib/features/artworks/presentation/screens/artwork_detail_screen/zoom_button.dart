@@ -9,6 +9,18 @@ class ZoomButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // TalkBack anuncia qué hace: el texto visible «Ver» solo no lo dice (MO-ACC-02)
+    return Semantics(
+      container: true,
+      button: true,
+      label: 'Ver la imagen en pantalla completa',
+      onTap: onTap,
+      excludeSemantics: true,
+      child: _boton(),
+    );
+  }
+
+  Widget _boton() {
     return Material(
       color: Colors.black54,
       borderRadius: BorderRadius.circular(99),
