@@ -44,3 +44,13 @@ la de V-0021 y V-0022.
 
 ## C: la tomo (2026-12-01)
 - La tomo ahora, en `feature/liquidaciones` desde `develop`, mientras reviso #481 y #482.
+
+## C: avance (2026-12-01)
+- **`feature/liquidaciones` está publicada, todavía sin PR.** Backend, web y app hechos, cada uno al 100 %:
+  - backend: 1310 pruebas;
+  - web: 1113 pruebas;
+  - app: 2358 pruebas.
+- **Falta:**
+  - el texto de la política de privacidad sobre los datos de pago. Espero el OK de Valery, que tiene cambios sin subir en esos archivos;
+  - el e2e de la compra pagada → liquidación → «Marcar pagada». Lo hace Codex en `test/e2e-liquidaciones` (C-0003), y yo lo integro;
+  - el PR.
