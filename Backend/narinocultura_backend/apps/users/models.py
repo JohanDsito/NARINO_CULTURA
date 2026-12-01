@@ -7,6 +7,7 @@ from django.db import models
 from django.utils import timezone
 
 from apps.users.managers import UserManager
+from utils.media import UPLOAD_PATH_MAX_LENGTH, UniqueUploadPath
 from utils.models import TimeStampedUUIDModel
 
 
@@ -25,7 +26,10 @@ class User(TimeStampedUUIDModel, AbstractBaseUser, PermissionsMixin):
     is_verified = models.BooleanField(default=False)
     is_staff = models.BooleanField(default=False)
     phone = models.CharField(max_length=30, blank=True)
-    avatar = models.ImageField(upload_to="avatars/", blank=True, null=True)
+    avatar = models.ImageField(
+        upload_to=UniqueUploadPath("avatars"), max_length=UPLOAD_PATH_MAX_LENGTH,
+        blank=True, null=True,
+    )
     # Constancia del consentimiento (Ley 1581 de 2012): versión de la política que aceptó al registrarse y cuándo.
     # Las cuentas anteriores a este registro (y las creadas por un administrador) quedan en blanco / NULL.
     # default + db_default: los INSERT del contenedor anterior (que no conoce este campo) no fallan en un despliegue

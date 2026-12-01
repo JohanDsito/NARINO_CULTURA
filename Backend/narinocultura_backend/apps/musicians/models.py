@@ -3,6 +3,7 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils.text import slugify
 
+from utils.media import UPLOAD_PATH_MAX_LENGTH, UniqueUploadPath
 from utils.models import TimeStampedUUIDModel
 from utils.storage import video_storage
 
@@ -75,7 +76,10 @@ class MusicianProfile(TimeStampedUUIDModel):
     phone = models.CharField(max_length=30, blank=True)
 
     # Imagen
-    profile_image = models.FileField(upload_to="musicians/profiles/", blank=True)
+    profile_image = models.FileField(
+        upload_to=UniqueUploadPath("musicians/profiles"), max_length=UPLOAD_PATH_MAX_LENGTH,
+        blank=True,
+    )
 
     # Estado y métricas
     is_verified = models.BooleanField(default=False)
@@ -127,8 +131,14 @@ class MusicalWork(TimeStampedUUIDModel):
     youtube_url = models.URLField(blank=True)
     soundcloud_embed = models.URLField(blank=True)
     spotify_track_url = models.URLField(blank=True)
-    audio_file = models.FileField(upload_to="musicians/audio/", storage=audio_storage, blank=True)
-    thumbnail = models.FileField(upload_to="musicians/thumbnails/", blank=True)
+    audio_file = models.FileField(
+        upload_to=UniqueUploadPath("musicians/audio"), max_length=UPLOAD_PATH_MAX_LENGTH,
+        storage=audio_storage, blank=True,
+    )
+    thumbnail = models.FileField(
+        upload_to=UniqueUploadPath("musicians/thumbnails"), max_length=UPLOAD_PATH_MAX_LENGTH,
+        blank=True,
+    )
     description = models.TextField(blank=True)
     release_date = models.DateField(null=True, blank=True)
     views_count = models.PositiveIntegerField(default=0)
