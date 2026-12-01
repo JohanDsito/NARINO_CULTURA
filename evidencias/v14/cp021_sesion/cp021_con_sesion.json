@@ -1,0 +1,223 @@
+{
+  "resultados": [
+    {
+      "rol": "administrador",
+      "ruta": "/admin/artworks",
+      "errores": 3,
+      "detalle": [
+        "CSS: Parse Error. [ore) * 0.05 + 1;--y:translateY]",
+        "CSS: Parse Error. [ var(--scale)));height:var(--f]",
+        "CSS: Parse Error. [t-toast-height)}[data-sonner-t]"
+      ]
+    },
+    {
+      "rol": "administrador",
+      "ruta": "/admin/auctions",
+      "errores": 3,
+      "detalle": [
+        "CSS: Parse Error. [ore) * 0.05 + 1;--y:translateY]",
+        "CSS: Parse Error. [ var(--scale)));height:var(--f]",
+        "CSS: Parse Error. [t-toast-height)}[data-sonner-t]"
+      ]
+    },
+    {
+      "rol": "administrador",
+      "ruta": "/admin/dashboard",
+      "errores": 4,
+      "detalle": [
+        "CSS: Parse Error. [ore) * 0.05 + 1;--y:translateY]",
+        "CSS: Parse Error. [ var(--scale)));height:var(--f]",
+        "CSS: Parse Error. [t-toast-height)}[data-sonner-t]",
+        "The heading “h3” (with computed level 3) follows the heading “h1” (with computed level 1), skipping 1 heading level. [een pb-3\"><h3 class=\"font-bold flex items-center gap-2 text-base\"><svg x]"
+      ]
+    },
+    {
+      "rol": "administrador",
+      "ruta": "/admin/events",
+      "errores": 3,
+      "detalle": [
+        "CSS: Parse Error. [ore) * 0.05 + 1;--y:translateY]",
+        "CSS: Parse Error. [ var(--scale)));height:var(--f]",
+        "CSS: Parse Error. [t-toast-height)}[data-sonner-t]"
+      ]
+    },
+    {
+      "rol": "administrador",
+      "ruta": "/admin/notifications",
+      "errores": 3,
+      "detalle": [
+        "CSS: Parse Error. [ore) * 0.05 + 1;--y:translateY]",
+        "CSS: Parse Error. [ var(--scale)));height:var(--f]",
+        "CSS: Parse Error. [t-toast-height)}[data-sonner-t]"
+      ]
+    },
+    {
+      "rol": "administrador",
+      "ruta": "/admin/transactions",
+      "errores": 3,
+      "detalle": [
+        "CSS: Parse Error. [ore) * 0.05 + 1;--y:translateY]",
+        "CSS: Parse Error. [ var(--scale)));height:var(--f]",
+        "CSS: Parse Error. [t-toast-height)}[data-sonner-t]"
+      ]
+    },
+    {
+      "rol": "administrador",
+      "ruta": "/admin/users",
+      "errores": 3,
+      "detalle": [
+        "CSS: Parse Error. [ore) * 0.05 + 1;--y:translateY]",
+        "CSS: Parse Error. [ var(--scale)));height:var(--f]",
+        "CSS: Parse Error. [t-toast-height)}[data-sonner-t]"
+      ]
+    },
+    {
+      "rol": "artista",
+      "ruta": "/auctions/new",
+      "errores": 3,
+      "detalle": [
+        "CSS: Parse Error. [ore) * 0.05 + 1;--y:translateY]",
+        "CSS: Parse Error. [ var(--scale)));height:var(--f]",
+        "CSS: Parse Error. [t-toast-height)}[data-sonner-t]"
+      ]
+    },
+    {
+      "rol": "artista",
+      "ruta": "/dashboard",
+      "errores": 4,
+      "detalle": [
+        "CSS: Parse Error. [ore) * 0.05 + 1;--y:translateY]",
+        "CSS: Parse Error. [ var(--scale)));height:var(--f]",
+        "CSS: Parse Error. [t-toast-height)}[data-sonner-t]",
+        "The heading “h3” (with computed level 3) follows the heading “h1” (with computed level 1), skipping 1 heading level. [/div><div><h3 class=\"font-semibold text-text-primary\">Artesa]"
+      ]
+    },
+    {
+      "rol": "artista",
+      "ruta": "/dashboard/analytics",
+      "errores": 4,
+      "detalle": [
+        "CSS: Parse Error. [ore) * 0.05 + 1;--y:translateY]",
+        "CSS: Parse Error. [ var(--scale)));height:var(--f]",
+        "CSS: Parse Error. [t-toast-height)}[data-sonner-t]",
+        "The heading “h3” (with computed level 3) follows the heading “h1” (with computed level 1), skipping 1 heading level. [-1.5 p-6\"><h3 class=\"font-bold font-body text-base text-text-primary\">Ingres]"
+      ]
+    },
+    {
+      "rol": "artista",
+      "ruta": "/dashboard/artworks",
+      "errores": 3,
+      "detalle": [
+        "CSS: Parse Error. [ore) * 0.05 + 1;--y:translateY]",
+        "CSS: Parse Error. [ var(--scale)));height:var(--f]",
+        "CSS: Parse Error. [t-toast-height)}[data-sonner-t]"
+      ]
+    },
+    {
+      "rol": "artista",
+      "ruta": "/dashboard/artworks/new",
+      "errores": 4,
+      "detalle": [
+        "CSS: Parse Error. [ore) * 0.05 + 1;--y:translateY]",
+        "CSS: Parse Error. [ var(--scale)));height:var(--f]",
+        "CSS: Parse Error. [t-toast-height)}[data-sonner-t]",
+        "The heading “h3” (with computed level 3) follows the heading “h1” (with computed level 1), skipping 1 heading level. [-1.5 p-6\"><h3 class=\"font-bold flex items-center gap-2 text-lg\"><svg x]"
+      ]
+    },
+    {
+      "rol": "artista",
+      "ruta": "/dashboard/events/new",
+      "errores": 4,
+      "detalle": [
+        "CSS: Parse Error. [ore) * 0.05 + 1;--y:translateY]",
+        "CSS: Parse Error. [ var(--scale)));height:var(--f]",
+        "CSS: Parse Error. [t-toast-height)}[data-sonner-t]",
+        "The heading “h3” (with computed level 3) follows the heading “h1” (with computed level 1), skipping 1 heading level. [-1.5 p-6\"><h3 class=\"font-bold flex items-center gap-2 text-lg\"><svg x]"
+      ]
+    },
+    {
+      "rol": "artista",
+      "ruta": "/dashboard/portfolio",
+      "errores": 3,
+      "detalle": [
+        "CSS: Parse Error. [ore) * 0.05 + 1;--y:translateY]",
+        "CSS: Parse Error. [ var(--scale)));height:var(--f]",
+        "CSS: Parse Error. [t-toast-height)}[data-sonner-t]"
+      ]
+    },
+    {
+      "rol": "artista",
+      "ruta": "/dashboard/profile",
+      "errores": 4,
+      "detalle": [
+        "CSS: Parse Error. [ore) * 0.05 + 1;--y:translateY]",
+        "CSS: Parse Error. [ var(--scale)));height:var(--f]",
+        "CSS: Parse Error. [t-toast-height)}[data-sonner-t]",
+        "The heading “h3” (with computed level 3) follows the heading “h1” (with computed level 1), skipping 1 heading level. [-1.5 p-6\"><h3 class=\"font-bold flex items-center gap-2 text-lg\"><svg x]"
+      ]
+    },
+    {
+      "rol": "artista",
+      "ruta": "/dashboard/sales",
+      "errores": 4,
+      "detalle": [
+        "CSS: Parse Error. [ore) * 0.05 + 1;--y:translateY]",
+        "CSS: Parse Error. [ var(--scale)));height:var(--f]",
+        "CSS: Parse Error. [t-toast-height)}[data-sonner-t]",
+        "The heading “h3” (with computed level 3) follows the heading “h1” (with computed level 1), skipping 1 heading level. [-1.5 p-6\"><h3 class=\"font-bold font-body text-base text-text-primary\">Ingres]"
+      ]
+    },
+    {
+      "rol": "comprador",
+      "ruta": "/auctions/history",
+      "errores": 4,
+      "detalle": [
+        "CSS: Parse Error. [ore) * 0.05 + 1;--y:translateY]",
+        "CSS: Parse Error. [ var(--scale)));height:var(--f]",
+        "CSS: Parse Error. [t-toast-height)}[data-sonner-t]",
+        "Every active “role=tab” element must have a corresponding “role=tabpanel” element. [r-border\"><button type=\"button\" role=\"tab\" aria-selected=\"true\" class=\"px-4 py-2]"
+      ]
+    },
+    {
+      "rol": "comprador",
+      "ruta": "/favorites",
+      "errores": 3,
+      "detalle": [
+        "CSS: Parse Error. [ore) * 0.05 + 1;--y:translateY]",
+        "CSS: Parse Error. [ var(--scale)));height:var(--f]",
+        "CSS: Parse Error. [t-toast-height)}[data-sonner-t]"
+      ]
+    },
+    {
+      "rol": "comprador",
+      "ruta": "/notifications",
+      "errores": 4,
+      "detalle": [
+        "CSS: Parse Error. [ore) * 0.05 + 1;--y:translateY]",
+        "CSS: Parse Error. [ var(--scale)));height:var(--f]",
+        "CSS: Parse Error. [t-toast-height)}[data-sonner-t]",
+        "Every active “role=tab” element must have a corresponding “role=tabpanel” element. [ex gap-2\"><button type=\"button\" role=\"tab\" aria-selected=\"true\" class=\"rounded-t]"
+      ]
+    },
+    {
+      "rol": "comprador",
+      "ruta": "/orders",
+      "errores": 3,
+      "detalle": [
+        "CSS: Parse Error. [ore) * 0.05 + 1;--y:translateY]",
+        "CSS: Parse Error. [ var(--scale)));height:var(--f]",
+        "CSS: Parse Error. [t-toast-height)}[data-sonner-t]"
+      ]
+    },
+    {
+      "rol": "comprador",
+      "ruta": "/profile",
+      "errores": 3,
+      "detalle": [
+        "CSS: Parse Error. [ore) * 0.05 + 1;--y:translateY]",
+        "CSS: Parse Error. [ var(--scale)));height:var(--f]",
+        "CSS: Parse Error. [t-toast-height)}[data-sonner-t]"
+      ]
+    }
+  ]
+}
