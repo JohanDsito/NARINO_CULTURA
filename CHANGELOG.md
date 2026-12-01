@@ -5,6 +5,20 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+## [1.8.4] — 2026-12-01
+
+Hotfix del backend: subir una foto con un nombre de archivo largo respondía 500. Una migración por app que solo
+amplía columnas.
+
+### Correcciones
+
+- **Fotos y archivos con nombres largos.** La foto de perfil de un músico llamada como las guarda el teléfono
+  («WhatsApp Image 2026-11-30 at 7.36.12 PM (1).jpeg») hacía pasar la ruta de los 100 caracteres de la columna y
+  PostgreSQL rechazaba el guardado (`PATCH /musicians/<slug>/` → 500). Ahora todos los archivos subidos (fotos de
+  perfil de artistas, músicos y usuarios, obras y su galería, portafolio, afiches, audio y miniaturas) se guardan
+  como `<carpeta>/<uuid>.<extensión>`, sin el nombre original, y la columna admite 255 caracteres. Los archivos ya
+  subidos no cambian.
+
 ## [1.8.3] — 2026-12-01
 
 Accesibilidad (RNF09) en las 12 pantallas principales de la app y en la web: más contraste en tema claro, áreas

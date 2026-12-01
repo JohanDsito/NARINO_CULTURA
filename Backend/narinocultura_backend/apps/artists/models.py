@@ -2,6 +2,7 @@ from django.conf import settings
 from django.db import models
 from django.utils.text import slugify
 
+from utils.media import UPLOAD_PATH_MAX_LENGTH, UniqueUploadPath
 from utils.models import TimeStampedUUIDModel
 from utils.storage import video_storage
 
@@ -32,7 +33,10 @@ class ArtistProfile(TimeStampedUUIDModel):
     instagram_url = models.URLField(blank=True)
     facebook_url = models.URLField(blank=True)
     tiktok_url = models.URLField(blank=True)
-    profile_image = models.FileField(upload_to="artists/profiles/", blank=True)
+    profile_image = models.FileField(
+        upload_to=UniqueUploadPath("artists/profiles"), max_length=UPLOAD_PATH_MAX_LENGTH,
+        blank=True,
+    )
     followers_count = models.PositiveIntegerField(default=0)
     is_public = models.BooleanField(default=True)
 
@@ -85,8 +89,14 @@ class PortfolioItem(TimeStampedUUIDModel):
 
     artist = models.ForeignKey(ArtistProfile, on_delete=models.CASCADE, related_name="portfolio_items")
     kind = models.CharField(max_length=10, choices=Kind.choices)
-    image = models.FileField(upload_to="artists/portfolio/images/", blank=True)
-    video = models.FileField(upload_to="artists/portfolio/videos/", storage=video_storage, blank=True)
+    image = models.FileField(
+        upload_to=UniqueUploadPath("artists/portfolio/images"), max_length=UPLOAD_PATH_MAX_LENGTH,
+        blank=True,
+    )
+    video = models.FileField(
+        upload_to=UniqueUploadPath("artists/portfolio/videos"), max_length=UPLOAD_PATH_MAX_LENGTH,
+        storage=video_storage, blank=True,
+    )
     title = models.CharField(max_length=120)
     description = models.TextField(max_length=1000, blank=True)
     position = models.PositiveIntegerField(default=0)
