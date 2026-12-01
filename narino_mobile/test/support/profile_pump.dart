@@ -13,6 +13,7 @@ Future<GoRouter> pumpProfileRouted(
   String initialLocation = '/',
   List<RouteBase> extraRoutes = const [],
   Size size = const Size(800, 1800),
+  ThemeData? theme,
 }) async {
   // Pantalla alta: las listas perezosas construyen todo su contenido.
   tester.view.physicalSize = size;
@@ -34,6 +35,7 @@ Future<GoRouter> pumpProfileRouted(
     ProviderScope(
       overrides: overrides,
       child: MaterialApp.router(
+        theme: theme,
         routerConfig: router,
         // Sin animaciones: las animaciones infinitas (el brillo de los
         // esqueletos de carga) impedirían que pumpAndSettle termine.
