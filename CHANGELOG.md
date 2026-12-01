@@ -24,6 +24,13 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
   - El checkout lleva `redirect-url`, que es `/payment/pending/<orden>` de la web. Android la abre en la app (App Link verificado con `.well-known/assetlinks.json`), y la app espera la confirmación y muestra el resultado.
   - Sin la app, la web muestra la misma página.
 - **Pruebas por medio de pago (#479).** Tarjeta, PSE, Nequi y botón Bancolombia, con cada estado del webhook, en compra directa y en subasta. El e2e también cubre un pago rechazado que devuelve la obra al carrito.
+- **Pagos a los artistas (#480).**
+  - El comprador le paga todo a la plataforma. Al aprobarse el pago (compra directa u orden de subasta), queda una **liquidación** por artista y orden, con el valor bruto, la comisión de la plataforma (`PLATFORM_COMMISSION_PERCENT`, por defecto 0) y el neto.
+  - Un webhook repetido no la duplica. Si el pago se reembolsa antes de transferirle al artista, queda anulada.
+  - **«Datos de pago»:** el artista registra el titular, su documento y una cuenta bancaria o un Nequi, en la web y en la app. Solo él y un administrador los ven completos; en «Mis pagos» la cuenta va enmascarada.
+  - **«Mis pagos»:** lo que falta por pagarle, lo ya pagado y cada liquidación, en la web y en la app.
+  - **«Pagos a artistas»:** el administrador registra cada transferencia en la web, con su fecha y su referencia. El artista recibe el aviso «Te pagamos una venta» en la bandeja y por correo.
+  - Las migraciones solo agregan tablas.
 - **Todos los archivos que se suben se validan con la misma regla (#478).**
   - El formato se reconoce por los primeros bytes del archivo, no por la extensión. Cada campo tiene su tope y su mensaje:
 
