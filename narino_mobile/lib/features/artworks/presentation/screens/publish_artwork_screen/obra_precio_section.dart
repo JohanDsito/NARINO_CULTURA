@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/theme/nc_theme.dart';
 import '../../../../../shared/widgets/design/design.dart';
+import '../../../../../core/constants/limites.dart';
 
 /// "Precio": a la venta (con precio) o solo exhibición.
 class ObraPrecioSection extends StatelessWidget {
@@ -67,10 +68,9 @@ class ObraPrecioSection extends StatelessWidget {
               if (!aLaVenta) return null;
               final n = double.tryParse(v?.trim() ?? '');
               if (n == null || n <= 0) return 'Escribe un precio mayor que 0';
-              // El backend guarda el precio con 10 dígitos enteros (max_digits=12, decimal_places=2): más
-              // que eso lo rechazaría al guardar. Mismo texto que la web (PRECIO_OBRA en labels.ts).
-              if (n > 9999999999) {
-                return r'El precio no puede pasar de $9.999.999.999';
+              // Más de 10 dígitos enteros el backend lo rechazaría al guardar (mismo texto que la web).
+              if (n > Limites.montoMaximo) {
+                return Limites.mensajePrecioObraMaximo;
               }
               return null;
             },

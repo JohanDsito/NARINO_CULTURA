@@ -20,6 +20,8 @@ import '../../../../support/profile_fake_image_picker.dart';
 import '../../../../support/profile_fake_notifier.dart';
 import '../../../../support/profile_mock_repository.dart';
 import '../../../../support/profile_pump.dart';
+import 'package:narino_cultura/core/constants/limites.dart';
+import '../../../../support/largo_campo.dart';
 
 class _MockMusicians extends Mock implements MusicianRepository {}
 
@@ -151,6 +153,13 @@ void main() {
     await tester.tap(find.text('Guardar cambios'));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('MO-EXP-02: editar perfil corta en los mismos límites que la web', (tester) async {
+    await abrir(tester);
+    expect(largoDelCampo(tester, 'Nombre artístico'), Limites.nombreArtistico);
+    expect(largoDelCampo(tester, 'Municipio (opcional)'), Limites.municipio);
+    expect(largoDelCampo(tester, 'Biografía (opcional)'), Limites.biografia);
+  });
 
   group('carga inicial', () {
     testWidgets('rellena el formulario con los datos del perfil',

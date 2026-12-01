@@ -15,6 +15,8 @@ import '../../../support/cobd_eventos.dart';
 import '../../../support/cobd_harness.dart';
 import '../../../support/desmontable.dart';
 import '../../../support/profile_fake_image_picker.dart';
+import 'package:narino_cultura/core/constants/limites.dart';
+import '../../../support/largo_campo.dart';
 
 void main() {
   late CobdRepoEventos repo;
@@ -56,6 +58,14 @@ void main() {
   }
 
   setUp(() => repo = CobdRepoEventos());
+
+  testWidgets('MO-EXP-02: publicar evento corta en los mismos límites que la web', (tester) async {
+    await abrir(tester);
+    expect(largoDelCampo(tester, 'Nombre del evento'), Limites.nombreEvento);
+    expect(largoDelCampo(tester, 'Lugar'), Limites.lugarEvento);
+    expect(largoDelCampo(tester, 'Descripción (opcional)'), Limites.descripcionEvento);
+    expect(largoDelCampo(tester, 'Enlace para comprar entradas'), Limites.enlaceEntradas);
+  });
 
   testWidgets('un artista ve que su evento quedará como borrador',
       (tester) async {

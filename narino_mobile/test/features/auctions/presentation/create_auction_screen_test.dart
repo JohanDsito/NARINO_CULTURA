@@ -169,6 +169,40 @@ void main() {
   });
 
   group('envío', () {
+    testWidgets(
+        'MO-EXP-02: 10.000.000.000 de precio base avisa con el texto de la web y no llama; 9.999.999.999 sí crea',
+        (tester) async {
+      when(() => repo.createAuction(
+            obraId: any(named: 'obraId'),
+            precioBase: any(named: 'precioBase'),
+            duracionDias: any(named: 'duracionDias'),
+            fechaInicio: any(named: 'fechaInicio'),
+          )).thenAnswer((_) async => aucModel(id: 'nueva'));
+      await abrir(tester, lista: [aucArtwork(id: 'obra-7', titulo: 'Cóndor')]);
+      await tester.tap(find.text('Cóndor'));
+
+      await tester.enterText(campoPrecio(), '10000000000');
+      await enviar(tester);
+      expect(find.text(r'El precio base no puede pasar de $9.999.999.999.'),
+          findsOneWidget);
+      verifyNever(() => repo.createAuction(
+            obraId: any(named: 'obraId'),
+            precioBase: any(named: 'precioBase'),
+            duracionDias: any(named: 'duracionDias'),
+            fechaInicio: any(named: 'fechaInicio'),
+          ));
+
+      await tester.enterText(campoPrecio(), '9999999999');
+      await enviar(tester);
+      final captured = verify(() => repo.createAuction(
+            obraId: any(named: 'obraId'),
+            precioBase: captureAny(named: 'precioBase'),
+            duracionDias: any(named: 'duracionDias'),
+            fechaInicio: any(named: 'fechaInicio'),
+          )).captured;
+      expect(captured, [9999999999.0]);
+    });
+
     testWidgets('crea la subasta con los datos elegidos y abre su detalle',
         (tester) async {
       when(() => repo.createAuction(

@@ -12,6 +12,7 @@ import '../widgets/auth_fields.dart';
 import '../widgets/auth_scaffold.dart';
 import 'register_screen/register_rol.dart';
 import 'register_screen/rol_selector.dart';
+import '../../../../core/constants/limites.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -198,11 +199,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.givenName],
                 enabled: !loading,
+                maxLength: Limites.nombres,
                 onChanged: (_) => _clearError('first_name'),
                 onFieldSubmitted: (_) => _lastNameFocus.requestFocus(),
                 decoration: const InputDecoration(
                   labelText: 'Nombre',
                   prefixIcon: Icon(Icons.person_outline_rounded),
+                  counterText: '',
                 ),
                 validator: (v) => _validateNombre(v, 'tu nombre'),
                 forceErrorText: errorDe('first_name'),
@@ -216,11 +219,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.familyName],
                 enabled: !loading,
+                maxLength: Limites.apellidos,
                 onChanged: (_) => _clearError('last_name'),
                 onFieldSubmitted: (_) => _emailFocus.requestFocus(),
                 decoration: const InputDecoration(
                   labelText: 'Apellido',
                   prefixIcon: Icon(Icons.badge_outlined),
+                  counterText: '',
                 ),
                 validator: (v) => _validateNombre(v, 'tu apellido'),
                 forceErrorText: errorDe('last_name'),
@@ -233,11 +238,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.email],
                 enabled: !loading,
+                maxLength: Limites.correo,
                 onChanged: (_) => _clearError('email'),
                 onFieldSubmitted: (_) => _phoneFocus.requestFocus(),
                 decoration: const InputDecoration(
                   labelText: 'Correo electrónico',
                   prefixIcon: Icon(Icons.mail_outline_rounded),
+                  counterText: '',
                 ),
                 validator: _validateEmail,
                 forceErrorText: errorDe('email'),
@@ -250,7 +257,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.telephoneNumber],
                 enabled: !loading,
-                maxLength: 30,
+                maxLength: Limites.telefono,
                 onChanged: (_) => _clearError('phone'),
                 onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
                 decoration: const InputDecoration(

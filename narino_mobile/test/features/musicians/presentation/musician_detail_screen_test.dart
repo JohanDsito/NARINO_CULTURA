@@ -11,6 +11,8 @@ import 'package:narino_cultura/features/musicians/presentation/screens/musician_
 import '../../../support/cobd_canales.dart';
 import '../../../support/cobd_harness.dart';
 import '../../../support/cobd_musicos.dart';
+import 'package:narino_cultura/core/constants/limites.dart';
+import '../../../support/largo_campo.dart';
 
 void main() {
   late CobdRepoMusicos repo;
@@ -283,6 +285,14 @@ void main() {
       await abrir(tester, rol: null);
       await irAResenas(tester);
       expect(find.text('Escribir una reseña'), findsNothing);
+    });
+
+    testWidgets('MO-EXP-02: la reseña corta en los mismos límites que la web', (tester) async {
+      await abrir(tester);
+      await irAResenas(tester);
+      await tester.tap(find.text('Escribir una reseña'));
+      await tester.pumpAndSettle();
+      expect(largoDelCampo(tester, 'Cuéntanos tu experiencia (opcional)'), Limites.resena);
     });
 
     testWidgets('escribir una reseña pide estrellas y la publica',

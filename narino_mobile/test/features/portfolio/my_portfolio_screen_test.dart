@@ -11,6 +11,8 @@ import '../../support/cobd_harness.dart';
 import '../../support/cobd_portafolio.dart';
 import '../../support/desmontable.dart';
 import '../../support/profile_fake_image_picker.dart';
+import 'package:narino_cultura/core/constants/limites.dart';
+import '../../support/largo_campo.dart';
 
 void main() {
   late CobdRepoPortafolio repo;
@@ -90,6 +92,14 @@ void main() {
     await tester.tap(find.text('Reintentar'));
     await tester.pumpAndSettle();
     expect(find.text('Mural del Carnaval'), findsOneWidget);
+  });
+
+  testWidgets('MO-EXP-02: los datos de un elemento del portafolio corta en los mismos límites que la web', (tester) async {
+    installProfileFakeImagePicker(imagePath: '/fotos/retrato.png');
+    await abrir(tester);
+    await agregar(tester, tipo: 'Foto', origen: 'Elegir de la galería');
+    expect(largoDelCampo(tester, 'Título'), Limites.tituloPortafolio);
+    expect(largoDelCampo(tester, 'Descripción (opcional)'), Limites.descripcionPortafolio);
   });
 
   group('agregar', () {

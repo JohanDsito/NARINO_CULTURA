@@ -9,6 +9,7 @@ import '../../../artworks/domain/artwork_model.dart';
 import '../../domain/auction_model.dart';
 import '../providers/auctions_provider.dart';
 import 'create_auction_screen/obra_subasta_opcion.dart';
+import '../../../../core/constants/limites.dart';
 
 const _duraciones = [1, 3, 7, 14, 30];
 const _meses = [
@@ -116,6 +117,11 @@ class _CreateAuctionScreenState extends ConsumerState<CreateAuctionScreen> {
     ];
     if (faltan.isNotEmpty) {
       setState(() => _error = 'Para continuar, ${faltan.join(' y ')}.');
+      return;
+    }
+    // Más de 10 dígitos enteros el backend no lo guarda (mismo texto que la web).
+    if (precio > Limites.montoMaximo) {
+      setState(() => _error = Limites.mensajePrecioBaseMaximo);
       return;
     }
     setState(() {

@@ -11,6 +11,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../../support/cobd_harness.dart';
 import '../../../support/cobd_http_adapter.dart';
+import 'package:narino_cultura/core/constants/limites.dart';
+import '../../../support/largo_campo.dart';
 
 void main() {
   late CobdHttpAdapter http;
@@ -60,6 +62,12 @@ void main() {
       expect(segundosDeDuracion(''), isNull);
       expect(segundosDeDuracion('abc'), isNull);
     });
+  });
+
+  testWidgets('MO-EXP-02: publicar obra musical corta en los mismos límites que la web', (tester) async {
+    await abrir(tester);
+    expect(largoDelCampo(tester, 'Título'), Limites.tituloObraMusical);
+    expect(largoDelCampo(tester, 'Descripción (opcional)'), Limites.descripcionObraMusical);
   });
 
   testWidgets('si se sale mientras publica, no pasa nada', (tester) async {
