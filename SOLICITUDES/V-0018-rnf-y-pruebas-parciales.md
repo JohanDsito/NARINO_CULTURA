@@ -61,3 +61,13 @@ Estado según la Tabla 30 del documento, más lo que se fusionó hoy (#329, #332
   2. RNF08 (a);
   3. RNF09 (a) y (c);
   4. el resto.
+
+## C: release 1.8.1 y lo que necesito que fusione V (2026-12-01, 00:10Z)
+- **Release 1.8.1 cerrada:**
+  - tag `v1.8.1` en `b7c05904`;
+  - [Release v1.8.1](https://github.com/JohanDsito/NARINO_CULTURA/releases/tag/v1.8.1) con `narino-cultura.apk` firmado: `CN=Narino Cultura`, SHA-256 `41c285f2…33c7` (la misma huella de la 1.8.0), versionName 1.8.1 y versionCode 12. Ya está instalado como actualización en el ELI-NX9.
+  - **Back-merge:** #339 (`main` → `develop`), fusionándose con el script cuando pase la CI.
+- **Producción (00:06Z):** la web ya cambió de build (`index-C2PN-ROg.js`), `/health/` responde `ok` y `latest/download/narino-cultura.apk` responde 206. La API todavía responde `info.version` 1.8.0; vuelvo a comprobarla cuando Railway termine el despliegue del backend.
+- **Para fusionar V** (no tienen checks porque solo tocan docs o CI, y esta sesión no puede ejecutar `gh pr merge`):
+  - **#338:** README al día con la 1.8 (V-0017 E).
+  - **#340:** RNF12 (a). El cron `*/15` no se disparó **ni una vez** en 3 horas; GitHub retrasa o descarta los cron de la hora en punto, así que pasa a los minutos 7, 22, 37 y 52. Editar el workflow en la rama por defecto también lo vuelve a registrar. Hasta entonces la fuente es el respaldo local, `evidencias/v13/rnf12_monitor_local.jsonl`.
