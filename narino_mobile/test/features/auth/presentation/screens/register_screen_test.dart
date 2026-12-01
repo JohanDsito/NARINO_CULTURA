@@ -4,6 +4,8 @@ import 'package:narino_cultura/features/auth/presentation/screens/register_scree
 import '../../../../support/test_helpers.dart';
 import 'package:narino_cultura/core/constants/limites.dart';
 import '../../../../support/largo_campo.dart';
+import 'package:flutter/material.dart';
+import '../../../../support/pautas_accesibilidad.dart';
 
 void main() {
   setUpAll(ensureApiClientInitialized);
@@ -29,5 +31,13 @@ void main() {
     expect(find.text('Apellido'), findsOneWidget);
     expect(find.text('Correo electrónico'), findsOneWidget);
     expect(find.text('Teléfono (opcional)'), findsOneWidget);
+  });
+
+  // RNF09 (a)
+  testWidgets('cumple las pautas de accesibilidad en claro y oscuro', (tester) async {
+    await expectPautasAccesibilidad(tester, (tema) async {
+      await tester.pumpWidget(wrap(RegisterScreen(key: UniqueKey()), theme: tema));
+      await tester.pumpAndSettle();
+    });
   });
 }

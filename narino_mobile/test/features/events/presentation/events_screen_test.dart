@@ -8,6 +8,9 @@ import 'package:narino_cultura/features/events/presentation/screens/events_scree
 
 import '../../../support/cobd_eventos.dart';
 import '../../../support/cobd_harness.dart';
+import '../../../support/pautas_accesibilidad.dart';
+import 'package:narino_cultura/shared/widgets/design/design.dart';
+import 'package:narino_cultura/shared/widgets/design/nc_month_calendar/nc_day_cell.dart';
 
 /// Notificador que arranca con "mostrar pasados" apagado.
 class _SinPasados extends EventsNotifier {
@@ -27,11 +30,14 @@ void main() {
   Future<void> abrir(WidgetTester tester,
       {String? rol = 'comprador',
       bool sinPasados = false,
-      double ancho = 390}) async {
+      double ancho = 390,
+      ThemeData? tema}) async {
     cobdPantalla(tester, ancho: ancho);
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(cobdApp(
-      const EventsScreen(),
+      // Sobre el fondo del shell, como la ve la persona (la pantalla es transparente)
+      NcFondoCarnaval(child: EventsScreen(key: UniqueKey())),
+      tema: tema,
       destinos: ['/events/new', '/events/:id'],
       overrides: [
         eventsRepositoryProvider.overrideWithValue(repo),
@@ -304,5 +310,21 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
     expect(repo.consultas.length, greaterThan(antes));
+  });
+
+  // RNF09 (a)
+  testWidgets('cumple las pautas de accesibilidad en claro y oscuro', (tester) async {
+    await expectPautasAccesibilidad(tester, (tema) => abrir(tester, tema: tema));
+  });
+
+  // RNF09 (a): el tamaño de cada día del calendario según el ancho del teléfono
+  testWidgets('cada día mide 48 × 48 en 390 de ancho; en 360 mide 46,9 (el máximo que cabe)', (tester) async {
+    Size dia() => tester.getSize(find.byType(NcDayCell).first);
+    await abrir(tester);
+    expect(dia().width, greaterThanOrEqualTo(48));
+    expect(dia().height, greaterThanOrEqualTo(48));
+    await abrir(tester, ancho: 360);
+    // 360 − 2 × 8 de margen − 2 × 8 de relleno = 328, entre 7 días
+    expect(dia().width, closeTo(328 / 7, 0.1));
   });
 }
