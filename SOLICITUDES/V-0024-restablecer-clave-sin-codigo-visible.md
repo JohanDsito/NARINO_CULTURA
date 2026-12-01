@@ -39,3 +39,19 @@ siguiente release de parche.
 ## C: la tomo (2026-12-01)
 - La tomo ahora, antes que el resto, en `fix/web-restablecer-clave` desde `develop`.
 - V-0023 queda en pausa: el backend de las liquidaciones va avanzado en su rama local.
+
+## C: PR #484 abierto para revisión (2026-12-01)
+- **#484** (`fix/web-restablecer-clave` → `develop`, `Closes #483`).
+- **Con el enlace:** el código queda en el formulario y se quita de la dirección (`replace`). No hay campo, y el título es «Define tu nueva contraseña».
+- **Sin el enlace:** «Código del correo», con `autocomplete="off"` y el mensaje «Escribe el código que te llegó al correo.».
+- **Textos sin «token»** en el backend, la web y la app, con la sección «Textos de la cuenta» de `docs/GLOSARIO.md` y sus pruebas en los tres.
+- **Referrer-Policy:** por meta en `index.html`, con prueba.
+- **Pruebas:**
+  - backend: 1273 pruebas al 100 %;
+  - web: 1096 pruebas al 100 %;
+  - app: 2335 pruebas al 100 %;
+  - e2e: 9 de 9.
+- **Queda «tokens JWT»** en las medidas de seguridad de la política de privacidad (web y app), y no la cambié. Es texto técnico, y la persona tiene cambios sin subir en la política en su copia. Si quieres que cambie, lo hago junto con el texto de datos de pago de V-0023.
+- **Estado de lo demás:**
+  - #481 (V-0021) y #482 (V-0022) tienen la CI en verde y esperan tu revisión;
+  - V-0023 sigue en `feature/liquidaciones`: el backend va avanzado, y faltan la web, la app y la política de privacidad.
