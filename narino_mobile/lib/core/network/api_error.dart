@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 
 /// Traduce los errores de red y HTTP a mensajes para el usuario.
@@ -20,6 +22,11 @@ abstract final class ApiError {
   static const demasiadosIntentos =
       'Hiciste demasiados intentos. Espera unos minutos e intenta de nuevo.';
   static const inesperado = 'Ocurrió un error inesperado. Intenta de nuevo.';
+  /// MO-SEG-03: el certificado del servidor no es de confianza (p. ej., una red pública que intercepta el tráfico).
+  /// La app no se conecta, y lo dice sin detalles técnicos.
+  static const conexionNoSegura =
+      'No pudimos conectarnos de forma segura. Si estás en una red pública, '
+      'prueba con otra red o con tus datos móviles.';
 
   /// Mensajes más largos que esto no se muestran: no son mensajes para personas.
   static const _maxLength = 200;
@@ -48,6 +55,11 @@ abstract final class ApiError {
         return tiempoAgotado;
       case DioExceptionType.connectionError:
         return sinConexion;
+      case DioExceptionType.badCertificate:
+        return conexionNoSegura;
+      // Sin validador propio, Dio entrega el fallo del TLS (HandshakeException) como `unknown`.
+      case DioExceptionType.unknown when e.error is TlsException:
+        return conexionNoSegura;
       default:
         break;
     }

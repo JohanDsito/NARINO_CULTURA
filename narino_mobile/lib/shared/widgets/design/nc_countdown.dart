@@ -10,9 +10,12 @@ class NcCountdown extends StatefulWidget {
     required this.target,
     required this.builder,
     this.onFinished,
+    this.ahora = DateTime.now,
   });
 
   final DateTime target;
+  /// Reloj (las pruebas pasan uno propio para no depender de cuánto tarda la máquina).
+  final DateTime Function() ahora;
   final Widget Function(BuildContext context, Duration remaining) builder;
   final VoidCallback? onFinished;
 
@@ -45,7 +48,7 @@ class _NcCountdownState extends State<NcCountdown> {
   Duration _remaining = Duration.zero;
 
   Duration _calc() {
-    final d = widget.target.difference(DateTime.now());
+    final d = widget.target.difference(widget.ahora());
     return d.isNegative ? Duration.zero : d;
   }
 

@@ -29,18 +29,25 @@ void main() {
 
     testWidgets('descuenta con el reloj y avisa una sola vez al llegar a cero',
         (tester) async {
+      // Reloj propio: la prueba no depende de cuánto tarde la máquina en montar el widget (con el reloj real, bajo
+      // carga, el objetivo ya había pasado al montar y nunca avisaba).
       var terminado = 0;
-      final objetivo = DateTime.now().add(const Duration(milliseconds: 1500));
+      var ahora = DateTime(2026, 12, 1, 10);
       await tester.pumpWidget(_app(NcCountdown(
-        target: objetivo,
+        target: ahora.add(const Duration(milliseconds: 1500)),
+        ahora: () => ahora,
         onFinished: () => terminado++,
         builder: (_, r) => Text('quedan ${r.inSeconds}'),
       )));
-      expect(find.textContaining('quedan'), findsOneWidget);
+      expect(find.text('quedan 1'), findsOneWidget);
       expect(terminado, 0);
-      // El contador usa DateTime.now() (no el reloj simulado): se espera de verdad.
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 1700)));
+
+      ahora = ahora.add(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('quedan 0'), findsOneWidget); // quedan 500 ms
+      expect(terminado, 0);
+
+      ahora = ahora.add(const Duration(seconds: 1));
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('quedan 0'), findsOneWidget);
       expect(terminado, 1);

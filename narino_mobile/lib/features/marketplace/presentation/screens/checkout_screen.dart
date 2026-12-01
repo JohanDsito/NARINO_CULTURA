@@ -14,6 +14,9 @@ import 'checkout_screen/checkout_linea.dart';
 /// consultar (la persona puede volver a verificar manualmente).
 const _kMaxEspera = Duration(minutes: 10);
 
+/// Por debajo de este alto (un teléfono en horizontal), el botón de pagar no va fijo abajo.
+const _altoMinimoBarraFija = 500.0;
+
 class CheckoutScreen extends ConsumerStatefulWidget {
   const CheckoutScreen({
     super.key,
@@ -116,6 +119,24 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   Widget build(BuildContext context) {
     final nc = context.nc;
     final orderAsync = ref.watch(orderDetailProvider(widget.orderId));
+    // MO-EXP-03: en un teléfono en horizontal queda poco alto. Ahí el botón va al final del contenido, que se
+    // desplaza, en vez de fijo abajo, y el resumen con el total no queda tapado.
+    final compacta = MediaQuery.sizeOf(context).height < _altoMinimoBarraFija;
+    final order = orderAsync.valueOrNull;
+    final boton = order == null
+        ? null
+        : _esperando
+            ? NcSecondaryButton(
+                label: 'Volver a abrir Wompi',
+                icon: Icons.open_in_new_rounded,
+                onPressed: _abrirWompi,
+              )
+            : NcPrimaryButton(
+                label: 'Pagar ${formatCOP(order.total)}',
+                icon: Icons.credit_card_rounded,
+                loading: _submitting,
+                onPressed: order.items.isEmpty ? null : _pay,
+              );
 
     return Scaffold(
       appBar: AppBar(title: const Text('Pagar')),
@@ -183,27 +204,16 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               message: 'Pago seguro con Wompi. Tus datos de tarjeta nunca se '
                   'guardan en Nariño Cultura.',
             ),
+            if (compacta && boton != null) ...[
+              const SizedBox(height: 16),
+              boton,
+            ],
           ],
         ),
       ),
-      bottomNavigationBar: orderAsync.valueOrNull == null
+      bottomNavigationBar: boton == null || compacta
           ? null
-          : NcGlassBottomBar(
-              child: _esperando
-                  ? NcSecondaryButton(
-                      label: 'Volver a abrir Wompi',
-                      icon: Icons.open_in_new_rounded,
-                      onPressed: _abrirWompi,
-                    )
-                  : NcPrimaryButton(
-                      label:
-                          'Pagar ${formatCOP(orderAsync.valueOrNull!.total)}',
-                      icon: Icons.credit_card_rounded,
-                      loading: _submitting,
-                      onPressed:
-                          orderAsync.valueOrNull!.items.isEmpty ? null : _pay,
-                    ),
-            ),
+          : NcGlassBottomBar(child: boton),
     );
   }
 }
