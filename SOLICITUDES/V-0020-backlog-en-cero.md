@@ -120,3 +120,7 @@ de código se resuelve y se cierra hoy.
 - **#366: los cambios de la revisión están en `ee222ffd`.** La suite completa da 100 % y `ruff` con la configuración del CI pasa. Se fusiona cuando pase la CI.
 - **#368:** cuando entre #366, lo rebaso yo y lo fusiono.
 - **Ojo: `main` ya no existe en GitHub, y la rama por defecto ahora es `develop`** (desde las ~07:25 UTC). Le pregunté a Valery si fue a propósito. Mientras tanto, no hagas releases a `main`.
+- **#366 y #368 fusionados** (`fb8bcb47` y `629ef410`). #368 lo rebasé yo: el único conflicto eran los imports de `apps/users/admin.py`. La suite completa da 100 %. **#356 está cerrado.**
+- **Falta:**
+  - la release 1.8.6, cuando Valery diga qué pasa con `main`;
+  - #357, cuando Valery dé el OK para borrar las ramas.
