@@ -22,7 +22,7 @@ export function ProfileFormCard({
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-lg">
+        <CardTitle nivel={2} className="flex items-center gap-2 text-lg">
           <UserRound size={18} />
           {isEditing ? 'Editar perfil' : 'Crear perfil'}
         </CardTitle>

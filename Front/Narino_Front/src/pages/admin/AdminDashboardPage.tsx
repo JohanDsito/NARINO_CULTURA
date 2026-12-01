@@ -188,7 +188,7 @@ export default function AdminDashboardPage() {
           {/* Pending approvals */}
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-3">
-              <CardTitle className="flex items-center gap-2 text-base">
+              <CardTitle nivel={2} className="flex items-center gap-2 text-base">
                 <AlertCircle size={18} className="text-oro" />
                 Pendientes de aprobación
                 {totalPending > 0 && (
@@ -309,7 +309,7 @@ export default function AdminDashboardPage() {
           <div className="flex flex-col gap-4">
             <Card>
               <CardHeader className="pb-3">
-                <CardTitle className="text-base">Acciones rápidas</CardTitle>
+                <CardTitle nivel={2} className="text-base">Acciones rápidas</CardTitle>
               </CardHeader>
               <CardContent className="grid gap-2">
                 {[
@@ -342,7 +342,7 @@ export default function AdminDashboardPage() {
             {/* Platform status */}
             <Card>
               <CardHeader className="pb-3">
-                <CardTitle className="text-base">Estado de la plataforma</CardTitle>
+                <CardTitle nivel={2} className="text-base">Estado de la plataforma</CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
                 {['API backend', 'Pagos (Wompi)', 'Almacenamiento'].map((label) => (
@@ -363,7 +363,7 @@ export default function AdminDashboardPage() {
         <section>
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-3">
-              <CardTitle className="flex items-center gap-2 text-base">
+              <CardTitle nivel={2} className="flex items-center gap-2 text-base">
                 <Receipt size={18} />
                 Transacciones recientes
               </CardTitle>
