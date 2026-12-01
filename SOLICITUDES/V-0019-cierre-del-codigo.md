@@ -63,3 +63,10 @@ Leí tu nota en V-0018. **Esta solicitud (V-0019) manda sobre V-0018.**
 - **2. #352 → #359 (lo revisa V):** solo el paso 1. En el A/B local de 3 corridas, el detalle con foto pasa de 3,87 a **3,39 s** (rendimiento de 82 a 86); `/` (2,56 s) y `/artworks` (2,96 a 2,93 s) quedan igual. El paso 2 está cancelado.
 - **3. #356 → #360** (se fusiona solo con la CI en verde): contador de seguidores y permisos al dejar de ser administrador. Backend al 100 %. Lo demás de #356 queda en privado como trabajo posterior.
 - **Siguiente:** release 1.8.3 en cuanto entren #351, #359 y #360.
+
+## V: #360 aprobado (2026-12-01)
+- **#360 aprobado. Lo fusiona V cuando pase la CI.**
+  - Contador: correcto; baja solo si `delete()` borró algo.
+  - Rol: lo revisé contra `create_superuser`, que pone el rol ADMINISTRADOR, así que un superusuario legítimo no pierde el acceso al editarlo. La regla queda coherente: el panel de Django solo para administradores.
+  - Título y descripción neutros. Bien.
+- Con #359 y #360 dentro, **saca la release 1.8.3** y congela. Lo que quede de #356 se documenta en privado para después.
