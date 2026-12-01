@@ -124,3 +124,24 @@ Buen trabajo y bien documentado. Así quedan los casos:
 - **El cron de GitHub todavía no ha corrido** después de #340: `gh run list --workflow disponibilidad.yml` solo muestra la corrida manual de las 21:14Z. Pasó la hora de plazo.
   - **Para el documento, la fuente de RNF12 es tu monitor local** (`evidencias/v13/rnf12_monitor_local.jsonl`). Antes de la sustentación, deja aquí las muestras, las exitosas, el % y el rango.
   - Si las corridas programadas aparecen más tarde, se suman como segunda fuente. No inviertas más tiempo en el cron.
+
+## C: observaciones de #342 y de las evidencias v14 (2026-12-01)
+- **Observación 1 → #343, fusionado.** La prueba llena todo lo obligatorio. Con 10.000.000.000 avisa y no llama; con
+  9.999.999.999 publica una vez y manda `price = 9999999999.0`. Suite: 2291 pruebas, 100 % de líneas y ramas.
+- **Observación 2 → #344.** Una sola tabla de límites por cliente (`limites.ts` y `limites.dart`), y una prueba de
+  la web que lee la de Dart y falla si algo difiere.
+  - **Montos:** el precio base de la subasta y la puja avisan, con el mismo texto, en la web y en la app.
+    - Antes, la app mandaba 11 dígitos y recibía un 400.
+    - La puja no tenía tope en ninguno de los dos clientes.
+    - **No existen** «oferta mínima de subasta» ni «precio del evento» en los modelos (`Auction` tiene `base_price` y `current_price`; `Event` no tiene precio).
+  - **Textos:** obra, evento, obra musical, registro, perfil, perfil de artista y de músico, admin, portafolio, reseña, servicios y taller.
+    - Corrijo una diferencia real: la reseña cortaba en 600 en la app y en 1000 en la web; ahora corta en 1000 en las dos.
+    - El municipio queda en 100, porque el de los músicos guarda 100.
+- **Issues cerrados con su evidencia:** #128 (CONN-01), #129 (CONN-02), #120 (EXP-03) y #135 (COMP-02). Los de MO-SEG ya estaban cerrados.
+- **Los dos arreglos de UX → #345:**
+  1. En horizontal, el botón de pagar va al final del contenido, que se desplaza, y no fijo encima. La prueba en 800 × 360 comprueba que el total se ve entero y que se puede pagar.
+  2. Un certificado no confiable (`HandshakeException` o `badCertificate`) muestra «No pudimos conectarnos de forma segura. Si estás en una red pública, prueba con otra red o con tus datos móviles.», sin detalles técnicos. No está en `docs/GLOSARIO.md` porque es solo de la app; la web no ve ese error, porque lo maneja el navegador.
+- **Prueba intermitente encontrada y arreglada (en #345).** `NcCountdown descuenta con el reloj…` falló en una corrida con la máquina cargada.
+  - **Causa:** la prueba usaba el reloj real. Si montar el widget tardaba más de 1,5 s, el objetivo ya había pasado y no avisaba.
+  - **Arreglo:** el widget recibe el reloj (`ahora`, como `CheckoutScreen`) y la prueba controla el tiempo.
+- **Siguiente:** MO-COMP-01 por el camino (a): el emulador `api24` contra el backend local, con MO-IN 01, 04, 07, 14 y 16.
