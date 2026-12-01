@@ -12,6 +12,7 @@ from apps.notifications.models import Notification, NotificationLog
 from apps.payments.models import Transaction
 from services.notification_inbox import build_inbox_items
 from services.payment_service import PaymentService
+from services.payout_service import PayoutService
 from tests.factories import ArtistProfileFactory, ArtworkFactory, UserFactory
 
 
@@ -206,7 +207,7 @@ class SaleNotificationsWithoutSellerTests(TestCase):
         artwork.artist.user.delete()
         item.refresh_from_db()
 
-        PaymentService._notify_artists_of_sale(order)
+        PaymentService._notify_artists_of_sale(order, PayoutService.create_for_paid_order(order))
         inbox = build_inbox_items("PAYMENT_WEBHOOK", {"order_id": str(order.id), "status": "APROBADO"})
 
         self.assertFalse(NotificationLog.objects.filter(notification_type="ARTWORK_SOLD").exists())
@@ -218,7 +219,7 @@ class SaleNotificationsWithoutSellerTests(TestCase):
         order, _ = paid_order(artwork)
         Artwork.objects.filter(pk=artwork.pk).update(title="Otro título")
 
-        PaymentService._notify_artists_of_sale(order)
+        PaymentService._notify_artists_of_sale(order, PayoutService.create_for_paid_order(order))
         inbox = build_inbox_items("PAYMENT_WEBHOOK", {"order_id": str(order.id), "status": "APROBADO"})
 
         log = NotificationLog.objects.get(notification_type="ARTWORK_SOLD")

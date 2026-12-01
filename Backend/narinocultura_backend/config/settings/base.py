@@ -1,4 +1,5 @@
 from datetime import timedelta
+from decimal import Decimal
 from pathlib import Path
 
 from celery.schedules import crontab
@@ -352,6 +353,11 @@ DIRECT_ORDER_PAYMENT_HOURS = config("DIRECT_ORDER_PAYMENT_HOURS", default=2, cas
 
 # Horas que tiene el ganador de una subasta para pagar antes de que la obra se libere
 AUCTION_PAYMENT_HOURS = config("AUCTION_PAYMENT_HOURS", default=48, cast=int)
+
+# Comisión de la plataforma sobre cada venta, en porcentaje (#480). La liquidación de cada artista guarda el valor
+# bruto, la comisión y el neto que se le transfiere. Con 0 (por defecto), el artista recibe todo.
+# Un valor fuera de 0 a 100 lo rechaza la revisión `payments.E001` al arrancar (`apps/payments/checks.py`).
+PLATFORM_COMMISSION_PERCENT = config("PLATFORM_COMMISSION_PERCENT", default="0", cast=Decimal)
 
 # Ventana en la que varias visitas del mismo usuario (o IP) a una obra cuentan como una sola vista
 ARTWORK_VIEW_WINDOW_SECONDS = config("ARTWORK_VIEW_WINDOW_SECONDS", default=3600, cast=int)

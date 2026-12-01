@@ -1,7 +1,9 @@
+import re
+
 from django.db import transaction
 from rest_framework import serializers
 
-from apps.artists.models import ArtistProfile, ArtistService, Follow, PortfolioItem, WorkshopMember
+from apps.artists.models import ArtistProfile, ArtistService, Follow, PayoutAccount, PortfolioItem, WorkshopMember
 from apps.artworks.models import PUBLIC_ARTWORK_STATUSES
 from utils.media import (
     IMAGE_UPLOAD,
@@ -267,3 +269,53 @@ class PortfolioItemSerializer(serializers.ModelSerializer):
         instance.save()
         return instance
 
+
+
+class PayoutAccountSerializer(serializers.ModelSerializer):
+    """Datos de pago del artista (#480): titular, documento y una cuenta bancaria o un Nequi. Al elegir un medio, los
+    datos del otro se borran: así no queda guardado un número que el artista ya no usa."""
+
+    class Meta:
+        model = PayoutAccount
+        fields = (
+            "holder_name",
+            "document_type",
+            "document_number",
+            "method",
+            "bank_name",
+            "account_type",
+            "account_number",
+            "nequi_phone",
+            "updated_at",
+        )
+        read_only_fields = ("updated_at",)
+
+    def validate_holder_name(self, value):
+        value = value.strip()
+        if not value:
+            raise serializers.ValidationError("Escribe el nombre del titular.")
+        return value
+
+    def validate_document_number(self, value):
+        value = value.strip()
+        if not re.fullmatch(r"[0-9A-Za-z-]{5,20}", value):
+            raise serializers.ValidationError("Escribe el número de documento sin espacios ni puntos (5 a 20 caracteres).")
+        return value
+
+    def validate(self, attrs):
+        if attrs["method"] == PayoutAccount.Method.BANCO:
+            errors = {}
+            if not attrs.get("bank_name", "").strip():
+                errors["bank_name"] = "Escribe el banco."
+            if not attrs.get("account_type"):
+                errors["account_type"] = "Elige si la cuenta es de ahorros o corriente."
+            if not re.fullmatch(r"\d{6,20}", attrs.get("account_number", "").strip()):
+                errors["account_number"] = "Escribe el número de cuenta, solo dígitos (6 a 20)."
+            if errors:
+                raise serializers.ValidationError(errors)
+            attrs.update(bank_name=attrs["bank_name"].strip(), account_number=attrs["account_number"].strip(), nequi_phone="")
+        else:
+            if not re.fullmatch(r"3\d{9}", attrs.get("nequi_phone", "").strip()):
+                raise serializers.ValidationError({"nequi_phone": "Escribe el celular de Nequi: 10 dígitos, empieza por 3."})
+            attrs.update(nequi_phone=attrs["nequi_phone"].strip(), bank_name="", account_type="", account_number="")
+        return attrs
