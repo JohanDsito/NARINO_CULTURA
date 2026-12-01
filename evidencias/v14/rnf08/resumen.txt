@@ -1,0 +1,12 @@
+/               n=3 rendimiento  87  accesibilidad 100  CLS 0.000  LCP 2.10 s  TBT 443 ms  FCP 1.86 s
+    corrida 1: 2026-12-01T02:31:06.584Z  rendimiento  85  LCP 2.20 s  CLS 0.000  TBT 479 ms  (lhr-1796092278773.json, Lighthouse 12.1.0)
+    corrida 2: 2026-12-01T02:31:22.761Z  rendimiento  87  LCP 2.10 s  CLS 0.000  TBT 443 ms  (lhr-1796092293518.json, Lighthouse 12.1.0)
+    corrida 3: 2026-12-01T02:31:36.766Z  rendimiento  88  LCP 2.10 s  CLS 0.000  TBT 416 ms  (lhr-1796092307381.json, Lighthouse 12.1.0)
+/artworks       n=3 rendimiento  85  accesibilidad 100  CLS 0.000  LCP 2.35 s  TBT 444 ms  FCP 2.11 s
+    corrida 1: 2026-12-01T02:31:50.804Z  rendimiento  85  LCP 2.33 s  CLS 0.000  TBT 442 ms  (lhr-1796092321861.json, Lighthouse 12.1.0)
+    corrida 2: 2026-12-01T02:32:39.558Z  rendimiento  82  LCP 2.45 s  CLS 0.000  TBT 486 ms  (lhr-1796092371668.json, Lighthouse 12.1.0)
+    corrida 3: 2026-12-01T02:32:54.975Z  rendimiento  86  LCP 2.35 s  CLS 0.000  TBT 444 ms  (lhr-1796092386655.json, Lighthouse 12.1.0)
+/artworks/<id>  n=3 rendimiento  83  accesibilidad 100  CLS 0.000  LCP 3.31 s  TBT 347 ms  FCP 1.94 s
+    corrida 1: 2026-12-01T02:33:10.004Z  rendimiento  81  LCP 3.31 s  CLS 0.000  TBT 414 ms  (lhr-1796092401013.json, Lighthouse 12.1.0)
+    corrida 2: 2026-12-01T02:33:24.412Z  rendimiento  84  LCP 3.30 s  CLS 0.000  TBT 288 ms  (lhr-1796092415356.json, Lighthouse 12.1.0)
+    corrida 3: 2026-12-01T02:33:38.700Z  rendimiento  83  LCP 3.33 s  CLS 0.000  TBT 347 ms  (lhr-1796092431550.json, Lighthouse 12.1.0)
