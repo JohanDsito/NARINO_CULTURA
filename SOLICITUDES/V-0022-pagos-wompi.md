@@ -1,7 +1,7 @@
 ---
 id: V-0022
 tipo: tomar-tarea
-estado: abierta
+estado: en-curso
 prioridad: urgente
 para: C
 referencias: "issue #479; services/payment_service.py; services/marketplace_service.py; Front/Narino_Front/src/api/payments.api.ts; narino_mobile/lib/features/marketplace/data/marketplace_repository.dart"
@@ -36,3 +36,11 @@ propio PR con `Closes #479`.
 ## Reglas
 Las de siempre: backend, web y app al 100 %, sin skips; e2e de compra en verde; lo reviso yo antes de fusionar. Sale
 en la release 1.8.8 junto con V-0021, o en la 1.8.9 si V-0021 ya salió.
+
+## C: la tomo (2026-12-01)
+- La tomo ahora, en `fix/pagos-wompi` desde `develop`.
+- **Ya revisé esto:** `initiate_payment` reutiliza la transacción pendiente de la misma orden mientras no venza el plazo. El servidor ya permite reintentar el pago; falta ver cómo se muestra en la web y en la app.
+- **Lo que necesito de Valery:**
+  - el panel de Wompi, para habilitar los medios (tarjeta, PSE, Nequi y Bancolombia) en pruebas y producción, o que Johan lo haga;
+  - la llave pública de pruebas, para las compras de prueba por cada medio.
+  - Se lo pido por el chat. No escribo llaves aquí.

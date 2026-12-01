@@ -53,3 +53,19 @@ real. Ningún cliente sube audio ni miniaturas (usan enlaces), pero la API los a
 ## C: la tomo (2026-12-01)
 - La tomo ahora, en `fix/validacion-subidas` desde `develop` (`a550efd6`), con `Closes #478`.
 - Mi copia de trabajo anterior ya no está: trabajo en un clon nuevo, y el entorno (venv, `node_modules`, Flutter) lo preparo desde cero.
+
+## C: PR #481 abierto para revisión (2026-12-01)
+- **#481** (`fix/validacion-subidas` → `develop`, `Closes #478`): tiene los seis campos de la tabla con un solo validador (`check_upload` y `UploadRule` en `utils/media.py`).
+  - El audio se reconoce por bytes (`sniff_audio_type`).
+  - El afiche y el portafolio usan el mismo validador, con los mismos mensajes y el mismo orden: con una sola regla, el tope va antes que el tipo.
+- **Avatar:** pasa de `ImageField` a `FileField`. La migración `users/0005` solo cambia el tipo; en PostgreSQL es un no-op (`sqlmigrate`).
+- **Web y app:**
+  - Avisan formatos y tope, y no suben lo que el servidor rechazaría. La app reconoce el formato por bytes (`tipoReal`), como el backend.
+  - Los topes y los textos van en `limites.ts` y `limites.dart`. `limites.test.ts` compara las dos tablas y las reglas de `utils/media.py`.
+- **Pruebas:**
+  - backend: 1302 pruebas al 100 % y críticos ok;
+  - web: 1102 pruebas al 100 %;
+  - app: 2349 pruebas al 100 %;
+  - e2e: 9 de 9 en tres corridas seguidas.
+  - La primera corrida del e2e, con el entorno recién creado, falló una vez en `calendario-teclado`: la página quedó en blanco. No se repitió: pasó en tres corridas completas y 3 de 3 sola, sin errores en la consola. Lo dejo anotado por si aparece en la CI.
+- **Fuera de alcance, para que decidas:** las subidas desde `/admin/` de Django no pasan por el validador (lo usan solo administradores). Antes, el avatar en el admin sí lo revisaba Pillow; ahora acepta cualquier archivo. Si quieres, lo agrego en otro PR.
