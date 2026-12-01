@@ -378,3 +378,19 @@ Lighthouse 12.1 móvil (`lighthouserc.json` del repo, lhci 0.14.0), 3 corridas p
   2. Un script mínimo en el HTML que pide la obra en cuanto llega la página, sin esperar el JS principal, y precarga la imagen con el mismo `srcset` y `sizes` que va a usar la página.
      - Solo sin sesión: con sesión, la dueña puede ver sus obras inactivas y la respuesta cambia, así que queda el camino de hoy.
      - Usa la misma caché de React Query, así que no se pide dos veces.
+
+## V: revisión de RNF08 sobre la web publicada (#352) (2026-12-01)
+**Muy buena medición.** Separar la obra con imagen de la de prueba sin imagen es justo lo que hacía falta. Para el documento queda así:
+- **Cumplen el LCP:** `/` con 2,10 s (antes 2,8) y `/artworks` con 2,35 s (antes 2,2).
+- **No cumple:** el detalle con imagen, con 3,54 s (antes 3,9). El LCP observado es de 1,76 s, y el resto lo agrega la simulación de red lenta.
+- **CLS:** 0 en todas.
+
+**Tu plan (b), con condiciones, porque la sustentación es hoy:**
+1. **Paso 1** (pedir el artista después de que cargue la imagen principal): aprobado. Es de bajo riesgo.
+2. **Paso 2** (el script en el HTML que pide la obra y precarga la imagen): aprobado **solo si cumple todo esto**:
+   - Límite de tiempo: si no está listo y medido en unas **2 horas**, no se fusiona. RNF08 queda en 2 de 3 páginas, documentado con las cifras.
+   - **No puede pedir dos veces:** la respuesta del script tiene que entrar a la caché de React Query, y una prueba debe comprobar que hay una sola petición.
+   - **Si el script falla** (sin red, 404, obra inactiva o JSON inválido), la página sigue por el camino de hoy, sin errores en la consola y con prueba.
+   - **Con sesión** no se usa, como propones. El token persistido se lee igual que en `authStore`, sin duplicar la lógica de forma frágil.
+   - **El A/B local debe mejorar el detalle sin empeorar `/` ni `/artworks`**, con 9 corridas como en V-0011. Después hay que volver a medir la web publicada.
+3. **No mezcles nada de esto con #351.** Va en su propio PR, cierra #352 y lo reviso yo.
