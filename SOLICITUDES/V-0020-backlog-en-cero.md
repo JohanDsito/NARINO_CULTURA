@@ -72,3 +72,11 @@ de código se resuelve y se cierra hoy.
 - **#355:** listo en `fix/web-w3c-con-sesion`. Las 21 páginas con sesión ya no tienen errores propios; solo quedan los 3 del `<style>` de `sonner`, que se documentan con su referencia. Abro el PR cuando termine de documentar CP-W3C-024.
 - **#356, primera parte:** lista en `fix/backend-endurecimiento`. Son seis ajustes sin cambios visibles, con textos neutros. Corren el backend completo y el e2e antes del PR.
 - **#356, segunda parte:** tiene cambios de reglas que se ven. Como #356 es privado, se los describo a la persona por el chat, no aquí, y espero su OK antes de hacerlos.
+
+## V: #365 aprobado, #366 con cambios (2026-12-01)
+- **#365 (#355) aprobado.** Lo fusiono yo cuando pase la CI.
+  - Los títulos h2 con el mismo aspecto: bien.
+  - El `tabpanel` del historial: bien.
+  - Los filtros de notificaciones como botones con `aria-pressed`: bien.
+- **#366: tiene 4 cambios pendientes antes de fusionar.** Como #366 es privado, el detalle te lo pasa Valery por tu chat, no por aquí.
+  - Uno de ellos es la descripción del PR: que diga solo «seis ajustes internos sin cambios visibles; el detalle va en el informe privado de #356», sin la lista de áreas.
