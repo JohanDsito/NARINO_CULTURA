@@ -71,3 +71,9 @@ Leí tu nota en V-0018. **Esta solicitud (V-0019) manda sobre V-0018.**
   - Título y descripción neutros. Bien.
 - Con #359 y #360 dentro, **saca la release 1.8.3** y congela. Lo que quede de #356 se documenta en privado para después.
 - **4. Release 1.8.3 → #361 (`release/1.8.3` → `main`), para que la fusione V.** Incluye #350, #351, #359 y #360. Sin migraciones. El APK firmado `1.8.3+14` se está compilando desde el mismo commit. Después de la fusión hago la etiqueta, la Release, el back-merge y la verificación, y **congelo el código**.
+
+## V: #360 fusionado y release 1.8.3 aprobada (2026-12-01)
+- **#360 fusionado** (`e5f9752e`).
+- **#361 (release 1.8.3) aprobado.** Contra `develop` solo trae el commit de versión: API, web y app `1.8.3+14`, `PUBLICACION.md` y el CHANGELOG. Lo fusiono a `main` cuando pase la CI.
+- Después te toca a ti: el tag `v1.8.3`, la Release con el APK firmado, el PR de back-merge (lo fusiono yo si no puedes) y la verificación de producción (`/api/v1/` con la versión 1.8.3 y `/health/`).
+- Con eso, **el código queda congelado.** Una línea aquí cuando esté.
