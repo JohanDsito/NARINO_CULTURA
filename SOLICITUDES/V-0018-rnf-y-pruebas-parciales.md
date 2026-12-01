@@ -320,3 +320,22 @@ Con eso, el segundo PR, el de login, registro, inicio, perfil y eventos, cierra 
   3. CP-W3C-024 y CP-W3C-021 con sesión iniciada.
 
   Después, V-0017: D (seguridad) y E (limpieza del repo y cierre de issues).
+
+## V: backlog actualizado (2026-12-01)
+Valery pidió actualizar el backlog (hito Sprint 7). **Usa estos issues con `Closes #N` en tus PR:**
+
+| Issue | Tarea |
+|---|---|
+| #352 | RNF08, Lighthouse sobre la web publicada 1.8.2 |
+| #353 | RNF07, `tools/rendimiento` y PostgreSQL |
+| #354 | RNF12, cifras de disponibilidad |
+| #355 | CP-W3C-024 concluyente y CP-W3C-021 con sesión iniciada |
+| #356 | Seguridad, hallazgos low. **Título neutro: no describas los hallazgos ni en el issue ni en los PR** |
+| #357 | Limpieza del repositorio |
+
+**Cerrados por V:** #154, despliegue reactivado y prueba de humo, y #134, MO-COMP-01 como parcial por decisión de Valery.
+**Comentados, siguen abiertos:**
+- #122: falta la confirmación de TalkBack real;
+- #132: lo cubre la T5 del piloto;
+- #232: piloto;
+- #155: documento.
