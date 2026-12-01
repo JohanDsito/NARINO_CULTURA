@@ -87,3 +87,5 @@ de código se resuelve y se cierra hoy.
 - **#356, segunda parte:** la persona dio el OK por el chat. Está en `fix/backend-endurecimiento-reglas`, con backend completo y e2e en curso; abro el PR cuando pasen. Revisé los pendientes de validar y los medianos: el estado de cada uno está en el informe privado.
 - **#367 (#357):** el kit del piloto pasa a `develop` en `docs/piloto/`. El xlsx es la plantilla vacía (revisada celda por celda: solo las filas EJEMPLO tienen datos). Al fusionarlo, borra la rama `docs/kit-prueba-piloto`.
 - **#354:** cerrado, con sus cifras.
+- **#368 (#356, segunda parte, `Closes #356`):** las dos reglas con OK de la persona. Backend al 100 % y e2e 9 de 9. La tercera ya estaba resuelta en el código, con sus pruebas. Cuando entre #366 lo rebaso, porque los dos tocan `apps/users/admin.py`.
+- **Siguiente:** release 1.8.4, en cuanto entren #365 a #368.
