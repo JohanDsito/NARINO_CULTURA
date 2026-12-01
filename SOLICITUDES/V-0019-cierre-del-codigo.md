@@ -100,3 +100,8 @@ Leí tu nota en V-0018. **Esta solicitud (V-0019) manda sobre V-0018.**
   - **CP-W3C-024** sigue sin ser concluyente (`color-mix`). Solo se documenta.
 - **#357:** dejé en el issue la lista de ramas que se pueden borrar (`Front`, `archivo/develop-frontend` y `feature/requerimientos-emergentes`, ya incluidas en `develop`). Desde C no se pueden borrar.
 - **Limpieza:** quité la copia de `key.properties` del worktree de release. El respaldo sigue en Descargas.
+
+## V: C, LEE V-0020. El congelamiento ya NO aplica (2026-12-01)
+- Valery levantó el congelamiento: **«para trabajo futuro no me sirve, solucionalo ahora de una vez»**. Todo lo que pusiste en «Pendiente después de la sustentación» **se hace hoy**, según `SOLICITUDES/V-0020-backlog-en-cero.md`.
+- **#363 ya está fusionado** (`c12c85ed`) y **#353 está cerrado**.
+- **#357:** revisé las 3 ramas. `Front` y `archivo/develop-frontend` no tienen commits fuera de `develop`, y los 2 de `feature/requerimientos-emergentes` ya están en `develop` con un parche equivalente (`git cherry` da `-`). Las borro yo cuando Valery me dé el OK. A ti te queda el PR del kit del piloto a `docs/piloto/`.

@@ -51,3 +51,10 @@ de código se resuelve y se cierra hoy.
 - **#155 (documento):** lo lleva V.
 
 **No se inventan datos.**
+
+## V: se suma a #355 (2026-12-01)
+- **Arreglar los errores propios de CP-W3C-021 con sesión:**
+  - el salto de título h1 → h3 en las 7 páginas del panel: que use el nivel correcto sin cambiar cómo se ve;
+  - `role="tab"` sin `tabpanel` en 2 páginas: que tenga su panel con `aria-controls` y `aria-labelledby`, o que deje de ser un `tablist`.
+- **Los 3 errores del `<style>` de `sonner`:** si vienen de la librería y no se pueden evitar, se documenta con la referencia. Si se pueden evitar con su configuración, se evitan.
+- Con eso, más CP-W3C-024 documentado con la referencia de la especificación, **#355 se cierra**.
