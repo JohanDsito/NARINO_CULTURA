@@ -153,6 +153,33 @@ void main() {
       expect(find.text('Favoritos · 1'), findsOneWidget);
     });
 
+    testWidgets(
+        'MO-EXP-01: "Deshacer" funciona aunque ya se haya salido de Favoritos',
+        (tester) async {
+      when(() => repo.getFavorites())
+          .thenAnswer((_) async => [mktFavorite(obraId: 'o1')]);
+      await mktPumpApp(
+        tester,
+        FavoritesScreen(key: UniqueKey()),
+        pushed: true,
+        overrides: [marketplaceRepositoryProvider.overrideWithValue(repo)],
+      );
+      await tester.tap(find.byIcon(Icons.favorite_rounded));
+      await mktSettle(tester);
+
+      // Se sale de Favoritos: la pantalla se cierra, el aviso sigue a la vista
+      await tester.tap(find.byType(BackButton));
+      await mktSettle(tester);
+      await tester.pump(const Duration(seconds: 1)); // la transición de salida
+      expect(find.byType(FavoritesScreen), findsNothing);
+      expect(find.text('Deshacer'), findsOneWidget);
+
+      await tester.tap(find.text('Deshacer'));
+      await mktSettle(tester);
+      expect(tester.takeException(), isNull);
+      verify(() => repo.addFavorite('o1')).called(1);
+    });
+
     testWidgets('si el servidor falla la obra vuelve y no hay aviso de quitada',
         (tester) async {
       when(() => repo.removeFavorite('o1')).thenThrow('Sin conexión');
