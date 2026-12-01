@@ -34,7 +34,11 @@ class NcMonthCalendar extends StatelessWidget {
     required this.onPrev,
     required this.onNext,
     required this.onSelect,
+    this.hoy,
   });
+
+  /// El día de hoy (por defecto, el del reloj). Las pruebas pasan uno fijo para no depender de la fecha real.
+  final DateTime? hoy;
 
   /// Cualquier fecha del mes visible.
   final DateTime view;
@@ -51,12 +55,16 @@ class NcMonthCalendar extends StatelessWidget {
     final total = DateTime(view.year, view.month + 1, 0).day;
     final prevTotal = DateTime(view.year, view.month, 0).day;
     final leading = first.weekday % 7; // domingo = 0
-    final hoy = soloDia(DateTime.now());
+    final hoy = soloDia(this.hoy ?? DateTime.now());
+    final mesAnterior = kMesesNombre[(view.month + 10) % 12].toLowerCase();
     final sel = soloDia(selected);
 
     final cells = <Widget>[
       for (var i = leading - 1; i >= 0; i--)
-        NcDayCell(label: '${prevTotal - i}', muted: true),
+        NcDayCell(
+            label: '${prevTotal - i}',
+            muted: true,
+            semantics: '${prevTotal - i} de $mesAnterior'),
       for (var d = 1; d <= total; d++)
         () {
           final date = DateTime(view.year, view.month, d);

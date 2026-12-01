@@ -16,6 +16,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// Esta pauta:
 /// - toma el color del texto de su estilo (el que se pinta), con la opacidad de los `Opacity` que lo envuelven, y lo
 ///   mezcla con el fondo;
+/// - no mide el texto de un componente inactivo (bajo una `Semantics(enabled: false)`, como los días de otro mes del
+///   calendario): WCAG 1.4.3 lo exceptúa;
 /// - no mide los íconos (Flutter los dibuja como texto, pero son contenido no textual, WCAG 1.4.11) ni el texto que
 ///   se pinta con un degradado (`ShaderMask`): su color visible no es el del estilo;
 /// - toma el fondo de un anillo de píxeles a 2 px por fuera de cada línea de texto, donde no hay letras (ni de este
@@ -66,6 +68,7 @@ class ContrastePeorCaso extends AccessibilityGuideline {
     var resultado = const Evaluation.pass();
     for (final (elemento, parrafo) in parrafos) {
       if (elemento.findAncestorWidgetOfExactType<Icon>() != null) continue;
+      if (_inactivo(elemento)) continue;
       final opacidad = _opacidadVisible(parrafo);
       if (opacidad == null || opacidad == 0) continue;
       final estilo = parrafo.text.style;
@@ -131,6 +134,17 @@ class ContrastePeorCaso extends AccessibilityGuideline {
       if (r is RenderAnimatedOpacity) opacidad *= r.opacity.value;
     }
     return opacidad;
+  }
+
+  /// `true` si [elemento] está dentro de un componente marcado como inactivo en la semántica.
+  static bool _inactivo(Element elemento) {
+    var inactivo = false;
+    elemento.visitAncestorElements((a) {
+      final w = a.widget;
+      if (w is Semantics && w.properties.enabled == false) inactivo = true;
+      return !inactivo;
+    });
+    return inactivo;
   }
 
   /// Razón de contraste WCAG entre dos colores opacos.

@@ -141,4 +141,22 @@ void main() {
     final r = await const ContrastePeorCaso().evaluate(tester);
     expect(r.passed, isTrue, reason: r.reason);
   });
+
+  testWidgets('el texto de un componente inactivo no se mide (WCAG 1.4.3); el mismo texto activo sí', (tester) async {
+    Widget dia({required bool inactivo}) => MaterialApp(
+          home: ColoredBox(
+            color: claro,
+            child: Center(
+              child: Semantics(
+                enabled: inactivo ? false : null,
+                child: const Opacity(opacity: 0.3, child: Text('29', style: TextStyle(color: gris, fontSize: 14))),
+              ),
+            ),
+          ),
+        );
+    await tester.pumpWidget(dia(inactivo: true));
+    expect((await const ContrastePeorCaso().evaluate(tester)).passed, isTrue);
+    await tester.pumpWidget(dia(inactivo: false));
+    expect((await const ContrastePeorCaso().evaluate(tester)).passed, isFalse);
+  });
 }
