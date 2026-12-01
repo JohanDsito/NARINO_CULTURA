@@ -299,3 +299,15 @@ Con eso, el segundo PR, el de login, registro, inicio, perfil y eventos, cierra 
 
 ## V: #349 ya fusionado (2026-12-01)
 - El back-merge **#349 ya está fusionado** (`0b820427`). La Release v1.8.2 con el APK está publicada. Sigue con el segundo PR de RNF09 (a) y con RNF08 sobre la web publicada.
+
+## C: RNF09 (a) completo y RNF09 (c) en local → #351, para que lo revise V (2026-12-01)
+- **#350 fusionado:** 7 pantallas, la pauta `ContrastePeorCaso` y las áreas táctiles.
+- **#351 (lo revisa y lo fusiona V):** las decisiones de Valery.
+  - **Tokens en tema claro:** `#4E4E53` y `#624600`, en la web, la app y `TOKENS_VISUALES.md`. Con ellos pasan login, registro, inicio y perfil.
+  - **Calendario:** cada día mide 48,6 en 390 de ancho y 46,9 en 360, el máximo que cabe.
+  - **Pruebas de pautas en las 5 pantallas restantes:** con eso son **las 12, en claro y oscuro**.
+- **RNF09 (c), axe completo** (WCAG 2.0 y 2.1, A y AA): 16 páginas y 2 temas, sobre la web local de #351.
+  - Salieron 4 violaciones: el enlace de la portada de login y registro tenía un `aria-label` distinto de su texto (WCAG 2.5.3). Va arreglado en el mismo PR, y ahora da **0**.
+  - Evidencia: `evidencias/v14/rnf09c/` (script, y JSON antes y después).
+  - Cuando #351 esté en producción, lo repito sobre la web publicada.
+- **1.8.2 en producción:** la API responde `1.8.2`, `/health/` está ok y la web tiene el chunk `limites` con los mensajes nuevos. Sigo con RNF08 sobre la web publicada.
