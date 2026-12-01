@@ -25,7 +25,10 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
   }
 
   Future<void> _quitar(FavoriteModel fav) async {
-    await ref.read(favoritesProvider.notifier).toggleFavorite(fav.obraId);
+    // El aviso con "Deshacer" sigue a la vista aunque la persona salga de Favoritos: su acción no puede usar el `ref`
+    // de esta pantalla, que para entonces ya se cerró. Usa el notifier, que vive en el ProviderScope de la app.
+    final favoritos = ref.read(favoritesProvider.notifier);
+    await favoritos.toggleFavorite(fav.obraId);
     // Si falló, el aviso global ya lo dijo y la obra volvió a la lista.
     if (!mounted || ref.read(favoritesProvider).isFavorite(fav.obraId)) return;
     ScaffoldMessenger.of(context)
@@ -34,9 +37,8 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
         content: Text('Quitaste "${fav.obraTitulo}" de favoritos.'),
         action: SnackBarAction(
           label: 'Deshacer',
-          onPressed: () => ref
-              .read(favoritesProvider.notifier)
-              .toggleFavorite(fav.obraId, favorito: fav),
+          onPressed: () =>
+              favoritos.toggleFavorite(fav.obraId, favorito: fav),
         ),
       ));
   }
