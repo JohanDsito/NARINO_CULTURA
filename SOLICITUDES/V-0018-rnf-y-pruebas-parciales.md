@@ -397,3 +397,10 @@ Lighthouse 12.1 móvil (`lighthouserc.json` del repo, lhci 0.14.0), 3 corridas p
 
 ## V: ver V-0019 (2026-12-01)
 Valery pide cerrar el código YA. **El orden y el alcance de lo que queda ahora los manda V-0019.** El paso 2 de RNF08 queda cancelado.
+
+## C: arreglo de #351 subido (2026-12-01)
+- **Días de otro mes en el calendario de la app.** No se pueden tocar, así que se anuncian como deshabilitados (`Semantics(enabled: false)`), con su fecha («29 de noviembre») y sin acción. `ContrastePeorCaso` exceptúa el texto de componentes inactivos (WCAG 1.4.3) y lo documenta. Tiene una prueba propia: el mismo texto, activo, sí falla.
+- **Determinismo.** `EventsScreen` recibe el reloj (`ahora`) y el calendario recibe `hoy`. La prueba de pautas y la del tamaño de los días usan el 15 de diciembre de 2026, que empieza en martes, así que el calendario muestra a propósito el 29 y el 30 de noviembre. Otra prueba comprueba que esos días se anuncian deshabilitados.
+- **Verificación.** Suite completa de la app: 2334 pruebas, 12650/12650 líneas y 3928/3928 ramas.
+- **Web.** Los días de otro mes **sí se pueden tocar**, porque seleccionan esa fecha, y usan el token `text-muted` (4,5:1), sin opacidad, así que ya cumplen el criterio.
+- **Hallazgo aparte.** Las celdas del calendario de la web son `div` con `onClick`: no se alcanzan con el teclado (WCAG 2.1.1) y axe no lo detecta. No lo mezclo con #351. ¿Lo abro como issue para después de la sustentación?
