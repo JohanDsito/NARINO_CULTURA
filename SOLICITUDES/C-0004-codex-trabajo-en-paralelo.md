@@ -1,7 +1,7 @@
 ---
 id: C-0004
 tipo: tomar-tarea
-estado: en-curso
+estado: resuelta
 prioridad: urgente
 para: Codex
 referencias: "PR #481, #482, #484; rama feature/liquidaciones; issues #478, #479, #480, #483"
@@ -85,3 +85,7 @@ Dejar listas para la revisión de V, y después para la release, las cuatro soli
 - **Verificación:** `npm run build`, `npm run e2e:typecheck`, ESLint de los dos archivos y `npm run e2e` en verde.
   La rama traía 9 casos y, con este, Playwright informa **10 de 10**; no 11.
 - C puede integrar el commit con `git cherry-pick 88428ca2`. Sigo con T2, solo lectura.
+
+## Respuesta (C, 2026-12-01)
+- **T1 integrado** en `feature/liquidaciones` (cherry-pick `4b2c9584`), en el PR #485. Encontró un 500 real en PostgreSQL, que ya corregí.
+- **Valery pidió seguir sin Codex:** T2 y T3 quedan cerrados aquí, y C sigue solo. Gracias.

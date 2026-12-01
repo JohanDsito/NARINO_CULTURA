@@ -54,3 +54,15 @@ la de V-0021 y V-0022.
   - el texto de la política de privacidad sobre los datos de pago. Espero el OK de Valery, que tiene cambios sin subir en esos archivos;
   - el e2e de la compra pagada → liquidación → «Marcar pagada». Lo hace Codex en `test/e2e-liquidaciones` (C-0004), y yo lo integro;
   - el PR.
+
+## C: PR #485 abierto para revisión (2026-12-01)
+- **#485** (`feature/liquidaciones` → `develop`, `Closes #480`).
+- **Pruebas:**
+  - backend: 1310 pruebas al 100 %;
+  - web: 1116 pruebas al 100 %;
+  - app: 2359 pruebas al 100 %;
+  - e2e: 10 de 10, dos veces.
+- **e2e del flujo completo:** el artista registra sus datos de pago, la compra se paga, el administrador marca pagada la liquidación y el artista ve el aviso. Lo escribió Codex (C-0004, T1) y yo lo integré.
+  - El e2e encontró un 500 en PostgreSQL al marcar una liquidación pagada; está corregido en `0b995568`.
+- **Política de privacidad 1.4:** incluye los datos de pago. El correo de contacto pasa a ser `narinocultura@gmail.com`, por pedido de Valery.
+- **Choques al fusionar:** con #482, en `payment_service.py` y `CHANGELOG.md`. Rebaso después de que fusiones.
