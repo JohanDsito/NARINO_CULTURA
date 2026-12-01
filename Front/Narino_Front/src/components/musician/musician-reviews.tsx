@@ -10,6 +10,7 @@ import { addMusicianReview, getMusicianReviews } from '@/api/musicians.api'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { LARGO } from '@/constants/limites'
 import { useAuthStore } from '@/store/authStore'
 import { cn } from '@/utils'
 import { getApiErrorMessage } from '@/utils/apiError'
@@ -74,7 +75,7 @@ function ReviewForm({ slug, musicianName, onDone }: { slug: string; musicianName
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="review-comment">Cuéntanos tu experiencia (opcional)</Label>
-        <Textarea id="review-comment" rows={3} maxLength={1000} value={comment} onChange={(e) => setComment(e.target.value)} />
+        <Textarea id="review-comment" rows={3} maxLength={LARGO.resena} value={comment} onChange={(e) => setComment(e.target.value)} />
       </div>
       {error && (
         <p role="alert" className="font-body text-sm text-error">

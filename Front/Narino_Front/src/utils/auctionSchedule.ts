@@ -6,9 +6,6 @@ export { toLocalInput }
 /** Duraciones que se ofrecen al abrir una subasta, en días (las mismas de la app). */
 export const DURATION_DAYS = [1, 3, 7, 14, 30] as const
 
-/** Precio máximo que admite el backend (DecimalField de 12 dígitos con 2 decimales). */
-export const MAX_BASE_PRICE = 9_999_999_999
-
 const MINUTE = 60_000
 const HOUR = 60 * MINUTE
 const DAY = 24 * HOUR

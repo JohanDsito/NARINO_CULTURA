@@ -13,13 +13,13 @@ import { Textarea } from '@/components/ui/textarea'
 import { PageShell } from '@/components/layout/page-shell'
 import { FormSkeleton } from '@/components/layout/skeletons/form-skeleton'
 import { ROUTES } from '@/constants/routes'
-import { PRECIO_OBRA } from '@/constants/labels'
+import { LARGO, MONTO } from '@/constants/limites'
 
 const schema = z.object({
   title: z.string().min(1, 'El título es requerido'),
   description: z.string().min(10, 'La descripción debe tener al menos 10 caracteres'),
   category: z.string().optional(),
-  price: z.number().positive(PRECIO_OBRA.mensajeMinimo).max(PRECIO_OBRA.maximo, PRECIO_OBRA.mensajeMaximo).optional(),
+  price: z.number().positive(MONTO.mensajePrecioObraMinimo).max(MONTO.maximo, MONTO.mensajePrecioObraMaximo).optional(),
   technique: z.string().optional(),
   dimensions: z.string().optional(),
   material: z.string().optional(),
@@ -109,13 +109,13 @@ export default function ArtworkEditPage() {
         <form onSubmit={handleSubmit((data) => updateMutation.mutate(data))} className="space-y-5">
           <div className="space-y-1.5">
             <Label htmlFor="title">Título *</Label>
-            <Input id="title" {...register('title')} />
+            <Input id="title" maxLength={LARGO.tituloObra} {...register('title')} />
             {errors.title && <p className="font-body text-[12px] text-error">{errors.title.message}</p>}
           </div>
 
           <div className="space-y-1.5">
             <Label htmlFor="description">Descripción *</Label>
-            <Textarea id="description" rows={4} {...register('description')} />
+            <Textarea id="description" rows={4} maxLength={LARGO.descripcionObra} {...register('description')} />
             {errors.description && <p className="font-body text-[12px] text-error">{errors.description.message}</p>}
           </div>
 
@@ -135,24 +135,24 @@ export default function ArtworkEditPage() {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="price">Precio (COP)</Label>
-              <Input id="price" type="number" min={0} step={1000} max={PRECIO_OBRA.maximo} {...register('price', { setValueAs: (v: string) => v === '' ? undefined : Number(v) })} />
+              <Input id="price" type="number" min={0} step={1000} max={MONTO.maximo} {...register('price', { setValueAs: (v: string) => v === '' ? undefined : Number(v) })} />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <Label htmlFor="technique">Técnica</Label>
-              <Input id="technique" placeholder="Ej: Óleo sobre lienzo" {...register('technique')} />
+              <Input id="technique" maxLength={LARGO.tecnica} placeholder="Ej: Óleo sobre lienzo" {...register('technique')} />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="dimensions">Dimensiones</Label>
-              <Input id="dimensions" placeholder="Ej: 40x60 cm" {...register('dimensions')} />
+              <Input id="dimensions" maxLength={LARGO.dimensiones} placeholder="Ej: 40x60 cm" {...register('dimensions')} />
             </div>
           </div>
 
           <div className="space-y-1.5">
             <Label htmlFor="material">Material</Label>
-            <Input id="material" placeholder="Ej: Lienzo, madera" {...register('material')} />
+            <Input id="material" maxLength={LARGO.material} placeholder="Ej: Lienzo, madera" {...register('material')} />
           </div>
 
           <div className="space-y-1.5">

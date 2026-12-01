@@ -2,6 +2,7 @@ import { Plus, Trash2 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { LARGO } from '@/constants/limites'
 
 export const MEMBERS_MAX = 30
 
@@ -29,21 +30,21 @@ export function MembersEditor({ value, onChange }: { value: MemberDraft[]; onCha
           <Input
             aria-label={`Nombre del colaborador ${index + 1}`}
             placeholder="Nombre"
-            maxLength={120}
+            maxLength={LARGO.nombreColaborador}
             value={member.name}
             onChange={(event) => update(index, 'name', event.target.value)}
           />
           <Input
             aria-label={`Oficio del colaborador ${index + 1}`}
             placeholder="Oficio"
-            maxLength={80}
+            maxLength={LARGO.oficioColaborador}
             value={member.trade}
             onChange={(event) => update(index, 'trade', event.target.value)}
           />
           <Input
             aria-label={`Enlace del perfil del colaborador ${index + 1}`}
             placeholder="Enlace de su perfil (opcional)"
-            maxLength={120}
+            maxLength={LARGO.perfilColaborador}
             value={member.artist_slug}
             onChange={(event) => update(index, 'artist_slug', event.target.value)}
           />

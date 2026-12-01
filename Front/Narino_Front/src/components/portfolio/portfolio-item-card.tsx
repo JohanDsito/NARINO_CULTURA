@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
+import { LARGO } from '@/constants/limites'
 import { PORTFOLIO_KIND_LABELS } from '@/constants/labels'
 
 import { PortfolioMedia } from './portfolio-media'
@@ -57,13 +58,13 @@ export function PortfolioItemCard({
         {editing ? (
           <>
             <FormField id={`titulo-${item.id}`} label="Título" error={titleError}>
-              <Input id={`titulo-${item.id}`} value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
+              <Input id={`titulo-${item.id}`} value={title} maxLength={LARGO.tituloPortafolio} onChange={(e) => setTitle(e.target.value)} />
             </FormField>
             <FormField id={`descripcion-${item.id}`} label="Descripción (opcional)">
               <Textarea
                 id={`descripcion-${item.id}`}
                 value={description}
-                maxLength={1000}
+                maxLength={LARGO.descripcionPortafolio}
                 onChange={(e) => setDescription(e.target.value)}
               />
             </FormField>

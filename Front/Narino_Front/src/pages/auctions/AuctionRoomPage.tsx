@@ -15,6 +15,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { AuctionRoomSkeleton } from '@/components/layout/skeletons/auction-room-skeleton'
 import { useAuthStore } from '@/store/authStore'
 import { auctionStatus } from '@/constants/labels'
+import { MONTO } from '@/constants/limites'
 import { ROUTES } from '@/constants/routes'
 import { formatCurrency } from '@/utils'
 import { getApiErrorMessage } from '@/utils/apiError'
@@ -111,6 +112,15 @@ export default function AuctionRoomPage() {
   })
 
   const minBid = currentPrice ? currentPrice + 1 : 0
+
+  // El backend no guarda más de 10 dígitos enteros: se avisa con el mismo texto que la app y no se envía.
+  function pujar() {
+    if (parseFloat(bidAmount) > MONTO.maximo) {
+      toast.error(MONTO.mensajePujaMaxima)
+      return
+    }
+    bidMutation.mutate()
+  }
 
   if (isLoading) return <AuctionRoomSkeleton label="Entrando a la sala de subasta…" />
 
@@ -217,6 +227,7 @@ export default function AuctionRoomPage() {
                   <input
                     type="number"
                     min={minBid}
+                    max={MONTO.maximo}
                     step={1000}
                     value={bidAmount}
                     onChange={(e) => setBidAmount(e.target.value)}
@@ -225,7 +236,7 @@ export default function AuctionRoomPage() {
                   />
                   <Button
                     variant="primary"
-                    onClick={() => bidMutation.mutate()}
+                    onClick={pujar}
                     disabled={
                       bidMutation.isPending ||
                       !bidAmount ||

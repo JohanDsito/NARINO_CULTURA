@@ -23,6 +23,7 @@ import {
 import { PHONE_MESSAGE, isValidPhone } from '@/utils/phone'
 import { setPendingArtistProfile } from '@/utils/pendingArtistProfile'
 import { FormField } from '@/components/forms'
+import { LARGO } from '@/constants/limites'
 
 
 // Nombre y apellido: los dos obligatorios y de 2 caracteres como mínimo (igual que en la app)
@@ -167,15 +168,15 @@ export function RegisterForm() {
     >
       <div className="grid gap-3 sm:grid-cols-2">
         <FormField id="firstName" label="Nombre" error={errors.firstName?.message}>
-          <Input id="firstName" autoComplete="given-name" {...register('firstName')} />
+          <Input id="firstName" maxLength={LARGO.nombres} autoComplete="given-name" {...register('firstName')} />
         </FormField>
         <FormField id="lastName" label="Apellido" error={errors.lastName?.message}>
-          <Input id="lastName" autoComplete="family-name" {...register('lastName')} />
+          <Input id="lastName" maxLength={LARGO.apellidos} autoComplete="family-name" {...register('lastName')} />
         </FormField>
       </div>
 
       <FormField id="email" label="Correo electrónico" error={errors.email?.message}>
-        <Input id="email" type="email" autoComplete="email" {...register('email')} />
+        <Input id="email" type="email" maxLength={LARGO.correo} autoComplete="email" {...register('email')} />
       </FormField>
 
       <FormField id="password" label="Contraseña" error={errors.password?.message} hint={PASSWORD_LENGTH_MESSAGE}>
@@ -215,7 +216,7 @@ export function RegisterForm() {
           </Select>
         </FormField>
         <FormField id="phone" label="Teléfono (opt.)" error={errors.phone?.message}>
-          <Input id="phone" type="tel" autoComplete="tel" {...register('phone')} />
+          <Input id="phone" type="tel" maxLength={LARGO.telefono} autoComplete="tel" {...register('phone')} />
         </FormField>
       </div>
 
@@ -224,13 +225,13 @@ export function RegisterForm() {
           <p className="mb-2 text-xs font-semibold text-tierra">Información de artista</p>
           <div className="grid gap-3 sm:grid-cols-2">
             <FormField id="artisticName" label="Nombre artístico*" error={errors.artisticName?.message} className="sm:col-span-2">
-              <Input id="artisticName" {...register('artisticName')} />
+              <Input id="artisticName" maxLength={LARGO.nombreArtistico} {...register('artisticName')} />
             </FormField>
             <FormField id="discipline" label="Categoría (opt.)">
-              <Input id="discipline" {...register('discipline')} />
+              <Input id="discipline" maxLength={LARGO.disciplina} {...register('discipline')} />
             </FormField>
             <FormField id="city" label="Ciudad*" error={errors.city?.message}>
-              <Input id="city" {...register('city')} />
+              <Input id="city" maxLength={LARGO.municipio} {...register('city')} />
             </FormField>
           </div>
         </div>
