@@ -12,7 +12,7 @@ from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.users.models import EmailVerification, PasswordReset, User
-from apps.users.password_reset import InvalidResetTokenError, confirm_password_reset
+from apps.users.password_reset import INVALID_RESET_TOKEN_MESSAGE, InvalidResetTokenError, confirm_password_reset
 from apps.users.serializers import (
     EmailVerificationSerializer,
     LoginSerializer,
@@ -77,7 +77,7 @@ class VerifyEmailAPIView(APIView):
             .first()
         )
         if not verification or not verification.is_valid():
-            return False, "Token inválido o expirado."
+            return False, INVALID_RESET_TOKEN_MESSAGE
 
         verification.used = True
         verification.save(update_fields=["used", "updated_at"])
@@ -90,7 +90,7 @@ class VerifyEmailAPIView(APIView):
         token = request.query_params.get("token", "").strip()
         if not token:
             return HttpResponse(
-                "<h1>Enlace inválido</h1><p>Falta el token de verificación.</p>",
+                "<h1>Enlace inválido</h1><p>Al enlace de verificación le falta su código. Ábrelo de nuevo desde el correo.</p>",
                 status=400,
             )
 
@@ -170,7 +170,7 @@ class TokenRefreshAPIView(APIView):
         except (TokenError, ValidationError):
             # Contrato histórico de los clientes (web y app): 400 con este mensaje
             # para token inválido, expirado, en lista negra o de usuario inactivo.
-            return Response({"detail": "Refresh token inválido."}, status=400)
+            return Response({"detail": "La sesión no es válida o ya venció. Inicia sesión de nuevo."}, status=400)
         return Response({"access": serializer.validated_data["access"], "refresh": serializer.validated_data["refresh"]})
 
 
@@ -184,7 +184,7 @@ class LogoutAPIView(APIView):
             token.blacklist()
         except Exception:
             return Response(
-                {"detail": "No fue posible cerrar sesión con este token."},
+                {"detail": "No fue posible cerrar la sesión."},
                 status=400,
             )
         return Response({"detail": "Sesión cerrada correctamente."})
