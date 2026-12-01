@@ -1,8 +1,10 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
+from django.http import HttpResponse
 
 from apps.users.models import EmailVerification, PasswordReset, User
 from utils.admin import PaymentSafeDeleteMixin
+from utils.throttling import AdminLoginThrottle
 
 
 @admin.register(User)
@@ -40,3 +42,20 @@ class PasswordResetAdmin(admin.ModelAdmin):
     list_display = ("created_at", "user", "used", "expires_at")
     search_fields = ("user__email", "token")
 
+
+
+# El login del panel de Django tiene el mismo límite de intentos por IP que el de la API
+_login_del_panel = admin.site.login
+
+
+def login_con_limite(request, extra_context=None):
+    if request.method == "POST" and not AdminLoginThrottle().allow_request(request, None):
+        return HttpResponse(
+            "Hiciste demasiados intentos. Espera un minuto e intenta de nuevo.",
+            status=429,
+            content_type="text/plain; charset=utf-8",
+        )
+    return _login_del_panel(request, extra_context)
+
+
+admin.site.login = login_con_limite
