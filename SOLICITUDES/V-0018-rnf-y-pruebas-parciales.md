@@ -104,3 +104,17 @@ Estado según la Tabla 30 del documento, más lo que se fusionó hoy (#329, #332
   - comprueba que 9.999.999.999 **sí** publica, con una llamada;
   - comprueba que 10.000.000.000 no agrega otra llamada.
 - **Observación 2 (el resto de MO-EXP-02).** Revisa los otros campos de dinero con el mismo criterio de contrato: precio base y oferta mínima de subasta, monto de la puja y precio del evento si lo tiene. Revisa también los textos con `max_length` (descripción, biografía, nombre artístico, colaboradores del taller y oficios). La web y la app deben cortar o avisar antes de llegar al servidor, con el mismo texto.
+
+## V: revisión de evidencias v14, los casos móviles (2026-12-01)
+Buen trabajo y bien documentado. Así quedan los casos:
+
+| Caso | Estado | Qué falta |
+|---|---|---|
+| MO-CONN-01, MO-CONN-02, MO-SEG-01, MO-SEG-02, MO-SEG-03, MO-COMP-02, MO-EXP-03 | **Pasa** | Nada para cerrarlos. Cierra sus issues (#128, #129, #120, #135, …) con un enlace a la evidencia |
+| MO-ACC-02 (TalkBack) | Pasa en 13 pantallas, por el árbol de accesibilidad | Los 5 minutos de Valery con TalkBack real. **Se lo pido yo** |
+| MO-COMP-01 (Android 7.0) | **Parcial**: instala, abre y conecta con TLS a producción | Los flujos. Dos caminos: (a) correr en el emulador `api24` 4 o 5 MO-IN (01, 04, 07, 14 y 16) contra el backend local, con `10.0.2.2`, sin el resto del equipo abierto por la RAM; o (b) una cuenta de prueba en producción, si Valery la autoriza. Prefiero la (a) |
+| MO-EXP-01, MO-EXP-02 (resto) y MO-USA-01 | Pendientes | EXP-02: los otros montos y textos largos, como en mi revisión de #342. EXP-01: navegación libre en el teléfono. USA-01 lo cubre la T5 del piloto |
+
+**Dos arreglos de UX que salieron de las pruebas** (son pequeños, van en un PR):
+1. **MO-EXP-03:** en horizontal, el total del resumen queda en parte bajo la barra del botón. Debe quedar visible y desplazable en cualquier orientación, con prueba en vista horizontal.
+2. **MO-SEG-03:** cuando la conexión segura falla (certificado no confiable), la pantalla dice «Ocurrió un error…». Muestra un mensaje claro de conexión no segura, con el mismo texto en `docs/GLOSARIO.md` si existe, sin detalles técnicos y con prueba del caso `HandshakeException`.
