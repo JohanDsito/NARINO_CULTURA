@@ -67,6 +67,11 @@ class ObraPrecioSection extends StatelessWidget {
               if (!aLaVenta) return null;
               final n = double.tryParse(v?.trim() ?? '');
               if (n == null || n <= 0) return 'Escribe un precio mayor que 0';
+              // El backend guarda el precio con 10 dígitos enteros (max_digits=12, decimal_places=2): más
+              // que eso lo rechazaría al guardar. Mismo texto que la web (PRECIO_OBRA en labels.ts).
+              if (n > 9999999999) {
+                return r'El precio no puede pasar de $9.999.999.999';
+              }
               return null;
             },
           ),

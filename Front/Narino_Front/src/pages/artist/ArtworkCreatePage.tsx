@@ -14,13 +14,14 @@ import { Label } from '@/components/ui/label'
 import { Select } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { getApiErrorMessage } from '@/utils/apiError'
+import { PRECIO_OBRA } from '@/constants/labels'
 
 const schema = z.object({
   title: z.string().min(1, 'El título es obligatorio.'),
   description: z.string().min(10, 'Describe la obra con al menos 10 caracteres.'),
   category: z.string().optional(),
   technique: z.string().optional(),
-  price: z.number().positive('El precio debe ser mayor a 0.').optional(),
+  price: z.number().positive(PRECIO_OBRA.mensajeMinimo).max(PRECIO_OBRA.maximo, PRECIO_OBRA.mensajeMaximo).optional(),
   dimensions: z.string().optional(),
   material: z.string().optional(),
   main_image: z.custom<FileList>().optional(),
@@ -135,7 +136,7 @@ export default function ArtworkCreatePage() {
 
               <div className="space-y-1">
                 <Label htmlFor="price">Precio (COP)</Label>
-                <Input id="price" type="number" min="0" step="1000" {...register('price', { setValueAs: (v: string) => v === '' ? undefined : Number(v) })} />
+                <Input id="price" type="number" min="0" step="1000" max={PRECIO_OBRA.maximo} {...register('price', { setValueAs: (v: string) => v === '' ? undefined : Number(v) })} />
                 {errors.price && <p className="text-xs text-error">{errors.price.message}</p>}
               </div>
 

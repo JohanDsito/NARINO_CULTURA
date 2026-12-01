@@ -183,6 +183,35 @@ void main() {
       expect(notifier.llamadas, isEmpty);
     });
 
+    testWidgets(
+        'MO-EXP-02 datos límite: el título se corta en 120, 999.999.999 se acepta y 11 dígitos no',
+        (tester) async {
+      await abrir(tester);
+      await tester.enterText(campo('Título'), 'Ñ' * 500);
+      expect(
+        tester.widget<TextField>(find.descendant(
+            of: campo('Título'), matching: find.byType(TextField))).controller!.text,
+        'Ñ' * 120,
+      );
+
+      await tester.enterText(campo('Precio en pesos'), '999999999');
+      await tester.tap(find.text('Publicar obra').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Escribe un precio mayor que 0'), findsNothing);
+      expect(find.text(r'El precio no puede pasar de $9.999.999.999'), findsNothing);
+
+      // El máximo que guarda el backend (10 dígitos enteros) se acepta; uno más, no
+      await tester.enterText(campo('Precio en pesos'), '9999999999');
+      await tester.tap(find.text('Publicar obra').last);
+      await tester.pumpAndSettle();
+      expect(find.text(r'El precio no puede pasar de $9.999.999.999'), findsNothing);
+      await tester.enterText(campo('Precio en pesos'), '10000000000');
+      await tester.tap(find.text('Publicar obra').last);
+      await tester.pumpAndSettle();
+      expect(find.text(r'El precio no puede pasar de $9.999.999.999'), findsOneWidget);
+      expect(notifier.llamadas, isEmpty);
+    });
+
     testWidgets('con título y precio pero sin categoría ni imagen no publica',
         (tester) async {
       await abrir(tester);

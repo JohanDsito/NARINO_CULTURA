@@ -13,12 +13,13 @@ import { Textarea } from '@/components/ui/textarea'
 import { PageShell } from '@/components/layout/page-shell'
 import { FormSkeleton } from '@/components/layout/skeletons/form-skeleton'
 import { ROUTES } from '@/constants/routes'
+import { PRECIO_OBRA } from '@/constants/labels'
 
 const schema = z.object({
   title: z.string().min(1, 'El título es requerido'),
   description: z.string().min(10, 'La descripción debe tener al menos 10 caracteres'),
   category: z.string().optional(),
-  price: z.number().positive('El precio debe ser positivo').optional(),
+  price: z.number().positive(PRECIO_OBRA.mensajeMinimo).max(PRECIO_OBRA.maximo, PRECIO_OBRA.mensajeMaximo).optional(),
   technique: z.string().optional(),
   dimensions: z.string().optional(),
   material: z.string().optional(),
@@ -134,7 +135,7 @@ export default function ArtworkEditPage() {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="price">Precio (COP)</Label>
-              <Input id="price" type="number" min={0} step={1000} {...register('price', { setValueAs: (v: string) => v === '' ? undefined : Number(v) })} />
+              <Input id="price" type="number" min={0} step={1000} max={PRECIO_OBRA.maximo} {...register('price', { setValueAs: (v: string) => v === '' ? undefined : Number(v) })} />
             </div>
           </div>
 
