@@ -97,11 +97,16 @@ class FlyerUploadExtractionTests(APITestCase):
         self.assertEqual(r.status_code, 400)
         self.assertIn("flyer", r.data)
 
-    @patch("apps.events.serializers.FLYER_MAX_BYTES", 32)
     def test_rejects_files_over_the_size_limit(self):
-        r = self.client.post(EXTRACT_URL, {"flyer": png()}, format="multipart")
+        grande = png("grande.png", PNG + b"\x00" * (5 * 1024 * 1024))
+        r = self.client.post(EXTRACT_URL, {"flyer": grande}, format="multipart")
         self.assertEqual(r.status_code, 400)
-        self.assertIn("5 MB", str(r.data["flyer"]))
+        self.assertEqual(r.data["flyer"], ["El afiche no puede pesar más de 5 MB."])
+
+    def test_an_oversized_file_is_rejected_for_its_size_whatever_it_contains(self):
+        pdf = png("x.png", b"%PDF" + b"\x00" * (5 * 1024 * 1024))
+        r = self.client.post(EXTRACT_URL, {"flyer": pdf}, format="multipart")
+        self.assertEqual(r.data["flyer"], ["El afiche no puede pesar más de 5 MB."])
 
     def test_needs_some_input(self):
         r = self.client.post(EXTRACT_URL, {}, format="multipart")

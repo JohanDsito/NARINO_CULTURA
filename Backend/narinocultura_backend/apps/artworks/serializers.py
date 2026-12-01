@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from apps.artworks.models import Artwork, ArtworkImage, Category
+from utils.media import IMAGE_UPLOAD
 
 
 class CategorySerializer(serializers.ModelSerializer):
@@ -11,7 +12,7 @@ class CategorySerializer(serializers.ModelSerializer):
 
 class ArtworkImageSerializer(serializers.ModelSerializer):
     image_url = serializers.SerializerMethodField(read_only=True)
-    image = serializers.FileField(write_only=True, required=False, allow_null=True)
+    image = serializers.FileField(write_only=True, required=False, allow_null=True, validators=[IMAGE_UPLOAD])
 
     class Meta:
         model = ArtworkImage
@@ -31,7 +32,7 @@ class ArtworkSerializer(serializers.ModelSerializer):
     artist_name = serializers.CharField(source="artist.artistic_name", read_only=True)
     images = ArtworkImageSerializer(many=True, required=False)
     main_image_url = serializers.SerializerMethodField(read_only=True)
-    main_image = serializers.FileField(write_only=True, required=False, allow_null=True)
+    main_image = serializers.FileField(write_only=True, required=False, allow_null=True, validators=[IMAGE_UPLOAD])
     category_detail = CategorySerializer(source="category", read_only=True)
 
     class Meta:

@@ -3,7 +3,7 @@ from django.db.models import Avg
 from rest_framework import serializers
 
 from apps.musicians.models import MusicalWork, MusicGenre, MusicianProfile, MusicianReview
-from utils.media import public_name
+from utils.media import AUDIO_UPLOAD, IMAGE_UPLOAD, THUMBNAIL_UPLOAD, public_name
 
 
 class MusicianSocialStatsMixin(serializers.Serializer):
@@ -61,6 +61,7 @@ class MusicalWorkSerializer(serializers.ModelSerializer):
             "updated_at",
         )
         read_only_fields = ("id", "musician", "views_count", "created_at", "updated_at")
+        extra_kwargs = {"audio_file": {"validators": [AUDIO_UPLOAD]}, "thumbnail": {"validators": [THUMBNAIL_UPLOAD]}}
 
 
 class MusicianProfileSerializer(MusicianSocialStatsMixin, serializers.ModelSerializer):
@@ -75,7 +76,7 @@ class MusicianProfileSerializer(MusicianSocialStatsMixin, serializers.ModelSeria
     user_id = serializers.UUIDField(source="user.id", read_only=True)
     works_count = serializers.SerializerMethodField()
     profile_image_url = serializers.SerializerMethodField(read_only=True)
-    profile_image = serializers.FileField(write_only=True, required=False, allow_null=True)
+    profile_image = serializers.FileField(write_only=True, required=False, allow_null=True, validators=[IMAGE_UPLOAD])
 
     class Meta:
         model = MusicianProfile
