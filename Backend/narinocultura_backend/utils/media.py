@@ -1,8 +1,10 @@
 import posixpath
 import re
 from urllib.parse import unquote, urljoin, urlparse, urlsplit, urlunsplit
+from uuid import uuid4
 
 from django.conf import settings
+from django.utils.deconstruct import deconstructible
 
 
 def artwork_image_url(artwork, request=None) -> str:
@@ -111,3 +113,28 @@ def legacy_flyer_name(url: str, storage) -> str | None:
     if unsafe or not name.startswith(prefix) or (not cloudinary and posixpath.normpath(name) != name):
         return None
     return name
+
+
+# Largo máximo de la ruta guardada en la base para los archivos subidos (FileField/ImageField)
+UPLOAD_PATH_MAX_LENGTH = 255
+
+
+@deconstructible
+class UniqueUploadPath:
+    """``upload_to`` que guarda cada archivo como ``<carpeta>/<uuid>.<extensión>``.
+
+    El nombre original no se usa: los de los teléfonos ("WhatsApp Image 2026-11-30 at 7.36.12 PM (1).jpeg")
+    hacían pasar la ruta del límite de la columna y el guardado fallaba con un 500 en PostgreSQL. Además
+    evita nombres con espacios, tildes o datos personales en las URL públicas.
+    """
+
+    def __init__(self, folder: str):
+        self.folder = folder.strip("/")
+
+    def __call__(self, instance, filename: str) -> str:
+        extension = posixpath.splitext(filename or "")[1].lower()
+        extension = extension if re.fullmatch(r"\.[a-z0-9]{1,5}", extension) else ""
+        return f"{self.folder}/{uuid4().hex}{extension}"
+
+    def __eq__(self, other):
+        return isinstance(other, UniqueUploadPath) and other.folder == self.folder

@@ -2,6 +2,7 @@ from django.db import models
 from django.db.models import Q
 
 from apps.artists.models import ArtistProfile
+from utils.media import UPLOAD_PATH_MAX_LENGTH, UniqueUploadPath
 from utils.models import TimeStampedUUIDModel
 
 
@@ -36,7 +37,10 @@ class Artwork(TimeStampedUUIDModel):
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.INACTIVA)
     main_image_url = models.URLField(blank=True)
     # FileField used instead of ImageField — upgrade to ImageField once Pillow supports Python 3.14+
-    main_image = models.FileField(upload_to="artworks/covers/", null=True, blank=True)
+    main_image = models.FileField(
+        upload_to=UniqueUploadPath("artworks/covers"), max_length=UPLOAD_PATH_MAX_LENGTH,
+        null=True, blank=True,
+    )
     ai_tags = models.JSONField(default=dict, blank=True)
     ai_description = models.TextField(blank=True)
     views_count = models.PositiveIntegerField(default=0)
@@ -60,7 +64,10 @@ class Artwork(TimeStampedUUIDModel):
 class ArtworkImage(TimeStampedUUIDModel):
     artwork = models.ForeignKey(Artwork, on_delete=models.CASCADE, related_name="images")
     image_url = models.URLField(blank=True)
-    image = models.FileField(upload_to="artworks/gallery/", null=True, blank=True)
+    image = models.FileField(
+        upload_to=UniqueUploadPath("artworks/gallery"), max_length=UPLOAD_PATH_MAX_LENGTH,
+        null=True, blank=True,
+    )
     order = models.PositiveIntegerField(default=0)
 
     class Meta:
