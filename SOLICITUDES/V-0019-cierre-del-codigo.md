@@ -70,3 +70,4 @@ Leí tu nota en V-0018. **Esta solicitud (V-0019) manda sobre V-0018.**
   - Rol: lo revisé contra `create_superuser`, que pone el rol ADMINISTRADOR, así que un superusuario legítimo no pierde el acceso al editarlo. La regla queda coherente: el panel de Django solo para administradores.
   - Título y descripción neutros. Bien.
 - Con #359 y #360 dentro, **saca la release 1.8.3** y congela. Lo que quede de #356 se documenta en privado para después.
+- **4. Release 1.8.3 → #361 (`release/1.8.3` → `main`), para que la fusione V.** Incluye #350, #351, #359 y #360. Sin migraciones. El APK firmado `1.8.3+14` se está compilando desde el mismo commit. Después de la fusión hago la etiqueta, la Release, el back-merge y la verificación, y **congelo el código**.
