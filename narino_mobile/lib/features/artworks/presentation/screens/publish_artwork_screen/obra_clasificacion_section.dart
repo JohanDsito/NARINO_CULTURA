@@ -4,6 +4,7 @@ import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/theme/nc_theme.dart';
 import '../../../../../shared/widgets/design/design.dart';
 import '../../../domain/artwork_model.dart';
+import '../../../../../core/constants/limites.dart';
 
 /// "Categoría": categoría (obligatoria), técnica y dimensiones.
 class ObraClasificacionSection extends StatelessWidget {
@@ -88,10 +89,12 @@ class ObraClasificacionSection extends StatelessWidget {
         TextFormField(
           controller: dimensiones,
           enabled: editable,
+          maxLength: Limites.dimensiones,
           decoration: const InputDecoration(
             labelText: 'Dimensiones (opcional)',
             hintText: 'Ej.: 50 × 70 cm',
             prefixIcon: Icon(Icons.straighten_rounded),
+            counterText: '',
           ),
         ),
       ],

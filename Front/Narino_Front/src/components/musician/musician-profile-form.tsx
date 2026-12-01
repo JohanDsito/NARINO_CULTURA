@@ -12,6 +12,7 @@ import { Label } from '@/components/ui/label'
 import { Select } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { AGGREGATION_TYPE_LABELS } from '@/constants/labels'
+import { LARGO } from '@/constants/limites'
 import type { AggregationType, MusicianProfile, User } from '@/types'
 import { getApiErrorMessage } from '@/utils/apiError'
 import { ProfileFormCard } from '@/components/profile/profile-form-card'
@@ -102,6 +103,7 @@ export function MusicianProfileForm({ profile, user }: MusicianProfileFormProps)
             <Label htmlFor="artisticName">Nombre artístico</Label>
             <Input
               id="artisticName"
+              maxLength={LARGO.nombreArtistico}
               value={form.artistic_name}
               onChange={(e) => updateField('artistic_name', e.target.value)}
             />
@@ -128,6 +130,7 @@ export function MusicianProfileForm({ profile, user }: MusicianProfileFormProps)
             <Label htmlFor="city">Ciudad</Label>
             <Input
               id="city"
+              maxLength={LARGO.municipio}
               value={form.city}
               onChange={(e) => updateField('city', e.target.value)}
             />
@@ -137,6 +140,7 @@ export function MusicianProfileForm({ profile, user }: MusicianProfileFormProps)
             <Label htmlFor="region">Región / Departamento</Label>
             <Input
               id="region"
+              maxLength={LARGO.region}
               value={form.region}
               onChange={(e) => updateField('region', e.target.value)}
             />
@@ -146,6 +150,7 @@ export function MusicianProfileForm({ profile, user }: MusicianProfileFormProps)
             <Label htmlFor="bio">Biografía</Label>
             <Textarea
               id="bio"
+              maxLength={LARGO.biografia}
               rows={4}
               value={form.bio}
               onChange={(e) => updateField('bio', e.target.value)}

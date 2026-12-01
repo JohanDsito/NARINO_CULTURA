@@ -5,6 +5,7 @@ import '../../../../../core/theme/nc_theme.dart';
 import '../../../../../shared/widgets/design/design.dart';
 import '../../../domain/musician_model.dart';
 import '../../providers/musician_provider.dart';
+import '../../../../../core/constants/limites.dart';
 
 class ReviewSheet extends ConsumerStatefulWidget {
   const ReviewSheet({super.key, required this.musician});
@@ -95,7 +96,7 @@ class _ResenaSheetState extends ConsumerState<ReviewSheet> {
               controller: _ctrl,
               minLines: 3,
               maxLines: 6,
-              maxLength: 600,
+              maxLength: Limites.resena,
               textCapitalization: TextCapitalization.sentences,
               decoration: const InputDecoration(
                 labelText: 'Cuéntanos tu experiencia (opcional)',

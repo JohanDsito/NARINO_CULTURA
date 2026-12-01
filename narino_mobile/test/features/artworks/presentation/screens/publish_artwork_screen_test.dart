@@ -14,6 +14,8 @@ import '../../../../support/covb_api.dart';
 import '../../../../support/covb_app.dart';
 import '../../../../support/covb_artwork_notifier.dart';
 import '../../../../support/covb_artwork_repo.dart';
+import 'package:narino_cultura/core/constants/limites.dart';
+import '../../../../support/largo_campo.dart';
 
 const _selector = MethodChannel('plugins.flutter.io/image_picker');
 
@@ -221,6 +223,13 @@ void main() {
         for (final f in notifier.ultimoForm!.fields) f.key: f.value
       };
       expect(campos['price'], '9999999999.0');
+    });
+
+    testWidgets('MO-EXP-02: publicar obra corta en los mismos límites que la web', (tester) async {
+      await abrir(tester);
+      expect(largoDelCampo(tester, 'Título'), Limites.tituloObra);
+      expect(largoDelCampo(tester, 'Descripción'), Limites.descripcionObra);
+      expect(largoDelCampo(tester, 'Dimensiones (opcional)'), Limites.dimensiones);
     });
 
     testWidgets('con título y precio pero sin categoría ni imagen no publica',

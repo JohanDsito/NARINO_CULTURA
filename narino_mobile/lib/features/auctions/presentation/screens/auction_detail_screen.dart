@@ -19,6 +19,7 @@ import 'auction_detail_screen/barra_puja.dart';
 import 'auction_detail_screen/marcador_subasta.dart';
 import 'auction_detail_screen/pujas_en_vivo.dart';
 import 'auction_detail_screen/subasta_app_bar.dart';
+import '../../../../core/constants/limites.dart';
 
 /// Detalle de subasta en tiempo real (WebSocket): precio, cuenta regresiva,
 /// pujas en vivo y barra fija para pujar.
@@ -174,6 +175,11 @@ class _AuctionDetailScreenState extends ConsumerState<AuctionDetailScreen> {
     // Regla del backend: la puja debe ser mayor al precio actual.
     if (monto == null || monto <= a.precioActual) {
       _snack('Tu puja debe ser mayor a ${formatCOP(a.precioActual)}.');
+      return;
+    }
+    // Más de 10 dígitos enteros el backend no lo guarda (mismo texto que la web).
+    if (monto > Limites.montoMaximo) {
+      _snack(Limites.mensajePujaMaxima);
       return;
     }
     setState(() => _isBidding = true);

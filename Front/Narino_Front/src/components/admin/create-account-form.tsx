@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import { ROLE_LABELS } from '@/constants/labels'
+import { LARGO } from '@/constants/limites'
 import type { UserRole } from '@/types'
 
 const EMPTY: CreateAdminUserPayload = { first_name: '', last_name: '', email: '', role: 'cultural_manager', phone: '' }
@@ -48,13 +49,13 @@ export function CreateAccountForm({ pending, serverErrors, onSubmit, onCancel }:
     <Card className="mb-6">
       <form onSubmit={submit} noValidate aria-label="Crear cuenta" className="grid gap-4 sm:grid-cols-2">
         <FormField id="new-first-name" label="Nombre" error={error('first_name')}>
-          <Input id="new-first-name" value={values.first_name} onChange={(e) => set('first_name')(e.target.value)} />
+          <Input id="new-first-name" maxLength={LARGO.nombres} value={values.first_name} onChange={(e) => set('first_name')(e.target.value)} />
         </FormField>
         <FormField id="new-last-name" label="Apellido" error={error('last_name')}>
-          <Input id="new-last-name" value={values.last_name} onChange={(e) => set('last_name')(e.target.value)} />
+          <Input id="new-last-name" maxLength={LARGO.apellidos} value={values.last_name} onChange={(e) => set('last_name')(e.target.value)} />
         </FormField>
         <FormField id="new-email" label="Correo electrónico" error={error('email')}>
-          <Input id="new-email" type="email" value={values.email} onChange={(e) => set('email')(e.target.value)} />
+          <Input id="new-email" type="email" maxLength={LARGO.correo} value={values.email} onChange={(e) => set('email')(e.target.value)} />
         </FormField>
         <FormField id="new-role" label="Rol" error={error('role')}>
           <Select id="new-role" value={values.role} onChange={(e) => set('role')(e.target.value as UserRole)}>
@@ -66,7 +67,7 @@ export function CreateAccountForm({ pending, serverErrors, onSubmit, onCancel }:
           </Select>
         </FormField>
         <FormField id="new-phone" label="Teléfono (opcional)" error={error('phone')}>
-          <Input id="new-phone" type="tel" value={values.phone} onChange={(e) => set('phone')(e.target.value)} />
+          <Input id="new-phone" type="tel" maxLength={LARGO.telefono} value={values.phone} onChange={(e) => set('phone')(e.target.value)} />
         </FormField>
         <p className="self-end text-xs text-text-secondary">
           La persona recibe por correo una contraseña temporal y puede cambiarla en su perfil.

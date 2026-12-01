@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../shared/widgets/design/design.dart';
+import '../../../../../core/constants/limites.dart';
 
 /// "Entradas (opcional)": enlace donde se compran. El servidor solo acepta http(s).
 class EventoEntradasSection extends StatelessWidget {
@@ -29,7 +30,7 @@ class EventoEntradasSection extends StatelessWidget {
         TextFormField(
           controller: entradas,
           keyboardType: TextInputType.url,
-          maxLength: 500,
+          maxLength: Limites.enlaceEntradas,
           decoration: const InputDecoration(
             labelText: 'Enlace para comprar entradas',
             hintText: 'https://…',

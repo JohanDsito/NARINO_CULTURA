@@ -5,10 +5,10 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select } from '@/components/ui/select'
+import { MONTO } from '@/constants/limites'
 import type { Artwork, Auction } from '@/types'
 import {
   DURATION_DAYS,
-  MAX_BASE_PRICE,
   auctionDuration,
   defaultStart,
   durationLabel,
@@ -16,7 +16,7 @@ import {
   toLocalInput,
   type AuctionFormValues,
 } from '@/utils/auctionSchedule'
-import { cn, formatCurrency } from '@/utils'
+import { cn } from '@/utils'
 
 export interface AuctionFormProps {
   /** Al abrir: las obras DISPONIBLES de la persona. */
@@ -50,7 +50,7 @@ export function AuctionForm({ artworks = [], auction, isPending, serverError, on
     if (!price || !Number.isInteger(basePrice) || basePrice <= 0) {
       return setError('El precio base debe ser un número entero mayor que 0.')
     }
-    if (basePrice > MAX_BASE_PRICE) return setError(`El precio base no puede pasar de ${formatCurrency(MAX_BASE_PRICE)}.`)
+    if (basePrice > MONTO.maximo) return setError(MONTO.mensajePrecioBaseMaximo)
     if (!start) return setError('Elige cuándo empieza la subasta.')
     if (start !== originalStart && new Date(start).getTime() <= Date.now()) {
       return setError('La subasta debe empezar en el futuro.')
@@ -93,6 +93,7 @@ export function AuctionForm({ artworks = [], auction, isPending, serverError, on
           type="number"
           inputMode="numeric"
           min={1}
+          max={MONTO.maximo}
           step={1000}
           value={price}
           onChange={(e) => setPrice(e.target.value)}

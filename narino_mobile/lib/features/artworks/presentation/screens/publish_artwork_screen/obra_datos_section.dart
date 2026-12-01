@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../shared/widgets/design/design.dart';
+import '../../../../../core/constants/limites.dart';
 
 /// "Sobre la obra": título y descripción.
 class ObraDatosSection extends StatelessWidget {
@@ -23,7 +24,7 @@ class ObraDatosSection extends StatelessWidget {
         TextFormField(
           controller: titulo,
           enabled: editable,
-          maxLength: 120,
+          maxLength: Limites.tituloObra,
           textCapitalization: TextCapitalization.sentences,
           decoration: const InputDecoration(
             labelText: 'Título',
@@ -39,7 +40,7 @@ class ObraDatosSection extends StatelessWidget {
           enabled: editable,
           minLines: 4,
           maxLines: 8,
-          maxLength: 1500,
+          maxLength: Limites.descripcionObra,
           textCapitalization: TextCapitalization.sentences,
           decoration: const InputDecoration(
             labelText: 'Descripción',

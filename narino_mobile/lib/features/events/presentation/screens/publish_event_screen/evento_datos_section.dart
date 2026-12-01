@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../shared/widgets/design/design.dart';
+import '../../../../../core/constants/limites.dart';
 
 /// "Cuéntanos del evento": nombre, lugar y descripción.
 class EventoDatosSection extends StatelessWidget {
@@ -23,7 +24,7 @@ class EventoDatosSection extends StatelessWidget {
         TextFormField(
           controller: nombre,
           textCapitalization: TextCapitalization.sentences,
-          maxLength: 120,
+          maxLength: Limites.nombreEvento,
           decoration: const InputDecoration(
               labelText: 'Nombre del evento', counterText: ''),
           validator: (v) => (v == null || v.trim().isEmpty)
@@ -33,11 +34,13 @@ class EventoDatosSection extends StatelessWidget {
         const SizedBox(height: 14),
         TextFormField(
           controller: lugar,
+          maxLength: Limites.lugarEvento,
           textCapitalization: TextCapitalization.sentences,
           decoration: const InputDecoration(
             labelText: 'Lugar',
             hintText: 'Ej.: Teatro Imperial, Pasto',
             prefixIcon: Icon(Icons.place_outlined),
+            counterText: '',
           ),
           validator: (v) =>
               (v == null || v.trim().isEmpty) ? 'Indica dónde será' : null,
@@ -47,7 +50,7 @@ class EventoDatosSection extends StatelessWidget {
           controller: descripcion,
           minLines: 3,
           maxLines: 6,
-          maxLength: 1500,
+          maxLength: Limites.descripcionEvento,
           textCapitalization: TextCapitalization.sentences,
           decoration: const InputDecoration(
             labelText: 'Descripción (opcional)',

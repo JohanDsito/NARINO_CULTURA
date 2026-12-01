@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label'
 import { Select } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { ROUTES } from '@/constants/routes'
+import { LARGO } from '@/constants/limites'
 import { WORK_TYPE_OPTIONS, type WorkForm, type WorkType } from './musical-work-form'
 
 /** Campo de texto de una línea del formulario (etiqueta + input, a todo el ancho). */
@@ -83,6 +84,7 @@ export function MusicalWorkEditor({
                 <Label htmlFor="title">Título *</Label>
                 <Input
                   id="title"
+                  maxLength={LARGO.tituloObraMusical}
                   value={form.title}
                   onChange={(e) => updateField('title', e.target.value)}
                   placeholder="Nombre de la canción, video o podcast"
@@ -140,6 +142,7 @@ export function MusicalWorkEditor({
                 <Label htmlFor="description">Descripción</Label>
                 <Textarea
                   id="description"
+                  maxLength={LARGO.descripcionObraMusical}
                   rows={4}
                   placeholder="Cuéntanos sobre esta obra..."
                   value={form.description}

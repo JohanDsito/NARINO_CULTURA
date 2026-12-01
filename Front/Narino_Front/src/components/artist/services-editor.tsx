@@ -4,9 +4,9 @@ import { Plus, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { LARGO } from '@/constants/limites'
 
 export const SERVICES_MAX = 10
-const SERVICE_MAX_LENGTH = 60
 
 /**
  * Oficios y servicios del creador (RF42): se escriben uno a uno y se ven como etiquetas que se pueden quitar.
@@ -30,7 +30,7 @@ export function ServicesEditor({ value, onChange }: { value: string[]; onChange:
         <Input
           id="newService"
           value={draft}
-          maxLength={SERVICE_MAX_LENGTH}
+          maxLength={LARGO.servicio}
           disabled={full}
           placeholder={full ? `Máximo ${SERVICES_MAX}` : 'Talla en madera, costura de trajes…'}
           onChange={(event) => setDraft(event.target.value)}
