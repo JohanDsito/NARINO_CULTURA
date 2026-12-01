@@ -15,6 +15,7 @@ import 'package:narino_cultura/features/auctions/presentation/screens/auction_de
 import '../support/auc_fake_ws_client.dart';
 import '../support/auc_model_factory.dart';
 import '../support/auc_pump_app.dart';
+import '../../../support/pautas_accesibilidad.dart';
 
 class _MockRepo extends Mock implements AuctionsRepository {}
 
@@ -32,12 +33,14 @@ void main() {
     AuctionModel auction, {
     String? userId,
     double height = 2400,
+    bool oscuro = false,
   }) async {
     when(() => repo.getDetail(auction.id)).thenAnswer((_) async => auction);
     await aucPumpApp(
       tester,
-      AuctionDetailScreen(auctionId: auction.id, ws: ws),
+      AuctionDetailScreen(key: UniqueKey(), auctionId: auction.id, ws: ws),
       height: height,
+      dark: oscuro,
       overrides: [
         auctionsRepositoryProvider.overrideWithValue(repo),
         currentUserIdProvider.overrideWith((ref) async => userId),
@@ -616,5 +619,14 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
 
     verify(() => repo.getDetail('a1')).called(1);
+  });
+
+  // RNF09 (a): la sala con pujas, como la ve quien puja
+  testWidgets('cumple las pautas de accesibilidad en claro y oscuro', (tester) async {
+    await expectPautasAccesibilidad(tester, (tema) async {
+      await abrir(tester, aucModel(id: 'a1', actual: 400000), userId: 'u9',
+          oscuro: tema.brightness == Brightness.dark);
+      await aucSettle(tester);
+    });
   });
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,6 +19,7 @@ import '../../../../support/covb_cart_notifier.dart';
 import '../../../../support/covb_favorites_notifier.dart';
 import '../../../../support/covb_profile_notifier.dart';
 import '../../../../support/test_helpers.dart';
+import '../../../../support/pautas_accesibilidad.dart';
 
 void main() {
   setUpAll(ensureApiClientInitialized);
@@ -78,5 +80,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ErrorView), findsOneWidget);
     expect(find.text('Obra no encontrada.'), findsOneWidget);
+  });
+
+  // RNF09 (a)
+  testWidgets('cumple las pautas de accesibilidad en claro y oscuro', (tester) async {
+    await expectPautasAccesibilidad(tester, (tema) async {
+      await tester.pumpWidget(covbApp(
+        ArtworkDetailScreen(
+          key: UniqueKey(),
+          artworkId: '9',
+          initialArtwork: testArtwork(id: '9', titulo: 'Cóndor Andino'),
+        ),
+        theme: tema,
+        overrides: [
+          ...base(),
+          artworkDetailProvider.overrideWith((ref, id) => throw StateError('no debía pedirse')),
+        ],
+      ));
+      await tester.pumpAndSettle();
+    });
   });
 }

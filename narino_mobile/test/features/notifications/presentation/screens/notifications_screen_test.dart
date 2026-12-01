@@ -8,6 +8,7 @@ import 'package:narino_cultura/features/notifications/presentation/screens/notif
 import 'package:narino_cultura/features/notifications/presentation/screens/notifications_screen/notification_tile.dart';
 
 import '../../../../support/profile_pump.dart';
+import '../../../../support/pautas_accesibilidad.dart';
 
 class _MockService extends Mock implements NotificationsService {}
 
@@ -178,5 +179,19 @@ void main() {
 
     verify(() => service.markRead('1')).called(1);
     expect(find.textContaining('RUTA'), findsNothing);
+  });
+
+  // RNF09 (a): con avisos leídos y sin leer
+  testWidgets('cumple las pautas de accesibilidad en claro y oscuro', (tester) async {
+    when(() => service.list()).thenAnswer((_) async => [
+          _n('1'),
+          _n('2', read: true, type: 'ORDER_PAID', ago: const Duration(hours: 3)),
+        ]);
+    await expectPautasAccesibilidad(tester, (tema) async {
+      await pumpProfileRouted(tester, NotificationsScreen(key: UniqueKey()),
+          theme: tema,
+          overrides: [notificationsServiceProvider.overrideWithValue(service)]);
+      await tester.pumpAndSettle();
+    });
   });
 }

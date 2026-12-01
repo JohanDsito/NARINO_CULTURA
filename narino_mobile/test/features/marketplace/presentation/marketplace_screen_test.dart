@@ -14,6 +14,8 @@ import 'package:narino_cultura/features/marketplace/presentation/screens/marketp
 
 import '../support/mkt_factories.dart';
 import '../support/mkt_pump_app.dart';
+import '../../../support/pautas_accesibilidad.dart';
+import 'package:narino_cultura/shared/widgets/design/design.dart';
 
 class _MockRepo extends Mock implements MarketplaceRepository {}
 
@@ -36,11 +38,14 @@ void main() {
     Object? falla,
     String? role,
     double height = 1600,
+    bool oscuro = false,
   }) =>
       mktPumpApp(
         tester,
-        const MarketplaceScreen(),
+        // Sobre el fondo del shell, como la ve la persona (la pantalla es transparente)
+        NcFondoCarnaval(child: MarketplaceScreen(key: UniqueKey())),
         height: height,
+        dark: oscuro,
         overrides: [
           marketplaceRepositoryProvider.overrideWithValue(repo),
           currentUserRoleProvider.overrideWith((ref) async => role),
@@ -212,5 +217,11 @@ void main() {
 
     expect(find.text('Del repositorio'), findsOneWidget);
     verify(obras.getDisponibles).called(1);
+  });
+
+  // RNF09 (a)
+  testWidgets('cumple las pautas de accesibilidad en claro y oscuro', (tester) async {
+    await expectPautasAccesibilidad(
+        tester, (tema) => abrir(tester, oscuro: tema.brightness == Brightness.dark));
   });
 }
