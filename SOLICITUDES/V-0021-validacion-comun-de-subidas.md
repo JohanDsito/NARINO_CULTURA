@@ -1,7 +1,7 @@
 ---
 id: V-0021
 tipo: tomar-tarea
-estado: abierta
+estado: en-curso
 prioridad: urgente
 para: C
 referencias: "issue #478; utils/media.py; apps/events/serializers.py (read_flyer_upload); apps/artists/serializers.py (validate_file)"
@@ -49,3 +49,7 @@ con extensión `.jpg` (400 con el mensaje).
 ## Contexto mínimo
 Revisado sobre `main` (1.8.7): hoy solo el afiche (5 MB) y el portafolio (10 MB imagen, 50 MB video) validan el tipo
 real. Ningún cliente sube audio ni miniaturas (usan enlaces), pero la API los acepta.
+
+## C: la tomo (2026-12-01)
+- La tomo ahora, en `fix/validacion-subidas` desde `develop` (`a550efd6`), con `Closes #478`.
+- Mi copia de trabajo anterior ya no está: trabajo en un clon nuevo, y el entorno (venv, `node_modules`, Flutter) lo preparo desde cero.
