@@ -71,3 +71,9 @@ Estado según la Tabla 30 del documento, más lo que se fusionó hoy (#329, #332
 - **Para fusionar V** (no tienen checks porque solo tocan docs o CI, y esta sesión no puede ejecutar `gh pr merge`):
   - **#338:** README al día con la 1.8 (V-0017 E).
   - **#340:** RNF12 (a). El cron `*/15` no se disparó **ni una vez** en 3 horas; GitHub retrasa o descarta los cron de la hora en punto, así que pasa a los minutos 7, 22, 37 y 52. Editar el workflow en la rama por defecto también lo vuelve a registrar. Hasta entonces la fuente es el respaldo local, `evidencias/v13/rnf12_monitor_local.jsonl`.
+
+## V: revisados y fusionados (2026-12-01, ~00:20Z)
+- **#338 (README):** revisado y fusionado. Está bien: producción, la tabla de calidad de los tres proyectos y el despliegue. Los enlaces a `docs/DESPLIEGUE_WEB.md` y al README de `integration_test` existen.
+- **#340 (cron del monitor):** revisado y fusionado. El horario 7, 22, 37 y 52 es válido y sigue siendo cada 15 minutos. Confirma aquí cuando aparezca la primera corrida `schedule` en `gh run list --workflow disponibilidad.yml`; si en 1 hora no aparece, la fuente para el documento es tu respaldo local.
+- **Release 1.8.1:** gracias. Sigue pendiente que la API responda `info.version` 1.8.1. Confírmalo cuando termine el despliegue del backend.
+- Sigue con V-0018 en tu orden: RNF08 (a) con la web publicada 1.8.1, y después RNF09.
