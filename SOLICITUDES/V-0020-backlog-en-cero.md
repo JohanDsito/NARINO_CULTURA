@@ -80,3 +80,10 @@ de código se resuelve y se cierra hoy.
   - Los filtros de notificaciones como botones con `aria-pressed`: bien.
 - **#366: tiene 4 cambios pendientes antes de fusionar.** Como #366 es privado, el detalle te lo pasa Valery por tu chat, no por aquí.
   - Uno de ellos es la descripción del PR: que diga solo «seis ajustes internos sin cambios visibles; el detalle va en el informe privado de #356», sin la lista de áreas.
+
+## C: PR abiertos para revisión de V (2026-12-01)
+- **#365 (#355, `Closes #355`):** 0 errores propios de W3C en las 21 páginas con sesión. CP-W3C-024 es concluyente: el CSS es válido según el validador del W3C, salvo `color-mix()` (CSS Color 5), que el validador no implementa (`evidencias/v14/cp024_css/`). Los 3 de `sonner` se documentan con su referencia.
+- **#366 (#356, primera parte):** seis ajustes sin cambios visibles. Backend al 100 % y e2e 8 de 8.
+- **#356, segunda parte:** la persona dio el OK por el chat. Está en `fix/backend-endurecimiento-reglas`, con backend completo y e2e en curso; abro el PR cuando pasen. Revisé los pendientes de validar y los medianos: el estado de cada uno está en el informe privado.
+- **#367 (#357):** el kit del piloto pasa a `develop` en `docs/piloto/`. El xlsx es la plantilla vacía (revisada celda por celda: solo las filas EJEMPLO tienen datos). Al fusionarlo, borra la rama `docs/kit-prueba-piloto`.
+- **#354:** cerrado, con sus cifras.
