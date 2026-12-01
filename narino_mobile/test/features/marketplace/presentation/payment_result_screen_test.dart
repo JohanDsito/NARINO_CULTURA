@@ -58,16 +58,17 @@ void main() {
       expect(find.text('Ver mis compras'), findsNothing);
     });
 
-    testWidgets('"Intentar de nuevo" vuelve al checkout de la misma orden',
+    testWidgets('"Intentar de nuevo" lleva al carrito, donde volvieron las obras',
         (tester) async {
       await mktPumpApp(
           tester, const PaymentResultScreen(orderId: 'o1', success: false));
+      expect(find.textContaining('volvieron a tu carrito'), findsOneWidget);
 
       await tester.tap(find.text('Intentar de nuevo'));
       await mktSettle(tester);
 
-      expect(find.text('ruta:/marketplace/checkout?orderId=o1'),
-          findsOneWidget);
+      // La orden quedó cancelada: pagar otra vez abre una orden nueva desde el carrito
+      expect(find.text('ruta:/marketplace/cart'), findsOneWidget);
     });
 
     testWidgets('"Volver a la tienda" regresa a la tienda', (tester) async {

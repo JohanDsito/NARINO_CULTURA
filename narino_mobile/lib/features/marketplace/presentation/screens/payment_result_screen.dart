@@ -68,7 +68,9 @@ class PaymentResultScreen extends StatelessWidget {
                                   'artista ya fue notificado.'
                               : 'No pudimos confirmar el pago de la orden '
                                   '${codigoOrden(orderId)}. No se hizo ningún '
-                                  'cobro; puedes intentarlo de nuevo.',
+                                  'cobro. Las obras que siguen disponibles '
+                                  'volvieron a tu carrito: puedes intentarlo de '
+                                  'nuevo.',
                           textAlign: TextAlign.center,
                           style:
                               AppTypography.bodyMedium(color: nc.textSecondary),
@@ -90,9 +92,9 @@ class PaymentResultScreen extends StatelessWidget {
                           NcPrimaryButton(
                             label: 'Intentar de nuevo',
                             icon: Icons.refresh_rounded,
-                            // Antes volvía al carrito, que ya está vacío.
-                            onPressed: () => context.go(
-                                '/marketplace/checkout?orderId=$orderId'),
+                            // La orden ya está cancelada: las obras volvieron al
+                            // carrito y pagarlas abre una orden nueva.
+                            onPressed: () => context.go('/marketplace/cart'),
                           ),
                           const SizedBox(height: 10),
                           NcSecondaryButton(

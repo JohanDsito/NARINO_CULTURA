@@ -109,6 +109,8 @@ class MarketplaceRepository {
       final amountInCents = data['amount_in_cents']?.toString() ?? '0';
       final currency = data['currency']?.toString() ?? 'COP';
       final integrity = data['integrity_signature']?.toString() ?? '';
+      // Página de la web a la que Wompi vuelve al terminar; Android la abre en la app (App Link)
+      final redirectUrl = data['redirect_url']?.toString() ?? '';
 
       if (publicKey.isEmpty || reference.isEmpty) return '';
 
@@ -119,7 +121,8 @@ class MarketplaceRepository {
           '&currency=${Uri.encodeComponent(currency)}'
           '&amount-in-cents=$amountInCents'
           '&reference=${Uri.encodeComponent(reference)}'
-          '&signature:integrity=${Uri.encodeComponent(integrity)}';
+          '&signature:integrity=${Uri.encodeComponent(integrity)}'
+          '${redirectUrl.isEmpty ? '' : '&redirect-url=${Uri.encodeComponent(redirectUrl)}'}';
     } on DioException catch (e) {
       throw _err(e);
     }

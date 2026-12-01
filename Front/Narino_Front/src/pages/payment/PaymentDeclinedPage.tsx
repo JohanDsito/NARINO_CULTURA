@@ -12,7 +12,8 @@ export default function PaymentDeclinedPage() {
           Pago rechazado
         </h1>
         <p className="font-body text-text-muted">
-          Tu transacción no fue aprobada. Verifica los datos de tu método de pago e intenta de nuevo.
+          Tu transacción no fue aprobada. Las obras que siguen disponibles volvieron a tu carrito: verifica los datos de
+          tu método de pago e intenta de nuevo.
         </p>
         <div className="flex flex-col gap-3">
           <Link to={ROUTES.CHECKOUT}>
