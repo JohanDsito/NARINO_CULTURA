@@ -306,7 +306,7 @@ export default function ArtistEventCreatePage() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg">
+            <CardTitle nivel={2} className="flex items-center gap-2 text-lg">
               <CalendarPlus size={18} />
               Información del evento
             </CardTitle>

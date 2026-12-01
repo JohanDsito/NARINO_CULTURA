@@ -78,7 +78,7 @@ export default function ArtistRoleSelectPage() {
                     <Icon size={22} className="text-tierra" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-text-primary">{label}</h3>
+                    <h2 className="font-semibold text-text-primary">{label}</h2>
                     <p className="mt-1 text-sm text-text-secondary leading-relaxed">
                       {description}
                     </p>

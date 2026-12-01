@@ -158,7 +158,7 @@ describe('NotificationsPage: casos de borde', () => {
     mockedList.mockResolvedValue(page([]))
     renderPage()
     expect(await screen.findByText(/Todavía no tienes notificaciones/)).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('tab', { name: /No leídas/ }))
+    fireEvent.click(screen.getByRole('button', { name: /No leídas/ }))
     expect(await screen.findByText('No tienes notificaciones sin leer.')).toBeInTheDocument()
     expect(mockedList).toHaveBeenLastCalledWith({ unread: true, page: 1 })
   })
