@@ -86,11 +86,13 @@ class MusicianProfileViewSet(viewsets.ModelViewSet):
             user=request.user, musician=profile
         )
         if not created:
-            follower.delete()
-            # followers_count__gt=0: un contador desincronizado nunca baja de 0 (evita un error 500)
-            MusicianProfile.objects.filter(pk=profile.pk, followers_count__gt=0).update(
-                followers_count=F("followers_count") - 1
-            )
+            # Solo baja si esta solicitud borró el seguimiento: con dos solicitudes a la vez, la segunda no borra nada
+            borrados, _ = follower.delete()
+            if borrados:
+                # followers_count__gt=0: un contador desincronizado nunca baja de 0 (evita un error 500)
+                MusicianProfile.objects.filter(pk=profile.pk, followers_count__gt=0).update(
+                    followers_count=F("followers_count") - 1
+                )
             return Response({"detail": "Dejaste de seguir al músico.", "following": False})
         MusicianProfile.objects.filter(pk=profile.pk).update(
             followers_count=F("followers_count") + 1

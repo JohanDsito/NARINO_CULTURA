@@ -111,9 +111,13 @@ class ArtistProfileViewSet(PublicListCacheMixin, viewsets.ModelViewSet):
             return Response({"detail": "No puedes seguir tu propio perfil."}, status=400)
         follow, created = Follow.objects.get_or_create(follower=request.user, artist=profile)
         if not created:
-            follow.delete()
-            # followers_count__gt=0: un contador desincronizado nunca baja de 0 (evita un error 500)
-            ArtistProfile.objects.filter(id=profile.id, followers_count__gt=0).update(followers_count=F("followers_count") - 1)
+            # Solo baja si esta solicitud borró el seguimiento: con dos solicitudes a la vez, la segunda no borra nada
+            borrados, _ = follow.delete()
+            if borrados:
+                # followers_count__gt=0: un contador desincronizado nunca baja de 0 (evita un error 500)
+                ArtistProfile.objects.filter(id=profile.id, followers_count__gt=0).update(
+                    followers_count=F("followers_count") - 1
+                )
             return Response({"detail": "Dejaste de seguir al artista."})
         ArtistProfile.objects.filter(id=profile.id).update(followers_count=F("followers_count") + 1)
         return Response({"detail": "Ahora sigues al artista."}, status=status.HTTP_201_CREATED)
