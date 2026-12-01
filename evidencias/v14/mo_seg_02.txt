@@ -1,0 +1,9 @@
+# MO-SEG-02 — nada sensible en logcat — 2026-11-30, ELI-NX9 (Android 17, API 37)
+Método: `adb logcat -v time` completo durante la suite MO-IN-01 a 16 (16/16), que incluye un login por la pantalla
+(MO-IN-01), un login fallido (MO-IN-02), un registro (MO-IN-03) y 13 pruebas con sesión.
+- Líneas capturadas: 32493 (de la app: 1751)
+- Contraseña de prueba en el log: 0
+- JWT (eyJ…) en el log: 0
+- Líneas con "password" o "token" seguidas de un valor: 89, y todas son del sistema Android (windowToken,
+  activityToken=BinderProxy@…, el token del servicio de respaldo). Ninguna es la contraseña ni un token de sesión.
+Resultado: PASA.

@@ -1,0 +1,4 @@
+subject=CN=127.0.0.1
+issuer=CN=127.0.0.1
+notBefore=Nov 30 23:52:37 2026 GMT
+notAfter=Dec  2 23:52:37 2026 GMT

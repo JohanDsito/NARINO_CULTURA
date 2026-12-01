@@ -1,0 +1,15 @@
+# MO-SEG-01 — tokens en almacenamiento seguro — 2026-11-30, ELI-NX9 (Android 17, API 37)
+Método: durante la suite MO-IN-01 a 16 (sesión activa de comprador@demo.test), un vigilante en el PC revisó cada 3 s
+los datos privados de la app (build de depuración, `adb shell run-as uk.narinocultura.app`: shared_prefs, files,
+databases, app_flutter) buscando un JWT en claro (`eyJ…`) o la contraseña de prueba.
+
+Archivos de sesión revisados 9 veces con la sesión abierta:
+- shared_prefs/FlutterSecureStorage.xml     → 0 coincidencias (los valores están cifrados)
+- shared_prefs/FlutterSecureKeyStorage.xml  → 0 coincidencias
+Ningún archivo en shared_prefs, files ni databases contiene el token ni la clave en texto plano.
+
+Única coincidencia: app_flutter/flutter_assets/kernel_blob.bin (9 veces). Es el código compilado de la propia prueba
+en modo depuración, que lleva la contraseña de prueba por --dart-define=TEST_PASSWORD; no es un dato que la app guarde
+y no existe en la build de publicación.
+
+Resultado: PASA. Lista de archivos: mo_seg_01_archivos.txt.

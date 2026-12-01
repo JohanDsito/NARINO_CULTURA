@@ -1,0 +1,33 @@
+# MO-CONN-01 — 2026-11-30T23:51Z — ELI-NX9, Android 17, API 37
+# Red del teléfono: Wi-Fi is enabled
+
+$ adb shell ping -c 10 narinocultura-production.up.railway.app
+PING narinocultura-production.up.railway.app (153.52.255.97) 56(84) bytes of data.
+64 bytes from 153.52.255.97: icmp_seq=1 ttl=54 time=116 ms
+64 bytes from 153.52.255.97: icmp_seq=2 ttl=54 time=118 ms
+64 bytes from 153.52.255.97: icmp_seq=3 ttl=54 time=116 ms
+64 bytes from 153.52.255.97: icmp_seq=4 ttl=54 time=149 ms
+64 bytes from 153.52.255.97: icmp_seq=5 ttl=54 time=130 ms
+64 bytes from 153.52.255.97: icmp_seq=6 ttl=54 time=135 ms
+64 bytes from 153.52.255.97: icmp_seq=7 ttl=54 time=115 ms
+64 bytes from 153.52.255.97: icmp_seq=8 ttl=54 time=129 ms
+64 bytes from 153.52.255.97: icmp_seq=9 ttl=54 time=129 ms
+64 bytes from 153.52.255.97: icmp_seq=10 ttl=54 time=139 ms
+
+--- narinocultura-production.up.railway.app ping statistics ---
+10 packets transmitted, 10 received, 0% packet loss, time 12028ms
+rtt min/avg/max/mdev = 115.762/128.024/149.401/10.800 ms
+
+$ adb shell traceroute narinocultura-production.up.railway.app
+/system/bin/sh: traceroute: inaccessible or not found
+
+# traceroute no existe en el teléfono (Android 17): la ruta se reconstruye con ping y TTL creciente, salto por salto
+salto 1: From 192.168.40.1: icmp_seq=1 Time to live exceeded
+salto 2: From 10.245.192.1: icmp_seq=1 Time to live exceeded
+salto 3: From 66.110.9.198: icmp_seq=1 Time to live exceeded
+salto 4: From ix-hge-0-0-0-5.ecore2.mln-miami.as6453.net (66.110.9.197): icmp_seq=1 Time to live exceeded
+salto 5: From if-bundle-46-2.qcore2.mln-miami.as6453.net (66.110.72.46): icmp_seq=1 Time to live exceeded
+salto 6: From if-bundle-66-2.qcore2.dt8-dallas.as6453.net (64.86.132.52): icmp_seq=1 Time to live exceeded
+salto 7: * (sin respuesta)
+salto 8: From if-bundle-63-2.qcore2.ct8-chicago.as6453.net (66.198.29.34): icmp_seq=1 Time to live exceeded
+salto 9: 64 bytes from 153.52.255.97: icmp_seq=1 ttl=54 time=131 ms
