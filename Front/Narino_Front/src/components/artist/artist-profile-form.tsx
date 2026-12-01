@@ -9,6 +9,7 @@ import { Select } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import type { ArtistProfile, User } from '@/types'
 import { PROFILE_TYPES } from '@/constants/labels'
+import { LARGO } from '@/constants/limites'
 import { getApiErrorMessage } from '@/utils/apiError'
 import { ProfileFormCard } from '@/components/profile/profile-form-card'
 import { MembersEditor, type MemberDraft } from '@/components/artist/members-editor'
@@ -94,6 +95,7 @@ export function ArtistProfileForm({ profile, user }: ArtistProfileFormProps) {
             <Label htmlFor="artisticName">Nombre artístico</Label>
             <Input
               id="artisticName"
+              maxLength={LARGO.nombreArtistico}
               value={form.artistic_name}
               onChange={(event) => updateField('artistic_name', event.target.value)}
             />
@@ -102,6 +104,7 @@ export function ArtistProfileForm({ profile, user }: ArtistProfileFormProps) {
             <Label htmlFor="city">Ciudad</Label>
             <Input
               id="city"
+              maxLength={LARGO.municipio}
               value={form.city}
               onChange={(event) => updateField('city', event.target.value)}
             />
@@ -110,6 +113,7 @@ export function ArtistProfileForm({ profile, user }: ArtistProfileFormProps) {
             <Label htmlFor="discipline">Disciplina</Label>
             <Input
               id="discipline"
+              maxLength={LARGO.disciplina}
               value={form.discipline}
               onChange={(event) => updateField('discipline', event.target.value)}
               placeholder="Música, pintura, artesanía..."
@@ -119,6 +123,7 @@ export function ArtistProfileForm({ profile, user }: ArtistProfileFormProps) {
             <Label htmlFor="bio">Biografía</Label>
             <Textarea
               id="bio"
+              maxLength={LARGO.biografia}
               rows={5}
               value={form.bio}
               onChange={(event) => updateField('bio', event.target.value)}
@@ -138,6 +143,7 @@ export function ArtistProfileForm({ profile, user }: ArtistProfileFormProps) {
             <Label htmlFor="contactPhone">Teléfono de contacto</Label>
             <Input
               id="contactPhone"
+              maxLength={LARGO.telefono}
               type="tel"
               value={form.contact_phone}
               onChange={(event) => updateField('contact_phone', event.target.value)}

@@ -19,6 +19,7 @@ import { Select } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { getApiErrorMessage } from '@/utils/apiError'
 import { EVENT_TYPES } from '@/constants/labels'
+import { LARGO } from '@/constants/limites'
 import { getArtistDiscipline } from '@/utils/artistDiscipline'
 import { useAuthStore } from '@/store/authStore'
 import { isHttpUrl } from '@/utils/safeUrl'
@@ -318,7 +319,7 @@ export default function ArtistEventCreatePage() {
               {/* Nombre */}
               <div className="space-y-1 md:col-span-2">
                 <Label htmlFor="title">Nombre del evento *</Label>
-                <Input id="title" placeholder="Ej: Concierto de música andina" {...register('title')} />
+                <Input id="title" maxLength={LARGO.nombreEvento} placeholder="Ej: Concierto de música andina" {...register('title')} />
                 {errors.title && <p className="text-xs text-error">{errors.title.message}</p>}
               </div>
 
@@ -341,7 +342,7 @@ export default function ArtistEventCreatePage() {
               {/* Lugar */}
               <div className="space-y-1">
                 <Label htmlFor="location">Lugar *</Label>
-                <Input id="location" placeholder="Ej: Teatro Imperial, Pasto" {...register('location')} />
+                <Input id="location" maxLength={LARGO.lugarEvento} placeholder="Ej: Teatro Imperial, Pasto" {...register('location')} />
                 {errors.location && (
                   <p className="text-xs text-error">{errors.location.message}</p>
                 )}
@@ -367,6 +368,7 @@ export default function ArtistEventCreatePage() {
                 <Label htmlFor="description">Descripción</Label>
                 <Textarea
                   id="description"
+                  maxLength={LARGO.descripcionEvento}
                   rows={4}
                   placeholder="Cuéntanos sobre tu evento..."
                   {...register('description')}
@@ -381,6 +383,7 @@ export default function ArtistEventCreatePage() {
                 </Label>
                 <Input
                   id="ticket_url"
+                  maxLength={LARGO.enlaceEntradas}
                   type="url"
                   placeholder="https://tuboleta.com/..."
                   {...register('ticket_url')}

@@ -14,6 +14,8 @@ import '../../../../support/covb_api.dart';
 import '../../../../support/covb_app.dart';
 import '../../../../support/covb_artwork_notifier.dart';
 import '../../../../support/covb_artwork_repo.dart';
+import 'package:narino_cultura/core/constants/limites.dart';
+import '../../../../support/largo_campo.dart';
 
 const _selector = MethodChannel('plugins.flutter.io/image_picker');
 
@@ -181,6 +183,53 @@ void main() {
       expect(find.text('Falta una categoría y la imagen de portada.'),
           findsOneWidget);
       expect(notifier.llamadas, isEmpty);
+    });
+
+    testWidgets('MO-EXP-02: un título de 500 caracteres se corta en el límite del backend (255)',
+        (tester) async {
+      await abrir(tester);
+      await tester.enterText(campo('Título'), 'Ñ' * 500);
+      expect(
+        tester
+            .widget<TextField>(find.descendant(
+                of: campo('Título'), matching: find.byType(TextField)))
+            .controller!
+            .text,
+        'Ñ' * Limites.tituloObra,
+      );
+    });
+
+    testWidgets(
+        'MO-EXP-02: con todo lo obligatorio, 10.000.000.000 no publica y 9.999.999.999 publica una vez',
+        (tester) async {
+      await abrir(tester, resultado: _obra());
+      await elegirImagen(tester);
+      await tester.enterText(campo('Título'), 'Obra cara');
+      await tester.tap(find.text('Escultura'));
+      await tester.pump();
+
+      // Un dígito más que el máximo del backend: no sale ninguna llamada
+      await tester.enterText(campo('Precio en pesos'), '10000000000');
+      await enviar(tester, 'Publicar obra');
+      expect(find.text(r'El precio no puede pasar de $9.999.999.999'),
+          findsOneWidget);
+      expect(notifier.llamadas, isEmpty);
+
+      // El máximo exacto: publica, una sola vez y con ese precio
+      await tester.enterText(campo('Precio en pesos'), '9999999999');
+      await enviar(tester, 'Publicar obra');
+      expect(notifier.llamadas, ['publish']);
+      final campos = {
+        for (final f in notifier.ultimoForm!.fields) f.key: f.value
+      };
+      expect(campos['price'], '9999999999.0');
+    });
+
+    testWidgets('MO-EXP-02: publicar obra corta en los mismos límites que la web', (tester) async {
+      await abrir(tester);
+      expect(largoDelCampo(tester, 'Título'), Limites.tituloObra);
+      expect(largoDelCampo(tester, 'Descripción'), Limites.descripcionObra);
+      expect(largoDelCampo(tester, 'Dimensiones (opcional)'), Limites.dimensiones);
     });
 
     testWidgets('con título y precio pero sin categoría ni imagen no publica',

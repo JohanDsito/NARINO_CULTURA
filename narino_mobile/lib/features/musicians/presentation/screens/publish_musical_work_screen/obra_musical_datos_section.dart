@@ -5,6 +5,8 @@ import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/theme/nc_theme.dart';
 import '../../../../../shared/widgets/design/design.dart';
 import 'duracion.dart';
+import '../../../../../core/constants/limites.dart';
+import '../../../../../core/utils/limite_sin_recortar.dart';
 
 /// Tipos del backend (`MusicalWork.WorkType`): etiqueta e ícono.
 const kTiposObraMusical = <String, (String, IconData)>{
@@ -69,7 +71,9 @@ class ObraMusicalDatosSection extends StatelessWidget {
         TextFormField(
           controller: titulo,
           textCapitalization: TextCapitalization.sentences,
-          decoration: const InputDecoration(labelText: 'Título'),
+          maxLength: Limites.tituloObraMusical,
+          decoration:
+              const InputDecoration(labelText: 'Título', counterText: ''),
           validator: (v) =>
               (v == null || v.trim().isEmpty) ? 'Ponle un título' : null,
         ),
@@ -78,6 +82,10 @@ class ObraMusicalDatosSection extends StatelessWidget {
           controller: descripcion,
           minLines: 2,
           maxLines: 5,
+          maxLength: Limites.descripcionObraMusical,
+          // TextField sin límite en el backend: un texto anterior más largo no se recorta
+          maxLengthEnforcement: MaxLengthEnforcement.none,
+          inputFormatters: const [LimiteSinRecortar(Limites.descripcionObraMusical)],
           textCapitalization: TextCapitalization.sentences,
           decoration: const InputDecoration(
             labelText: 'Descripción (opcional)',

@@ -57,6 +57,37 @@ void main() {
     expect(find.text('ruta: /marketplace/cart'), findsOneWidget);
   });
 
+  testWidgets('MO-EXP-01: "Ver carrito" funciona aunque ya se haya salido de la obra',
+      (tester) async {
+    cart = CovbCartNotifier(inicial: const CartState(), agregarOk: true);
+    final router = covbRouterApilado(Scaffold(
+      appBar: AppBar(),
+      body: DetailActionBar(
+        artwork: testArtwork(id: '5', estado: 'disponible', precio: 1500),
+        canManage: false,
+        isLoggedIn: true,
+      ),
+    ));
+    addTearDown(router.dispose);
+    await tester.pumpWidget(covbApp(const SizedBox(),
+        router: router, overrides: [cartProvider.overrideWith((_) => cart)]));
+    router.push('/pantalla');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Agregar al carrito'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 750)); // entra el SnackBar
+
+    // Se sale de la obra: la barra se cierra y el aviso sigue a la vista
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(DetailActionBar), findsNothing);
+
+    await tester.tap(find.text('Ver carrito'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('ruta: /marketplace/cart'), findsOneWidget);
+  });
+
   testWidgets('una obra inactiva no ofrece comprarla', (tester) async {
     await abrir(tester, estado: 'inactiva');
     expect(find.text('Agregar al carrito'), findsNothing);

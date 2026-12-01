@@ -5,12 +5,24 @@
 Proyecto de grado de Ingeniería de Software · Universidad Cooperativa de Colombia, campus Pasto · en colaboración con Corpocarnaval.
 
 ![Backend CI](https://github.com/JohanDsito/NARINO_CULTURA/actions/workflows/backend-ci.yml/badge.svg)
+![Frontend CI](https://github.com/JohanDsito/NARINO_CULTURA/actions/workflows/frontend-ci.yml/badge.svg)
+![Mobile CI](https://github.com/JohanDsito/NARINO_CULTURA/actions/workflows/mobile-ci.yml/badge.svg)
+![E2E](https://github.com/JohanDsito/NARINO_CULTURA/actions/workflows/e2e.yml/badge.svg)
 ![Django](https://img.shields.io/badge/Django-5.1-0C4B33)
 ![React](https://img.shields.io/badge/React-19-61DAFB)
 ![Flutter](https://img.shields.io/badge/Flutter-Android-02569B)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Railway-336791)
 
 ---
+
+## En producción
+
+| | |
+|---|---|
+| Web | <https://narinocultura.up.railway.app> |
+| API (documentación interactiva) | <https://narinocultura-production.up.railway.app/api/docs/> |
+| App Android (APK de la última versión) | <https://github.com/JohanDsito/NARINO_CULTURA/releases/latest/download/narino-cultura.apk> |
+| Versiones y cambios | [Releases](https://github.com/JohanDsito/NARINO_CULTURA/releases) · [CHANGELOG](CHANGELOG.md) |
 
 ## Qué hace
 
@@ -23,6 +35,8 @@ Reúne en un solo lugar a artistas, artesanos, músicos y gestores culturales co
 - **Descubrimiento musical** en lenguaje natural y un asistente conversacional.
 - **Notificaciones** por correo y dentro de la plataforma.
 - **Panel de administración**: moderación, usuarios, transacciones y métricas.
+- **Portafolio multimedia** y talleres con colaboradores, oficios y contacto para cada artista.
+- **Web y app con el mismo contrato**: los mismos textos, estados y colores (`docs/GLOSARIO.md` y `docs/TOKENS_VISUALES.md`).
 
 ## Arquitectura
 
@@ -51,7 +65,7 @@ Servicios externos: Wompi (pagos) · Cloudinary (archivos) · Resend (correo) ·
 | Tareas asíncronas | Celery 5.4 + Beat sobre Redis |
 | Base de datos | PostgreSQL (producción) · SQLite en memoria (pruebas) |
 | Web | React 19, TypeScript, Vite, Tailwind CSS, TanStack Query, Zustand |
-| Móvil | Flutter (Android), Riverpod, Dio, en la rama `mobile-Valery` |
+| Móvil | Flutter (Android), Riverpod, go_router, Dio, en `narino_mobile/` |
 | IA | Google Gemini (principal) y Groq (respaldo) por API REST desde Django, con reglas locales si no responden |
 | Integraciones | Wompi (pagos), Resend (correo), Cloudinary (multimedia) |
 | Despliegue | Railway: servicios `web`, `worker`, PostgreSQL y Redis |
@@ -72,9 +86,11 @@ NARINO_CULTURA/
 │   ├── Dockerfile · Procfile    # Despliegue en Railway
 │   ├── requirements.txt         # Dependencias de producción
 │   └── requirements-dev.txt     # Producción + herramientas de prueba (CI y local)
-├── Front/Narino_Front/          # Aplicación web (React + Vite)
+├── Front/Narino_Front/          # Aplicación web (React + Vite), con pruebas e2e en e2e/
+├── narino_mobile/               # Aplicación móvil (Flutter), con integration_test/ para dispositivo
 ├── docs/                        # Documentación (ver docs/README.md)
-└── .github/workflows/           # Integración continua del backend
+├── tools/                       # Medición de disponibilidad y de rendimiento
+└── .github/workflows/           # CI del backend, la web, la app, e2e y el monitor de disponibilidad
 ```
 
 ## Ejecutar el backend en local
@@ -102,11 +118,24 @@ cd Backend/narinocultura_backend
 DJANGO_SETTINGS_MODULE=config.settings.test python manage.py test apps
 ```
 
-Las pruebas usan SQLite en memoria y no llaman a servicios externos. El CI (`.github/workflows/backend-ci.yml`) las ejecuta en cada pull request, exige **80 % de cobertura** y que `ruff` no reporte ninguna advertencia en el backend. Para revisarlo en local:
+Las pruebas usan SQLite en memoria y no llaman a servicios externos. Para revisar el lint en local:
 
 ```bash
 ruff check --config ../pyproject.toml .
 ```
+
+### Calidad en los tres proyectos
+
+Cada pull request pasa por la CI de su parte. Los tres proyectos mantienen el **100 % de cobertura de líneas y ramas**:
+
+| Parte | Workflow | Qué comprueba |
+|---|---|---|
+| Backend | `backend-ci.yml` | `ruff`, migraciones al día y pruebas con cobertura: mínimo 95 % global y 90 % en cada grupo crítico (pagos, subastas, eventos, usuarios y tienda) |
+| Web | `frontend-ci.yml` · `e2e.yml` | `tsc`, ESLint, Vitest con cobertura, build, y Playwright de punta a punta con Lighthouse |
+| App | `mobile-ci.yml` | `flutter analyze`, pruebas con cobertura y el APK de prueba |
+
+Las pruebas de integración y de rendimiento de la app (MO-IN y MO-PE) corren en un teléfono contra un backend
+local: ver [`narino_mobile/integration_test/README.md`](narino_mobile/integration_test/README.md).
 
 ## Variables de entorno principales
 
@@ -127,7 +156,8 @@ En producción el servidor no arranca sin `SECRET_KEY`, `ALLOWED_HOSTS` y `WOMPI
 
 ## Despliegue
 
-El backend se despliega en **Railway** desde la rama `main` (directorio raíz `/Backend`):
+El backend y la web se despliegan en **Railway** desde la rama `main`. La web se describe en
+[`docs/DESPLIEGUE_WEB.md`](docs/DESPLIEGUE_WEB.md); el backend usa el directorio raíz `/Backend`:
 
 | Servicio | Proceso |
 |---|---|
@@ -136,6 +166,8 @@ El backend se despliega en **Railway** desde la rama `main` (directorio raíz `/
 | PostgreSQL · Redis | Servicios administrados de Railway |
 
 Cada fusión a `main` despliega automáticamente. Los webhooks de Wompi llegan a `/api/v1/payments/wompi-webhook/`.
+Cada versión es una etiqueta `vX.Y.Z` con su Release y el APK firmado; el flujo de ramas está en
+[`docs/FLUJO_GIT.md`](docs/FLUJO_GIT.md).
 
 ## Documentación
 

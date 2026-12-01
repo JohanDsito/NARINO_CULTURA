@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../domain/portfolio_item_model.dart';
+import '../../../../../core/constants/limites.dart';
 
 /// Pide el título y la descripción de un elemento de «Fotos y videos». Con [inicial], arranca con sus datos.
 /// Devuelve `null` si se cancela.
@@ -53,14 +54,14 @@ class _DatosElementoDialogState extends State<DatosElementoDialog> {
           children: [
             TextFormField(
               controller: _titulo,
-              maxLength: 120,
+              maxLength: Limites.tituloPortafolio,
               decoration: const InputDecoration(labelText: 'Título'),
               validator: (v) =>
                   (v ?? '').trim().isEmpty ? 'Escribe un título.' : null,
             ),
             TextFormField(
               controller: _descripcion,
-              maxLength: 1000,
+              maxLength: Limites.descripcionPortafolio,
               maxLines: 3,
               minLines: 1,
               decoration:

@@ -11,6 +11,8 @@ on:
       # Las pruebas de estilos y del glosario se comparan con estos documentos (fuente común con la app)
       - "docs/GLOSARIO.md"
       - "docs/TOKENS_VISUALES.md"
+      # limites.test.ts compara los límites de los campos con los de la app
+      - "narino_mobile/lib/core/constants/limites.dart"
       - ".github/workflows/frontend-ci.yml"
   push:
     branches: [main, develop]
@@ -19,6 +21,8 @@ on:
       # Las pruebas de estilos y del glosario se comparan con estos documentos (fuente común con la app)
       - "docs/GLOSARIO.md"
       - "docs/TOKENS_VISUALES.md"
+      # limites.test.ts compara los límites de los campos con los de la app
+      - "narino_mobile/lib/core/constants/limites.dart"
       - ".github/workflows/frontend-ci.yml"
 
 concurrency:

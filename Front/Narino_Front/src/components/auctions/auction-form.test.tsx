@@ -39,7 +39,7 @@ describe('AuctionForm: validaciones antes de enviar', () => {
     [{ price: '' }, 'El precio base debe ser un número entero mayor que 0.'],
     [{ price: '0' }, 'El precio base debe ser un número entero mayor que 0.'],
     [{ price: '1500.5' }, 'El precio base debe ser un número entero mayor que 0.'],
-    [{ price: '10000000000' }, /El precio base no puede pasar de .*9\.999\.999\.999/],
+    [{ price: '10000000000' }, 'El precio base no puede pasar de $9.999.999.999'],
     [{ start: '' }, 'Elige cuándo empieza la subasta.'],
     [{ start: '2020-01-01T10:00' }, 'La subasta debe empezar en el futuro.'],
   ])('%o → %s', (values, message) => {
@@ -58,6 +58,16 @@ describe('AuctionForm: validaciones antes de enviar', () => {
     fill({ price: '300000', start: '2031-01-01T10:00' })
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(onSubmit).toHaveBeenCalledWith({ basePrice: 300000, start: '2031-01-01T10:00', days: 7 }, 'o1')
+  })
+
+  it('el máximo exacto que guarda el backend sí se envía', () => {
+    const onSubmit = vi.fn()
+    render(<AuctionForm artworks={ARTWORKS} isPending={false} onSubmit={onSubmit} />)
+    fill({ price: '9999999999', start: '2031-01-01T10:00' })
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(onSubmit).toHaveBeenCalledOnce()
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({ basePrice: 9_999_999_999 })
+    expect(screen.getByLabelText('Precio base')).toHaveAttribute('max', '9999999999')
   })
 
   it('el error local tapa el del servidor hasta que se corrige', () => {

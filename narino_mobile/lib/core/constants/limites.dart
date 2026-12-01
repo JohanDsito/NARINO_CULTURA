@@ -1,0 +1,55 @@
+/// Límites de lo que la persona escribe en los formularios. Son los mismos en la web
+/// (`Front/Narino_Front/src/constants/limites.ts`, que tiene una prueba que compara las dos tablas) y ninguno pasa de
+/// lo que acepta el backend. Si el modelo tiene `max_length`, el límite es **ese mismo**: así ningún dato que ya exista
+/// es más largo que el campo. Si es un `TextField` sin límite, el valor es una decisión de producto, y en la app el
+/// campo usa `LimiteSinRecortar` para no cortar un texto anterior más largo.
+abstract final class Limites {
+  /// `DecimalField(max_digits=12, decimal_places=2)`: 10 dígitos enteros. Vale para el precio de la obra, el precio
+  /// base de la subasta y la puja.
+  static const montoMaximo = 9999999999;
+  static const mensajePrecioObraMaximo =
+      r'El precio no puede pasar de $9.999.999.999';
+  static const mensajePrecioBaseMaximo =
+      r'El precio base no puede pasar de $9.999.999.999';
+  static const mensajePujaMaxima = r'Tu puja no puede pasar de $9.999.999.999';
+
+  // Obra
+  static const tituloObra = 255;
+  static const descripcionObra = 1500;
+  static const tecnica = 120;
+  static const dimensiones = 120;
+  static const material = 120;
+
+  // Evento
+  static const nombreEvento = 255;
+  static const lugarEvento = 255;
+  static const descripcionEvento = 1500;
+  static const enlaceEntradas = 500;
+
+  // Obra musical
+  static const tituloObraMusical = 255;
+  static const descripcionObraMusical = 1500;
+
+  // Perfil y cuenta
+  static const nombres = 150;
+  static const apellidos = 150;
+  static const correo = 254;
+  static const telefono = 30;
+  static const nombreArtistico = 120;
+  static const nombreMusico = 200;
+  static const disciplina = 120;
+
+  static const municipio = 120;
+  static const ciudadMusico = 100;
+  static const region = 100;
+  static const biografia = 500;
+
+  // Portafolio, reseñas, servicios y taller
+  static const tituloPortafolio = 120;
+  static const descripcionPortafolio = 1000;
+  static const resena = 1000;
+  static const servicio = 60;
+  static const nombreColaborador = 120;
+  static const oficioColaborador = 80;
+  static const perfilColaborador = 120;
+}

@@ -6,7 +6,9 @@ name: Disponibilidad de producción
 
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    # Cada 15 minutos, pero fuera del minuto :00: GitHub retrasa o descarta los cron de la hora en punto cuando hay
+    # carga. Con "*/15" no se disparó ninguna corrida programada en las primeras 3 horas (30-nov).
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
 
 permissions:

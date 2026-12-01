@@ -132,6 +132,23 @@ describe('AuctionRoomPage', () => {
     expect(input).toHaveValue(null)
   })
 
+  it('MO-EXP-02: una puja de 10.000.000.000 no se envía y avisa con el texto de la app; 9.999.999.999 sí', async () => {
+    mockedBid.mockResolvedValue({ detail: 'ok', bid_id: 'b' })
+    renderRoom()
+    const input = await screen.findByRole('spinbutton')
+    expect(input).toHaveAttribute('max', '9999999999')
+    fireEvent.change(input, { target: { value: '10000000000' } })
+    fireEvent.click(getButton(/Pujar/))
+    expect(toast.error).toHaveBeenCalledWith('Tu puja no puede pasar de $9.999.999.999')
+    expect(mockedBid).not.toHaveBeenCalled()
+    expect(input).toHaveValue(10000000000)
+
+    fireEvent.change(input, { target: { value: '9999999999' } })
+    fireEvent.click(getButton(/Pujar/))
+    await waitFor(() => expect(mockedBid).toHaveBeenCalledOnce())
+    expect(mockedBid).toHaveBeenCalledWith('9', 9_999_999_999)
+  })
+
   it('si la puja falla avisa y conserva el monto', async () => {
     mockedBid.mockRejectedValue(new Error('x'))
     renderRoom()

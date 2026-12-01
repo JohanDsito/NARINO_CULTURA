@@ -9,6 +9,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:narino_cultura/features/marketplace/data/marketplace_repository.dart';
 import 'package:narino_cultura/features/marketplace/presentation/providers/cart_provider.dart';
 import 'package:narino_cultura/features/marketplace/presentation/screens/checkout_screen.dart';
+import 'package:narino_cultura/shared/widgets/design/design.dart';
 
 import '../support/mkt_factories.dart';
 import '../support/mkt_install_fake_url_launcher.dart';
@@ -31,11 +32,16 @@ void main() {
   });
 
   Future<void> abrir(WidgetTester tester,
-          {bool pushed = false, DateTime Function()? ahora}) =>
+          {bool pushed = false,
+          DateTime Function()? ahora,
+          bool horizontal = false}) =>
       mktPumpApp(
         tester,
         CheckoutScreen(orderId: 'o1', ahora: ahora ?? DateTime.now),
         pushed: pushed,
+        // Un teléfono en horizontal: 800 × 360
+        width: horizontal ? 800 : 430,
+        height: horizontal ? 360 : 1400,
         overrides: [marketplaceRepositoryProvider.overrideWithValue(repo)],
       );
 
@@ -103,6 +109,54 @@ void main() {
       await mktSettle(tester);
 
       expect(find.text('Resumen del pedido'), findsOneWidget);
+    });
+  });
+
+  group('MO-EXP-03: teléfono en horizontal', () {
+    testWidgets(
+        'el total se ve completo y el botón de pagar va al final del contenido, no fijo encima',
+        (tester) async {
+      final gate = Completer<dynamic>();
+      when(() => repo.getOrderDetail('o1')).thenAnswer((_) async {
+        await gate.future;
+        return mktOrder();
+      });
+      await abrir(tester, horizontal: true);
+      // Mientras carga tampoco hay botón
+      expect(find.textContaining('Pagar \$'), findsNothing);
+      gate.complete(null);
+      await mktSettle(tester);
+
+      expect(find.byType(NcGlassBottomBar), findsNothing);
+      final alto = tester.view.physicalSize.height / tester.view.devicePixelRatio;
+      final total = tester.getRect(find.text(r'$640.000'));
+      expect(total.bottom, lessThanOrEqualTo(alto),
+          reason: 'El total del resumen debe verse sin que nada lo tape');
+
+      // El botón está al final de la lista: se llega desplazando
+      final boton = find.text(r'Pagar $640.000');
+      await tester.scrollUntilVisible(boton, 100,
+          scrollable: find.byType(Scrollable).first);
+      expect(find.descendant(of: find.byType(ListView), matching: boton),
+          findsOneWidget);
+      await pagar(tester);
+      verify(() => repo.initiatePayment('o1')).called(1);
+      // Esperando a Wompi, el botón para volver a abrirlo también va en la lista
+      final volver = find.text('Volver a abrir Wompi');
+      await tester.scrollUntilVisible(volver, 100,
+          scrollable: find.byType(Scrollable).first);
+      expect(find.descendant(of: find.byType(ListView), matching: volver),
+          findsOneWidget);
+      expect(find.byType(NcGlassBottomBar), findsNothing);
+    });
+
+    testWidgets('en vertical el botón sigue fijo abajo', (tester) async {
+      await abrir(tester);
+      expect(
+          find.descendant(
+              of: find.byType(NcGlassBottomBar),
+              matching: find.text(r'Pagar $640.000')),
+          findsOneWidget);
     });
   });
 

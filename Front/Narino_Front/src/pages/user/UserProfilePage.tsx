@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ROLE_LABELS } from '@/constants/labels'
+import { LARGO } from '@/constants/limites'
 import { useAuthStore } from '@/store/authStore'
 import { getApiErrorMessage } from '@/utils/apiError'
 import { PHONE_MESSAGE, isValidPhone } from '@/utils/phone'
@@ -111,14 +112,14 @@ export default function UserProfilePage() {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="first_name">Nombre</Label>
-                <Input id="first_name" {...register('first_name')} />
+                <Input id="first_name" maxLength={LARGO.nombres} {...register('first_name')} />
                 {errors.first_name && (
                   <p className="font-body text-[12px] text-error">{errors.first_name.message}</p>
                 )}
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="last_name">Apellido</Label>
-                <Input id="last_name" {...register('last_name')} />
+                <Input id="last_name" maxLength={LARGO.apellidos} {...register('last_name')} />
                 {errors.last_name && (
                   <p className="font-body text-[12px] text-error">{errors.last_name.message}</p>
                 )}
@@ -127,7 +128,7 @@ export default function UserProfilePage() {
 
             <div className="space-y-1.5">
               <Label htmlFor="phone">Teléfono</Label>
-              <Input id="phone" type="tel" placeholder="+57 300 000 0000" {...register('phone')} />
+              <Input id="phone" type="tel" maxLength={LARGO.telefono} placeholder="+57 300 000 0000" {...register('phone')} />
               {errors.phone ? <p className="font-body text-[12px] text-error">{errors.phone.message}</p> : null}
             </div>
 

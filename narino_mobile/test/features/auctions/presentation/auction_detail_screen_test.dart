@@ -362,6 +362,27 @@ void main() {
           () => repo.bid(auctionId: any(named: 'auctionId'), monto: any(named: 'monto')));
     });
 
+    testWidgets(
+        'MO-EXP-02: una puja de 10.000.000.000 avisa con el texto de la web y no llama; 9.999.999.999 sí',
+        (tester) async {
+      when(() => repo.bid(auctionId: 'a1', monto: 9999999999))
+          .thenAnswer((_) async {});
+      await abrir(tester, aucModel(id: 'a1', actual: 400000));
+
+      await tester.enterText(find.byType(TextField), '10000000000');
+      await tester.tap(find.text('Pujar'));
+      await aucSettle(tester);
+      expect(find.text(r'Tu puja no puede pasar de $9.999.999.999'),
+          findsOneWidget);
+      verifyNever(() =>
+          repo.bid(auctionId: any(named: 'auctionId'), monto: any(named: 'monto')));
+
+      await tester.enterText(find.byType(TextField), '9999999999');
+      await tester.tap(find.text('Pujar'));
+      await aucSettle(tester);
+      verify(() => repo.bid(auctionId: 'a1', monto: 9999999999)).called(1);
+    });
+
     testWidgets('sin monto también avisa', (tester) async {
       await abrir(tester, aucModel(actual: 400000));
       await tester.tap(find.text('Pujar'));

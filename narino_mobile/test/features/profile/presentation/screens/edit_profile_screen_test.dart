@@ -20,6 +20,8 @@ import '../../../../support/profile_fake_image_picker.dart';
 import '../../../../support/profile_fake_notifier.dart';
 import '../../../../support/profile_mock_repository.dart';
 import '../../../../support/profile_pump.dart';
+import 'package:narino_cultura/core/constants/limites.dart';
+import '../../../../support/largo_campo.dart';
 
 class _MockMusicians extends Mock implements MusicianRepository {}
 
@@ -151,6 +153,13 @@ void main() {
     await tester.tap(find.text('Guardar cambios'));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('MO-EXP-02: editar perfil corta en los mismos límites que la web', (tester) async {
+    await abrir(tester);
+    expect(largoDelCampo(tester, 'Nombre artístico'), Limites.nombreArtistico);
+    expect(largoDelCampo(tester, 'Municipio (opcional)'), Limites.municipio);
+    expect(largoDelCampo(tester, 'Biografía (opcional)'), Limites.biografia);
+  });
 
   group('carga inicial', () {
     testWidgets('rellena el formulario con los datos del perfil',
@@ -299,6 +308,34 @@ void main() {
   });
 
   group('guardar', () {
+    testWidgets(
+        'MO-EXP-02: una biografía anterior más larga que el límite no se recorta al editarla',
+        (tester) async {
+      final larga = 'Ñ' * (Limites.biografia + 200);
+      await abrir(tester, perfil: _perfil(bio: larga));
+      // Corregir el final: se borra un carácter y el resto sigue ahí
+      final recortada = larga.substring(0, larga.length - 1);
+      await tester.enterText(campo('Biografía (opcional)'), recortada);
+      expect(
+          tester.widget<TextFormField>(campo('Biografía (opcional)')).controller!.text,
+          recortada);
+      await guardar(tester);
+      verify(() => repo.updateMyProfile(
+            nombreArtistico: any(named: 'nombreArtistico'),
+            disciplina: any(named: 'disciplina'),
+            biografia: recortada,
+            foto: any(named: 'foto'),
+            redesSociales: any(named: 'redesSociales'),
+            artistId: any(named: 'artistId'),
+            ciudad: any(named: 'ciudad'),
+            tipoPerfil: any(named: 'tipoPerfil'),
+            correoContacto: any(named: 'correoContacto'),
+            telefonoContacto: any(named: 'telefonoContacto'),
+            servicios: any(named: 'servicios'),
+            colaboradores: any(named: 'colaboradores'),
+          )).called(1);
+    });
+
     testWidgets('envía los datos normalizados, avisa y vuelve atrás',
         (tester) async {
       await abrir(tester);

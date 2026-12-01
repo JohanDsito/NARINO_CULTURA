@@ -5,6 +5,47 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+## [1.8.2] — 2026-12-01
+
+Lo que salió de las pruebas móviles en un teléfono real (V-0017 y V-0018). La web y la app limitan los montos y los
+textos igual y con los mismos avisos, sin recortar lo que ya estaba guardado. La app explica una conexión no segura,
+deja pagar en horizontal sin tapar el total y ya no falla al deshacer después de salir de una pantalla. La imagen del
+detalle de obra se anuncia bien en TalkBack. Sin migraciones ni cambios en el backend, salvo el número de versión.
+
+### Correcciones
+
+- **Montos y textos con el mismo límite en la web y la app (#342, #344, #346; MO-EXP-02).**
+  - El precio de la obra, el precio base de la subasta y la puja no pasan de $9.999.999.999, lo que guarda el backend
+    (`max_digits=12, decimal_places=2`). Avisan con el mismo texto en los dos clientes. Antes, la puja no tenía tope y
+    la app mandaba 11 dígitos y recibía un error.
+  - Cada campo de texto corta en el mismo largo en los dos clientes: una tabla por cliente, y una prueba que compara
+    las dos. Cuando el modelo tiene `max_length`, el límite es el mismo; así ningún dato guardado queda más largo.
+  - Al editar un texto guardado más largo que el límite (descripciones y biografía, sin límite en el backend), la app
+    ya no lo recorta en silencio: se puede corregir y borrar, pero no crecer. La reseña corta en 1000 en las dos (la app
+    cortaba en 600).
+- **App: «Deshacer» y «Ver carrito» después de salir de la pantalla (#347; MO-EXP-01).** El aviso sigue a la vista y su
+  acción usaba la pantalla ya cerrada: «Deshacer» en Favoritos lanzaba un error y «Ver carrito» en el detalle también.
+  Lo encontró la exploración libre en el teléfono; con el arreglo, la misma exploración da 0 problemas.
+- **App: conexión no segura (#345; MO-SEG-03).** Ante un certificado no confiable la app no se conecta, y ahora lo dice
+  («No pudimos conectarnos de forma segura…») en vez de «Ocurrió un error inesperado».
+- **App: pagar en horizontal (#345; MO-EXP-03).** En un teléfono girado, el botón de pagar va al final del contenido y
+  ya no tapa el total.
+- **App: TalkBack en el detalle de obra (#341; MO-ACC-02).** La imagen se anuncia como imagen con el título de la obra,
+  y el botón de pantalla completa dice qué hace.
+
+### Pruebas
+
+- **Casos móviles en un teléfono (Android 17):** MO-CONN-01 y 02, MO-SEG-01 a 03, MO-COMP-02, MO-ACC-02 y MO-EXP-01 a
+  03 pasan; MO-COMP-01 (Android 7.0) instala, abre y conecta con producción. La evidencia está en la rama de
+  coordinación (`evidencias/v14`).
+- **Prueba intermitente arreglada (#345):** la de la cuenta regresiva usaba el reloj real; ahora el widget recibe el
+  reloj y la prueba lo controla.
+- **Disponibilidad (#340):** el monitor programado se agenda fuera de la hora en punto (`7,22,37,52 * * * *`).
+
+### Documentación
+
+- **README al día con la 1.8 (#338).**
+
 ## [1.8.1] — 2026-12-01
 
 La web pinta antes la portada, el catálogo y el detalle de obra, porque lo secundario se pide después del contenido

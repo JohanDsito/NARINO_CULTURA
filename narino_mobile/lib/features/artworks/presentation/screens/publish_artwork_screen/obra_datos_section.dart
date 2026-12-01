@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../../shared/widgets/design/design.dart';
+import '../../../../../core/constants/limites.dart';
+import '../../../../../core/utils/limite_sin_recortar.dart';
 
 /// "Sobre la obra": título y descripción.
 class ObraDatosSection extends StatelessWidget {
@@ -23,7 +26,7 @@ class ObraDatosSection extends StatelessWidget {
         TextFormField(
           controller: titulo,
           enabled: editable,
-          maxLength: 120,
+          maxLength: Limites.tituloObra,
           textCapitalization: TextCapitalization.sentences,
           decoration: const InputDecoration(
             labelText: 'Título',
@@ -39,7 +42,10 @@ class ObraDatosSection extends StatelessWidget {
           enabled: editable,
           minLines: 4,
           maxLines: 8,
-          maxLength: 1500,
+          maxLength: Limites.descripcionObra,
+          // TextField sin límite en el backend: un texto anterior más largo no se recorta
+          maxLengthEnforcement: MaxLengthEnforcement.none,
+          inputFormatters: const [LimiteSinRecortar(Limites.descripcionObra)],
           textCapitalization: TextCapitalization.sentences,
           decoration: const InputDecoration(
             labelText: 'Descripción',

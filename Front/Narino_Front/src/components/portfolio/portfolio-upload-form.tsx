@@ -6,6 +6,7 @@ import { FormField } from '@/components/forms/form-field'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
+import { LARGO } from '@/constants/limites'
 
 import { PORTFOLIO_ACCEPT, portfolioFileError } from './portfolio-file'
 
@@ -59,13 +60,13 @@ export function PortfolioUploadForm({
         />
       </FormField>
       <FormField id="portfolio-title" label="Título" error={errors.title}>
-        <Input id="portfolio-title" value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
+        <Input id="portfolio-title" value={title} maxLength={LARGO.tituloPortafolio} onChange={(e) => setTitle(e.target.value)} />
       </FormField>
       <FormField id="portfolio-description" label="Descripción (opcional)">
         <Textarea
           id="portfolio-description"
           value={description}
-          maxLength={1000}
+          maxLength={LARGO.descripcionPortafolio}
           onChange={(e) => setDescription(e.target.value)}
         />
       </FormField>
