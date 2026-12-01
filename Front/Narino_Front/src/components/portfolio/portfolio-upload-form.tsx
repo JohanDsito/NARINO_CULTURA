@@ -6,7 +6,7 @@ import { FormField } from '@/components/forms/form-field'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { LARGO } from '@/constants/limites'
+import { LARGO, SUBIDA } from '@/constants/limites'
 
 import { PORTFOLIO_ACCEPT, portfolioFileError } from './portfolio-file'
 
@@ -48,7 +48,7 @@ export function PortfolioUploadForm({
         id="portfolio-file"
         label="Archivo"
         error={errors.file}
-        hint="Fotos JPEG, PNG, WebP o HEIC de hasta 10 MB; videos MP4, MOV o WebM de hasta 50 MB."
+        hint={SUBIDA.avisoPortafolio}
       >
         <Input
           id="portfolio-file"

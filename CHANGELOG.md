@@ -5,6 +5,21 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+### Mejoras
+
+- **Todos los archivos que se suben se validan con la misma regla (#478).**
+  - El formato se reconoce por los primeros bytes del archivo, no por la extensión. Cada campo tiene su tope y su mensaje:
+
+    | Campo | Formatos | Tope |
+    |---|---|---|
+    | Imagen principal y galería de la obra, fotos de artista y de músico, avatar | JPEG, PNG, WebP o HEIC | 10 MB |
+    | Miniatura de la obra musical | JPEG, PNG, WebP o HEIC | 5 MB |
+    | Audio de la obra musical | MP3, M4A, OGG o WAV | 20 MB |
+
+  - El afiche y el portafolio ya validaban así: ahora usan el mismo validador, con los mismos mensajes.
+  - La web y la app avisan los formatos y el tope antes de elegir el archivo. También rechazan lo que el servidor no aceptaría, sin subirlo.
+  - El avatar sigue la misma regla: admite HEIC y ya no admite otros formatos, como GIF. La migración solo cambia el tipo del campo y no toca datos.
+
 ## [1.8.7] — 2026-12-01
 
 La app tiene el signo nuevo de la marca, y el repositorio, plantillas de issues y de PR. Sin cambios en el backend ni

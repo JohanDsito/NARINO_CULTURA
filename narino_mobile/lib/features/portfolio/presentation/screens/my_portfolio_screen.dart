@@ -56,7 +56,7 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
         : await _picker.pickImage(source: origen, maxWidth: 2400, imageQuality: 85);
     if (archivo == null || !mounted) return;
     final bytes = await ref.read(leerBytesArchivoProvider)(archivo);
-    final error = errorArchivoPortafolio(esVideo: esVideo, bytes: bytes.length);
+    final error = errorArchivoPortafolio(bytes);
     if (!mounted) return;
     if (error != null) {
       _snack(error);

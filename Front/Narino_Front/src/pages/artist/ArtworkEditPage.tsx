@@ -13,7 +13,8 @@ import { Textarea } from '@/components/ui/textarea'
 import { PageShell } from '@/components/layout/page-shell'
 import { FormSkeleton } from '@/components/layout/skeletons/form-skeleton'
 import { ROUTES } from '@/constants/routes'
-import { LARGO, MONTO } from '@/constants/limites'
+import { LARGO, MONTO, SUBIDA } from '@/constants/limites'
+import { IMAGEN, imagenOpcional } from '@/utils/archivos'
 
 const schema = z.object({
   title: z.string().min(1, 'El título es requerido'),
@@ -23,7 +24,7 @@ const schema = z.object({
   technique: z.string().optional(),
   dimensions: z.string().optional(),
   material: z.string().optional(),
-  main_image: z.custom<FileList>().optional(),
+  main_image: imagenOpcional,
 })
 
 type FormData = z.infer<typeof schema>
@@ -157,7 +158,15 @@ export default function ArtworkEditPage() {
 
           <div className="space-y-1.5">
             <Label htmlFor="main_image">Cambiar imagen principal</Label>
-            <Input id="main_image" type="file" accept="image/*" {...register('main_image')} />
+            <Input
+              id="main_image"
+              type="file"
+              accept={IMAGEN.accept}
+              aria-describedby="main_image-aviso"
+              {...register('main_image')}
+            />
+            <p id="main_image-aviso" className="text-xs text-text-secondary">{SUBIDA.avisoImagen}</p>
+            {errors.main_image && <p className="text-xs text-error">{errors.main_image.message}</p>}
           </div>
 
           <div className="flex gap-3 pt-2">

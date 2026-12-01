@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:narino_cultura/features/portfolio/presentation/providers/portfolio_provider.dart';
@@ -10,6 +9,7 @@ import 'package:narino_cultura/features/portfolio/presentation/screens/my_portfo
 import '../../support/cobd_harness.dart';
 import '../../support/cobd_portafolio.dart';
 import '../../support/desmontable.dart';
+import '../../support/firmas_archivo.dart';
 import '../../support/profile_fake_image_picker.dart';
 import 'package:narino_cultura/core/constants/limites.dart';
 import '../../support/largo_campo.dart';
@@ -22,16 +22,17 @@ void main() {
       id: 'p2', esVideo: true, titulo: 'Taller en vivo', descripcion: '', url: 'https://img.test/t.mp4');
 
   Future<void> abrir(WidgetTester tester,
-      {int bytes = 64, Future<void>? puertaBytes, ValueNotifier<bool>? visible}) async {
+      {int bytes = 64, List<int>? firma, Future<void>? puertaBytes, ValueNotifier<bool>? visible}) async {
     cobdPantalla(tester, alto: 1600);
     await tester.pumpWidget(cobdApp(
       // Con una llave nueva el constructor se ejecuta en la prueba (const no lo ejecuta)
       desmontable(visible ?? ValueNotifier(true), MyPortfolioScreen(key: UniqueKey())),
       overrides: [
         portfolioRepositoryProvider.overrideWithValue(repo),
-        leerBytesArchivoProvider.overrideWithValue((_) async {
+        leerBytesArchivoProvider.overrideWithValue((archivo) async {
           if (puertaBytes != null) await puertaBytes;
-          return Uint8List(bytes);
+          // Como un archivo real, empieza con la firma de su formato (la app la revisa)
+          return archivoCon(firma ?? (archivo.path.endsWith('.mp4') ? firmaMp4 : firmaPng), bytes);
         }),
       ],
     ));
@@ -134,6 +135,16 @@ void main() {
       await agregar(tester, tipo: 'Foto', origen: 'Elegir de la galería');
 
       expect(find.text('La imagen no puede pesar más de 10 MB.'), findsOneWidget);
+      expect(find.text('Datos del elemento'), findsNothing);
+      expect(repo.subidas, isEmpty);
+    });
+
+    testWidgets('un archivo que no es foto ni video, aunque se llame .png, se rechaza antes de subir', (tester) async {
+      installProfileFakeImagePicker(imagePath: '/fotos/animada.png');
+      await abrir(tester, firma: firmaGif);
+      await agregar(tester, tipo: 'Foto', origen: 'Elegir de la galería');
+
+      expect(find.text(Limites.subidaMensajeTipoPortafolio), findsOneWidget);
       expect(find.text('Datos del elemento'), findsNothing);
       expect(repo.subidas, isEmpty);
     });

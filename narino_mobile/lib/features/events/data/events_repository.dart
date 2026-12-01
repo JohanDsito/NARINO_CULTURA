@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../../../core/archivos/regla_de_archivo.dart';
 import '../../../core/network/api_error.dart';
 import '../domain/error_afiche.dart';
 import '../domain/event_model.dart';
@@ -49,17 +50,14 @@ class EventsRepository {
     }
   }
 
-  /// Tamaño máximo del afiche que acepta el servidor (5 MB).
-  static const maxFlyerBytes = 5 * 1024 * 1024;
-
   /// Pide a la IA que lea el afiche. No guarda nada: devuelve una sugerencia.
   Future<EventSuggestion> extractFromFlyer({
     required List<int> bytes,
     required String filename,
   }) async {
-    if (bytes.length > maxFlyerBytes) {
-      throw const ErrorAfiche('El afiche no puede pesar más de 5 MB.');
-    }
+    // Mismo formato y tope que el servidor: lo que va a rechazar no se sube
+    final error = ReglaDeArchivo.errorDe(bytes, const [ReglaDeArchivo.afiche]);
+    if (error != null) throw ErrorAfiche(error);
     try {
       return EventSuggestion.fromJson(
           await _service.extractFromFlyer(bytes: bytes, filename: filename));

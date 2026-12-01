@@ -10,6 +10,12 @@ function picker(container: HTMLElement) {
   return container.querySelector('input[type="file"]') as HTMLInputElement
 }
 
+function archivo(nombre: string, type: string, size = 1) {
+  const file = new File(['x'], nombre, { type })
+  Object.defineProperty(file, 'size', { value: size })
+  return file
+}
+
 describe('ProfileImageUpload', () => {
   beforeEach(() => {
     createObjectURL.mockReset()
@@ -47,8 +53,8 @@ describe('ProfileImageUpload', () => {
 
   it('elegir otro archivo libera la vista previa anterior; cancelar descarta todo', () => {
     const { container } = render(<ProfileImageUpload name="ana" onUpload={vi.fn()} isPending={false} />)
-    fireEvent.change(picker(container), { target: { files: [new File(['1'], 'a.png')] } })
-    fireEvent.change(picker(container), { target: { files: [new File(['2'], 'b.png')] } })
+    fireEvent.change(picker(container), { target: { files: [new File(['1'], 'a.png', { type: 'image/png' })] } })
+    fireEvent.change(picker(container), { target: { files: [new File(['2'], 'b.png', { type: 'image/png' })] } })
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:uno')
     fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:dos')
@@ -64,14 +70,14 @@ describe('ProfileImageUpload', () => {
 
   it('cancelar tras elegir un solo archivo libera su vista previa una vez', () => {
     const { container } = render(<ProfileImageUpload name="ana" onUpload={vi.fn()} isPending={false} />)
-    fireEvent.change(picker(container), { target: { files: [new File(['1'], 'a.png')] } })
+    fireEvent.change(picker(container), { target: { files: [new File(['1'], 'a.png', { type: 'image/png' })] } })
     fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
     expect(revokeObjectURL).toHaveBeenCalledTimes(1)
   })
 
   it('mientras sube, los botones se bloquean y el texto cambia; deshabilitado bloquea el selector', () => {
     const { container, rerender } = render(<ProfileImageUpload name="ana" onUpload={vi.fn()} isPending={false} />)
-    fireEvent.change(picker(container), { target: { files: [new File(['1'], 'a.png')] } })
+    fireEvent.change(picker(container), { target: { files: [new File(['1'], 'a.png', { type: 'image/png' })] } })
     rerender(<ProfileImageUpload name="ana" onUpload={vi.fn()} isPending />)
     expect(screen.getByRole('button', { name: 'Subiendo…' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Cancelar' })).toBeDisabled()
@@ -90,7 +96,7 @@ describe('ProfileImageUpload', () => {
     try {
       const onUpload = vi.fn().mockRejectedValue(new Error('x'))
       const { container } = render(<ProfileImageUpload name="ana" onUpload={onUpload} isPending={false} />)
-      fireEvent.change(picker(container), { target: { files: [new File(['1'], 'a.png')] } })
+      fireEvent.change(picker(container), { target: { files: [new File(['1'], 'a.png', { type: 'image/png' })] } })
       fireEvent.click(screen.getByRole('button', { name: 'Guardar foto' }))
       await waitFor(() => expect(onUpload).toHaveBeenCalled())
       await new Promise((r) => setTimeout(r, 50))
@@ -99,5 +105,31 @@ describe('ProfileImageUpload', () => {
     }
     expect(unhandled).not.toHaveBeenCalled()
     expect(screen.getByRole('button', { name: 'Guardar foto' })).toBeInTheDocument()
+  })
+
+  it('avisa los formatos y el tope, y el selector ofrece solo esos formatos', () => {
+    const { container } = render(<ProfileImageUpload name="ana" onUpload={vi.fn()} isPending={false} />)
+    expect(screen.getByText('JPEG, PNG, WebP o HEIC, de hasta 10 MB.')).toBeInTheDocument()
+    expect(picker(container)).toHaveAttribute('accept', 'image/jpeg,image/png,image/webp,image/heic')
+  })
+
+  it('un formato que el backend no acepta o una foto de más de 10 MB se rechazan antes de subir', () => {
+    const onUpload = vi.fn()
+    const { container } = render(<ProfileImageUpload name="ana" onUpload={onUpload} isPending={false} />)
+    const input = picker(container)
+
+    fireEvent.change(input, { target: { files: [archivo('animada.gif', 'image/gif')] } })
+    expect(screen.getByRole('alert')).toHaveTextContent('La imagen debe ser JPEG, PNG, WebP o HEIC.')
+    expect(createObjectURL).not.toHaveBeenCalled()
+    expect(screen.queryByRole('button', { name: 'Guardar foto' })).not.toBeInTheDocument()
+
+    fireEvent.change(input, { target: { files: [archivo('grande.jpg', 'image/jpeg', 10 * 1024 * 1024 + 1)] } })
+    expect(screen.getByRole('alert')).toHaveTextContent('La imagen no puede pesar más de 10 MB.')
+
+    // Una foto válida borra el aviso y se puede guardar
+    fireEvent.change(input, { target: { files: [archivo('justa.heic', 'image/heic', 10 * 1024 * 1024)] } })
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Guardar foto' })).toBeInTheDocument()
+    expect(onUpload).not.toHaveBeenCalled()
   })
 })

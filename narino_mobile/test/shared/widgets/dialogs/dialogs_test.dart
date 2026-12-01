@@ -107,12 +107,12 @@ void main() {
 
   group('elegirOrigenFoto', () {
     Future<void> abrir(WidgetTester tester, void Function(ImageSource?) alCerrar,
-        {bool video = false}) async {
+        {bool video = false, String? aviso}) async {
       await tester.pumpWidget(covbApp(Scaffold(
         body: Builder(
           builder: (context) => TextButton(
             onPressed: () async =>
-                alCerrar(await elegirOrigenFoto(context, video: video)),
+                alCerrar(await elegirOrigenFoto(context, video: video, aviso: aviso)),
             child: const Text('abrir'),
           ),
         ),
@@ -128,6 +128,11 @@ void main() {
       await tester.tap(find.text('Grabar un video'));
       await tester.pumpAndSettle();
       expect(r, ImageSource.camera);
+    });
+
+    testWidgets('con aviso, dice arriba qué formatos y qué peso se pueden subir', (tester) async {
+      await abrir(tester, (_) {}, aviso: 'JPEG, PNG, WebP o HEIC, de hasta 10 MB.');
+      expect(find.text('JPEG, PNG, WebP o HEIC, de hasta 10 MB.'), findsOneWidget);
     });
 
     testWidgets('galería devuelve ImageSource.gallery', (tester) async {

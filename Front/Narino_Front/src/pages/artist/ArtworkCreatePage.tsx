@@ -14,7 +14,8 @@ import { Label } from '@/components/ui/label'
 import { Select } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { getApiErrorMessage } from '@/utils/apiError'
-import { LARGO, MONTO } from '@/constants/limites'
+import { LARGO, MONTO, SUBIDA } from '@/constants/limites'
+import { IMAGEN, imagenOpcional } from '@/utils/archivos'
 
 const schema = z.object({
   title: z.string().min(1, 'El título es obligatorio.'),
@@ -24,7 +25,7 @@ const schema = z.object({
   price: z.number().positive(MONTO.mensajePrecioObraMinimo).max(MONTO.maximo, MONTO.mensajePrecioObraMaximo).optional(),
   dimensions: z.string().optional(),
   material: z.string().optional(),
-  main_image: z.custom<FileList>().optional(),
+  main_image: imagenOpcional,
 })
 
 type FormValues = z.infer<typeof schema>
@@ -157,7 +158,15 @@ export default function ArtworkCreatePage() {
 
               <div className="space-y-1 md:col-span-2">
                 <Label htmlFor="main_image">Imagen principal</Label>
-                <Input id="main_image" type="file" accept="image/*" {...register('main_image')} />
+                <Input
+                  id="main_image"
+                  type="file"
+                  accept={IMAGEN.accept}
+                  aria-describedby="main_image-aviso"
+                  {...register('main_image')}
+                />
+                <p id="main_image-aviso" className="text-xs text-text-secondary">{SUBIDA.avisoImagen}</p>
+                {errors.main_image && <p className="text-xs text-error">{errors.main_image.message}</p>}
               </div>
 
               <div className="md:col-span-2">
