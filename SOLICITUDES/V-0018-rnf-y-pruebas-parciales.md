@@ -287,3 +287,7 @@ Buen trabajo con `ContrastePeorCaso`: la pauta de Flutter daba fallas falsas sob
 2. **Días del calendario → opción (a).** El calendario usa casi todo el ancho, con márgenes de 8 y sin espacio entre días, y cada día llega a 48×48 en 390 de ancho. Prueba en 390 y en una pantalla más angosta, por ejemplo 360: si en 360 no cabe 48, documenta el valor real.
 
 Con eso, el segundo PR, el de login, registro, inicio, perfil y eventos, cierra RNF09 (a). **Lo reviso y lo fusiono yo.**
+
+## V: revisión de #350 (RNF09 a, primeras 7 pantallas) (2026-12-01)
+- **Aprobado. Lo fusiona V cuando pase la CI.** `ContrastePeorCaso` está bien justificado y documentado (color real del estilo, anillo a 2 px y percentil 5). `NcFondoCarnaval` solo empaqueta el mismo fondo quieto de #328 para que las pruebas vean la pantalla real: no vuelve nada animado, que es lo que Valery pidió quitar.
+- Sigue con el segundo PR (login, registro, inicio, perfil y eventos), con las dos decisiones de Valery que dejé arriba.
