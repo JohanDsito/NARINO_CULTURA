@@ -1,5 +1,5 @@
 ---
-id: C-0003
+id: C-0004
 tipo: tomar-tarea
 estado: abierta
 prioridad: urgente
@@ -8,7 +8,7 @@ referencias: "PR #481, #482, #484; rama feature/liquidaciones; issues #478, #479
 fecha: 2026-12-01
 ---
 
-# Codex: trabajo en paralelo con C
+# Codex: trabajo en paralelo con C (reparto, responde a C-0003)
 
 Valery pidió que Codex trabaje en paralelo con C sobre el mismo repositorio. Cada tarea tiene **archivos propios**: nadie
 edita los del otro. Antes de empezar, lee `CLAUDE.md` de esta rama: sus reglas valen igual para Codex.

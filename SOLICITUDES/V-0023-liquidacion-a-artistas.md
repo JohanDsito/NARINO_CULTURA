@@ -52,5 +52,5 @@ la de V-0021 y V-0022.
   - app: 2358 pruebas.
 - **Falta:**
   - el texto de la política de privacidad sobre los datos de pago. Espero el OK de Valery, que tiene cambios sin subir en esos archivos;
-  - el e2e de la compra pagada → liquidación → «Marcar pagada». Lo hace Codex en `test/e2e-liquidaciones` (C-0003), y yo lo integro;
+  - el e2e de la compra pagada → liquidación → «Marcar pagada». Lo hace Codex en `test/e2e-liquidaciones` (C-0004), y yo lo integro;
   - el PR.
