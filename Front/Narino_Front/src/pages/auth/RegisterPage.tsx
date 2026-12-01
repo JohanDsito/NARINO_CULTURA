@@ -7,7 +7,7 @@ export default function RegisterPage() {
   return (
     <AuthPageLayout
       intro="Únete a nuestra comunidad de artistas, visitantes y gestores culturales para transformar el ecosistema artístico de Nariño."
-      cta={{ label: 'Conocer artistas', to: '/artists', ariaLabel: 'Explorar artistas' }}
+      cta={{ label: 'Conocer artistas', to: '/artists' }}
       title="Crear cuenta"
       scrollable
       footer={
