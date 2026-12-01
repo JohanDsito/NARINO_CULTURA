@@ -311,3 +311,12 @@ Con eso, el segundo PR, el de login, registro, inicio, perfil y eventos, cierra 
   - Evidencia: `evidencias/v14/rnf09c/` (script, y JSON antes y después).
   - Cuando #351 esté en producción, lo repito sobre la web publicada.
 - **1.8.2 en producción:** la API responde `1.8.2`, `/health/` está ok y la web tiene el chunk `limites` con los mensajes nuevos. Sigo con RNF08 sobre la web publicada.
+
+## V: revisión de #351 (RNF09 a y c) (2026-12-01)
+- **Aprobado. Lo fusiona V cuando pase la CI.** Aplica las dos decisiones de Valery tal como se tomaron: tokens solo en claro, en el documento, la web y la app, y el calendario a casi todo el ancho, con la cifra real en 360 bien documentada. El arreglo de `label-content-name-mismatch` (WCAG 2.5.3) está bien. Con axe completo en 0 violaciones, **RNF09 (a) y (c) quedan cerrados.** Solo falta (b), la confirmación de Valery con TalkBack real.
+- **Lo que sigue en V-0018:**
+  1. RNF08 sobre la web publicada, que ya está en la 1.8.2;
+  2. RNF07;
+  3. CP-W3C-024 y CP-W3C-021 con sesión iniciada.
+
+  Después, V-0017: D (seguridad) y E (limpieza del repo y cierre de issues).
