@@ -1,0 +1,1432 @@
+{
+  "fecha": "2026-12-01T02:23:10.065Z",
+  "web": "http://127.0.0.1:4173",
+  "axe": "4.14.1",
+  "etiquetas": "wcag2a, wcag2aa, wcag21a, wcag21aa",
+  "resultados": [
+    {
+      "tema": "light",
+      "tema_aplicado": "light",
+      "ruta": "/",
+      "violaciones": [],
+      "revisar": [
+        {
+          "regla": "color-contrast",
+          "selector": ".nc-brand"
+        }
+      ],
+      "reglas_aprobadas": 24
+    },
+    {
+      "tema": "light",
+      "tema_aplicado": "light",
+      "ruta": "/artworks",
+      "violaciones": [],
+      "revisar": [
+        {
+          "regla": "color-contrast",
+          "selector": ".nc-brand"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".text-\\[11px\\]"
+        }
+      ],
+      "reglas_aprobadas": 23
+    },
+    {
+      "tema": "light",
+      "tema_aplicado": "light",
+      "ruta": "/artists",
+      "violaciones": [],
+      "revisar": [
+        {
+          "regla": "color-contrast",
+          "selector": ".nc-brand"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".text-5xl"
+        }
+      ],
+      "reglas_aprobadas": 18
+    },
+    {
+      "tema": "light",
+      "tema_aplicado": "light",
+      "ruta": "/musicians",
+      "violaciones": [],
+      "revisar": [
+        {
+          "regla": "color-contrast",
+          "selector": ".nc-brand"
+        }
+      ],
+      "reglas_aprobadas": 18
+    },
+    {
+      "tema": "light",
+      "tema_aplicado": "light",
+      "ruta": "/music-discovery",
+      "violaciones": [],
+      "revisar": [
+        {
+          "regla": "color-contrast",
+          "selector": ".nc-brand"
+        }
+      ],
+      "reglas_aprobadas": 18
+    },
+    {
+      "tema": "light",
+      "tema_aplicado": "light",
+      "ruta": "/marketplace",
+      "violaciones": [],
+      "revisar": [
+        {
+          "regla": "color-contrast",
+          "selector": ".nc-brand"
+        }
+      ],
+      "reglas_aprobadas": 21
+    },
+    {
+      "tema": "light",
+      "tema_aplicado": "light",
+      "ruta": "/auctions",
+      "violaciones": [],
+      "revisar": [
+        {
+          "regla": "color-contrast",
+          "selector": ".nc-brand"
+        }
+      ],
+      "reglas_aprobadas": 16
+    },
+    {
+      "tema": "light",
+      "tema_aplicado": "light",
+      "ruta": "/events",
+      "violaciones": [],
+      "revisar": [
+        {
+          "regla": "color-contrast",
+          "selector": ".nc-brand"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".sr-only"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".hover\\:text-text-primary.no-underline[href$=\"artists\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".hover\\:text-text-primary.no-underline[href$=\"artworks\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": "a[href$=\"musicians\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".hover\\:text-text-primary.no-underline[href$=\"marketplace\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": "a[href$=\"auctions\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": "a[aria-current=\"page\"]"
+        }
+      ],
+      "reglas_aprobadas": 19
+    },
+    {
+      "tema": "light",
+      "tema_aplicado": "light",
+      "ruta": "/login",
+      "violaciones": [],
+      "revisar": [
+        {
+          "regla": "color-contrast",
+          "selector": "a[href=\"/\"] > .nc-brand.leading-none.text-white"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".mb-16 > .nc-brand.leading-none.text-white"
+        }
+      ],
+      "reglas_aprobadas": 22
+    },
+    {
+      "tema": "light",
+      "tema_aplicado": "light",
+      "ruta": "/register",
+      "violaciones": [],
+      "revisar": [
+        {
+          "regla": "color-contrast",
+          "selector": "a[href=\"/\"] > .nc-brand.leading-none.text-white"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".mb-16 > .nc-brand.leading-none.text-white"
+        }
+      ],
+      "reglas_aprobadas": 22
+    },
+    {
+      "tema": "light",
+      "tema_aplicado": "light",
+      "ruta": "/forgot-password",
+      "violaciones": [],
+      "revisar": [
+        {
+          "regla": "color-contrast",
+          "selector": ".nc-brand"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".sr-only"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".hover\\:text-text-primary.font-medium[href$=\"artists\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".hover\\:text-text-primary.font-medium[href$=\"artworks\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": "a[href$=\"musicians\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".hover\\:text-text-primary.font-medium[href$=\"marketplace\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": "a[href$=\"auctions\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".hover\\:text-text-primary.font-medium[href$=\"events\"]"
+        }
+      ],
+      "reglas_aprobadas": 21
+    },
+    {
+      "tema": "light",
+      "tema_aplicado": "light",
+      "ruta": "/privacidad",
+      "violaciones": [],
+      "revisar": [
+        {
+          "regla": "color-contrast",
+          "selector": ".nc-brand"
+        }
+      ],
+      "reglas_aprobadas": 20
+    },
+    {
+      "tema": "light",
+      "tema_aplicado": "light",
+      "ruta": "/app",
+      "violaciones": [],
+      "revisar": [
+        {
+          "regla": "color-contrast",
+          "selector": ".nc-brand"
+        }
+      ],
+      "reglas_aprobadas": 18
+    },
+    {
+      "tema": "light",
+      "tema_aplicado": "light",
+      "ruta": "/artworks/e3e23db6-f400-41ff-a8d8-324d1cfdb509",
+      "violaciones": [],
+      "revisar": [
+        {
+          "regla": "color-contrast",
+          "selector": ".nc-brand"
+        }
+      ],
+      "reglas_aprobadas": 20
+    },
+    {
+      "tema": "light",
+      "tema_aplicado": "light",
+      "ruta": "/artists/ana-barniz-e2e",
+      "violaciones": [],
+      "revisar": [
+        {
+          "regla": "color-contrast",
+          "selector": ".nc-brand"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".sr-only"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".text-azul"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".font-medium.hover\\:text-text-primary[href$=\"artworks\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": "a[href$=\"musicians\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".font-medium.hover\\:text-text-primary[href$=\"marketplace\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": "a[href$=\"auctions\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".font-medium.hover\\:text-text-primary[href$=\"events\"]"
+        }
+      ],
+      "reglas_aprobadas": 21
+    },
+    {
+      "tema": "light",
+      "tema_aplicado": "light",
+      "ruta": "/events/3087a2e2-826b-4c49-bab7-4728544f3d92",
+      "violaciones": [],
+      "revisar": [
+        {
+          "regla": "color-contrast",
+          "selector": ".nc-brand"
+        }
+      ],
+      "reglas_aprobadas": 16
+    },
+    {
+      "tema": "dark",
+      "tema_aplicado": "dark",
+      "ruta": "/",
+      "violaciones": [],
+      "revisar": [
+        {
+          "regla": "color-contrast",
+          "selector": ".nc-brand"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".p-5.h-full.gap-3 > div > .nc-eyebrow.text-magenta"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".group.no-underline[href$=\"artworks\"] > .p-5.h-full.gap-3 > div > .text-xl"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".group.no-underline[href$=\"artworks\"] > .p-5.h-full.gap-3 > .flex-1.text-text-secondary"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".group.no-underline[href$=\"artworks\"] > .p-5.h-full.gap-3 > span:nth-child(4)"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".nc-eyebrow.text-naranja"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".group.no-underline[href$=\"marketplace\"] > .p-5.h-full.gap-3 > div > .text-xl"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".group.no-underline[href$=\"marketplace\"] > .p-5.h-full.gap-3 > .flex-1.text-text-secondary"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".text-naranja:nth-child(4)"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".text-oro.nc-eyebrow"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".group.no-underline[href$=\"auctions\"] > .p-5.h-full.gap-3 > div > .text-xl"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".group.no-underline[href$=\"auctions\"] > .p-5.h-full.gap-3 > .flex-1.text-text-secondary"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".text-oro:nth-child(4)"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".p-5.h-full.gap-3 > div > .text-tomate.nc-eyebrow"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".group.no-underline[href$=\"events\"] > .p-5.h-full.gap-3 > div > .text-xl"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".group.no-underline[href$=\"events\"] > .p-5.h-full.gap-3 > .flex-1.text-text-secondary"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".text-tomate:nth-child(4)"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(1) > .transition-shadow.p-0.group > .p-4 > .line-clamp-1.group-hover\\:text-magenta"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(1) > .transition-shadow.p-0.group > .p-4 > .mb-2.text-text-muted.text-\\[12px\\]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(1) > .transition-shadow.p-0.group > .p-4 > .text-\\[15px\\].text-naranja.font-bold"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(1) > .transition-shadow.p-0.group > .p-4 > .mt-2.text-\\[12px\\].gap-1"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(2) > .transition-shadow.p-0.group > .p-4 > .line-clamp-1.group-hover\\:text-magenta"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(2) > .transition-shadow.p-0.group > .p-4 > .mb-2.text-text-muted.text-\\[12px\\]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(2) > .transition-shadow.p-0.group > .p-4 > .text-\\[15px\\].text-naranja.font-bold"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(2) > .transition-shadow.p-0.group > .p-4 > .mt-2.text-\\[12px\\].gap-1"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(3) > .transition-shadow.p-0.group > .p-4 > .line-clamp-1.group-hover\\:text-magenta"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(3) > .transition-shadow.p-0.group > .p-4 > .mb-2.text-text-muted.text-\\[12px\\]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(3) > .transition-shadow.p-0.group > .p-4 > .text-\\[15px\\].text-naranja.font-bold"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(3) > .transition-shadow.p-0.group > .p-4 > .mt-2.text-\\[12px\\].gap-1"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(4) > .transition-shadow.p-0.group > .p-4 > .line-clamp-1.group-hover\\:text-magenta"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(4) > .transition-shadow.p-0.group > .p-4 > .mb-2.text-text-muted.text-\\[12px\\]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(4) > .transition-shadow.p-0.group > .p-4 > .text-\\[15px\\].text-naranja.font-bold"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(4) > .transition-shadow.p-0.group > .p-4 > .mt-2.text-\\[12px\\].gap-1"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".p-5.h-full.md\\:p-6 > .text-\\[12px\\].text-text-muted"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".p-5.h-full.md\\:p-6 > .text-\\[15px\\]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".p-5.h-full.md\\:p-6 > .mt-2.text-\\[12px\\].gap-1"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".capitalize"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".text-center.py-2.font-semibold:nth-child(1)"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".text-center.py-2.font-semibold:nth-child(2)"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".text-center.py-2.font-semibold:nth-child(3)"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".text-center.py-2.font-semibold:nth-child(4)"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".text-center.py-2.font-semibold:nth-child(5)"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".text-center.py-2.font-semibold:nth-child(6)"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".text-center.py-2.font-semibold:nth-child(7)"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(1) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(2) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(3) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(4) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(5) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(6) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(7) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(8) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(9) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(10) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(11) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(12) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(13) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(14) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(15) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(16) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(17) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(18) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(19) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(20) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(21) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(22) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(23) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(24) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(25) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(26) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(27) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(28) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(29) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".border-azul > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-transparent.text-text-muted.hover\\:border-azul\\/50:nth-child(31) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-transparent.text-text-muted.hover\\:border-azul\\/50:nth-child(32) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-transparent.text-text-muted.hover\\:border-azul\\/50:nth-child(33) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-transparent.text-text-muted.hover\\:border-azul\\/50:nth-child(34) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-transparent.text-text-muted.hover\\:border-azul\\/50:nth-child(35) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".pt-6 > .text-center.text-text-secondary"
+        }
+      ],
+      "reglas_aprobadas": 24
+    },
+    {
+      "tema": "dark",
+      "tema_aplicado": "dark",
+      "ruta": "/artworks",
+      "violaciones": [],
+      "revisar": [
+        {
+          "regla": "color-contrast",
+          "selector": ".nc-brand"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".text-\\[11px\\]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(1) > .nc-card.rounded-card.md\\:p-6 > .p-4 > h2"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(1) > .nc-card.rounded-card.md\\:p-6 > .p-4 > .mb-2.text-\\[12px\\].text-text-muted"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(1) > .nc-card.rounded-card.md\\:p-6 > .p-4 > .text-naranja.text-\\[15px\\].font-bold"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(2) > .nc-card.rounded-card.md\\:p-6 > .p-4 > h2"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(2) > .nc-card.rounded-card.md\\:p-6 > .p-4 > .mb-2.text-\\[12px\\].text-text-muted"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(2) > .nc-card.rounded-card.md\\:p-6 > .p-4 > .text-naranja.text-\\[15px\\].font-bold"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(3) > .nc-card.rounded-card.md\\:p-6 > .p-4 > h2"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(3) > .nc-card.rounded-card.md\\:p-6 > .p-4 > .mb-2.text-\\[12px\\].text-text-muted"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(3) > .nc-card.rounded-card.md\\:p-6 > .p-4 > .text-naranja.text-\\[15px\\].font-bold"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(4) > .nc-card.rounded-card.md\\:p-6 > .p-4 > h2"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(4) > .nc-card.rounded-card.md\\:p-6 > .p-4 > .mb-2.text-\\[12px\\].text-text-muted"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(4) > .nc-card.rounded-card.md\\:p-6 > .p-4 > .text-naranja.text-\\[15px\\].font-bold"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(5) > .nc-card.rounded-card.md\\:p-6 > .p-4 > h2"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(5) > .nc-card.rounded-card.md\\:p-6 > .p-4 > .mb-2.text-\\[12px\\].text-text-muted"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(5) > .nc-card.rounded-card.md\\:p-6 > .p-4 > .text-naranja.text-\\[15px\\].font-bold"
+        }
+      ],
+      "reglas_aprobadas": 23
+    },
+    {
+      "tema": "dark",
+      "tema_aplicado": "dark",
+      "ruta": "/artists",
+      "violaciones": [],
+      "revisar": [
+        {
+          "regla": "color-contrast",
+          "selector": ".nc-brand"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".text-5xl"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": "h2"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".text-\\[13px\\].line-clamp-1.min-h-\\[18px\\]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".text-\\[12px\\].min-h-\\[18px\\].text-text-muted"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".pt-3 > .text-\\[12px\\].text-text-muted"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".px-\\[10px\\]"
+        }
+      ],
+      "reglas_aprobadas": 18
+    },
+    {
+      "tema": "dark",
+      "tema_aplicado": "dark",
+      "ruta": "/musicians",
+      "violaciones": [],
+      "revisar": [
+        {
+          "regla": "color-contrast",
+          "selector": ".nc-brand"
+        }
+      ],
+      "reglas_aprobadas": 18
+    },
+    {
+      "tema": "dark",
+      "tema_aplicado": "dark",
+      "ruta": "/music-discovery",
+      "violaciones": [],
+      "revisar": [
+        {
+          "regla": "color-contrast",
+          "selector": ".nc-brand"
+        }
+      ],
+      "reglas_aprobadas": 18
+    },
+    {
+      "tema": "dark",
+      "tema_aplicado": "dark",
+      "ruta": "/marketplace",
+      "violaciones": [],
+      "revisar": [
+        {
+          "regla": "color-contrast",
+          "selector": ".nc-brand"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-tomate-tint"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".uppercase"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".text-\\[22px\\]"
+        }
+      ],
+      "reglas_aprobadas": 21
+    },
+    {
+      "tema": "dark",
+      "tema_aplicado": "dark",
+      "ruta": "/auctions",
+      "violaciones": [],
+      "revisar": [
+        {
+          "regla": "color-contrast",
+          "selector": ".nc-brand"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".px-\\[10px\\]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".mb-4:nth-child(2) > .uppercase.tracking-widest.mb-1"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".text-\\[18px\\]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".mb-4:nth-child(3) > .uppercase.tracking-widest.mb-1"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".text-\\[22px\\]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".text-\\[12px\\]"
+        }
+      ],
+      "reglas_aprobadas": 16
+    },
+    {
+      "tema": "dark",
+      "tema_aplicado": "dark",
+      "ruta": "/events",
+      "violaciones": [],
+      "revisar": [
+        {
+          "regla": "color-contrast",
+          "selector": ".nc-brand"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".sr-only"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".hover\\:text-text-primary.no-underline[href$=\"artists\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".hover\\:text-text-primary.no-underline[href$=\"artworks\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": "a[href$=\"musicians\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".hover\\:text-text-primary.no-underline[href$=\"marketplace\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": "a[href$=\"auctions\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": "a[aria-current=\"page\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".capitalize"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".text-center.py-2.font-semibold:nth-child(1)"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".text-center.py-2.font-semibold:nth-child(2)"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".text-center.py-2.font-semibold:nth-child(3)"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".text-center.py-2.font-semibold:nth-child(4)"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".text-center.py-2.font-semibold:nth-child(5)"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".text-center.py-2.font-semibold:nth-child(6)"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".text-center.py-2.font-semibold:nth-child(7)"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(1) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(2) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(3) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(4) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(5) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(6) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(7) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(8) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(9) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(10) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(11) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(12) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(13) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(14) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(15) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(16) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(17) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(18) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(19) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(20) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(21) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(22) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(23) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(24) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(25) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(26) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(27) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(28) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-bg-subtle\\/70.hover\\:border-azul\\/50.min-h-\\[80px\\]:nth-child(29) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".border-azul > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".text-text-muted.bg-transparent.hover\\:border-azul\\/50:nth-child(31) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".text-text-muted.bg-transparent.hover\\:border-azul\\/50:nth-child(32) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".text-text-muted.bg-transparent.hover\\:border-azul\\/50:nth-child(33) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".text-text-muted.bg-transparent.hover\\:border-azul\\/50:nth-child(34) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".text-text-muted.bg-transparent.hover\\:border-azul\\/50:nth-child(35) > .mb-1.font-medium.text-sm"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".pt-6 > p"
+        }
+      ],
+      "reglas_aprobadas": 19
+    },
+    {
+      "tema": "dark",
+      "tema_aplicado": "dark",
+      "ruta": "/login",
+      "violaciones": [],
+      "revisar": [
+        {
+          "regla": "color-contrast",
+          "selector": "a[href=\"/\"] > .nc-brand.leading-none.text-white"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".mb-16 > .nc-brand.leading-none.text-white"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": "h3"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": "label[for=\"email\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": "label[for=\"password\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".pt-6 > p"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": "a[href$=\"register\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".inline-block"
+        }
+      ],
+      "reglas_aprobadas": 22
+    },
+    {
+      "tema": "dark",
+      "tema_aplicado": "dark",
+      "ruta": "/register",
+      "violaciones": [],
+      "revisar": [
+        {
+          "regla": "color-contrast",
+          "selector": "a[href=\"/\"] > .nc-brand.leading-none.text-white"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".mb-16 > .nc-brand.leading-none.text-white"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": "h3"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": "label[for=\"firstName\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": "label[for=\"lastName\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": "label[for=\"email\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": "label[for=\"password\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".space-y-1:nth-child(3) > p"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": "label[for=\"confirmPassword\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": "label[for=\"role\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": "label[for=\"phone\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".items-start > span"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".underline"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".mt-6 > p"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".text-azul"
+        }
+      ],
+      "reglas_aprobadas": 22
+    },
+    {
+      "tema": "dark",
+      "tema_aplicado": "dark",
+      "ruta": "/forgot-password",
+      "violaciones": [],
+      "revisar": [
+        {
+          "regla": "color-contrast",
+          "selector": ".nc-brand"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".sr-only"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".hover\\:text-text-primary.font-medium[href$=\"artists\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".hover\\:text-text-primary.font-medium[href$=\"artworks\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": "a[href$=\"musicians\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".hover\\:text-text-primary.font-medium[href$=\"marketplace\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": "a[href$=\"auctions\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".hover\\:text-text-primary.font-medium[href$=\"events\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": "h2"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": "label"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-transparent"
+        }
+      ],
+      "reglas_aprobadas": 21
+    },
+    {
+      "tema": "dark",
+      "tema_aplicado": "dark",
+      "ruta": "/privacidad",
+      "violaciones": [],
+      "revisar": [
+        {
+          "regla": "color-contrast",
+          "selector": ".nc-brand"
+        }
+      ],
+      "reglas_aprobadas": 20
+    },
+    {
+      "tema": "dark",
+      "tema_aplicado": "dark",
+      "ruta": "/app",
+      "violaciones": [],
+      "revisar": [
+        {
+          "regla": "color-contrast",
+          "selector": ".nc-brand"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".font-bold"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".gap-3.items-center.flex > div > p:nth-child(2)"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".mb-2"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": "li:nth-child(1)"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": "li:nth-child(2)"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": "li:nth-child(3)"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".nc-card.bg-bg-card.border:nth-child(2) > h2"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".nc-card.bg-bg-card.border:nth-child(2) > p"
+        }
+      ],
+      "reglas_aprobadas": 18
+    },
+    {
+      "tema": "dark",
+      "tema_aplicado": "dark",
+      "ruta": "/artworks/e3e23db6-f400-41ff-a8d8-324d1cfdb509",
+      "violaciones": [],
+      "revisar": [
+        {
+          "regla": "color-contrast",
+          "selector": ".nc-brand"
+        }
+      ],
+      "reglas_aprobadas": 20
+    },
+    {
+      "tema": "dark",
+      "tema_aplicado": "dark",
+      "ruta": "/artists/ana-barniz-e2e",
+      "violaciones": [],
+      "revisar": [
+        {
+          "regla": "color-contrast",
+          "selector": ".nc-brand"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".sr-only"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".text-azul"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".font-medium.hover\\:text-text-primary[href$=\"artworks\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": "a[href$=\"musicians\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".font-medium.hover\\:text-text-primary[href$=\"marketplace\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": "a[href$=\"auctions\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".font-medium.hover\\:text-text-primary[href$=\"events\"]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(1) > .nc-card.bg-bg-card.border > .p-4 > h3"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(1) > .nc-card.bg-bg-card.border > .p-4 > .text-\\[12px\\].mb-2.text-text-muted"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(1) > .nc-card.bg-bg-card.border > .p-4 > .justify-between.flex.items-center > .text-naranja.text-\\[15px\\].font-bold"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".bg-oro-tint"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(2) > .nc-card.bg-bg-card.border > .p-4 > h3"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(2) > .nc-card.bg-bg-card.border > .p-4 > .text-\\[12px\\].mb-2.text-text-muted"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(2) > .nc-card.bg-bg-card.border > .p-4 > .justify-between.flex.items-center > .text-naranja.text-\\[15px\\].font-bold"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(2) > .nc-card.bg-bg-card.border > .p-4 > .justify-between.flex.items-center > .bg-verde-tint.text-verde.px-\\[10px\\]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(3) > .nc-card.bg-bg-card.border > .p-4 > h3"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(3) > .nc-card.bg-bg-card.border > .p-4 > .text-\\[12px\\].mb-2.text-text-muted"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(3) > .nc-card.bg-bg-card.border > .p-4 > .justify-between.flex.items-center > .text-naranja.text-\\[15px\\].font-bold"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(3) > .nc-card.bg-bg-card.border > .p-4 > .justify-between.flex.items-center > .bg-verde-tint.text-verde.px-\\[10px\\]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(4) > .nc-card.bg-bg-card.border > .p-4 > h3"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(4) > .nc-card.bg-bg-card.border > .p-4 > .text-\\[12px\\].mb-2.text-text-muted"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(4) > .nc-card.bg-bg-card.border > .p-4 > .justify-between.flex.items-center > .text-naranja.text-\\[15px\\].font-bold"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(4) > .nc-card.bg-bg-card.border > .p-4 > .justify-between.flex.items-center > .bg-verde-tint.text-verde.px-\\[10px\\]"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(5) > .nc-card.bg-bg-card.border > .p-4 > h3"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(5) > .nc-card.bg-bg-card.border > .p-4 > .text-\\[12px\\].mb-2.text-text-muted"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(5) > .nc-card.bg-bg-card.border > .p-4 > .justify-between.flex.items-center > .text-naranja.text-\\[15px\\].font-bold"
+        },
+        {
+          "regla": "color-contrast",
+          "selector": ".no-underline[data-discover=\"true\"]:nth-child(5) > .nc-card.bg-bg-card.border > .p-4 > .justify-between.flex.items-center > .bg-verde-tint.text-verde.px-\\[10px\\]"
+        }
+      ],
+      "reglas_aprobadas": 21
+    },
+    {
+      "tema": "dark",
+      "tema_aplicado": "dark",
+      "ruta": "/events/3087a2e2-826b-4c49-bab7-4728544f3d92",
+      "violaciones": [],
+      "revisar": [
+        {
+          "regla": "color-contrast",
+          "selector": ".nc-brand"
+        }
+      ],
+      "reglas_aprobadas": 16
+    }
+  ]
+}
