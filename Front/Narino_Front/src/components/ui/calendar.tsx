@@ -23,6 +23,11 @@ interface CalendarProps {
   selectedDate?: Date
   currentMonth?: Date
   onMonthChange?: (date: Date) => void
+  /**
+   * Nivel del título del mes. Por defecto h3, debajo del h2 de su sección; si el calendario va justo bajo el h1 de la
+   * página, usa 2 para no saltar niveles de título (WCAG 1.3.1).
+   */
+  nivelTitulo?: 2 | 3
 }
 
 export function Calendar({
@@ -32,7 +37,9 @@ export function Calendar({
   onSelectDate,
   selectedDate,
   currentMonth: controlledMonth,
+  nivelTitulo = 3,
 }: CalendarProps) {
+  const TituloMes = nivelTitulo === 2 ? 'h2' : 'h3'
   const [uncontrolledMonth, setUncontrolledMonth] = useState(new Date())
   const currentMonth = controlledMonth ?? uncontrolledMonth
 
@@ -79,9 +86,9 @@ export function Calendar({
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h3 className="text-lg font-semibold capitalize">
+          <TituloMes className="text-lg font-semibold capitalize">
             {format(currentMonth, 'MMMM yyyy', { locale: es })}
-          </h3>
+          </TituloMes>
           {isLoading && (
             <p className="mt-1 text-xs text-text-secondary">
               Actualizando eventos...

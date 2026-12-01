@@ -7,6 +7,7 @@ import '../../data/auth_repository.dart';
 import '../../domain/auth_state.dart';
 import '../../domain/email_no_verificado.dart';
 import '../../domain/user_model.dart';
+import '../../../../core/providers/sin_estado_tras_desechar.dart';
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
   return AuthRepository();
@@ -17,7 +18,8 @@ final authProvider = StateNotifierProvider<AuthNotifier, AuthState>((ref) {
   return AuthNotifier(repository);
 });
 
-class AuthNotifier extends StateNotifier<AuthState> {
+class AuthNotifier extends StateNotifier<AuthState>
+    with SinEstadoTrasDesechar<AuthState> {
   AuthNotifier(this._repository)
       : super(const AuthState(status: AuthStatus.unauthenticated));
 

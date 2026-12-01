@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -223,5 +225,23 @@ void main() {
 
       expect(await c.read(unreadNotificationsCountProvider.future), 0);
     });
+  });
+
+  test('si el proveedor se desecha mientras carga, la respuesta tardía no lanza error',
+      () async {
+    // Pasa al cerrar sesión (se invalida el estado de la persona) con la bandeja cargando
+    final respuesta = Completer<List<dynamic>>();
+    when(() => service.list()).thenAnswer((_) => respuesta.future);
+    final c = ProviderContainer(
+      overrides: [notificationsServiceProvider.overrideWithValue(service)],
+    );
+    c.listen(notificationsProvider, (_, __) {});
+    final n = c.read(notificationsProvider.notifier);
+    c.dispose();
+
+    respuesta.complete([_n('1')]);
+    await pumpEventQueue();
+
+    expect(n.mounted, isFalse);
   });
 }

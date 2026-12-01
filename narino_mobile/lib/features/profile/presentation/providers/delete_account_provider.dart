@@ -7,6 +7,7 @@ import '../../../auctions/presentation/providers/auctions_provider.dart';
 import '../../data/account_security_repository.dart';
 import 'account_security_provider.dart';
 import 'profile_provider.dart';
+import '../../../../core/providers/sin_estado_tras_desechar.dart';
 
 final deleteAccountProvider =
     StateNotifierProvider<DeleteAccountNotifier, AsyncValue<void>>(
@@ -21,7 +22,8 @@ final deleteAccountProvider =
   ),
 );
 
-class DeleteAccountNotifier extends StateNotifier<AsyncValue<void>> {
+class DeleteAccountNotifier extends StateNotifier<AsyncValue<void>>
+    with SinEstadoTrasDesechar<AsyncValue<void>> {
   DeleteAccountNotifier(this._repo, this._auctionsRepo, {this.myUserId})
       : super(const AsyncValue.data(null));
 

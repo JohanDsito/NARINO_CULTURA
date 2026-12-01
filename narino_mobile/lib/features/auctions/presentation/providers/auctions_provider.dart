@@ -6,6 +6,7 @@ import '../../../profile/presentation/providers/profile_provider.dart';
 import '../../data/auctions_repository.dart';
 import '../../domain/auction_model.dart';
 import '../../domain/auction_history_params.dart';
+import '../../../../core/providers/sin_estado_tras_desechar.dart';
 
 export '../../domain/auction_history_params.dart';
 
@@ -67,7 +68,8 @@ final myArtworksForAuctionProvider =
   return filtered;
 });
 
-class AuctionsNotifier extends StateNotifier<AsyncValue<List<AuctionModel>>> {
+class AuctionsNotifier extends StateNotifier<AsyncValue<List<AuctionModel>>>
+    with SinEstadoTrasDesechar<AsyncValue<List<AuctionModel>>> {
   AuctionsNotifier(this._repo) : super(const AsyncValue.loading()) {
     loadActive();
   }

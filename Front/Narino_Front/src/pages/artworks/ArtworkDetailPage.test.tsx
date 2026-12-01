@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import type { QueryClient } from '@tanstack/react-query'
 import { AxiosError, type AxiosResponse } from 'axios'
 import { toast } from 'sonner'
@@ -233,6 +233,22 @@ describe('ArtworkDetailPage', () => {
     await screen.findByText('Vendida')
     expect(screen.queryByRole('button', { name: /Agregar al carrito/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Ver subastas activas/ })).not.toBeInTheDocument()
+  })
+
+  it('pide el artista recién después de pintar la obra, para no competir con el LCP', async () => {
+    let pintar: FrameRequestCallback = () => {}
+    const cuadro = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+      pintar = cb
+      return 1
+    })
+    renderWithProviders(<ArtworkDetailPage />, { route: '/artworks/art-1', path: '/artworks/:id' })
+    expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument()
+    expect(mockedArtistBySlug).not.toHaveBeenCalled()
+
+    act(() => pintar(0))
+
+    await waitFor(() => expect(mockedArtistBySlug).toHaveBeenCalledWith('ana-barniz'))
+    cuadro.mockRestore()
   })
 
   it('muestra el botón Compartir con el nombre del artista en el texto', async () => {

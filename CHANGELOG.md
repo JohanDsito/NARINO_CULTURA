@@ -5,6 +5,46 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+## [1.8.1] — 2026-12-01
+
+La web pinta antes la portada, el catálogo y el detalle de obra, porque lo secundario se pide después del contenido
+principal, y su HTML queda sin errores propios. La app deja de fallar cuando una respuesta llega después de cerrar
+sesión o salir de una pantalla. Las pruebas de integración y de rendimiento de la app vuelven a correr en un teléfono.
+Sin migraciones.
+
+### Mejoras
+
+- **LCP de la web (#332, RNF08).** Lighthouse móvil local, A/B contra la 1.8.0:
+
+  | Página | Antes | Después |
+  |---|---|---|
+  | Portada | 2,71 s | 2,56 s |
+  | Catálogo | 3,26 s | 2,97 s |
+  | Detalle de obra | 3,33 s | 3,00 s |
+
+  El rendimiento sube de 87 a 92, de 83 a 88 y de 86 a 88, respectivamente.
+  - Las recomendaciones de la portada, que están bajo el pliegue, se piden al acercarse a la pantalla, y date-fns sale
+    del paquete inicial.
+  - El detalle pide el artista después de pintar la obra.
+
+### Correcciones
+
+- **App: el estado que llega tarde ya no falla (#335).** Una petición que terminaba después de invalidar o desechar su
+  provider (al cerrar sesión o al salir de una pantalla) asignaba el estado y lanzaba un error. Afectaba a 13
+  notifiers: carrito, favoritos, pedidos, perfil, sesión, notificaciones y otros.
+- **Web: títulos sin saltos de nivel en `/events` (#336).** El título del mes y el del día del calendario eran h3,
+  justo debajo del h1 de la página; ahora son h2. Lo marcó el validador del W3C al revalidar la 1.8.0 publicada, que
+  ya no tiene otros errores nuestros: solo quedan los del `<style>` de la librería sonner. El contraste da 0 violaciones
+  en 16 páginas y dos temas.
+
+### Pruebas
+
+- **Integración y rendimiento de la app en dispositivo (#334).** En el teléfono ELI-NX9 (Android 17) pasan
+  MO-IN-01 a 16 (16 de 16) y MO-PE-01 a 05 en profile (5 de 5).
+  - MO-IN-01 a 16 arrancan la app una sola vez y esperan con un tope.
+  - Cada caso comprueba de verdad lo que dice, también en el backend.
+  - MO-PE-01 a 05 se corren con `flutter drive --profile` y guardan el resumen de sus trazas.
+
 ## [1.8.0] — 2026-11-30
 
 La web gana movimiento y deja de saltar al cambiar de página; su HTML es válido y el contraste llega a AA. La app quita

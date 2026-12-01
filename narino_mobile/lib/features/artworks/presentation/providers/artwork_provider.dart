@@ -7,6 +7,7 @@ import '../../../../core/utils/categorias_recientes.dart';
 import '../../data/artwork_repository.dart';
 import '../../domain/artwork_model.dart';
 import '../../domain/artwork_state.dart';
+import '../../../../core/providers/sin_estado_tras_desechar.dart';
 
 final artworkRepositoryProvider = Provider<ArtworkRepository>((ref) {
   return ArtworkRepository();
@@ -39,7 +40,8 @@ final artistArtworksProvider =
   }
 });
 
-class ArtworkNotifier extends StateNotifier<ArtworkState> {
+class ArtworkNotifier extends StateNotifier<ArtworkState>
+    with SinEstadoTrasDesechar<ArtworkState> {
   ArtworkNotifier(this._repo) : super(const ArtworkState());
 
   final ArtworkRepository _repo;
