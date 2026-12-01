@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../../shared/widgets/design/design.dart';
 import '../../../../../core/constants/limites.dart';
+import '../../../../../core/utils/limite_sin_recortar.dart';
 
 /// "Cuéntanos del evento": nombre, lugar y descripción.
 class EventoDatosSection extends StatelessWidget {
@@ -51,6 +53,9 @@ class EventoDatosSection extends StatelessWidget {
           minLines: 3,
           maxLines: 6,
           maxLength: Limites.descripcionEvento,
+          // TextField sin límite en el backend: un texto anterior más largo no se recorta
+          maxLengthEnforcement: MaxLengthEnforcement.none,
+          inputFormatters: const [LimiteSinRecortar(Limites.descripcionEvento)],
           textCapitalization: TextCapitalization.sentences,
           decoration: const InputDecoration(
             labelText: 'Descripción (opcional)',
