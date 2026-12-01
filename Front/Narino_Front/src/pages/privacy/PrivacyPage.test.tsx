@@ -66,11 +66,22 @@ describe('PrivacyPage', () => {
     expect(texto).toHaveTextContent('no lo tienen')
   })
 
-  it('muestra la versión 1.3 y su fecha', () => {
+  it('muestra la versión 1.4 y su fecha', () => {
     renderPage()
 
-    expect(screen.getByText(/Versión 1\.3 · 30 de noviembre de 2026/)).toBeInTheDocument()
-    expect(screen.queryByText(/Versión 1\.[12]/)).not.toBeInTheDocument()
+    expect(screen.getByText(/Versión 1\.4 · 1 de diciembre de 2026/)).toBeInTheDocument()
+    expect(screen.queryByText(/Versión 1\.[123]/)).not.toBeInTheDocument()
+  })
+
+  it('explica los datos de pago de los artistas: para qué, quién los ve, cuánto se conservan y qué se borra', () => {
+    renderPage()
+
+    expect(screen.getByText(/^Datos de pago \(artistas\): el titular/)).toHaveTextContent('Solo se usan para transferirte ese dinero')
+    expect(screen.getByText(/^Liquidaciones \(artistas\)/)).toBeInTheDocument()
+    expect(screen.getByText(/^Tus datos de pago se conservan mientras tengas la cuenta/)).toBeInTheDocument()
+    expect(screen.getByText(/^Entidad financiera de la transferencia/)).toBeInTheDocument()
+    expect(screen.getByText(/^Tus datos de pago \(titular, documento/)).toBeInTheDocument()
+    expect(screen.getByText(/^Las liquidaciones de tus ventas, hasta 10 años/)).toBeInTheDocument()
   })
 
   it('resume lo esencial, incluida la eliminación de la cuenta', () => {

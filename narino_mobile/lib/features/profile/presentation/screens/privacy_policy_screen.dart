@@ -92,6 +92,10 @@ class PrivacyPolicyScreen extends StatelessWidget {
                   'Historial de compras/ventas: gestión de órdenes y comprobantes.'),
               PolicyBullet(
                   'Datos de pago: los procesa la pasarela (Wompi). La Plataforma NO almacena número de tarjeta ni código de seguridad. Sí guarda la respuesta completa que Wompi envía de cada pago: estado, método, referencia, comprobante y tu correo.'),
+              PolicyBullet(
+                  'Datos de pago (artistas): el titular, el tipo y número de documento, y la cuenta bancaria (banco, tipo y número) o el celular de Nequi donde recibes lo que te corresponde de tus ventas. Solo se usan para transferirte ese dinero y dejar registro del pago. Los ves y los cambias tú en «Datos de pago»; completos solo los ve el administrador que hace los pagos, y en «Mis pagos» la cuenta se muestra enmascarada (últimos 4 dígitos).'),
+              PolicyBullet(
+                  'Liquidaciones (artistas): por cada venta pagada se registra lo que te corresponde (valor bruto, comisión de la Plataforma y neto) y, cuando se te paga, la fecha, la referencia de la transferencia y quién la registró.'),
               PolicySubtitle('Datos de Navegación'),
               PolicyBullet(
                   'Visualizaciones de obras: se cuenta el total de vistas de cada obra para ordenar el catálogo y mostrar estadísticas al artista. Para no contar dos veces la misma visita, se recuerda durante una hora que ya viste esa obra; no queda guardado en la base de datos.'),
@@ -111,6 +115,8 @@ class PrivacyPolicyScreen extends StatelessWidget {
                   'Las órdenes de compra, los pagos y la respuesta de Wompi de cada pago (incluido tu correo) se conservan hasta 10 años, como soporte contable y comercial (art. 60 del Código de Comercio y art. 28 de la Ley 962 de 2005) y para atender reclamaciones de consumidores (Ley 1480 de 2011). Pasado ese plazo se eliminan.'),
               PolicyBullet(
                   'Si eres artista y eliminas tu cuenta, tus ventas se conservan en esas órdenes solo con el título de la obra, su precio y tu nombre artístico, sin tu correo, tu teléfono ni otros datos tuyos (ver sección 10).'),
+              PolicyBullet(
+                  'Tus datos de pago se conservan mientras tengas la cuenta y se borran al eliminarla. Las liquidaciones de tus ventas se conservan hasta 10 años junto con las órdenes, como soporte contable, solo con tu nombre artístico si eliminas tu cuenta.'),
               PolicyBullet(
                   'El registro de seguridad (acción realizada, fecha, IP y, si habías iniciado sesión, tu cuenta) se conserva 1 año; si eliminas tu cuenta, queda sin asociarse a ella.'),
               PolicyBullet(
@@ -144,6 +150,8 @@ class PrivacyPolicyScreen extends StatelessWidget {
               PolicyBullet(
                   'Pasarela de pagos (Wompi): para procesar transacciones.'),
               PolicyBullet(
+                  'Entidad financiera de la transferencia (banco o Nequi): para pagarte lo que te corresponde de tus ventas, recibe el titular, el documento y la cuenta o el celular de destino.'),
+              PolicyBullet(
                   'Proveedor de correo (Resend, con respaldo por SMTP): envío de verificación, recuperación de contraseña y notificaciones. Recibe tu correo y tu nombre.'),
               PolicyBullet(
                   'Infraestructura cloud (Railway): alojamiento con garantías de seguridad.'),
@@ -174,7 +182,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
           ),
           const SizedBox(height: 24),
           Text(
-            'Nariño Cultura · Versión 1.3 · San Juan de Pasto, Nariño, 30 de noviembre de 2026\n'
+            'Nariño Cultura · Versión 1.4 · San Juan de Pasto, Nariño, 1 de diciembre de 2026\n'
             'Universidad Cooperativa de Colombia · Ingeniería de Software',
             textAlign: TextAlign.center,
             style: AppTypography.bodySmall(color: nc.textMuted),

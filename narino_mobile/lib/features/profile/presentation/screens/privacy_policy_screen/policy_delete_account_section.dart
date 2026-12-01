@@ -34,6 +34,7 @@ class PolicyDeleteAccountSection extends StatelessWidget {
             'miniaturas), seguidores y reseñas; los artistas y músicos que '
             'sigues y las reseñas que escribiste.'),
         PolicyBullet('Tus favoritos, tu carrito y tus notificaciones.'),
+        PolicyBullet('Tus datos de pago (titular, documento y cuenta o celular de Nequi).'),
         PolicyBullet(
             'Los archivos que subiste (fotos, imágenes de obras, afiches, '
             'audio y miniaturas) también se borran del almacenamiento de '
@@ -48,6 +49,8 @@ class PolicyDeleteAccountSection extends StatelessWidget {
         PolicyBullet(
             'La respuesta de Wompi de cada pago (incluido tu correo), junto '
             'con la orden, hasta 10 años.'),
+        PolicyBullet(
+            'Las liquidaciones de tus ventas, hasta 10 años junto con las órdenes, solo con tu nombre artístico y sin tus datos de pago.'),
         PolicyBullet(
             'El registro de seguridad (acción realizada e IP), sin asociarse a '
             'tu cuenta, hasta cumplir 1 año.'),

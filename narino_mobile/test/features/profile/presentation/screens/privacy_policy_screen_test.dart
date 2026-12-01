@@ -68,16 +68,42 @@ void main() {
         findsOneWidget);
   });
 
-  testWidgets('muestra la versión 1.3 con su fecha, sin rastro de la 1.2 ni la 1.1',
+  testWidgets('muestra la versión 1.4 con su fecha, sin rastro de las anteriores',
       (tester) async {
     await abrir(tester);
 
-    expect(find.textContaining('Versión 1.3 · 30 de noviembre de 2026'),
+    expect(find.textContaining('Versión 1.4 · 1 de diciembre de 2026'),
         findsOneWidget);
     expect(
-        find.textContaining('Versión 1.3 · San Juan de Pasto'), findsOneWidget);
-    expect(find.textContaining('Versión 1.1'), findsNothing);
-    expect(find.textContaining('Versión 1.2'), findsNothing);
+        find.textContaining('Versión 1.4 · San Juan de Pasto'), findsOneWidget);
+    for (final vieja in ['Versión 1.1', 'Versión 1.2', 'Versión 1.3']) {
+      expect(find.textContaining(vieja), findsNothing);
+    }
+  });
+
+  testWidgets('explica los datos de pago de los artistas, igual que la web', (tester) async {
+    await abrir(tester);
+    // Las secciones empiezan cerradas: se abren las que hablan de los datos de pago
+    for (final seccion in [
+      'Datos Recolectados y Finalidades',
+      'Tiempo de Conservación',
+      'Transferencia a Terceros',
+      'Eliminación de la Cuenta',
+    ]) {
+      await tester.tap(find.text(seccion));
+      await tester.pumpAndSettle();
+    }
+
+    for (final texto in [
+      'Datos de pago (artistas): el titular',
+      'Liquidaciones (artistas)',
+      'Tus datos de pago se conservan mientras tengas la cuenta',
+      'Entidad financiera de la transferencia',
+      'Tus datos de pago (titular, documento',
+      'Las liquidaciones de tus ventas, hasta 10 años junto con las órdenes, solo con tu nombre artístico y sin',
+    ]) {
+      expect(find.textContaining(texto), findsOneWidget, reason: texto);
+    }
   });
 
   testWidgets('derechos y canales vienen abiertos', (tester) async {
@@ -253,7 +279,7 @@ void main() {
       expect(tester.takeException(), isNull, reason: titulo);
     }
     await tester.scrollUntilVisible(
-        find.textContaining('Versión 1.3 · San'), 300,
+        find.textContaining('Versión 1.4 · San'), 300,
         scrollable: find.byType(Scrollable).first);
     expect(tester.takeException(), isNull);
   });

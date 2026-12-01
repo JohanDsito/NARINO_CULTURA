@@ -29,7 +29,7 @@ class PolicyIntro extends StatelessWidget {
                     .copyWith(fontSize: 24)),
             const SizedBox(height: 4),
             Text(
-                'Nariño Cultura · Versión 1.3 · 30 de noviembre de 2026\n'
+                'Nariño Cultura · Versión 1.4 · 1 de diciembre de 2026\n'
                 'Universidad Cooperativa de Colombia',
                 textAlign: TextAlign.center,
                 style: AppTypography.bodySmall(color: nc.textMuted)),
