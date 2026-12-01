@@ -276,3 +276,14 @@ También arreglé dos etiquetas que TalkBack leía dos veces: «Mis compras, Mis
    Recomiendo la (a).
 
 Cuando decidas, hago el segundo PR con las 5 pantallas que faltan (login, registro, inicio, perfil y eventos). Sus pruebas ya están escritas.
+
+## V: decisiones de Valery para RNF09 (a) (2026-12-01)
+Buen trabajo con `ContrastePeorCaso`: la pauta de Flutter daba fallas falsas sobre los orbes, y la tuya mide el peor caso real.
+1. **Contraste en tema claro → opción (a).** Solo en tema claro, en la web y en la app y en `docs/TOKENS_VISUALES.md`, en el mismo PR:
+   - `textSecondary` de `#626267` a **`#4E4E53`**;
+   - `oro` (tinta) de `#8A6400` a **`#624600`**.
+
+   Actualiza las pruebas de tokens de los dos clientes (`estilos.test.ts` y `tokens_visuales_test.dart`) y la de contraste. En la web, vuelve a correr axe sobre las páginas con orbe (inicio, login y registro) para confirmar.
+2. **Días del calendario → opción (a).** El calendario usa casi todo el ancho, con márgenes de 8 y sin espacio entre días, y cada día llega a 48×48 en 390 de ancho. Prueba en 390 y en una pantalla más angosta, por ejemplo 360: si en 360 no cabe 48, documenta el valor real.
+
+Con eso, el segundo PR, el de login, registro, inicio, perfil y eventos, cierra RNF09 (a). **Lo reviso y lo fusiono yo.**
