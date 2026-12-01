@@ -5,6 +5,32 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+## [1.8.6] — 2026-12-01
+
+Accesibilidad de la web con el teclado y en el validador del W3C, endurecimiento del backend y la medición de
+escrituras en el repositorio. Sin migraciones.
+
+### Correcciones
+
+- **Web: el calendario de eventos se usa con el teclado (#364, WCAG 2.1.1).**
+  - Cada día es un botón dentro de una rejilla de WAI-ARIA, y solo uno queda en el orden de tabulación.
+  - Las flechas mueven un día o una semana, Inicio y Fin van a los extremos de la semana, y RePág y AvPág cambian de mes.
+  - Enter o Espacio eligen el día. El lector de pantalla anuncia la fecha completa y sus eventos.
+- **Web: sin errores propios del W3C en las páginas con sesión (#365).**
+  - Los títulos del panel siguen el orden h1 → h2, con el mismo aspecto.
+  - Las pestañas del historial de subastas tienen su panel.
+  - Los filtros de notificaciones son botones que se activan.
+- **Backend: endurecimiento (#366 y #368).**
+  - Seis ajustes internos sin cambios visibles.
+  - Dos reglas nuevas:
+    - solo una cuenta de artista crea o modifica obras;
+    - una cuenta con la puja más alta en una subasta activa no se puede eliminar hasta que la subasta cierre (409).
+
+### Pruebas y herramientas
+
+- **RNF07: la medición de escrituras con PostgreSQL queda en `tools/rendimiento/` (#363)**, y se puede reproducir.
+- **El kit de la prueba piloto queda en `docs/piloto/` (#367).**
+
 ## [1.8.5] — 2026-12-01
 
 Hotfix del backend: las fotos y afiches subidos desde la 1.8.4 no se veían. Sin migraciones.

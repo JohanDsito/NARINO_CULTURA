@@ -13,7 +13,7 @@ def api_root(request):
     return JsonResponse(
         {
             "message": "Bienvenido a Narino Cultura API",
-            "version": "1.8.5",
+            "version": "1.8.6",
             "docs": "/api/docs/",
             "health": "/health/",
             "endpoints": {
