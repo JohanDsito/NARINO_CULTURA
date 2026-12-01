@@ -4,12 +4,21 @@ from django.http import HttpResponse
 
 from apps.users.models import EmailVerification, PasswordReset, User
 from utils.admin import PaymentSafeDeleteMixin
+from utils.exceptions import LeadingBidError
 from utils.throttling import AdminLoginThrottle
 
 
 @admin.register(User)
 class UserAdmin(PaymentSafeDeleteMixin, DjangoUserAdmin):
     artworks_lookup = "artist__user"
+
+    def get_deleted_objects(self, objs, request):
+        from apps.auctions.models import Auction
+
+        deleted, model_count, perms_needed, protected = super().get_deleted_objects(objs, request)
+        if Auction.objects.filter(highest_bidder__in=objs, status=Auction.Status.ACTIVA).exists():
+            protected = [*protected, str(LeadingBidError.default_detail)]
+        return deleted, model_count, perms_needed, protected
     ordering = ("email",)
     list_display = ("email", "role", "is_active", "is_verified", "is_staff")
     search_fields = ("email", "first_name", "last_name")
