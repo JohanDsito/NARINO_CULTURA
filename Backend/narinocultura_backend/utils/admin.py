@@ -1,9 +1,12 @@
 from django.contrib import messages
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from django.db.models import Q
+from rest_framework import serializers
 
 from apps.artworks.models import Artwork
 from utils.exceptions import AuctionInProgressError, PaymentInProgressError
+from utils.media import check_upload
 
 
 class PaymentSafeDeleteMixin:
@@ -58,3 +61,30 @@ class PaymentSafeDeleteMixin:
                 super().delete_queryset(request, queryset)
         except (PaymentInProgressError, AuctionInProgressError) as exc:
             self.message_user(request, str(exc.detail), level=messages.ERROR)
+
+
+class UploadRulesAdminMixin:
+    """Los archivos que se suben desde /admin/ pasan por la misma regla que en la API (`utils/media.py`): formato
+    reconocido por los primeros bytes y tope por campo, con los mismos mensajes.
+
+    `upload_rules` dice la regla de cada campo de archivo del modelo (`{"main_image": IMAGE_UPLOAD}`). Un archivo que
+    no cambia no se vuelve a revisar: Django solo valida lo que se acaba de subir."""
+
+    upload_rules: dict = {}
+
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        formfield = super().formfield_for_dbfield(db_field, request, **kwargs)
+        rule = self.upload_rules.get(db_field.name)
+        if rule is not None and formfield is not None:
+            formfield.validators = [*formfield.validators, _admin_upload_validator(rule)]
+        return formfield
+
+
+def _admin_upload_validator(rule):
+    def validar(upload):
+        try:
+            check_upload(upload, rule)
+        except serializers.ValidationError as exc:
+            raise DjangoValidationError(str(exc.detail[0])) from None
+
+    return validar

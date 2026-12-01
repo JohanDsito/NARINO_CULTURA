@@ -17,6 +17,7 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
     | Audio de la obra musical | MP3, M4A, OGG o WAV | 20 MB |
 
   - El afiche y el portafolio ya validaban así: ahora usan el mismo validador, con los mismos mensajes.
+  - Las subidas desde el panel de administración (`/admin/`) pasan por la misma regla, campo por campo.
   - La web y la app avisan los formatos y el tope antes de elegir el archivo. También rechazan lo que el servidor no aceptaría, sin subirlo.
   - El avatar sigue la misma regla: admite HEIC y ya no admite otros formatos, como GIF. La migración solo cambia el tipo del campo y no toca datos.
 
