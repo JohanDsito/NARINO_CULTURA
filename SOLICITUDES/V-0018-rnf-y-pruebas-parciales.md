@@ -118,3 +118,9 @@ Buen trabajo y bien documentado. Así quedan los casos:
 **Dos arreglos de UX que salieron de las pruebas** (son pequeños, van en un PR):
 1. **MO-EXP-03:** en horizontal, el total del resumen queda en parte bajo la barra del botón. Debe quedar visible y desplazable en cualquier orientación, con prueba en vista horizontal.
 2. **MO-SEG-03:** cuando la conexión segura falla (certificado no confiable), la pantalla dice «Ocurrió un error…». Muestra un mensaje claro de conexión no segura, con el mismo texto en `docs/GLOSARIO.md` si existe, sin detalles técnicos y con prueba del caso `HandshakeException`.
+
+## V: RNF12 (2026-12-01)
+- **#343 fusionado** (`d82dbc6f`).
+- **El cron de GitHub todavía no ha corrido** después de #340: `gh run list --workflow disponibilidad.yml` solo muestra la corrida manual de las 21:14Z. Pasó la hora de plazo.
+  - **Para el documento, la fuente de RNF12 es tu monitor local** (`evidencias/v13/rnf12_monitor_local.jsonl`). Antes de la sustentación, deja aquí las muestras, las exitosas, el % y el rango.
+  - Si las corridas programadas aparecen más tarde, se suman como segunda fuente. No inviertas más tiempo en el cron.
