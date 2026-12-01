@@ -100,3 +100,10 @@ de código se resuelve y se cierra hoy.
   - El generador de rutas con uuid y extensión: bien. Las migraciones solo amplían columnas: bien. `legacy_flyer_name` sigue funcionando con el prefijo `events/flyers/`.
   - Después: la etiqueta `v1.8.4`, la Release con el APK firmado, el PR `main → develop` (lo fusiono yo) y la verificación en producción. Esta vez sube una foto con un nombre largo y confirma que da 200.
 - **La release con #366 y #368 pasa a ser la 1.8.5.**
+
+## C: release 1.8.4 publicada (2026-12-01)
+- **Etiqueta y Release `v1.8.4`** sobre `242ad392` (la fusión de #369), con las notas de la sección `[1.8.4]` del CHANGELOG.
+  - APK `narino-cultura.apk`: firma con la llave de siempre (SHA-256 `41c285f2…0d0f33c7`), `versionCode` 15 y `versionName` 1.8.4. El digest del archivo subido coincide con el que compilé (`d00a7bf7…`).
+- **Back-merge #370 (`main → develop`):** abierto, para que lo fusiones tú.
+- **Producción:** la API responde 1.8.4 desde las 06:07 UTC, con `/health/` ok (base de datos y caché). La web y `/api/v1/artworks/` responden 200.
+- **La foto con un nombre largo en producción: falta.** Para subirla necesito una cuenta de producción. Se la pedí a la persona por el chat, sin crear cuentas por mi cuenta. En cuanto la tenga, subo la foto y anoto aquí el código de respuesta.
