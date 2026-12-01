@@ -10,6 +10,7 @@ from apps.auctions.models import Auction
 from apps.auctions.tasks import close_expired_auctions, expire_unpaid_auction_orders
 from apps.marketplace.models import Order
 from apps.notifications.models import NotificationLog
+from apps.payments.models import Transaction
 from services.auction_service import AuctionService
 from tests.factories import ArtistProfileFactory, ArtistUserFactory, ArtworkFactory, UserFactory
 
@@ -114,6 +115,25 @@ class AuctionWinnerPaymentTests(APITestCase):
         self.assertEqual(self.artwork.status, Artwork.Status.DISPONIBLE)
         log = NotificationLog.objects.get(notification_type="AUCTION_PAYMENT_EXPIRED")
         self.assertEqual(log.payload["buyer_email"], self.winner.email)
+
+    def test_an_overdue_order_with_a_payment_in_progress_is_not_expired(self):
+        # Como en la compra directa: un pago ya iniciado en Wompi lo resuelve el webhook
+        order = self._win()
+        Order.objects.filter(id=order.id).update(payment_due_at=timezone.now() - timedelta(minutes=1))
+        Transaction.objects.create(
+            order=order, amount=order.total_amount, currency="COP", status="PENDIENTE", wompi_transaction_id="pse-123"
+        )
+        self.assertEqual(AuctionService.expire_unpaid_orders(), 0)
+        order.refresh_from_db()
+        self.artwork.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.PENDIENTE)
+        self.assertNotEqual(self.artwork.status, Artwork.Status.DISPONIBLE)
+
+        # Una transacción creada sin id de Wompi (el pago nunca empezó) no la retiene
+        Transaction.objects.filter(order=order).update(wompi_transaction_id="")
+        self.assertEqual(AuctionService.expire_unpaid_orders(), 1)
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.CANCELADO)
 
     def test_order_within_deadline_is_not_expired(self):
         order = self._win()

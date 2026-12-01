@@ -33,3 +33,10 @@ class AIBurstThrottle(UserRateThrottle):
     del día y la IA quedaría respondiendo solo con reglas. Se suma a los límites globales por hora.
     """
     scope = "ai"
+
+
+class AdminLoginThrottle(AnonRateThrottle):
+    """20 intentos por minuto y por IP en el login del panel de Django (/admin/login/), como el login de la API."""
+
+    scope = "admin_login"
+    rate = "20/minute"

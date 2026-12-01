@@ -60,3 +60,28 @@ La consola muestra n, p50, p95, p99, máximo y errores por ruta, y el total con 
 - **Contra producción** la latencia incluye la red entre el equipo que mide y Railway; contra local no hay red, pero el
   servidor de desarrollo (`runserver`) y SQLite no se parecen a producción. No comparar ambas cifras como si fueran lo mismo.
 - Con pocas solicitudes por ruta (por ejemplo 40), p99 y máximo casi coinciden: usar con cautela.
+
+## Escrituras en local (RNF07: CP-003, CP-006, CP-009 y CP-012 a CP-015)
+
+Las escrituras **nunca se miden en producción**: crean usuarios, obras, compras y pujas. Se miden en local con el
+backend real.
+
+| Archivo | Qué hace |
+|---|---|
+| `medir_escrituras.sh` | Borra y siembra la base de medición, levanta el backend en `:8000` y en `:8001`, y corre `medir_casos.mjs` |
+| `medir_casos.mjs` | Mide cada caso: el login en serie y con concurrencia 10, la fuerza bruta contra el límite de producción, 100 registros y 60 obras con concurrencia 5, 40 compras y 40 pujas, con su aviso por WebSocket |
+| `medir_escrituras_serie.mjs` | CP-012 y CP-013 en serie, para comparar con SQLite, que no aguanta concurrencia |
+| `ajustes_medicion.py` | Los ajustes de e2e con Argon2, como producción, y sin límites de peticiones. Backend en `:8000` |
+| `ajustes_tasas.py` | Los mismos ajustes, con los límites de peticiones de producción. Backend en `:8001`, para CP-009 |
+
+```bash
+# Desde la raíz del repositorio, con el venv del backend activo y el PostgreSQL de medición en marcha
+docker run -d --name narino-e2e-pg -e POSTGRES_USER=narino -e POSTGRES_PASSWORD=narino_e2e \
+  -e POSTGRES_DB=narino_e2e -p 55432:5432 postgres:16   # solo la primera vez
+tools/rendimiento/medir_escrituras.sh resultados/escrituras_postgres.json
+```
+
+**Salvaguardas:**
+- Los dos scripts de Node se niegan a correr contra un host que no sea `127.0.0.1`.
+- Los ajustes heredan los de e2e, que no arrancan dentro de Railway ni con una base o un host de producción.
+- `medir_escrituras.sh` **borra** la base de `DATABASE_URL`: úsala solo con una base de medición.

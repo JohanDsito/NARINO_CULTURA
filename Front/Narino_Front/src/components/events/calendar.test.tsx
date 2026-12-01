@@ -70,7 +70,7 @@ describe('Calendar', () => {
   it('sin control externo ni callback tampoco falla', () => {
     render(<Calendar events={[]} />)
     fireEvent.click(screen.getByLabelText('Mes siguiente'))
-    fireEvent.click(screen.getByText('10', { selector: 'div.text-sm' }))
+    fireEvent.click(screen.getByRole('button', { name: /^10 de junio de 2026/ }))
     expect(screen.getByRole('heading', { name: 'junio 2026' })).toBeInTheDocument()
   })
 
@@ -101,8 +101,74 @@ describe('Calendar', () => {
     expect(screen.getByText('Evento 4')).toBeInTheDocument()
     fireEvent.click(screen.getByText('Evento 4'))
     expect(onSelectDate).toHaveBeenCalledWith(expect.any(Date))
-    expect(screen.getByText('Evento 4').parentElement!.parentElement).not.toHaveClass('border-azul')
-    expect(screen.getByText('Evento 1').parentElement!.parentElement).toHaveClass('border-azul')
+    expect(screen.getByText('Evento 4').closest('[role="gridcell"]')).toHaveAttribute('aria-selected', 'false')
+    expect(screen.getByText('Evento 1').closest('[role="gridcell"]')).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByText('Evento 1').closest('button')).toHaveClass('border-azul')
+    // El nombre de cada día lleva la fecha completa y sus eventos
+    // (en jsdom no hay CSS: los bloques se unen sin espacio; el navegador los separa)
+    expect(screen.getByRole('button', { name: /^20 de mayo de 2026\s*Evento 1\s*Evento 2\s*\+1 más$/ })).toBeInTheDocument()
+  })
+
+  // RNF09 (WCAG 2.1.1): rejilla de WAI-ARIA con un solo día en el orden de tabulación
+  describe('con el teclado', () => {
+    const dia = (nombre: RegExp) => screen.getByRole('button', { name: nombre })
+    const enTab = () => screen.getAllByRole('button').filter((b) => b.getAttribute('tabindex') === '0' && b.dataset.dia)
+
+    it('solo un día entra con Tab: el elegido, si no hoy, si no el primero del mes', () => {
+      const { rerender } = render(<Calendar events={[]} selectedDate={new Date('2026-05-20T00:00:00')} />)
+      expect(screen.getByRole('grid', { name: 'mayo 2026' })).toBeInTheDocument()
+      expect(enTab()).toEqual([dia(/^20 de mayo de 2026/)])
+      rerender(<Calendar events={[]} />)
+      expect(enTab()).toEqual([dia(/^15 de mayo de 2026/)])
+      rerender(<Calendar events={[]} currentMonth={new Date('2026-08-10T00:00:00')} />)
+      expect(enTab()).toEqual([dia(/^1 de agosto de 2026/)])
+    })
+
+    it('las flechas, Inicio y Fin mueven el foco entre los días', () => {
+      render(<Calendar events={[]} />)
+      dia(/^15 de mayo de 2026/).focus()
+      const tecla = (key: string) => fireEvent.keyDown(document.activeElement!, { key })
+      tecla('ArrowRight')
+      expect(document.activeElement).toBe(dia(/^16 de mayo de 2026/))
+      tecla('ArrowDown')
+      expect(document.activeElement).toBe(dia(/^23 de mayo de 2026/))
+      tecla('ArrowLeft')
+      tecla('ArrowUp')
+      expect(document.activeElement).toBe(dia(/^15 de mayo de 2026/))
+      tecla('Home')
+      expect(document.activeElement).toBe(dia(/^10 de mayo de 2026/)) // domingo
+      tecla('End')
+      expect(document.activeElement).toBe(dia(/^16 de mayo de 2026/)) // sábado
+      expect(enTab()).toEqual([document.activeElement])
+      tecla('a') // otra tecla no hace nada
+      expect(document.activeElement).toBe(dia(/^16 de mayo de 2026/))
+    })
+
+    it('al salir del mes con las flechas o con RePág y AvPág cambia de mes y sigue el foco', () => {
+      const onMonthChange = vi.fn()
+      render(<Calendar events={[]} onMonthChange={onMonthChange} />)
+      dia(/^15 de mayo de 2026/).focus()
+      fireEvent.keyDown(document.activeElement!, { key: 'PageDown' })
+      expect(screen.getByRole('heading', { name: 'junio 2026' })).toBeInTheDocument()
+      expect(document.activeElement).toBe(dia(/^15 de junio de 2026/))
+      fireEvent.keyDown(document.activeElement!, { key: 'PageUp' })
+      fireEvent.keyDown(document.activeElement!, { key: 'PageUp' })
+      expect(document.activeElement).toBe(dia(/^15 de abril de 2026/))
+      // Del 1 de abril, una flecha a la izquierda lleva al 31 de marzo
+      for (let i = 0; i < 2; i++) fireEvent.keyDown(document.activeElement!, { key: 'ArrowUp' })
+      fireEvent.keyDown(document.activeElement!, { key: 'ArrowLeft' })
+      expect(document.activeElement).toBe(dia(/^31 de marzo de 2026/))
+      expect(onMonthChange).toHaveBeenCalledTimes(4)
+    })
+
+    it('Enter o Espacio sobre el día lo eligen (es un botón)', () => {
+      const onSelectDate = vi.fn()
+      render(<Calendar events={[]} onSelectDate={onSelectDate} />)
+      const boton = dia(/^18 de mayo de 2026/)
+      expect(boton.tagName).toBe('BUTTON')
+      fireEvent.click(boton)
+      expect(onSelectDate).toHaveBeenCalledWith(new Date(2026, 4, 18))
+    })
   })
 
   it('oculta el aviso de carga cuando no carga', () => {

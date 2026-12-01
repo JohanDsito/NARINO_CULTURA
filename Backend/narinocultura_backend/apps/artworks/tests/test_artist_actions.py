@@ -8,8 +8,9 @@ from rest_framework.test import APITestCase
 
 from apps.artworks.models import Artwork
 from apps.marketplace.models import Order, OrderItem
+from apps.users.models import User
 from tests import llm_fakes
-from tests.factories import AdminUserFactory, ArtistProfileFactory, ArtworkFactory, UserFactory
+from tests.factories import AdminUserFactory, ArtistProfileFactory, ArtistUserFactory, ArtworkFactory, UserFactory
 
 URL = "/api/v1/artworks/"
 
@@ -61,11 +62,28 @@ class ArtistCatalogTests(APITestCase):
         r = self.client.get(f"{URL}{self.hidden.id}/")
         self.assertEqual(r.status_code, 404)
 
-    def test_user_without_artist_profile_cannot_create(self):
-        self.client.force_authenticate(user=UserFactory())
+    def test_an_account_that_is_not_an_artist_cannot_create(self):
+        self.client.force_authenticate(user=UserFactory())  # comprador
+        r = self.client.post(URL, {"title": "Sin rol", "price": "1000"}, format="json")
+        self.assertEqual(r.status_code, 403)
+        self.assertEqual(r.data["detail"], "Solo una cuenta de artista puede crear o modificar obras.")
+
+    def test_an_artist_without_profile_cannot_create(self):
+        self.client.force_authenticate(user=ArtistUserFactory())
         r = self.client.post(URL, {"title": "Sin perfil", "price": "1000"}, format="json")
         self.assertEqual(r.status_code, 400)
         self.assertEqual(r.data["detail"], "Perfil de artista no encontrado.")
+
+    def test_if_the_artist_loses_the_role_they_can_see_but_no_longer_edit_their_artworks(self):
+        usuario = self.profile.user
+        usuario.role = User.Role.COMPRADOR
+        usuario.save(update_fields=["role"])
+        self.client.force_authenticate(user=usuario)
+        self.assertEqual(self.client.get(f"{URL}{self.public.id}/").status_code, 200)
+        r = self.client.patch(f"{URL}{self.public.id}/", {"price": "1"}, format="json")
+        self.assertEqual(r.status_code, 403)
+        self.public.refresh_from_db()
+        self.assertNotEqual(self.public.price, Decimal("1"))
 
     def test_created_artwork_belongs_to_artist_and_starts_inactive(self):
         self.client.force_authenticate(user=self.profile.user)

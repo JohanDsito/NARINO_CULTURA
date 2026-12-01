@@ -32,3 +32,12 @@ class AuctionInProgressError(APIException):
         "antes de eliminarla."
     )
     default_code = "auction_in_progress"
+
+
+class LeadingBidError(AuctionInProgressError):
+    """La cuenta tiene la puja más alta en una subasta activa: no se puede eliminar hasta que la subasta cierre."""
+
+    default_detail = (
+        "La cuenta tiene la puja más alta en una subasta activa: se podrá eliminar cuando la subasta cierre."
+    )
+    default_code = "leading_bid"

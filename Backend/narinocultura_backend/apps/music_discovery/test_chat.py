@@ -28,13 +28,16 @@ class ChatDelegationTests(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data, REPLY)
-        chat.assert_called_once_with("rock en Pasto", session_id=f"user-{user.id}", history=history)
+        chat.assert_called_once_with(
+            "rock en Pasto", session_id=f"user-{user.id}", history=history, guardar_historial=True
+        )
 
     def test_anonymous_user_session_is_based_on_ip(self):
         with patch(CHAT, return_value=REPLY) as chat:
             response = self.client.post(self.url, {"message": "Hola"}, format="json", REMOTE_ADDR="10.0.0.7")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        chat.assert_called_once_with("Hola", session_id="anon-10.0.0.7", history=None)
+        # Sin sesión no se guarda historial en el servidor
+        chat.assert_called_once_with("Hola", session_id="anon-10.0.0.7", history=None, guardar_historial=False)
 
     def test_message_of_exactly_500_characters_is_accepted(self):
         with patch(CHAT, return_value=REPLY):

@@ -19,6 +19,10 @@ class ActivityLogMiddleware:
         if request.method not in {"POST", "PUT", "PATCH", "DELETE"}:
             return response
 
+        # Los campos de ActivityLog tienen largo máximo: una ruta más larga se recorta en vez de perder el registro
+        accion = f"{request.method} {request.path}"[:255]
+        entidad = request.path[:100]
+
         user = getattr(request, "user", None)
         user_pk = getattr(user, "pk", None) if getattr(user, "is_authenticated", False) else None
         # Si la petición eliminó al usuario (p. ej. DELETE /auth/delete-account/), su pk queda en None
@@ -29,9 +33,9 @@ class ActivityLogMiddleware:
 
             create_activity_log.delay(
                 user_id=user_id,
-                action=f"{request.method} {request.path}",
+                action=accion,
                 entity_type="http_request",
-                entity_id=request.path,
+                entity_id=entidad,
                 ip_address=self._get_ip(request),
                 metadata={"status_code": getattr(response, "status_code", None)},
             )
@@ -42,9 +46,9 @@ class ActivityLogMiddleware:
 
                 ActivityLog.objects.create(
                     user_id=user_id,
-                    action=f"{request.method} {request.path}",
+                    action=accion,
                     entity_type="http_request",
-                    entity_id=request.path,
+                    entity_id=entidad,
                     ip_address=self._get_ip(request),
                     metadata={"status_code": getattr(response, "status_code", None)},
                 )

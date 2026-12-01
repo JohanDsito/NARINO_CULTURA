@@ -1,8 +1,10 @@
 """Capa de IA (services/llm.py y services/ai_service.py) con Gemini y Groq simulados."""
 from datetime import datetime, timedelta
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import requests
+import urllib3
+from django.conf import settings
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -10,7 +12,7 @@ from django.utils import timezone
 from rest_framework.test import APITestCase
 
 from apps.artworks.models import Artwork
-from services import llm
+from services import ai_service, llm
 from services.ai_service import AIService, _fetch_image
 from tests import llm_fakes
 from tests.factories import (
@@ -18,6 +20,7 @@ from tests.factories import (
     EventFactory,
     MusicGenreFactory,
     MusicianProfileFactory,
+    UserFactory,
 )
 
 LOCMEM = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "ai-tests"}}
@@ -157,12 +160,22 @@ class ChatTests(APITestCase):
         self.assertEqual(len(contents[2]["parts"][0]["text"]), 1000)
 
     @patch("services.llm._session.post")
-    def test_history_is_kept_server_side_when_the_client_sends_none(self, post):
+    def test_with_a_session_the_history_is_kept_server_side_when_the_client_sends_none(self, post):
+        self.client.force_authenticate(user=UserFactory())
         post.return_value = llm_fakes.gemini("Hay dos bandas de rock.")
         self.client.post(self.url, {"message": "Busco rock"}, format="json")
         self.client.post(self.url, {"message": "¿Cuáles?"}, format="json")
         roles = [c["role"] for c in post.call_args.kwargs["json"]["contents"]]
         self.assertEqual(roles, ["user", "model", "user"])
+
+    @patch("services.llm._session.post")
+    def test_without_a_session_nothing_is_kept_server_side(self, post):
+        # Sin sesión, el historial lo manda el cliente
+        post.return_value = llm_fakes.gemini("Hay dos bandas de rock.")
+        self.client.post(self.url, {"message": "Busco rock"}, format="json", REMOTE_ADDR="10.0.0.7")
+        self.client.post(self.url, {"message": "¿Cuáles?"}, format="json", REMOTE_ADDR="10.0.0.7")
+        roles = [c["role"] for c in post.call_args.kwargs["json"]["contents"]]
+        self.assertEqual(roles, ["user"])
 
     @patch("services.llm._session.post", side_effect=requests.ConnectionError)
     def test_rules_answer_when_no_provider_responds(self, _post):
@@ -171,9 +184,11 @@ class ChatTests(APITestCase):
         self.assertEqual(r.data["model_used"], "rule-based")
         self.assertIn("Eventos", r.data["reply"])
 
-    def test_anonymous_session_uses_forwarded_ip(self):
-        r = self.client.post(self.url, {"message": "Hola"}, format="json", HTTP_X_FORWARDED_FOR="200.1.2.3, 10.0.0.1")
-        self.assertEqual(r.data["session_id"], "anon-200.1.2.3")
+    def test_anonymous_session_uses_the_ip_added_by_the_proxy(self):
+        # Como en producción (un proxy delante): cuenta la IP que agregó el proxy, al final de la cabecera
+        with override_settings(REST_FRAMEWORK={**settings.REST_FRAMEWORK, "NUM_PROXIES": 1}):
+            r = self.client.post(self.url, {"message": "Hola"}, format="json", HTTP_X_FORWARDED_FOR="200.1.2.3, 10.0.0.1")
+        self.assertEqual(r.data["session_id"], "anon-10.0.0.1")
 
 
 @override_settings(**llm_fakes.KEYS)
@@ -234,27 +249,94 @@ class MusicFiltersTests(APITestCase):
 class FlyerImageDownloadTests(TestCase):
     """La URL del afiche la envía el usuario: no debe servir para llegar a servicios internos."""
 
-    @patch("services.ai_service.requests.get")
+    @patch("services.ai_service._abrir_en_ip")
     def test_rejects_non_https_and_private_addresses(self, get):
         for url in ("http://img.test/a.png", "https://127.0.0.1/a.png", "https://169.254.169.254/latest", "https://localhost/a.png"):
             self.assertIsNone(_fetch_image(url), url)
         get.assert_not_called()
 
     @patch("services.ai_service.socket.getaddrinfo", return_value=[(None, None, None, "", ("93.184.216.34", 443))])
-    @patch("services.ai_service.requests.get")
-    def test_downloads_public_images_with_size_limit(self, get, _dns):
-        response = get.return_value.__enter__.return_value
+    @patch("services.ai_service._abrir_en_ip")
+    def test_downloads_public_images_with_size_limit(self, abrir, _dns):
+        response = abrir.return_value
+        response.status = 200
         response.headers = {"Content-Type": "image/png"}
-        response.iter_content.return_value = [b"png"]
-        image = _fetch_image("https://res.cloudinary.com/a.png")
+        response.stream.return_value = [b"png"]
+        image = _fetch_image("https://res.cloudinary.com/a.png?v=2")
         self.assertEqual((image.mime_type, image.data), ("image/png", b"png"))
-        self.assertFalse(get.call_args.kwargs["allow_redirects"])
+        # Se conecta a la dirección comprobada, con el nombre original para TLS y Host
+        abrir.assert_called_with("93.184.216.34", "res.cloudinary.com", 443, "/a.png?v=2")
+        response.release_conn.assert_called()
 
-        response.iter_content.return_value = [b"x" * (3 * 1024 * 1024)] * 2
+        response.stream.return_value = [b"x" * (3 * 1024 * 1024)] * 2
         self.assertIsNone(_fetch_image("https://res.cloudinary.com/big.png"))
 
         response.headers = {"Content-Type": "text/html"}
         self.assertIsNone(_fetch_image("https://res.cloudinary.com/page"))
+
+        # Sin redirecciones: un 301 no se sigue
+        response.status = 301
+        self.assertIsNone(_fetch_image("https://res.cloudinary.com/a.png"))
+
+    @patch("services.ai_service.socket.getaddrinfo", return_value=[(None, None, None, "", ("93.184.216.34", 443))])
+    @patch("services.ai_service._abrir_en_ip")
+    def test_a_failure_while_reading_returns_none_and_frees_the_connection(self, abrir, _dns):
+        response = abrir.return_value
+        response.status = 200
+        response.headers = {"Content-Type": "image/png"}
+        response.stream.side_effect = urllib3.exceptions.ProtocolError("cortado")
+        self.assertIsNone(_fetch_image("https://res.cloudinary.com/a.png"))
+        response.release_conn.assert_called_once()
+
+    @patch("services.ai_service.urllib3.HTTPSConnectionPool")
+    def test_abrir_en_ip_dials_the_ip_and_keeps_the_name_for_tls_and_host(self, pool):
+        ai_service._abrir_en_ip("93.184.216.34", "res.cloudinary.com", 443, "/a.png")
+        args, kwargs = pool.call_args
+        self.assertEqual(args, ("93.184.216.34",))
+        self.assertEqual((kwargs["server_hostname"], kwargs["assert_hostname"]), ("res.cloudinary.com", "res.cloudinary.com"))
+        self.assertEqual(kwargs["cert_reqs"], "CERT_REQUIRED")
+        pool.return_value.urlopen.assert_called_once_with(
+            "GET", "/a.png", headers={"Host": "res.cloudinary.com"}, preload_content=False, redirect=False
+        )
+
+    @patch("services.ai_service.urllib3.HTTPSConnectionPool")
+    def test_abrir_en_ip_pone_el_puerto_en_host_si_no_es_443(self, pool):
+        ai_service._abrir_en_ip("93.184.216.34", "img.test", 8443, "/a.png")
+        self.assertEqual(pool.return_value.urlopen.call_args.kwargs["headers"], {"Host": "img.test:8443"})
+
+    @patch(
+        "services.ai_service.socket.getaddrinfo",
+        return_value=[
+            (None, None, None, "", ("2606:4700::6810:84e5", 443, 0, 0)),
+            (None, None, None, "", ("104.16.132.229", 443)),
+        ],
+    )
+    @patch("services.ai_service._abrir_en_ip")
+    def test_prefiere_ipv4_aunque_el_dns_devuelva_primero_ipv6(self, abrir, _dns):
+        response = abrir.return_value
+        response.status = 200
+        response.headers = {"Content-Type": "image/png"}
+        response.stream.return_value = [b"png"]
+        self.assertIsNotNone(_fetch_image("https://res.cloudinary.com/a.png"))
+        abrir.assert_called_once_with("104.16.132.229", "res.cloudinary.com", 443, "/a.png")
+
+    @patch(
+        "services.ai_service.socket.getaddrinfo",
+        return_value=[
+            (None, None, None, "", ("104.16.132.229", 443)),
+            (None, None, None, "", ("2606:4700::6810:84e5", 443, 0, 0)),
+        ],
+    )
+    @patch("services.ai_service._abrir_en_ip")
+    def test_si_una_direccion_no_conecta_prueba_la_siguiente(self, abrir, _dns):
+        response = MagicMock(status=200, headers={"Content-Type": "image/png"})
+        response.stream.return_value = [b"png"]
+        abrir.side_effect = [urllib3.exceptions.NewConnectionError(None, "sin ruta"), response]
+        image = _fetch_image("https://res.cloudinary.com/a.png")
+        self.assertEqual(image.data, b"png")
+        self.assertEqual(
+            [llamada.args[0] for llamada in abrir.call_args_list], ["104.16.132.229", "2606:4700::6810:84e5"]
+        )
 
 
 @override_settings(**llm_fakes.KEYS)
@@ -376,13 +458,13 @@ class ExtractEventFromFlyerTests(TestCase):
 
 
 class FlyerImageDownloadFailureTests(TestCase):
-    @patch("services.ai_service.requests.get")
+    @patch("services.ai_service._abrir_en_ip")
     @patch("services.ai_service.socket.getaddrinfo", side_effect=OSError("sin DNS"))
-    def test_unresolvable_host_returns_none_without_downloading(self, _dns, get):
+    def test_unresolvable_host_returns_none_without_downloading(self, _dns, abrir):
         self.assertIsNone(_fetch_image("https://no-existe.invalid/a.png"))
-        get.assert_not_called()
+        abrir.assert_not_called()
 
     @patch("services.ai_service.socket.getaddrinfo", return_value=[(None, None, None, "", ("93.184.216.34", 443))])
-    @patch("services.ai_service.requests.get", side_effect=requests.ConnectTimeout)
-    def test_network_error_returns_none(self, _get, _dns):
+    @patch("services.ai_service._abrir_en_ip", side_effect=urllib3.exceptions.ConnectTimeoutError("lento"))
+    def test_network_error_returns_none(self, _abrir, _dns):
         self.assertIsNone(_fetch_image("https://res.cloudinary.com/a.png"))

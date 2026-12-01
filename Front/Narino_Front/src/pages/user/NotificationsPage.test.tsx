@@ -96,7 +96,12 @@ describe('NotificationsPage', () => {
   it('filtra las no leídas', async () => {
     renderPage()
     await screen.findByText('Pago confirmado')
-    fireEvent.click(await screen.findByRole('tab', { name: 'No leídas (1)' }))
+    // Son filtros de la misma lista: botones que se activan (aria-pressed), no pestañas
+    const sinLeer = await screen.findByRole('button', { name: 'No leídas (1)' })
+    expect(sinLeer).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument()
+    fireEvent.click(sinLeer)
+    expect(sinLeer).toHaveAttribute('aria-pressed', 'true')
     await waitFor(() => expect(mockedList).toHaveBeenLastCalledWith({ unread: true, page: 1 }))
     await waitFor(() => expect(screen.queryByText('Pago confirmado')).not.toBeInTheDocument())
   })

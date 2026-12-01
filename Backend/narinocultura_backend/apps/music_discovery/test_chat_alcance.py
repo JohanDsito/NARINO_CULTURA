@@ -56,6 +56,22 @@ class ChatScopeTests(TestCase):
         self.assertEqual(turns[0], {"role": "user", "text": "¿Qué eventos hay?"})
         self.assertNotIn(USER_TAG, turns[0]["text"])
 
+    def test_without_saved_history_the_cache_is_never_read_nor_written(self):
+        # Lo que haya guardado para esa clave no entra al modelo, y la respuesta no se guarda
+        cache.set("ai:chat:anon-10.0.0.7", [{"role": "user", "text": "conversación ajena"}], 60)
+        vistos = []
+        with patch(GENERATE, side_effect=lambda *a, **k: vistos.append(list(k["history"])) or LLMResult(text="Hola", provider="gemini")):
+            AIService.chat("Hola", session_id="anon-10.0.0.7", guardar_historial=False)
+        self.assertEqual(vistos, [[]])
+        self.assertEqual(cache.get("ai:chat:anon-10.0.0.7"), [{"role": "user", "text": "conversación ajena"}])
+
+    def test_an_empty_history_list_is_an_empty_conversation_not_the_saved_one(self):
+        cache.set("ai:chat:s1", [{"role": "user", "text": "turno anterior"}], 60)
+        vistos = []
+        with patch(GENERATE, side_effect=lambda *a, **k: vistos.append(list(k["history"])) or LLMResult(text="Hola", provider="gemini")):
+            AIService.chat("Hola", session_id="s1", history=[])
+        self.assertEqual(vistos, [[]])
+
     def test_delimit_is_used_only_for_the_model(self):
         self.assertEqual(ai_service._delimit("a"), f"<{USER_TAG}>\na\n</{USER_TAG}>")
 

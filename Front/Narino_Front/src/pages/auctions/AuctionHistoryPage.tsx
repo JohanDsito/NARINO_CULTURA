@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { Gavel } from 'lucide-react'
@@ -31,6 +31,7 @@ const EMPTY: Record<Mode, { title: string; text: string }> = {
 
 /** "Mi historial de subastas": Mis pujas (?participating=true) y Mis subastas (?mine=true), por estado. */
 export default function AuctionHistoryPage() {
+  const idPestanas = useId()
   const user = useAuthStore((s) => s.user)
   const [mode, setMode] = useState<Mode>('participant')
   const [status, setStatus] = useState<AuctionStatus | null>(null)
@@ -70,9 +71,11 @@ export default function AuctionHistoryPage() {
           ).map(([value, label]) => (
             <button
               key={value}
+              id={`${idPestanas}-${value}`}
               type="button"
               role="tab"
               aria-selected={mode === value}
+              aria-controls={`${idPestanas}-panel`}
               onClick={() => setMode(value)}
               className={cn(
                 'px-4 py-2 font-body text-sm font-medium border-b-2 -mb-px transition-colors',
@@ -84,6 +87,8 @@ export default function AuctionHistoryPage() {
           ))}
         </div>
 
+        {/* El panel de la pestaña elegida (WAI-ARIA: cada role=tab controla su role=tabpanel) */}
+        <div id={`${idPestanas}-panel`} role="tabpanel" aria-labelledby={`${idPestanas}-${mode}`}>
         <div role="group" aria-label="Estado" className="mt-4 flex flex-wrap gap-2">
           {STATUSES.map((value) => (
             <button
@@ -128,6 +133,7 @@ export default function AuctionHistoryPage() {
               ))}
             </ul>
           )}
+        </div>
         </div>
       </PageShell>
     </div>

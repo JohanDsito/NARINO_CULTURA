@@ -110,7 +110,7 @@ export default function ArtistAnalyticsPage() {
         {/* Revenue chart */}
         <Card>
           <CardHeader>
-            <CardTitle className="font-body text-base text-text-primary">
+            <CardTitle nivel={2} className="font-body text-base text-text-primary">
               Ingresos por mes (últimos 6 meses)
             </CardTitle>
           </CardHeader>
@@ -158,7 +158,7 @@ export default function ArtistAnalyticsPage() {
         {/* Recent sales table */}
         <Card>
           <CardHeader>
-            <CardTitle className="font-body text-base text-text-primary">Ventas recientes</CardTitle>
+            <CardTitle nivel={2} className="font-body text-base text-text-primary">Ventas recientes</CardTitle>
           </CardHeader>
           <CardContent>
             {sales.length === 0 ? (
