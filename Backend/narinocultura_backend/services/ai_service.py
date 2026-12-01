@@ -14,7 +14,8 @@ import socket
 from datetime import datetime, timedelta
 from urllib.parse import urlparse
 
-import requests
+import certifi
+import urllib3
 from django.core.cache import cache
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
@@ -350,6 +351,23 @@ def _parse_event_datetime(value) -> datetime | None:
     return parsed
 
 
+def _abrir_en_ip(ip: str, host: str, port: int, ruta: str):
+    """Abre `GET ruta` por HTTPS hacia `ip`, que ya se comprobó que es pública, con `host` para SNI, la verificación del
+    certificado y el encabezado Host. La conexión va a la dirección comprobada, no a la que resuelva el nombre después."""
+    pool = urllib3.HTTPSConnectionPool(
+        ip,
+        port=port,
+        server_hostname=host,
+        assert_hostname=host,
+        cert_reqs="CERT_REQUIRED",
+        ca_certs=certifi.where(),
+        timeout=urllib3.Timeout(connect=10, read=10),
+        retries=False,
+        maxsize=1,
+    )
+    return pool.urlopen("GET", ruta, headers={"Host": host}, preload_content=False, redirect=False)
+
+
 def _fetch_image(url: str) -> llm.Image | None:
     """Descarga el afiche para enviarlo a Gemini. Solo HTTPS hacia direcciones públicas,
     sin redirecciones y con tamaño máximo, para que la URL del usuario no sirva para
@@ -364,17 +382,24 @@ def _fetch_image(url: str) -> llm.Image | None:
     if not addresses or not all(ipaddress.ip_address(address).is_global for address in addresses):
         return None
 
+    ruta = (parsed.path or "/") + (f"?{parsed.query}" if parsed.query else "")
     try:
-        with requests.get(url, timeout=10, stream=True, allow_redirects=False) as response:
-            response.raise_for_status()
-            mime_type = response.headers.get("Content-Type", "").split(";")[0].strip().lower()
-            if mime_type not in FLYER_MIME_TYPES:
-                return None
-            data = bytearray()
-            for chunk in response.iter_content(64 * 1024):
-                data += chunk
-                if len(data) > FLYER_MAX_BYTES:
-                    return None
-    except requests.RequestException:
+        response = _abrir_en_ip(sorted(addresses)[0], parsed.hostname, parsed.port or 443, ruta)
+    except urllib3.exceptions.HTTPError:
         return None
+    try:
+        if not 200 <= response.status < 300:
+            return None
+        mime_type = response.headers.get("Content-Type", "").split(";")[0].strip().lower()
+        if mime_type not in FLYER_MIME_TYPES:
+            return None
+        data = bytearray()
+        for chunk in response.stream(64 * 1024):
+            data += chunk
+            if len(data) > FLYER_MAX_BYTES:
+                return None
+    except urllib3.exceptions.HTTPError:
+        return None
+    finally:
+        response.release_conn()
     return llm.Image(mime_type=mime_type, data=bytes(data)) if data else None

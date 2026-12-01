@@ -51,7 +51,7 @@ class FlyerUploadExtractionTests(APITestCase):
         self.client.force_authenticate(user=self.manager)
         self.flyers_before = stored_flyers()
 
-    @patch("services.ai_service.requests.get")
+    @patch("services.ai_service._abrir_en_ip")
     @patch("services.llm._session.post")
     def test_uploaded_flyer_goes_to_gemini_and_is_not_stored(self, post, download):
         post.return_value = llm_fakes.gemini(
