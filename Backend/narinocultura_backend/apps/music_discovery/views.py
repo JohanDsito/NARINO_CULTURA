@@ -100,4 +100,12 @@ class ChatAPIView(APIView):
             session_id = f"user-{request.user.id}"
         else:
             session_id = f"anon-{client_ip(request) or 'unknown'}"
-        return Response(AIService.chat(message, session_id=session_id, history=request.data.get("history")))
+        # Solo con sesión se guarda el historial en el servidor; sin sesión cuenta solo el que envía el cliente
+        return Response(
+            AIService.chat(
+                message,
+                session_id=session_id,
+                history=request.data.get("history"),
+                guardar_historial=request.user.is_authenticated,
+            )
+        )

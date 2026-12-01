@@ -87,15 +87,21 @@ def _delimit(message: str) -> str:
 class AIService:
     # ------------------------------------------------------------------ chat
     @staticmethod
-    def chat(message: str, *, session_id: str, history=None) -> dict:
-        """Responde un mensaje del chat. Usa el historial que envía el cliente o, si no
-        envía ninguno, el guardado en caché para la sesión (Redis en producción)."""
+    def chat(message: str, *, session_id: str, history=None, guardar_historial: bool = True) -> dict:
+        """Responde un mensaje del chat. Usa el historial que envía el cliente (una lista vacía es una conversación
+        vacía) o, si no envía ninguno y `guardar_historial`, el guardado en caché para la sesión (Redis en producción).
+        Sin `guardar_historial` (una visita sin sesión) no lee ni escribe la caché: solo cuenta lo que envía el cliente."""
         message = (message or "").strip()
         if not message:
             raise ValueError("El mensaje no puede estar vacío.")
 
         cache_key = f"ai:chat:{session_id}"
-        turns = _clean_history(history) if history else _clean_history(cache.get(cache_key))
+        if history is not None:
+            turns = _clean_history(history)
+        elif guardar_historial:
+            turns = _clean_history(cache.get(cache_key))
+        else:
+            turns = []
         try:
             result = llm.generate(
                 _delimit(message),
@@ -108,7 +114,8 @@ class AIService:
             reply, model_used = ai_rules.chat_reply(message), RULES
 
         turns += [{"role": "user", "text": message}, {"role": "model", "text": reply}]
-        cache.set(cache_key, turns[-CHAT_HISTORY_TURNS:], CHAT_HISTORY_TTL)
+        if guardar_historial:
+            cache.set(cache_key, turns[-CHAT_HISTORY_TURNS:], CHAT_HISTORY_TTL)
         return {"reply": reply, "session_id": session_id, "model_used": model_used}
 
     # ---------------------------------------------------------------- obras

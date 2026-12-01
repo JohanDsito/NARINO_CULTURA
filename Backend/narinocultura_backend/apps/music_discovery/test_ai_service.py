@@ -18,6 +18,7 @@ from tests.factories import (
     EventFactory,
     MusicGenreFactory,
     MusicianProfileFactory,
+    UserFactory,
 )
 
 LOCMEM = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "ai-tests"}}
@@ -157,12 +158,22 @@ class ChatTests(APITestCase):
         self.assertEqual(len(contents[2]["parts"][0]["text"]), 1000)
 
     @patch("services.llm._session.post")
-    def test_history_is_kept_server_side_when_the_client_sends_none(self, post):
+    def test_with_a_session_the_history_is_kept_server_side_when_the_client_sends_none(self, post):
+        self.client.force_authenticate(user=UserFactory())
         post.return_value = llm_fakes.gemini("Hay dos bandas de rock.")
         self.client.post(self.url, {"message": "Busco rock"}, format="json")
         self.client.post(self.url, {"message": "¿Cuáles?"}, format="json")
         roles = [c["role"] for c in post.call_args.kwargs["json"]["contents"]]
         self.assertEqual(roles, ["user", "model", "user"])
+
+    @patch("services.llm._session.post")
+    def test_without_a_session_nothing_is_kept_server_side(self, post):
+        # Sin sesión, el historial lo manda el cliente
+        post.return_value = llm_fakes.gemini("Hay dos bandas de rock.")
+        self.client.post(self.url, {"message": "Busco rock"}, format="json", REMOTE_ADDR="10.0.0.7")
+        self.client.post(self.url, {"message": "¿Cuáles?"}, format="json", REMOTE_ADDR="10.0.0.7")
+        roles = [c["role"] for c in post.call_args.kwargs["json"]["contents"]]
+        self.assertEqual(roles, ["user"])
 
     @patch("services.llm._session.post", side_effect=requests.ConnectionError)
     def test_rules_answer_when_no_provider_responds(self, _post):
