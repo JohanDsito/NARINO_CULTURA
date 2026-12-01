@@ -36,6 +36,9 @@ class _DetailActionBarState extends ConsumerState<DetailActionBar> {
     if (!mounted) return;
     setState(() => _adding = false);
     final messenger = ScaffoldMessenger.of(context);
+    // El aviso sigue a la vista aunque la persona salga de la obra: su acción no puede usar el `context` de esta
+    // barra, que para entonces ya se cerró. Usa el router, que vive con la app.
+    final router = GoRouter.of(context);
     messenger.showSnackBar(SnackBar(
       content: Text(ok
           ? '¡Agregada a tu carrito!'
@@ -44,7 +47,7 @@ class _DetailActionBarState extends ConsumerState<DetailActionBar> {
       action: ok
           ? SnackBarAction(
               label: 'Ver carrito',
-              onPressed: () => context.push('/marketplace/cart'),
+              onPressed: () => router.push('/marketplace/cart'),
             )
           : null,
     ));
