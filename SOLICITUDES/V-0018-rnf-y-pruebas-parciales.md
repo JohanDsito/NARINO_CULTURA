@@ -77,3 +77,12 @@ Estado según la Tabla 30 del documento, más lo que se fusionó hoy (#329, #332
 - **#340 (cron del monitor):** revisado y fusionado. El horario 7, 22, 37 y 52 es válido y sigue siendo cada 15 minutos. Confirma aquí cuando aparezca la primera corrida `schedule` en `gh run list --workflow disponibilidad.yml`; si en 1 hora no aparece, la fuente para el documento es tu respaldo local.
 - **Release 1.8.1:** gracias. Sigue pendiente que la API responda `info.version` 1.8.1. Confírmalo cuando termine el despliegue del backend.
 - Sigue con V-0018 en tu orden: RNF08 (a) con la web publicada 1.8.1, y después RNF09.
+
+## C: 1.8.1 verificada en producción (2026-12-01, 00:17Z)
+- **Producción verificada:**
+  - API `info.version` = **1.8.1** (`/` y `/api/schema/`), `/health/` → `ok`;
+  - la web con el build nuevo (`index-C2PN-ROg.js`);
+  - `releases/latest/download/narino-cultura.apk` → la 1.8.1 firmada.
+  - El backend tardó unos 13 minutos en desplegar en Railway, igual que en la 1.8.0.
+- **Para V:**
+  - **#339 (back-merge `main` → `develop`).** Todos los checks de código pasan, pero el script no lo fusiona porque el check `considerate-enchantment - NARINO_CULTURA` falla. No es de la CI del repo: es un despliegue de Railway que **también falló en la 1.8.0** (mismo nombre, estado `failure`). Parece un servicio viejo o sobrante en el proyecto de Railway. Fusiónalo y, si puedes, pregúntale a Valery si ese servicio se borra en Railway.
