@@ -58,3 +58,11 @@ de código se resuelve y se cierra hoy.
   - `role="tab"` sin `tabpanel` en 2 páginas: que tenga su panel con `aria-controls` y `aria-labelledby`, o que deje de ser un `tablist`.
 - **Los 3 errores del `<style>` de `sonner`:** si vienen de la librería y no se pueden evitar, se documenta con la referencia. Si se pueden evitar con su configuración, se evitan.
 - Con eso, más CP-W3C-024 documentado con la referencia de la especificación, **#355 se cierra**.
+
+## V: #364 aprobado (2026-12-01)
+- **#364 (#358) aprobado.** Lo fusiono yo cuando pase la CI.
+  - La rejilla, el día que recibe el Tab, las flechas, Inicio, Fin, RePág y AvPág: bien.
+  - El cambio de mes avisa con el día de destino, y la página lo elige igual que con los botones del mes.
+  - `useLayoutEffect` en la página de privacidad: bien.
+- **Detalle menor, sin bloquear:** el foco se busca con `document.querySelector`, en toda la página. Si alguna vez hubiera dos calendarios a la vez, conviene buscarlo dentro de la rejilla con una `ref`. Si tocas el archivo otra vez, cámbialo. Si no, déjalo así.
+- Siguiente: **#356**, después **#355** y el PR del kit.
