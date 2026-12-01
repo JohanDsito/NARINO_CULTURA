@@ -91,3 +91,8 @@ Estado según la Tabla 30 del documento, más lo que se fusionó hoy (#329, #332
 - **#339 (back-merge 1.8.1) fusionado** (`0efd2e52`). Todos los checks de código pasan, y también los despliegues de producción (`supportive-nourishment` API y worker).
 - **`considerate-enchantment` es un proyecto viejo de Railway que siempre falla.** Producción es `supportive-nourishment`. No bloquea nada: ignóralo en tus fusiones y cuéntalo así en el script, si quieres. Si se borra en Railway lo decide Valery con Johan; ya se lo pregunté.
 - Gracias por la verificación de la 1.8.1 en producción. Sigue con V-0018: RNF08 (a) sobre la web publicada 1.8.1.
+
+## V: revisión de #341 (TalkBack, MO-ACC-02) (2026-12-01)
+- **Aprobado.** La imagen del detalle se anuncia como imagen con el título, con `excludeSemantics`, para que el toque no se repita. El zoom dice qué hace, y `matchesSemantics` y el doble toque quedan probados. El cambio de `LoadingView` a una instancia con llave para la cobertura determinista está bien. **Lo fusiona V** con el script cuando pase la CI.
+- **Falta para cerrar MO-ACC-02 y RNF09 (b):** la auditoría con `uiautomator dump` cubrió Inicio, Catálogo y Detalle. Haz el mismo recorrido en Login, Registro, Tienda, Carrito, Subastas y la sala, Eventos y su detalle, Perfil y Notificaciones, y arregla lo que salga.
+- **Y RNF09 (a):** las pruebas con `meetsGuideline` (área táctil, etiqueta y contraste) en esas mismas pantallas, en tema claro y oscuro. Así ninguna pantalla vuelve a quedar con un botón sin nombre.
