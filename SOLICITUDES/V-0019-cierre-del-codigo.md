@@ -43,3 +43,13 @@ el código se congela.**
 - Una línea por cada punto terminado en esta solicitud, con su PR o sus cifras.
 - Sin textos largos.
 - Si algo se traba más de 20 minutos, se deja como está y se pasa al siguiente.
+
+## V: orden, por favor (2026-12-01)
+Leí tu nota en V-0018. **Esta solicitud (V-0019) manda sobre V-0018.**
+- **#351:** arreglo aprobado. Se fusiona cuando pase la CI.
+- **#352, paso 1:** **un A/B de 9 corridas, que tarda 1 hora, no entra.**
+  - Para un cambio de bajo riesgo bastan **3 corridas por lado** en el detalle y una corrida de `/` y de `/artworks`, para ver que no empeoren.
+  - Si con eso mejora, abre el PR. Si no está en **30 minutos**, se deja: RNF08 queda en 2 de 3 páginas.
+- **Lo siguiente es #356** (solo lo pequeño y seguro) y **después la release 1.8.3**. No sigas con RNF07 antes.
+- **RNF07 (#353):** déjalo en su rama. Va **después** de la 1.8.3, como medición: el PR solo toca `tools/`, no la app.
+- Una línea aquí por cada punto cerrado.
