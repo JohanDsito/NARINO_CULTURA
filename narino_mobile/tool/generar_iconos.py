@@ -1,4 +1,5 @@
-"""Íconos de la app con la marca de Nariño Cultura: montaña blanca sobre el degradado naranja → magenta.
+"""Genera los íconos y la pantalla de inicio de la app con el signo de la marca: la «N» blanca sobre el degradado
+naranja → magenta. Es el mismo trazo que `Front/Narino_Front/public/favicon.svg`, para que la app y la web coincidan.
 
 Uso (desde narino_mobile): python tool/generar_iconos.py assets/branding   (requiere Pillow)
 Después: dart run flutter_launcher_icons && dart run flutter_native_splash:create
@@ -8,67 +9,84 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-OUT = Path(sys.argv[1])
-OUT.mkdir(parents=True, exist_ok=True)
-SIZE = 1024
-SS = 4  # supermuestreo para bordes suaves
-NARANJA = (255, 102, 0)
-MAGENTA = (229, 0, 80)
+DESTINO = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / "assets" / "branding"
+
+NARANJA = (0xFF, 0x66, 0x00)
+MAGENTA = (0xE5, 0x00, 0x50)
 BLANCO = (255, 255, 255, 255)
 
-# Montaña de lucide (24×24, trazo de 2): m8 3 4 8 5-5 5 15H2L8 3z
-MONTANA = [(8, 3), (12, 11), (17, 6), (22, 21), (2, 21), (8, 3), (12, 11)]
+# Trazo de la «N» en la caja de 34 × 34 del favicon: M10 24V10h4.2l5.8 8.6V10h4v14h-4.2L14 15.4V24z
+N_34 = [(10, 24), (10, 10), (14.2, 10), (20, 18.6), (20, 10), (24, 10), (24, 24), (19.8, 24), (14, 15.4), (14, 24)]
+# Proporción de la «N» respecto al signo en el favicon: 14 de 34 de ancho y alto
+N_PROPORCION = 14 / 34
+# Dibuja a 4× y reduce: bordes suaves sin depender de una fuente
+ESCALA = 4
 
 
-def degradado(size):
-    """Degradado diagonal naranja (arriba a la izquierda) → magenta (abajo a la derecha)."""
-    img = Image.new("RGB", (size, size))
-    px = img.load()
-    for y in range(size):
-        for x in range(size):
-            t = (x + y) / (2 * (size - 1))
-            px[x, y] = tuple(round(a + (b - a) * t) for a, b in zip(NARANJA, MAGENTA))
-    return img
+def _degradado(lado: int) -> Image.Image:
+    """Degradado diagonal de arriba a la izquierda (naranja) a abajo a la derecha (magenta), como el del favicon."""
+    pequeno = Image.new("RGB", (256, 256))
+    pixeles = pequeno.load()
+    for y in range(256):
+        for x in range(256):
+            t = (x + y) / 510
+            pixeles[x, y] = tuple(round(a + (b - a) * t) for a, b in zip(NARANJA, MAGENTA))
+    return pequeno.resize((lado, lado), Image.BICUBIC)
 
 
-def montana(size, escala):
-    """Capa transparente con la montaña blanca centrada; `escala` es la fracción del lado que ocupa el ícono de 24."""
-    big = size * SS
-    capa = Image.new("RGBA", (big, big), (0, 0, 0, 0))
-    lado = big * escala
-    unidad = lado / 24
-    off = (big - lado) / 2
-    pts = [(off + x * unidad, off + y * unidad + unidad * 0.5) for x, y in MONTANA]
-    ImageDraw.Draw(capa).line(pts, fill=BLANCO, width=round(2.2 * unidad), joint="curve")
-    return capa.resize((size, size), Image.LANCZOS)
+def _n(lado: int, alto_n: float) -> Image.Image:
+    """La «N» blanca, centrada, sobre fondo transparente; `alto_n` es su alto en píxeles."""
+    grande = Image.new("RGBA", (lado * ESCALA, lado * ESCALA), (0, 0, 0, 0))
+    factor = alto_n * ESCALA / 14
+    centro = lado * ESCALA / 2
+    puntos = [(centro + (x - 17) * factor, centro + (y - 17) * factor) for x, y in N_34]
+    ImageDraw.Draw(grande).polygon(puntos, fill=BLANCO)
+    return grande.resize((lado, lado), Image.LANCZOS)
 
 
-def redondeado(img, radio):
-    mascara = Image.new("L", (img.width * SS, img.height * SS), 0)
-    ImageDraw.Draw(mascara).rounded_rectangle([0, 0, mascara.width - 1, mascara.height - 1], radius=radio * SS, fill=255)
-    mascara = mascara.resize(img.size, Image.LANCZOS)
-    out = img.convert("RGBA")
-    out.putalpha(mascara)
-    return out
+def _mascara(lado: int, radio: float | None, circulo: bool = False) -> Image.Image:
+    grande = Image.new("L", (lado * ESCALA, lado * ESCALA), 0)
+    dibujo = ImageDraw.Draw(grande)
+    caja = (0, 0, lado * ESCALA - 1, lado * ESCALA - 1)
+    if circulo:
+        dibujo.ellipse(caja, fill=255)
+    elif radio is None:
+        dibujo.rectangle(caja, fill=255)
+    else:
+        dibujo.rounded_rectangle(caja, radius=radio * ESCALA, fill=255)
+    return grande.resize((lado, lado), Image.LANCZOS)
 
 
-fondo = degradado(SIZE)
+def _signo(lado: int, radio: float | None, alto_n: float, circulo: bool = False) -> Image.Image:
+    """El signo completo: degradado (cuadrado, redondeado o circular) con la «N» encima."""
+    signo = _degradado(lado).convert("RGBA")
+    signo.alpha_composite(_n(lado, alto_n))
+    signo.putalpha(_mascara(lado, radio, circulo))
+    return signo
 
-# Ícono completo (iOS y Android anterior a 8): cuadrado sin transparencia; cada sistema aplica su máscara
-icono = fondo.convert("RGBA")
-icono.alpha_composite(montana(SIZE, 0.58))
-icono.convert("RGB").save(OUT / "icono.png")
 
-# Ícono adaptable (Android 8+): fondo y frente por separado; el frente dentro de la zona segura (~61 %)
-fondo.save(OUT / "icono_fondo.png")
-# flutter_launcher_icons agrega un margen del 16 %: con 0.60 la montaña queda ~41 % del ícono, dentro de la zona segura
-montana(SIZE, 0.60).save(OUT / "icono_frente.png")
-montana(SIZE, 0.60).save(OUT / "icono_monocromo.png")  # Android 13: íconos temáticos
-# Android 12 recorta el ícono de la pantalla de inicio en un círculo (2/3 del lado): más pequeño para no cortar esquinas
-montana(SIZE, 0.42).save(OUT / "splash_android12.png")
+def main() -> None:
+    DESTINO.mkdir(parents=True, exist_ok=True)
 
-# Pantalla de inicio: la marca como cuadrado redondeado (radio 22 % como las tarjetas de la app)
-splash = redondeado(icono.convert("RGB"), round(SIZE * 0.22)).resize((512, 512), Image.LANCZOS)
-splash.save(OUT / "splash.png")
+    # Ícono clásico y de iOS: cuadrado completo (el sistema lo recorta). La «N» con la proporción del favicon.
+    _signo(1024, None, 1024 * N_PROPORCION).convert("RGB").save(DESTINO / "icono.png")
+    # Ícono de Google Play (512 × 512, sin transparencia)
+    _signo(512, None, 512 * N_PROPORCION).convert("RGB").save(DESTINO / "icono_play_512.png")
 
-print("íconos generados en", OUT)
+    # Ícono adaptable de Android: fondo con el degradado y, encima, la «N» dentro de la zona segura (66 de 108)
+    _degradado(1024).save(DESTINO / "icono_fondo.png")
+    alto_adaptable = 1024 * (66 / 108) * N_PROPORCION * 1.25
+    _n(1024, alto_adaptable).save(DESTINO / "icono_frente.png")
+    # Ícono temático (Android 13+): la misma «N», que el sistema tiñe
+    _n(1024, alto_adaptable).save(DESTINO / "icono_monocromo.png")
+
+    # Pantalla de inicio (Android ≤ 11 e iOS): el signo redondeado, como en el favicon (radio 10 de 34)
+    _signo(512, 512 * 10 / 34, 512 * N_PROPORCION).save(DESTINO / "splash.png")
+    # Pantalla de inicio de Android 12+: el sistema recorta un círculo de 2/3 del lado. El degradado llena el lienzo
+    # y la «N» queda dentro del círculo, así que se ve el signo circular sobre el fondo claro u oscuro.
+    lado12 = 1152
+    _signo(lado12, None, lado12 * (2 / 3) * N_PROPORCION).save(DESTINO / "splash_android12.png")
+
+
+if __name__ == "__main__":
+    main()

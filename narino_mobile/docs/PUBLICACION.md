@@ -6,7 +6,7 @@
 |---|---|
 | Identificador (`applicationId`) | **`uk.narinocultura.app`**: no se puede cambiar después de publicar |
 | Nombre | Nariño Cultura |
-| Versión | `version:` de `pubspec.yaml` (hoy `1.8.6+17`: nombre `1.8.6`, código `17`) |
+| Versión | `version:` de `pubspec.yaml` (hoy `1.8.7+18`: nombre `1.8.7`, código `18`) |
 | Android mínimo / objetivo | 7.0 (SDK 24) / SDK 36 |
 
 ## 1. Llave de firma
@@ -69,7 +69,7 @@ apksigner verify --print-certs build/app/outputs/flutter-apk/app-release.apk   #
 
 ## 4. Íconos y pantalla de inicio
 
-Las fuentes están en `assets/branding/`: la montaña blanca sobre el degradado naranja → magenta, la misma marca que la web.
+Las fuentes están en `assets/branding/`: la «N» blanca sobre el degradado naranja → magenta, el mismo signo que el favicon de la web.
 
 Para regenerarlas:
 
@@ -79,5 +79,5 @@ dart run flutter_launcher_icons && dart run flutter_native_splash:create
 ```
 
 La configuración de los dos generadores está al final de `pubspec.yaml`.
-- **Ícono adaptable** (Android 8+): fondo con degradado, frente con la montaña y versión monocroma para los íconos temáticos de Android 13.
-- **Pantalla de inicio:** fondo Carnaval claro u oscuro según el teléfono, con la marca en el centro.
+- **Ícono adaptable** (Android 8+): fondo con degradado, frente con la «N» y versión monocroma para los íconos temáticos de Android 13.
+- **Pantalla de inicio:** fondo Carnaval claro u oscuro según el teléfono, con el signo en el centro (en Android 12+, recortado en círculo).

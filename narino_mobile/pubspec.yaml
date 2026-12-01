@@ -1,7 +1,7 @@
 name: narino_cultura
 description: Plataforma digital para el ecosistema artístico de Nariño
 publish_to: 'none'
-version: 1.8.6+17
+version: 1.8.7+18
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -51,7 +51,7 @@ flutter:
     - assets/certs/isrg_root_x1.pem
 
 # Íconos de la app (flutter pub run flutter_launcher_icons). Fuentes en assets/branding/, generadas con la marca:
-# montaña blanca sobre el degradado naranja → magenta.
+# la «N» blanca sobre el degradado naranja → magenta (tool/generar_iconos.py, igual que el favicon de la web).
 flutter_launcher_icons:
   android: true
   ios: true
@@ -77,8 +77,8 @@ flutter_native_splash:
   android_12:
     image: assets/branding/splash_android12.png
     image_dark: assets/branding/splash_android12.png
-    icon_background_color: "#E50050"
-    icon_background_color_dark: "#E50050"
+    icon_background_color: "#F5F5F7"
+    icon_background_color_dark: "#050505"
     color: "#F5F5F7"
     color_dark: "#050505"
   web: false

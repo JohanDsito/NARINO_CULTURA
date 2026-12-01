@@ -1,0 +1,54 @@
+name: Historia de usuario
+description: Una funcionalidad vista por quien usa la plataforma (como… quiero… para…).
+title: "HU-XX — "
+labels: ["historia de usuario"]
+body:
+  - type: input
+    id: como
+    attributes:
+      label: Como
+      placeholder: Artista, comprador, gestor cultural, administrador o visitante
+    validations:
+      required: true
+  - type: textarea
+    id: quiero
+    attributes:
+      label: Quiero
+    validations:
+      required: true
+  - type: textarea
+    id: para
+    attributes:
+      label: Para
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área
+      multiple: true
+      options:
+        - Backend
+        - Web
+        - App
+    validations:
+      required: true
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Criterios de aceptación
+      description: Uno por línea, verificables.
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: terminado
+    attributes:
+      label: Definición de terminado
+      value: |
+        - [ ] Código integrado en `develop` mediante un PR revisado
+        - [ ] Pruebas automatizadas del cambio y suite completa en verde
+        - [ ] CI en verde (backend, web y app, según aplique)
+        - [ ] Documentación actualizada (README, CHANGELOG u OpenAPI, si aplica)
+        - [ ] Publicado en producción en una versión etiquetada

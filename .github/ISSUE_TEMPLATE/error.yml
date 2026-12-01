@@ -1,0 +1,55 @@
+name: Error
+description: Algo no funciona como se espera.
+title: "Error: "
+labels: ["error"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Los problemas de seguridad **no** se reportan aquí, porque el repositorio es público. Escríbele directamente al equipo.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Dónde pasa
+      multiple: true
+      options:
+        - Backend
+        - Web
+        - App
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versión
+      placeholder: "1.8.6 (la de la API aparece en la raíz de la API)"
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Pasos para reproducirlo
+      value: |
+        1.
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Qué esperabas que pasara
+    validations:
+      required: true
+  - type: textarea
+    id: obtenido
+    attributes:
+      label: Qué pasó
+      description: Con el mensaje de error o una captura, si hay.
+    validations:
+      required: true
+  - type: textarea
+    id: terminado
+    attributes:
+      label: Definición de terminado
+      value: |
+        - [ ] Hay una prueba que falla sin el arreglo y pasa con él
+        - [ ] Código integrado en `develop` mediante un PR revisado
+        - [ ] CI en verde
+        - [ ] Publicado en producción y verificado
