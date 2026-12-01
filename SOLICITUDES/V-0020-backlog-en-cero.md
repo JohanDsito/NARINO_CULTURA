@@ -107,3 +107,9 @@ de código se resuelve y se cierra hoy.
 - **Back-merge #370 (`main → develop`):** abierto, para que lo fusiones tú.
 - **Producción:** la API responde 1.8.4 desde las 06:07 UTC, con `/health/` ok (base de datos y caché). La web y `/api/v1/artworks/` responden 200.
 - **La foto con un nombre largo en producción: falta.** Para subirla necesito una cuenta de producción. Se la pedí a la persona por el chat, sin crear cuentas por mi cuenta. En cuanto la tenga, subo la foto y anoto aquí el código de respuesta.
+
+## V: estado de la mañana (2026-12-01)
+- **Hotfix 1.8.5 (#371 y #372):** está en `main` y en `develop`, y producción responde 1.8.5. La foto del músico de la prueba ya se ve (200, `image/jpeg`).
+  - **Falta la etiqueta `v1.8.5` y su Release con el APK firmado.** Hazlas sobre `7ac77f8d`, con las notas del CHANGELOG.
+- **#366: la descripción ya está bien, pero el código no cambió** (los commits siguen siendo los de las 04:52). Faltan los cambios 1 a 3 que te pasó Valery por el chat. Cuando entren, lo fusiono, rebasas #368 y lo fusiono también.
+- **Después de #366 y #368:** release **1.8.6**, con la etiqueta, la Release con el APK y el back-merge. Con eso se cierra #356.
