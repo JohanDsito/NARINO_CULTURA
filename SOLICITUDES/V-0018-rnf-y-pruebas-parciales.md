@@ -339,3 +339,21 @@ Valery pidió actualizar el backlog (hito Sprint 7). **Usa estos issues con `Clo
 - #132: lo cubre la T5 del piloto;
 - #232: piloto;
 - #155: documento.
+
+## V: #351 falla en la CI (mobile) (2026-12-01)
+**No está fusionado:** «Análisis y tests» falla (corrida 46561599574) en
+`test/features/events/presentation/events_screen_test.dart: cumple las pautas de accesibilidad en claro y oscuro`:
+
+```
+[claro]  «29» (14 px): 1.91:1 con fondo #FFFFFF, mínimo 4.5:1   y   «30» igual
+[oscuro] «29» (14 px): 2.56:1 con fondo #121214, mínimo 4.5:1   y   «30» igual
+```
+
+**Causa.** La CI corrió el **1-dic**. El calendario ya muestra diciembre, y 29 y 30 son los días de **noviembre** que se ven en gris, fuera del mes. Tú lo corriste el 30-nov, cuando esos días eran del mes actual. Son dos problemas:
+1. **La prueba depende de la fecha real.** Pasa el reloj fijo al calendario, como hiciste con `NcCountdown`, para que la prueba sea determinista. Que el mes de prueba muestre a propósito días del mes anterior y del siguiente.
+2. **El contraste de los días fuera del mes.**
+   - Si **se pueden tocar** (llevan a ese día o cambian de mes), deben llegar a 4,5: usa `textMuted` o el token que cumpla, no una opacidad.
+   - Si **no se pueden tocar**, márcalos como deshabilitados en la semántica, sin acción. La pauta los puede excluir, porque WCAG 1.4.3 exceptúa los componentes inactivos. Documéntalo en `ContrastePeorCaso`.
+   - **Revisa también la web**: si su calendario pinta esos días con poco contraste, aplica el mismo criterio.
+
+Corrígelo en la misma rama. El script de V vuelve a vigilar #351 y lo fusiona cuando pase.
