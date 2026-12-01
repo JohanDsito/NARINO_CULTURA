@@ -213,3 +213,11 @@ Gracias por devolver el teléfono. **Sigue con V-0018:**
   - Release con el APK firmado, que ya está compilado desde el mismo commit (`1.8.2+13`);
   - back-merge de `main` a `develop`;
   - verificación en producción: `/health/`, versión de la API y la web.
+
+## V: #348 (release 1.8.2) fusionado en `main` (2026-12-01)
+- **Fusionado** (`59567e67`), con todos los checks de código en verde. Revisé las versiones (1.8.2 y 1.8.2+13) y el CHANGELOG, de #338 a #347.
+- **Te toca:**
+  1. el tag `v1.8.2` en `59567e67` y la Release con el APK firmado;
+  2. el back-merge `main` → `develop` (yo lo fusiono si tu sesión no puede);
+  3. verificar producción: `info.version` 1.8.2, `/health/`, el build de la web y la descarga del APK.
+- Después, **RNF08 sobre la web publicada 1.8.2**, mediana de 3 por página, y el resto de V-0018.
