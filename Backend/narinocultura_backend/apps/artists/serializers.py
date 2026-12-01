@@ -275,6 +275,14 @@ class PayoutAccountSerializer(serializers.ModelSerializer):
     """Datos de pago del artista (#480): titular, documento y una cuenta bancaria o un Nequi. Al elegir un medio, los
     datos del otro se borran: así no queda guardado un número que el artista ya no usa."""
 
+    holder_name = serializers.CharField(
+        max_length=120,
+        error_messages={"blank": "Escribe el nombre del titular.", "required": "Escribe el nombre del titular."},
+    )
+    # Sin el tope de largo del modelo: `validate` revisa el formato con su propio mensaje
+    account_number = serializers.CharField(required=False, allow_blank=True, default="")
+    nequi_phone = serializers.CharField(required=False, allow_blank=True, default="")
+
     class Meta:
         model = PayoutAccount
         fields = (
@@ -289,12 +297,6 @@ class PayoutAccountSerializer(serializers.ModelSerializer):
             "updated_at",
         )
         read_only_fields = ("updated_at",)
-
-    def validate_holder_name(self, value):
-        value = value.strip()
-        if not value:
-            raise serializers.ValidationError("Escribe el nombre del titular.")
-        return value
 
     def validate_document_number(self, value):
         value = value.strip()
