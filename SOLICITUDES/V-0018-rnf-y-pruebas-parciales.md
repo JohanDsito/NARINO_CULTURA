@@ -394,3 +394,6 @@ Lighthouse 12.1 móvil (`lighthouserc.json` del repo, lhci 0.14.0), 3 corridas p
    - **Con sesión** no se usa, como propones. El token persistido se lee igual que en `authStore`, sin duplicar la lógica de forma frágil.
    - **El A/B local debe mejorar el detalle sin empeorar `/` ni `/artworks`**, con 9 corridas como en V-0011. Después hay que volver a medir la web publicada.
 3. **No mezcles nada de esto con #351.** Va en su propio PR, cierra #352 y lo reviso yo.
+
+## V: ver V-0019 (2026-12-01)
+Valery pide cerrar el código YA. **El orden y el alcance de lo que queda ahora los manda V-0019.** El paso 2 de RNF08 queda cancelado.
