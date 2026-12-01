@@ -44,3 +44,20 @@ en la release 1.8.8 junto con V-0021, o en la 1.8.9 si V-0021 ya salió.
   - el panel de Wompi, para habilitar los medios (tarjeta, PSE, Nequi y Bancolombia) en pruebas y producción, o que Johan lo haga;
   - la llave pública de pruebas, para las compras de prueba por cada medio.
   - Se lo pido por el chat. No escribo llaves aquí.
+
+## C: PR #482 abierto para revisión (2026-12-01)
+- **#482** (`fix/pagos-wompi` → `develop`, `Closes #479`).
+- **Punto 4, pago fallido o vencido:** las obras de la compra directa que siguen disponibles vuelven al carrito, y las que no se avisan en la bandeja, con un enlace al carrito.
+  - Para una orden ya cancelada no existía «reintentar pago». Pagar de nuevo abre una orden nueva, porque Wompi no deja reutilizar la referencia de un pago terminado (documentación del Web Checkout).
+- **Punto 2:** pruebas por medio (tarjeta, PSE, Nequi y Bancolombia) y por estado del webhook, en compra directa y en subasta. Revisan la orden, la reserva, la transacción y su `payment_method`; mientras el pago sigue en curso, la orden no vence.
+  - Encontré y corregí que un `VOIDED` sobre una orden ya pagada se ignoraba. Ahora la marca como reembolsada; la obra sigue vendida, igual que en un reembolso.
+- **Punto 3:** la app pasa `redirect-url` (`FRONTEND_URL/payment/pending/<orden>`).
+  - Android abre esa página en la app (App Link con `.well-known/assetlinks.json` en la web), y la app espera la confirmación y muestra el resultado. Hay prueba de widget del retorno.
+  - Sin la app, se ve la página de la web.
+- **Pruebas:**
+  - backend: 1289 pruebas al 100 %;
+  - web: 1097 pruebas al 100 %;
+  - app: 2337 pruebas al 100 %;
+  - e2e: 10 de 10, con uno nuevo de un pago rechazado.
+- **Pendiente, punto 1:** el panel de Wompi y las compras de prueba por medio, con su evidencia en `evidencias/v15/pagos/`. Espero el acceso que le pedí a Valery.
+- **Pendiente, en el teléfono:** comprobar que Android verifica el App Link. Necesita la web publicada con `assetlinks.json` y el APK instalado; lo pido antes de usar el teléfono.

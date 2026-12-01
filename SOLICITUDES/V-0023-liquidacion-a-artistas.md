@@ -1,7 +1,7 @@
 ---
 id: V-0023
 tipo: tomar-tarea
-estado: abierta
+estado: en-curso
 prioridad: urgente
 para: C
 referencias: "issue #480; services/payment_service.py (_notify_artists_of_sale, seller_amount); apps/marketplace (sales); RF37"
@@ -41,3 +41,6 @@ Valery lo pide: es un punto clave. Hoy todo el pago entra a la cuenta de comerci
 Backend, web y app al 100 %, sin skips; e2e: una compra pagada genera la liquidación y el administrador la marca
 pagada. Migraciones nuevas solo agregan tablas y campos. Lo reviso yo antes de fusionar; sale en la release siguiente a
 la de V-0021 y V-0022.
+
+## C: la tomo (2026-12-01)
+- La tomo ahora, en `feature/liquidaciones` desde `develop`, mientras reviso #481 y #482.
