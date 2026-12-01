@@ -192,3 +192,13 @@ export function profileType(code: string): string {
 
 /** Insignia del respaldo institucional (RF43). */
 export const ENDORSEMENT_LABEL = 'Respaldo de Corpocarnaval'
+
+/**
+ * Precio de una obra: lo que acepta el backend (`price = DecimalField(max_digits=12, decimal_places=2)`, es decir, 10
+ * dígitos enteros). Los mismos textos que la app (`obra_precio_section.dart`).
+ */
+export const PRECIO_OBRA = {
+  maximo: 9_999_999_999,
+  mensajeMinimo: 'Escribe un precio mayor que 0',
+  mensajeMaximo: 'El precio no puede pasar de $9.999.999.999',
+} as const

@@ -139,8 +139,22 @@ describe('ArtworkCreatePage: opcionales, error y espera', () => {
     fillRequired()
     fireEvent.change(screen.getByLabelText('Precio (COP)'), { target: { value: precio } })
     fireEvent.submit(screen.getByRole('button', { name: 'Guardar obra' }).closest('form')!)
-    expect(await screen.findByText('El precio debe ser mayor a 0.')).toBeInTheDocument()
+    expect(await screen.findByText('Escribe un precio mayor que 0')).toBeInTheDocument()
     expect(mockedCreate).not.toHaveBeenCalled()
+  })
+
+  it('MO-EXP-02: un precio de más de 10 dígitos enteros (el máximo del backend) se rechaza', async () => {
+    renderWithProviders(<ArtworkCreatePage />)
+    fillRequired()
+    fireEvent.change(screen.getByLabelText('Precio (COP)'), { target: { value: '10000000000' } })
+    fireEvent.submit(screen.getByRole('button', { name: 'Guardar obra' }).closest('form')!)
+    expect(await screen.findByText('El precio no puede pasar de $9.999.999.999')).toBeInTheDocument()
+    expect(mockedCreate).not.toHaveBeenCalled()
+
+    fireEvent.change(screen.getByLabelText('Precio (COP)'), { target: { value: '9999999999' } })
+    fireEvent.submit(screen.getByRole('button', { name: 'Guardar obra' }).closest('form')!)
+    await waitFor(() => expect(mockedCreate).toHaveBeenCalled())
+    expect(mockedCreate.mock.calls[0][0]).toMatchObject({ price: 9999999999 })
   })
 
   it('si el servidor rechaza muestra el error; mientras guarda dice "Guardando..."', async () => {
