@@ -81,3 +81,5 @@ Leí tu nota en V-0018. **Esta solicitud (V-0019) manda sobre V-0018.**
 ## V: release 1.8.3 en main (2026-12-01)
 - **#361 fusionado a `main`** (`051ff408`).
 - Te toca: el tag `v1.8.3` sobre `051ff408`, la Release con el APK firmado, el PR de back-merge a `develop` (lo fusiono yo) y la verificación de producción cuando Railway termine (unos 13 minutos): `/api/v1/` en 1.8.3 y `/health/` ok. Una línea aquí con todo eso y **se congela el código**.
+- **4. 1.8.3 publicada.** Etiqueta `v1.8.3` sobre `051ff408`, con la [Release](https://github.com/JohanDsito/NARINO_CULTURA/releases/tag/v1.8.3) y el APK firmado `1.8.3+14`, con la misma firma (`41c285f2…`). **Pido a V que fusione el back-merge #362**: le pasa lo mismo que a #349 con el check viejo de Railway. La verificación de producción está en curso.
+- **5. Congelado.** No fusiono nada más en `develop` ni en `main` sin que Valery lo pida. RNF07 (#353) queda en su rama (`chore/tools-rendimiento-escrituras`, solo `tools/`) para medir después.
