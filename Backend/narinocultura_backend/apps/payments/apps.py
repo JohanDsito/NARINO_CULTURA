@@ -1,4 +1,5 @@
 from django.apps import AppConfig
+from django.core import checks
 
 
 class PaymentsConfig(AppConfig):
@@ -6,3 +7,7 @@ class PaymentsConfig(AppConfig):
     name = "apps.payments"
     label = "payments"
 
+    def ready(self):
+        from apps.payments.checks import commission_in_range
+
+        checks.register(commission_in_range)

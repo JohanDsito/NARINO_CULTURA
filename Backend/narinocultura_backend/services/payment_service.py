@@ -14,6 +14,7 @@ from apps.artworks.models import Artwork
 from apps.marketplace.models import Order
 from apps.payments.models import Transaction
 from services.notification_service import NotificationService
+from services.payout_service import PayoutService
 
 logger = logging.getLogger("apps.payments")
 
@@ -116,8 +117,10 @@ class PaymentService:
         return hmac.compare_digest(expected.upper(), str(received).upper())
 
     @staticmethod
-    def _notify_artists_of_sale(order) -> None:
-        """Un correo por artista con sus obras de la orden y su subtotal (la bandeja ya lo avisa)."""
+    def _notify_artists_of_sale(order, payouts) -> None:
+        """Un correo por artista con sus obras de la orden y lo que le corresponde: el neto de su liquidación, ya
+        descontada la comisión de la plataforma (la bandeja ya lo avisa)."""
+        net = {payout.artist_id: payout.net_amount for payout in payouts}
         by_artist = {}
         # Orden alfabético: el correo lista las obras siempre igual
         for item in order.items.exclude(seller=None).select_related("seller").order_by("artwork_title"):
@@ -130,7 +133,7 @@ class PaymentService:
                     "artist_email": user.email,
                     "artist_name": f"{user.first_name} {user.last_name}".strip() or user.email,
                     "artworks": [item.artwork_title for item in items],
-                    "seller_amount": str(sum(item.price for item in items)),
+                    "seller_amount": str(net[user.id]),
                 },
                 user=user,
             )
@@ -215,7 +218,10 @@ class PaymentService:
             for item in order.items.exclude(artwork=None).select_related("artwork"):
                 item.artwork.status = Artwork.Status.VENDIDA
                 item.artwork.save(update_fields=["status", "updated_at"])
-            PaymentService._notify_artists_of_sale(order)
+            payouts = PayoutService.create_for_paid_order(order)
+            PaymentService._notify_artists_of_sale(order, payouts)
+        elif new_order_status == Order.Status.REEMBOLSADO:
+            PayoutService.void_for_order(order)
         elif new_order_status == Order.Status.CANCELADO:
             for item in order.items.exclude(artwork=None).select_related("artwork"):
                 if item.artwork.status == Artwork.Status.INACTIVA:

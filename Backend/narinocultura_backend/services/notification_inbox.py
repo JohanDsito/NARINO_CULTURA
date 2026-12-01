@@ -285,6 +285,19 @@ def _event_published(payload):
     return [InboxItem(event.organizer_id, "Tu evento fue publicado", f"«{event.title}» ya aparece en la agenda cultural.", data)]
 
 
+def _payout_paid(payload):
+    from apps.payments.models import Payout
+
+    payout = _get(Payout.objects, payload.get("payout_id"))
+    if not payout:
+        return []
+    body = (
+        f"Te transferimos {format_price(payout.net_amount)} por tu venta de la orden "
+        f"{str(payout.order_id)[:8].upper()}. Referencia de la transferencia: {payout.transfer_reference}."
+    )
+    return [InboxItem(payout.artist_id, "Te pagamos una venta", body, {"url": "/dashboard/payouts"})]
+
+
 BUILDERS = {
     "ARTWORK_APPROVED": _artwork_approved,
     "ARTWORK_REJECTED": _artwork_rejected,
@@ -301,6 +314,7 @@ BUILDERS = {
     "ORDER_RESERVATION_EXPIRED": _order_reservation_expired,
     "EVENT_PUBLISHED": _event_published,
     "PROFILE_REMINDER": _profile_reminder,
+    "PAYOUT_PAID": _payout_paid,
 }
 
 
