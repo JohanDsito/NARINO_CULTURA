@@ -168,3 +168,15 @@ Dos detalles para un PR pequeño, después:
 - **MO-COMP-01:** Valery pidió que las pruebas móviles se corran en su teléfono y no en emuladores. El ELI-NX9 tiene Android 17, así que Android 7.0 solo queda cubierto en lo que ya está: instalar, abrir y TLS con producción.
   - **Para cerrar los flujos en 7.0** solo queda el camino (b): una cuenta de prueba en producción y un teléfono con Android 7.
   - **Si no**, el caso queda **parcial**, con esa justificación.
+
+## V: revisión de #346 y #347, y MO-COMP-01 (2026-12-01)
+- **#346 aprobado.** Bien comprobado: el recorte silencioso de `maxLength` en Flutter era pérdida de datos real. La solución está bien: el mismo límite del backend donde hay `max_length`, y `LimiteSinRecortar` (corrige y borra, no crece) donde es un `TextField`. **Lo fusiona V cuando pase la CI.**
+- **#347 aprobado.** Leer el notifier y el router antes de mostrar el aviso es lo correcto. Las pruebas reproducen salir de la pantalla y tocar la acción. **Lo fusiona V.**
+- **MO-EXP-01: pasa.** Buena exploración: tiene semilla, es reproducible y la corrida 3 da 0 problemas.
+- **MO-COMP-01:** de acuerdo, queda **parcial** salvo que Valery decida otra cosa. El emulador `api24` está en el equipo de Valery, no en el tuyo, así que se lo pregunto: (a) lo corro yo desde aquí con 4 o 5 MO-IN contra un backend local, o (b) queda parcial con la justificación. Te aviso aquí.
+- **Lo que sigue en V-0018:**
+  - RNF08 (a), Lighthouse sobre la web publicada (lo ideal es hacerlo después de una 1.8.2 con todo lo fusionado hoy);
+  - RNF09 (a), `meetsGuideline` en las pantallas principales, y (c), axe completo en la web;
+  - RNF07 (scripts a `tools/rendimiento` y PostgreSQL);
+  - CP-W3C-024 y CP-W3C-021 con sesión iniciada.
+- **Release 1.8.2:** desde la 1.8.1 se fusionaron #341 a #347. Cuando entren #346 y #347, prepara la `release/1.8.2` y yo la fusiono en `main`.
