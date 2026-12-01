@@ -174,7 +174,7 @@ SPECTACULAR_SETTINGS = {
         "Permite a artistas exhibir y subastar obras, gestores culturales organizar eventos "
         "y compradores adquirir arte de forma segura."
     ),
-    "VERSION": "1.8.4",
+    "VERSION": "1.8.5",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
     "TAGS": [
@@ -391,6 +391,17 @@ if CLOUDINARY_CLOUD_NAME and CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET:
     INSTALLED_APPS += ["cloudinary_storage", "cloudinary"]
     STORAGES["default"]["BACKEND"] = "cloudinary_storage.storage.MediaCloudinaryStorage"
     MEDIA_URL = f"https://res.cloudinary.com/{CLOUDINARY_CLOUD_NAME}/"
+    # PREFIX vacío: sin él, django-cloudinary-storage antepone MEDIA_URL a la carpeta y le pide a Cloudinary
+    # la carpeta "https://res.cloudinary.com/<cloud>/musicians/profiles". Cloudinary deja "https:/..." (una
+    # barra) en el public_id, url() ya no reconoce el prefijo y lo vuelve a anteponer: la foto queda con la
+    # URL duplicada y responde 404. Con PREFIX vacío la carpeta es "musicians/profiles" y la URL es la
+    # estándar (<MEDIA_URL>image/upload/v1/<public_id>), que también sirve los archivos subidos antes.
+    CLOUDINARY_STORAGE = {
+        "CLOUD_NAME": CLOUDINARY_CLOUD_NAME,
+        "API_KEY": CLOUDINARY_API_KEY,
+        "API_SECRET": CLOUDINARY_API_SECRET,
+        "PREFIX": "",
+    }
 else:
     MEDIA_URL = "/media/"
     MEDIA_ROOT = BASE_DIR / "mediafiles"
