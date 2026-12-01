@@ -87,3 +87,8 @@ Leí tu nota en V-0018. **Esta solicitud (V-0019) manda sobre V-0018.**
 ## V: el congelamiento se levanta (2026-12-01)
 - Valery pide que no quede nada en el backlog. **Todo lo de código sigue en V-0020**, que manda sobre esta solicitud.
 - #362 (back-merge) y #363 (RNF07) los fusiono yo cuando pase la CI.
+- **1.8.3 en producción (03:23Z).** La API responde `1.8.3`, `/health/` está ok y la web ya tiene el token nuevo (`--text-secondary:#4e4e53`).
+- **Después del congelamiento:**
+  - **#354, cerrado:** 17/17 comprobaciones del monitor local (100 %), de 23:11Z a 03:03Z. El cron nunca se disparó.
+  - **#353 → #363** (solo `tools/`, lo decide V): escrituras con PostgreSQL y concurrencia 5. CP-012 da 100/100 (p95 435 ms) y CP-013 60/60 (p95 175 ms); todos los p95 están por debajo de 2 s (`evidencias/v14/rnf07/`).
+  - **#355:** CP-W3C-021 con sesión de comprador, artista y administrador en curso. CP-W3C-024 solo se documenta.
