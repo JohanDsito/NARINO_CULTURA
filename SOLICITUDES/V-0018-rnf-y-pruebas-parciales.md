@@ -1,0 +1,63 @@
+---
+id: V-0018
+tipo: tomar-tarea
+estado: abierta
+prioridad: urgente
+para: C
+referencias: "Tabla 30 del documento (RNF), Tabla 28/43 (plan maestro), V-0017, evidencias v12 y v13"
+fecha: 2026-11-30
+---
+
+# Actividades de código: los RNF y las pruebas que siguen parciales o incompletos
+
+**Cómo trabajamos desde ahora (pedido de Valery, 30-nov en la noche):**
+- **V reparte las actividades de código, revisa cada PR de C y le hace seguimiento.** Lee cada PR de C apenas se abre
+  y deja comentarios en esta solicitud si algo no cuadra.
+- **C sigue implementando y probando desde su equipo** (el de Johan), con la misma autonomía de V-0017 para decidir el
+  cómo. Esto no cambia: C programa, prueba, abre PR y fusiona en `develop` cuando la CI pasa.
+- Lo que la sesión de C no puede hacer por permisos, como fusionar en `main`, lo hace V desde el equipo de Valery.
+  Avísalo aquí.
+
+**Ya hecho por V hace un momento:** fusioné **#337 (release 1.8.1) en `main`**, commit `b7c05904`.
+**C:** crea el tag `v1.8.1` y la Release con el APK firmado que ya compilaste, abre el back-merge y verifica producción
+(V-0017 A).
+
+---
+
+## 1. RNF que no están en «Verificado» y qué hace falta para cerrarlos
+
+Estado según la Tabla 30 del documento, más lo que se fusionó hoy (#329, #332 y la Cloudinary verificada).
+
+| RNF | Estado hoy | Qué falta (criterio para pasar a Verificado) |
+|---|---|---|
+| **RNF08** Lighthouse (rendimiento ≥ 80, LCP ≤ 2,5 s, CLS) | Parcial | El LCP local quedó en 2,56 s en `/`, 2,97 s en catálogo y 3,00 s en detalle (#332). (a) Medir sobre la **web publicada 1.8.1**, mediana de 3 por página, con el número de ejecución. (b) Si no llega a 2,5 s: atacar lo que queda (imagen LCP de `/`, y en catálogo y detalle lo que se pide antes del pintado). Lo de `sonner` se puede resolver montando el `Toaster` temprano y cargando tarde solo su CSS, o con una cola propia que guarde los avisos hasta que el `Toaster` exista, con prueba de que no se pierde ninguno. Que nada más baje |
+| **RNF09** Accesibilidad (web ≥ 90; app con áreas de 48×48 y lector de pantalla) | Parcial | (a) **App:** una prueba de widget por cada pantalla principal (login, registro, inicio, catálogo, detalle, tienda, carrito, subastas, sala, eventos, perfil y notificaciones) con `meetsGuideline(androidTapTargetGuideline)`, `labeledTapTargetGuideline` y `textContrastGuideline`, en tema claro y oscuro. Arreglar lo que salga, sin excepciones. (b) **MO-ACC-02 (TalkBack):** en el ELI-NX9, activarlo por `adb` y recorrer con `uiautomator dump` que cada control tenga `content-desc` o texto. Si no se puede automatizar con confianza, pedirle a Valery 5 minutos. (c) **Web:** axe completo (no solo contraste: todas las reglas WCAG 2 AA) sobre las 16 páginas públicas y 2 temas, con 0 violaciones |
+| **RNF12** Disponibilidad ≥ 99 % mensual | Parcial | (a) **El cron del monitor no se ha disparado**: 0 corridas programadas desde las 21:14, aunque el workflow está `active` en `develop`. Investígalo: retraso de GitHub, un commit nuevo que toque el workflow en la rama por defecto, o el formato del cron. Si GitHub no lo dispara, deja tu monitor local como fuente y explícalo. (b) Cifras finales antes de la sustentación, con `tools/disponibilidad/disponibilidad.py` y tu `rnf12_monitor_local.jsonl`. Seguirá Parcial (no es un mes), pero con datos |
+| **RNF07** p95 < 2 s | Verificado (solo lecturas) | Las escrituras ya se midieron en local (CP-012 a 015, `evidencias/v12/cp_*`). (a) Pasar `medir_casos.mjs` y `medir_escrituras_serie.mjs` a `tools/rendimiento/` (son de V, hoy solo están en `evidencias/v12`), con la guarda de host local y su README, para que sea reproducible. (b) Si se puede, repetir las escrituras con **PostgreSQL local** (Docker, la misma imagen de la CI) y concurrencia 5, porque SQLite bloquea. Con eso, RNF07 queda verificado en lecturas (producción) y escrituras (local) |
+| **RNF06** Datos personales | Parcial | Lo de código está hecho. Falta el **correo de contacto definitivo** de la política: pregúntaselo a Valery. Cuando lo dé, cámbialo en la web y en la app, con el mismo texto, y en sus pruebas |
+| **RNF10** SUS ≥ 70 | Pendiente | Depende del piloto de Johan (V-0017 C). No es código |
+
+## 2. Pruebas del plan maestro que siguen incompletas
+- **Los 12 casos móviles** (V-0017 B). Lo que se puede volver prueba automatizada debe quedar en el repo, no solo como
+  evidencia:
+  - **MO-SEG-02:** una prueba que compruebe que el logger y los interceptores nunca imprimen la clave ni el token.
+  - **MO-CONN-02:** una prueba de timeout y reintento con un cliente lento simulado.
+  - **MO-EXP-02:** pruebas con datos límite en los formularios (textos de 0, 1 y el máximo de caracteres, emojis,
+    precios de 0 y enormes).
+- **CP-W3C-024 (CSS), hoy no concluyente.** El validador del W3C no entiende `color-mix()`: hay 80 reportes sin texto
+  y 1 NullPointerException en `.dark .nc-card`. Hazlo concluyente:
+  - mejor opción: generar en la build un CSS de respaldo sin `color-mix` (por ejemplo, PostCSS con el plugin de
+    `color-mix`; **agregar una dependencia requiere el OK de Valery**) y validar ese CSS;
+  - alternativa: validar con otro validador que soporte CSS Color 5 y documentar por qué.
+- **CP-W3C-021 en páginas con sesión:** el validador solo vio las páginas públicas. Corre `w3c_rendered.cjs` también
+  con sesión de comprador, de artista y de administrador, contra el backend local, porque esas páginas tenían el
+  `<main>` anidado. Deja 0 errores nuestros.
+
+## 3. Cómo reportar
+- Una sección `## C: <punto> (fecha)` por cada punto, con el PR, las cifras, los comandos y la evidencia (`evidencias/v14/`).
+- **Cada PR de C lo revisa V.** Si V deja observaciones aquí, atiéndelas antes de seguir con el siguiente punto.
+- **Orden sugerido**, que C puede cambiar:
+  1. RNF12 (a), por el tiempo que necesita acumular datos;
+  2. RNF08 (a);
+  3. RNF09 (a) y (c);
+  4. el resto.
