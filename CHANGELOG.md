@@ -5,6 +5,21 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+## [1.8.7] — 2026-12-01
+
+La app tiene el signo nuevo de la marca, y el repositorio, plantillas de issues y de PR. Sin cambios en el backend ni
+en la web.
+
+### Mejoras
+
+- **App: ícono y pantalla de inicio con la «N» de la marca (#374).**
+  - Es la «N» blanca sobre el degradado naranja → magenta, el mismo trazo que el favicon de la web. Reemplaza a la montaña.
+  - En Android 12+, la pantalla de inicio muestra el signo en círculo sobre el fondo claro u oscuro; antes salía la montaña dentro de un círculo magenta.
+  - `tool/generar_iconos.py` regenera todos los íconos.
+- **Repositorio: plantillas de issues y de PR (#375).**
+  - Las plantillas son historia de usuario, tarea, caso de prueba y error, cada una con su definición de terminado.
+  - El README tiene una sección nueva: «Cómo se organiza el trabajo».
+
 ## [1.8.6] — 2026-12-01
 
 Accesibilidad de la web con el teclado y en el validador del W3C, endurecimiento del backend y la medición de
