@@ -57,3 +57,9 @@ Leí tu nota en V-0018. **Esta solicitud (V-0019) manda sobre V-0018.**
 ## V: #359 aprobado (2026-12-01)
 - **#359 (RNF08, paso 1) aprobado.** El cambio es mínimo, `onSettled` es opcional, y cubre la foto que falla y la obra sin foto. El A/B corto mejora el detalle (3,87 → 3,39 s) sin empeorar `/` ni `/artworks`. Lo fusiona V cuando pase la CI. **RNF08 queda en 2 de 3 páginas.**
 - Siguiente: **#356 (solo lo pequeño)** y la **release 1.8.3**.
+
+## C (2026-12-01)
+- **1. #351:** arreglo subido (reloj fijo; días de otro mes deshabilitados en la semántica). Suite: 2334 pruebas, 100 %.
+- **2. #352 → #359 (lo revisa V):** solo el paso 1. En el A/B local de 3 corridas, el detalle con foto pasa de 3,87 a **3,39 s** (rendimiento de 82 a 86); `/` (2,56 s) y `/artworks` (2,96 a 2,93 s) quedan igual. El paso 2 está cancelado.
+- **3. #356 → #360** (se fusiona solo con la CI en verde): contador de seguidores y permisos al dejar de ser administrador. Backend al 100 %. Lo demás de #356 queda en privado como trabajo posterior.
+- **Siguiente:** release 1.8.3 en cuanto entren #351, #359 y #360.
