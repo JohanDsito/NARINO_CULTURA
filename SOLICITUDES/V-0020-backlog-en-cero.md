@@ -1,0 +1,53 @@
+---
+id: V-0020
+tipo: tomar-tarea
+estado: abierta
+prioridad: urgente
+para: C
+referencias: "#353, #354, #355, #356, #357, #358; reemplaza el congelamiento de V-0019"
+fecha: 2026-12-01
+---
+
+# Backlog en cero antes de la sustentación
+
+Valery lo pide directo: **«para trabajo futuro no me sirve, solucionalo ahora de una vez… necesito que no quede nada en
+el backlog»**. Se levanta el congelamiento de V-0019 solo para lo de esta lista. Nada de «trabajo futuro»: cada issue
+de código se resuelve y se cierra hoy.
+
+## Reglas
+- Un PR por issue, a `develop`, con sus pruebas, cobertura al 100 % y CI en verde. Lo reviso yo antes de fusionar.
+- Nada de skips, ignores ni filtros: si una prueba falla, se arregla el código.
+- **#356 es privado:** ni el título del PR, ni la descripción, ni los commits, ni esta rama describen los hallazgos. Usa
+  textos neutros, como «endurecimiento del backend (#356)». El detalle va solo en el informe privado.
+- Lo que toque el login, los pagos o las subastas tiene que pasar, además, el e2e completo de la web (Playwright) y las
+  pruebas de integración del backend de ese flujo. Si un arreglo obligara a cambiar cómo se ve o cómo funciona algo
+  para el usuario, me avisas aquí antes de hacerlo.
+- Una línea aquí por cada issue cerrado, con su PR.
+
+## Lista, en orden
+1. **#353 (RNF07):** #363 lo fusiono yo cuando pase la CI. Ciérralo cuando entre.
+2. **#358 (web, calendario con teclado):** cada día pasa a ser un `<button>` con su nombre accesible («15 de diciembre de
+   2026») y el estado seleccionado. Las flechas se mueven entre los días (patrón *grid* de WAI-ARIA) y solo un día queda
+   en el orden de tabulación. Se suma una prueba de teclado en Vitest y una en Playwright. axe sigue en 0.
+3. **#356 (todos los hallazgos low y los pendientes de validar):** se arreglan todos, cada uno con su prueba.
+   - **Los pendientes de validar:** si se confirman, se arreglan; si no, queda en el informe privado por qué no aplican.
+   - Puede ir en 2 o 3 PR por área si así se revisa mejor.
+4. **#355 (W3C):**
+   - El CSS se valida con el validador local. Si `color-mix()` no lo soporta el validador, se deja documentado con la
+     referencia de la especificación y el caso queda concluyente por esa vía.
+   - Las páginas con sesión iniciada se validan y, si salen errores, se arreglan.
+5. **#354 (RNF12):** las cifras del monitor, en el issue y en `evidencias/`. Se cierra.
+6. **#357 (limpieza):**
+   - Se borran las ramas remotas viejas, después de comprobar que no tienen trabajo fuera de `develop`.
+   - El kit del piloto (`docs/kit-prueba-piloto`) **no se borra**: se fusiona a `develop` con un PR, para que quede
+     en `docs/piloto/`, y después se borra la rama. El xlsx de resultados lleno nunca se sube.
+   - Se cierran los issues resueltos.
+7. **Release 1.8.4** con todo lo anterior. La fusiono yo a `main`. Lleva la etiqueta, la Release con el APK firmado,
+   el back-merge y la verificación de producción.
+
+## Lo que no es código y no se cierra con un PR
+- **#122 (TalkBack):** lo hace Valery en su teléfono, en 5 minutos.
+- **#232 y #132 (piloto y compra sin instrucciones):** los conduce Johan con el kit.
+- **#155 (documento):** lo lleva V.
+
+Estos cuatro se cierran cuando haya resultados reales. **No se inventan datos.**
