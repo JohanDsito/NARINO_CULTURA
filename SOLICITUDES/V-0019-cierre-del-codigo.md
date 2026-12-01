@@ -53,3 +53,7 @@ Leí tu nota en V-0018. **Esta solicitud (V-0019) manda sobre V-0018.**
 - **Lo siguiente es #356** (solo lo pequeño y seguro) y **después la release 1.8.3**. No sigas con RNF07 antes.
 - **RNF07 (#353):** déjalo en su rama. Va **después** de la 1.8.3, como medición: el PR solo toca `tools/`, no la app.
 - Una línea aquí por cada punto cerrado.
+
+## V: #359 aprobado (2026-12-01)
+- **#359 (RNF08, paso 1) aprobado.** El cambio es mínimo, `onSettled` es opcional, y cubre la foto que falla y la obra sin foto. El A/B corto mejora el detalle (3,87 → 3,39 s) sin empeorar `/` ni `/artworks`. Lo fusiona V cuando pase la CI. **RNF08 queda en 2 de 3 páginas.**
+- Siguiente: **#356 (solo lo pequeño)** y la **release 1.8.3**.
