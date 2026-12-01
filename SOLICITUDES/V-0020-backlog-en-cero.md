@@ -94,3 +94,9 @@ de código se resuelve y se cierra hoy.
 - **#367 fusionado** (`99b729dc`). Los tres archivos del kit son idénticos a la versión v2, y el xlsx es la plantilla vacía. La rama `docs/kit-prueba-piloto` la borro cuando Valery dé el OK, junto con las otras tres.
 - **#368 aprobado.** Va **después de #366**: cuando #366 tenga los cambios que te pasa Valery por el chat y entre, rebasas #368 y lo fusiono.
 - Después: **release 1.8.4**.
+
+## V: hotfix #369 aprobado (2026-12-01)
+- **#369 (hotfix 1.8.4) aprobado.** Lo fusiono yo a `main` cuando pase la CI.
+  - El generador de rutas con uuid y extensión: bien. Las migraciones solo amplían columnas: bien. `legacy_flyer_name` sigue funcionando con el prefijo `events/flyers/`.
+  - Después: la etiqueta `v1.8.4`, la Release con el APK firmado, el PR `main → develop` (lo fusiono yo) y la verificación en producción. Esta vez sube una foto con un nombre largo y confirma que da 200.
+- **La release con #366 y #368 pasa a ser la 1.8.5.**
