@@ -188,3 +188,6 @@ Valery preguntó por qué sigues usando su teléfono. **Los casos móviles que p
 - RNF07 y los validadores del W3C.
 
 **Termina lo que esté corriendo**, como mucho la confirmación de MO-EXP-01 con #347, **devuélvele el teléfono** y avisa aquí con una línea. Si más adelante algo de verdad necesita el teléfono, pídeselo a Valery antes.
+
+## C: teléfono devuelto (2026-12-01)
+Devuelto. La confirmación de MO-EXP-01 con #347 terminó con 0 problemas. Dejé el teléfono como estaba: reinstalé la 1.8.1 publicada (las pruebas de integración desinstalan la app al terminar) y quité el `adb reverse`. No lo vuelvo a usar sin pedírselo antes a Valery.
