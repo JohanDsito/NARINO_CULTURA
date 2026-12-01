@@ -1,10 +1,11 @@
-import { useState, useMemo } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { 
   startOfMonth, 
   endOfMonth, 
   startOfWeek, 
   endOfWeek,
+  addDays,
   addMonths,
   subMonths,
   isSameMonth,
@@ -80,13 +81,48 @@ export function Calendar({
   }
 
   const dayNames = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sab']
+  const semanas = Array.from({ length: days.length / 7 }, (_, i) => days.slice(i * 7, i * 7 + 7))
+
+  // El día que recibe el foco con Tab: el elegido si está en el mes, si no hoy, si no el primero del mes
+  const idTitulo = useId()
+  const [focoPropio, setFoco] = useState<Date | null>(null)
+  const enMes = (d?: Date | null) => (d && isSameMonth(d, currentMonth) ? d : null)
+  const foco = enMes(focoPropio) ?? enMes(selectedDate) ?? enMes(new Date()) ?? monthStart
+  const moverFoco = useRef(false)
+
+  useEffect(() => {
+    if (!moverFoco.current) return
+    moverFoco.current = false
+    document.querySelector<HTMLButtonElement>(`[data-dia="${format(foco, 'yyyy-MM-dd')}"]`)?.focus()
+  }, [foco])
+
+  const alTeclear = (e: KeyboardEvent<HTMLDivElement>) => {
+    const pasos: Record<string, (d: Date) => Date> = {
+      ArrowRight: (d) => addDays(d, 1),
+      ArrowLeft: (d) => addDays(d, -1),
+      ArrowDown: (d) => addDays(d, 7),
+      ArrowUp: (d) => addDays(d, -7),
+      Home: (d) => startOfWeek(d),
+      End: (d) => endOfWeek(d),
+      PageDown: (d) => addMonths(d, 1),
+      PageUp: (d) => subMonths(d, 1),
+    }
+    const paso = pasos[e.key]
+    if (!paso) return
+    e.preventDefault()
+    const destino = paso(foco)
+    moverFoco.current = true
+    setFoco(destino)
+    // Avisa con el día al que se llegó: la página de eventos elige ese día al cambiar de mes
+    if (!isSameMonth(destino, currentMonth)) changeMonth(destino)
+  }
 
   return (
     <div className="nc-card w-full bg-bg-card rounded-card border border-border p-6">
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <TituloMes className="text-lg font-semibold capitalize">
+          <TituloMes id={idTitulo} className="text-lg font-semibold capitalize">
             {format(currentMonth, 'MMMM yyyy', { locale: es })}
           </TituloMes>
           {isLoading && (
@@ -117,58 +153,67 @@ export function Calendar({
         </div>
       </div>
 
-      {/* Days of week */}
-      <div className="grid grid-cols-7 gap-2 mb-2">
-        {dayNames.map((day) => (
-          <div
-            key={day}
-            className="text-center text-sm font-semibold text-text-secondary py-2"
-          >
-            {day}
+      {/* RNF09 (WCAG 2.1.1): rejilla de WAI-ARIA. Cada día es un botón; solo uno está en el orden de tabulación y las
+          flechas se mueven entre días (Inicio/Fin: la semana; RePág/AvPág: el mes). */}
+      <div role="grid" aria-labelledby={idTitulo} className="space-y-2" onKeyDown={alTeclear}>
+        <div role="row" className="grid grid-cols-7 gap-2">
+          {dayNames.map((day) => (
+            <div key={day} role="columnheader" className="text-center text-sm font-semibold text-text-secondary py-2">
+              {day}
+            </div>
+          ))}
+        </div>
+        {semanas.map((semana) => (
+          <div key={format(semana[0], 'yyyy-MM-dd')} role="row" className="grid grid-cols-7 gap-2">
+            {semana.map((day) => {
+              const dateStr = format(day, 'yyyy-MM-dd')
+              const dayEvents = eventsByDate.get(dateStr) || []
+              const isCurrentMonth = isSameMonth(day, currentMonth)
+              const isSelected = Boolean(selectedDate && isSameDay(day, selectedDate))
+
+              return (
+                <div key={dateStr} role="gridcell" aria-selected={isSelected}>
+                  <button
+                    type="button"
+                    data-dia={dateStr}
+                    tabIndex={isSameDay(day, foco) ? 0 : -1}
+                    onClick={() => {
+                      setFoco(day)
+                      onSelectDate?.(day)
+                    }}
+                    className={`
+                      block w-full text-left min-h-[80px] p-2 rounded-[14px] border cursor-pointer transition-colors
+                      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azul
+                      ${!isCurrentMonth ? 'bg-transparent text-text-muted' : 'bg-bg-subtle/70'}
+                      ${isSelected ? 'border-azul bg-azul-tint' : 'border-border hover:border-azul/50'}
+                    `}
+                  >
+                    <span className="block text-sm font-medium mb-1">
+                      <span aria-hidden="true">{format(day, 'd')}</span>
+                      <span className="sr-only">{format(day, "d 'de' MMMM 'de' yyyy", { locale: es })}</span>
+                    </span>
+                    <span className="block space-y-1">
+                      {dayEvents.slice(0, 2).map((event) => (
+                        <span
+                          key={event.id}
+                          className="block text-xs font-semibold px-1.5 py-0.5 rounded-md bg-tomate-tint text-tomate truncate hover:bg-tomate/20"
+                          title={event.title}
+                        >
+                          {event.title}
+                        </span>
+                      ))}
+                      {dayEvents.length > 2 && (
+                        <span className="block text-xs text-text-secondary px-1.5">
+                          +{dayEvents.length - 2} más
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                </div>
+              )
+            })}
           </div>
         ))}
-      </div>
-
-      {/* Calendar grid */}
-      <div className="grid grid-cols-7 gap-2">
-        {days.map((day) => {
-          const dateStr = format(day, 'yyyy-MM-dd')
-          const dayEvents = eventsByDate.get(dateStr) || []
-          const isCurrentMonth = isSameMonth(day, currentMonth)
-          const isSelected = selectedDate && isSameDay(day, selectedDate)
-
-          return (
-            <div
-              key={dateStr}
-              onClick={() => onSelectDate?.(day)}
-              className={`
-                min-h-[80px] p-2 rounded-[14px] border cursor-pointer transition-colors
-                ${!isCurrentMonth ? 'bg-transparent text-text-muted' : 'bg-bg-subtle/70'}
-                ${isSelected ? 'border-azul bg-azul-tint' : 'border-border hover:border-azul/50'}
-              `}
-            >
-              <div className="text-sm font-medium mb-1">
-                {format(day, 'd')}
-              </div>
-              <div className="space-y-1">
-                {dayEvents.slice(0, 2).map((event) => (
-                  <div
-                    key={event.id}
-                    className="text-xs font-semibold px-1.5 py-0.5 rounded-md bg-tomate-tint text-tomate truncate hover:bg-tomate/20"
-                    title={event.title}
-                  >
-                    {event.title}
-                  </div>
-                ))}
-                {dayEvents.length > 2 && (
-                  <div className="text-xs text-text-secondary px-1.5">
-                    +{dayEvents.length - 2} más
-                  </div>
-                )}
-              </div>
-            </div>
-          )
-        })}
       </div>
     </div>
   )

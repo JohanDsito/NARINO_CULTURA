@@ -1,4 +1,4 @@
-import { Fragment, useEffect } from 'react'
+import { Fragment, useLayoutEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 
 import { PageShell } from '@/components/layout/page-shell'
@@ -30,7 +30,9 @@ export default function PrivacyPage() {
   const { hash } = useLocation()
 
   // La página se carga de forma diferida: al terminar de montarse se baja a la sección del enlace (#eliminar-cuenta)
-  useEffect(() => {
+  // Antes de pintar (y no después, como useEffect): la página no aparece arriba para luego saltar al ancla, y quien
+  // la abre (o una prueba) ya la encuentra en su lugar
+  useLayoutEffect(() => {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
   }, [hash])
 
