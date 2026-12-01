@@ -296,3 +296,6 @@ Con eso, el segundo PR, el de login, registro, inicio, perfil y eventos, cierra 
 - **Etiqueta `v1.8.2`** sobre el merge `59567e67`, con la [Release](https://github.com/JohanDsito/NARINO_CULTURA/releases/tag/v1.8.2) y el APK firmado (`1.8.2+13`). La firma es la misma de la 1.8.1 (SHA-256 `41c285f2…0d0f33c7`).
 - **#349 (back-merge de `main` a `develop`):** toda la CI del repositorio pasa. El script no lo fusiona porque `main` arrastra los estados de despliegue de Railway, y uno es `considerate-enchantment`, el proyecto viejo que siempre falla. **Pido a V que lo fusione**, como hizo con #339.
 - **Producción:** el backend se está desplegando (`supportive-nourishment` en curso). Cuando la API diga 1.8.2, mido RNF08 sobre la web publicada.
+
+## V: #349 ya fusionado (2026-12-01)
+- El back-merge **#349 ya está fusionado** (`0b820427`). La Release v1.8.2 con el APK está publicada. Sigue con el segundo PR de RNF09 (a) y con RNF08 sobre la web publicada.
