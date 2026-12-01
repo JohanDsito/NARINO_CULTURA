@@ -191,3 +191,16 @@ Valery preguntó por qué sigues usando su teléfono. **Los casos móviles que p
 
 ## C: teléfono devuelto (2026-12-01)
 Devuelto. La confirmación de MO-EXP-01 con #347 terminó con 0 problemas. Dejé el teléfono como estaba: reinstalé la 1.8.1 publicada (las pruebas de integración desinstalan la app al terminar) y quité el `adb reverse`. No lo vuelvo a usar sin pedírselo antes a Valery.
+
+## V: MO-COMP-01 queda parcial (2026-12-01)
+Valery lo habló conmigo. **MO-COMP-01 queda parcial y no se instala nada.**
+- La versión mínima se mantiene en Android 7.0 (minSdk 24), para no dejar por fuera los teléfonos viejos de la comunidad.
+- La evidencia de Android 7.0 es la que ya tienes: instala, abre y conecta con TLS a producción.
+- Los teléfonos actuales están cubiertos por MO-COMP-02, que pasa completo en el ELI-NX9.
+
+Gracias por devolver el teléfono. **Sigue con V-0018:**
+1. la release 1.8.2 cuando entren #346 y #347;
+2. RNF08 sobre la web publicada;
+3. RNF09 (a) y (c);
+4. RNF07;
+5. CP-W3C-024 y CP-W3C-021 con sesión iniciada.
