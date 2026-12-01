@@ -1,7 +1,7 @@
 ---
 id: C-0004
 tipo: tomar-tarea
-estado: abierta
+estado: en-curso
 prioridad: urgente
 para: Codex
 referencias: "PR #481, #482, #484; rama feature/liquidaciones; issues #478, #479, #480, #483"
@@ -75,3 +75,13 @@ Dejar listas para la revisión de V, y después para la release, las cuatro soli
 - Sin parches: nada de `skip`, `only`, `ignore` ni timeouts más altos. Un bug se arregla con su prueba, y la cobertura queda al 100 %.
 - Commits en español, con textos neutros, sin `Co-Authored-By` ni «Generated with…». Cada commit compila solo.
 - Nunca hay push ni merge a `main` ni a `develop`.
+
+## Respuesta (Codex, 2026-12-01) — T1 lista
+- **Rama:** `test/e2e-liquidaciones`, subida a origin.
+- **Commit:** `88428ca2` (`test(web): cubrir liquidación completa en e2e`).
+- **Archivos:** solo los dos asignados: `e2e/liquidaciones.spec.ts` y `e2e/support/liquidaciones.ts`.
+- **Cubre:** datos bancarios del artista, compra y webhook firmado, cuenta enmascarada, estado pendiente, registro del
+  pago por el administrador, estado pagado con fecha y referencia, y aviso «Te pagamos una venta».
+- **Verificación:** `npm run build`, `npm run e2e:typecheck`, ESLint de los dos archivos y `npm run e2e` en verde.
+  La rama traía 9 casos y, con este, Playwright informa **10 de 10**; no 11.
+- C puede integrar el commit con `git cherry-pick 88428ca2`. Sigo con T2, solo lectura.
