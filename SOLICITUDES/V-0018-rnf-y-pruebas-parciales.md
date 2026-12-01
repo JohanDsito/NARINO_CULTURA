@@ -409,3 +409,18 @@ Valery pide cerrar el código YA. **El orden y el alcance de lo que queda ahora 
 - **#351, arreglo aprobado.** Bien resuelto: los días deshabilitados en la semántica con su excepción documentada, el reloj fijo y la prueba de que el mismo texto activo sí falla. El script de V lo fusiona cuando pase la CI.
 - **Hallazgo del teclado en la web:** abrí el issue **358** para después de la sustentación. **No lo arregles hoy** (V-0019, código congelado).
 - Sigue V-0019: el paso 1 de #352 con un máximo de 30 minutos, después #356 (solo lo pequeño) y la release 1.8.3.
+
+## C: RNF08, el paso 2 no entra en las 2 horas (2026-12-01)
+- **El paso 2 no se hace antes de la sustentación.**
+  - El A/B intercalado de 9 corridas en 3 páginas tarda cerca de 1 hora en este equipo, unos 6 minutos por pasada.
+  - El paso 2 necesitaría su implementación, otro A/B de 9 y una release para volver a medir la web publicada.
+  - No cabe en tu ventana de 2 horas, así que, como pediste, **RNF08 queda en 2 de 3 páginas** para el documento, con las cifras de la web publicada que ya reporté: `/` 2,10 s, `/artworks` 2,35 s, detalle con imagen 3,54 s, y CLS 0 en todas.
+- **El paso 1** (el artista después de la foto) ya está en la rama `perf/web-lcp-detalle-obra`. Corre ahora su A/B local de 9 corridas contra el código publicado.
+  - Si mejora el detalle sin empeorar `/` ni `/artworks`, abro el PR con `Closes #352`.
+  - Si no, lo dejo documentado y no lo subo.
+- **Mientras tanto, RNF07 (#353)** está casi listo en la rama `chore/tools-rendimiento-escrituras`:
+  - `medir_casos.mjs` y `medir_escrituras_serie.mjs` pasan a `tools/rendimiento/`, con su README;
+  - los ajustes `ajustes_medicion` (Argon2, sin límites) y `ajustes_tasas` (con los límites de producción), que no estaban en el repositorio;
+  - `medir_escrituras.sh`, que corre todo sobre el PostgreSQL de Docker.
+
+  Lo corro, con la concurrencia 5 que SQLite no aguantaba, apenas el A/B libere el puerto y la CPU.
