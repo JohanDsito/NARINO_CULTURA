@@ -14,7 +14,7 @@ aquí, en la web y en la app en el mismo PR.
 | Tarjeta | `--bg-card` | `#FFFFFF` | `#121214` |
 | Superficie suave (subtle) | `--bg-subtle` | `#EBEBED` | `#1C1C1F` |
 | Texto principal | `--text-primary` | `#1D1D1F` | `#F5F5F7` |
-| Texto secundario | `--text-secondary` | `#626267` | `#9A9AA0` |
+| Texto secundario | `--text-secondary` | `#4E4E53` | `#9A9AA0` |
 | Texto tenue | `--text-muted` | `#6A6A6F` | `#84848A` |
 | Borde | `--border` | `rgba(0, 0, 0, 0.06)` | `rgba(255, 255, 255, 0.08)` |
 | Borde de campos (solo web, la app no lo tiene) | `--border-strong` | `rgba(0, 0, 0, 0.16)` | `rgba(255, 255, 255, 0.16)` |
@@ -32,7 +32,7 @@ La tinta es el color para texto; el relleno es para botones, chips activos e ins
 | Tomate, relleno | `--tomate-fill` | `#FF3300` | `#FF3300` |
 | Naranja, tinta | `--naranja` | `#B34700` | `#FF6600` |
 | Naranja, relleno | `--naranja-fill` | `#FF6600` | `#FF6600` |
-| Oro, tinta | `--oro` | `#8A6400` | `#D4AF37` |
+| Oro, tinta | `--oro` | `#624600` | `#D4AF37` |
 | Oro, relleno | `--oro-fill` | `#D4AF37` | `#D4AF37` |
 | Magenta, tinta | `--magenta` | `#C8004A` | `#FF3377` |
 | Magenta, relleno | `--magenta-fill` | `#E50050` | `#E50050` |

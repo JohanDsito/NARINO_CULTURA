@@ -7,6 +7,10 @@ import 'package:narino_cultura/features/home/presentation/screens/home_screen.da
 import 'package:narino_cultura/features/notifications/presentation/providers/notifications_provider.dart';
 
 import '../../../../support/test_helpers.dart';
+import 'package:flutter/material.dart';
+import 'package:narino_cultura/shared/widgets/design/design.dart';
+import '../../../../support/pautas_accesibilidad.dart';
+import '../../../../support/cobd_eventos.dart';
 
 void main() {
   setUpAll(ensureApiClientInitialized);
@@ -69,5 +73,21 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Reintentar'), findsNothing);
+  });
+
+  // RNF09 (a): con obras y eventos, como la ve la persona
+  testWidgets('cumple las pautas de accesibilidad en claro y oscuro', (tester) async {
+    await expectPautasAccesibilidad(tester, (tema) async {
+      // Sobre el fondo del shell, como la ve la persona (la pantalla es transparente)
+      await tester.pumpWidget(wrap(
+        NcFondoCarnaval(child: HomeScreen(key: UniqueKey())),
+        theme: tema,
+        overrides: overrides(
+          featured: () async => [testArtwork(id: '1'), testArtwork(id: '2')],
+          events: () async => [cobdEvento()],
+        ),
+      ));
+      await tester.pumpAndSettle();
+    });
   });
 }

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narino_cultura/core/network/session_expiry.dart';
 import 'package:narino_cultura/features/auth/presentation/screens/login_screen.dart';
 
+import '../../../../support/pautas_accesibilidad.dart';
 import '../../../../support/test_helpers.dart';
 
 void main() {
@@ -30,5 +31,14 @@ void main() {
     // Clave nueva: monta otra pantalla sin const, así el constructor se ejecuta en la prueba.
     await tester.pumpWidget(wrap(LoginScreen(key: UniqueKey())));
     expect(find.textContaining('Tu sesión expiró'), findsNothing);
+  });
+
+  // RNF09 (a)
+  testWidgets('cumple las pautas de accesibilidad en claro y oscuro',
+      (WidgetTester tester) async {
+    await expectPautasAccesibilidad(tester, (tema) async {
+      await tester.pumpWidget(wrap(LoginScreen(key: UniqueKey()), theme: tema));
+      await tester.pumpAndSettle();
+    });
   });
 }

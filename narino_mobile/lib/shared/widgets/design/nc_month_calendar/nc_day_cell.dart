@@ -73,7 +73,17 @@ class NcDayCell extends StatelessWidget {
       ),
     );
 
-    if (onTap == null) return ExcludeSemantics(child: cell);
+    // Un día de otro mes no se puede tocar: es un componente inactivo, se anuncia deshabilitado y su contraste no
+    // cuenta (WCAG 1.4.3 exceptúa los componentes inactivos).
+    if (onTap == null) {
+      return muted
+          ? Semantics(
+              enabled: false,
+              label: semantics,
+              excludeSemantics: true,
+              child: cell)
+          : ExcludeSemantics(child: cell);
+    }
     return Semantics(
       label: semantics,
       selected: active,
