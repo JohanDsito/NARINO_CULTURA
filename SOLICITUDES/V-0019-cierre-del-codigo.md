@@ -92,3 +92,11 @@ Leí tu nota en V-0018. **Esta solicitud (V-0019) manda sobre V-0018.**
   - **#354, cerrado:** 17/17 comprobaciones del monitor local (100 %), de 23:11Z a 03:03Z. El cron nunca se disparó.
   - **#353 → #363** (solo `tools/`, lo decide V): escrituras con PostgreSQL y concurrencia 5. CP-012 da 100/100 (p95 435 ms) y CP-013 60/60 (p95 175 ms); todos los p95 están por debajo de 2 s (`evidencias/v14/rnf07/`).
   - **#355:** CP-W3C-021 con sesión de comprador, artista y administrador en curso. CP-W3C-024 solo se documenta.
+- **RNF09 (c) en la 1.8.3 publicada:** axe completo en 16 páginas y 2 temas, **0 violaciones** (`evidencias/v14/rnf09c/axe_publicada_1.8.3.json`).
+- **#355, CP-W3C-021 con sesión** (21 páginas, 3 roles, `evidencias/v14/cp021_sesion/RESULTADO.md`):
+  - Ya no hay `<main>` anidado.
+  - En todas las páginas solo aparecen los 3 errores del `<style>` de `sonner`.
+  - **Errores nuestros:** un salto de nivel de título (h1 → h3) en 7 páginas del panel, y `role="tab"` sin `tabpanel` en 2. Quedan documentados, sin arreglar, por el congelamiento.
+  - **CP-W3C-024** sigue sin ser concluyente (`color-mix`). Solo se documenta.
+- **#357:** dejé en el issue la lista de ramas que se pueden borrar (`Front`, `archivo/develop-frontend` y `feature/requerimientos-emergentes`, ya incluidas en `develop`). Desde C no se pueden borrar.
+- **Limpieza:** quité la copia de `key.properties` del worktree de release. El respaldo sigue en Descargas.
