@@ -32,7 +32,7 @@ tiene una "tinta" para texto que en claro es más oscura. Contraste medido sobre
 | Azul (acción) | `#00E5FF` / `#0055FF` | negro / blanco | `#00E5FF` | `#0055FF` (5.2:1) | 14 % / 10 % |
 | Tomate | `#FF3300` | negro (5.7:1) | `#FF3300` | `#C82800` (5.1:1) | 16 % / 10 % |
 | Naranja | `#FF6600` | negro (7.2:1) | `#FF6600` | `#B34700` (5.1:1) | 16 % / 10 % |
-| Oro | `#D4AF37` | negro (10:1) | `#D4AF37` | `#8A6400` (4.9:1) | 16 % / 12 % |
+| Oro | `#D4AF37` | negro (10:1) | `#D4AF37` | `#624600` (8.1:1) | 16 % / 12 % |
 | Magenta | `#E50050` | blanco (4.7:1) | `#FF0055` | `#C8004A` (5.4:1) | 16 % / 10 % |
 | Verde (éxito) | `#00C46A` | negro (9.1:1) | `#00C46A` | `#007A47` (5.0:1) | 16 % / 10 % |
 

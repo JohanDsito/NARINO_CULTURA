@@ -53,9 +53,12 @@ export default function ArtworkDetailPage() {
     onError: (error) => toast.error(getApiErrorMessage(error)),
   })
 
-  // Nombre artístico para el texto de compartir (la obra solo trae el slug del artista). Se pide después de pintar la
-  // obra: es secundario y, pedido antes, Lighthouse lo sumaba al LCP del detalle.
-  const obraPintada = useTrasPintar(Boolean(artwork))
+  // Nombre artístico para el texto de compartir (la obra solo trae el slug del artista). Es secundario: se pide
+  // después de pintar la obra y, si tiene foto, después de que la foto (el LCP) cargue. Pedido antes, Lighthouse lo
+  // sumaba al LCP del detalle (RNF08).
+  const [fotoLista, setFotoLista] = useState(false)
+  const tieneFoto = Boolean(artwork?.main_image_url || artwork?.images?.length)
+  const obraPintada = useTrasPintar(Boolean(artwork) && (!tieneFoto || fotoLista))
   const { data: artistProfile } = useQuery({
     queryKey: ['artist', artwork?.artist_slug],
     queryFn: () => getArtistBySlug(artwork!.artist_slug!),
@@ -141,7 +144,7 @@ export default function ArtworkDetailPage() {
           {/* Galería */}
           <div className="space-y-3">
             <div className="aspect-[4/3] overflow-hidden rounded-card bg-bg-card">
-              <ArtworkImage src={images[selectedImage]} alt={artwork.title} accent="magenta" iconSize={56} width={1000} priority sizes="(min-width: 1024px) 50vw, 100vw" />
+              <ArtworkImage src={images[selectedImage]} alt={artwork.title} accent="magenta" iconSize={56} width={1000} priority sizes="(min-width: 1024px) 50vw, 100vw" onSettled={() => setFotoLista(true)} />
             </div>
             {images.length > 1 && (
               <div className="flex gap-2 overflow-x-auto pb-1">

@@ -6,6 +6,8 @@ import 'package:narino_cultura/features/artworks/presentation/screens/catalog_sc
 import 'package:narino_cultura/features/marketplace/presentation/providers/favorites_provider.dart';
 
 import '../../../../support/test_helpers.dart';
+import 'package:narino_cultura/shared/widgets/design/design.dart';
+import '../../../../support/pautas_accesibilidad.dart';
 
 /// 45 obras en páginas de 20.
 class _PagedRepo extends FakeArtworkRepository {
@@ -80,5 +82,20 @@ void main() {
 
     expect(find.text('Llegaste al final · 45 obras'), findsOneWidget);
     expect(repo.pedidas, [1, 2, 3]);
+  });
+
+  // RNF09 (a): con obras, sobre el fondo del shell
+  testWidgets('cumple las pautas de accesibilidad en claro y oscuro', (tester) async {
+    await expectPautasAccesibilidad(tester, (tema) async {
+      await tester.pumpWidget(wrap(
+        NcFondoCarnaval(child: CatalogScreen(key: UniqueKey())),
+        theme: tema,
+        overrides: [
+          artworkRepositoryProvider.overrideWithValue(_PagedRepo()),
+          favoritesProvider.overrideWith((_) => NoOpFavoritesNotifier()),
+        ],
+      ));
+      await tester.pumpAndSettle();
+    });
   });
 }

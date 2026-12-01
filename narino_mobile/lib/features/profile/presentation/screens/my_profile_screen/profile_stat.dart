@@ -18,13 +18,20 @@ class ProfileStat extends StatelessWidget {
       child: NcPressable(
         onTap: onTap,
         semanticLabel: '$valor $label',
-        child: Column(
-          children: [
+        // RNF09: al menos 48 de alto, y TalkBack lee «$valor $label» una sola vez
+        child: ExcludeSemantics(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
             Text(valor,
                 style: AppTypography.displaySemiBold(color: nc.textPrimary)),
             Text(label,
                 style: AppTypography.bodySmall(color: nc.textSecondary)),
-          ],
+              ],
+            ),
+          ),
         ),
       ),
     );

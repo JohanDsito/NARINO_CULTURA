@@ -40,7 +40,8 @@ abstract final class AppColors {
   // Los neón puros no se leen como texto sobre fondo claro (2.1–3.7:1).
   static const Color tomateInk = Color(0xFFC82800); // 5.1:1
   static const Color naranjaInk = Color(0xFFB34700); // 5.1:1
-  static const Color oroInk = Color(0xFF8A6400); // 4.9:1
+  // RNF09: 8,1:1 sobre el fondo y 4,9:1 sobre el orbe rosa del fondo claro (antes #8A6400, 3,0:1 sobre el orbe)
+  static const Color oroInk = Color(0xFF624600);
   static const Color magentaInk = Color(0xFFC8004A); // 5.4:1
   static const Color verdeInk = Color(0xFF007A47); // 5.0:1
 
@@ -70,7 +71,8 @@ abstract final class AppColors {
   static const Color textPrimaryLight = Color(0xFF1D1D1F);
   // Contraste ≥ 4.5:1 sobre bg, tarjeta y bgSubtle (MO-ACC-03); antes el tenue
   // daba 3.9:1 sobre bgSubtle y el secundario 4.3:1.
-  static const Color textSecondaryLight = Color(0xFF626267); // 5.1:1 sobre bgSubtle
+  // RNF09: 6,9:1 sobre bgSubtle y 4,7:1 sobre el orbe rosa del fondo claro (antes #626267, 3,4:1 sobre el orbe)
+  static const Color textSecondaryLight = Color(0xFF4E4E53);
   static const Color textMutedLight = Color(0xFF6A6A6F); // 4.5:1 sobre bgSubtle
 
   // ─── Semánticos ────────────────────────────────────────────────────────────

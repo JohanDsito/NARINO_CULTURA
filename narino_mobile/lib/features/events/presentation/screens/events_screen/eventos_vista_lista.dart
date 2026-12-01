@@ -12,9 +12,11 @@ class EventosVistaLista extends StatelessWidget {
     required this.verPasados,
     required this.onTogglePasados,
     required this.hayBusqueda,
+    this.hoy,
   });
 
   final List<EventModel> eventos;
+  final DateTime? hoy;
   final bool verPasados;
   final VoidCallback onTogglePasados;
   final bool hayBusqueda;
@@ -22,7 +24,7 @@ class EventosVistaLista extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nc = context.nc;
-    final hoy = soloDia(DateTime.now());
+    final hoy = soloDia(this.hoy ?? DateTime.now());
     final semana = hoy.add(const Duration(days: 7));
     final proximos = eventos.where((e) => !e.esPasado).toList()
       ..sort((a, b) => a.fecha.compareTo(b.fecha));

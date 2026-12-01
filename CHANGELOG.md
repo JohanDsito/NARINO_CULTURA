@@ -5,6 +5,37 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+## [1.8.3] — 2026-12-01
+
+Accesibilidad (RNF09) en las 12 pantallas principales de la app y en la web: más contraste en tema claro, áreas
+táctiles de 48 y nombres que TalkBack lee una vez. El detalle de obra de la web pinta antes su foto. Dos ajustes
+pequeños del backend. Sin migraciones.
+
+### Correcciones
+
+- **Contraste en tema claro, en la web y la app (#351).** El texto secundario pasa de `#626267` a `#4E4E53`, y la tinta
+  oro de `#8A6400` a `#624600`. Sobre el orbe rosa del fondo claro llegan a 4,5:1; antes quedaban entre 3,0 y 3,6.
+- **Áreas táctiles de 48 en la app (#350, #351).**
+  - Ahora llegan a 48 sin cambiar cómo se ven: el zoom del detalle, los atajos de la Tienda, las pujas sugeridas, los filtros de notificaciones y los contadores del perfil.
+  - Los días del calendario de eventos miden 48 en un teléfono de 390 de ancho. Los días de otro mes se anuncian deshabilitados.
+- **TalkBack lee una sola vez** los atajos de la Tienda, las pujas sugeridas y los contadores del perfil (#350).
+- **Web: el enlace de la portada de login y registro se llama como su texto visible (#351, WCAG 2.5.3).**
+- **Backend (#360).**
+  - El contador de seguidores solo baja si se borró el seguimiento.
+  - Quien deja de ser administrador pierde también el acceso al panel de Django.
+
+### Mejoras
+
+- **Web: el detalle de obra pide el artista después de la foto principal (#359, RNF08).** En un A/B local, el LCP del
+  detalle con foto pasa de 3,87 a 3,39 s, sin cambios en la portada ni en el catálogo.
+
+### Pruebas
+
+- **Pautas de accesibilidad en las 12 pantallas principales de la app, en claro y oscuro (#350, #351).** Se evalúan el área táctil, la etiqueta y el contraste.
+  - El contraste se mide con `ContrastePeorCaso`: el color real del texto contra el peor caso de su fondo.
+  - La pauta de Flutter daba fallas falsas sobre los orbes del fondo.
+- **axe completo en la web** (WCAG 2.0 y 2.1, A y AA), en 16 páginas y 2 temas: 0 violaciones.
+
 ## [1.8.2] — 2026-12-01
 
 Lo que salió de las pruebas móviles en un teléfono real (V-0017 y V-0018). La web y la app limitan los montos y los

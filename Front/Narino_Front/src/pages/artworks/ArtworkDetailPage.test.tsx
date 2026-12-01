@@ -235,25 +235,51 @@ describe('ArtworkDetailPage', () => {
     expect(screen.queryByRole('button', { name: /Ver subastas activas/ })).not.toBeInTheDocument()
   })
 
-  it('pide el artista recién después de pintar la obra, para no competir con el LCP', async () => {
+  // RNF08: el artista es secundario. Se pide después de pintar la obra y, si tiene foto (el LCP), después de que cargue
+  async function retenerCuadros() {
     let pintar: FrameRequestCallback = () => {}
     const cuadro = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
       pintar = cb
       return 1
     })
+    return { pintar: () => act(() => pintar(0)), restaurar: () => cuadro.mockRestore() }
+  }
+
+  it('con foto, pide el artista recién cuando la foto carga y se pinta', async () => {
+    const cuadros = await retenerCuadros()
+    renderWithProviders(<ArtworkDetailPage />, { route: '/artworks/art-1', path: '/artworks/:id' })
+    const foto = await screen.findByRole('img', { name: 'Volcán Galeras' })
+    cuadros.pintar()
+    await new Promise((r) => setTimeout(r, 10))
+    expect(mockedArtistBySlug).not.toHaveBeenCalled()
+
+    fireEvent.load(foto)
+    cuadros.pintar()
+    await waitFor(() => expect(mockedArtistBySlug).toHaveBeenCalledWith('ana-barniz'))
+    cuadros.restaurar()
+  })
+
+  it('con foto que falla al cargar, también pide el artista', async () => {
+    renderWithProviders(<ArtworkDetailPage />, { route: '/artworks/art-1', path: '/artworks/:id' })
+    fireEvent.error(await screen.findByRole('img', { name: 'Volcán Galeras' }))
+    await waitFor(() => expect(mockedArtistBySlug).toHaveBeenCalledWith('ana-barniz'))
+  })
+
+  it('sin foto, pide el artista apenas se pinta la obra', async () => {
+    mockedGet.mockResolvedValue(makeArtwork({ main_image_url: '', images: [] }))
+    const cuadros = await retenerCuadros()
     renderWithProviders(<ArtworkDetailPage />, { route: '/artworks/art-1', path: '/artworks/:id' })
     expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument()
     expect(mockedArtistBySlug).not.toHaveBeenCalled()
-
-    act(() => pintar(0))
-
+    cuadros.pintar()
     await waitFor(() => expect(mockedArtistBySlug).toHaveBeenCalledWith('ana-barniz'))
-    cuadro.mockRestore()
+    cuadros.restaurar()
   })
 
   it('muestra el botón Compartir con el nombre del artista en el texto', async () => {
     renderWithProviders(<ArtworkDetailPage />, { route: '/artworks/art-1', path: '/artworks/:id' })
     expect(await screen.findByRole('button', { name: 'Compartir' })).toBeInTheDocument()
+    fireEvent.load(screen.getByRole('img', { name: 'Volcán Galeras' }))
     await waitFor(() => expect(mockedArtistBySlug).toHaveBeenCalledWith('ana-barniz'))
     fireEvent.click(screen.getByRole('button', { name: 'Compartir' }))
     await waitFor(() =>

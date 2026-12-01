@@ -18,7 +18,7 @@ export function AuthPageLayout({
   children,
 }: {
   intro: string
-  cta: { label: string; to: string; ariaLabel: string }
+  cta: { label: string; to: string }
   title: string
   /** Enlaces debajo del formulario ("¿No tienes cuenta?…"). */
   footer: ReactNode
@@ -42,7 +42,8 @@ export function AuthPageLayout({
 
           <p className="text-lg text-text-secondary leading-relaxed">{intro}</p>
 
-          <Button asChild className="w-fit text-base py-3 px-6" aria-label={cta.ariaLabel}>
+          {/* Sin aria-label: el nombre accesible es el texto visible (WCAG 2.5.3) */}
+          <Button asChild className="w-fit text-base py-3 px-6">
             <Link to={cta.to}>{cta.label}</Link>
           </Button>
         </div>

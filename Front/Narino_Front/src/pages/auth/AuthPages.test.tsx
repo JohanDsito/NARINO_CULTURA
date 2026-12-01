@@ -21,14 +21,15 @@ describe('Páginas de autenticación', () => {
     expect(screen.getByText('formulario-login')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Crear una aquí' })).toHaveAttribute('href', '/register')
     expect(screen.getByRole('link', { name: '¿Olvidaste tu contraseña?' })).toHaveAttribute('href', '/forgot-password')
-    expect(screen.getByRole('link', { name: 'Explorar la plataforma' })).toHaveAttribute('href', '/artworks')
+    // RNF09 (c): el nombre accesible es el texto visible (WCAG 2.5.3)
+    expect(screen.getByRole('link', { name: 'Explorar obras' })).toHaveAttribute('href', '/artworks')
   })
 
   it('registro: muestra el formulario y el enlace a login', () => {
     renderWithProviders(<RegisterPage />)
     expect(screen.getByText('formulario-registro')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Inicia sesión aquí' })).toHaveAttribute('href', '/login')
-    expect(screen.getByRole('link', { name: 'Explorar artistas' })).toHaveAttribute('href', '/artists')
+    expect(screen.getByRole('link', { name: 'Conocer artistas' })).toHaveAttribute('href', '/artists')
   })
 
   it('olvidé mi contraseña: formulario y botón volver', () => {

@@ -15,7 +15,10 @@ import 'events_screen/tipo_evento_filtros.dart';
 
 /// Agenda cultural (acento tomate): calendario o lista, búsqueda y tipos.
 class EventsScreen extends ConsumerStatefulWidget {
-  const EventsScreen({super.key});
+  const EventsScreen({super.key, this.ahora = DateTime.now});
+
+  /// Reloj (las pruebas pasan uno fijo para no depender de la fecha real).
+  final DateTime Function() ahora;
 
   @override
   ConsumerState<EventsScreen> createState() => _EventsScreenState();
@@ -24,8 +27,8 @@ class EventsScreen extends ConsumerStatefulWidget {
 class _EventsScreenState extends ConsumerState<EventsScreen> {
   bool _calendario = true;
   bool _verPasados = false;
-  late DateTime _view = DateTime.now();
-  DateTime _selected = soloDia(DateTime.now());
+  late DateTime _view = widget.ahora();
+  late DateTime _selected = soloDia(widget.ahora());
   final _searchCtrl = TextEditingController();
   Timer? _debounce;
 
@@ -148,6 +151,7 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
                 onNext: () => setState(
                     () => _view = DateTime(_view.year, _view.month + 1)),
                 onSelect: (d) => setState(() => _selected = d),
+                hoy: widget.ahora(),
               )
             else
               EventosVistaLista(
@@ -157,6 +161,7 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
                     setState(() => _verPasados = !_verPasados),
                 hayBusqueda:
                     _searchCtrl.text.isNotEmpty || state.tipoFiltro != null,
+                hoy: widget.ahora(),
               ),
           ],
         ),

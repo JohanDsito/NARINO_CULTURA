@@ -70,8 +70,9 @@ class GalleryHeader extends StatelessWidget {
 
         // Botón "Ver en zoom"
         Positioned(
+          // El área táctil de 48 deja el chip (30 de alto) 9 más adentro: se compensa para que no se mueva
           right: 14,
-          bottom: imagenes.length > 1 ? 62 : 38,
+          bottom: imagenes.length > 1 ? 53 : 29,
           child: ZoomButton(onTap: onTap),
         ),
 

@@ -19,7 +19,7 @@ Si la persona no eligió un modo, la web **sigue el del sistema**. El botón de 
 | Fondo | `#050505` | `#F5F5F7` | `bg-bg` (solo el `body`; las páginas no lo repiten para que se vean los orbes) |
 | Tarjeta | `#121214` | `#FFFFFF` | `bg-bg-card` |
 | Superficie suave | `#1C1C1F` | `#EBEBED` | `bg-bg-subtle` |
-| Texto | `#F5F5F7` / `#9A9AA0` / `#84848A` | `#1D1D1F` / `#626267` / `#6A6A6F` | `text-text-primary` / `-secondary` / `-muted` |
+| Texto | `#F5F5F7` / `#9A9AA0` / `#84848A` | `#1D1D1F` / `#4E4E53` / `#6A6A6F` | `text-text-primary` / `-secondary` / `-muted` |
 | Borde | blanco 8 % | negro 6 % | `border-border` (también el `border` sin color) |
 | Borde de campos | blanco 16 % | negro 16 % | `border-border-strong` |
 

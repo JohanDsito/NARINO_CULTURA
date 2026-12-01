@@ -55,10 +55,11 @@ class NoOpFavoritesNotifier extends FavoritesNotifier {
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
 
-Widget wrap(Widget child, {List<Override> overrides = const []}) {
+Widget wrap(Widget child,
+    {List<Override> overrides = const [], ThemeData? theme}) {
   return ProviderScope(
     overrides: overrides,
-    child: MaterialApp(home: child),
+    child: MaterialApp(theme: theme, home: child),
   );
 }
 

@@ -90,12 +90,7 @@ class _MainShellState extends ConsumerState<MainShell> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: context.nc.bg,
-      body: Stack(
-        children: [
-          const Positioned.fill(child: CarnavalBackground()),
-          widget.child,
-        ],
-      ),
+      body: NcFondoCarnaval(child: widget.child),
       bottomNavigationBar: NcTabBar(
         currentIndex: _selectedIndex,
         onTap: _goTo,

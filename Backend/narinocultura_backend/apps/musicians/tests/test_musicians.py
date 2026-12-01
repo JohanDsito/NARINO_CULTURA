@@ -2,6 +2,8 @@
 Tests for the musicians module.
 Run with: DJANGO_SETTINGS_MODULE=config.settings.test python manage.py test apps.musicians --verbosity=2
 """
+from unittest.mock import patch
+
 from django.test import TestCase
 from rest_framework.test import APIClient
 
@@ -166,6 +168,19 @@ class FollowMusicianTests(TestCase):
         )
         self.profile.refresh_from_db()
         self.assertEqual(self.profile.followers_count, 0)
+
+    def test_second_unfollow_of_a_deleted_follow_does_not_lower_the_count(self):
+        # Dos «dejar de seguir» a la vez: la segunda no borra ninguna fila y el contador no debe bajar otra vez
+        MusicianFollower.objects.create(user=UserFactory(), musician=self.profile)
+        vieja = MusicianFollower.objects.create(user=self.user, musician=self.profile)
+        MusicianFollower.objects.filter(pk=vieja.pk).delete()
+        MusicianProfile.objects.filter(pk=self.profile.pk).update(followers_count=1)
+        self.client.force_authenticate(user=self.user)
+        with patch.object(MusicianFollower.objects, "get_or_create", return_value=(vieja, False)):
+            response = self.client.post(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.profile.refresh_from_db()
+        self.assertEqual(self.profile.followers_count, 1)
 
     def test_cannot_follow_own_profile(self):
         self.client.force_authenticate(user=self.profile.user)
