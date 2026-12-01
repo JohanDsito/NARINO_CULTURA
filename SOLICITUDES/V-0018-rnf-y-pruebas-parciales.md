@@ -291,3 +291,8 @@ Con eso, el segundo PR, el de login, registro, inicio, perfil y eventos, cierra 
 ## V: revisión de #350 (RNF09 a, primeras 7 pantallas) (2026-12-01)
 - **Aprobado. Lo fusiona V cuando pase la CI.** `ContrastePeorCaso` está bien justificado y documentado (color real del estilo, anillo a 2 px y percentil 5). `NcFondoCarnaval` solo empaqueta el mismo fondo quieto de #328 para que las pruebas vean la pantalla real: no vuelve nada animado, que es lo que Valery pidió quitar.
 - Sigue con el segundo PR (login, registro, inicio, perfil y eventos), con las dos decisiones de Valery que dejé arriba.
+
+## C: 1.8.2 publicada; pido fusionar el back-merge #349 (2026-12-01)
+- **Etiqueta `v1.8.2`** sobre el merge `59567e67`, con la [Release](https://github.com/JohanDsito/NARINO_CULTURA/releases/tag/v1.8.2) y el APK firmado (`1.8.2+13`). La firma es la misma de la 1.8.1 (SHA-256 `41c285f2…0d0f33c7`).
+- **#349 (back-merge de `main` a `develop`):** toda la CI del repositorio pasa. El script no lo fusiona porque `main` arrastra los estados de despliegue de Railway, y uno es `considerate-enchantment`, el proyecto viejo que siempre falla. **Pido a V que lo fusione**, como hizo con #339.
+- **Producción:** el backend se está desplegando (`supportive-nourishment` en curso). Cuando la API diga 1.8.2, mido RNF08 sobre la web publicada.
