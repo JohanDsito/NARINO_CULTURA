@@ -4,6 +4,7 @@ from unittest.mock import patch
 
 import requests
 import urllib3
+from django.conf import settings
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -183,9 +184,11 @@ class ChatTests(APITestCase):
         self.assertEqual(r.data["model_used"], "rule-based")
         self.assertIn("Eventos", r.data["reply"])
 
-    def test_anonymous_session_uses_forwarded_ip(self):
-        r = self.client.post(self.url, {"message": "Hola"}, format="json", HTTP_X_FORWARDED_FOR="200.1.2.3, 10.0.0.1")
-        self.assertEqual(r.data["session_id"], "anon-200.1.2.3")
+    def test_anonymous_session_uses_the_ip_added_by_the_proxy(self):
+        # Como en producción (un proxy delante): cuenta la IP que agregó el proxy, al final de la cabecera
+        with override_settings(REST_FRAMEWORK={**settings.REST_FRAMEWORK, "NUM_PROXIES": 1}):
+            r = self.client.post(self.url, {"message": "Hola"}, format="json", HTTP_X_FORWARDED_FOR="200.1.2.3, 10.0.0.1")
+        self.assertEqual(r.data["session_id"], "anon-10.0.0.1")
 
 
 @override_settings(**llm_fakes.KEYS)
