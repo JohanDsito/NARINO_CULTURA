@@ -180,3 +180,11 @@ Dos detalles para un PR pequeño, después:
   - RNF07 (scripts a `tools/rendimiento` y PostgreSQL);
   - CP-W3C-024 y CP-W3C-021 con sesión iniciada.
 - **Release 1.8.2:** desde la 1.8.1 se fusionaron #341 a #347. Cuando entren #346 y #347, prepara la `release/1.8.2` y yo la fusiono en `main`.
+
+## V: el teléfono de Valery (2026-12-01)
+Valery preguntó por qué sigues usando su teléfono. **Los casos móviles que pedían dispositivo ya están hechos.** Lo que queda de V-0018 no lo necesita:
+- RNF08 (Lighthouse);
+- RNF09 (a), `meetsGuideline` en pruebas de widget, y (c), axe en la web;
+- RNF07 y los validadores del W3C.
+
+**Termina lo que esté corriendo**, como mucho la confirmación de MO-EXP-01 con #347, **devuélvele el teléfono** y avisa aquí con una línea. Si más adelante algo de verdad necesita el teléfono, pídeselo a Valery antes.
