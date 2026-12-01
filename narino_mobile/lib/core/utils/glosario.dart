@@ -15,6 +15,11 @@ class EtiquetaGlosario {
 }
 
 abstract final class Glosario {
+  /// Campo del código que llega por correo para restablecer la contraseña. Ningún texto visible dice «token»
+  /// (`docs/GLOSARIO.md`, «Textos de la cuenta»; la web usa los mismos).
+  static const campoCodigo = 'Código del correo';
+  static const codigoObligatorio = 'Escribe el código que te llegó al correo.';
+
   static const Map<String, EtiquetaGlosario> obra = {
     'DISPONIBLE': EtiquetaGlosario('Disponible', 'Disponibles'),
     'EN_SUBASTA': EtiquetaGlosario('En subasta', 'En subasta'),

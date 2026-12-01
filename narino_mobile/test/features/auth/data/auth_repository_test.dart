@@ -357,7 +357,7 @@ void main() {
             isA<FormatException>().having(
               (e) => e.message,
               'message',
-              'Respuesta inválida del servidor (tokens).',
+              'Respuesta inválida del servidor.',
             ),
           ),
         );

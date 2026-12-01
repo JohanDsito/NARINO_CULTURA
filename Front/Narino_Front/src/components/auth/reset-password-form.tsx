@@ -11,10 +11,11 @@ import { Input } from '@/components/ui/input'
 import { getApiErrorMessage } from '@/utils/apiError'
 import { PASSWORD_MISMATCH_MESSAGE, passwordField } from '@/utils/passwordRules'
 import { FormField } from '@/components/forms'
+import { TEXTOS_CUENTA } from '@/constants/textos-cuenta'
 
 const schema = z
   .object({
-    token: z.string().min(10, 'El token es obligatorio.'),
+    token: z.string().trim().min(10, TEXTOS_CUENTA.codigoObligatorio),
     newPassword: passwordField,
     confirmPassword: z.string().min(1, 'Confirma tu contraseña.'),
   })
@@ -25,12 +26,16 @@ const schema = z
 
 type FormValues = z.infer<typeof schema>
 
-export function ResetPasswordForm({ initialToken }: { initialToken?: string }) {
+/**
+ * Con `codigoDelEnlace` (se llegó desde el correo) el código no se muestra: va en el estado del formulario. Sin él,
+ * la persona escribe el código del correo, como en la app.
+ */
+export function ResetPasswordForm({ codigoDelEnlace }: { codigoDelEnlace?: string }) {
   const navigate = useNavigate()
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { token: initialToken ?? '', newPassword: '', confirmPassword: '' },
+    defaultValues: { token: codigoDelEnlace ?? '', newPassword: '', confirmPassword: '' },
     mode: 'onTouched',
   })
 
@@ -58,9 +63,12 @@ export function ResetPasswordForm({ initialToken }: { initialToken?: string }) {
       onSubmit={handleSubmit((values) => mutation.mutate(values))}
       aria-label="Formulario para restablecer contraseña"
     >
-      <FormField id="token" label="Token" error={errors.token?.message}>
-        <Input id="token" autoComplete="one-time-code" {...register('token')} />
-      </FormField>
+      {!codigoDelEnlace && (
+        <FormField id="token" label={TEXTOS_CUENTA.campoCodigo} error={errors.token?.message}>
+          {/* Sin autocompletar: el navegador no lo guarda en su historial de formularios */}
+          <Input id="token" autoComplete="off" spellCheck={false} {...register('token')} />
+        </FormField>
+      )}
 
       <FormField id="newPassword" label="Nueva contraseña" error={errors.newPassword?.message}>
         <Input id="newPassword" type="password" autoComplete="new-password" {...register('newPassword')} />

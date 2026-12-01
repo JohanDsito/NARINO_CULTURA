@@ -12,6 +12,11 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
   - Ahora las que siguen disponibles vuelven al carrito del comprador. Las que ya no lo están se avisan en la bandeja, con un enlace al carrito.
   - Pagar de nuevo abre una orden nueva: Wompi no deja reutilizar la referencia de un pago terminado.
 - **Una anulación de Wompi (`VOIDED`) sobre una orden pagada la marca reembolsada (#479).** Antes se ignoraba.
+- **Restablecer la contraseña sin mostrar el código del enlace (#483).**
+  - **Con el enlace del correo:** la web ya no muestra el código. Lo guarda en el formulario y lo quita de la dirección, y solo pide la contraseña nueva («Define tu nueva contraseña»).
+  - **Sin el enlace:** se escribe en «Código del correo», sin autocompletar.
+  - **Textos:** ningún mensaje visible dice «token». El enlace vencido es «El enlace o el código no es válido o ya venció. Pide uno nuevo.»; la verificación sin código, «No se encontró el enlace de verificación.». Los textos están en `docs/GLOSARIO.md`, con pruebas en el backend, la web y la app.
+  - **Referrer-Policy:** la web declara `strict-origin-when-cross-origin`, así que la dirección completa no viaja a otros sitios.
 
 ### Mejoras
 

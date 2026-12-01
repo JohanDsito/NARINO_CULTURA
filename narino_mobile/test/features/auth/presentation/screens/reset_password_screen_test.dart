@@ -52,7 +52,7 @@ void main() {
   testWidgets('pide el código, la clave y su repetición', (tester) async {
     await abrir(tester);
     await enviar(tester);
-    expect(find.text('Pega el código del correo'), findsOneWidget);
+    expect(find.text('Escribe el código que te llegó al correo.'), findsOneWidget);
     expect(find.text('Crea una contraseña'), findsOneWidget);
     expect(find.text('Las contraseñas no coinciden'), findsNothing);
     expect(repo.restablecimientos, isEmpty);
