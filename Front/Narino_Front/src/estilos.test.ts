@@ -48,7 +48,7 @@ describe('index.css', () => {
     const claro = bloque(':root')
     const oscuro = bloque('.dark')
     expect(valorDe(claro, '--bg-subtle')).toBe('#EBEBED')
-    expect(valorDe(claro, '--text-secondary')).toBe('#626267')
+    expect(valorDe(claro, '--text-secondary')).toBe('#4E4E53')
     expect(valorDe(claro, '--text-muted')).toBe('#6A6A6F')
     expect(valorDe(claro, '--border')).toBe('rgba(0, 0, 0, 0.06)')
     expect(valorDe(oscuro, '--text-secondary')).toBe('#9A9AA0')

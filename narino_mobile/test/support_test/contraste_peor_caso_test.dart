@@ -21,7 +21,7 @@ void main() {
     ));
   }
 
-  const gris = Color(0xFF626267); // textSecondary claro
+  const gris = Color(0xFF626267); // el textSecondary claro anterior a RNF09
   const rosa = Color(0xFFF1B7CC); // el orbe magenta claro, donde es más fuerte
   const claro = Color(0xFFF5F5F7); // --bg claro
 
