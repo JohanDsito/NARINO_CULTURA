@@ -167,6 +167,20 @@ class AdminUserDetailTests(APITestCase):
         tercero = AdminUserFactory()
         self.assertEqual(self.client.delete(f"{USERS_URL}{tercero.id}/").status_code, 204)
 
+    def test_demoting_an_admin_removes_django_admin_access(self):
+        otro = AdminUserFactory(is_staff=True, is_superuser=True)
+        url = f"{USERS_URL}{otro.id}/"
+        # Editar otro dato sin cambiar el rol conserva el acceso
+        self.assertEqual(self.client.patch(url, {"first_name": "Otra"}, format="json").status_code, 200)
+        otro.refresh_from_db()
+        self.assertTrue(otro.is_staff and otro.is_superuser)
+        # Al dejar de ser administrador lo pierde
+        self.assertEqual(self.client.patch(url, {"role": "COMPRADOR"}, format="json").status_code, 200)
+        otro.refresh_from_db()
+        self.assertEqual(otro.role, "COMPRADOR")
+        self.assertFalse(otro.is_staff)
+        self.assertFalse(otro.is_superuser)
+
     def test_last_active_admin_cannot_be_demoted_suspended_or_deleted(self):
         otro = AdminUserFactory()
         AdminUserFactory(is_active=False)  # un admin suspendido no cuenta como administrador activo

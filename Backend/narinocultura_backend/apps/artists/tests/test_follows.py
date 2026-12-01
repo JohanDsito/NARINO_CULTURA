@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from rest_framework.test import APITestCase
 
 from apps.artists.models import ArtistProfile, Follow
@@ -25,6 +27,21 @@ class ArtistFollowTests(APITestCase):
         self.assertFalse(Follow.objects.filter(follower=self.fan, artist=self.artist).exists())
         self.artist.refresh_from_db()
         self.assertEqual(self.artist.followers_count, 0)
+
+    def test_second_unfollow_of_a_deleted_follow_does_not_lower_the_count(self):
+        # Dos «dejar de seguir» a la vez: la primera ya borró el seguimiento y bajó el contador (de 2 a 1). La segunda
+        # encuentra la instancia en memoria, pero no borra ninguna fila: el contador no debe bajar otra vez.
+        otro = UserFactory()
+        Follow.objects.create(follower=otro, artist=self.artist)
+        vieja = Follow.objects.create(follower=self.fan, artist=self.artist)
+        Follow.objects.filter(pk=vieja.pk).delete()
+        ArtistProfile.objects.filter(pk=self.artist.pk).update(followers_count=1)
+        self.client.force_authenticate(user=self.fan)
+        with patch.object(Follow.objects, "get_or_create", return_value=(vieja, False)):
+            r = self.client.post(f"/api/v1/artists/{self.artist.slug}/follow/")
+        self.assertEqual(r.status_code, 200)
+        self.artist.refresh_from_db()
+        self.assertEqual(self.artist.followers_count, 1)
 
     def test_cannot_follow_own_profile(self):
         self.client.force_authenticate(user=self.artist.user)

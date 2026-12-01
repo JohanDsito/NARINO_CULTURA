@@ -142,10 +142,13 @@ class AdminUserDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
         with transaction.atomic():
             target, admins = self._lock_target(serializer.instance.pk)
             data = serializer.validated_data
-            self._check_safety(target, admins, data.get("role", target.role), data.get("is_active", target.is_active))
+            nuevo_rol = data.get("role", target.role)
+            self._check_safety(target, admins, nuevo_rol, data.get("is_active", target.is_active))
             # Guarda sobre la fila bloqueada: la instancia de get_object() puede estar desactualizada
             serializer.instance = target
-            serializer.save()
+            # Quien deja de ser administrador pierde también el acceso al panel de Django
+            permisos = {} if nuevo_rol == User.Role.ADMINISTRADOR else {"is_staff": False, "is_superuser": False}
+            serializer.save(**permisos)
 
     def perform_destroy(self, instance):
         with transaction.atomic():
