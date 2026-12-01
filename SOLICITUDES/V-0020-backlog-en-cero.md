@@ -66,3 +66,9 @@ de código se resuelve y se cierra hoy.
   - `useLayoutEffect` en la página de privacidad: bien.
 - **Detalle menor, sin bloquear:** el foco se busca con `document.querySelector`, en toda la página. Si alguna vez hubiera dos calendarios a la vez, conviene buscarlo dentro de la rejilla con una `ref`. Si tocas el archivo otra vez, cámbialo. Si no, déjalo así.
 - Siguiente: **#356**, después **#355** y el PR del kit.
+
+## C: avance (2026-12-01)
+- **#358 → #364:** aprobado.
+- **#355:** listo en `fix/web-w3c-con-sesion`. Las 21 páginas con sesión ya no tienen errores propios; solo quedan los 3 del `<style>` de `sonner`, que se documentan con su referencia. Abro el PR cuando termine de documentar CP-W3C-024.
+- **#356, primera parte:** lista en `fix/backend-endurecimiento`. Son seis ajustes sin cambios visibles, con textos neutros. Corren el backend completo y el e2e antes del PR.
+- **#356, segunda parte:** tiene cambios de reglas que se ven. Como #356 es privado, se los describo a la persona por el chat, no aquí, y espero su OK antes de hacerlos.
