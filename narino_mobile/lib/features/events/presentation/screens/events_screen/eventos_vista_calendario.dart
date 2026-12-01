@@ -32,12 +32,15 @@ class EventosVistaCalendario extends StatelessWidget {
     }
     final delDia = porDia[selected] ?? const <EventModel>[];
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          NcCard(
+    // RNF09: el calendario usa casi todo el ancho (márgenes de 8 y relleno lateral de 8) para que cada día mida
+    // 48 × 48 en un teléfono de 390 de ancho. Lo de abajo conserva sus márgenes de 16.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: NcCard(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 24),
             child: NcMonthCalendar(
               view: view,
               selected: selected,
@@ -47,35 +50,43 @@ class EventosVistaCalendario extends StatelessWidget {
               onSelect: onSelect,
             ),
           ),
-          const SizedBox(height: 20),
-          Text(
-            'Eventos del ${selected.day} de '
-            '${kMesesNombre[selected.month - 1].toLowerCase()}',
-            style: AppTypography.displaySemiBold(color: nc.textPrimary),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: 20),
+              Text(
+                'Eventos del ${selected.day} de '
+                '${kMesesNombre[selected.month - 1].toLowerCase()}',
+                style: AppTypography.displaySemiBold(color: nc.textPrimary),
+              ),
+              const SizedBox(height: 12),
+              if (delDia.isEmpty)
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: nc.itemFill,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: nc.border),
+                  ),
+                  child: Text(
+                    'No hay eventos este día. Toca un día con punto naranja para '
+                    'ver su agenda.',
+                    style: AppTypography.bodyMedium(color: nc.textSecondary),
+                  ),
+                )
+              else
+                for (final e in delDia)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: EventoCard(event: e),
+                  ),
+            ],
           ),
-          const SizedBox(height: 12),
-          if (delDia.isEmpty)
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: nc.itemFill,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: nc.border),
-              ),
-              child: Text(
-                'No hay eventos este día. Toca un día con punto naranja para '
-                'ver su agenda.',
-                style: AppTypography.bodyMedium(color: nc.textSecondary),
-              ),
-            )
-          else
-            for (final e in delDia)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: EventoCard(event: e),
-              ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

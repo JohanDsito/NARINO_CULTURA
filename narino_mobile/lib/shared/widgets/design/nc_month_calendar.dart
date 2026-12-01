@@ -118,8 +118,9 @@ class NcMonthCalendar extends StatelessWidget {
         const SizedBox(height: 6),
         GridView.count(
           crossAxisCount: 7,
-          mainAxisSpacing: 4,
-          crossAxisSpacing: 4,
+          // RNF09: sin espacio entre días, para que cada uno llegue a 48 de ancho
+          mainAxisSpacing: 0,
+          crossAxisSpacing: 0,
           shrinkWrap: true,
           padding: EdgeInsets.zero,
           physics: const NeverScrollableScrollPhysics(),
