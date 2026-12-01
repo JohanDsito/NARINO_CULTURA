@@ -1,0 +1,57 @@
+name: Caso de prueba
+description: Un caso del plan de pruebas (ISO/IEC/IEEE 29119).
+title: "CP-XXX — "
+labels: ["caso de prueba"]
+body:
+  - type: input
+    id: identificador
+    attributes:
+      label: Identificador
+      placeholder: CP-001, CP-W3C-021, MO-ACC-02…
+    validations:
+      required: true
+  - type: input
+    id: tipo
+    attributes:
+      label: Tipo
+      placeholder: Funcional, rendimiento, seguridad, accesibilidad, compatibilidad, exploratoria…
+    validations:
+      required: true
+  - type: textarea
+    id: objetivo
+    attributes:
+      label: Objetivo
+    validations:
+      required: true
+  - type: textarea
+    id: precondiciones
+    attributes:
+      label: Precondiciones
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Pasos de ejecución
+      value: |
+        1.
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Resultado esperado
+    validations:
+      required: true
+  - type: textarea
+    id: obtenido
+    attributes:
+      label: Resultado obtenido y evidencia
+      description: Se llena al ejecutar el caso.
+  - type: textarea
+    id: terminado
+    attributes:
+      label: Definición de terminado
+      value: |
+        - [ ] Caso ejecutado según el plan de pruebas (ISO/IEC/IEEE 29119)
+        - [ ] Resultado obtenido y estado registrados
+        - [ ] Evidencia registrada en el issue o en la rama `coordinacion/equipo`
+        - [ ] Estado actualizado en el plan maestro de pruebas del documento de grado

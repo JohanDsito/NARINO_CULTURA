@@ -169,6 +169,19 @@ Cada fusión a `main` despliega automáticamente. Los webhooks de Wompi llegan a
 Cada versión es una etiqueta `vX.Y.Z` con su Release y el APK firmado; el flujo de ramas está en
 [`docs/FLUJO_GIT.md`](docs/FLUJO_GIT.md).
 
+## Cómo se organiza el trabajo
+
+- **Issues con plantilla:** historia de usuario, tarea, caso de prueba o error, en [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/). Cada issue tiene su código en el título, su tipo y su área en las etiquetas, y su **definición de terminado**.
+
+  | Tipo | Título | Ejemplo |
+  |---|---|---|
+  | Historia de usuario | `HU-NN — …` | `HU-15 — Publicar una obra artística` |
+  | Tarea de una historia en una plataforma | `HU-NN · Web/App/Backend — …` | `HU-15 · App — Publicar una obra artística` |
+  | Caso de prueba | `CP-…` (web y backend) o `MO-…` (app) | `MO-ACC-02 — Navegación con TalkBack activado` |
+  | Requisito no funcional | `RNFNN — …` | `RNF07 — Medición reproducible de escrituras` |
+- **Sprints:** cada issue pertenece a un hito (Sprint 1 a 7, Pruebas o Backlog). El tablero del proyecto en GitHub muestra su estado.
+- **Pull requests:** salen de `develop` según [`docs/FLUJO_GIT.md`](docs/FLUJO_GIT.md), con la lista de revisión de [`.github/pull_request_template.md`](.github/pull_request_template.md), y se fusionan con la CI en verde.
+
 ## Documentación
 
 Toda la documentación está en [`docs/`](docs/README.md): el documento técnico del proyecto, la colección de Postman para la prueba de punta a punta y el material histórico.
