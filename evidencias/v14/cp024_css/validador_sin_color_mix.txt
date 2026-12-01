@@ -1,0 +1,75 @@
+Resultados del Validador CSS del W3C para  index_sin_color_mix.css
+
+¡Enhorabuena! No error encontrado.
+
+¡Este documento es CSS versión 3 + SVG válido!
+
+Puede mostrar este icono en cualquier página que valide para que los usuarios vean que se ha preocupado por crear una página Web interoperable. A continuación se encuentra el XHTML que puede usar para añadir el icono a su página Web:
+
+<p>
+    <a href="https://jigsaw.w3.org/css-validator/">
+        <img style="border:0;width:88px;height:31px"
+            src="https://jigsaw.w3.org/css-validator/images/vcss"
+            alt="¡CSS Válido!" />
+    </a>
+</p>
+(cierre la etiqueta img con &gt; en lugar de /&gt; si utiliza HTML &lt;= 4.01)
+Si lo desea, puede descargar una copia de la imagen para guardarla en su directorio web local y cambiar el fragmento anterior de XHTML para referenciar a la imagen en local en lugar de a la de éste servidor.
+Si desea crear un enlace con esta página (es decir, con los resultados de la validación) para hacer que sea más fácil revalidar la página en el futuro, o para permitir que otras personas validen su página, el URI es:
+    https://jigsaw.w3.org/css-validator/validator$link
+or  https://jigsaw.w3.org/css-validator/check/referer (para documentos HTML/XML únicamente)
+(O, simplemente, puede añadir la página actual a su lista de marcadores o favoritos.)
+
+Las Advertencias  (44)
+
+URI : file://localhost/index_sin_color_mix.css
+
+Line : 1 -  “-webkit-text-size-adjust” is a vendor extension
+Line : 1 -  “-webkit-tap-highlight-color” is a vendor extension
+Line : 1 -  “-webkit-text-decoration” is a vendor extension
+Line : 1 -  “-webkit-text-decoration” is a vendor extension
+Line : 1 -  “-webkit-appearance” is a vendor extension
+Line : 1 -  “:-moz-focusring” is a vendor extended pseudo-class
+Line : 1 -  “:-moz-ui-invalid” is a vendor extended pseudo-class
+Line : 1 -  “::-webkit-inner-spin-button” is a vendor extended pseudo-element
+Line : 1 -  “::-webkit-outer-spin-button” is a vendor extended pseudo-element
+Line : 1 -  “-webkit-appearance” is a vendor extension
+Line : 1 -  “::-webkit-search-decoration” is a vendor extended pseudo-element
+Line : 1 -  “-webkit-appearance” is a vendor extension
+Line : 1 -  “::-webkit-file-upload-button” is a vendor extended pseudo-element
+Line : 1 -  “-webkit-appearance” is a vendor extension
+Line : 1 -  “::-moz-placeholder” is a vendor extended pseudo-element
+Line : 1 -  “::-moz-placeholder” is a vendor extended pseudo-element
+Line : 1 -  Due to their dynamic nature, CSS variables are currently not statically checked
+Line : 1 -  “-webkit-backdrop-filter” is a vendor extension
+Line : 1 -  The property “clip” is deprecated
+Line : 1 -  “-webkit-line-clamp” is a vendor extension
+Line : 1 -  “-webkit-box-orient” is a vendor extension
+Line : 1 -  “-webkit-box” is a vendor extension
+Line : 1 -  “-webkit-line-clamp” is a vendor extension
+Line : 1 -  “-webkit-box-orient” is a vendor extension
+Line : 1 -  “-webkit-box” is a vendor extension
+Line : 1 -  “-moz-column-gap” is a vendor extension
+Line : 1 -  “-moz-column-gap” is a vendor extension
+Line : 1 -  “-moz-column-gap” is a vendor extension
+Line : 1 -  “-o-object-fit” is a vendor extension
+Line : 1 -  Due to their dynamic nature, CSS variables are currently not statically checked
+Line : 1 -  Due to their dynamic nature, CSS variables are currently not statically checked
+Line : 1 -  Due to their dynamic nature, CSS variables are currently not statically checked
+Line : 1 -  Due to their dynamic nature, CSS variables are currently not statically checked
+Line : 1 -  Due to their dynamic nature, CSS variables are currently not statically checked
+Line : 1 -  Due to their dynamic nature, CSS variables are currently not statically checked
+Line : 1 -  Due to their dynamic nature, CSS variables are currently not statically checked
+Line : 1 -  Due to their dynamic nature, CSS variables are currently not statically checked
+Line : 1 -  “-webkit-font-smoothing” is a vendor extension
+Line : 1 -  Due to their dynamic nature, CSS variables are currently not statically checked
+Line : 1 -  Due to their dynamic nature, CSS variables are currently not statically checked
+Line : 1 -  Due to their dynamic nature, CSS variables are currently not statically checked
+Line : 1 -  Due to their dynamic nature, CSS variables are currently not statically checked
+Line : 1 -  Due to their dynamic nature, CSS variables are currently not statically checked
+Line : 1 -  The property “clip” is deprecated
+
+
+
+Información de CSS válida
+

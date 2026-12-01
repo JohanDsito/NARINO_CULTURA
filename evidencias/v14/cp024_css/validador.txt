@@ -1,0 +1,233 @@
+Resultados del Validador CSS del W3C para  index.css
+
+
+Disculpas! Hemos encontrado las siguientes errores (82)
+
+Se ha producido un error en el procesado de su hoja de estilo. Por favor, corrija su petición o envíe un correo a plh@w3.org.
+
+
+URI : file://localhost/index.css
+
+Line : 1 .dark .nc-card
+       (Propiedad no válida : background (nullcolors.html#propdef-background))
+       
+
+URI : $sf
+
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+Line : $err.Line $context_msg
+       $error_msg
+
+
+Las Advertencias  (44)
+
+URI : file://localhost/index.css
+
+Line : 1 -  “-webkit-text-size-adjust” is a vendor extension
+Line : 1 -  “-webkit-tap-highlight-color” is a vendor extension
+Line : 1 -  “-webkit-text-decoration” is a vendor extension
+Line : 1 -  “-webkit-text-decoration” is a vendor extension
+Line : 1 -  “-webkit-appearance” is a vendor extension
+Line : 1 -  “:-moz-focusring” is a vendor extended pseudo-class
+Line : 1 -  “:-moz-ui-invalid” is a vendor extended pseudo-class
+Line : 1 -  “::-webkit-inner-spin-button” is a vendor extended pseudo-element
+Line : 1 -  “::-webkit-outer-spin-button” is a vendor extended pseudo-element
+Line : 1 -  “-webkit-appearance” is a vendor extension
+Line : 1 -  “::-webkit-search-decoration” is a vendor extended pseudo-element
+Line : 1 -  “-webkit-appearance” is a vendor extension
+Line : 1 -  “::-webkit-file-upload-button” is a vendor extended pseudo-element
+Line : 1 -  “-webkit-appearance” is a vendor extension
+Line : 1 -  “::-moz-placeholder” is a vendor extended pseudo-element
+Line : 1 -  “::-moz-placeholder” is a vendor extended pseudo-element
+Line : 1 -  Due to their dynamic nature, CSS variables are currently not statically checked
+Line : 1 -  “-webkit-backdrop-filter” is a vendor extension
+Line : 1 -  The property “clip” is deprecated
+Line : 1 -  “-webkit-line-clamp” is a vendor extension
+Line : 1 -  “-webkit-box-orient” is a vendor extension
+Line : 1 -  “-webkit-box” is a vendor extension
+Line : 1 -  “-webkit-line-clamp” is a vendor extension
+Line : 1 -  “-webkit-box-orient” is a vendor extension
+Line : 1 -  “-webkit-box” is a vendor extension
+Line : 1 -  “-moz-column-gap” is a vendor extension
+Line : 1 -  “-moz-column-gap” is a vendor extension
+Line : 1 -  “-moz-column-gap” is a vendor extension
+Line : 1 -  “-o-object-fit” is a vendor extension
+Line : 1 -  Due to their dynamic nature, CSS variables are currently not statically checked
+Line : 1 -  Due to their dynamic nature, CSS variables are currently not statically checked
+Line : 1 -  Due to their dynamic nature, CSS variables are currently not statically checked
+Line : 1 -  Due to their dynamic nature, CSS variables are currently not statically checked
+Line : 1 -  Due to their dynamic nature, CSS variables are currently not statically checked
+Line : 1 -  Due to their dynamic nature, CSS variables are currently not statically checked
+Line : 1 -  Due to their dynamic nature, CSS variables are currently not statically checked
+Line : 1 -  Due to their dynamic nature, CSS variables are currently not statically checked
+Line : 1 -  “-webkit-font-smoothing” is a vendor extension
+Line : 1 -  Due to their dynamic nature, CSS variables are currently not statically checked
+Line : 1 -  Due to their dynamic nature, CSS variables are currently not statically checked
+Line : 1 -  Due to their dynamic nature, CSS variables are currently not statically checked
+Line : 1 -  Due to their dynamic nature, CSS variables are currently not statically checked
+Line : 1 -  Due to their dynamic nature, CSS variables are currently not statically checked
+Line : 1 -  The property “clip” is deprecated
+
+
+
+Información de CSS válida
+
