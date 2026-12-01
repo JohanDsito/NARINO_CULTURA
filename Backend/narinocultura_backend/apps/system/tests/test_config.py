@@ -187,6 +187,9 @@ class EnvironmentSettingsTests(SimpleTestCase):
         self.assertEqual(cfg.STORAGES["default"]["BACKEND"], "cloudinary_storage.storage.MediaCloudinaryStorage")
         self.assertIn("cloudinary_storage", cfg.INSTALLED_APPS)
         self.assertEqual(cfg.MEDIA_URL, "https://res.cloudinary.com/nube/")
+        # Sin PREFIX vacío la librería usa MEDIA_URL como carpeta y la URL de la foto queda duplicada (hotfix 1.8.5)
+        self.assertEqual(cfg.CLOUDINARY_STORAGE["PREFIX"], "")
+        self.assertEqual(cfg.CLOUDINARY_STORAGE["CLOUD_NAME"], "nube")
 
     def test_cors_abierto_solo_si_no_hay_origenes_configurados(self):
         self.assertTrue(self._cargar_base(CORS_ALLOWED_ORIGINS="").CORS_ALLOW_ALL_ORIGINS)

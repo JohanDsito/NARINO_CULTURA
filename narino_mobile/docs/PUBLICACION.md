@@ -6,7 +6,7 @@
 |---|---|
 | Identificador (`applicationId`) | **`uk.narinocultura.app`**: no se puede cambiar después de publicar |
 | Nombre | Nariño Cultura |
-| Versión | `version:` de `pubspec.yaml` (hoy `1.8.4+15`: nombre `1.8.4`, código `15`) |
+| Versión | `version:` de `pubspec.yaml` (hoy `1.8.5+16`: nombre `1.8.5`, código `16`) |
 | Android mínimo / objetivo | 7.0 (SDK 24) / SDK 36 |
 
 ## 1. Llave de firma
