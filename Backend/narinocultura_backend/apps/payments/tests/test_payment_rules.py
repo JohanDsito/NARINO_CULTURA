@@ -123,7 +123,7 @@ class WompiWebhookEdgeCaseTests(TestCase):
         self.assertFalse(NotificationLog.objects.filter(notification_type="PAYMENT_WEBHOOK").exists())
 
     def test_unknown_wompi_status_is_treated_as_pending(self):
-        self.assertEqual(PaymentService._map_status("ALGO_NUEVO"), Transaction.Status.PENDIENTE)
+        self.assertEqual(PaymentService._map_status("ALGO_NUEVO", order_status=Order.Status.PENDIENTE), Transaction.Status.PENDIENTE)
         self._post(signed_wompi_event(self._transaction("ALGO_NUEVO")))
         self._refresh()
         self.assertEqual(self.order.status, Order.Status.PENDIENTE)

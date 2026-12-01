@@ -13,6 +13,7 @@ from django.utils import timezone
 from apps.artworks.models import Artwork
 from apps.marketplace.models import Order
 from apps.payments.models import Transaction
+from services.marketplace_service import MarketplaceService
 from services.notification_service import NotificationService
 
 logger = logging.getLogger("apps.payments")
@@ -187,7 +188,7 @@ class PaymentService:
                 status=Transaction.Status.PENDIENTE,
             )
 
-        mapped_status = PaymentService._map_status(status)
+        mapped_status = PaymentService._map_status(status, order_status=order.status)
         tx.status = mapped_status
         tx.payment_method = payment_method_type
         tx.receipt_url = receipt_url
@@ -210,6 +211,7 @@ class PaymentService:
 
         order.status = new_order_status
         order.save(update_fields=["status", "updated_at"])
+        released = {}
         # Una obra eliminada (artwork NULL) ya no tiene estado que actualizar: la orden conserva su copia
         if new_order_status == Order.Status.PAGADO:
             for item in order.items.exclude(artwork=None).select_related("artwork"):
@@ -217,10 +219,7 @@ class PaymentService:
                 item.artwork.save(update_fields=["status", "updated_at"])
             PaymentService._notify_artists_of_sale(order)
         elif new_order_status == Order.Status.CANCELADO:
-            for item in order.items.exclude(artwork=None).select_related("artwork"):
-                if item.artwork.status == Artwork.Status.INACTIVA:
-                    item.artwork.status = Artwork.Status.DISPONIBLE
-                    item.artwork.save(update_fields=["status", "updated_at"])
+            released = MarketplaceService.release_cancelled_order(order)
 
         NotificationService.send(
             "PAYMENT_WEBHOOK",
@@ -230,14 +229,19 @@ class PaymentService:
                 "status": mapped_status,
                 "amount_in_cents": amount_in_cents,
                 "currency": currency,
+                **released,
             },
         )
         return True
 
     @staticmethod
-    def _map_status(wompi_status: str) -> str:
+    def _map_status(wompi_status: str, *, order_status: str) -> str:
         if wompi_status == "APPROVED":
             return Transaction.Status.APROBADO
+        # VOIDED es la anulación de un pago con tarjeta ya aprobado: el dinero vuelve al comprador. Sobre una orden
+        # pagada equivale a un reembolso; si llega antes que la aprobación, es un pago que no se completó.
+        if wompi_status == "VOIDED" and order_status == Order.Status.PAGADO:
+            return Transaction.Status.REEMBOLSADO
         if wompi_status in {"DECLINED", "ERROR", "VOIDED"}:
             return Transaction.Status.RECHAZADO
         if wompi_status in {"REFUNDED", "REVERSED"}:

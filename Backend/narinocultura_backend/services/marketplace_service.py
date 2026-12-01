@@ -125,6 +125,33 @@ class MarketplaceService:
         return cancelled
 
     @staticmethod
+    def release_cancelled_order(order) -> dict:
+        """Libera las obras que reservaba una orden recién cancelada porque su pago falló o venció.
+
+        - Las obras reservadas (INACTIVA) vuelven al catálogo.
+        - En una compra directa, además, las que siguen disponibles vuelven al carrito del comprador: así puede
+          pagarlas de nuevo sin buscarlas. Pagar otra vez abre una orden nueva, porque Wompi no deja reutilizar
+          la referencia de un pago terminado.
+
+        Devuelve los títulos que volvieron al carrito y los que ya no están disponibles, para el aviso al comprador
+        (vacío en una orden de subasta o sin comprador)."""
+        for item in order.items.select_related("artwork").exclude(artwork=None):
+            if item.artwork.status == Artwork.Status.INACTIVA:
+                item.artwork.status = Artwork.Status.DISPONIBLE
+                item.artwork.save(update_fields=["status", "updated_at"])
+        if order.order_type != Order.Type.COMPRA_DIRECTA or order.buyer is None:
+            return {}
+        cart = MarketplaceService.get_or_create_cart(user=order.buyer)
+        returned, unavailable = [], []
+        for item in order.items.select_related("artwork").order_by("artwork_title"):
+            if item.artwork is not None and item.artwork.status == Artwork.Status.DISPONIBLE:
+                CartItem.objects.get_or_create(cart=cart, artwork=item.artwork)
+                returned.append(item.artwork_title)
+            else:
+                unavailable.append(item.artwork_title)
+        return {"returned_to_cart": returned, "unavailable": unavailable}
+
+    @staticmethod
     def expire_unpaid_direct_orders() -> int:
         """Cancela las compras directas cuyo plazo de pago venció y devuelve sus obras al catálogo.
 
@@ -153,13 +180,10 @@ class MarketplaceService:
                     continue
                 order.status = Order.Status.CANCELADO
                 order.save(update_fields=["status", "updated_at"])
-                for item in order.items.select_related("artwork").exclude(artwork=None):
-                    if item.artwork.status == Artwork.Status.INACTIVA:
-                        item.artwork.status = Artwork.Status.DISPONIBLE
-                        item.artwork.save(update_fields=["status", "updated_at"])
+                released = MarketplaceService.release_cancelled_order(order)
                 NotificationService.send(
                     "ORDER_RESERVATION_EXPIRED",
-                    {"order_id": str(order.id), "total_amount": str(order.total_amount)},
+                    {"order_id": str(order.id), "total_amount": str(order.total_amount), **released},
                     user=order.buyer,
                 )
                 expired += 1
