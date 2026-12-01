@@ -353,7 +353,9 @@ def _parse_event_datetime(value) -> datetime | None:
 
 def _abrir_en_ip(ip: str, host: str, port: int, ruta: str):
     """Abre `GET ruta` por HTTPS hacia `ip`, que ya se comprobó que es pública, con `host` para SNI, la verificación del
-    certificado y el encabezado Host. La conexión va a la dirección comprobada, no a la que resuelva el nombre después."""
+    certificado y el encabezado Host. La conexión va a la dirección comprobada, no a la que resuelva el nombre después.
+    El encabezado Host lleva el puerto cuando no es el 443, como lo pide HTTP/1.1."""
+    encabezado_host = host if port == 443 else f"{host}:{port}"
     pool = urllib3.HTTPSConnectionPool(
         ip,
         port=port,
@@ -365,7 +367,13 @@ def _abrir_en_ip(ip: str, host: str, port: int, ruta: str):
         retries=False,
         maxsize=1,
     )
-    return pool.urlopen("GET", ruta, headers={"Host": host}, preload_content=False, redirect=False)
+    return pool.urlopen("GET", ruta, headers={"Host": encabezado_host}, preload_content=False, redirect=False)
+
+
+def _direcciones_en_orden(addresses) -> list[str]:
+    """Las direcciones comprobadas, primero las IPv4 y después las IPv6. Si el servidor no tiene salida por IPv6, la
+    descarga no depende del orden en que las devolvió el DNS."""
+    return sorted(addresses, key=lambda address: (ipaddress.ip_address(address).version, address))
 
 
 def _fetch_image(url: str) -> llm.Image | None:
@@ -383,9 +391,15 @@ def _fetch_image(url: str) -> llm.Image | None:
         return None
 
     ruta = (parsed.path or "/") + (f"?{parsed.query}" if parsed.query else "")
-    try:
-        response = _abrir_en_ip(sorted(addresses)[0], parsed.hostname, parsed.port or 443, ruta)
-    except urllib3.exceptions.HTTPError:
+    response = None
+    # Prueba las direcciones en orden (IPv4 primero) hasta que una conecte
+    for address in _direcciones_en_orden(addresses):
+        try:
+            response = _abrir_en_ip(address, parsed.hostname, parsed.port or 443, ruta)
+            break
+        except urllib3.exceptions.HTTPError:
+            continue
+    if response is None:
         return None
     try:
         if not 200 <= response.status < 300:

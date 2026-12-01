@@ -35,3 +35,6 @@ python-decouple==3.8
 python-dotenv==1.2.2
 python-json-logger==2.0.7
 requests==2.33.1
+# La descarga de afiches los usa directamente (services/ai_service.py); antes llegaban solo como dependencias de requests
+urllib3==2.8.0
+certifi==2026.11.20

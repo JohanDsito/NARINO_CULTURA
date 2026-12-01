@@ -1,6 +1,6 @@
 """Capa de IA (services/llm.py y services/ai_service.py) con Gemini y Groq simulados."""
 from datetime import datetime, timedelta
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import requests
 import urllib3
@@ -297,6 +297,45 @@ class FlyerImageDownloadTests(TestCase):
         self.assertEqual(kwargs["cert_reqs"], "CERT_REQUIRED")
         pool.return_value.urlopen.assert_called_once_with(
             "GET", "/a.png", headers={"Host": "res.cloudinary.com"}, preload_content=False, redirect=False
+        )
+
+    @patch("services.ai_service.urllib3.HTTPSConnectionPool")
+    def test_abrir_en_ip_pone_el_puerto_en_host_si_no_es_443(self, pool):
+        ai_service._abrir_en_ip("93.184.216.34", "img.test", 8443, "/a.png")
+        self.assertEqual(pool.return_value.urlopen.call_args.kwargs["headers"], {"Host": "img.test:8443"})
+
+    @patch(
+        "services.ai_service.socket.getaddrinfo",
+        return_value=[
+            (None, None, None, "", ("2606:4700::6810:84e5", 443, 0, 0)),
+            (None, None, None, "", ("104.16.132.229", 443)),
+        ],
+    )
+    @patch("services.ai_service._abrir_en_ip")
+    def test_prefiere_ipv4_aunque_el_dns_devuelva_primero_ipv6(self, abrir, _dns):
+        response = abrir.return_value
+        response.status = 200
+        response.headers = {"Content-Type": "image/png"}
+        response.stream.return_value = [b"png"]
+        self.assertIsNotNone(_fetch_image("https://res.cloudinary.com/a.png"))
+        abrir.assert_called_once_with("104.16.132.229", "res.cloudinary.com", 443, "/a.png")
+
+    @patch(
+        "services.ai_service.socket.getaddrinfo",
+        return_value=[
+            (None, None, None, "", ("104.16.132.229", 443)),
+            (None, None, None, "", ("2606:4700::6810:84e5", 443, 0, 0)),
+        ],
+    )
+    @patch("services.ai_service._abrir_en_ip")
+    def test_si_una_direccion_no_conecta_prueba_la_siguiente(self, abrir, _dns):
+        response = MagicMock(status=200, headers={"Content-Type": "image/png"})
+        response.stream.return_value = [b"png"]
+        abrir.side_effect = [urllib3.exceptions.NewConnectionError(None, "sin ruta"), response]
+        image = _fetch_image("https://res.cloudinary.com/a.png")
+        self.assertEqual(image.data, b"png")
+        self.assertEqual(
+            [llamada.args[0] for llamada in abrir.call_args_list], ["104.16.132.229", "2606:4700::6810:84e5"]
         )
 
 
