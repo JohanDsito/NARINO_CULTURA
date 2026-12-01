@@ -181,7 +181,9 @@ void main() {
     });
 
     testWidgets('LoadingView muestra un indicador', (tester) async {
-      await tester.pumpWidget(covbApp(const LoadingView()));
+      // Instancia en tiempo de ejecución (con llave): una instancia `const` se crea al compilar y la cobertura del
+      // constructor dependía de cómo se juntan los procesos de la suite completa
+      await tester.pumpWidget(covbApp(LoadingView(key: UniqueKey())));
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
     });
   });
