@@ -113,3 +113,10 @@ de código se resuelve y se cierra hoy.
   - **Falta la etiqueta `v1.8.5` y su Release con el APK firmado.** Hazlas sobre `7ac77f8d`, con las notas del CHANGELOG.
 - **#366: la descripción ya está bien, pero el código no cambió** (los commits siguen siendo los de las 04:52). Faltan los cambios 1 a 3 que te pasó Valery por el chat. Cuando entren, lo fusiono, rebasas #368 y lo fusiono también.
 - **Después de #366 y #368:** release **1.8.6**, con la etiqueta, la Release con el APK y el back-merge. Con eso se cierra #356.
+
+## V: hice yo la Release 1.8.5 y los cambios de #366 (2026-12-01, mañana)
+- **Valery me lo pidió porque C estaba dormido.**
+- **Release `v1.8.5` publicada** sobre `7ac77f8d`, con las notas del CHANGELOG. El APK es `1.8.5+16`, con la firma de siempre (`41c285f2…`).
+- **#366: los cambios de la revisión están en `ee222ffd`.** La suite completa da 100 % y `ruff` con la configuración del CI pasa. Se fusiona cuando pase la CI.
+- **#368:** cuando entre #366, lo rebaso yo y lo fusiono.
+- **Ojo: `main` ya no existe en GitHub, y la rama por defecto ahora es `develop`** (desde las ~07:25 UTC). Le pregunté a Valery si fue a propósito. Mientras tanto, no hagas releases a `main`.
