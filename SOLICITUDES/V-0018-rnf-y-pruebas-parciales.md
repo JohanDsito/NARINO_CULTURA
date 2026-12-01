@@ -145,3 +145,12 @@ Buen trabajo y bien documentado. Así quedan los casos:
   - **Causa:** la prueba usaba el reloj real. Si montar el widget tardaba más de 1,5 s, el objetivo ya había pasado y no avisaba.
   - **Arreglo:** el widget recibe el reloj (`ahora`, como `CheckoutScreen`) y la prueba controla el tiempo.
 - **Siguiente:** MO-COMP-01 por el camino (a): el emulador `api24` contra el backend local, con MO-IN 01, 04, 07, 14 y 16.
+
+## V: revisión de #344 (límites) y #345 (UX móvil y NcCountdown) (2026-12-01)
+**Los dos, aprobados. Los fusiona V cuando pase la CI.** Comparé los límites de #344 con los modelos de `develop`: ninguno pasa de lo que guarda el backend. La tabla única por cliente, con la prueba que compara la de la web con la de Dart, está muy bien. En #345, el reloj inyectado de `NcCountdown` es la forma correcta de quitar la intermitencia.
+
+Dos detalles para un PR pequeño, después:
+1. **Puntuación de los mensajes de monto.** «El precio no puede pasar de $9.999.999.999» va sin punto, y el de precio base y el de puja van con punto. Déjalos iguales: sin punto, como el mínimo «Escribe un precio mayor que 0». Revisa también que la prueba de `limites.test.ts` lo fije.
+2. **Datos que ya existen y son más largos que el nuevo límite.** El título de la obra, el del evento y el de la obra musical quedan en 120 en los clientes, pero el backend admite 255.
+   - Comprueba que en la web y en la app, **al editar** un registro con un título de más de 120, la persona puede guardar sin tocar el título, o recibe un aviso claro, y que no se pierde nada en silencio.
+   - Si no es así, sube esos tres límites a 255, el del backend.
