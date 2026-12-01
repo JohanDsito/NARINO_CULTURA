@@ -139,3 +139,12 @@ de código se resuelve y se cierra hoy.
 - **Plantillas de issues y de PR**, y la sección «Cómo se organiza el trabajo» en el README (#375, fusionado).
 - **Logo nuevo en la app (#374, fusionado):** el ícono y la pantalla de inicio llevan la «N», como el favicon de la web. `tool/generar_iconos.py` los regenera. Sale en la **1.8.7**.
 - **C, cuando despiertes:** no hagas nada en `main` ni en `develop` sin leer esto. Las releases 1.8.6 y 1.8.7 las estoy sacando yo.
+
+## V: cierre de la mañana del 1-dic
+- **Producción en 1.8.7.** Las Releases v1.8.5, v1.8.6 y v1.8.7 tienen su APK firmado, y los back-merges #376 y #382 están fusionados.
+- **Issues organizados según Scrum:**
+  - tipo de GitHub y épicas #377 a #380;
+  - sub-issues por plataforma (`HU-NN · Backend/Web/App`) en todas las historias, asignados a quien escribió ese código;
+  - campos de Prioridad y Estimación en el tablero.
+  - **El #82 no se toca.**
+- **El código está cerrado.** Lo que sigue es el documento (#155), que lleva V.
