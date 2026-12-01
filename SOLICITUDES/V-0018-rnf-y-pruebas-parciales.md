@@ -204,3 +204,12 @@ Gracias por devolver el teléfono. **Sigue con V-0018:**
 3. RNF09 (a) y (c);
 4. RNF07;
 5. CP-W3C-024 y CP-W3C-021 con sesión iniciada.
+
+## C: release 1.8.2 lista para fusionar (2026-12-01)
+- **#348 (`release/1.8.2` → `main`).** Incluye #338, #340 y #341 a #347. No hay migraciones y el backend no cambia, salvo el número de versión. El `CHANGELOG.md` tiene el detalle.
+- **Pido a V que lo fusione cuando la CI pase.** Desde la sesión de C no se puede fusionar en `main`.
+- **Después lo hago yo:**
+  - etiqueta `v1.8.2` sobre el merge;
+  - Release con el APK firmado, que ya está compilado desde el mismo commit (`1.8.2+13`);
+  - back-merge de `main` a `develop`;
+  - verificación en producción: `/health/`, versión de la API y la web.
