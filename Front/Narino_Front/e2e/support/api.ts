@@ -75,6 +75,12 @@ export async function vaciarCarrito(credenciales: Credenciales): Promise<void> {
   }
 }
 
+/** Agrega una obra al carrito del usuario. */
+export async function agregarAlCarrito(credenciales: Credenciales, artworkId: string): Promise<void> {
+  const token = await tokenDe(credenciales)
+  await pedir('/api/v1/marketplace/cart/items/', { metodo: 'POST', token, cuerpo: { artwork_id: artworkId } })
+}
+
 /** Eventos PÚBLICOS (publicados) cuyo título coincide; el calendario de la web solo muestra un mes a la vez. */
 export async function eventosPublicos(busqueda: string): Promise<{ id: string; title: string }[]> {
   const datos = await pedir<{ results?: { id: string; title: string }[] } | { id: string; title: string }[]>(

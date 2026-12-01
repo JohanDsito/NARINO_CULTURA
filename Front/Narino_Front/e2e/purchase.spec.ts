@@ -1,5 +1,5 @@
 import { BUYER } from './support/config'
-import { crearObraDisponible, vaciarCarrito } from './support/api'
+import { agregarAlCarrito, crearObraDisponible, vaciarCarrito } from './support/api'
 import { eventoFirmado, enviarWebhook } from './support/wompi'
 import { expect, iniciarSesion, test } from './fixtures'
 
@@ -81,5 +81,43 @@ test.describe('Compra con Wompi simulado', () => {
     // La cuenta sembrada acumula pedidos de corridas anteriores: se mira solo la tarjeta de esta obra
     const pedido = page.locator('div.p-5').filter({ hasText: obra.title })
     await expect(pedido.getByText('Pagado', { exact: true })).toBeVisible()
+  })
+
+  test('un pago rechazado devuelve la obra al carrito y lo avisa', async ({ page }) => {
+    const obra = await crearObraDisponible(180000)
+    await vaciarCarrito(BUYER)
+    await agregarAlCarrito(BUYER, obra.id)
+    await page.route('https://checkout.wompi.co/**', (route) =>
+      route.fulfill({ contentType: 'text/html', body: '<h1>Wompi simulado</h1>' }),
+    )
+    let pago: IniciarPago | undefined
+    await page.route('**/api/v1/payments/initiate/', async (route) => {
+      const respuesta = await route.fetch()
+      pago = (await respuesta.json()) as IniciarPago
+      await route.fulfill({ response: respuesta })
+    })
+
+    await iniciarSesion(page, BUYER)
+    await page.goto('/checkout')
+    await page.getByRole('button', { name: 'Pagar con Wompi' }).click()
+    await expect(page.getByText('Wompi simulado')).toBeVisible()
+    if (!pago) throw new Error('No se capturó la respuesta de payments/initiate')
+
+    // El banco rechaza el PSE: la orden se cancela y la obra vuelve al carrito
+    const rechazado = eventoFirmado({
+      id: `e2e-tx-${pago.reference}`,
+      reference: pago.reference,
+      status: 'DECLINED',
+      amount_in_cents: pago.amount_in_cents,
+      payment_method_type: 'PSE',
+    })
+    expect((await enviarWebhook(rechazado)).status).toBe(200)
+
+    await page.goto('/checkout')
+    await expect(page.getByText(obra.title)).toBeVisible()
+    await page.goto('/notifications')
+    await expect(page.getByText('Tu pago no se completó').first()).toBeVisible()
+    await expect(page.getByText(new RegExp(`Volvió a tu carrito «${obra.title}»`))).toBeVisible()
+    await vaciarCarrito(BUYER)
   })
 })
