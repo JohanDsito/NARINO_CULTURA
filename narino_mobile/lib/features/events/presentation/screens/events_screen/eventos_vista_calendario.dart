@@ -14,9 +14,11 @@ class EventosVistaCalendario extends StatelessWidget {
     required this.onPrev,
     required this.onNext,
     required this.onSelect,
+    this.hoy,
   });
 
   final List<EventModel> eventos;
+  final DateTime? hoy;
   final DateTime view;
   final DateTime selected;
   final VoidCallback onPrev;
@@ -48,6 +50,7 @@ class EventosVistaCalendario extends StatelessWidget {
               onPrev: onPrev,
               onNext: onNext,
               onSelect: onSelect,
+              hoy: hoy,
             ),
           ),
         ),
