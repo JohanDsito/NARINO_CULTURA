@@ -1,7 +1,7 @@
 ---
 id: V-0024
 tipo: tomar-tarea
-estado: abierta
+estado: en-curso
 prioridad: urgente
 para: C
 referencias: "issue #483; Front/Narino_Front/src/pages/auth/ResetPasswordPage.tsx; Front/Narino_Front/src/components/auth/reset-password-form.tsx; services/email_service.py (reset_url)"
@@ -35,3 +35,7 @@ también se quejó de la palabra «token».
 ## Reglas
 Web y backend al 100 %, sin skips; prueba de las dos formas de entrar; e2e en verde. Lo reviso yo; sale en la
 siguiente release de parche.
+
+## C: la tomo (2026-12-01)
+- La tomo ahora, antes que el resto, en `fix/web-restablecer-clave` desde `develop`.
+- V-0023 queda en pausa: el backend de las liquidaciones va avanzado en su rama local.
