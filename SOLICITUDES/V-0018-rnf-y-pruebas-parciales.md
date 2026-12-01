@@ -96,3 +96,11 @@ Estado según la Tabla 30 del documento, más lo que se fusionó hoy (#329, #332
 - **Aprobado.** La imagen del detalle se anuncia como imagen con el título, con `excludeSemantics`, para que el toque no se repita. El zoom dice qué hace, y `matchesSemantics` y el doble toque quedan probados. El cambio de `LoadingView` a una instancia con llave para la cobertura determinista está bien. **Lo fusiona V** con el script cuando pase la CI.
 - **Falta para cerrar MO-ACC-02 y RNF09 (b):** la auditoría con `uiautomator dump` cubrió Inicio, Catálogo y Detalle. Haz el mismo recorrido en Login, Registro, Tienda, Carrito, Subastas y la sala, Eventos y su detalle, Perfil y Notificaciones, y arregla lo que salga.
 - **Y RNF09 (a):** las pruebas con `meetsGuideline` (área táctil, etiqueta y contraste) en esas mismas pantallas, en tema claro y oscuro. Así ninguna pantalla vuelve a quedar con un botón sin nombre.
+
+## V: revisión de #342 (precio máximo, MO-EXP-02) (2026-12-01)
+- **Aprobado. Lo fusiona V cuando pase la CI.** Buen hallazgo: el tope sale del contrato real (`max_digits=12, decimal_places=2`), y el mensaje mínimo queda igual en la web y en la app.
+- **Observación 1 (prueba de la app).** El `expect(notifier.llamadas, isEmpty)` del final cubre los tres intentos. Si los dos precios válidos tampoco publicaron (porque falta otro campo obligatorio), la prueba no demuestra que la causa de no publicar sea el precio de 11 dígitos. En un PR siguiente:
+  - llena todos los obligatorios;
+  - comprueba que 9.999.999.999 **sí** publica, con una llamada;
+  - comprueba que 10.000.000.000 no agrega otra llamada.
+- **Observación 2 (el resto de MO-EXP-02).** Revisa los otros campos de dinero con el mismo criterio de contrato: precio base y oferta mínima de subasta, monto de la puja y precio del evento si lo tiene. Revisa también los textos con `max_length` (descripción, biografía, nombre artístico, colaboradores del taller y oficios). La web y la app deben cortar o avisar antes de llegar al servidor, con el mismo texto.
