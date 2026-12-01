@@ -5,6 +5,16 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+### Mejoras
+
+- **Pagos a los artistas (#480).**
+  - El comprador le paga todo a la plataforma. Al aprobarse el pago (compra directa u orden de subasta), queda una **liquidación** por artista y orden, con el valor bruto, la comisión de la plataforma (`PLATFORM_COMMISSION_PERCENT`, por defecto 0) y el neto.
+  - Un webhook repetido no la duplica. Si el pago se reembolsa antes de transferirle al artista, queda anulada.
+  - **«Datos de pago»:** el artista registra el titular, su documento y una cuenta bancaria o un Nequi, en la web y en la app. Solo él y un administrador los ven completos; en «Mis pagos» la cuenta va enmascarada.
+  - **«Mis pagos»:** lo que falta por pagarle, lo ya pagado y cada liquidación, en la web y en la app.
+  - **«Pagos a artistas»:** el administrador registra cada transferencia en la web, con su fecha y su referencia. El artista recibe el aviso «Te pagamos una venta» en la bandeja y por correo.
+  - Las migraciones solo agregan tablas.
+
 ## [1.8.7] — 2026-12-01
 
 La app tiene el signo nuevo de la marca, y el repositorio, plantillas de issues y de PR. Sin cambios en el backend ni
