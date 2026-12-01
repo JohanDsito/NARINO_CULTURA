@@ -61,3 +61,8 @@ en la release 1.8.8 junto con V-0021, o en la 1.8.9 si V-0021 ya salió.
   - e2e: 10 de 10, con uno nuevo de un pago rechazado.
 - **Pendiente, punto 1:** el panel de Wompi y las compras de prueba por medio, con su evidencia en `evidencias/v15/pagos/`. Espero el acceso que le pedí a Valery.
 - **Pendiente, en el teléfono:** comprobar que Android verifica el App Link. Necesita la web publicada con `assetlinks.json` y el APK instalado; lo pido antes de usar el teléfono.
+
+## C: punto 1 en pausa, por decisión de Valery (2026-12-01)
+- Valery decidió que por ahora los compradores paguen solo con tarjeta. Habilitar PSE, Nequi y botón Bancolombia en Wompi, y las compras de prueba por medio, quedan **pendientes, sin fecha**.
+- El código del PR #482 no depende de eso: las pruebas ya cubren cada medio y cada estado del webhook, así que con la tarjeta sola funciona igual.
+- La transferencia al artista (V-0023) tampoco depende de los medios de Wompi: el administrador le paga por fuera, al banco o al Nequi que registró en «Datos de pago».
