@@ -69,13 +69,13 @@ export default function NotificationsPage() {
 
       <div className="mx-auto max-w-2xl px-6 py-8">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <div role="tablist" aria-label="Filtrar notificaciones" className="flex gap-2">
+          {/* Filtros de la misma lista (no vistas distintas): botones que se activan, no pestañas */}
+          <div role="group" aria-label="Filtrar notificaciones" className="flex gap-2">
             {FILTERS.map(({ value, label }) => (
               <button
                 key={value}
                 type="button"
-                role="tab"
-                aria-selected={filter === value}
+                aria-pressed={filter === value}
                 onClick={() => setFilter(value)}
                 className={cn(
                   'rounded-tag px-4 py-1.5 font-body text-[13px] font-semibold transition-colors',
