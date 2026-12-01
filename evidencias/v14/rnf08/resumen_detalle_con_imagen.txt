@@ -1,0 +1,4 @@
+/artworks/<id>  n=3 rendimiento  76  accesibilidad 100  CLS 0.000  LCP 3.54 s  TBT 502 ms  FCP 2.14 s
+    corrida 1: 2026-12-01T02:35:52.869Z  rendimiento  76  LCP 3.54 s  CLS 0.000  TBT 502 ms  (lhr-1796092564003.json, Lighthouse 12.1.0)
+    corrida 2: 2026-12-01T02:36:08.121Z  rendimiento  81  LCP 3.40 s  CLS 0.000  TBT 319 ms  (lhr-1796092581266.json, Lighthouse 12.1.0)
+    corrida 3: 2026-12-01T02:36:24.558Z  rendimiento  72  LCP 3.72 s  CLS 0.000  TBT 535 ms  (lhr-1796092596305.json, Lighthouse 12.1.0)
