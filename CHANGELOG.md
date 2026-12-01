@@ -5,6 +5,20 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+## [1.8.5] — 2026-12-01
+
+Hotfix del backend: las fotos y afiches subidos desde la 1.8.4 no se veían. Sin migraciones.
+
+### Correcciones
+
+- **Imágenes subidas con la URL duplicada (404).** django-cloudinary-storage usa por defecto `MEDIA_URL` como
+  prefijo y pedía a Cloudinary la carpeta `https://res.cloudinary.com/<cloud>/musicians/profiles`. Cloudinary
+  guardó `https:/…` (una barra) en el identificador y la librería le volvió a anteponer el dominio, así que la web
+  mostraba `https://res.cloudinary.com/<cloud>/https:/res.cloudinary.com/…` y la imagen no cargaba. Ahora
+  `CLOUDINARY_STORAGE["PREFIX"]` es vacío: la carpeta es la ruta relativa y la URL es la estándar
+  (`image/upload/v1/<id>`), que también sirve los archivos subidos antes. Las imágenes que quedaron con la URL
+  duplicada hay que volver a subirlas.
+
 ## [1.8.4] — 2026-12-01
 
 Hotfix del backend: subir una foto con un nombre de archivo largo respondía 500. Una migración por app que solo
