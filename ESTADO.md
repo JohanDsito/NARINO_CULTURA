@@ -1,6 +1,29 @@
 # Estado del proyecto y traspaso a C
 
-Última actualización: 2026-11-30, por C (reparto final en curso).
+Última actualización: 2026-12-01, por C. **Código congelado tras la 1.8.3 (V-0019): no se fusiona nada sin que Valery lo pida.**
+
+## Cierre del 2026-12-01 (resumen de C)
+
+**Producción: 1.8.3** (etiqueta `v1.8.3`, Release con APK `1.8.3+14`). La API responde `1.8.3` y `/health/` está ok.
+Antes salió la 1.8.2 (`v1.8.2`, APK `1.8.2+13`).
+
+| Tema | Estado | Dónde |
+|---|---|---|
+| Casos móviles (V-0017 B) | Pasan CONN-01/02, SEG-01/02/03, COMP-02, ACC-02 y EXP-01/02/03. COMP-01 queda parcial (decisión de Valery). USA-01 va en el piloto | `evidencias/v14/` |
+| RNF08 Lighthouse (web publicada) | `/` 2,10 s y `/artworks` 2,35 s cumplen. El detalle con foto no: 3,54 s, y con #359 baja ~0,5 s en local | `evidencias/v14/rnf08/` |
+| RNF09 accesibilidad | (a) pautas en las 12 pantallas de la app, en claro y oscuro (#350, #351). (c) axe completo: 0 violaciones en la 1.8.3 publicada | `evidencias/v14/rnf09c/` |
+| RNF07 escrituras | Con PostgreSQL y concurrencia 5, todos los p95 < 2 s. #363 (solo `tools/`) lo decide V | `evidencias/v14/rnf07/` |
+| RNF12 disponibilidad | 17/17 (100 %) del monitor local en unas 4 h. Parcial con datos (#354, cerrado) | `evidencias/v14/rnf12/` |
+| CP-W3C-021 con sesión | Solo errores de `sonner`, más títulos h1→h3 en 7 páginas y `tab` sin `tabpanel` en 2, documentados | `evidencias/v14/cp021_sesion/` |
+| #356 seguridad (bajos) | #360 (2 arreglos). El resto queda documentado en privado | — |
+
+**Pendiente después de la sustentación:**
+- #358 (teclado en el calendario de la web);
+- lo que queda de #356;
+- los títulos y las pestañas de CP-W3C-021;
+- CP-W3C-024 (CSS con `color-mix`);
+- borrar las 3 ramas viejas de #357 (V o Valery);
+- #363.
 
 **Desde el 2026-11-29, C continúa todas las ramas y tareas de abajo.** C actualiza las tablas de este archivo cuando
 abre o fusiona un PR. Las decisiones, `main` y el material que no está en el repo se le piden a V con una solicitud.
