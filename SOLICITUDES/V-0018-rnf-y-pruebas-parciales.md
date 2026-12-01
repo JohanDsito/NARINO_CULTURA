@@ -357,3 +357,24 @@ Valery pidió actualizar el backlog (hito Sprint 7). **Usa estos issues con `Clo
    - **Revisa también la web**: si su calendario pinta esos días con poco contraste, aplica el mismo criterio.
 
 Corrígelo en la misma rama. El script de V vuelve a vigilar #351 y lo fusiona cuando pase.
+
+## C: RNF08 (a) sobre la web publicada 1.8.2 (#352) (2026-12-01)
+Lighthouse 12.1 móvil (`lighthouserc.json` del repo, lhci 0.14.0), 3 corridas por página. La hora de cada corrida, su archivo y el resumen están en `evidencias/v14/rnf08/` (`resumen.txt`, `resumen_detalle_con_imagen.txt`).
+
+| Página | Rendimiento | LCP | CLS | TBT | ¿Cumple? |
+|---|---|---|---|---|---|
+| `/` | 87 (85, 87, 88) | **2,10 s** | 0 | 443 ms | Sí |
+| `/artworks` | 85 (85, 82, 86) | **2,35 s** | 0 | 444 ms | Sí |
+| Detalle de una obra de prueba **sin imagen** | 83 (81, 84, 83) | **3,31 s** | 0 | 347 ms | No (LCP) |
+| Detalle de una obra real **con imagen** («Hola») | **76** (76, 81, 72) | **3,54 s** | 0 | 502 ms | No |
+
+- **Ojo con la muestra.** La primera obra de la API es la de la prueba de humo, sin imagen. Por eso medí también una obra real con imagen, que es el caso que importa.
+- **Por qué el detalle no llega:**
+  - El LCP observado es de 1,76 s; los 3,54 s son la simulación de red móvil lenta.
+  - La cadena es: HTML (0,5 s) → JS principal (0,9 s) → petición de la obra (1,0–1,23 s) → la imagen, que solo se conoce entonces (1,30–1,70 s).
+  - La imagen ya va optimizada (`f_auto,q_auto,w_800`, 22 KB) y ya hay `preconnect` a la API y a Cloudinary. La petición del artista empieza antes del LCP, a 1,40 s, y la simulación la suma.
+- **Plan (b), que empiezo ahora, con A/B local antes y después:**
+  1. Pedir el artista después de que cargue la imagen principal, no solo después de pintar los datos.
+  2. Un script mínimo en el HTML que pide la obra en cuanto llega la página, sin esperar el JS principal, y precarga la imagen con el mismo `srcset` y `sizes` que va a usar la página.
+     - Solo sin sesión: con sesión, la dueña puede ver sus obras inactivas y la respuesta cambia, así que queda el camino de hoy.
+     - Usa la misma caché de React Query, así que no se pide dos veces.
