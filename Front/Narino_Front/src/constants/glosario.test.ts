@@ -7,6 +7,7 @@ import {
   ARTWORK_STATUS,
   AUCTION_STATUS,
   ORDER_STATUS_LABELS,
+  PAYOUT_STATUS,
   PROFILE_TYPES,
   RECOMMENDATION_REASONS,
   ROLE_LABELS,
@@ -27,8 +28,8 @@ const filas = doc
 const porObjeto = (objeto: string) => filas.filter(([o]) => o === objeto)
 
 describe('glosario de estados (docs/GLOSARIO.md)', () => {
-  it('el documento trae los 23 valores', () => {
-    expect(filas).toHaveLength(23)
+  it('el documento trae los 26 valores', () => {
+    expect(filas).toHaveLength(26)
   })
 
   it('las obras usan la etiqueta y el plural del glosario', () => {
@@ -52,6 +53,14 @@ describe('glosario de estados (docs/GLOSARIO.md)', () => {
     expect(Object.keys(ORDER_STATUS_LABELS).sort()).toEqual(filasPedido.map(([, valor]) => valor).sort())
     for (const [, valor, etiqueta, plural] of filasPedido) {
       expect(ORDER_STATUS_LABELS[valor]).toMatchObject({ label: etiqueta, plural })
+    }
+  })
+
+  it('las liquidaciones usan la etiqueta y el plural del glosario', () => {
+    const filasLiquidacion = porObjeto('Liquidación')
+    expect(Object.keys(PAYOUT_STATUS).sort()).toEqual(filasLiquidacion.map(([, valor]) => valor).sort())
+    for (const [, valor, etiqueta, plural] of filasLiquidacion) {
+      expect(PAYOUT_STATUS[valor]).toMatchObject({ label: etiqueta, plural })
     }
   })
 

@@ -57,6 +57,8 @@ class NotificationModel {
       '/orders' => '/marketplace/purchases',
       // Un pago que no se completó devolvió las obras al carrito: el aviso lleva a pagarlas
       '/checkout' => '/marketplace/cart',
+      // «Te pagamos una venta» (#480)
+      '/dashboard/payouts' => '/profile/payouts',
       _ => null,
     };
   }

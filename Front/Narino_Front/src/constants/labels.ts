@@ -59,6 +59,13 @@ export const ORDER_STATUS_LABELS: Record<string, { label: string; plural: string
   REEMBOLSADO: { label: 'Reembolsado', plural: 'Reembolsados', color: 'bg-indigo-pale text-indigo' },
 }
 
+/** Estado de una liquidación al artista (`Payout.Status`, #480). */
+export const PAYOUT_STATUS: Record<string, { label: string; plural: string; color: string }> = {
+  PENDIENTE: { label: 'Pendiente', plural: 'Pendientes', color: 'bg-oro-pale text-oro' },
+  PAGADA: { label: 'Pagada', plural: 'Pagadas', color: 'bg-selva-pale text-selva' },
+  ANULADA: { label: 'Anulada', plural: 'Anuladas', color: 'bg-error/10 text-error' },
+}
+
 export const ORDER_TYPE_LABELS: Record<string, string> = {
   COMPRA_DIRECTA: 'Compra directa',
   SUBASTA: 'Subasta',

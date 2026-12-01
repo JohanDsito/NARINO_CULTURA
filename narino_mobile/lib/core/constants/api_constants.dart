@@ -81,6 +81,9 @@ abstract final class ApiConstants {
   // «Fotos y videos», el portafolio multimedia del artista (#70)
   static const String artistPortfolio = '/api/v1/artists/{slug}/portfolio/';
   static const String myPortfolio = '/api/v1/artists/me/portfolio/';
+  // Pagos a los artistas (#480)
+  static const String myPayouts = '/api/v1/payouts/me/';
+  static const String myPayoutAccount = '/api/v1/artists/me/payout-account/';
   static const String myPortfolioItem = '/api/v1/artists/me/portfolio/{id}/';
   static const String myPortfolioReorder = '/api/v1/artists/me/portfolio/reorder/';
   static const String musicianReviews = '/api/v1/musicians/{slug}/reviews/';

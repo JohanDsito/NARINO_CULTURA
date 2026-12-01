@@ -13,12 +13,13 @@ void main() {
     'Obra': Glosario.obra,
     'Subasta': Glosario.subasta,
     'Pedido': Glosario.pedido,
+    'Liquidación': Glosario.liquidacion,
     'Rol': Glosario.rol,
     'Recomendación': Glosario.recomendacion,
     'Perfil': Glosario.perfil,
   };
 
-  test('el documento trae las seis tablas y ninguna más', () {
+  test('el documento trae las siete tablas y ninguna más', () {
     expect(filas.map((f) => f['Objeto']).toSet(), tablas.keys.toSet());
   });
 
@@ -94,5 +95,10 @@ void main() {
     for (final texto in [Glosario.campoCodigo, Glosario.codigoObligatorio]) {
       expect(texto.toLowerCase(), isNot(contains('token')));
     }
+  });
+
+  test('una liquidación con un estado desconocido se muestra como pendiente', () {
+    expect(Glosario.liquidacionEtiqueta('PAGADA'), 'Pagada');
+    expect(Glosario.liquidacionEtiqueta('OTRO'), 'Pendiente');
   });
 }

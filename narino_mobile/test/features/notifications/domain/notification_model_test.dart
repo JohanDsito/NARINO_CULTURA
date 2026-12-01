@@ -107,6 +107,8 @@ void main() {
     expect(conUrl('/dashboard/sales').ruta, '/marketplace/sales');
     expect(conUrl('/orders').ruta, '/marketplace/purchases');
     expect(conUrl('/checkout').ruta, '/marketplace/cart');
+    // «Te pagamos una venta»
+    expect(conUrl('/dashboard/payouts').ruta, '/profile/payouts');
     // RF40: «Mantén tu perfil al día» lleva a editar el perfil del artista
     expect(conUrl('/dashboard/profile').ruta, '/profile/edit');
     expect(conUrl('/admin/dashboard').ruta, isNull);

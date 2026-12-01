@@ -1,4 +1,5 @@
 import {
+  Banknote,
   Bell,
   CalendarCheck,
   CalendarClock,
@@ -34,6 +35,7 @@ export const NOTIFICATION_TYPES = {
   AUCTION_CLOSED: { label: 'Subasta finalizada', icon: Gavel },
   AUCTION_PAYMENT_EXPIRED: { label: 'Plazo de pago vencido', icon: Clock },
   PAYMENT_WEBHOOK: { label: 'Pago', icon: CircleDollarSign },
+  PAYOUT_PAID: { label: 'Pago recibido', icon: Banknote },
   ORDER_RESERVATION_EXPIRED: { label: 'Reserva vencida', icon: ShoppingBag },
   EVENT_REGISTRATION: { label: 'Inscripción', icon: CalendarCheck },
   EVENT_REMINDER: { label: 'Recordatorio de evento', icon: CalendarClock },
