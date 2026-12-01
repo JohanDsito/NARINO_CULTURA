@@ -31,20 +31,29 @@ class GalleryHeader extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        GestureDetector(
-          onTap: onTap,
-          child: imagenes.isNotEmpty
-              ? AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 300),
-                  child: CachedNetworkImage(
-                    key: ValueKey(imagenes[imagenActiva]),
-                    imageUrl: imagenes[imagenActiva],
-                    fit: BoxFit.cover,
-                    placeholder: (_, __) => const ImagePlaceholder(),
-                    errorWidget: (_, __, ___) => const ImageError(),
-                  ),
-                )
-              : const ImageEmpty(),
+        // Para TalkBack es la imagen de la obra, no un botón sin nombre (MO-ACC-02). Verla en grande lo ofrece el
+        // botón de zoom, así que el toque de aquí no se repite en la accesibilidad.
+        Semantics(
+          image: imagenes.isNotEmpty,
+          label: imagenes.isNotEmpty
+              ? 'Imagen de «${artwork.titulo}»'
+              : '«${artwork.titulo}» no tiene imágenes',
+          excludeSemantics: true,
+          child: GestureDetector(
+            onTap: onTap,
+            child: imagenes.isNotEmpty
+                ? AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 300),
+                    child: CachedNetworkImage(
+                      key: ValueKey(imagenes[imagenActiva]),
+                      imageUrl: imagenes[imagenActiva],
+                      fit: BoxFit.cover,
+                      placeholder: (_, __) => const ImagePlaceholder(),
+                      errorWidget: (_, __, ___) => const ImageError(),
+                    ),
+                  )
+                : const ImageEmpty(),
+          ),
         ),
 
         // Gradiente superior e inferior
@@ -53,11 +62,7 @@ class GalleryHeader extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [
-                Color(0xCC000000),
-                Color(0x00000000),
-                Color(0xBB000000),
-              ],
+              colors: [Color(0xCC000000), Color(0x00000000), Color(0xBB000000)],
               stops: [0, 0.4, 1],
             ),
           ),
