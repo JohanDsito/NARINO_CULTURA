@@ -185,7 +185,7 @@ void main() {
       expect(notifier.llamadas, isEmpty);
     });
 
-    testWidgets('MO-EXP-02: un título de 500 caracteres se corta en 120',
+    testWidgets('MO-EXP-02: un título de 500 caracteres se corta en el límite del backend (255)',
         (tester) async {
       await abrir(tester);
       await tester.enterText(campo('Título'), 'Ñ' * 500);
@@ -195,7 +195,7 @@ void main() {
                 of: campo('Título'), matching: find.byType(TextField)))
             .controller!
             .text,
-        'Ñ' * 120,
+        'Ñ' * Limites.tituloObra,
       );
     });
 

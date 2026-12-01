@@ -372,7 +372,7 @@ void main() {
       await tester.enterText(find.byType(TextField), '10000000000');
       await tester.tap(find.text('Pujar'));
       await aucSettle(tester);
-      expect(find.text(r'Tu puja no puede pasar de $9.999.999.999.'),
+      expect(find.text(r'Tu puja no puede pasar de $9.999.999.999'),
           findsOneWidget);
       verifyNever(() =>
           repo.bid(auctionId: any(named: 'auctionId'), monto: any(named: 'monto')));

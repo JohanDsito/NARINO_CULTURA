@@ -183,7 +183,7 @@ void main() {
 
       await tester.enterText(campoPrecio(), '10000000000');
       await enviar(tester);
-      expect(find.text(r'El precio base no puede pasar de $9.999.999.999.'),
+      expect(find.text(r'El precio base no puede pasar de $9.999.999.999'),
           findsOneWidget);
       verifyNever(() => repo.createAuction(
             obraId: any(named: 'obraId'),

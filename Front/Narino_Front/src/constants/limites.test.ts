@@ -36,4 +36,10 @@ describe('límites de los campos, iguales en la web y la app', () => {
     expect(MONTO.maximo).toBe(10 ** 10 - 1)
     expect(MONTO.mensajePrecioObraMaximo).toContain('$9.999.999.999')
   })
+
+  it('los mensajes de monto van todos sin punto final, como el del mínimo', () => {
+    const mensajes = Object.entries(MONTO).filter(([clave]) => clave.startsWith('mensaje'))
+    expect(mensajes).toHaveLength(4)
+    for (const [clave, mensaje] of mensajes) expect(mensaje, clave).not.toMatch(/\.$/)
+  })
 })

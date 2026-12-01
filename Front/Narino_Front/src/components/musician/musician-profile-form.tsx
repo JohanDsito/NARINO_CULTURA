@@ -103,7 +103,7 @@ export function MusicianProfileForm({ profile, user }: MusicianProfileFormProps)
             <Label htmlFor="artisticName">Nombre artístico</Label>
             <Input
               id="artisticName"
-              maxLength={LARGO.nombreArtistico}
+              maxLength={LARGO.nombreMusico}
               value={form.artistic_name}
               onChange={(e) => updateField('artistic_name', e.target.value)}
             />
@@ -130,7 +130,7 @@ export function MusicianProfileForm({ profile, user }: MusicianProfileFormProps)
             <Label htmlFor="city">Ciudad</Label>
             <Input
               id="city"
-              maxLength={LARGO.municipio}
+              maxLength={LARGO.ciudadMusico}
               value={form.city}
               onChange={(e) => updateField('city', e.target.value)}
             />

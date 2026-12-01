@@ -3,6 +3,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { toast } from 'sonner'
 
 import { deleteArtwork, getArtworkById, getArtworkCategories, updateArtwork } from '@/api/artworks.api'
+import { LARGO } from '@/constants/limites'
 import ArtworkEditPage from '@/pages/artist/ArtworkEditPage'
 import { makeArtwork } from '@/test/fixtures'
 import { renderWithProviders } from '@/test/render'
@@ -76,6 +77,18 @@ describe('ArtworkEditPage', () => {
     expect(mockedUpdate.mock.calls[0][0]).toBe('art-1')
     expect(mockedUpdate.mock.calls[0][1]).toMatchObject({ title: 'Nuevo título', category: 1, price: 350000 })
     expect(screen.getByTestId('location')).toHaveTextContent('/dashboard/artworks')
+  })
+
+  it('MO-EXP-02: una descripción anterior más larga que el límite se guarda entera, sin recortes', async () => {
+    const larga = 'Ñ'.repeat(LARGO.descripcionObra + 300)
+    mockedGet.mockResolvedValue(makeArtwork({ description: larga }))
+    mockedUpdate.mockResolvedValue(makeArtwork())
+    renderPage()
+    fireEvent.change(await tituloCargado(), { target: { value: 'Nuevo título' } })
+    expect(screen.getByLabelText(/Descripción/)).toHaveValue(larga)
+    fireEvent.click(getButton('Guardar cambios'))
+    await waitFor(() => expect(mockedUpdate).toHaveBeenCalledOnce())
+    expect(mockedUpdate.mock.calls[0][1]).toMatchObject({ title: 'Nuevo título', description: larga })
   })
 
   it('sin categoría ni precio envía la categoría vacía como indefinida', async () => {

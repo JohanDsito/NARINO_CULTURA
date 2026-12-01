@@ -139,7 +139,7 @@ describe('AuctionRoomPage', () => {
     expect(input).toHaveAttribute('max', '9999999999')
     fireEvent.change(input, { target: { value: '10000000000' } })
     fireEvent.click(getButton(/Pujar/))
-    expect(toast.error).toHaveBeenCalledWith('Tu puja no puede pasar de $9.999.999.999.')
+    expect(toast.error).toHaveBeenCalledWith('Tu puja no puede pasar de $9.999.999.999')
     expect(mockedBid).not.toHaveBeenCalled()
     expect(input).toHaveValue(10000000000)
 

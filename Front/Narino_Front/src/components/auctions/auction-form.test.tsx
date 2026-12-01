@@ -39,7 +39,7 @@ describe('AuctionForm: validaciones antes de enviar', () => {
     [{ price: '' }, 'El precio base debe ser un número entero mayor que 0.'],
     [{ price: '0' }, 'El precio base debe ser un número entero mayor que 0.'],
     [{ price: '1500.5' }, 'El precio base debe ser un número entero mayor que 0.'],
-    [{ price: '10000000000' }, 'El precio base no puede pasar de $9.999.999.999.'],
+    [{ price: '10000000000' }, 'El precio base no puede pasar de $9.999.999.999'],
     [{ start: '' }, 'Elige cuándo empieza la subasta.'],
     [{ start: '2020-01-01T10:00' }, 'La subasta debe empezar en el futuro.'],
   ])('%o → %s', (values, message) => {
