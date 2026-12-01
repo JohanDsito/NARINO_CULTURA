@@ -1,6 +1,6 @@
 import uuid
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 
 from apps.artworks.models import Artwork
@@ -52,6 +52,11 @@ class InitiatePaymentRulesTests(TestCase):
         self.assertEqual(r.data["amount_in_cents"], 8000000)
         self.assertEqual(r.data["reference"], str(self.order.id))
         self.assertEqual(len(r.data["integrity_signature"]), 64)
+
+    @override_settings(FRONTEND_URL="https://narinocultura.uk/")
+    def test_returns_the_web_page_the_app_comes_back_to(self):
+        r = self.client.post(INITIATE_URL, {"order_id": str(self.order.id)}, format="json")
+        self.assertEqual(r.data["redirect_url"], f"https://narinocultura.uk/payment/pending/{self.order.id}")
 
 
 class WompiWebhookEdgeCaseTests(TestCase):

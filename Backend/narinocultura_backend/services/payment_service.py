@@ -70,6 +70,10 @@ class PaymentService:
             "amount_in_cents": amount_in_cents,
             "currency": currency,
             "integrity_signature": signature,
+            # La app pasa esta dirección como `redirect-url` de Wompi: es una página de la web que la app abre
+            # (App Link) para volver al resultado del pago. Va en la ruta y no en la consulta porque Wompi le
+            # agrega `?id=<transacción>` al volver.
+            "redirect_url": f"{settings.FRONTEND_URL.rstrip('/')}/payment/pending/{reference}",
         }
 
     @staticmethod
