@@ -5,6 +5,14 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+### Nuevo
+
+- **Notificaciones push en el celular.**
+  - Cada aviso de la bandeja (pagos, ventas, subastas, eventos…) llega también como notificación al celular de la persona.
+  - Al tocarla, la app abre lo mismo que el aviso de la bandeja y lo marca como leído. Con la app abierta, el aviso aparece abajo con «Ver».
+  - El celular se registra al iniciar sesión, si la persona da permiso, y se quita al cerrarla. Si la sesión expira o se borra la cuenta, también deja de recibir.
+  - Se usa Firebase Cloud Messaging. Sin su configuración el push queda apagado y todo sigue igual que antes (ver `narino_mobile/docs/PUBLICACION.md`).
+
 ### Correcciones
 
 - **Detalle de un evento: el afiche se ve entero.**
