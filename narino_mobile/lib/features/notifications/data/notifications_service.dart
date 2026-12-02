@@ -42,6 +42,14 @@ class NotificationsService {
     }
   }
 
+  /// Registra este celular para recibir los avisos como push.
+  Future<void> registrarCelular(String fid) =>
+      _dio.post(ApiConstants.notificationsDevices, data: {'fid': fid, 'platform': 'android'});
+
+  /// Deja de mandarle push a este celular (al cerrar sesión).
+  Future<void> quitarCelular(String fid) =>
+      _dio.delete(ApiConstants.notificationsDevices, data: {'fid': fid});
+
   Future<void> readAll() async {
     try {
       await _dio.post(ApiConstants.notificationsReadAll, data: {});
