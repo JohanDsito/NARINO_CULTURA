@@ -6,8 +6,9 @@ from django.db import transaction
 from django.db.models import Q, Sum
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 from rest_framework import generics, status
-from rest_framework.exceptions import APIException
+from rest_framework.exceptions import APIException, ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -22,6 +23,7 @@ from apps.payments.models import Transaction
 from apps.users.models import User
 from services.email_service import EmailService
 from services.notification_service import NotificationService
+from services.pilot_service import PilotService
 from utils.pagination import DefaultPagination
 from utils.permissions import IsAdmin
 
@@ -347,3 +349,21 @@ class ArtistEndorsementAPIView(APIView):
             # updated_at, que mide la actividad del artista para sus recordatorios (RF40)
             profile.save(update_fields=["is_endorsed", "endorsed_at"])
         return Response({"slug": profile.slug, "is_endorsed": profile.is_endorsed, "endorsed_at": profile.endorsed_at})
+
+
+class AdminPilotEvidenceAPIView(APIView):
+    """Consola de monitoreo de la prueba piloto: si la cuenta del participante cumplió el criterio de cada tarea
+    (T1 a T7) y a qué hora. `email` es el de su cuenta; `since` (ISO 8601), el inicio de la sesión."""
+
+    permission_classes = [IsAdmin]
+
+    def get(self, request):
+        email = request.query_params.get("email", "").strip()
+        if not email:
+            raise ValidationError({"email": "Escribe el correo de la cuenta del participante."})
+        since = None
+        if request.query_params.get("since"):
+            since = parse_datetime(request.query_params["since"])
+            if since is None:
+                raise ValidationError({"since": "Usa una fecha y hora ISO 8601, como 2026-12-02T09:30:00-05:00."})
+        return Response(PilotService.evidence_for(email=email, since=since))
