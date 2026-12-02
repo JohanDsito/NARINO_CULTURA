@@ -38,6 +38,9 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
   - **«Mis pagos»:** lo que falta por pagarle, lo ya pagado y cada liquidación, en la web y en la app.
   - **«Pagos a artistas»:** el administrador registra cada transferencia en la web, con su fecha y su referencia. El artista recibe el aviso «Te pagamos una venta» en la bandeja y por correo.
   - Las migraciones solo agregan tablas.
+- **Prueba piloto: monitoreo, cuestionario y formato automáticos.**
+  - **Consola «Monitoreo del piloto»** (`/admin/pilot`): cronómetro por tarea T1 a T7, resultado, errores, ayudas e incidentes. La plataforma confirma el criterio de éxito de cada tarea con los datos de la cuenta del participante (`admin/pilot/evidence/`).
+  - **Script de Google** (`docs/piloto/apps-script`): crea el cuestionario del participante y recibe el monitoreo. Con los dos, arma el formato del participante, lo envía en PDF para firmar y deja las filas listas para `Resultados_piloto.xlsx`.
 - **Todos los archivos que se suben se validan con la misma regla (#478).**
   - El formato se reconoce por los primeros bytes del archivo, no por la extensión. Cada campo tiene su tope y su mensaje:
 

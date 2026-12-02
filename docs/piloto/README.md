@@ -25,6 +25,17 @@ Revisado el 2026-11-30, con producción en la **1.8.0**.
 | `Resultados_piloto.xlsx` | Registro y cálculo (SUS, medias, tasas y metas). Tiene una hoja nueva, **«Cliente y comparativa»**, para las Tablas 39, 40 y 41 |
 
 
+## Monitoreo, cuestionario y formato automáticos
+
+Además del papel, el piloto se puede llevar en digital y con más precisión:
+- **Consola «Monitoreo del piloto»** (web, `/admin/pilot`, con la cuenta de administración):
+  - cronómetro por tarea, resultado S/A/N, errores, ayudas, notas e incidentes;
+  - **Verificar en la plataforma:** confirma con los datos reales de la cuenta del participante si cumplió el criterio de cada tarea de la Tabla 38, y a qué hora.
+- **Cuestionario de Google** para el participante: consentimiento, perfil, comparativa de tiempos, SUS y utilidad.
+- **Formato del participante automático:** con el monitoreo y el cuestionario del mismo código, se arma solo, se guarda en PDF y le llega al participante por correo para firmarlo. Además, las filas de `Registro`, `Cliente y comparativa` e `Incidentes` quedan listas para pegar en `Resultados_piloto.xlsx`.
+
+La instalación y el paso a paso están en [`apps-script/README.md`](apps-script/README.md).
+
 ## 1. Antes del día (preparación, unas 2 horas)
 
 **Wompi: confirmado en modo de pruebas.** Valery lo verificó el 30-nov: `WOMPI_PUBLIC_KEY` de producción empieza con

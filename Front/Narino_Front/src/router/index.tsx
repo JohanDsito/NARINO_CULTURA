@@ -368,6 +368,12 @@ export const routes: RouteObject[] = [
               <ProtectedRoute allowedRoles={[ROLE.admin]}>{pagina}</ProtectedRoute>
             )),
           },
+          {
+            path: 'admin/pilot',
+            lazy: ruta(() => import('@/pages/admin/AdminPilotPage'), (pagina) => (
+              <ProtectedRoute allowedRoles={[ROLE.admin]}>{pagina}</ProtectedRoute>
+            )),
+          },
 
           // ── 404 ───────────────────────────────────────────────────────────
           { path: '*', lazy: ruta(() => import('@/pages/not-found/NotFoundPage')) },
