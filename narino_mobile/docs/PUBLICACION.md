@@ -22,6 +22,18 @@ La app se firma con una **llave de subida** propia: `upload-keystore.jks`, con e
 
 Para firmar desde otro equipo: copiar el `.jks` y crear `android/key.properties` con la ruta nueva.
 
+## 1.1. Notificaciones push (Firebase)
+
+Los avisos llegan al celular con Firebase Cloud Messaging. Hay dos piezas, y **ninguna se sube a GitHub**:
+
+- **`android/app/google-services.json`:** la configuración de la app Android del proyecto de Firebase (Configuración del
+  proyecto → Tus apps → `uk.narinocultura.app`). Se copia a esa carpeta antes de compilar; está en `android/.gitignore`.
+  - Sin ese archivo, como pasa en el CI, la app compila igual y el push queda apagado: los avisos siguen en la bandeja.
+  - Para comprobar que entró en el APK: al compilar, Gradle corre la tarea `processReleaseGoogleServices`.
+- **La cuenta de servicio** (Configuración del proyecto → Cuentas de servicio → Generar nueva clave privada): el
+  contenido del `.json` va en la variable `FIREBASE_CREDENTIALS_JSON` de Railway, en el servicio **web** y en el
+  **worker**. Sin ella el backend no envía push.
+
 ## 2. Compilar
 
 Desde `narino_mobile/`:
