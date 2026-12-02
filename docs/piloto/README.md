@@ -1,4 +1,4 @@
-# Prueba piloto con usuarios: guía completa (al día con la versión 1.8.0)
+# Prueba piloto con usuarios: guía completa (al día con la versión 1.9.0)
 
 Es el objetivo específico 4 del trabajo de grado y sigue el método del **Apéndice C**:
 - las tareas T1 a T7 de la **Tabla 38**;
@@ -11,7 +11,7 @@ Metas de la hipótesis (Tabla 32):
 - **SUS medio de 70 o más**;
 - **la mayoría** considera útil la plataforma.
 
-Revisado el 2026-11-30, con producción en la **1.8.0**.
+Revisado el 2026-12-02, con producción en la **1.9.0**.
 
 > **Para quien conduce el piloto (Johan):** esta carpeta tiene todo para hacerlo. Lee esta guía completa antes de
 > empezar, haz el ensayo general (sección 1) y, al terminar, entrégale a Valery lo de la sección 5.
@@ -28,7 +28,7 @@ Revisado el 2026-11-30, con producción en la **1.8.0**.
 ## Monitoreo, cuestionario y formato automáticos
 
 Además del papel, el piloto se puede llevar en digital y con más precisión:
-- **Consola «Monitoreo del piloto»** (web, `/admin/pilot`, con la cuenta de administración):
+- **Consola «Monitoreo del piloto»** (web, `https://narinocultura.uk/admin/pilot`, con la cuenta de administración):
   - cronómetro por tarea, resultado S/A/N, errores, ayudas, notas e incidentes;
   - **Verificar en la plataforma:** confirma con los datos reales de la cuenta del participante si cumplió el criterio de cada tarea de la Tabla 38, y a qué hora.
 - **Cuestionario de Google** para el participante: consentimiento, perfil, comparativa de tiempos, SUS y utilidad.
@@ -47,13 +47,13 @@ criterio de la Tabla 38. No se cobra dinero real.
 
 **Confirmar:**
 - [ ] Abrir `https://narinocultura-production.up.railway.app/health/`: tiene que decir `"status": "ok"`.
-- [ ] En `https://narinocultura-production.up.railway.app/api/schema/?format=json` debe aparecer `"version": "1.8.0"`.
+- [ ] En `https://narinocultura-production.up.railway.app/api/schema/?format=json` debe aparecer `"version": "1.9.0"`.
 
 **App y web:**
-- [ ] Instalar la app en el celular o los celulares de la sesión. Se descarga desde `https://narinocultura.up.railway.app/app`
-  con el botón «Descargar APK», que baja la Release v1.8.0. Android 7.0 o superior.
+- [ ] Instalar la app en el celular o los celulares de la sesión. Se descarga desde `https://narinocultura.uk/app`
+  con el botón «Descargar APK», que baja la Release v1.9.0. Android 7.0 o superior.
   - Si el celular la bloquea, hay que permitir «instalar apps de origen desconocido» para el navegador.
-- [ ] Probar la web en un computador: `https://narinocultura.up.railway.app`.
+- [ ] Probar la web en un computador: `https://narinocultura.uk`.
 - [ ] Decidir el cliente de cada participante. Lo ideal es la **app**, porque es la que se evaluó en móvil. La web
   también vale; en ese caso se marca en el formato.
 
@@ -114,7 +114,7 @@ Cada sesión dura unos **40 minutos**. Hay un mensaje modelo para invitar en la 
    - anota qué orden de la T5 se pagó con la tarjeta de prueba, para no confundirla con una venta real;
    - cierra la sesión de la app.
 
-**Avisos de la 1.8.0:**
+**Avisos de la versión actual:**
 - El login y el registro aceptan **20 intentos por minuto por red**. Con todo el grupo en la misma Wi-Fi, conviene
   escalonar un poco los registros.
 - Si alguien olvida la clave, «¿Olvidaste tu contraseña?» manda un **código** al correo. Funciona desde la 1.5.0.
