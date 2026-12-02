@@ -1,7 +1,7 @@
 name: narino_cultura
 description: Plataforma digital para el ecosistema artístico de Nariño
 publish_to: 'none'
-version: 1.8.7+18
+version: 1.9.0+19
 
 environment:
   sdk: '>=3.0.0 <4.0.0'

@@ -5,6 +5,13 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+## [1.9.0] — 2026-12-02
+
+Pagos a los artistas, la consola de monitoreo de la prueba piloto y una sola regla para validar todo lo que se sube.
+Un pago fallido devuelve las obras al carrito, y la app muestra el resultado al volver de Wompi. Es versión menor:
+trae funcionalidades nuevas sin romper la API. Las tres migraciones agregan tablas (datos de pago y liquidaciones) o
+cambian el tipo del campo del avatar, sin tocar datos.
+
 ### Correcciones
 
 - **Pago fallido o vencido: las obras vuelven al carrito (#479).**
@@ -17,14 +24,14 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
   - **Sin el enlace:** se escribe en «Código del correo», sin autocompletar.
   - **Textos:** ningún mensaje visible dice «token». El enlace vencido es «El enlace o el código no es válido o ya venció. Pide uno nuevo.»; la verificación sin código, «No se encontró el enlace de verificación.». Los textos están en `docs/GLOSARIO.md`, con pruebas en el backend, la web y la app.
   - **Referrer-Policy:** la web declara `strict-origin-when-cross-origin`, así que la dirección completa no viaja a otros sitios.
-- **App: al cerrar sesión y entrar con otra cuenta, la app ya no se queda con datos calculados sin sesión.**
+- **App: al cerrar sesión y entrar con otra cuenta, la app ya no se queda con datos calculados sin sesión (#487).**
   - El rol quedaba vacío: a un comprador se le pedía la disciplina como si fuera artista al editar su perfil.
   - Los avisos decían «Tu sesión expiró» recién iniciada la sesión.
   - Al iniciar sesión se descartan esos datos, y la bandeja de avisos se pide cada vez que se abre la pantalla.
-- **App: la prueba de publicar una obra ya no depende de la carga del equipo.**
+- **App: la prueba de publicar una obra ya no depende de la carga del equipo (#489).**
   - Esperaba 300 ms de reloj real a que se leyera la foto del disco, y con el equipo ocupado fallaba sin que hubiera un error.
   - La parte del formulario con la foto ahora se arma en un provider (`archivoParaSubirProvider`), como su lectura. Las pruebas lo cambian por bytes en memoria y ya no esperan.
-- **Iniciar sesión guarda el último acceso.** El inicio de sesión no llenaba `last_login`, aunque `SIMPLE_JWT` pide `UPDATE_LAST_LOGIN`. El panel de administración no mostraba el último acceso, y el piloto no podía confirmar la tarea T1.
+- **Iniciar sesión guarda el último acceso (#486).** El inicio de sesión no llenaba `last_login`, aunque `SIMPLE_JWT` pide `UPDATE_LAST_LOGIN`. El panel de administración no mostraba el último acceso, y el piloto no podía confirmar la tarea T1.
 
 ### Mejoras
 
@@ -39,7 +46,7 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
   - **«Mis pagos»:** lo que falta por pagarle, lo ya pagado y cada liquidación, en la web y en la app.
   - **«Pagos a artistas»:** el administrador registra cada transferencia en la web, con su fecha y su referencia. El artista recibe el aviso «Te pagamos una venta» en la bandeja y por correo.
   - Las migraciones solo agregan tablas.
-- **Prueba piloto: monitoreo, cuestionario y formato automáticos.**
+- **Prueba piloto: monitoreo, cuestionario y formato automáticos (#486).**
   - **Consola «Monitoreo del piloto»** (`/admin/pilot`): cronómetro por tarea T1 a T7, resultado, errores, ayudas e incidentes. La plataforma confirma el criterio de éxito de cada tarea con los datos de la cuenta del participante (`admin/pilot/evidence/`).
   - **Script de Google** (`docs/piloto/apps-script`): crea el cuestionario del participante y recibe el monitoreo. Con los dos, arma el formato del participante, lo envía en PDF para firmar y deja las filas listas para `Resultados_piloto.xlsx`.
   - La consola avisa cuando una tarea pasa del tiempo máximo o de dos ayudas sin estar marcada N.
