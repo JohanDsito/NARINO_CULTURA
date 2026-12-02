@@ -148,12 +148,15 @@ Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
     - La API responde 1.9.0, y `/health/` da ok en base de datos y caché.
     - Los endpoints de pagos, datos de pago y evidencia del piloto dan 401 sin sesión: las migraciones corrieron.
     - La web trae `/admin/pilot` y `/admin/payouts`, y `assetlinks.json` responde 200.
-  - **Back-merge #491 (`main → develop`):** las comprobaciones de Actions pasan, pero falla el estado de Railway
-    `considerate-enchantment`, el de siempre. Queda abierto hasta que la persona decida cómo fusionarlo.
-  - **Falta:**
-    - subir en producción una foto válida (200) y un archivo falso con extensión `.jpg` (400). Necesita una cuenta
-      de producción, que se le pidió a la persona;
-    - el regreso desde Wompi por App Link, en el celular de Valery, pidiéndolo antes.
+  - **Back-merge #491 (`main → develop`):** fusionado (`00448c15`) con el permiso de la persona. Falló solo el estado
+    de Railway `considerate-enchantment`, el de siempre.
+  - **Celular de Valery, con la 1.9.0 instalada encima de la 1.8.7:**
+    - El App Link quedó `verified` en `narinocultura.uk`, `www.narinocultura.uk` y `narinocultura.up.railway.app`.
+    - `https://narinocultura.uk/payment/pending/<orden>` abre la app directamente, sin el navegador.
+    - **Hueco encontrado:** sin sesión, el enlace lleva al login y, al entrar, la app va a `/home` y pierde el
+      destino. Quien paga ya tiene la sesión abierta, así que casi no pasa. Se arregla con su prueba.
+  - **Falta:** subir en producción una foto válida (200) y un archivo falso con extensión `.jpg` (400). Las dos
+    claves que dio la persona dan «Credenciales inválidas.», así que no se intentó más, para no bloquear la cuenta.
 - 2026-12-02, **validación en el celular de Valery (app de prueba contra un backend local).**
   - Pasan: restablecer la clave (#484); datos de pago con Nequi y «Mis pagos» enmascarado (#485); pago rechazado que
     vuelve al carrito, con su aviso (#482); subir un GIF como foto de perfil (#481): el selector lo convierte a JPEG y el
