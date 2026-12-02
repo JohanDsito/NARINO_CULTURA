@@ -145,6 +145,30 @@ void main() {
       expect(repo.guardados, isEmpty);
     });
 
+    // Lo que se vio en el celular: el error se montaba en la etiqueta del campo siguiente, el del documento se
+    // cortaba, los errores seguían después de corregir y el del banco pasaba al celular de Nequi.
+    testWidgets('los errores no se montan, caben, se van al corregir y no pasan de un campo a otro', (tester) async {
+      await abrir(tester, PayoutAccountScreen(key: UniqueKey()));
+      await guardar(tester);
+      final etiquetaSiguiente = tester.getTopLeft(find.text('Tipo de documento')).dy;
+      expect(tester.getBottomLeft(find.text('Escribe el nombre del titular.')).dy, lessThan(etiquetaSiguiente));
+      final documento = tester.widget<TextField>(
+          find.descendant(of: campo('Número de documento'), matching: find.byType(TextField)));
+      expect(documento.decoration!.errorMaxLines, 2);
+
+      await tester.enterText(campo('Titular'), 'Ana Barniz');
+      await tester.pumpAndSettle();
+      expect(find.text('Escribe el nombre del titular.'), findsNothing);
+      expect(find.text('Escribe el banco.'), findsOneWidget, reason: 'los demás siguen marcados hasta corregirlos');
+
+      await elegir(tester, 'Cuenta bancaria', 'Nequi');
+      expect(find.text('Escribe el banco.'), findsNothing);
+      expect(find.textContaining('Escribe el celular de Nequi'), findsNothing, reason: 'aún no lo ha tocado');
+      await tester.enterText(campo('Celular de Nequi'), '300');
+      await tester.pumpAndSettle();
+      expect(find.text('Escribe el celular de Nequi: 10 dígitos, empieza por 3.'), findsOneWidget);
+    });
+
     testWidgets('con sus datos guardados, los cambia a Nequi y vuelve', (tester) async {
       repo.datos = DatosDePagoModel.fromJson(bancoJson);
       await abrir(tester, PayoutAccountScreen(key: UniqueKey()));
