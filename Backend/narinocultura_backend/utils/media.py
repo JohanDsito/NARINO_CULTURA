@@ -1,10 +1,13 @@
 import posixpath
 import re
+from collections.abc import Callable
+from dataclasses import dataclass
 from urllib.parse import unquote, urljoin, urlparse, urlsplit, urlunsplit
 from uuid import uuid4
 
 from django.conf import settings
 from django.utils.deconstruct import deconstructible
+from rest_framework import serializers
 
 
 def artwork_image_url(artwork, request=None) -> str:
@@ -55,6 +58,110 @@ def sniff_video_type(data: bytes) -> str | None:
         if brand in _MP4_BRANDS:
             return "video/mp4"
     return None
+
+
+def _is_mp3_frame(data: bytes) -> bool:
+    """Cabecera de un cuadro MPEG de capa III: 11 bits de sincronía, versión y capa válidas, y una tasa de bits y una
+    frecuencia que existen. Revisar las cuatro partes evita tomar por MP3 cualquier archivo que empiece por 0xFF."""
+    if len(data) < 4 or data[0] != 0xFF or data[1] & 0xE0 != 0xE0:
+        return False
+    version, layer = (data[1] >> 3) & 0b11, (data[1] >> 1) & 0b11
+    bitrate, frequency = data[2] >> 4, (data[2] >> 2) & 0b11
+    return version != 0b01 and layer == 0b01 and bitrate != 0b1111 and frequency != 0b11
+
+
+def sniff_audio_type(data: bytes) -> str | None:
+    """Tipo real del audio según sus primeros bytes: MP3 (etiqueta ID3 o cuadro MPEG), M4A/AAC (`ftyp` con la marca
+    `M4A `), OGG o WAV. Como `sniff_image_type`, no se confía en la extensión ni en el Content-Type del cliente."""
+    if data.startswith(b"ID3") or _is_mp3_frame(data):
+        return "audio/mpeg"
+    if data[4:8] == b"ftyp" and data[8:12] == b"M4A ":
+        return "audio/mp4"
+    if data.startswith(b"OggS"):
+        return "audio/ogg"
+    if data[:4] == b"RIFF" and data[8:12] == b"WAVE":
+        return "audio/wav"
+    return None
+
+
+MB = 1024 * 1024
+# Bytes del comienzo del archivo que bastan para reconocer cualquiera de los formatos de arriba
+SNIFF_BYTES = 16
+
+
+@dataclass(frozen=True)
+class MediaKind:
+    """Una clase de archivo: cómo se reconoce por sus bytes y qué formatos se nombran en los mensajes."""
+
+    sniff: Callable[[bytes], str | None]
+    formats: str
+
+
+IMAGE = MediaKind(sniff_image_type, "JPEG, PNG, WebP o HEIC")
+VIDEO = MediaKind(sniff_video_type, "MP4, MOV o WebM")
+AUDIO = MediaKind(sniff_audio_type, "MP3, M4A, OGG o WAV")
+
+
+@dataclass(frozen=True)
+class UploadRule:
+    """Lo que admite un campo de subida: la clase de archivo, el tope en MB y cómo se nombra en los mensajes.
+
+    Se puede usar como validador de un campo de DRF (`validators=[IMAGE_UPLOAD]`); `check_upload` es el que decide.
+    """
+
+    kind: MediaKind
+    max_mb: int
+    subject: str
+    wrong_type: str = ""
+
+    @property
+    def max_bytes(self) -> int:
+        return self.max_mb * MB
+
+    @property
+    def too_big_message(self) -> str:
+        return f"{self.subject} no puede pesar más de {self.max_mb} MB."
+
+    @property
+    def wrong_type_message(self) -> str:
+        return self.wrong_type or f"{self.subject} debe ser {self.kind.formats}."
+
+    def __call__(self, upload) -> None:
+        check_upload(upload, self)
+
+
+def check_upload(upload, *rules: UploadRule, wrong_type: str = "") -> tuple[UploadRule, str]:
+    """Valida un archivo subido contra las reglas de su campo y devuelve la regla que cumple y su tipo real.
+
+    - El tipo se reconoce por los primeros bytes; gana la primera regla cuya clase lo reconozca.
+    - Con una sola regla, el tope no depende del tipo: un archivo que lo pasa se rechaza por el peso antes de leerlo.
+    - Con varias (el portafolio admite imágenes y videos), primero se reconoce el tipo y después se aplica su tope.
+
+    El archivo queda al principio, listo para guardarse o leerse completo.
+    """
+    if len(rules) == 1 and upload.size > rules[0].max_bytes:
+        raise serializers.ValidationError(rules[0].too_big_message)
+    head = upload.read(SNIFF_BYTES)
+    upload.seek(0)
+    for rule in rules:
+        mime_type = rule.kind.sniff(head)
+        if mime_type:
+            break
+    else:
+        raise serializers.ValidationError(wrong_type or rules[0].wrong_type_message)
+    if upload.size > rule.max_bytes:
+        raise serializers.ValidationError(rule.too_big_message)
+    return rule, mime_type
+
+
+# Reglas de cada campo. Los topes y los mensajes son los mismos que muestran la web (`limites.ts`) y la app
+# (`limites.dart`) antes de subir.
+IMAGE_UPLOAD = UploadRule(IMAGE, 10, "La imagen")
+THUMBNAIL_UPLOAD = UploadRule(IMAGE, 5, "La imagen")
+AUDIO_UPLOAD = UploadRule(AUDIO, 20, "El audio")
+VIDEO_UPLOAD = UploadRule(VIDEO, 50, "El video")
+FLYER_UPLOAD = UploadRule(IMAGE, 5, "El afiche", wrong_type=f"El afiche debe ser una imagen {IMAGE.formats}.")
+PORTFOLIO_WRONG_TYPE = f"El archivo debe ser una imagen ({IMAGE.formats}) o un video ({VIDEO.formats})."
 
 
 def stored_file_url(file) -> str:

@@ -256,4 +256,12 @@ void main() {
     expect(invalidados, contains(authProvider));
     expect(invalidados.length, greaterThan(10));
   });
+
+  test('refreshUserData invalida los datos del usuario pero no la sesión', () {
+    final invalidados = <ProviderOrFamily>[];
+    refreshUserData(invalidados.add);
+    expect(invalidados, userDataProviders);
+    expect(invalidados, isNot(contains(authProvider)));
+    expect(userScopedProviders, [authProvider, ...invalidados]);
+  });
 }

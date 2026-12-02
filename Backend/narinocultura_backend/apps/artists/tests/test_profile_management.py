@@ -11,7 +11,7 @@ URL = "/api/v1/artists/"
 
 
 def upload(name="perfil.jpg"):
-    return SimpleUploadedFile(name, b"contenido-de-imagen", content_type="image/jpeg")
+    return SimpleUploadedFile(name, b"\xff\xd8\xff\xe0contenido-de-imagen", content_type="image/jpeg")
 
 
 class ArtistProfileCreateTests(APITestCase):

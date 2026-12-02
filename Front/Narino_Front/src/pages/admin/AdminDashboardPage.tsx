@@ -3,7 +3,9 @@ import { useQuery } from '@tanstack/react-query'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
 import {
+  Banknote,
   Bell,
+  ClipboardCheck,
   AlertCircle,
   CalendarClock,
   CheckCircle2,
@@ -318,7 +320,9 @@ export default function AdminDashboardPage() {
                   { to: '/admin/events', icon: CalendarClock, label: 'Aprobar eventos', color: 'text-oro', badge: pendingEvents.length },
                   { to: '/admin/auctions', icon: Gavel, label: 'Aprobar subastas', color: 'text-tierra' },
                   { to: '/admin/transactions', icon: Receipt, label: 'Ver transacciones', color: 'text-selva' },
+                  { to: '/admin/payouts', icon: Banknote, label: 'Pagos a artistas', color: 'text-selva' },
                   { to: '/admin/notifications', icon: Bell, label: 'Registro de avisos', color: 'text-azul' },
+                  { to: '/admin/pilot', icon: ClipboardCheck, label: 'Monitoreo del piloto', color: 'text-magenta' },
                 ].map(({ to, icon: Icon, label, color, badge }) => (
                   <Link
                     key={to}

@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 
 from apps.marketplace.models import Order
@@ -30,3 +31,42 @@ class Transaction(TimeStampedUUIDModel):
     def __str__(self):
         return f"Transaction({self.id}) - {self.status}"
 
+
+
+class Payout(TimeStampedUUIDModel):
+    """Liquidación (#480): lo que la plataforma le debe a un artista por una orden pagada, y cuándo se le pagó.
+
+    El comprador le paga todo a la cuenta de comercio de Wompi; la plataforma le transfiere a cada artista lo suyo
+    fuera de Wompi y lo registra aquí. Se crea al aprobarse el pago (compra directa u orden de subasta), una por
+    artista y orden: un webhook repetido no la duplica. Si el pago se anula después, la pendiente queda ANULADA."""
+
+    class Status(models.TextChoices):
+        PENDIENTE = "PENDIENTE", "Pendiente"
+        PAGADA = "PAGADA", "Pagada"
+        ANULADA = "ANULADA", "Anulada"
+
+    # Si el artista elimina su cuenta, la liquidación se conserva (soporte contable) con la copia de su nombre
+    artist = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="payouts"
+    )
+    artist_name = models.CharField(max_length=255, blank=True)
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="payouts")
+    gross_amount = models.DecimalField(max_digits=12, decimal_places=2)
+    commission_percent = models.DecimalField(max_digits=5, decimal_places=2)
+    commission_amount = models.DecimalField(max_digits=12, decimal_places=2)
+    net_amount = models.DecimalField(max_digits=12, decimal_places=2)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDIENTE)
+    paid_at = models.DateField(null=True, blank=True)
+    transfer_reference = models.CharField(max_length=120, blank=True)
+    registered_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    registered_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [models.UniqueConstraint(fields=["artist", "order"], name="payout_unico_por_artista_y_orden")]
+        indexes = [models.Index(fields=["status", "created_at"])]
+
+    def __str__(self):
+        return f"{self.artist_name} · {self.order_id} · {self.status}"

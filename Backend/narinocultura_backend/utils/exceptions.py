@@ -41,3 +41,11 @@ class LeadingBidError(AuctionInProgressError):
         "La cuenta tiene la puja más alta en una subasta activa: se podrá eliminar cuando la subasta cierre."
     )
     default_code = "leading_bid"
+
+
+class PayoutStateError(APIException):
+    """La liquidación ya no se puede marcar como pagada (ya lo está, o está anulada)."""
+
+    status_code = 409
+    default_detail = "La liquidación no se puede marcar como pagada."
+    default_code = "payout_state"

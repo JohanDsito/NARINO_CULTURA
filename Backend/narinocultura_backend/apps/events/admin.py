@@ -1,10 +1,13 @@
 from django.contrib import admin
 
 from apps.events.models import Event, EventRegistration
+from utils.admin import UploadRulesAdminMixin
+from utils.media import FLYER_UPLOAD
 
 
 @admin.register(Event)
-class EventAdmin(admin.ModelAdmin):
+class EventAdmin(UploadRulesAdminMixin, admin.ModelAdmin):
+    upload_rules = {"flyer": FLYER_UPLOAD}
     list_display = ("title", "event_type", "start_date", "end_date", "is_published")
     search_fields = ("title", "location")
     list_filter = ("event_type", "is_published")

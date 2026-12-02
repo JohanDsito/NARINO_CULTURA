@@ -11,6 +11,7 @@ describe('Páginas de resultado de pago', () => {
   it('rechazado: ofrece reintentar en el checkout y volver al catálogo', () => {
     renderWithProviders(<PaymentDeclinedPage />)
     expect(screen.getByRole('heading', { name: 'Pago rechazado' })).toBeInTheDocument()
+    expect(screen.getByText(/Las obras que siguen disponibles volvieron a tu carrito/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Intentar de nuevo' })).toHaveAttribute('href', ROUTES.CHECKOUT)
     expect(screen.getByRole('link', { name: 'Volver al catálogo' })).toHaveAttribute('href', ROUTES.ARTWORKS)
   })

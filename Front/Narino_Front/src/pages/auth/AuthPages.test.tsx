@@ -12,7 +12,9 @@ vi.mock('@/components/auth/login-form', () => ({ LoginForm: () => <div>formulari
 vi.mock('@/components/auth/register-form', () => ({ RegisterForm: () => <div>formulario-registro</div> }))
 vi.mock('@/components/auth/forgot-password-form', () => ({ ForgotPasswordForm: () => <div>formulario-olvido</div> }))
 vi.mock('@/components/auth/reset-password-form', () => ({
-  ResetPasswordForm: ({ initialToken }: { initialToken?: string }) => <div>formulario-reset:{String(initialToken)}</div>,
+  ResetPasswordForm: ({ codigoDelEnlace }: { codigoDelEnlace?: string }) => (
+    <div>formulario-reset:{String(codigoDelEnlace)}</div>
+  ),
 }))
 
 describe('Páginas de autenticación', () => {
@@ -38,15 +40,28 @@ describe('Páginas de autenticación', () => {
     expect(screen.getByRole('link', { name: 'Volver a login' })).toHaveAttribute('href', '/login')
   })
 
-  it('restablecer: pasa el token de la URL al formulario', () => {
+  it('restablecer con el enlace del correo: guarda el código, lo quita de la dirección y pide solo la contraseña', () => {
     renderWithProviders(<ResetPasswordPage />, { route: '/reset-password?token=abc123' })
+    expect(screen.getByRole('heading', { level: 1, name: 'Define tu nueva contraseña' })).toBeInTheDocument()
     expect(screen.getByText('formulario-reset:abc123')).toBeInTheDocument()
+    // La dirección queda sin el código, y el formulario lo conserva
+    expect(screen.getByTestId('location')).toHaveTextContent(/^\/reset-password$/)
     expect(screen.getByRole('link', { name: 'Volver a login' })).toHaveAttribute('href', '/login')
   })
 
-  it('restablecer sin token: el formulario recibe undefined', () => {
+  it('restablecer sin enlace: la persona escribe el código del correo', () => {
     renderWithProviders(<ResetPasswordPage />, { route: '/reset-password' })
+    expect(screen.getByRole('heading', { level: 1, name: 'Restablecer contraseña' })).toBeInTheDocument()
+    expect(screen.getByText('Escribe el código que te llegó al correo y define tu nueva contraseña.')).toBeInTheDocument()
     expect(screen.getByText('formulario-reset:undefined')).toBeInTheDocument()
+  })
+
+  it('ninguna de las dos formas dice «token»', () => {
+    for (const route of ['/reset-password?token=abc123', '/reset-password']) {
+      const { unmount } = renderWithProviders(<ResetPasswordPage />, { route })
+      expect(document.body.textContent).not.toMatch(/token/i)
+      unmount()
+    }
   })
 
   it('no encontrada: ofrece ir al inicio o iniciar sesión', () => {

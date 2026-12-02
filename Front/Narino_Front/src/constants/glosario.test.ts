@@ -7,12 +7,14 @@ import {
   ARTWORK_STATUS,
   AUCTION_STATUS,
   ORDER_STATUS_LABELS,
+  PAYOUT_STATUS,
   PROFILE_TYPES,
   RECOMMENDATION_REASONS,
   ROLE_LABELS,
   profileType,
   recommendationReason,
 } from '@/constants/labels'
+import { TEXTOS_CUENTA } from '@/constants/textos-cuenta'
 import { normalizeUserRole } from '@/types'
 
 // docs/GLOSARIO.md es la fuente de las etiquetas: la web y la app tienen una prueba que lo verifica.
@@ -26,8 +28,8 @@ const filas = doc
 const porObjeto = (objeto: string) => filas.filter(([o]) => o === objeto)
 
 describe('glosario de estados (docs/GLOSARIO.md)', () => {
-  it('el documento trae los 23 valores', () => {
-    expect(filas).toHaveLength(23)
+  it('el documento trae los 26 valores', () => {
+    expect(filas).toHaveLength(26)
   })
 
   it('las obras usan la etiqueta y el plural del glosario', () => {
@@ -51,6 +53,14 @@ describe('glosario de estados (docs/GLOSARIO.md)', () => {
     expect(Object.keys(ORDER_STATUS_LABELS).sort()).toEqual(filasPedido.map(([, valor]) => valor).sort())
     for (const [, valor, etiqueta, plural] of filasPedido) {
       expect(ORDER_STATUS_LABELS[valor]).toMatchObject({ label: etiqueta, plural })
+    }
+  })
+
+  it('las liquidaciones usan la etiqueta y el plural del glosario', () => {
+    const filasLiquidacion = porObjeto('Liquidación')
+    expect(Object.keys(PAYOUT_STATUS).sort()).toEqual(filasLiquidacion.map(([, valor]) => valor).sort())
+    for (const [, valor, etiqueta, plural] of filasLiquidacion) {
+      expect(PAYOUT_STATUS[valor]).toMatchObject({ label: etiqueta, plural })
     }
   })
 
@@ -78,5 +88,12 @@ describe('glosario de estados (docs/GLOSARIO.md)', () => {
     for (const [, valor, etiqueta] of filasRol) {
       expect(ROLE_LABELS[normalizeUserRole(valor)]).toBe(etiqueta)
     }
+  })
+
+  it('los textos de la cuenta son los de la sección «Textos de la cuenta»', () => {
+    const seccion = doc.slice(doc.indexOf('## Textos de la cuenta'))
+    const textos = Object.fromEntries([...seccion.matchAll(/^- `(\w+)`: «(.+)»$/gm)].map(([, clave, texto]) => [clave, texto]))
+    expect(textos).toEqual(TEXTOS_CUENTA)
+    for (const texto of Object.values(TEXTOS_CUENTA)) expect(texto).not.toMatch(/token/i)
   })
 })

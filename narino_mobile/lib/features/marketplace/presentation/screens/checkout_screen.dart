@@ -21,10 +21,14 @@ class CheckoutScreen extends ConsumerStatefulWidget {
   const CheckoutScreen({
     super.key,
     required this.orderId,
+    this.esperandoPago = false,
     this.ahora = DateTime.now,
   });
 
   final String orderId;
+
+  /// La persona vuelve de Wompi (App Link): en vez de ofrecer pagar, espera la confirmación del pago.
+  final bool esperandoPago;
 
   /// Reloj del sondeo de pago (se inyecta para no esperar los 10 minutos
   /// reales: `DateTime.now` no lo adelanta el reloj falso de los tests).
@@ -46,6 +50,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     super.initState();
     // Se toma al inicio: en dispose ya no se puede usar `ref`.
     _orders = ref.read(ordersProvider.notifier);
+    if (widget.esperandoPago) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _esperarConfirmacion();
+      });
+    }
   }
 
   @override
@@ -126,7 +135,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     final boton = order == null
         ? null
         : _esperando
-            ? NcSecondaryButton(
+            // De vuelta desde Wompi no hay una página de pago que reabrir: solo se espera la confirmación
+            ? _pagoUrl == null
+                ? null
+                : NcSecondaryButton(
                 label: 'Volver a abrir Wompi',
                 icon: Icons.open_in_new_rounded,
                 onPressed: _abrirWompi,

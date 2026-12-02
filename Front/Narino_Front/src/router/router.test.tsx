@@ -53,6 +53,9 @@ vi.mock('@/pages/musicians/MusicianWorksPage', () => ({ default: () => <div>pagi
 vi.mock('@/pages/not-found/NotFoundPage', () => ({ default: () => <div>pagina:NotFoundPage</div> }))
 vi.mock('@/pages/privacy/PrivacyPage', () => ({ default: () => <div>pagina:PrivacyPage</div> }))
 vi.mock('@/pages/app/AppDownloadPage', () => ({ default: () => <div>pagina:AppDownloadPage</div> }))
+vi.mock('@/pages/artist/ArtistPayoutsPage', () => ({ default: () => <div>pagina:ArtistPayoutsPage</div> }))
+vi.mock('@/pages/admin/AdminPayoutsPage', () => ({ default: () => <div>pagina:AdminPayoutsPage</div> }))
+vi.mock('@/pages/admin/AdminPilotPage', () => ({ default: () => <div>pagina:AdminPilotPage</div> }))
 vi.mock('@/pages/payment/PaymentDeclinedPage', () => ({ default: () => <div>pagina:PaymentDeclinedPage</div> }))
 vi.mock('@/pages/payment/PaymentPendingPage', () => ({ default: () => <div>pagina:PaymentPendingPage</div> }))
 vi.mock('@/pages/payment/PaymentSuccessPage', () => ({ default: () => <div>pagina:PaymentSuccessPage</div> }))
@@ -101,10 +104,12 @@ const ROUTES: [string, string, Access][] = [
   ['/profile', 'UserProfilePage', 'any'],
   ['/payment/success', 'PaymentSuccessPage', 'any'],
   ['/payment/pending', 'PaymentPendingPage', 'any'],
+  ['/payment/pending/a1b2c3d4-0000-0000-0000-000000000000?id=01-1531231271-19365', 'PaymentPendingPage', 'any'],
   ['/payment/declined', 'PaymentDeclinedPage', 'any'],
   ['/dashboard', 'ArtistRoleSelectPage', 'artist'],
   ['/dashboard/profile', 'ArtistDashboardPage', 'artist'],
   ['/dashboard/portfolio', 'ArtistPortfolioPage', 'artist'],
+  ['/dashboard/payouts', 'ArtistPayoutsPage', 'artist'],
   ['/dashboard/artworks', 'ArtistArtworksPage', 'artist'],
   ['/dashboard/artworks/new', 'ArtworkCreatePage', 'artist'],
   ['/dashboard/artworks/7/edit', 'ArtworkEditPage', 'artist'],
@@ -122,6 +127,8 @@ const ROUTES: [string, string, Access][] = [
   ['/admin/events', 'AdminEventsPage', 'admin'],
   ['/admin/auctions', 'AdminAuctionsPage', 'admin'],
   ['/admin/transactions', 'AdminTransactionsPage', 'admin'],
+  ['/admin/payouts', 'AdminPayoutsPage', 'admin'],
+  ['/admin/pilot', 'AdminPilotPage', 'admin'],
   ['/admin/notifications', 'AdminNotificationsLogPage', 'admin'],
 ]
 

@@ -7,6 +7,8 @@ interface TransaccionWompi {
   reference: string
   status: 'APPROVED' | 'DECLINED' | 'VOIDED' | 'ERROR' | 'PENDING'
   amount_in_cents: number
+  /** Medio de pago de Wompi (`CARD` si no se dice): `PSE`, `NEQUI`, `BANCOLOMBIA_TRANSFER`… */
+  payment_method_type?: string
 }
 
 /**

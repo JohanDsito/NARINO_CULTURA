@@ -1,12 +1,15 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:narino_cultura/core/providers/leer_bytes_provider.dart';
 import 'package:narino_cultura/core/providers/user_role_provider.dart';
 import 'package:narino_cultura/features/musicians/data/musician_repository.dart';
 import 'package:narino_cultura/features/musicians/domain/musician_model.dart';
@@ -16,6 +19,7 @@ import 'package:narino_cultura/features/profile/presentation/providers/profile_p
 import 'package:narino_cultura/features/profile/presentation/screens/edit_profile_screen.dart';
 import 'package:narino_cultura/features/profile/presentation/screens/edit_profile_screen/edit_profile_chip.dart';
 
+import '../../../../support/firmas_archivo.dart';
 import '../../../../support/profile_fake_image_picker.dart';
 import '../../../../support/profile_fake_notifier.dart';
 import '../../../../support/profile_mock_repository.dart';
@@ -128,6 +132,8 @@ void main() {
     String? rol = 'artista',
     bool settle = true,
     Future<void> Function(String url)? limpiarCacheFoto,
+    int largoFoto = 64,
+    Future<Uint8List> Function(XFile foto)? leerBytes,
   }) async {
     return pumpProfilePushed(
       tester,
@@ -141,6 +147,9 @@ void main() {
             (_) => profileFakeNotifier(repo, profile: perfil ?? _perfil())),
         currentUserRoleProvider.overrideWith((ref) async => rol),
         musicianRepositoryProvider.overrideWithValue(musicians),
+        // Como un archivo real, la foto empieza con la firma de su formato (la app la revisa)
+        leerBytesProvider.overrideWithValue(leerBytes ??
+            (foto) async => archivoCon(foto.path.endsWith('.gif') ? firmaGif : firmaPng, largoFoto)),
       ],
       settle: settle,
     );
@@ -588,7 +597,7 @@ void main() {
       expect(llamadas.single.arguments['source'], 0); // cámara
     });
 
-    testWidgets('un formato distinto de JPG o PNG se rechaza', (tester) async {
+    testWidgets('un formato que el servidor no acepta se rechaza', (tester) async {
       installProfileFakeImagePicker(imagePath: '${tmp.path}/animacion.gif');
       await abrir(tester);
 
@@ -597,7 +606,42 @@ void main() {
       await tester.tap(find.text('Elegir de la galería'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Usa una imagen JPG o PNG.'), findsOneWidget);
+      expect(find.text('La imagen debe ser JPEG, PNG, WebP o HEIC.'), findsOneWidget);
+      final avatar = tester.widget<CircleAvatar>(find.byType(CircleAvatar));
+      expect(avatar.backgroundImage, isNull);
+    });
+
+    // Revisar la foto toma un momento: si la persona sale de la pantalla mientras tanto, no pasa nada
+    testWidgets('si sale de la pantalla mientras se revisa la foto, no se usa', (tester) async {
+      installProfileFakeImagePicker(imagePath: pngPath);
+      final lectura = Completer<Uint8List>();
+      final router = await abrir(tester, leerBytes: (_) => lectura.future);
+
+      await tester.tap(find.byIcon(Icons.photo_camera_rounded));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Elegir de la galería'));
+      await tester.pump();
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(EditProfileScreen), findsNothing);
+
+      lectura.complete(archivoCon(firmaGif));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('una foto de más de 10 MB se rechaza antes de subir', (tester) async {
+      installProfileFakeImagePicker(imagePath: pngPath);
+      await abrir(tester, largoFoto: 10 * 1024 * 1024 + 1);
+
+      await tester.tap(find.byIcon(Icons.photo_camera_rounded));
+      await tester.pumpAndSettle();
+      expect(find.text('JPEG, PNG, WebP o HEIC, de hasta 10 MB.'), findsOneWidget);
+      await tester.tap(find.text('Elegir de la galería'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('La imagen no puede pesar más de 10 MB.'), findsOneWidget);
       final avatar = tester.widget<CircleAvatar>(find.byType(CircleAvatar));
       expect(avatar.backgroundImage, isNull);
     });

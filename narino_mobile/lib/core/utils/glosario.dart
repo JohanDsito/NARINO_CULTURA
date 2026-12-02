@@ -15,12 +15,27 @@ class EtiquetaGlosario {
 }
 
 abstract final class Glosario {
+  /// Campo del código que llega por correo para restablecer la contraseña. Ningún texto visible dice «token»
+  /// (`docs/GLOSARIO.md`, «Textos de la cuenta»; la web usa los mismos).
+  static const campoCodigo = 'Código del correo';
+  static const codigoObligatorio = 'Escribe el código que te llegó al correo.';
+
   static const Map<String, EtiquetaGlosario> obra = {
     'DISPONIBLE': EtiquetaGlosario('Disponible', 'Disponibles'),
     'EN_SUBASTA': EtiquetaGlosario('En subasta', 'En subasta'),
     'VENDIDA': EtiquetaGlosario('Vendida', 'Vendidas'),
     'INACTIVA': EtiquetaGlosario('Inactiva', 'Inactivas'),
   };
+
+  /// Liquidación al artista (`Payout.Status`, #480).
+  static const Map<String, EtiquetaGlosario> liquidacion = {
+    'PENDIENTE': EtiquetaGlosario('Pendiente', 'Pendientes'),
+    'PAGADA': EtiquetaGlosario('Pagada', 'Pagadas'),
+    'ANULADA': EtiquetaGlosario('Anulada', 'Anuladas'),
+  };
+
+  /// Etiqueta de una liquidación; un estado que la app no conoce se muestra como «Pendiente».
+  static String liquidacionEtiqueta(String valor) => (liquidacion[valor] ?? liquidacion['PENDIENTE']!).etiqueta;
 
   static const Map<String, EtiquetaGlosario> subasta = {
     'PENDIENTE': EtiquetaGlosario('En revisión', 'En revisión'),

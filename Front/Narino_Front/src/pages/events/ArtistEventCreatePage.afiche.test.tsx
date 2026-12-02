@@ -2,14 +2,14 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { AxiosError, type AxiosResponse } from 'axios'
 
-import { eventsApi, FLYER_MAX_BYTES, type Event, type FlyerSuggestion } from '@/api/events.api'
+import { eventsApi, type Event, type FlyerSuggestion } from '@/api/events.api'
 import ArtistEventCreatePage from '@/pages/events/ArtistEventCreatePage'
 import { useAuthStore } from '@/store/authStore'
 import { renderWithProviders } from '@/test/render'
 import type { User } from '@/types'
 import { getButton } from '@/test/queries'
 
-// Se conservan los valores reales del módulo (FLYER_MAX_BYTES, parseFlyerSuggestion); solo se simulan las llamadas
+// Se conservan los valores reales del módulo (parseFlyerSuggestion); solo se simulan las llamadas
 vi.mock('@/api/events.api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/api/events.api')>()),
   eventsApi: { createArtistEvent: vi.fn(), getEventById: vi.fn(), updateEvent: vi.fn(), extractFromFlyer: vi.fn() },
@@ -171,11 +171,26 @@ describe('ArtistEventCreatePage: leer afiche con IA', () => {
     expect(campo('Nombre del evento *')).toHaveValue('')
   })
 
-  it('un afiche de más de 5 MB no se sube', () => {
+  it('avisa formatos y tope, y el selector ofrece solo esos formatos', () => {
     const { container } = renderPage()
-    elegirAfiche(container, new File([new Uint8Array(FLYER_MAX_BYTES + 1)], 'grande.png', { type: 'image/png' }))
-    fireEvent.click(getButton('Leer afiche con IA'))
+    fireEvent.click(getButton(/Subir archivo/))
+    expect(screen.getByText('JPEG, PNG, WebP o HEIC, de hasta 5 MB.')).toBeInTheDocument()
+    expect(container.querySelector('input[type="file"]')).toHaveAttribute('accept', 'image/jpeg,image/png,image/webp,image/heic')
+  })
+
+  it('un afiche de más de 5 MB o en otro formato no se elige: lo avisa y no se puede leer ni subir', () => {
+    const { container } = renderPage()
+    const grande = new File(['x'], 'grande.png', { type: 'image/png' })
+    Object.defineProperty(grande, 'size', { value: 5 * 1024 * 1024 + 1 })
+    elegirAfiche(container, grande)
     expect(screen.getByRole('alert')).toHaveTextContent('El afiche no puede pesar más de 5 MB.')
+    expect(screen.queryByRole('button', { name: 'Leer afiche con IA' })).not.toBeInTheDocument()
+
+    fireEvent.change(container.querySelector('input[type="file"]')!, {
+      target: { files: [new File(['GIF89a'], 'animado.gif', { type: 'image/gif' })] },
+    })
+    expect(screen.getByRole('alert')).toHaveTextContent('El afiche debe ser una imagen JPEG, PNG, WebP o HEIC.')
+    expect(screen.queryByRole('button', { name: 'Leer afiche con IA' })).not.toBeInTheDocument()
     expect(mockedExtract).not.toHaveBeenCalled()
   })
 

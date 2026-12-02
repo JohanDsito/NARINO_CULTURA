@@ -13,7 +13,9 @@ from django.utils import timezone
 from apps.artworks.models import Artwork
 from apps.marketplace.models import Order
 from apps.payments.models import Transaction
+from services.marketplace_service import MarketplaceService
 from services.notification_service import NotificationService
+from services.payout_service import PayoutService
 
 logger = logging.getLogger("apps.payments")
 
@@ -69,6 +71,10 @@ class PaymentService:
             "amount_in_cents": amount_in_cents,
             "currency": currency,
             "integrity_signature": signature,
+            # La app pasa esta dirección como `redirect-url` de Wompi: es una página de la web que la app abre
+            # (App Link) para volver al resultado del pago. Va en la ruta y no en la consulta porque Wompi le
+            # agrega `?id=<transacción>` al volver.
+            "redirect_url": f"{settings.FRONTEND_URL.rstrip('/')}/payment/pending/{reference}",
         }
 
     @staticmethod
@@ -116,8 +122,10 @@ class PaymentService:
         return hmac.compare_digest(expected.upper(), str(received).upper())
 
     @staticmethod
-    def _notify_artists_of_sale(order) -> None:
-        """Un correo por artista con sus obras de la orden y su subtotal (la bandeja ya lo avisa)."""
+    def _notify_artists_of_sale(order, payouts) -> None:
+        """Un correo por artista con sus obras de la orden y lo que le corresponde: el neto de su liquidación, ya
+        descontada la comisión de la plataforma (la bandeja ya lo avisa)."""
+        net = {payout.artist_id: payout.net_amount for payout in payouts}
         by_artist = {}
         # Orden alfabético: el correo lista las obras siempre igual
         for item in order.items.exclude(seller=None).select_related("seller").order_by("artwork_title"):
@@ -130,7 +138,7 @@ class PaymentService:
                     "artist_email": user.email,
                     "artist_name": f"{user.first_name} {user.last_name}".strip() or user.email,
                     "artworks": [item.artwork_title for item in items],
-                    "seller_amount": str(sum(item.price for item in items)),
+                    "seller_amount": str(net[user.id]),
                 },
                 user=user,
             )
@@ -187,7 +195,7 @@ class PaymentService:
                 status=Transaction.Status.PENDIENTE,
             )
 
-        mapped_status = PaymentService._map_status(status)
+        mapped_status = PaymentService._map_status(status, order_status=order.status)
         tx.status = mapped_status
         tx.payment_method = payment_method_type
         tx.receipt_url = receipt_url
@@ -210,17 +218,19 @@ class PaymentService:
 
         order.status = new_order_status
         order.save(update_fields=["status", "updated_at"])
+        released = {}
         # Una obra eliminada (artwork NULL) ya no tiene estado que actualizar: la orden conserva su copia
         if new_order_status == Order.Status.PAGADO:
             for item in order.items.exclude(artwork=None).select_related("artwork"):
                 item.artwork.status = Artwork.Status.VENDIDA
                 item.artwork.save(update_fields=["status", "updated_at"])
-            PaymentService._notify_artists_of_sale(order)
+            payouts = PayoutService.create_for_paid_order(order)
+            PaymentService._notify_artists_of_sale(order, payouts)
         elif new_order_status == Order.Status.CANCELADO:
-            for item in order.items.exclude(artwork=None).select_related("artwork"):
-                if item.artwork.status == Artwork.Status.INACTIVA:
-                    item.artwork.status = Artwork.Status.DISPONIBLE
-                    item.artwork.save(update_fields=["status", "updated_at"])
+            released = MarketplaceService.release_cancelled_order(order)
+        else:
+            # REEMBOLSADO, la otra transición posible (ORDER_TRANSITIONS): el dinero volvió al comprador
+            PayoutService.void_for_order(order)
 
         NotificationService.send(
             "PAYMENT_WEBHOOK",
@@ -230,14 +240,19 @@ class PaymentService:
                 "status": mapped_status,
                 "amount_in_cents": amount_in_cents,
                 "currency": currency,
+                **released,
             },
         )
         return True
 
     @staticmethod
-    def _map_status(wompi_status: str) -> str:
+    def _map_status(wompi_status: str, *, order_status: str) -> str:
         if wompi_status == "APPROVED":
             return Transaction.Status.APROBADO
+        # VOIDED es la anulación de un pago con tarjeta ya aprobado: el dinero vuelve al comprador. Sobre una orden
+        # pagada equivale a un reembolso; si llega antes que la aprobación, es un pago que no se completó.
+        if wompi_status == "VOIDED" and order_status == Order.Status.PAGADO:
+            return Transaction.Status.REEMBOLSADO
         if wompi_status in {"DECLINED", "ERROR", "VOIDED"}:
             return Transaction.Status.RECHAZADO
         if wompi_status in {"REFUNDED", "REVERSED"}:

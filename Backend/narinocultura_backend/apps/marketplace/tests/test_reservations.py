@@ -76,14 +76,24 @@ class ExpireDirectOrdersTests(TestCase):
     def _artwork_status(self):
         return Artwork.objects.get(pk=self.artwork.pk).status
 
-    def test_vencida_se_cancela_y_la_obra_vuelve_al_catalogo(self):
+    def test_vencida_se_cancela_y_la_obra_vuelve_al_catalogo_y_al_carrito(self):
         order = self._order()
         self.assertEqual(MarketplaceService.expire_unpaid_direct_orders(), 1)
         order.refresh_from_db()
         self.assertEqual(order.status, Order.Status.CANCELADO)
         self.assertEqual(self._artwork_status(), Artwork.Status.DISPONIBLE)
+        self.assertTrue(CartItem.objects.filter(cart__user=self.buyer, artwork=self.artwork).exists())
         aviso = Notification.objects.get(notification_type="ORDER_RESERVATION_EXPIRED")
-        self.assertEqual((aviso.recipient_id, aviso.title, aviso.data["url"]), (self.buyer.id, "Tu reserva venció", "/orders"))
+        self.assertEqual(
+            (aviso.recipient_id, aviso.title, aviso.body, aviso.data),
+            (
+                self.buyer.id,
+                "Tu reserva venció",
+                f"No se completó el pago a tiempo. Volvió a tu carrito «{self.artwork.title}»: puedes pagar de nuevo "
+                "cuando quieras.",
+                {"url": "/checkout"},
+            ),
+        )
 
     def test_dentro_del_plazo_no_se_toca(self):
         self._order(minutes_left=30)

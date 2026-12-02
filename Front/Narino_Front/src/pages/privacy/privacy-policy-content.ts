@@ -1,16 +1,18 @@
 /**
- * Texto de la política de privacidad (v1.3). Debe coincidir con el de la app móvil, con PRIVACY_POLICY_VERSION del
+ * Texto de la política de privacidad (v1.4). Debe coincidir con el de la app móvil, con PRIVACY_POLICY_VERSION del
  * backend (la versión que se guarda al registrarse) y con PUBLICACION_PLAY/politica_privacidad.html.
  *
  * Historial:
+ * - 1.4 (1 dic 2026): aclara el envío de contenido a proveedores de IA y el tratamiento según el plan del
+ *   proveedor; datos de pago y liquidaciones de los artistas (#480); correo de contacto definitivo.
  * - 1.3 (30 nov 2026): plazos de conservación (órdenes y pagos hasta 10 años; registros 1 año), las cuentas con
  *   ventas se pueden eliminar, constancia de aceptación al registrarse, YouTube, OpenStreetMap y Google Fonts.
  * - 1.2 (28 nov 2026): primera versión publicada con los terceros, la eliminación de cuenta y el contacto.
  */
-export const PRIVACY_VERSION = '1.3'
-export const PRIVACY_DATE = '30 de noviembre de 2026'
-// TODO(usuaria): correo real de privacidad pendiente (este es provisional, igual al de la app)
-export const PRIVACY_EMAIL = 'privacidad@nariniocultura.edu.co'
+export const PRIVACY_VERSION = '1.4'
+export const PRIVACY_DATE = '1 de diciembre de 2026'
+// El mismo de la app (`kCorreoPrivacidad`)
+export const PRIVACY_EMAIL = 'narinocultura@gmail.com'
 
 export interface PolicyBlock {
   /** Subtítulo opcional dentro de la sección */
@@ -26,8 +28,9 @@ export interface PolicySectionContent {
 }
 
 export const PRIVACY_HIGHLIGHTS = [
-  'La Plataforma NO vende, alquila ni comparte datos personales con fines comerciales.',
+  'La Plataforma NO vende ni alquila datos personales.',
   'Los pagos los procesa Wompi. La Plataforma NO almacena datos de tarjetas.',
+  'Las funciones de IA envían el contenido necesario a proveedores externos; evita incluir datos sensibles.',
   'El ejercicio de tus derechos no tiene ningún costo.',
   'Puedes eliminar tu cuenta desde la app o la web (ver sección 10).',
 ]
@@ -85,7 +88,7 @@ export const PRIVACY_SECTIONS: PolicySectionContent[] = [
         bullets: [
           'Nombre completo y nombre artístico: identificación dentro de la Plataforma.',
           'Correo electrónico: gestión de cuenta y notificaciones.',
-          'Contraseña (hash cifrado): autenticación segura.',
+          'Contraseña almacenada como hash con Argon2: autenticación segura; no se guarda en texto plano.',
           'Teléfono (opcional): contacto en transacciones.',
         ],
       },
@@ -103,6 +106,8 @@ export const PRIVACY_SECTIONS: PolicySectionContent[] = [
         bullets: [
           'Historial de compras/ventas: gestión de órdenes y comprobantes.',
           'Datos de pago: los procesa la pasarela (Wompi). La Plataforma NO almacena número de tarjeta ni código de seguridad. Sí guarda la respuesta completa que Wompi envía de cada pago: estado, método, referencia, comprobante y tu correo.',
+          'Datos de pago (artistas): el titular, el tipo y número de documento, y la cuenta bancaria (banco, tipo y número) o el celular de Nequi donde recibes lo que te corresponde de tus ventas. Solo se usan para transferirte ese dinero y dejar registro del pago. Los ves y los cambias tú en «Datos de pago»; completos solo los ve el administrador que hace los pagos, y en «Mis pagos» la cuenta se muestra enmascarada (últimos 4 dígitos).',
+          'Liquidaciones (artistas): por cada venta pagada se registra lo que te corresponde (valor bruto, comisión de la Plataforma y neto) y, cuando se te paga, la fecha, la referencia de la transferencia y quién la registró.',
         ],
       },
       {
@@ -124,9 +129,10 @@ export const PRIVACY_SECTIONS: PolicySectionContent[] = [
           'Al eliminar la cuenta se borran tu perfil, tus obras, tus eventos, tus favoritos, tu carrito y los archivos que subiste (lista completa en la sección 10).',
           'Las órdenes de compra, los pagos y la respuesta de Wompi de cada pago (incluido tu correo) se conservan hasta 10 años, como soporte contable y comercial (art. 60 del Código de Comercio y art. 28 de la Ley 962 de 2005) y para atender reclamaciones de consumidores (Ley 1480 de 2011). Pasado ese plazo se eliminan.',
           'Si eres artista y eliminas tu cuenta, tus ventas se conservan en esas órdenes solo con el título de la obra, su precio y tu nombre artístico, sin tu correo, tu teléfono ni otros datos tuyos (ver sección 10).',
+          'Tus datos de pago se conservan mientras tengas la cuenta y se borran al eliminarla. Las liquidaciones de tus ventas se conservan hasta 10 años junto con las órdenes, como soporte contable, solo con tu nombre artístico si eliminas tu cuenta.',
           'El registro de seguridad (acción realizada, fecha, IP y, si habías iniciado sesión, tu cuenta) se conserva 1 año; si eliminas tu cuenta, queda sin asociarse a ella.',
           'El registro técnico de envíos de notificaciones se conserva 1 año.',
-          'La conversación con el asistente se recuerda hasta una hora para dar continuidad a las respuestas.',
+          'La Plataforma conserva temporalmente el historial del asistente hasta una hora para dar continuidad a las respuestas. Los proveedores externos pueden aplicar sus propios plazos de retención al contenido recibido, según el servicio, el plan y sus condiciones.',
         ],
       },
     ],
@@ -193,18 +199,20 @@ export const PRIVACY_SECTIONS: PolicySectionContent[] = [
       {
         bullets: [
           'Pasarela de pagos (Wompi): para procesar transacciones.',
+          'Entidad financiera de la transferencia (banco o Nequi): para pagarte lo que te corresponde de tus ventas, recibe el titular, el documento y la cuenta o el celular de destino.',
           'Proveedor de correo (Resend, con respaldo por SMTP): envío de verificación, recuperación de contraseña y notificaciones. Recibe tu correo y tu nombre.',
           'Infraestructura cloud (Railway): alojamiento con garantías de seguridad.',
           'Almacenamiento de archivos (Cloudinary): fotos de perfil, imágenes de obras, afiches de eventos y archivos de músicos (foto, audio y miniaturas). Se borran de allí cuando se borra lo que los contiene.',
           'En la web, los videos de músicos se muestran incrustados desde YouTube (youtube-nocookie.com); al cargarse, Google recibe la IP de tu dispositivo.',
           'Tipografía de la app (Google Fonts): la primera vez que se usa, la app descarga la fuente Inter de los servidores de Google Fonts, que reciben la dirección IP de tu dispositivo. No se les envía tu nombre ni tu correo.',
           'Mapa de eventos en la app (OpenStreetMap): al abrir el mapa de un evento, los mosaicos se piden a los servidores de OpenStreetMap, que reciben la dirección IP de tu dispositivo. No se les envía tu nombre ni tu correo.',
-          'Proveedores de IA (Groq y Google Gemini; por defecto se consulta primero Groq y, si no responde, Gemini): el texto que escribes al asistente, los datos de la obra (título, técnica, materiales, dimensiones y descripción) cuando pides una descripción con IA, el texto de tus búsquedas de músicos y, al analizar el afiche de un evento, su texto y su imagen (la imagen solo a Gemini). No se envían tu nombre, correo ni teléfono.',
+          'Proveedores de IA (Groq y Google Gemini; el orden depende de la configuración del servicio): reciben, según la función, el texto que escribes al asistente y el contexto necesario para responder, los datos de la obra (título, técnica, materiales, dimensiones y descripción) al pedir una mejora, la búsqueda de músicos y el texto o la imagen de un afiche de evento. Las solicitudes se envían desde el servidor por HTTPS. La Plataforma no adjunta deliberadamente tu nombre, correo ni teléfono como campos de identificación para estas solicitudes; si los escribes en el texto o aparecen en un archivo enviado, también podrían transmitirse.',
+          'El contenido enviado se procesa bajo las condiciones del proveedor de IA y del plan configurado. Google informa que el contenido de la capa gratuita de Gemini API puede utilizarse para mejorar sus productos, mientras que en la capa pagada indica que no se utiliza con ese fin. La Plataforma no garantiza qué plan está activo en cada entorno. Evita incluir datos sensibles o información personal de terceros en las consultas y archivos enviados a funciones de IA.',
         ],
       },
       {
         paragraph:
-          'La Plataforma NO vende, alquila ni comparte datos personales con fines comerciales.',
+          'La Plataforma NO vende ni alquila datos personales. Cuando solicitas una función de IA, comparte con el proveedor correspondiente solo el contenido necesario para atender esa solicitud, conforme a lo descrito en esta sección.',
       },
     ],
   },
@@ -232,6 +240,7 @@ export const PRIVACY_SECTIONS: PolicySectionContent[] = [
           'Los eventos que organizaste, con su afiche y las inscripciones de quienes se anotaron, y tus inscripciones a otros eventos.',
           'Tu perfil de músico, con sus obras musicales (audio y miniaturas), seguidores y reseñas; los artistas y músicos que sigues y las reseñas que escribiste.',
           'Tus favoritos, tu carrito y tus notificaciones.',
+          'Tus datos de pago (titular, documento y cuenta o celular de Nequi).',
           'Los archivos que subiste (fotos, imágenes de obras, afiches, audio y miniaturas) también se borran del almacenamiento de archivos.',
         ],
       },
@@ -240,6 +249,7 @@ export const PRIVACY_SECTIONS: PolicySectionContent[] = [
         bullets: [
           'Las órdenes de compra, hasta 10 años: son el soporte contable y comercial de los pagos (art. 60 del Código de Comercio y art. 28 de la Ley 962 de 2005) y sirven para atender reclamaciones de consumidores (Ley 1480 de 2011). Conservan tu nombre y correo si eres el comprador.',
           'La respuesta de Wompi de cada pago (incluido tu correo), junto con la orden, hasta 10 años.',
+          'Las liquidaciones de tus ventas, hasta 10 años junto con las órdenes, solo con tu nombre artístico y sin tus datos de pago.',
           'El registro de seguridad (acción realizada e IP), sin asociarse a tu cuenta, hasta cumplir 1 año.',
           'El registro técnico de envíos de notificaciones, sin tu correo ni tu nombre, hasta cumplir 1 año. Puede conservar tu nombre público de las pujas y los datos de tus órdenes de compra.',
         ],

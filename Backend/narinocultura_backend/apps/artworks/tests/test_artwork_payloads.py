@@ -10,7 +10,7 @@ URL = "/api/v1/artworks/"
 
 
 def upload(name="obra.jpg"):
-    return SimpleUploadedFile(name, b"contenido-de-imagen", content_type="image/jpeg")
+    return SimpleUploadedFile(name, b"\xff\xd8\xff\xe0contenido-de-imagen", content_type="image/jpeg")
 
 
 class ArtworkCreatePayloadTests(APITestCase):

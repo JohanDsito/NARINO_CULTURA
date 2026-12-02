@@ -20,6 +20,8 @@ class TipoAvisoUi {
     'AUCTION_PENDING': TipoAvisoUi(Icons.hourglass_top_rounded, (nc) => nc.oroA),
     'AUCTION_REJECTED': TipoAvisoUi(Icons.block_rounded, (nc) => nc.tomateA),
     'AUCTION_PAYMENT_EXPIRED': TipoAvisoUi(Icons.timer_off_outlined, (nc) => nc.tomateA),
+    // Un administrador registró la transferencia de una venta (#480).
+    'PAYOUT_PAID': TipoAvisoUi(Icons.account_balance_wallet_outlined, (nc) => nc.successA),
     // Nueva obra de un artista que sigues.
     'ARTWORK_APPROVED': TipoAvisoUi(Icons.new_releases_outlined, (nc) => nc.catalogo),
     'ARTWORK_PRICE_DROP': TipoAvisoUi(Icons.trending_down_rounded, (nc) => nc.tienda),

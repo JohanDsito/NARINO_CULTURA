@@ -3,14 +3,16 @@ from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
 from django.http import HttpResponse
 
 from apps.users.models import EmailVerification, PasswordReset, User
-from utils.admin import PaymentSafeDeleteMixin
+from utils.admin import PaymentSafeDeleteMixin, UploadRulesAdminMixin
 from utils.exceptions import LeadingBidError
+from utils.media import IMAGE_UPLOAD
 from utils.throttling import AdminLoginThrottle
 
 
 @admin.register(User)
-class UserAdmin(PaymentSafeDeleteMixin, DjangoUserAdmin):
+class UserAdmin(UploadRulesAdminMixin, PaymentSafeDeleteMixin, DjangoUserAdmin):
     artworks_lookup = "artist__user"
+    upload_rules = {"avatar": IMAGE_UPLOAD}
 
     def get_deleted_objects(self, objs, request):
         from apps.auctions.models import Auction

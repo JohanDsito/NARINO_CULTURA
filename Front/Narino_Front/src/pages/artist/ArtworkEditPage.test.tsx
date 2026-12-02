@@ -147,4 +147,24 @@ describe('ArtworkEditPage', () => {
     renderPage()
     expect(await screen.findByLabelText('Título *')).toHaveValue('')
   })
+
+  it('una imagen nueva de más de 10 MB no se sube; una que cumple, sí', async () => {
+    mockedUpdate.mockResolvedValue(makeArtwork())
+    renderPage()
+    await tituloCargado()
+    const imagen = screen.getByLabelText('Cambiar imagen principal')
+    expect(imagen).toHaveAccessibleDescription('JPEG, PNG, WebP o HEIC, de hasta 10 MB.')
+
+    const grande = new File(['x'], 'grande.jpg', { type: 'image/jpeg' })
+    Object.defineProperty(grande, 'size', { value: 10 * 1024 * 1024 + 1 })
+    fireEvent.change(imagen, { target: { files: [grande] } })
+    fireEvent.click(getButton('Guardar cambios'))
+    expect(await screen.findByText('La imagen no puede pesar más de 10 MB.')).toBeInTheDocument()
+    expect(mockedUpdate).not.toHaveBeenCalled()
+
+    const foto = new File(['x'], 'obra.heic', { type: 'image/heic' })
+    fireEvent.change(imagen, { target: { files: [foto] } })
+    fireEvent.click(getButton('Guardar cambios'))
+    await waitFor(() => expect(mockedUpdate).toHaveBeenCalledWith('art-1', expect.objectContaining({ main_image: foto })))
+  })
 })

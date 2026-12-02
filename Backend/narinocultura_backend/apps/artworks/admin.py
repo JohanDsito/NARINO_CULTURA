@@ -1,7 +1,8 @@
 from django.contrib import admin
 
 from apps.artworks.models import Artwork, ArtworkImage, Category
-from utils.admin import PaymentSafeDeleteMixin
+from utils.admin import PaymentSafeDeleteMixin, UploadRulesAdminMixin
+from utils.media import IMAGE_UPLOAD
 
 
 @admin.register(Category)
@@ -10,13 +11,15 @@ class CategoryAdmin(admin.ModelAdmin):
     search_fields = ("name", "slug")
 
 
-class ArtworkImageInline(admin.TabularInline):
+class ArtworkImageInline(UploadRulesAdminMixin, admin.TabularInline):
     model = ArtworkImage
+    upload_rules = {"image": IMAGE_UPLOAD}
     extra = 0
 
 
 @admin.register(Artwork)
-class ArtworkAdmin(PaymentSafeDeleteMixin, admin.ModelAdmin):
+class ArtworkAdmin(UploadRulesAdminMixin, PaymentSafeDeleteMixin, admin.ModelAdmin):
+    upload_rules = {"main_image": IMAGE_UPLOAD}
     list_display = ("title", "artist", "status", "price", "created_at")
     search_fields = ("title", "artist__slug")
     list_filter = ("status", "category")

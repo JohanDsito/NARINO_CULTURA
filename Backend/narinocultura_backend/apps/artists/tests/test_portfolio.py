@@ -1,4 +1,5 @@
 """Portafolio multimedia del artista (#70): subir imágenes y videos, editarlos, reordenarlos, borrarlos y verlos."""
+from dataclasses import replace
 from unittest.mock import patch
 
 from django.core.files.base import ContentFile
@@ -7,9 +8,8 @@ from django.test import SimpleTestCase
 from rest_framework.test import APITestCase
 
 from apps.artists.models import PortfolioItem
-from apps.artists.serializers import MB
 from tests.factories import ArtistProfileFactory, UserFactory
-from utils.media import sniff_video_type
+from utils.media import MB, VIDEO_UPLOAD, sniff_video_type
 
 MIS = "/api/v1/artists/me/portfolio/"
 PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 32
@@ -129,7 +129,7 @@ class MyPortfolioUploadTests(APITestCase):
         self.assertEqual(r.data["file"][0], "La imagen no puede pesar más de 10 MB.")
 
     def test_un_video_más_pesado_que_el_límite_se_rechaza(self):
-        with patch("apps.artists.serializers.PORTFOLIO_VIDEO_MAX_BYTES", 2 * MB):
+        with patch("apps.artists.serializers.VIDEO_UPLOAD", replace(VIDEO_UPLOAD, max_mb=2)):
             r = self.client.post(MIS, {"title": "x", "file": archivo(MP4 + b"\x00" * (2 * MB), "v.mp4")})
         self.assertEqual(r.status_code, 400)
         self.assertEqual(r.data["file"][0], "El video no puede pesar más de 2 MB.")

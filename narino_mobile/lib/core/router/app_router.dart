@@ -27,6 +27,8 @@ import '../../features/marketplace/presentation/screens/checkout_screen.dart';
 import '../../features/marketplace/presentation/screens/favorites_screen.dart';
 import '../../features/marketplace/presentation/screens/order_detail_screen.dart';
 import '../../features/marketplace/presentation/screens/payment_result_screen.dart';
+import '../../features/payouts/presentation/screens/my_payouts_screen.dart';
+import '../../features/payouts/presentation/screens/payout_account_screen.dart';
 import '../../features/marketplace/presentation/screens/purchase_history_screen.dart';
 import '../../features/marketplace/presentation/screens/sales_history_screen.dart';
 import '../../features/profile/presentation/screens/my_profile_screen.dart';
@@ -92,6 +94,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               '/musicians',
               '/music-discovery',
               '/artistic-profile',
+              '/payment/pending/',
             ];
 
             final isAllowed = allowedPrefixes.any((p) {
@@ -125,6 +128,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: kRutaPoliticaPrivacidad,
         builder: (_, __) => const PrivacyPolicyScreen(),
+      ),
+      // Retorno del pago desde Wompi (App Link a la web): la app espera la confirmación de esa orden y, al llegar,
+      // muestra el resultado
+      GoRoute(
+        path: '/payment/pending/:orderId',
+        redirect: (_, state) =>
+            '/marketplace/checkout?orderId=${state.pathParameters['orderId']}&esperando=1',
       ),
       GoRoute(
         path: '/verify-email-pending',
@@ -179,7 +189,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             path: '/marketplace/checkout',
             builder: (_, state) {
               final orderId = state.uri.queryParameters['orderId']!;
-              return CheckoutScreen(orderId: orderId);
+              return CheckoutScreen(
+                orderId: orderId,
+                esperandoPago: state.uri.queryParameters['esperando'] == '1',
+              );
             },
           ),
           GoRoute(
@@ -306,6 +319,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/profile/portfolio',
             builder: (_, __) => const MyPortfolioScreen(),
+          ),
+          GoRoute(
+            path: '/profile/payouts',
+            builder: (_, __) => const MyPayoutsScreen(),
+          ),
+          GoRoute(
+            path: '/profile/payout-account',
+            builder: (_, __) => const PayoutAccountScreen(),
           ),
           GoRoute(
             path: '/profile/stats',

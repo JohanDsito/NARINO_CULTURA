@@ -42,7 +42,7 @@ describe('VerifyEmailPage', () => {
 
     expect(
       screen.getByText(
-        /no se encontró el token/i,
+        'No se encontró el enlace de verificación.',
       ),
     ).toBeInTheDocument()
 

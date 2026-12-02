@@ -2,6 +2,8 @@ import { useRef, useState } from 'react'
 import { Camera } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { SUBIDA } from '@/constants/limites'
+import { errorDeArchivo, IMAGEN } from '@/utils/archivos'
 
 interface ProfileImageUploadProps {
   currentUrl?: string
@@ -20,6 +22,8 @@ export function ProfileImageUpload({
 }: ProfileImageUploadProps) {
   // La foto elegida y su vista previa viajan juntas: una no existe sin la otra
   const [picked, setPicked] = useState<{ file: File; preview: string } | null>(null)
+  // Formato o peso que el backend no aceptaría: se avisa antes de subir y la foto no se elige
+  const [error, setError] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
   const displayUrl = picked?.preview ?? currentUrl ?? null
@@ -28,6 +32,12 @@ export function ProfileImageUpload({
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0]
     if (!f) return
+    const problema = errorDeArchivo(f, [IMAGEN])
+    setError(problema)
+    if (problema) {
+      e.target.value = ''
+      return
+    }
     if (picked) URL.revokeObjectURL(picked.preview)
     setPicked({ file: f, preview: URL.createObjectURL(f) })
   }
@@ -82,10 +92,17 @@ export function ProfileImageUpload({
         <input
           ref={inputRef}
           type="file"
-          accept="image/*"
+          accept={IMAGEN.accept}
           className="sr-only"
           onChange={handleFileChange}
         />
+
+        <p className="text-center text-xs text-text-secondary">{SUBIDA.avisoImagen}</p>
+        {error && (
+          <p role="alert" className="text-center text-xs text-error">
+            {error}
+          </p>
+        )}
 
         {picked ? (
           <div className="flex w-full gap-2">

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/network/campo_invalido.dart';
 import '../../../../core/theme/nc_theme.dart';
+import '../../../../core/utils/glosario.dart';
 import '../../../../shared/widgets/design/design.dart';
 import '../../domain/password_rules.dart';
 import '../providers/auth_provider.dart';
@@ -119,12 +120,12 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
             forceErrorText: _errorCodigo,
             onChanged: (_) => setState(() => _errorCodigo = null),
             decoration: const InputDecoration(
-              labelText: 'Código del correo',
+              labelText: Glosario.campoCodigo,
               prefixIcon: Icon(Icons.pin_outlined),
             ),
             onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
             validator: (v) =>
-                (v == null || v.trim().isEmpty) ? 'Pega el código del correo' : null,
+                (v == null || v.trim().isEmpty) ? Glosario.codigoObligatorio : null,
           ),
           const SizedBox(height: 14),
           PasswordField(

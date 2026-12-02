@@ -7,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowLeft, CalendarPlus, ImagePlus, Save, Sparkles, X, Link2 } from 'lucide-react'
 import { toast } from 'sonner'
 
-import { eventsApi, FLYER_MAX_BYTES, type CreateEventPayload, type Event, type FlyerSuggestion } from '@/api/events.api'
+import { eventsApi, type CreateEventPayload, type Event, type FlyerSuggestion } from '@/api/events.api'
 import { FormSkeleton } from '@/components/layout/skeletons/form-skeleton'
 import { ROUTES } from '@/constants/routes'
 import { Button } from '@/components/ui/button'
@@ -19,7 +19,8 @@ import { Select } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { getApiErrorMessage } from '@/utils/apiError'
 import { EVENT_TYPES } from '@/constants/labels'
-import { LARGO } from '@/constants/limites'
+import { LARGO, SUBIDA } from '@/constants/limites'
+import { AFICHE, errorDeArchivo } from '@/utils/archivos'
 import { getArtistDiscipline } from '@/utils/artistDiscipline'
 import { useAuthStore } from '@/store/authStore'
 import { isHttpUrl } from '@/utils/safeUrl'
@@ -244,20 +245,21 @@ export default function ArtistEventCreatePage() {
     const file = flyerFile!
     setFlyerNotice(null)
     setFlyerError(null)
-    // Mismo límite que el backend: no se sube algo que va a rechazar
-    if (file.size > FLYER_MAX_BYTES) {
-      setFlyerError('El afiche no puede pesar más de 5 MB.')
-      return
-    }
     readFlyer.mutate(file)
   }
 
   const handleFlyerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
-    currentFlyer.current = file
     setFlyerNotice(null)
-    setFlyerError(null)
+    // Mismo formato y tope que el backend: lo que va a rechazar no se elige
+    const problema = errorDeArchivo(file, [AFICHE])
+    setFlyerError(problema)
+    if (problema) {
+      e.target.value = ''
+      return
+    }
+    currentFlyer.current = file
     setFlyerFile(file)
     setFlyerPreview(URL.createObjectURL(file))
   }
@@ -490,7 +492,7 @@ export default function ArtistEventCreatePage() {
                           Subir flyer desde tu computador
                         </span>
                         <span className="text-xs text-text-secondary">
-                          PNG, JPG o WEBP · máx. 5 MB
+                          {SUBIDA.avisoAfiche}
                         </span>
                       </button>
                     )}
@@ -514,7 +516,7 @@ export default function ArtistEventCreatePage() {
                 <input
                   ref={fileInputRef}
                   type="file"
-                  accept="image/*"
+                  accept={AFICHE.accept}
                   className="hidden"
                   onChange={handleFlyerChange}
                 />

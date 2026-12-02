@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,8 +14,12 @@ import 'package:narino_cultura/core/network/session_expiry.dart';
 import 'package:narino_cultura/core/providers/theme_provider.dart';
 import 'package:narino_cultura/core/router/app_router.dart';
 import 'package:narino_cultura/core/theme/app_theme.dart';
+import 'package:narino_cultura/core/providers/user_role_provider.dart';
 import 'package:narino_cultura/features/artworks/domain/artwork_model.dart';
 import 'package:narino_cultura/features/artworks/presentation/providers/artwork_provider.dart';
+import 'package:narino_cultura/features/auth/data/auth_repository.dart';
+import 'package:narino_cultura/features/auth/domain/user_model.dart';
+import 'package:narino_cultura/features/auth/presentation/providers/auth_provider.dart';
 import 'package:narino_cultura/features/marketplace/data/marketplace_repository.dart';
 import 'package:narino_cultura/features/marketplace/presentation/providers/cart_provider.dart';
 import 'package:narino_cultura/features/marketplace/presentation/providers/favorites_provider.dart';
@@ -23,6 +28,12 @@ import 'support/profile_fake_secure_storage.dart';
 import 'support/test_helpers.dart';
 
 class _MockMarketplaceRepo extends Mock implements MarketplaceRepository {}
+
+class _MockAuthRepo extends Mock implements AuthRepository {}
+
+/// Un JWT con el rol y el id (la firma no se revisa en la app).
+String _jwt(String rol, String id) =>
+    'x.${base64Url.encode(utf8.encode(jsonEncode({'role': rol, 'user_id': id}))).replaceAll('=', '')}.y';
 
 /// Catálogo que falla mientras [online] sea `false` y responde al volver.
 class _CatalogoRepo extends FakeArtworkRepository {
@@ -51,11 +62,13 @@ void main() {
   late StreamController<bool> red;
   late Map<String, String> almacen;
   late ProviderContainer container;
+  late _MockAuthRepo auth;
 
   setUp(() {
     almacen = installProfileFakeSecureStorage();
     mercado = _MockMarketplaceRepo();
     catalogo = _CatalogoRepo();
+    auth = _MockAuthRepo();
     red = StreamController<bool>();
     when(() => mercado.getFavorites()).thenAnswer((_) async => []);
   });
@@ -76,6 +89,7 @@ void main() {
       marketplaceRepositoryProvider.overrideWithValue(mercado),
       artworkRepositoryProvider.overrideWithValue(catalogo),
       connectivityProvider.overrideWith((ref) => red.stream),
+      authRepositoryProvider.overrideWithValue(auth),
     ]);
     addTearDown(container.dispose);
     await tester.pumpWidget(UncontrolledProviderScope(
@@ -182,6 +196,38 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     SessionExpiry.expire();
     SessionExpiry.consumeMessage();
+
+    expect(container.read(favoritesProvider.notifier), same(antes));
+  });
+
+  // Visto en el celular: tras cerrar sesión y entrar con un comprador, la app lo trataba como artista (le pedía
+  // disciplina) porque el rol se había calculado sin sesión y nadie lo volvía a calcular.
+  testWidgets('al iniciar sesión se descarta lo que se calculó sin sesión', (tester) async {
+    await montar(tester);
+    final sub = container.listen(currentUserRoleProvider, (_, __) {});
+    addTearDown(sub.close);
+    expect(await container.read(currentUserRoleProvider.future), isNull);
+
+    when(() => auth.login(email: any(named: 'email'), password: any(named: 'password'))).thenAnswer((_) async {
+      almacen['jwt_access_token'] = _jwt('comprador', '7');
+      return const UserModel(id: '7', email: 'c@x.co', nombre: 'Carlos', rol: 'comprador', isVerified: true);
+    });
+    await container.read(authProvider.notifier).login(email: 'c@x.co', password: 'clave');
+    await tester.pump();
+
+    expect(await container.read(currentUserRoleProvider.future), 'comprador');
+  });
+
+  testWidgets('un error al iniciar sesión no descarta nada', (tester) async {
+    await montar(tester);
+    final sub = container.listen(favoritesProvider, (_, __) {});
+    addTearDown(sub.close);
+    final antes = container.read(favoritesProvider.notifier);
+    when(() => auth.login(email: any(named: 'email'), password: any(named: 'password')))
+        .thenThrow(const FormatException('Correo o contraseña incorrectos.'));
+
+    await container.read(authProvider.notifier).login(email: 'c@x.co', password: 'mala');
+    await tester.pump();
 
     expect(container.read(favoritesProvider.notifier), same(antes));
   });

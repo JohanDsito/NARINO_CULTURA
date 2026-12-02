@@ -5,9 +5,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../core/utils/storage_utils.dart';
 
-/// Correo para ejercer los derechos sobre los datos personales.
-// TODO(usuaria): correo real de privacidad pendiente (este es provisional).
-const kCorreoPrivacidad = 'privacidad@nariniocultura.edu.co';
+/// Correo para ejercer los derechos sobre los datos personales (el mismo de la web, `PRIVACY_EMAIL`).
+const kCorreoPrivacidad = 'narinocultura@gmail.com';
 
 /// Abre un correo a [kCorreoPrivacidad] con la plantilla ARCO.
 ///

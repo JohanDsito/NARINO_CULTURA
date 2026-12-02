@@ -5,6 +5,65 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+## [1.9.0] — 2026-12-02
+
+Pagos a los artistas, la consola de monitoreo de la prueba piloto y una sola regla para validar todo lo que se sube.
+Un pago fallido devuelve las obras al carrito, y la app muestra el resultado al volver de Wompi. Es versión menor:
+trae funcionalidades nuevas sin romper la API. Las tres migraciones agregan tablas (datos de pago y liquidaciones) o
+cambian el tipo del campo del avatar, sin tocar datos.
+
+### Correcciones
+
+- **Pago fallido o vencido: las obras vuelven al carrito (#479).**
+  - Antes, al rechazarse o vencer el pago de una compra directa, la orden se cancelaba y las obras volvían solo al catálogo. Quien regresaba al carrito no las encontraba.
+  - Ahora las que siguen disponibles vuelven al carrito del comprador. Las que ya no lo están se avisan en la bandeja, con un enlace al carrito.
+  - Pagar de nuevo abre una orden nueva: Wompi no deja reutilizar la referencia de un pago terminado.
+- **Una anulación de Wompi (`VOIDED`) sobre una orden pagada la marca reembolsada (#479).** Antes se ignoraba.
+- **Restablecer la contraseña sin mostrar el código del enlace (#483).**
+  - **Con el enlace del correo:** la web ya no muestra el código. Lo guarda en el formulario y lo quita de la dirección, y solo pide la contraseña nueva («Define tu nueva contraseña»).
+  - **Sin el enlace:** se escribe en «Código del correo», sin autocompletar.
+  - **Textos:** ningún mensaje visible dice «token». El enlace vencido es «El enlace o el código no es válido o ya venció. Pide uno nuevo.»; la verificación sin código, «No se encontró el enlace de verificación.». Los textos están en `docs/GLOSARIO.md`, con pruebas en el backend, la web y la app.
+  - **Referrer-Policy:** la web declara `strict-origin-when-cross-origin`, así que la dirección completa no viaja a otros sitios.
+- **App: al cerrar sesión y entrar con otra cuenta, la app ya no se queda con datos calculados sin sesión (#487).**
+  - El rol quedaba vacío: a un comprador se le pedía la disciplina como si fuera artista al editar su perfil.
+  - Los avisos decían «Tu sesión expiró» recién iniciada la sesión.
+  - Al iniciar sesión se descartan esos datos, y la bandeja de avisos se pide cada vez que se abre la pantalla.
+- **App: la prueba de publicar una obra ya no depende de la carga del equipo (#489).**
+  - Esperaba 300 ms de reloj real a que se leyera la foto del disco, y con el equipo ocupado fallaba sin que hubiera un error.
+  - La parte del formulario con la foto ahora se arma en un provider (`archivoParaSubirProvider`), como su lectura. Las pruebas lo cambian por bytes en memoria y ya no esperan.
+- **Iniciar sesión guarda el último acceso (#486).** El inicio de sesión no llenaba `last_login`, aunque `SIMPLE_JWT` pide `UPDATE_LAST_LOGIN`. El panel de administración no mostraba el último acceso, y el piloto no podía confirmar la tarea T1.
+
+### Mejoras
+
+- **App: al volver de Wompi se ve el resultado del pago (#479).**
+  - El checkout lleva `redirect-url`, que es `/payment/pending/<orden>` de la web. Android la abre en la app (App Link verificado con `.well-known/assetlinks.json`), y la app espera la confirmación y muestra el resultado.
+  - Sin la app, la web muestra la misma página.
+- **Pruebas por medio de pago (#479).** Tarjeta, PSE, Nequi y botón Bancolombia, con cada estado del webhook, en compra directa y en subasta. El e2e también cubre un pago rechazado que devuelve la obra al carrito.
+- **Pagos a los artistas (#480).**
+  - El comprador le paga todo a la plataforma. Al aprobarse el pago (compra directa u orden de subasta), queda una **liquidación** por artista y orden, con el valor bruto, la comisión de la plataforma (`PLATFORM_COMMISSION_PERCENT`, por defecto 0) y el neto.
+  - Un webhook repetido no la duplica. Si el pago se reembolsa antes de transferirle al artista, queda anulada.
+  - **«Datos de pago»:** el artista registra el titular, su documento y una cuenta bancaria o un Nequi, en la web y en la app. Solo él y un administrador los ven completos; en «Mis pagos» la cuenta va enmascarada.
+  - **«Mis pagos»:** lo que falta por pagarle, lo ya pagado y cada liquidación, en la web y en la app.
+  - **«Pagos a artistas»:** el administrador registra cada transferencia en la web, con su fecha y su referencia. El artista recibe el aviso «Te pagamos una venta» en la bandeja y por correo.
+  - Las migraciones solo agregan tablas.
+- **Prueba piloto: monitoreo, cuestionario y formato automáticos (#486).**
+  - **Consola «Monitoreo del piloto»** (`/admin/pilot`): cronómetro por tarea T1 a T7, resultado, errores, ayudas e incidentes. La plataforma confirma el criterio de éxito de cada tarea con los datos de la cuenta del participante (`admin/pilot/evidence/`).
+  - **Script de Google** (`docs/piloto/apps-script`): crea el cuestionario del participante y recibe el monitoreo. Con los dos, arma el formato del participante, lo envía en PDF para firmar y deja las filas listas para `Resultados_piloto.xlsx`.
+  - La consola avisa cuando una tarea pasa del tiempo máximo o de dos ayudas sin estar marcada N.
+- **Todos los archivos que se suben se validan con la misma regla (#478).**
+  - El formato se reconoce por los primeros bytes del archivo, no por la extensión. Cada campo tiene su tope y su mensaje:
+
+    | Campo | Formatos | Tope |
+    |---|---|---|
+    | Imagen principal y galería de la obra, fotos de artista y de músico, avatar | JPEG, PNG, WebP o HEIC | 10 MB |
+    | Miniatura de la obra musical | JPEG, PNG, WebP o HEIC | 5 MB |
+    | Audio de la obra musical | MP3, M4A, OGG o WAV | 20 MB |
+
+  - El afiche y el portafolio ya validaban así: ahora usan el mismo validador, con los mismos mensajes.
+  - Las subidas desde el panel de administración (`/admin/`) pasan por la misma regla, campo por campo.
+  - La web y la app avisan los formatos y el tope antes de elegir el archivo. También rechazan lo que el servidor no aceptaría, sin subirlo.
+  - El avatar sigue la misma regla: admite HEIC y ya no admite otros formatos, como GIF. La migración solo cambia el tipo del campo y no toca datos.
+
 ## [1.8.7] — 2026-12-01
 
 La app tiene el signo nuevo de la marca, y el repositorio, plantillas de issues y de PR. Sin cambios en el backend ni

@@ -204,6 +204,14 @@ export const routes: RouteObject[] = [
             )),
           },
           {
+            // Adonde vuelve el pago iniciado en la app (`redirect_url` de `payments/initiate/`). Con la app instalada,
+            // Android abre la app (App Link, `public/.well-known/assetlinks.json`); si no, la web muestra lo mismo.
+            path: 'payment/pending/:orderId',
+            lazy: ruta(() => import('@/pages/payment/PaymentPendingPage'), (pagina) => (
+              <ProtectedRoute allowedRoles={ANY_AUTH}>{pagina}</ProtectedRoute>
+            )),
+          },
+          {
             path: 'payment/declined',
             lazy: ruta(() => import('@/pages/payment/PaymentDeclinedPage'), (pagina) => (
               <ProtectedRoute allowedRoles={ANY_AUTH}>{pagina}</ProtectedRoute>
@@ -244,6 +252,12 @@ export const routes: RouteObject[] = [
           {
             path: 'dashboard/sales',
             lazy: ruta(() => import('@/pages/artist/ArtistAnalyticsPage'), (pagina) => (
+              <ProtectedRoute allowedRoles={[ROLE.artist]}>{pagina}</ProtectedRoute>
+            )),
+          },
+          {
+            path: 'dashboard/payouts',
+            lazy: ruta(() => import('@/pages/artist/ArtistPayoutsPage'), (pagina) => (
               <ProtectedRoute allowedRoles={[ROLE.artist]}>{pagina}</ProtectedRoute>
             )),
           },
@@ -345,6 +359,18 @@ export const routes: RouteObject[] = [
           {
             path: 'admin/transactions',
             lazy: ruta(() => import('@/pages/admin/AdminTransactionsPage'), (pagina) => (
+              <ProtectedRoute allowedRoles={[ROLE.admin]}>{pagina}</ProtectedRoute>
+            )),
+          },
+          {
+            path: 'admin/payouts',
+            lazy: ruta(() => import('@/pages/admin/AdminPayoutsPage'), (pagina) => (
+              <ProtectedRoute allowedRoles={[ROLE.admin]}>{pagina}</ProtectedRoute>
+            )),
+          },
+          {
+            path: 'admin/pilot',
+            lazy: ruta(() => import('@/pages/admin/AdminPilotPage'), (pagina) => (
               <ProtectedRoute allowedRoles={[ROLE.admin]}>{pagina}</ProtectedRoute>
             )),
           },

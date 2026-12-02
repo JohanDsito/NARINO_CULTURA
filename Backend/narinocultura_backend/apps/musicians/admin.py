@@ -1,6 +1,8 @@
 from django.contrib import admin
 
 from apps.musicians.models import MusicalWork, MusicGenre, MusicianProfile, MusicianReview
+from utils.admin import UploadRulesAdminMixin
+from utils.media import AUDIO_UPLOAD, IMAGE_UPLOAD, THUMBNAIL_UPLOAD
 
 
 @admin.register(MusicGenre)
@@ -11,7 +13,8 @@ class MusicGenreAdmin(admin.ModelAdmin):
 
 
 @admin.register(MusicianProfile)
-class MusicianProfileAdmin(admin.ModelAdmin):
+class MusicianProfileAdmin(UploadRulesAdminMixin, admin.ModelAdmin):
+    upload_rules = {"profile_image": IMAGE_UPLOAD}
     list_display = ("artistic_name", "aggregation_type", "city", "is_verified", "is_active", "followers_count", "popularity_score")
     list_filter = ("aggregation_type", "is_verified", "is_active", "city")
     search_fields = ("artistic_name", "user__email", "city")
@@ -25,7 +28,8 @@ class MusicianProfileAdmin(admin.ModelAdmin):
 
 
 @admin.register(MusicalWork)
-class MusicalWorkAdmin(admin.ModelAdmin):
+class MusicalWorkAdmin(UploadRulesAdminMixin, admin.ModelAdmin):
+    upload_rules = {"audio_file": AUDIO_UPLOAD, "thumbnail": THUMBNAIL_UPLOAD}
     list_display = ("title", "musician", "work_type", "views_count", "is_featured", "created_at")
     list_filter = ("work_type", "is_featured")
     search_fields = ("title", "musician__artistic_name")

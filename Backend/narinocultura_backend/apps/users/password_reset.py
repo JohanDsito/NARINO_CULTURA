@@ -5,7 +5,8 @@ from django.db import transaction
 from apps.users.models import PasswordReset
 from apps.users.sessions import revoke_all_sessions
 
-INVALID_RESET_TOKEN_MESSAGE = "Token inválido o expirado."
+# Lo ve la persona: para ella es un enlace o un código, nunca un «token» (docs/GLOSARIO.md, «Textos de la cuenta»)
+INVALID_RESET_TOKEN_MESSAGE = "El enlace o el código no es válido o ya venció. Pide uno nuevo."
 
 
 class InvalidResetTokenError(Exception):

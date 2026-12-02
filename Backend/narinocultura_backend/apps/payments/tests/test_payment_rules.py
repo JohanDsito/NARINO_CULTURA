@@ -1,6 +1,6 @@
 import uuid
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 
 from apps.artworks.models import Artwork
@@ -52,6 +52,11 @@ class InitiatePaymentRulesTests(TestCase):
         self.assertEqual(r.data["amount_in_cents"], 8000000)
         self.assertEqual(r.data["reference"], str(self.order.id))
         self.assertEqual(len(r.data["integrity_signature"]), 64)
+
+    @override_settings(FRONTEND_URL="https://narinocultura.uk/")
+    def test_returns_the_web_page_the_app_comes_back_to(self):
+        r = self.client.post(INITIATE_URL, {"order_id": str(self.order.id)}, format="json")
+        self.assertEqual(r.data["redirect_url"], f"https://narinocultura.uk/payment/pending/{self.order.id}")
 
 
 class WompiWebhookEdgeCaseTests(TestCase):
@@ -123,7 +128,7 @@ class WompiWebhookEdgeCaseTests(TestCase):
         self.assertFalse(NotificationLog.objects.filter(notification_type="PAYMENT_WEBHOOK").exists())
 
     def test_unknown_wompi_status_is_treated_as_pending(self):
-        self.assertEqual(PaymentService._map_status("ALGO_NUEVO"), Transaction.Status.PENDIENTE)
+        self.assertEqual(PaymentService._map_status("ALGO_NUEVO", order_status=Order.Status.PENDIENTE), Transaction.Status.PENDIENTE)
         self._post(signed_wompi_event(self._transaction("ALGO_NUEVO")))
         self._refresh()
         self.assertEqual(self.order.status, Order.Status.PENDIENTE)

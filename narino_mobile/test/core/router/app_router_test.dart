@@ -11,6 +11,7 @@ import 'package:narino_cultura/core/theme/app_theme.dart';
 import 'package:narino_cultura/features/auth/presentation/providers/auth_guard_provider.dart';
 import 'package:narino_cultura/features/auctions/domain/auction_model.dart';
 import 'package:narino_cultura/features/events/domain/event_model.dart';
+import 'package:narino_cultura/features/marketplace/presentation/screens/checkout_screen.dart';
 import 'package:narino_cultura/features/musicians/domain/musical_work_model.dart';
 import 'package:narino_cultura/shared/widgets/design/design.dart';
 
@@ -125,6 +126,16 @@ void main() {
       expect(await ir(tester, r, '/marketplace/cart'), '/marketplace/cart');
     });
 
+    testWidgets('el retorno del pago (App Link) espera la confirmación de esa orden', (tester) async {
+      conSesion();
+      final r = await abrir(tester);
+      // Wompi agrega `?id=<transacción>` a la dirección de retorno
+      expect(await ir(tester, r, '/payment/pending/7?id=01-1531231271-19365'), '/marketplace/checkout');
+      expect(r.routerDelegate.currentConfiguration.uri.queryParameters, {'orderId': '7', 'esperando': '1'});
+      final checkout = tester.widget<CheckoutScreen>(find.byType(CheckoutScreen));
+      expect((checkout.orderId, checkout.esperandoPago), ('7', true));
+    });
+
     testWidgets('con el correo sin verificar solo se ven las secciones '
         'públicas; lo demás cae al catálogo', (tester) async {
       conSesion();
@@ -132,6 +143,8 @@ void main() {
       expect(await ir(tester, r, '/events'), '/events');
       expect(await ir(tester, r, '/musicians/ana'), '/musicians/ana');
       expect(await ir(tester, r, '/artistic-profile'), '/artistic-profile');
+      // Como el resto de la tienda, el retorno del pago se ve sin verificar el correo
+      expect(await ir(tester, r, '/payment/pending/7'), '/marketplace/checkout');
       expect(await ir(tester, r, '/profile'), '/catalog');
       expect(await ir(tester, r, '/profile/edit'), '/catalog');
       expect(await ir(tester, r, '/notifications'), '/catalog');
@@ -188,6 +201,8 @@ void main() {
       '/profile/password',
       '/profile/delete-account',
       '/profile/portfolio',
+      '/profile/payouts',
+      '/profile/payout-account',
       '/profile/stats',
       '/profile/privacy',
       '/artistas/5',

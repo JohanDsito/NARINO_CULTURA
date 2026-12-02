@@ -8,6 +8,8 @@ import 'core/network/session_expiry.dart';
 import 'core/providers/theme_provider.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'features/auth/domain/auth_state.dart';
+import 'features/auth/presentation/providers/auth_provider.dart';
 import 'features/auth/presentation/providers/session_reset.dart';
 import 'features/marketplace/presentation/providers/favorites_provider.dart';
 
@@ -39,6 +41,11 @@ class _NarinoCulturaAppState extends ConsumerState<NarinoCulturaApp> {
   Widget build(BuildContext context) {
     final router = ref.watch(appRouterProvider);
     final themeMode = ref.watch(themeModeProvider);
+
+    // Quien entra ve sus datos, no lo que quedó calculado sin sesión
+    ref.listen<bool>(authProvider.select((s) => s.status == AuthStatus.authenticated), (antes, ahora) {
+      if (ahora && antes != true) refreshUserData(ref.invalidate);
+    });
 
     // Un corazón que falla (en el catálogo, el detalle o Favoritos) se avisa
     // una sola vez desde aquí; antes no pasaba nada visible.

@@ -11,5 +11,6 @@ urlpatterns = [
     path("admin/transactions/", views.AdminTransactionsAPIView.as_view()),
     path("admin/notifications/log/", views.AdminNotificationLogAPIView.as_view()),
     path("admin/metrics/", views.AdminMetricsAPIView.as_view()),
+    path("admin/pilot/evidence/", views.AdminPilotEvidenceAPIView.as_view()),
 ]
 

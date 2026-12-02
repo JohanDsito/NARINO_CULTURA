@@ -49,26 +49,42 @@ describe('ForgotPasswordForm', () => {
 describe('ResetPasswordForm', () => {
   beforeEach(() => vi.clearAllMocks())
 
-  function renderForm(initialToken?: string) {
-    return renderWithProviders(<ResetPasswordForm initialToken={initialToken} />, { route: '/reset-password', path: '/reset-password' })
+  function renderForm(codigoDelEnlace?: string) {
+    return renderWithProviders(<ResetPasswordForm codigoDelEnlace={codigoDelEnlace} />, {
+      route: '/reset-password',
+      path: '/reset-password',
+    })
   }
 
-  it('rellena el token recibido por la URL', () => {
+  it('con el código del enlace no muestra el campo y lo envía igual', async () => {
+    mockedConfirm.mockResolvedValue({ message: 'Listo' })
     renderForm('abcdefghijk')
-    expect(screen.getByLabelText('Token')).toHaveValue('abcdefghijk')
+    expect(screen.queryByLabelText('Código del correo')).not.toBeInTheDocument()
+    expect(document.body.textContent).not.toMatch(/token/i)
+    fireEvent.change(screen.getByLabelText('Nueva contraseña'), { target: { value: 'password1' } })
+    fireEvent.change(screen.getByLabelText('Confirmar contraseña'), { target: { value: 'password1' } })
+    fireEvent.click(screen.getByLabelText('Actualizar contraseña'))
+    await waitFor(() => expect(mockedConfirm).toHaveBeenCalledWith('abcdefghijk', 'password1'))
   })
 
-  it('valida token, longitud de contraseña y que coincidan', async () => {
+  it('sin enlace, el código se escribe en «Código del correo», sin autocompletar', () => {
     renderForm()
-    fireEvent.change(screen.getByLabelText('Token'), { target: { value: 'corto' } })
+    const codigo = screen.getByLabelText('Código del correo')
+    expect(codigo).toHaveAttribute('autocomplete', 'off')
+    expect(codigo).toHaveValue('')
+  })
+
+  it('valida el código, la longitud de la contraseña y que coincidan', async () => {
+    renderForm()
+    fireEvent.change(screen.getByLabelText('Código del correo'), { target: { value: 'corto' } })
     fireEvent.change(screen.getByLabelText('Nueva contraseña'), { target: { value: '123' } })
     fireEvent.change(screen.getByLabelText('Confirmar contraseña'), { target: { value: '' } })
     fireEvent.submit(screen.getByRole('form', { name: 'Formulario para restablecer contraseña' }))
-    expect(await screen.findByText('El token es obligatorio.')).toBeInTheDocument()
+    expect(await screen.findByText('Escribe el código que te llegó al correo.')).toBeInTheDocument()
     expect(screen.getByText('La contraseña debe tener entre 8 y 128 caracteres.')).toBeInTheDocument()
     expect(screen.getByText('Confirma tu contraseña.')).toBeInTheDocument()
 
-    fireEvent.change(screen.getByLabelText('Token'), { target: { value: 'tokenlargo123' } })
+    fireEvent.change(screen.getByLabelText('Código del correo'), { target: { value: 'codigolargo123' } })
     fireEvent.change(screen.getByLabelText('Nueva contraseña'), { target: { value: 'password1' } })
     fireEvent.change(screen.getByLabelText('Confirmar contraseña'), { target: { value: 'password2' } })
     fireEvent.submit(screen.getByRole('form', { name: 'Formulario para restablecer contraseña' }))
@@ -87,13 +103,15 @@ describe('ResetPasswordForm', () => {
     await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/login'))
   })
 
-  it('si el servidor rechaza el token avisa y no navega', async () => {
-    mockedConfirm.mockRejectedValue(new Error('Token vencido'))
+  it('si el servidor rechaza el código avisa y no navega', async () => {
+    mockedConfirm.mockRejectedValue(new Error('El enlace o el código no es válido o ya venció. Pide uno nuevo.'))
     renderForm('tokenlargo123')
     fireEvent.change(screen.getByLabelText('Nueva contraseña'), { target: { value: 'password1' } })
     fireEvent.change(screen.getByLabelText('Confirmar contraseña'), { target: { value: 'password1' } })
     fireEvent.click(screen.getByLabelText('Actualizar contraseña'))
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Token vencido'))
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith('El enlace o el código no es válido o ya venció. Pide uno nuevo.'),
+    )
     expect(screen.getByTestId('location')).toHaveTextContent('/reset-password')
   })
 })
@@ -103,7 +121,10 @@ describe('ResetPasswordForm: envío en curso', () => {
 
   it('mientras espera al servidor el botón dice "Actualizando…" y queda deshabilitado', async () => {
     mockedConfirm.mockReturnValue(new Promise(() => {}))
-    renderWithProviders(<ResetPasswordForm initialToken="tokenlargo123" />, { route: '/reset-password', path: '/reset-password' })
+    renderWithProviders(<ResetPasswordForm codigoDelEnlace="tokenlargo123" />, {
+      route: '/reset-password',
+      path: '/reset-password',
+    })
     fireEvent.change(screen.getByLabelText('Nueva contraseña'), { target: { value: 'password1' } })
     fireEvent.change(screen.getByLabelText('Confirmar contraseña'), { target: { value: 'password1' } })
     fireEvent.click(screen.getByLabelText('Actualizar contraseña'))

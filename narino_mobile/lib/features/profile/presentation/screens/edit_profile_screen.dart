@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../../../core/archivos/regla_de_archivo.dart';
+import '../../../../core/constants/limites.dart';
+import '../../../../core/providers/leer_bytes_provider.dart';
 import '../../../../core/providers/user_role_provider.dart';
 import '../../../../shared/widgets/design/design.dart';
 import '../../../musicians/domain/musician_model.dart';
@@ -153,12 +156,12 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     final picked = await _picker.pickImage(
         source: source, imageQuality: 85, maxWidth: 800);
     if (picked == null) return;
-    final ext = picked.path.split('.').last.toLowerCase();
-    if (!['jpg', 'jpeg', 'png'].contains(ext)) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Usa una imagen JPG o PNG.')));
-      }
+    // Mismo formato (por los bytes, no por la extensión) y tope que el servidor
+    final bytes = await ref.read(leerBytesProvider)(picked);
+    final error = ReglaDeArchivo.errorDe(bytes, const [ReglaDeArchivo.imagen]);
+    if (!mounted) return;
+    if (error != null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
       return;
     }
     setState(() {
@@ -168,7 +171,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   }
 
   Future<void> _opcionesFoto() async {
-    final origen = await elegirOrigenFoto(context);
+    final origen = await elegirOrigenFoto(context, aviso: Limites.subidaAvisoImagen);
     if (origen != null) await _elegirFoto(origen);
   }
 

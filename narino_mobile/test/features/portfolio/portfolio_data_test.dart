@@ -12,6 +12,7 @@ import 'package:narino_cultura/features/portfolio/domain/portfolio_item_model.da
 import 'package:narino_cultura/features/portfolio/presentation/providers/portfolio_provider.dart';
 
 import '../../support/cobd_http_adapter.dart';
+import '../../support/firmas_archivo.dart';
 
 void main() {
   late CobdHttpAdapter http;
@@ -47,14 +48,15 @@ void main() {
     });
   });
 
-  test('errorArchivoPortafolio: fotos hasta 10 MB y videos hasta 50 MB, con los textos del servidor', () {
+  test('errorArchivoPortafolio: fotos hasta 10 MB y videos hasta 50 MB, por sus bytes, con los textos del servidor', () {
     const mb = 1024 * 1024;
-    expect(errorArchivoPortafolio(esVideo: false, bytes: 10 * mb), isNull);
-    expect(errorArchivoPortafolio(esVideo: false, bytes: 10 * mb + 1),
-        'La imagen no puede pesar más de 10 MB.');
-    expect(errorArchivoPortafolio(esVideo: true, bytes: 50 * mb), isNull);
-    expect(errorArchivoPortafolio(esVideo: true, bytes: 50 * mb + 1),
-        'El video no puede pesar más de 50 MB.');
+    expect(errorArchivoPortafolio(archivoCon(firmaJpeg, 10 * mb)), isNull);
+    expect(errorArchivoPortafolio(archivoCon(firmaPng, 10 * mb + 1)), 'La imagen no puede pesar más de 10 MB.');
+    // Un video de 50 MB pasa: su tope no es el de las fotos
+    expect(errorArchivoPortafolio(archivoCon(firmaMov, 50 * mb)), isNull);
+    expect(errorArchivoPortafolio(archivoCon(firmaWebm, 50 * mb + 1)), 'El video no puede pesar más de 50 MB.');
+    expect(errorArchivoPortafolio(archivoCon(firmaGif)),
+        'El archivo debe ser una imagen (JPEG, PNG, WebP o HEIC) o un video (MP4, MOV o WebM).');
   });
 
   group('servicio y repositorio', () {

@@ -1,14 +1,20 @@
+import re
+
 from django.db import transaction
 from rest_framework import serializers
 
-from apps.artists.models import ArtistProfile, ArtistService, Follow, PortfolioItem, WorkshopMember
+from apps.artists.models import ArtistProfile, ArtistService, Follow, PayoutAccount, PortfolioItem, WorkshopMember
 from apps.artworks.models import PUBLIC_ARTWORK_STATUSES
-from utils.media import sniff_image_type, sniff_video_type, stored_file_url
+from utils.media import (
+    IMAGE_UPLOAD,
+    PORTFOLIO_WRONG_TYPE,
+    VIDEO,
+    VIDEO_UPLOAD,
+    check_upload,
+    stored_file_url,
+)
 from utils.phone import validate_optional_phone
 
-MB = 1024 * 1024
-PORTFOLIO_IMAGE_MAX_BYTES = 10 * MB
-PORTFOLIO_VIDEO_MAX_BYTES = 50 * MB
 PORTFOLIO_MAX_ITEMS = 30
 SERVICES_MAX = 10
 MEMBERS_MAX = 30
@@ -50,7 +56,7 @@ class ArtistProfileSerializer(serializers.ModelSerializer):
     )
     members = WorkshopMemberSerializer(many=True, required=False, max_length=MEMBERS_MAX)
     profile_image_url = serializers.SerializerMethodField(read_only=True)
-    profile_image = serializers.FileField(write_only=True, required=False, allow_null=True)
+    profile_image = serializers.FileField(write_only=True, required=False, allow_null=True, validators=[IMAGE_UPLOAD])
     following_count = serializers.SerializerMethodField(read_only=True)
     is_following = serializers.SerializerMethodField()
     artworks_count = serializers.SerializerMethodField()
@@ -228,18 +234,8 @@ class PortfolioItemSerializer(serializers.ModelSerializer):
         return stored_file_url(obj.file) if obj.file else ""
 
     def validate_file(self, upload):
-        head = upload.read(16)
-        upload.seek(0)
-        if sniff_image_type(head):
-            kind, limit, name = PortfolioItem.Kind.IMAGEN, PORTFOLIO_IMAGE_MAX_BYTES, "La imagen"
-        elif sniff_video_type(head):
-            kind, limit, name = PortfolioItem.Kind.VIDEO, PORTFOLIO_VIDEO_MAX_BYTES, "El video"
-        else:
-            raise serializers.ValidationError(
-                "El archivo debe ser una imagen (JPEG, PNG, WebP o HEIC) o un video (MP4, MOV o WebM)."
-            )
-        if upload.size > limit:
-            raise serializers.ValidationError(f"{name} no puede pesar más de {limit // MB} MB.")
+        rule, _ = check_upload(upload, IMAGE_UPLOAD, VIDEO_UPLOAD, wrong_type=PORTFOLIO_WRONG_TYPE)
+        kind = PortfolioItem.Kind.VIDEO if rule.kind is VIDEO else PortfolioItem.Kind.IMAGEN
         return kind, upload
 
     def validate(self, attrs):
@@ -273,3 +269,55 @@ class PortfolioItemSerializer(serializers.ModelSerializer):
         instance.save()
         return instance
 
+
+
+class PayoutAccountSerializer(serializers.ModelSerializer):
+    """Datos de pago del artista (#480): titular, documento y una cuenta bancaria o un Nequi. Al elegir un medio, los
+    datos del otro se borran: así no queda guardado un número que el artista ya no usa."""
+
+    holder_name = serializers.CharField(
+        max_length=120,
+        error_messages={"blank": "Escribe el nombre del titular.", "required": "Escribe el nombre del titular."},
+    )
+    # Sin el tope de largo del modelo: `validate` revisa el formato con su propio mensaje
+    account_number = serializers.CharField(required=False, allow_blank=True, default="")
+    nequi_phone = serializers.CharField(required=False, allow_blank=True, default="")
+
+    class Meta:
+        model = PayoutAccount
+        fields = (
+            "holder_name",
+            "document_type",
+            "document_number",
+            "method",
+            "bank_name",
+            "account_type",
+            "account_number",
+            "nequi_phone",
+            "updated_at",
+        )
+        read_only_fields = ("updated_at",)
+
+    def validate_document_number(self, value):
+        value = value.strip()
+        if not re.fullmatch(r"[0-9A-Za-z-]{5,20}", value):
+            raise serializers.ValidationError("Escribe el número de documento sin espacios ni puntos (5 a 20 caracteres).")
+        return value
+
+    def validate(self, attrs):
+        if attrs["method"] == PayoutAccount.Method.BANCO:
+            errors = {}
+            if not attrs.get("bank_name", "").strip():
+                errors["bank_name"] = "Escribe el banco."
+            if not attrs.get("account_type"):
+                errors["account_type"] = "Elige si la cuenta es de ahorros o corriente."
+            if not re.fullmatch(r"\d{6,20}", attrs.get("account_number", "").strip()):
+                errors["account_number"] = "Escribe el número de cuenta, solo dígitos (6 a 20)."
+            if errors:
+                raise serializers.ValidationError(errors)
+            attrs.update(bank_name=attrs["bank_name"].strip(), account_number=attrs["account_number"].strip(), nequi_phone="")
+        else:
+            if not re.fullmatch(r"3\d{9}", attrs.get("nequi_phone", "").strip()):
+                raise serializers.ValidationError({"nequi_phone": "Escribe el celular de Nequi: 10 dígitos, empieza por 3."})
+            attrs.update(nequi_phone=attrs["nequi_phone"].strip(), bank_name="", account_type="", account_number="")
+        return attrs

@@ -91,4 +91,26 @@ describe('ArtworkCreatePage', () => {
 
     expect(await screen.findByText('Mis obras')).toBeInTheDocument()
   })
+
+  it('la imagen principal se revisa antes de subir: avisa formatos y tope, y rechaza otro formato', async () => {
+    const user = userEvent.setup()
+    mockedCreateArtwork.mockResolvedValueOnce({} as Awaited<ReturnType<typeof createArtwork>>)
+    renderArtworkCreatePage()
+
+    const imagen = screen.getByLabelText('Imagen principal')
+    expect(imagen).toHaveAttribute('accept', 'image/jpeg,image/png,image/webp,image/heic')
+    expect(imagen).toHaveAccessibleDescription('JPEG, PNG, WebP o HEIC, de hasta 10 MB.')
+
+    fireEvent.change(screen.getByLabelText(/título/i), { target: { value: 'Montaña viva' } })
+    fireEvent.change(screen.getByLabelText(/descripción/i), { target: { value: 'Paisaje inspirado en Nariño' } })
+    fireEvent.change(imagen, { target: { files: [new File(['GIF89a'], 'animada.gif', { type: 'image/gif' })] } })
+    await user.click(getButton(/guardar obra/i))
+    expect(await screen.findByText('La imagen debe ser JPEG, PNG, WebP o HEIC.')).toBeInTheDocument()
+    expect(mockedCreateArtwork).not.toHaveBeenCalled()
+
+    const foto = new File(['x'], 'obra.webp', { type: 'image/webp' })
+    fireEvent.change(imagen, { target: { files: [foto] } })
+    await user.click(getButton(/guardar obra/i))
+    await waitFor(() => expect(mockedCreateArtwork).toHaveBeenCalledWith(expect.objectContaining({ main_image: foto })))
+  })
 })
