@@ -37,6 +37,20 @@ class _EventDetailViewState extends ConsumerState<EventDetailView> {
 
   String get _url => '$_eventBaseUrl/${widget.event.id}';
 
+  @override
+  void didUpdateWidget(covariant EventDetailView anterior) {
+    super.didUpdateWidget(anterior);
+    // Llegó el evento otra vez del servidor (p. ej. tras inscribirse): manda lo que dice el servidor
+    if (anterior.event.estaSuscrito != widget.event.estaSuscrito) _inscrito = widget.event.estaSuscrito;
+  }
+
+  /// Deja la inscripción como quedó en el servidor y descarta la copia guardada del evento: al salir y volver a
+  /// entrar, la pantalla la vuelve a pedir y ya no muestra el estado de antes.
+  void _marcarInscrito(bool inscrito) {
+    setState(() => _inscrito = inscrito);
+    ref.invalidate(eventDetailProvider(widget.event.id));
+  }
+
   void _snack(String m) => ScaffoldMessenger.of(context)
     ..clearSnackBars()
     ..showSnackBar(SnackBar(content: Text(m)));
@@ -91,13 +105,13 @@ class _EventDetailViewState extends ConsumerState<EventDetailView> {
           .read(eventsRepositoryProvider)
           .unregisterFromEvent(widget.event.id);
       if (!mounted) return;
-      setState(() => _inscrito = false);
+      _marcarInscrito(false);
       _snack('Cancelaste tu inscripción.');
     } catch (e) {
       final msg = e.toString();
       // Si ya no estaba inscrita, el estado real es "no inscrita".
       if (msg.toLowerCase().contains('no estás inscrito')) {
-        if (mounted) setState(() => _inscrito = false);
+        if (mounted) _marcarInscrito(false);
       }
       _snack(msg);
     } finally {
@@ -110,13 +124,13 @@ class _EventDetailViewState extends ConsumerState<EventDetailView> {
     try {
       await ref.read(eventsRepositoryProvider).registerToEvent(widget.event.id);
       if (!mounted) return;
-      setState(() => _inscrito = true);
+      _marcarInscrito(true);
       HapticFeedback.mediumImpact();
       _snack('¡Listo! Te avisaremos antes del evento.');
     } catch (e) {
       final msg = e.toString();
       if (msg.toLowerCase().contains('ya estás inscrito')) {
-        if (mounted) setState(() => _inscrito = true);
+        if (mounted) _marcarInscrito(true);
         _snack('Ya estabas inscrito en este evento.');
       } else {
         _snack(msg);

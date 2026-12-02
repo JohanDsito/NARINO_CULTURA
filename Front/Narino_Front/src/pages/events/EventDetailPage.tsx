@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useParams, Link, useLocation, useNavigate } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Calendar, MapPin, ArrowLeft, UserPlus, CalendarCheck, UserMinus, Ticket, Pencil, Trash2 } from 'lucide-react'
+import { Calendar, MapPin, ArrowLeft, UserPlus, CalendarCheck, UserMinus, Ticket, Pencil, Trash2, Maximize2 } from 'lucide-react'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { toast } from 'sonner'
@@ -91,6 +91,8 @@ export default function EventDetailPage() {
   const isOrganizer = Boolean(userId) && event.organizer.id === userId
   // Solo un enlace http(s) válido y mientras el evento no haya terminado (igual que la app)
   const ticketUrl = !hasEnded && event.ticket_url && isHttpUrl(event.ticket_url) ? event.ticket_url : null
+  // Solo http(s): el afiche se abre como enlace
+  const posterUrl = event.image_url && isHttpUrl(event.image_url) ? event.image_url : null
 
   return (
     <div className="min-h-screen pt-16">
@@ -103,11 +105,21 @@ export default function EventDetailPage() {
           <ArrowLeft size={14} /> Eventos
         </Link>
 
-        {/* Imagen */}
-        {event.image_url && (
-          <div className="w-full aspect-[16/7] rounded-card overflow-hidden mb-8">
-            <img src={event.image_url} alt={event.title} className="w-full h-full object-cover" />
-          </div>
+        {/* Afiche: entero, sin recortes, sobre una copia desenfocada que llena los lados; abre la imagen completa */}
+        {posterUrl && (
+          <a
+            href={posterUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Ver el afiche completo"
+            className="group relative block w-full h-[28rem] rounded-card overflow-hidden mb-8 bg-bg-card"
+          >
+            <img src={posterUrl} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-60" />
+            <img src={posterUrl} alt={event.title} className="relative w-full h-full object-contain" />
+            <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-bg-card px-3 py-1.5 font-body text-sm text-text-primary group-hover:text-tomate transition-colors">
+              <Maximize2 size={14} aria-hidden="true" /> Ver el afiche completo
+            </span>
+          </a>
         )}
 
         {/* Header */}

@@ -50,6 +50,14 @@ describe('EventDetailPage: casos de borde', () => {
     expect(screen.getByRole('link', { name: '← Volver a eventos' })).toHaveAttribute('href', '/events')
   })
 
+  it('un afiche que no es http(s) no se muestra ni se enlaza', async () => {
+    api.getEventById.mockResolvedValue({ data: event({ image_url: 'javascript:alert(1)' }) } as never)
+    renderPage()
+    expect(await screen.findByRole('heading', { name: 'Concierto andino' })).toBeInTheDocument()
+    expect(screen.queryByAltText('Concierto andino')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Ver el afiche completo' })).not.toBeInTheDocument()
+  })
+
   it('un borrador con imagen, mapa y tipo desconocido muestra todo y no permite inscribirse', async () => {
     api.getEventById.mockResolvedValue({
       data: event({ is_published: false, image_url: 'https://img.test/e.jpg', latitude: '1.2', longitude: '-77.3', event_type: 'RARO' as Event['event_type'] }),
@@ -58,6 +66,12 @@ describe('EventDetailPage: casos de borde', () => {
     expect(await screen.findByText('Borrador')).toBeInTheDocument()
     expect(screen.getByText('Otro')).toBeInTheDocument()
     expect(screen.getByAltText('Concierto andino')).toHaveAttribute('src', 'https://img.test/e.jpg')
+    // El afiche se ve entero (no se recorta) y se abre completo en otra pestaña
+    expect(screen.getByAltText('Concierto andino')).toHaveClass('object-contain')
+    const afiche = screen.getByRole('link', { name: 'Ver el afiche completo' })
+    expect(afiche).toHaveAttribute('href', 'https://img.test/e.jpg')
+    expect(afiche).toHaveAttribute('target', '_blank')
+    expect(afiche).toHaveAttribute('rel', 'noopener noreferrer')
     expect(screen.getByRole('link', { name: 'Ver en el mapa →' })).toHaveAttribute('href', 'https://www.google.com/maps?q=1.2,-77.3')
     expect(screen.queryByRole('button', { name: /Inscribirme/ })).not.toBeInTheDocument()
   })
