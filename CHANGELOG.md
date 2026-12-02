@@ -21,6 +21,9 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
   - El rol quedaba vacío: a un comprador se le pedía la disciplina como si fuera artista al editar su perfil.
   - Los avisos decían «Tu sesión expiró» recién iniciada la sesión.
   - Al iniciar sesión se descartan esos datos, y la bandeja de avisos se pide cada vez que se abre la pantalla.
+- **App: la prueba de publicar una obra ya no depende de la carga del equipo.**
+  - Esperaba 300 ms de reloj real a que se leyera la foto del disco, y con el equipo ocupado fallaba sin que hubiera un error.
+  - La parte del formulario con la foto ahora se arma en un provider (`archivoParaSubirProvider`), como su lectura. Las pruebas lo cambian por bytes en memoria y ya no esperan.
 
 ### Mejoras
 

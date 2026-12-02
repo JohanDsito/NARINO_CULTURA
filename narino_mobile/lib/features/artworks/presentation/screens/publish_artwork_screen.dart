@@ -134,8 +134,7 @@ class _PublishArtworkScreenState extends ConsumerState<PublishArtworkScreen> {
       if (_dimensionesCtrl.text.trim().isNotEmpty)
         'dimensions': _dimensionesCtrl.text.trim(),
       if (_imagen != null)
-        'main_image': await MultipartFile.fromFile(_imagen!.path,
-            filename: _imagen!.name),
+        'main_image': await ref.read(archivoParaSubirProvider)(_imagen!),
     });
 
     final notifier = ref.read(artworkProvider.notifier);
