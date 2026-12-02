@@ -137,6 +137,21 @@ abre o fusiona un PR. Las decisiones, `main` y el material que no está en el re
 Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
 
 ### Registro de C
+- 2026-12-02, **tanda siguiente a la 1.9.0 (sin publicar todavía).**
+  - **#492 fusionado** (`ccbe2bd2`), a pedido de Valery con una captura del celular:
+    - el afiche del evento se ve entero (y a pantalla completa con zoom en la app);
+    - la inscripción a un evento ya no vuelve a «Inscribirme» al salir y entrar.
+  - **Evento «Noche de Música Andina – Sonidos del Galeras»:** hora corregida en producción a 2026-12-19 19:00–22:00
+    (Colombia), sigue publicado.
+  - **#493 abierto: notificaciones push con Firebase Cloud Messaging.** CI local verde (backend, web y app al 100 %, e2e
+    11/11). Se activa con `FIREBASE_CREDENTIALS_JSON` en Railway (web y worker) y con `google-services.json` al
+    compilar el APK; los dos fuera del repo. Valery está creando el proyecto de Firebase; falta la prueba en su celular.
+  - **Recuperación de contraseña en la web:** el endpoint de producción responde bien y los registros DNS de Resend
+    están publicados. El correo de prueba no llegó: se está revisando con Valery qué correo se usó y si tiene cuenta.
+    El límite de 3 solicitudes por hora es por IP real (#237), no compartido.
+  - **Consola del piloto:** en producción (`/admin/pilot`). El cuestionario de Google se crea al instalar el script de
+    `docs/piloto/apps-script/` con la cuenta del equipo; no consta que ya se haya instalado. La guía del piloto todavía
+    dice 1.8.0 y la dirección vieja de la web: se actualiza en esta tanda.
 - 2026-12-02, **versión 1.9.0 publicada y desplegada.** Es versión menor según `docs/FLUJO_GIT.md`, por las
   funcionalidades nuevas: reemplaza a la «1.8.8» que se había anunciado.
   - En `develop`: #484, #485, #486 (consola del piloto), #487, #488 y #489. El #489 es nuevo: la prueba de publicar una
