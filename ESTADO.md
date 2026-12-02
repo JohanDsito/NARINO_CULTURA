@@ -137,6 +137,23 @@ abre o fusiona un PR. Las decisiones, `main` y el material que no está en el re
 Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
 
 ### Registro de C
+- 2026-12-02, **versión 1.9.0 publicada y desplegada.** Es versión menor según `docs/FLUJO_GIT.md`, por las
+  funcionalidades nuevas: reemplaza a la «1.8.8» que se había anunciado.
+  - En `develop`: #484, #485, #486 (consola del piloto), #487, #488 y #489. El #489 es nuevo: la prueba de publicar una
+    obra esperaba 300 ms de reloj real y fallaba con el equipo cargado.
+  - Release #490 → `main` (`63c2f974`), con la etiqueta y la Release `v1.9.0`.
+    - APK `narino-cultura.apk`: 1.9.0 (19), firma con la llave de siempre (`41c285f2…0d0f33c7`).
+    - Se compiló con el JDK 17 de la CI: el JBR del Android Studio de este equipo (25.0.4.1) rompe Gradle.
+  - **Producción:**
+    - La API responde 1.9.0, y `/health/` da ok en base de datos y caché.
+    - Los endpoints de pagos, datos de pago y evidencia del piloto dan 401 sin sesión: las migraciones corrieron.
+    - La web trae `/admin/pilot` y `/admin/payouts`, y `assetlinks.json` responde 200.
+  - **Back-merge #491 (`main → develop`):** las comprobaciones de Actions pasan, pero falla el estado de Railway
+    `considerate-enchantment`, el de siempre. Queda abierto hasta que la persona decida cómo fusionarlo.
+  - **Falta:**
+    - subir en producción una foto válida (200) y un archivo falso con extensión `.jpg` (400). Necesita una cuenta
+      de producción, que se le pidió a la persona;
+    - el regreso desde Wompi por App Link, en el celular de Valery, pidiéndolo antes.
 - 2026-12-02, **validación en el celular de Valery (app de prueba contra un backend local).**
   - Pasan: restablecer la clave (#484); datos de pago con Nequi y «Mis pagos» enmascarado (#485); pago rechazado que
     vuelve al carrito, con su aviso (#482); subir un GIF como foto de perfil (#481): el selector lo convierte a JPEG y el
