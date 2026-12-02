@@ -273,6 +273,8 @@ class PilotGuide:
             "finished_at": _iso(session.finished_at),
             "current": actual.task if actual else None,
             "max_helps": MAX_AYUDAS,
+            # La hora del servidor: la app mide el tiempo con ella, no con el reloj del celular
+            "now": _iso(timezone.now()),
             "tasks": [
                 {
                     "id": t.task,

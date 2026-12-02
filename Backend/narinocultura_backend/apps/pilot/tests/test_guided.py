@@ -4,6 +4,7 @@ con las reglas del protocolo (7.1) para S, A y N."""
 from datetime import timedelta
 
 from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 from rest_framework.test import APITestCase
 
 from apps.artists.models import Follow
@@ -128,6 +129,7 @@ class ParticipanteTests(APITestCase):
         self.assertEqual(t1["instruction"], "Cree una cuenta nueva en la aplicación y entre con ella.")
         self.assertEqual((t1["status"], t1["max_seconds"], t1["result"], t1["seconds"]), ("pendiente", 240, "", None))
         self.assertNotIn("join_code", datos)
+        self.assertLess(abs((parse_datetime(datos["now"]) - timezone.now()).total_seconds()), 5)
         self.assertFalse(datos["linked"])
 
     def test_empezar_arranca_la_tarea_que_sigue_una_sola_vez(self):
