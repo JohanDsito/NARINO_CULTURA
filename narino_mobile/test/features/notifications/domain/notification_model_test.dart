@@ -106,6 +106,7 @@ void main() {
     NotificationModel conUrl(String url) => NotificationModel.fromJson({'data': {'url': url}});
     expect(conUrl('/dashboard/sales').ruta, '/marketplace/sales');
     expect(conUrl('/orders').ruta, '/marketplace/purchases');
+    expect(conUrl('/checkout').ruta, '/marketplace/cart');
     // RF40: «Mantén tu perfil al día» lleva a editar el perfil del artista
     expect(conUrl('/dashboard/profile').ruta, '/profile/edit');
     expect(conUrl('/admin/dashboard').ruta, isNull);
