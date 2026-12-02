@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:dio/dio.dart' show MultipartFile;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -131,6 +132,9 @@ void main() {
         categoriesProvider.overrideWith((ref) async => repo.categorias),
         // Leer la foto del disco necesita el reloj real: se entregan sus bytes, con la firma de su formato
         leerBytesProvider.overrideWithValue(leerBytes ?? (_) async => archivoCon(firmaPortada, largoPortada)),
+        // Y la parte que se sube, sin tocar el disco: enviar no tiene que esperar al reloj real
+        archivoParaSubirProvider.overrideWithValue(
+            (foto) async => MultipartFile.fromBytes(archivoCon(firmaPortada, largoPortada), filename: foto.name)),
       ],
     ));
     router.push('/pantalla');
@@ -149,12 +153,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// `_submit` lee la imagen del disco: hay que dejar correr el reloj real.
+  /// Toca el botón y deja pasar los cuadros de la publicación (la foto se arma sin tocar el disco).
   Future<void> enviar(WidgetTester tester, String etiqueta) async {
-    await tester.runAsync(() async {
-      await tester.tap(find.text(etiqueta).last);
-      await Future<void>.delayed(const Duration(milliseconds: 300));
-    });
+    await tester.tap(find.text(etiqueta).last);
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 300));
     }
