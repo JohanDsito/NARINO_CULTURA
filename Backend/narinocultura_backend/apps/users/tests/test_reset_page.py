@@ -55,7 +55,7 @@ class ResetPasswordPageTests(TestCase):
     def test_post_with_an_invalid_or_used_token_is_400(self):
         r = self.client.post(PAGE, {"token": "no-existe", "new_password": "frase larga de prueba", "confirm_password": "frase larga de prueba"})
         self.assertEqual(r.status_code, 400)
-        self.assertIn("Token inválido o expirado.", r.content.decode())
+        self.assertIn("El enlace o el código no es válido o ya venció. Pide uno nuevo.", r.content.decode())
         self.client.post(PAGE, {"token": self.reset.token, "new_password": "frase larga de prueba", "confirm_password": "frase larga de prueba"})
         r = self.client.post(PAGE, {"token": self.reset.token, "new_password": "otra frase larga", "confirm_password": "otra frase larga"})
         self.assertEqual(r.status_code, 400)
@@ -162,7 +162,7 @@ class ApiResetTests(APITestCase):
         reset = PasswordReset.issue_for_user(user)
         url = "/api/v1/auth/password-reset/confirm/"
         bad = self.client.post(url, {"token": "x", "new_password": "frase larga de prueba"}, format="json")
-        self.assertEqual((bad.status_code, bad.data["detail"]), (400, "Token inválido o expirado."))
+        self.assertEqual((bad.status_code, bad.data["detail"]), (400, "El enlace o el código no es válido o ya venció. Pide uno nuevo."))
         ok = self.client.post(url, {"token": reset.token, "new_password": "frase larga de prueba"}, format="json")
         self.assertEqual((ok.status_code, ok.data["detail"]), (200, "Contraseña actualizada correctamente."))
 

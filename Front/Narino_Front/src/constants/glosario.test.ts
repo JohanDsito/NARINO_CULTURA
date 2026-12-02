@@ -13,6 +13,7 @@ import {
   profileType,
   recommendationReason,
 } from '@/constants/labels'
+import { TEXTOS_CUENTA } from '@/constants/textos-cuenta'
 import { normalizeUserRole } from '@/types'
 
 // docs/GLOSARIO.md es la fuente de las etiquetas: la web y la app tienen una prueba que lo verifica.
@@ -78,5 +79,12 @@ describe('glosario de estados (docs/GLOSARIO.md)', () => {
     for (const [, valor, etiqueta] of filasRol) {
       expect(ROLE_LABELS[normalizeUserRole(valor)]).toBe(etiqueta)
     }
+  })
+
+  it('los textos de la cuenta son los de la sección «Textos de la cuenta»', () => {
+    const seccion = doc.slice(doc.indexOf('## Textos de la cuenta'))
+    const textos = Object.fromEntries([...seccion.matchAll(/^- `(\w+)`: «(.+)»$/gm)].map(([, clave, texto]) => [clave, texto]))
+    expect(textos).toEqual(TEXTOS_CUENTA)
+    for (const texto of Object.values(TEXTOS_CUENTA)) expect(texto).not.toMatch(/token/i)
   })
 })

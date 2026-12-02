@@ -50,3 +50,18 @@ El **plural** es el que se usa en las pestañas y los filtros.
   su cuenta.
 - **«Mantén tu perfil al día»** (RF40): el aviso que llega cuando el perfil lleva 30 días sin novedades. En la lista
   de avisos su tipo se llama «Recordatorio de perfil».
+
+## Textos de la cuenta
+
+Restablecer la contraseña y verificar el correo (#483). Para la persona, lo que llega por correo es un **enlace** o un
+**código**: ningún texto visible dice «token». La web los compara con `src/constants/textos-cuenta.ts`, la app con
+`Glosario` y el backend con su mensaje de enlace vencido.
+
+- `tituloConEnlace`: «Define tu nueva contraseña»
+- `tituloSinEnlace`: «Restablecer contraseña»
+- `descripcionSinEnlace`: «Escribe el código que te llegó al correo y define tu nueva contraseña.»
+- `campoCodigo`: «Código del correo»
+- `codigoObligatorio`: «Escribe el código que te llegó al correo.»
+- `verificandoCorreo`: «Verificando tu correo…»
+- `sinEnlaceDeVerificacion`: «No se encontró el enlace de verificación.»
+- `enlaceInvalido`: «El enlace o el código no es válido o ya venció. Pide uno nuevo.»

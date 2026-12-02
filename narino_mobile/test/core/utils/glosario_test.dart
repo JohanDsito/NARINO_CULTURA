@@ -83,4 +83,16 @@ void main() {
     expect(Glosario.subastaPlural('cerrada'), 'Finalizadas');
     expect(Glosario.subastaPlural('x'), 'En revisión');
   });
+
+  test('los textos de la cuenta son los del documento y no dicen «token»', () {
+    final seccion = leerDoc('GLOSARIO.md').split('## Textos de la cuenta').last;
+    final textos = {
+      for (final m in RegExp(r'^- `(\w+)`: «(.+)»$', multiLine: true).allMatches(seccion)) m[1]!: m[2]!,
+    };
+    expect(textos['campoCodigo'], Glosario.campoCodigo);
+    expect(textos['codigoObligatorio'], Glosario.codigoObligatorio);
+    for (final texto in [Glosario.campoCodigo, Glosario.codigoObligatorio]) {
+      expect(texto.toLowerCase(), isNot(contains('token')));
+    }
+  });
 }

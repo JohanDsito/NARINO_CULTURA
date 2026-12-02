@@ -52,12 +52,12 @@ class VerifyEmailLinkTests(APITestCase):
     def test_link_without_token_shows_error_page(self):
         r = self.client.get(f"{self.URL}?token=%20")
         self.assertEqual(r.status_code, 400)
-        self.assertIn(b"Falta el token", r.content)
+        self.assertIn("Al enlace de verificación le falta su código", r.content.decode())
 
     def test_link_with_invalid_token_shows_error_page(self):
         r = self.client.get(f"{self.URL}?token=no-existe")
         self.assertEqual(r.status_code, 400)
-        self.assertIn("Token inválido o expirado.", r.content.decode())
+        self.assertIn("El enlace o el código no es válido o ya venció. Pide uno nuevo.", r.content.decode())
 
     def test_token_cannot_be_used_twice(self):
         self.assertEqual(self.client.get(f"{self.URL}?token={self.verification.token}").status_code, 200)
@@ -100,7 +100,7 @@ class TokenRefreshTests(APITestCase):
         self.assertEqual(first.status_code, 200)
         reuse = self.client.post(self.URL, {"refresh": old}, format="json")
         self.assertEqual(reuse.status_code, 400)
-        self.assertEqual(reuse.data["detail"], "Refresh token inválido.")
+        self.assertEqual(reuse.data["detail"], "La sesión no es válida o ya venció. Inicia sesión de nuevo.")
         second = self.client.post(self.URL, {"refresh": first.data["refresh"]}, format="json")
         self.assertEqual(second.status_code, 200)
         self.assertNotEqual(second.data["refresh"], first.data["refresh"])
@@ -111,7 +111,7 @@ class TokenRefreshTests(APITestCase):
         User.objects.filter(pk=user.pk).update(is_active=False)
         r = self.client.post(self.URL, {"refresh": refresh}, format="json")
         self.assertEqual(r.status_code, 400)
-        self.assertEqual(r.data["detail"], "Refresh token inválido.")
+        self.assertEqual(r.data["detail"], "La sesión no es válida o ya venció. Inicia sesión de nuevo.")
 
     def test_deleted_user_cannot_refresh(self):
         user = UserFactory()
@@ -119,7 +119,7 @@ class TokenRefreshTests(APITestCase):
         User.objects.filter(pk=user.pk).delete()
         r = self.client.post(self.URL, {"refresh": refresh}, format="json")
         self.assertEqual(r.status_code, 400)
-        self.assertEqual(r.data["detail"], "Refresh token inválido.")
+        self.assertEqual(r.data["detail"], "La sesión no es válida o ya venció. Inicia sesión de nuevo.")
 
     def test_rotation_keeps_role_claim_in_access_and_refresh(self):
         from apps.users.token_serializers import CustomRefreshToken
@@ -141,7 +141,7 @@ class TokenRefreshTests(APITestCase):
             second = self.client.post(self.URL, {"refresh": old}, format="json")
         self.assertEqual(first.status_code, 200)
         self.assertEqual(second.status_code, 400)
-        self.assertEqual(second.data["detail"], "Refresh token inválido.")
+        self.assertEqual(second.data["detail"], "La sesión no es válida o ya venció. Inicia sesión de nuevo.")
         self.assertNotIn("refresh", second.data)
 
     def test_missing_refresh_returns_400(self):
@@ -152,7 +152,7 @@ class TokenRefreshTests(APITestCase):
     def test_invalid_refresh_returns_400(self):
         r = self.client.post(self.URL, {"refresh": "basura"}, format="json")
         self.assertEqual(r.status_code, 400)
-        self.assertEqual(r.data["detail"], "Refresh token inválido.")
+        self.assertEqual(r.data["detail"], "La sesión no es válida o ya venció. Inicia sesión de nuevo.")
 
 
 class RoleClaimTokenTests(APITestCase):
@@ -178,7 +178,7 @@ class LogoutTests(APITestCase):
     def test_invalid_refresh_returns_400(self):
         r = self.client.post("/api/v1/auth/logout/", {"refresh": "basura"}, format="json")
         self.assertEqual(r.status_code, 400)
-        self.assertEqual(r.data["detail"], "No fue posible cerrar sesión con este token.")
+        self.assertEqual(r.data["detail"], "No fue posible cerrar la sesión.")
 
     def test_logout_requires_authentication(self):
         self.client.force_authenticate(user=None)

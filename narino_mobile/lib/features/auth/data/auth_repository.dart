@@ -48,7 +48,7 @@ class AuthRepository {
         access.isEmpty ||
         refresh == null ||
         refresh.isEmpty) {
-      throw const FormatException('Respuesta inválida del servidor (tokens).');
+      throw const FormatException('Respuesta inválida del servidor.');
     }
 
     await StorageUtils.saveTokens(accessToken: access, refreshToken: refresh);

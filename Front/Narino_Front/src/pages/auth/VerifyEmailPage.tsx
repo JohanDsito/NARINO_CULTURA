@@ -5,6 +5,7 @@ import { verifyEmail } from '@/api/auth.api'
 import { PageShell } from '@/components/layout/page-shell'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { TEXTOS_CUENTA } from '@/constants/textos-cuenta'
 import { getApiErrorMessage } from '@/utils/apiError'
 
 type VerificationStatus = 'loading' | 'success' | 'error'
@@ -16,10 +17,10 @@ export default function VerifyEmailPage() {
   const [status, setStatus] = useState<VerificationStatus>(() => {
     return token ? 'loading' : 'error'
   })
-  const [message, setMessage] = useState(() => {
+  const [message, setMessage] = useState<string>(() => {
     return token
-      ? 'Validando tu token de verificación...'
-      : 'No se encontró el token de verificación en el enlace.'
+      ? TEXTOS_CUENTA.verificandoCorreo
+      : TEXTOS_CUENTA.sinEnlaceDeVerificacion
   })
 
   useEffect(() => {
