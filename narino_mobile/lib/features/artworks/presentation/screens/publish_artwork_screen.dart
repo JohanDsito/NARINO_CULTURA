@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../../../core/archivos/regla_de_archivo.dart';
+import '../../../../core/constants/limites.dart';
+import '../../../../core/providers/leer_bytes_provider.dart';
 import '../../../../core/theme/nc_theme.dart';
 import '../../../../shared/widgets/design/design.dart';
 import '../../domain/artwork_model.dart';
@@ -91,11 +94,17 @@ class _PublishArtworkScreenState extends ConsumerState<PublishArtworkScreen> {
   Future<void> _elegirImagen(ImageSource source) async {
     final picked = await _picker.pickImage(
         source: source, maxWidth: 1600, imageQuality: 85);
-    if (picked != null) setState(() => _imagen = picked);
+    if (picked == null) return;
+    // Mismo formato (por los bytes, no por la extensión) y tope que el servidor
+    final bytes = await ref.read(leerBytesProvider)(picked);
+    final error = ReglaDeArchivo.errorDe(bytes, const [ReglaDeArchivo.imagen]);
+    if (!mounted) return;
+    if (error != null) return _snack(error);
+    setState(() => _imagen = picked);
   }
 
   Future<void> _opcionesImagen() async {
-    final origen = await elegirOrigenFoto(context);
+    final origen = await elegirOrigenFoto(context, aviso: Limites.subidaAvisoImagen);
     if (origen != null) await _elegirImagen(origen);
   }
 

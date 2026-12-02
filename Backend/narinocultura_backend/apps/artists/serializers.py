@@ -3,12 +3,16 @@ from rest_framework import serializers
 
 from apps.artists.models import ArtistProfile, ArtistService, Follow, PortfolioItem, WorkshopMember
 from apps.artworks.models import PUBLIC_ARTWORK_STATUSES
-from utils.media import sniff_image_type, sniff_video_type, stored_file_url
+from utils.media import (
+    IMAGE_UPLOAD,
+    PORTFOLIO_WRONG_TYPE,
+    VIDEO,
+    VIDEO_UPLOAD,
+    check_upload,
+    stored_file_url,
+)
 from utils.phone import validate_optional_phone
 
-MB = 1024 * 1024
-PORTFOLIO_IMAGE_MAX_BYTES = 10 * MB
-PORTFOLIO_VIDEO_MAX_BYTES = 50 * MB
 PORTFOLIO_MAX_ITEMS = 30
 SERVICES_MAX = 10
 MEMBERS_MAX = 30
@@ -50,7 +54,7 @@ class ArtistProfileSerializer(serializers.ModelSerializer):
     )
     members = WorkshopMemberSerializer(many=True, required=False, max_length=MEMBERS_MAX)
     profile_image_url = serializers.SerializerMethodField(read_only=True)
-    profile_image = serializers.FileField(write_only=True, required=False, allow_null=True)
+    profile_image = serializers.FileField(write_only=True, required=False, allow_null=True, validators=[IMAGE_UPLOAD])
     following_count = serializers.SerializerMethodField(read_only=True)
     is_following = serializers.SerializerMethodField()
     artworks_count = serializers.SerializerMethodField()
@@ -228,18 +232,8 @@ class PortfolioItemSerializer(serializers.ModelSerializer):
         return stored_file_url(obj.file) if obj.file else ""
 
     def validate_file(self, upload):
-        head = upload.read(16)
-        upload.seek(0)
-        if sniff_image_type(head):
-            kind, limit, name = PortfolioItem.Kind.IMAGEN, PORTFOLIO_IMAGE_MAX_BYTES, "La imagen"
-        elif sniff_video_type(head):
-            kind, limit, name = PortfolioItem.Kind.VIDEO, PORTFOLIO_VIDEO_MAX_BYTES, "El video"
-        else:
-            raise serializers.ValidationError(
-                "El archivo debe ser una imagen (JPEG, PNG, WebP o HEIC) o un video (MP4, MOV o WebM)."
-            )
-        if upload.size > limit:
-            raise serializers.ValidationError(f"{name} no puede pesar más de {limit // MB} MB.")
+        rule, _ = check_upload(upload, IMAGE_UPLOAD, VIDEO_UPLOAD, wrong_type=PORTFOLIO_WRONG_TYPE)
+        kind = PortfolioItem.Kind.VIDEO if rule.kind is VIDEO else PortfolioItem.Kind.IMAGEN
         return kind, upload
 
     def validate(self, attrs):

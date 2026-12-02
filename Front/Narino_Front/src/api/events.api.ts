@@ -51,9 +51,6 @@ export function normalizeEventsResponse(data: EventsResponse): Event[] {
   return listFrom(data)
 }
 
-/** Peso máximo del afiche, el mismo que valida el backend (`FLYER_MAX_BYTES`). */
-export const FLYER_MAX_BYTES = 5 * 1024 * 1024
-
 const EVENT_TYPE_VALUES = new Set(['CONCIERTO', 'EXPOSICION', 'TALLER', 'FERIA', 'ESPECTACULO', 'OTRO'])
 
 /** Lo que la IA leyó de un afiche (`suggested_event` de `events/extract-from-flyer/`): una sugerencia que la persona revisa. */

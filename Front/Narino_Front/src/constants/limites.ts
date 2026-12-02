@@ -52,3 +52,25 @@ export const LARGO = {
   oficioColaborador: 80,
   perfilColaborador: 120,
 } as const
+
+/**
+ * Archivos que se suben: formatos y topes. Son las reglas de `Backend/narinocultura_backend/utils/media.py`, que vuelve
+ * a revisar cada archivo por sus primeros bytes; aquí sirven para avisar antes de subir. `limites.test.ts` compara esta
+ * tabla con la de la app y con esas reglas.
+ */
+export const SUBIDA = {
+  tiposImagen: 'image/jpeg,image/png,image/webp,image/heic',
+  tiposVideo: 'video/mp4,video/quicktime,video/webm',
+  topeImagenMb: 10,
+  topeAficheMb: 5,
+  topeVideoMb: 50,
+  avisoImagen: 'JPEG, PNG, WebP o HEIC, de hasta 10 MB.',
+  avisoAfiche: 'JPEG, PNG, WebP o HEIC, de hasta 5 MB.',
+  avisoPortafolio: 'Fotos JPEG, PNG, WebP o HEIC de hasta 10 MB; videos MP4, MOV o WebM de hasta 50 MB.',
+  mensajeTipoImagen: 'La imagen debe ser JPEG, PNG, WebP o HEIC.',
+  mensajeTipoAfiche: 'El afiche debe ser una imagen JPEG, PNG, WebP o HEIC.',
+  mensajeTipoPortafolio: 'El archivo debe ser una imagen (JPEG, PNG, WebP o HEIC) o un video (MP4, MOV o WebM).',
+  mensajeTopeImagen: 'La imagen no puede pesar más de 10 MB.',
+  mensajeTopeAfiche: 'El afiche no puede pesar más de 5 MB.',
+  mensajeTopeVideo: 'El video no puede pesar más de 50 MB.',
+} as const

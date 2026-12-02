@@ -5,20 +5,13 @@ from apps.events.models import Event, EventRegistration
 from apps.events.signals import release_legacy_flyer
 from services import llm
 from services.event_service import EventService
-from utils.media import sniff_image_type, stored_file_url
-
-FLYER_MAX_BYTES = 5 * 1024 * 1024
+from utils.media import FLYER_UPLOAD, check_upload, stored_file_url
 
 
 def read_flyer_upload(upload) -> llm.Image:
     """Valida el afiche subido (JPEG, PNG, WebP o HEIC de hasta 5 MB) y lo devuelve leído."""
-    if upload.size > FLYER_MAX_BYTES:
-        raise serializers.ValidationError("El afiche no puede pesar más de 5 MB.")
-    data = upload.read()
-    mime_type = sniff_image_type(data)
-    if mime_type is None:
-        raise serializers.ValidationError("El afiche debe ser una imagen JPEG, PNG, WebP o HEIC.")
-    return llm.Image(mime_type=mime_type, data=data)
+    _, mime_type = check_upload(upload, FLYER_UPLOAD)
+    return llm.Image(mime_type=mime_type, data=upload.read())
 
 
 class UserBasicSerializer(serializers.Serializer):

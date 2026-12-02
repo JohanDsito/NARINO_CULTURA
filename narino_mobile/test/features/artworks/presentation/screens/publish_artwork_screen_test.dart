@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:narino_cultura/core/providers/leer_bytes_provider.dart';
 import 'package:narino_cultura/features/artworks/domain/artwork_model.dart';
 import 'package:narino_cultura/features/artworks/domain/artwork_state.dart';
 import 'package:narino_cultura/features/artworks/presentation/providers/artwork_provider.dart';
@@ -14,6 +15,7 @@ import '../../../../support/covb_api.dart';
 import '../../../../support/covb_app.dart';
 import '../../../../support/covb_artwork_notifier.dart';
 import '../../../../support/covb_artwork_repo.dart';
+import '../../../../support/firmas_archivo.dart';
 import 'package:narino_cultura/core/constants/limites.dart';
 import '../../../../support/largo_campo.dart';
 
@@ -93,6 +95,8 @@ void main() {
     Future<void>? puertaRepo,
     Future<void>? puertaNotifier,
     bool asentar = true,
+    List<int> firmaPortada = firmaPng,
+    int largoPortada = 64,
   }) async {
     notifier = CovbArtworkNotifier(const ArtworkState())
       ..resultado = resultado
@@ -122,6 +126,8 @@ void main() {
         artworkProvider.overrideWith((_) => notifier),
         artworkRepositoryProvider.overrideWithValue(repo),
         categoriesProvider.overrideWith((ref) async => repo.categorias),
+        // Leer la foto del disco necesita el reloj real: se entregan sus bytes, con la firma de su formato
+        leerBytesProvider.overrideWithValue((_) async => archivoCon(firmaPortada, largoPortada)),
       ],
     ));
     router.push('/pantalla');
@@ -273,6 +279,25 @@ void main() {
       };
       expect(campos['price'], '0.0');
       expect(campos['title'], 'Solo para ver');
+    });
+
+    testWidgets('la portada se revisa al elegirla: avisa formatos y tope, y rechaza otro formato o una muy pesada',
+        (tester) async {
+      await abrir(tester, firmaPortada: firmaGif);
+      await tester.tap(find.byType(AspectRatio).first);
+      await tester.pumpAndSettle();
+      expect(find.text('JPEG, PNG, WebP o HEIC, de hasta 10 MB.'), findsOneWidget);
+      await tester.tap(find.text('Elegir de la galería'));
+      await tester.pumpAndSettle();
+      expect(find.text('La imagen debe ser JPEG, PNG, WebP o HEIC.'), findsOneWidget);
+      expect(find.text('Cambiar'), findsNothing);
+    });
+
+    testWidgets('una portada de más de 10 MB no se elige', (tester) async {
+      await abrir(tester, largoPortada: 10 * 1024 * 1024 + 1);
+      await elegirImagen(tester);
+      expect(find.text('La imagen no puede pesar más de 10 MB.'), findsOneWidget);
+      expect(find.text('Cambiar'), findsNothing);
     });
 
     testWidgets('publica con imagen, categoría y datos y abre la obra',

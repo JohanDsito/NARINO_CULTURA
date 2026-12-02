@@ -9,6 +9,7 @@ from rest_framework.validators import UniqueValidator
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.users.models import User
+from utils.media import IMAGE_UPLOAD
 from utils.phone import validate_optional_phone
 
 EMAIL_NOT_VERIFIED_MESSAGE = "Debe verificar su email antes de iniciar sesión."
@@ -155,7 +156,7 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
 
 class UserMeSerializer(serializers.ModelSerializer):
     avatar_url = serializers.SerializerMethodField(read_only=True)
-    avatar = serializers.ImageField(write_only=True, required=False, allow_null=True)
+    avatar = serializers.FileField(write_only=True, required=False, allow_null=True, validators=[IMAGE_UPLOAD])
 
     class Meta:
         model = User

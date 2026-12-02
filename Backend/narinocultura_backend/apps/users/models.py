@@ -26,7 +26,7 @@ class User(TimeStampedUUIDModel, AbstractBaseUser, PermissionsMixin):
     is_verified = models.BooleanField(default=False)
     is_staff = models.BooleanField(default=False)
     phone = models.CharField(max_length=30, blank=True)
-    avatar = models.ImageField(
+    avatar = models.FileField(
         upload_to=UniqueUploadPath("avatars"), max_length=UPLOAD_PATH_MAX_LENGTH,
         blank=True, null=True,
     )
