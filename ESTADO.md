@@ -1,6 +1,6 @@
 # Estado del proyecto y traspaso a C
 
-Última actualización: 2026-12-01, por C. **Código congelado tras la 1.8.3 (V-0019): no se fusiona nada sin que Valery lo pida.**
+Última actualización: 2026-12-02, por C. **Código congelado tras la 1.8.3 (V-0019): no se fusiona nada sin que Valery lo pida.**
 
 ## Cierre del 2026-12-01 (resumen de C)
 
@@ -137,6 +137,17 @@ abre o fusiona un PR. Las decisiones, `main` y el material que no está en el re
 Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
 
 ### Registro de C
+- 2026-12-02, **validación en el celular de Valery (app de prueba contra un backend local).**
+  - Pasan: restablecer la clave (#484); datos de pago con Nequi y «Mis pagos» enmascarado (#485); pago rechazado que
+    vuelve al carrito, con su aviso (#482); subir un GIF como foto de perfil (#481): el selector lo convierte a JPEG y el
+    servidor guarda un JPEG real.
+  - Defectos encontrados y corregidos, con pruebas:
+    - el formulario de datos de pago montaba los errores y los dejaba pegados (en #485);
+    - el aviso del pago rechazado no llevaba al carrito (en #482);
+    - al entrar con otra cuenta quedaban el rol vacío y los avisos con «Tu sesión expiró» (#487, nuevo).
+  - El celular quedó con la 1.8.7 oficial, sin la sesión de prueba ni archivos de prueba. Pendiente después del
+    despliegue: el regreso desde Wompi por App Link y el rechazo de un .jpg falso en producción.
+  - Las fusiones y la 1.8.8 esperan a que GitHub Actions se recupere de su caída.
 - 2026-11-30, **#249 (B2c) fusionado.**
   - La suite tiene 735 pruebas, con el 100 % en las 4 métricas. Ninguna pasa de 1 s con la máquina cargada; antes
     la más lenta tardaba 2,2 s.
