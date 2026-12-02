@@ -12,6 +12,8 @@ import 'package:narino_cultura/features/auth/data/auth_repository.dart';
 import 'package:narino_cultura/features/auth/presentation/providers/auth_provider.dart';
 import 'package:narino_cultura/features/marketplace/presentation/providers/favorites_provider.dart';
 import 'package:narino_cultura/features/musicians/presentation/providers/musician_provider.dart';
+import 'package:narino_cultura/features/notifications/presentation/providers/push_controller.dart';
+import 'package:narino_cultura/features/notifications/presentation/providers/push_provider.dart';
 import 'package:narino_cultura/features/profile/domain/profile_model.dart';
 import 'package:narino_cultura/features/profile/domain/profile_state.dart';
 import 'package:narino_cultura/features/profile/presentation/providers/profile_provider.dart';
@@ -24,6 +26,8 @@ import '../../../../support/profile_pump.dart';
 import '../../../../support/test_helpers.dart';
 
 class _MockAuth extends Mock implements AuthRepository {}
+
+class _MockPush extends Mock implements PushController {}
 
 ProfileModel _perfil({
   String disciplina = 'Pintura',
@@ -49,6 +53,7 @@ ProfileModel _perfil({
 void main() {
   late ProfileMockRepository repo;
   late _MockAuth auth;
+  late _MockPush push;
   late List<MethodCall> lanzados;
   late ProfileFakeNotifier notifier;
 
@@ -63,6 +68,8 @@ void main() {
     auth = _MockAuth();
     lanzados = [];
     when(() => auth.logout()).thenAnswer((_) async {});
+    push = _MockPush();
+    when(() => push.alSalir()).thenAnswer((_) async {});
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
             const MethodChannel('plugins.flutter.io/url_launcher'), (call) async {
@@ -97,6 +104,7 @@ void main() {
         favoritesProvider.overrideWith((_) => NoOpFavoritesNotifier()),
         currentUserRoleProvider.overrideWith((ref) async => rol),
         authRepositoryProvider.overrideWithValue(auth),
+        pushControllerProvider.overrideWithValue(push),
         myMusicianSlugProvider.overrideWith((ref) async {
           if (slugEspera != null) return slugEspera;
           if (slugMusico.hasError) throw slugMusico.error!;
@@ -486,7 +494,8 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Cerrar sesión'));
       await tester.pumpAndSettle();
 
-      verify(() => auth.logout()).called(1);
+      // El celular se quita del push antes de cerrar la sesión, mientras todavía es válida
+      verifyInOrder([() => push.alSalir(), () => auth.logout()]);
       expect(find.text('RUTA /login'), findsOneWidget);
     });
 

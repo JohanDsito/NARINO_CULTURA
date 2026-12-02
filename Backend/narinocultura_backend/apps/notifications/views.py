@@ -3,8 +3,8 @@ from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.notifications.models import Notification
-from apps.notifications.serializers import NotificationSerializer
+from apps.notifications.models import Notification, PushDevice
+from apps.notifications.serializers import NotificationSerializer, PushDeviceSerializer
 
 TRUTHY = {"1", "true", "si", "sí", "yes"}
 
@@ -48,3 +48,24 @@ class NotificationMarkAllReadAPIView(APIView):
             read_at=timezone.now(), updated_at=timezone.now()
         )
         return Response({"updated": updated})
+
+
+class PushDeviceAPIView(APIView):
+    """El celular de quien inició sesión, para recibir los avisos como notificación push.
+
+    POST lo registra (si el FID era de otra cuenta, pasa a esta: es el mismo celular con otra sesión).
+    DELETE lo quita al cerrar sesión, para que la siguiente persona no reciba los avisos de esta."""
+
+    def post(self, request):
+        serializer = PushDeviceSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        _, creado = PushDevice.objects.update_or_create(
+            fid=serializer.validated_data["fid"],
+            defaults={"user": request.user, "platform": serializer.validated_data["platform"]},
+        )
+        return Response(status=status.HTTP_201_CREATED if creado else status.HTTP_200_OK)
+
+    def delete(self, request):
+        fid = str(request.data.get("fid") or "").strip()
+        PushDevice.objects.filter(fid=fid, user=request.user).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)

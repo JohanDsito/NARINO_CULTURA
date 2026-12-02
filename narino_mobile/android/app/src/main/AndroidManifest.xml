@@ -40,6 +40,15 @@
             <!-- go_router recibe la dirección del App Link y abre su ruta -->
             <meta-data android:name="flutter_deeplinking_enabled" android:value="true"/>
         </activity>
+        <!-- Push: firebase_messaging 17 identifica el celular con su Firebase Installation ID (hay que activarlo), y los
+             avisos salen con el ícono monocromo en el canal «avisos» que crea MainActivity -->
+        <meta-data android:name="firebase_messaging_installation_id_enabled" android:value="true"/>
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_launcher_monochrome"/>
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="avisos"/>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

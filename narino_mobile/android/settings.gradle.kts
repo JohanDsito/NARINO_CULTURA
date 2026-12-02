@@ -22,6 +22,8 @@ plugins {
     id("dev.flutter.flutter-plugin-loader") version "1.0.0"
     id("com.android.application") version "8.9.1" apply false
     id("org.jetbrains.kotlin.android") version "2.1.0" apply false
+    // Push con Firebase Cloud Messaging: lee android/app/google-services.json (ver app/build.gradle.kts)
+    id("com.google.gms.google-services") version "4.6.0" apply false
 }
 
 include(":app")

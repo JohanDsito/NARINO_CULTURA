@@ -11,6 +11,7 @@ import '../../../../shared/widgets/dialogs/confirmar_accion.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../auth/presentation/providers/session_reset.dart';
 import '../../../marketplace/presentation/providers/favorites_provider.dart';
+import '../../../notifications/presentation/providers/push_provider.dart';
 import '../providers/profile_provider.dart';
 import '../widgets/disciplinas.dart';
 import 'my_profile_screen/profile_activity_section.dart';
@@ -49,6 +50,8 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
       peligro: true,
     );
     if (!ok || !mounted) return;
+    // Con la sesión todavía válida: este celular deja de recibir los avisos de esta cuenta
+    await ref.read(pushControllerProvider).alSalir();
     try {
       await ref.read(authProvider.notifier).logout();
     } catch (_) {}

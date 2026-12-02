@@ -102,6 +102,8 @@ abstract final class ApiConstants {
       '/api/v1/notifications/read-all/';
   static const String notificationsUnreadCount =
       '/api/v1/notifications/unread-count/';
+  /// El celular que recibe los avisos como push (POST al entrar, DELETE al salir).
+  static const String notificationsDevices = '/api/v1/notifications/devices/';
 
   // WebSocket
   static String get auctionWsBase => EnvConstants.auctionWsBaseUrl;

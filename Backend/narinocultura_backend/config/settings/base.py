@@ -254,6 +254,10 @@ RESEND_FROM_EMAIL = config("RESEND_FROM_EMAIL", default="noreply@narinocultura.u
 BREVO_API_KEY = config("BREVO_API_KEY", default="")
 BREVO_FROM_EMAIL = config("BREVO_FROM_EMAIL", default="noreply@narinocultura.uk")
 
+# Notificaciones push al celular (services/push_service.py): el contenido del .json de la cuenta de servicio de
+# Firebase. Vacío = push apagado; los avisos siguen en la bandeja y por correo.
+FIREBASE_CREDENTIALS_JSON = config("FIREBASE_CREDENTIALS_JSON", default="")
+
 # Inteligencia artificial (services/llm.py). Ambas llaves son de capa gratuita: sin facturación
 # activada no generan cobros, al agotar la cuota responden 429 y se usa el siguiente proveedor
 # o las reglas locales. Sin ninguna llave, las funciones de IA responden solo con reglas.
