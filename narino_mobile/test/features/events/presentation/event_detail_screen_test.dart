@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:narino_cultura/core/providers/user_role_provider.dart';
 import 'package:narino_cultura/features/events/domain/event_model.dart';
 import 'package:narino_cultura/features/events/presentation/providers/events_provider.dart';
@@ -54,6 +55,51 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Gran Concierto'), findsOneWidget);
       expect(find.byType(EventDetailView), findsOneWidget);
+    });
+
+    // Lo que se vio en el celular: el botón cambiaba, pero al salir y volver a entrar el evento salía de la copia
+    // guardada en memoria, con el estado de antes.
+    testWidgets('la inscripción se mantiene al salir del evento y volver a entrar; al cancelar, también',
+        (tester) async {
+      repo.detalle = cobdEvento(id: '5', nombre: 'Gran Concierto');
+      cobdPantalla(tester, alto: 2000);
+      canales = CobdCanales(tester)..instalar();
+      await tester.pumpWidget(cobdApp(
+        Builder(
+            builder: (context) => TextButton(
+                onPressed: () => context.push('/evento'), child: const Text('Abrir evento'))),
+        rutas: [GoRoute(path: '/evento', builder: (_, __) => const EventDetailScreen(eventId: '5'))],
+        overrides: [
+          eventsRepositoryProvider.overrideWithValue(repo),
+          currentUserRoleProvider.overrideWith((ref) async => 'comprador'),
+        ],
+      ));
+      Future<void> entrar() async {
+        await tester.tap(find.text('Abrir evento'));
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> salir() async {
+        await tester.tap(find.byTooltip('Volver'));
+        await tester.pumpAndSettle();
+      }
+
+      await entrar();
+      await tester.tap(find.text('Inscribirme y recibir recordatorio'));
+      repo.detalle = cobdEvento(id: '5', nombre: 'Gran Concierto', suscrito: true); // lo que ahora dice el servidor
+      await tester.pumpAndSettle();
+      await salir();
+      await entrar();
+      expect(find.text('Inscrito · Cancelar inscripción'), findsOneWidget);
+
+      await tester.tap(find.text('Inscrito · Cancelar inscripción'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sí, cancelar'));
+      repo.detalle = cobdEvento(id: '5', nombre: 'Gran Concierto');
+      await tester.pumpAndSettle();
+      await salir();
+      await entrar();
+      expect(find.text('Inscribirme y recibir recordatorio'), findsOneWidget);
     });
 
     testWidgets('si falla, explica y Reintentar vuelve a pedir el evento',

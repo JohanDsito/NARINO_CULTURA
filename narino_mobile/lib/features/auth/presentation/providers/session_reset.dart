@@ -31,6 +31,7 @@ final List<ProviderOrFamily> userDataProviders = [
   unreadNotificationsCountProvider,
   artworkProvider, // marca qué obras son favoritas
   eventsProvider, // marca en cuáles está inscrita
+  eventDetailProvider, // cada evento abierto guarda si quien lo vio estaba inscrita
   auctionsProvider,
 ];
 
