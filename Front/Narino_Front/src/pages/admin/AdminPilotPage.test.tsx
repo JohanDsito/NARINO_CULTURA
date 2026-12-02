@@ -65,6 +65,19 @@ describe('AdminPilotPage («Monitoreo del piloto»)', () => {
     expect(within(t4).getByText('Pasó el tiempo máximo: márcala N.')).toBeInTheDocument()
   })
 
+  it('avisa con más de dos ayudas, hasta marcarla N (protocolo, sección 7)', () => {
+    renderWithProviders(<AdminPilotPage />)
+    const t1 = tarea('T1')
+    const sumar = within(t1).getByRole('button', { name: 'Sumar ayudas en t1' })
+    fireEvent.click(sumar)
+    fireEvent.click(sumar)
+    expect(within(t1).queryByText('Más de dos ayudas: márcala N.')).not.toBeInTheDocument()
+    fireEvent.click(sumar)
+    expect(within(t1).getByText('Más de dos ayudas: márcala N.')).toBeInTheDocument()
+    fireEvent.click(within(t1).getByRole('radio', { name: 'N' }))
+    expect(within(t1).queryByText('Más de dos ayudas: márcala N.')).not.toBeInTheDocument()
+  })
+
   it('el perfil decide qué tareas aplican; una tarea se puede marcar a mano', () => {
     renderWithProviders(<AdminPilotPage />)
     expect(within(tarea('T5')).queryByRole('radiogroup')).not.toBeInTheDocument()

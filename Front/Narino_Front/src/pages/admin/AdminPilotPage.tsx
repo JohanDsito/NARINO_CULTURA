@@ -117,6 +117,8 @@ function FilaTarea({
             <Contador etiqueta={`Errores en ${def.id}`} valor={registro.errores} onCambio={(errores) => cambiar({ errores })} />
             <span className="text-sm text-text-secondary">Ayudas</span>
             <Contador etiqueta={`Ayudas en ${def.id}`} valor={registro.ayudas} onCambio={(ayudas) => cambiar({ ayudas })} />
+            {/* Protocolo, sección 7: con más de dos ayudas la tarea es N */}
+            {registro.ayudas > 2 && registro.resultado !== 'N' && <span className="text-sm text-error">Más de dos ayudas: márcala N.</span>}
           </div>
           <Input aria-label={`Qué pasó en ${def.id}`} placeholder="Qué pasó o frase del participante" value={registro.nota} onChange={(e) => cambiar({ nota: e.target.value })} />
           {verificacion && (
