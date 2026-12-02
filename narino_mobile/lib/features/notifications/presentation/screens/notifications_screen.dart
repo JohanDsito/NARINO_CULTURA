@@ -22,6 +22,16 @@ class NotificationsScreen extends ConsumerStatefulWidget {
 class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   bool _soloSinLeer = false;
 
+  /// Cada vez que se abre trae la bandeja del servidor, como el carrito: siempre la de quien tiene la sesión y con
+  /// los avisos que hayan llegado mientras tanto.
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(notificationsProvider.notifier).load();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final nc = context.nc;

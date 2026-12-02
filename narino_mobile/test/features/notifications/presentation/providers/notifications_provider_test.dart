@@ -50,6 +50,14 @@ void main() {
   });
 
   group('load', () {
+    test('crearlo no pide nada: tras cerrar sesión no queda un error de una carga sin sesión', () async {
+      final c = build();
+      c.listen(notificationsProvider, (_, __) {});
+      await pumpEventQueue();
+      expect(c.read(notificationsProvider).isLoading, isTrue);
+      verifyNever(() => service.list());
+    });
+
     test('arranca en carga y luego publica las notificaciones', () async {
       when(() => service.list()).thenAnswer((_) async => [_n('1'), _n('2'), 7]);
       final c = build();
@@ -237,6 +245,7 @@ void main() {
     );
     c.listen(notificationsProvider, (_, __) {});
     final n = c.read(notificationsProvider.notifier);
+    n.load();
     c.dispose();
 
     respuesta.complete([_n('1')]);
