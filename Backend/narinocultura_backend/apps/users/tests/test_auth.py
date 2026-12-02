@@ -142,6 +142,30 @@ class LoginTests(APITestCase):
         self.assertIn("access", r.data)
         self.assertIn("refresh", r.data)
 
+    def _entrar(self):
+        return self.client.post(
+            "/api/v1/auth/login/", {"email": "login@test.com", "password": "StrongPass123!"}, format="json"
+        )
+
+    def test_login_guarda_el_ultimo_acceso(self):
+        # El panel muestra el último acceso y el piloto confirma con él que el participante inició sesión (T1)
+        self.assertIsNone(self.user.last_login)
+        antes = timezone.now()
+        self.assertEqual(self._entrar().status_code, 200)
+        self.user.refresh_from_db()
+        self.assertGreaterEqual(self.user.last_login, antes)
+
+    def test_sin_update_last_login_no_lo_toca(self):
+        with self.settings(SIMPLE_JWT={**settings.SIMPLE_JWT, "UPDATE_LAST_LOGIN": False}):
+            self.assertEqual(self._entrar().status_code, 200)
+        self.user.refresh_from_db()
+        self.assertIsNone(self.user.last_login)
+
+    def test_un_intento_fallido_no_lo_toca(self):
+        self.client.post("/api/v1/auth/login/", {"email": "login@test.com", "password": "Mala123456!"}, format="json")
+        self.user.refresh_from_db()
+        self.assertIsNone(self.user.last_login)
+
     def test_login_unverified_user_fails(self):
         unverified = UserFactory(email="unverified@test.com", is_verified=False)
         unverified.set_password("StrongPass123!")

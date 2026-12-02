@@ -133,3 +133,18 @@ class PilotEvidenceTests(APITestCase):
     def test_solo_un_administrador(self):
         self.client.force_authenticate(user=UserFactory())
         self.assertEqual(self.client.get(URL, {"email": "a@b.co"}).status_code, 403)
+
+
+class PilotEvidenceLoginRealTests(APITestCase):
+    """T1 con un inicio de sesión de verdad, por la API, como lo hace el participante (no con `last_login` a mano)."""
+
+    def test_entrar_por_la_api_cumple_t1(self):
+        usuario = UserFactory(email="p01@piloto.test", is_verified=True)
+        usuario.set_password("Piloto12345!")
+        usuario.save()
+        r = self.client.post("/api/v1/auth/login/", {"email": usuario.email, "password": "Piloto12345!"}, format="json")
+        self.assertEqual(r.status_code, 200)
+
+        self.client.force_authenticate(user=AdminUserFactory())
+        t1 = self.client.get(URL, {"email": usuario.email}).data["tasks"]["T1"]
+        self.assertEqual((t1["ok"], t1["detail"]), (True, "Cuenta verificada y sesión iniciada."))
