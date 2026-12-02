@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
@@ -5,8 +7,10 @@ import '../../../../../core/theme/nc_theme.dart';
 import '../../../../../shared/widgets/design/design.dart';
 import '../../../domain/event_model.dart';
 import '../../widgets/eventos_ui.dart';
+import 'visor_afiche.dart';
 
-/// Cabecera con el flyer (o el ícono del tipo) y acciones de compartir.
+/// Cabecera con el afiche (o el ícono del tipo) y acciones de compartir. El afiche se ve entero, sin recortes, sobre
+/// una copia desenfocada de sí mismo; al tocarlo se abre a pantalla completa.
 class EventoAppBar extends StatelessWidget {
   const EventoAppBar({
     super.key,
@@ -19,11 +23,16 @@ class EventoAppBar extends StatelessWidget {
   final VoidCallback onCopiar;
   final VoidCallback onCompartir;
 
+  void _verAfiche(BuildContext context, String url) => Navigator.of(context).push(MaterialPageRoute<void>(
+        fullscreenDialog: true,
+        builder: (_) => VisorAfiche(url: url, nombreEvento: event.nombre),
+      ));
+
   @override
   Widget build(BuildContext context) {
     final nc = context.nc;
     final accent = tipoAccent(nc, event.tipo);
-    final flyer = event.flyerUrl;
+    final flyer = (event.flyerUrl?.isNotEmpty ?? false) ? event.flyerUrl : null;
     final respaldo = DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -37,7 +46,8 @@ class EventoAppBar extends StatelessWidget {
     );
 
     return SliverAppBar(
-      expandedHeight: 320,
+      // Con afiche la cabecera es más alta: un afiche vertical entero se alcanza a leer
+      expandedHeight: flyer != null ? 440 : 320,
       pinned: true,
       backgroundColor: nc.bg,
       surfaceTintColor: Colors.transparent,
@@ -55,6 +65,14 @@ class EventoAppBar extends StatelessWidget {
         ),
       ),
       actions: [
+        if (flyer != null) ...[
+          GlassCircleButton(
+            icon: Icons.open_in_full_rounded,
+            tooltip: 'Ver el afiche completo',
+            onPressed: () => _verAfiche(context, flyer),
+          ),
+          const SizedBox(width: 8),
+        ],
         GlassCircleButton(
           icon: Icons.link_rounded,
           tooltip: 'Copiar enlace',
@@ -72,12 +90,39 @@ class EventoAppBar extends StatelessWidget {
         background: Stack(
           fit: StackFit.expand,
           children: [
-            if (flyer != null && flyer.isNotEmpty)
-              CachedNetworkImage(
-                imageUrl: flyer,
-                fit: BoxFit.cover,
-                placeholder: (_, __) => respaldo,
-                errorWidget: (_, __, ___) => respaldo,
+            if (flyer != null)
+              Semantics(
+                button: true,
+                label: 'Ver el afiche completo',
+                excludeSemantics: true,
+                child: GestureDetector(
+                  onTap: () => _verAfiche(context, flyer),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      // Fondo: el mismo afiche desenfocado, para llenar los lados sin recortar el afiche
+                      ImageFiltered(
+                        imageFilter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                        child: CachedNetworkImage(
+                          imageUrl: flyer,
+                          fit: BoxFit.cover,
+                          placeholder: (_, __) => respaldo,
+                          errorWidget: (_, __, ___) => respaldo,
+                        ),
+                      ),
+                      ColoredBox(color: Colors.black.withValues(alpha: 0.3)),
+                      Padding(
+                        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 8, bottom: 34),
+                        child: CachedNetworkImage(
+                          imageUrl: flyer,
+                          fit: BoxFit.contain,
+                          placeholder: (_, __) => const SizedBox.shrink(),
+                          errorWidget: (_, __, ___) => const SizedBox.shrink(),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               )
             else
               respaldo,
