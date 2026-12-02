@@ -21,6 +21,9 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 - **App: la inscripción a un evento se mantiene al salir y volver a entrar.**
   - El botón cambiaba, pero el evento quedaba guardado en memoria con el estado de antes. Al volver a entrar decía otra vez «Inscribirme».
   - Ahora, al inscribirse o cancelar, se vuelve a pedir el evento al servidor. Al cerrar sesión también se borra esa copia, para que otra cuenta no vea la inscripción de la anterior.
+- **App: un enlace abierto sin sesión se conserva al iniciar sesión.**
+  - Un App Link, como el regreso de un pago de Wompi, abierto con la sesión cerrada llevaba al login y, al entrar, al inicio: se perdía adónde iba.
+  - Ahora el login vuelve a ese enlace. Solo se siguen rutas de la propia app.
 
 ## [1.9.0] — 2026-12-02
 

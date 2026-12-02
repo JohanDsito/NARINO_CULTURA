@@ -25,12 +25,12 @@ void main() {
     repo = CobdRepoAuth();
   });
 
-  Future<void> abrir(WidgetTester tester) async {
+  Future<void> abrir(WidgetTester tester, {String? destino}) async {
     cobdPantalla(tester, alto: 1400);
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(cobdApp(
-      const LoginScreen(),
-      destinos: ['/home', '/artistic-profile', '/register', '/forgot-password'],
+      LoginScreen(destino: destino),
+      destinos: ['/home', '/artistic-profile', '/register', '/forgot-password', '/events/5'],
       overrides: [authRepositoryProvider.overrideWithValue(repo)],
     ));
     await cobdAsentar(tester);
@@ -84,6 +84,16 @@ void main() {
     await tester.tap(find.text('Iniciar sesión').last);
     await cobdAsentar(tester);
     expect(find.text('DESTINO /artistic-profile'), findsOneWidget);
+  });
+
+  // Visto en el celular: el App Link del retorno de un pago, abierto sin sesión, llevaba al login y de ahí al inicio
+  testWidgets('quien llegó al login desde un enlace vuelve a él al entrar, aunque sea artista', (tester) async {
+    repo.usuario = const UserModel(id: '1', email: 'a@a.co', nombre: 'Ana', rol: 'ARTISTA');
+    await abrir(tester, destino: '/events/5');
+    await escribir(tester, 'a@a.co', 'Clave123');
+    await tester.tap(find.text('Iniciar sesión').last);
+    await cobdAsentar(tester);
+    expect(find.text('DESTINO /events/5'), findsOneWidget);
   });
 
   testWidgets('enviar con "listo" del teclado también inicia sesión',
