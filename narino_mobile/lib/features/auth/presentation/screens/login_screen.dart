@@ -12,7 +12,10 @@ import '../widgets/auth_fields.dart';
 import '../widgets/auth_scaffold.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, this.destino});
+
+  /// La ruta que se abrió sin sesión (p. ej. un App Link): al entrar se va ahí en vez del inicio.
+  final String? destino;
 
   @override
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
@@ -35,7 +38,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     // La suscripción se cierra en dispose: el aviso solo llega con la pantalla viva.
     _authSub = ref.listenManual<AuthState>(authProvider, (prev, next) {
       if (next.status == AuthStatus.authenticated) {
-        context.go(next.isArtista ? '/artistic-profile' : '/home');
+        context.go(widget.destino ?? (next.isArtista ? '/artistic-profile' : '/home'));
       }
     });
   }

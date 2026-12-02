@@ -64,6 +64,17 @@ const kPublicRoutes = [
   '/verify-email-pending'
 ];
 
+/// Adónde volver al iniciar sesión: la ruta que se abrió sin sesión (p. ej. el App Link del retorno de un pago).
+/// Solo rutas de la app: ni direcciones externas, ni otra ruta pública (sería un bucle), ni `/home` (es el destino de
+/// siempre). Cualquier otra cosa da `null`.
+String? destinoTrasLogin(String? desde) {
+  if (desde == null || !desde.startsWith('/') || desde.startsWith('//')) return null;
+  // Con «/» al comienzo y sin «//» no falla: lo que no es válido en una ruta se escapa
+  final ruta = Uri.parse(desde).path;
+  if (ruta == '/home' || kPublicRoutes.contains(ruta)) return null;
+  return desde;
+}
+
 final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: '/login',
@@ -76,8 +87,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         final isAuth = await StorageUtils.hasToken();
         final isPublic = kPublicRoutes.contains(state.matchedLocation);
 
-        if (!isAuth && !isPublic) return '/login';
-        if (isAuth && isPublic) return '/home';
+        if (!isAuth && !isPublic) {
+          // El login vuelve aquí al entrar: antes el App Link sin sesión acababa en el inicio
+          final destino = destinoTrasLogin(state.uri.toString());
+          return destino == null ? '/login' : Uri(path: '/login', queryParameters: {'desde': destino}).toString();
+        }
+        if (isAuth && isPublic) return destinoTrasLogin(state.uri.queryParameters['desde']) ?? '/home';
         if (isAuth && !isPublic) {
           final isVerified = await ref.read(isEmailVerifiedProvider.future);
           if (!isVerified) {
@@ -111,7 +126,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       }
     },
     routes: [
-      GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
+      GoRoute(
+        path: '/login',
+        builder: (_, state) => LoginScreen(destino: destinoTrasLogin(state.uri.queryParameters['desde'])),
+      ),
       GoRoute(path: '/register', builder: (_, __) => const RegisterScreen()),
       GoRoute(
         path: '/forgot-password',

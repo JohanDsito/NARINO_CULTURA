@@ -150,6 +150,24 @@ void main() {
       expect(await ir(tester, r, '/notifications'), '/catalog');
     });
 
+    testWidgets('sin sesión, el login guarda la ruta pedida para volver a ella', (tester) async {
+      final r = await abrir(tester);
+      expect(await ir(tester, r, '/payment/pending/7?id=01-15'), '/login');
+      expect(r.routerDelegate.currentConfiguration.uri.queryParameters, {'desde': '/payment/pending/7?id=01-15'});
+      // El inicio es el destino de siempre: no hace falta guardarlo
+      await ir(tester, r, '/home');
+      expect(r.routerDelegate.currentConfiguration.uri.toString(), '/login');
+    });
+
+    testWidgets('con sesión, el login con destino lleva a ese destino', (tester) async {
+      conSesion();
+      final r = await abrir(tester);
+      expect(await ir(tester, r, '/login?desde=%2Fevents%2F5'), '/events/5');
+      // Un destino de fuera de la app o una ruta pública no se siguen
+      expect(await ir(tester, r, '/login?desde=%2F%2Fotro.com'), '/home');
+      expect(await ir(tester, r, '/login?desde=%2Fregister'), '/home');
+    });
+
     testWidgets('al expirar la sesión manda al login sin navegar',
         (tester) async {
       conSesion();
@@ -338,6 +356,23 @@ void main() {
       await tester.drag(lista, const Offset(0, -300));
       await cobdAsentar(tester);
       expect(find.byType(MainShell), findsOneWidget);
+    });
+  });
+
+  group('destinoTrasLogin', () {
+    test('acepta las rutas de la app con su consulta', () {
+      expect(destinoTrasLogin('/events/5'), '/events/5');
+      expect(destinoTrasLogin('/payment/pending/7?id=01-15'), '/payment/pending/7?id=01-15');
+    });
+
+    test('rechaza lo que no es una ruta de la app, el inicio, y las públicas', () {
+      const rechazados = [
+        null, '', 'events/5', 'https://otro.com/x', '//otro.com', '/home', '/login', '/register',
+        '/reset-password?token=t',
+      ];
+      for (final desde in rechazados) {
+        expect(destinoTrasLogin(desde), isNull, reason: '$desde');
+      }
     });
   });
 }
