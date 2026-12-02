@@ -56,3 +56,20 @@ class Notification(TimeStampedUUIDModel):
 
     def __str__(self):
         return f"{self.recipient_id} - {self.title}"
+
+
+class PushDevice(TimeStampedUUIDModel):
+    """Celular que recibe las notificaciones push de una persona: el Firebase Installation ID (FID) con que Firebase
+    Cloud Messaging identifica la app instalada. Un FID es de un solo celular; si otra cuenta inicia sesión en él,
+    pasa a esa cuenta."""
+
+    class Platform(models.TextChoices):
+        ANDROID = "android", "Android"
+        IOS = "ios", "iOS"
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="push_devices")
+    fid = models.CharField(max_length=255, unique=True)
+    platform = models.CharField(max_length=10, choices=Platform.choices, default=Platform.ANDROID)
+
+    def __str__(self):
+        return f"{self.user_id} - {self.platform}"

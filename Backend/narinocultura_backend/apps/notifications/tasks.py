@@ -17,3 +17,14 @@ def deliver_notification(self, log_id):
             raise self.retry(exc=exc, countdown=30 * 2 ** self.request.retries) from exc
         logger.error("Notificación %s no entregada tras %d reintentos: %s", log_id, self.max_retries, exc)
         NotificationService.mark_failed(log_id)
+
+
+@shared_task(ignore_result=True)
+def send_push(notification_ids):
+    """Lleva al celular cada aviso de la bandeja recién creado. Sin reintentos: un push perdido sigue en la bandeja."""
+    from apps.notifications.models import Notification
+    from services.push_service import PushService
+
+    for notification in Notification.objects.filter(id__in=notification_ids):
+        data = {**notification.data, "notification_id": notification.id, "type": notification.notification_type}
+        PushService.send_to_user(notification.recipient_id, notification.title, notification.body, data)
