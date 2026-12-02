@@ -155,8 +155,12 @@ Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
     - `https://narinocultura.uk/payment/pending/<orden>` abre la app directamente, sin el navegador.
     - **Hueco encontrado:** sin sesión, el enlace lleva al login y, al entrar, la app va a `/home` y pierde el
       destino. Quien paga ya tiene la sesión abierta, así que casi no pasa. Se arregla con su prueba.
-  - **Falta:** subir en producción una foto válida (200) y un archivo falso con extensión `.jpg` (400). Las dos
-    claves que dio la persona dan «Credenciales inválidas.», así que no se intentó más, para no bloquear la cuenta.
+  - **Subidas en producción, con la cuenta de administración que dio la persona:**
+    - Un archivo de texto con nombre `.jpg`, como avatar, da 400: «La imagen debe ser JPEG, PNG, WebP o HEIC.».
+    - Su misma foto de perfil, vuelta a subir, da 200: la cuenta queda igual.
+    - La sesión se cerró al terminar. Las credenciales no se guardaron en ningún archivo del repo ni de esta rama.
+  - **Pendiente para la próxima tanda:** que el login conserve el destino del App Link (el hueco de arriba), con su
+    prueba.
 - 2026-12-02, **validación en el celular de Valery (app de prueba contra un backend local).**
   - Pasan: restablecer la clave (#484); datos de pago con Nequi y «Mis pagos» enmascarado (#485); pago rechazado que
     vuelve al carrito, con su aviso (#482); subir un GIF como foto de perfil (#481): el selector lo convierte a JPEG y el
