@@ -40,3 +40,13 @@ class AdminLoginThrottle(AnonRateThrottle):
 
     scope = "admin_login"
     rate = "20/minute"
+
+
+class PilotThrottle(AnonRateThrottle):
+    """Prueba piloto guiada, por IP con o sin sesión: la app consulta la tarea cada pocos segundos y el grupo comparte la
+    Wi-Fi. Frena probar códigos de ingreso al azar (6 caracteres de 31)."""
+
+    scope = "pilot"
+
+    def get_cache_key(self, request, view):
+        return self.cache_format % {"scope": self.scope, "ident": self.get_ident(request)}
