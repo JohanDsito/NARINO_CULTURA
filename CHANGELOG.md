@@ -5,6 +5,15 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+### Correcciones
+
+- **Detalle de un evento: el afiche se ve entero.**
+  - Antes se recortaba para llenar la cabecera, y en un afiche vertical se perdían la fecha y el lugar.
+  - Ahora se ve completo sobre una copia desenfocada de sí mismo. Al tocarlo, en la app se abre a pantalla completa con zoom, y en la web se abre la imagen completa.
+- **App: la inscripción a un evento se mantiene al salir y volver a entrar.**
+  - El botón cambiaba, pero el evento quedaba guardado en memoria con el estado de antes. Al volver a entrar decía otra vez «Inscribirme».
+  - Ahora, al inscribirse o cancelar, se vuelve a pedir el evento al servidor. Al cerrar sesión también se borra esa copia, para que otra cuenta no vea la inscripción de la anterior.
+
 ## [1.9.0] — 2026-12-02
 
 Pagos a los artistas, la consola de monitoreo de la prueba piloto y una sola regla para validar todo lo que se sube.
