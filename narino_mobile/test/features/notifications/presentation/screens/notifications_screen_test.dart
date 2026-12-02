@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:narino_cultura/features/notifications/data/notifications_service.dart';
 import 'package:narino_cultura/features/notifications/presentation/providers/notifications_provider.dart';
@@ -58,6 +59,32 @@ void main() {
 
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
+  });
+
+  // Visto en el celular: al cerrar sesión la bandeja se pedía sin sesión y la siguiente persona veía «Tu sesión
+  // expiró» al abrir sus avisos. Ahora cada vez que se abre la pantalla la bandeja se pide de nuevo.
+  testWidgets('cada vez que se abre vuelve a pedir la bandeja: no se queda con un error de antes', (tester) async {
+    var intentos = 0;
+    when(() => service.list()).thenAnswer((_) async {
+      if (++intentos == 1) throw 'Tu sesión expiró. Inicia sesión nuevamente.';
+      return [_n('1')];
+    });
+    final router = await pumpProfileRouted(
+      tester,
+      const Scaffold(body: Text('INICIO')),
+      overrides: [notificationsServiceProvider.overrideWithValue(service)],
+      extraRoutes: [GoRoute(path: '/avisos', builder: (_, __) => const NotificationsScreen())],
+    );
+    router.push('/avisos');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Tu sesión expiró'), findsOneWidget);
+
+    router.pop();
+    await tester.pumpAndSettle();
+    router.push('/avisos');
+    await tester.pumpAndSettle();
+    expect(find.text('Titulo 1'), findsOneWidget);
+    expect(find.textContaining('Tu sesión expiró'), findsNothing);
   });
 
   testWidgets('vacío: muestra "Estás al día"', (tester) async {

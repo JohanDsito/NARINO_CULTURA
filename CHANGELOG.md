@@ -17,6 +17,10 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
   - **Sin el enlace:** se escribe en «Código del correo», sin autocompletar.
   - **Textos:** ningún mensaje visible dice «token». El enlace vencido es «El enlace o el código no es válido o ya venció. Pide uno nuevo.»; la verificación sin código, «No se encontró el enlace de verificación.». Los textos están en `docs/GLOSARIO.md`, con pruebas en el backend, la web y la app.
   - **Referrer-Policy:** la web declara `strict-origin-when-cross-origin`, así que la dirección completa no viaja a otros sitios.
+- **App: al cerrar sesión y entrar con otra cuenta, la app ya no se queda con datos calculados sin sesión.**
+  - El rol quedaba vacío: a un comprador se le pedía la disciplina como si fuera artista al editar su perfil.
+  - Los avisos decían «Tu sesión expiró» recién iniciada la sesión.
+  - Al iniciar sesión se descartan esos datos, y la bandeja de avisos se pide cada vez que se abre la pantalla.
 
 ### Mejoras
 

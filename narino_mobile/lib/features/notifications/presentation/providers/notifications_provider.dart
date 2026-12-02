@@ -28,9 +28,10 @@ final unreadNotificationsCountProvider = FutureProvider<int>((ref) async {
 class NotificationsNotifier
     extends StateNotifier<AsyncValue<List<NotificationModel>>>
     with SinEstadoTrasDesechar<AsyncValue<List<NotificationModel>>> {
-  NotificationsNotifier(this._service) : super(const AsyncValue.loading()) {
-    load();
-  }
+  /// No carga al crearse: la pantalla pide la bandeja al abrirse. Al cerrar sesión el proveedor se reinicia y el
+  /// contador lo vuelve a crear en el acto; si cargara aquí, lo haría sin sesión y guardaría ese error para la
+  /// siguiente persona que entre (visto en el celular: «Tu sesión expiró» recién iniciada la sesión).
+  NotificationsNotifier(this._service) : super(const AsyncValue.loading());
 
   final NotificationsService _service;
 
