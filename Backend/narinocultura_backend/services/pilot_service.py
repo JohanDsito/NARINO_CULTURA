@@ -48,6 +48,14 @@ class PilotService:
         }
 
     @staticmethod
+    def task_evidence(task: str, user, since=None) -> dict:
+        """El criterio de una sola tarea (T1 a T7), como en `evidence_for`. Lo usa la prueba guiada al comprobar la
+        tarea en curso."""
+        if task == "T1":
+            return PilotService._t1(user)
+        return getattr(PilotService, f"_{task.lower()}")(user, since)
+
+    @staticmethod
     def _t1(user):
         """Cuenta verificada y sesión iniciada."""
         from apps.users.models import EmailVerification

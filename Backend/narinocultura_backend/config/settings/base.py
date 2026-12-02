@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     "apps.notifications.apps.NotificationsConfig",
     "apps.administration.apps.AdministrationConfig",
     "apps.system.apps.SystemConfig",
+    "apps.pilot.apps.PilotConfig",
     "apps.musicians.apps.MusiciansConfig",
     "apps.music_discovery.apps.MusicDiscoveryConfig",
 ]
@@ -165,6 +166,8 @@ REST_FRAMEWORK = {
         "resend_verification": "3/hour",
         "chat": "10/minute",
         "ai": "20/minute",
+        # Prueba piloto guiada: cada celular consulta su tarea cada 5 s y el grupo comparte una Wi-Fi
+        "pilot": "300/minute",
     },
 }
 

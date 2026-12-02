@@ -1,0 +1,304 @@
+"""Prueba piloto guiada en la app (Apéndice C, sección 7): el participante ve cada tarea con su instrucción, la empieza
+él mismo y la plataforma detecta que la terminó con los criterios de la Tabla 38 (`PilotService`). El tiempo va del
+«Empezar» a la hora del registro que cumple el criterio; las ayudas las pide el participante con un botón y los errores
+los reporta la app (cada dato que la plataforma rechaza).
+
+Reglas del protocolo (7.1): con más de dos ayudas, al llegar al tiempo máximo o con «No pude», la tarea queda N y se
+pasa a la siguiente. Terminada a tiempo es S sin ayudas y A con ayudas. En las N se anota el tiempo máximo."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import timedelta
+
+from django.db import transaction
+from django.utils import timezone
+from django.utils.dateparse import parse_datetime
+
+from services.pilot_service import PilotService
+
+MAX_AYUDAS = 2
+# El código de ingreso deja de servir después de esto: una sesión del piloto dura unos 40 minutos
+HORAS_VIGENCIA = 12
+
+
+@dataclass(frozen=True)
+class DefTarea:
+    id: str
+    nombre: str
+    instruccion: str
+    maximo: int
+    perfiles: tuple[str, ...]
+
+
+_TODOS = ("Creador", "Comprador", "Gestor", "Más de uno")
+
+# Instrucciones de la tabla 7.2 del protocolo: nombran el objetivo, no los pasos ni los botones
+TAREAS = (
+    DefTarea(
+        "T1",
+        "Registrarse y verificar la cuenta",
+        "Cree una cuenta nueva en la aplicación y entre con ella.",
+        240,
+        _TODOS,
+    ),
+    DefTarea(
+        "T2",
+        "Crear el perfil artístico",
+        "Complete su perfil de artista para que otras personas lo conozcan: su nombre artístico, una descripción breve "
+        "y de qué trabaja.",
+        180,
+        ("Creador", "Más de uno"),
+    ),
+    DefTarea(
+        "T3",
+        "Publicar una obra con imágenes y mejorar su descripción con IA",
+        "Publique una de sus obras con una foto.",
+        240,
+        ("Creador", "Más de uno"),
+    ),
+    DefTarea(
+        "T4",
+        "Seguir a un artista y buscar un músico en lenguaje natural",
+        "Siga a un artista que le llame la atención. Luego, busque un músico que toque el género que le indiquen en la "
+        "ciudad que le indiquen, escribiéndolo como se lo diría a un amigo.",
+        180,
+        _TODOS,
+    ),
+    DefTarea(
+        "T5",
+        "Comprar una obra: carrito y pago de prueba",
+        "Elija una obra, agréguela al carrito y pague con la tarjeta de prueba que le indiquen.",
+        180,
+        ("Comprador", "Más de uno"),
+    ),
+    DefTarea(
+        "T6",
+        "Pujar en una subasta activa",
+        "Entre a la subasta que está activa y haga una oferta.",
+        120,
+        ("Comprador", "Más de uno"),
+    ),
+    DefTarea(
+        "T7",
+        "Crear un evento a partir de un afiche",
+        "Cree un evento a partir del afiche que le entregaron: súbalo, revise los datos que la aplicación llena sola y "
+        "envíelo a revisión.",
+        180,
+        ("Creador", "Gestor", "Más de uno"),
+    ),
+)
+DEF = {d.id: d for d in TAREAS}
+
+
+class PilotStateError(Exception):
+    """La acción no cabe en el estado de la sesión (p. ej. pedir ayuda sin una tarea en curso)."""
+
+
+def _iso(moment):
+    return moment.isoformat() if moment else None
+
+
+class PilotGuide:
+    @staticmethod
+    @transaction.atomic
+    def create(*, code, profile, client, observer, created_by):
+        from apps.pilot.models import PilotSession, PilotTask
+
+        session = PilotSession.objects.create(
+            code=code, profile=profile, client=client, observer=observer, created_by=created_by
+        )
+        PilotTask.objects.bulk_create([PilotTask(session=session, task=d.id) for d in TAREAS if profile in d.perfiles])
+        return session
+
+    @staticmethod
+    def for_participant(join_code: str):
+        """La sesión de ese código de ingreso, si todavía sirve; si no, `None`."""
+        from apps.pilot.models import PilotSession
+
+        vigentes = PilotSession.objects.filter(created_at__gte=timezone.now() - timedelta(hours=HORAS_VIGENCIA))
+        return vigentes.filter(join_code=(join_code or "").strip().upper()).first()
+
+    # Estado
+
+    @staticmethod
+    def current(session):
+        """La tarea que sigue: la primera que no terminó ni quedó N."""
+        return session.tasks.filter(finished_at__isnull=True, gave_up_at__isnull=True).first()
+
+    @staticmethod
+    def _running(session):
+        tarea = PilotGuide.current(session)
+        return tarea if tarea and tarea.started_at else None
+
+    @staticmethod
+    def refresh(session) -> None:
+        """Comprueba la tarea en curso: si ya cumple el criterio la da por terminada; si pasó del tiempo máximo, la deja
+        N. Al no quedar tareas, la sesión termina."""
+        with transaction.atomic():
+            tarea = PilotGuide._running(session)
+            if tarea is not None:
+                PilotGuide._detect(session, tarea)
+                if tarea.finished_at is None:
+                    limite = tarea.started_at + timedelta(seconds=DEF[tarea.task].maximo)
+                    if timezone.now() > limite:
+                        tarea.gave_up_at = limite
+                        tarea.save(update_fields=["gave_up_at", "updated_at"])
+            PilotGuide._close_if_done(session)
+
+    @staticmethod
+    def _detect(session, tarea) -> None:
+        user = session.participant
+        if user is None:
+            return
+        evidencia = PilotService.task_evidence(tarea.task, user, since=tarea.started_at)
+        momento = parse_datetime(evidencia["at"]) if evidencia["at"] else None
+        if tarea.task == "T4":
+            # Seguir a un artista y, además, la búsqueda de músicos que marcó la app
+            if tarea.searched_at is None:
+                return
+            momento = max(momento, tarea.searched_at) if momento else None
+        if not evidencia["ok"] or momento is None or momento < tarea.started_at:
+            return
+        tarea.finished_at = momento
+        tarea.detail = evidencia["detail"][:300]
+        tarea.save(update_fields=["finished_at", "detail", "updated_at"])
+
+    @staticmethod
+    def _close_if_done(session) -> None:
+        if session.finished_at is None and session.started_at and PilotGuide.current(session) is None:
+            ultima = max(t.finished_at or t.gave_up_at for t in session.tasks.all())
+            session.finished_at = ultima
+            session.save(update_fields=["finished_at", "updated_at"])
+
+    # Acciones del participante
+
+    @staticmethod
+    def start(session) -> None:
+        tarea = PilotGuide.current(session)
+        if tarea is None:
+            raise PilotStateError("La prueba ya terminó.")
+        if tarea.started_at is None:
+            tarea.started_at = timezone.now()
+            tarea.save(update_fields=["started_at", "updated_at"])
+        if session.started_at is None:
+            session.started_at = tarea.started_at
+            session.save(update_fields=["started_at", "updated_at"])
+
+    @staticmethod
+    def _require_running(session):
+        tarea = PilotGuide._running(session)
+        if tarea is None:
+            raise PilotStateError("No hay una tarea en curso.")
+        return tarea
+
+    @staticmethod
+    def help(session) -> None:
+        """Una ayuda en la tarea en curso; con más de dos, la tarea queda N."""
+        tarea = PilotGuide._require_running(session)
+        tarea.helps += 1
+        if tarea.helps > MAX_AYUDAS:
+            tarea.gave_up_at = timezone.now()
+        tarea.save(update_fields=["helps", "gave_up_at", "updated_at"])
+
+    @staticmethod
+    def give_up(session) -> None:
+        tarea = PilotGuide._require_running(session)
+        tarea.gave_up_at = timezone.now()
+        tarea.save(update_fields=["gave_up_at", "updated_at"])
+
+    @staticmethod
+    def error(session) -> None:
+        """Un dato rechazado o un mensaje de error de la plataforma. Fuera de una tarea no cuenta."""
+        tarea = PilotGuide._running(session)
+        if tarea is not None:
+            tarea.errors += 1
+            tarea.save(update_fields=["errors", "updated_at"])
+
+    @staticmethod
+    def search(session) -> None:
+        """La búsqueda de músicos de la T4 mostró resultados. En otra tarea no cuenta."""
+        tarea = PilotGuide._running(session)
+        if tarea is not None and tarea.task == "T4" and tarea.searched_at is None:
+            tarea.searched_at = timezone.now()
+            tarea.save(update_fields=["searched_at", "updated_at"])
+
+    @staticmethod
+    def link(session, user) -> None:
+        if session.participant_id not in (None, user.id):
+            raise PilotStateError("Esta prueba ya está enlazada a otra cuenta.")
+        if session.participant_id is None:
+            session.participant = user
+            session.save(update_fields=["participant", "updated_at"])
+
+    # Lo que se muestra
+
+    @staticmethod
+    def result(tarea) -> str:
+        d = DEF[tarea.task]
+        if tarea.gave_up_at or tarea.helps > MAX_AYUDAS:
+            return "N"
+        if tarea.finished_at is None:
+            return ""
+        if (tarea.finished_at - tarea.started_at).total_seconds() > d.maximo:
+            return "N"
+        return "A" if tarea.helps else "S"
+
+    @staticmethod
+    def seconds(tarea):
+        """Como en el formato: en una tarea N se anota el tiempo máximo."""
+        if PilotGuide.result(tarea) == "N":
+            return DEF[tarea.task].maximo
+        if tarea.finished_at is None:
+            return None
+        return round((tarea.finished_at - tarea.started_at).total_seconds())
+
+    @staticmethod
+    def _status(tarea) -> str:
+        if tarea.gave_up_at:
+            return "no_pudo"
+        if tarea.finished_at:
+            return "terminada"
+        return "en_curso" if tarea.started_at else "pendiente"
+
+    @staticmethod
+    def state(session, *, admin: bool = False) -> dict:
+        actual = PilotGuide.current(session)
+        estado = {
+            "code": session.code,
+            "profile": session.profile,
+            "client": session.client,
+            "linked": session.participant_id is not None,
+            "started_at": _iso(session.started_at),
+            "finished_at": _iso(session.finished_at),
+            "current": actual.task if actual else None,
+            "max_helps": MAX_AYUDAS,
+            "tasks": [
+                {
+                    "id": t.task,
+                    "name": DEF[t.task].nombre,
+                    "instruction": DEF[t.task].instruccion,
+                    "max_seconds": DEF[t.task].maximo,
+                    "status": PilotGuide._status(t),
+                    "started_at": _iso(t.started_at),
+                    "finished_at": _iso(t.finished_at),
+                    "gave_up_at": _iso(t.gave_up_at),
+                    "seconds": PilotGuide.seconds(t),
+                    "result": PilotGuide.result(t),
+                    "helps": t.helps,
+                    "errors": t.errors,
+                    "searched": t.searched_at is not None,
+                    "detail": t.detail,
+                }
+                for t in session.tasks.all()
+            ],
+        }
+        if admin:
+            estado |= {
+                "id": str(session.id),
+                "join_code": session.join_code,
+                "observer": session.observer,
+                "participant_email": session.participant.email if session.participant_id else None,
+                "created_at": _iso(session.created_at),
+            }
+        return estado
