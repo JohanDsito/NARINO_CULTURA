@@ -1,11 +1,13 @@
 from django.conf import settings
 from django.contrib.auth import authenticate
+from django.contrib.auth.models import update_last_login
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.utils import timezone
 from rest_framework import serializers
 from rest_framework.exceptions import APIException
 from rest_framework.validators import UniqueValidator
+from rest_framework_simplejwt import settings as jwt_settings
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.users.models import User
@@ -137,6 +139,10 @@ class LoginSerializer(serializers.Serializer):
         refresh = RefreshToken.for_user(user)
         refresh['role'] = user.role
         access_token = refresh.access_token
+        # Como TokenObtainPairSerializer, al que reemplaza: sin esto `last_login` nunca se llenaba (el panel no mostraba
+        # el último acceso y el piloto no podía confirmar que el participante inició sesión)
+        if jwt_settings.api_settings.UPDATE_LAST_LOGIN:
+            update_last_login(None, user)
         return {"user": user, "refresh": str(refresh), "access": str(access_token)}
 
 

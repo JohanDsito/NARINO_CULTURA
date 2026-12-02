@@ -55,6 +55,7 @@ vi.mock('@/pages/privacy/PrivacyPage', () => ({ default: () => <div>pagina:Priva
 vi.mock('@/pages/app/AppDownloadPage', () => ({ default: () => <div>pagina:AppDownloadPage</div> }))
 vi.mock('@/pages/artist/ArtistPayoutsPage', () => ({ default: () => <div>pagina:ArtistPayoutsPage</div> }))
 vi.mock('@/pages/admin/AdminPayoutsPage', () => ({ default: () => <div>pagina:AdminPayoutsPage</div> }))
+vi.mock('@/pages/admin/AdminPilotPage', () => ({ default: () => <div>pagina:AdminPilotPage</div> }))
 vi.mock('@/pages/payment/PaymentDeclinedPage', () => ({ default: () => <div>pagina:PaymentDeclinedPage</div> }))
 vi.mock('@/pages/payment/PaymentPendingPage', () => ({ default: () => <div>pagina:PaymentPendingPage</div> }))
 vi.mock('@/pages/payment/PaymentSuccessPage', () => ({ default: () => <div>pagina:PaymentSuccessPage</div> }))
@@ -127,6 +128,7 @@ const ROUTES: [string, string, Access][] = [
   ['/admin/auctions', 'AdminAuctionsPage', 'admin'],
   ['/admin/transactions', 'AdminTransactionsPage', 'admin'],
   ['/admin/payouts', 'AdminPayoutsPage', 'admin'],
+  ['/admin/pilot', 'AdminPilotPage', 'admin'],
   ['/admin/notifications', 'AdminNotificationsLogPage', 'admin'],
 ]
 
