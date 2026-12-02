@@ -24,6 +24,7 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 - **App: la prueba de publicar una obra ya no depende de la carga del equipo.**
   - Esperaba 300 ms de reloj real a que se leyera la foto del disco, y con el equipo ocupado fallaba sin que hubiera un error.
   - La parte del formulario con la foto ahora se arma en un provider (`archivoParaSubirProvider`), como su lectura. Las pruebas lo cambian por bytes en memoria y ya no esperan.
+- **Iniciar sesión guarda el último acceso.** El inicio de sesión no llenaba `last_login`, aunque `SIMPLE_JWT` pide `UPDATE_LAST_LOGIN`. El panel de administración no mostraba el último acceso, y el piloto no podía confirmar la tarea T1.
 
 ### Mejoras
 
@@ -41,6 +42,7 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 - **Prueba piloto: monitoreo, cuestionario y formato automáticos.**
   - **Consola «Monitoreo del piloto»** (`/admin/pilot`): cronómetro por tarea T1 a T7, resultado, errores, ayudas e incidentes. La plataforma confirma el criterio de éxito de cada tarea con los datos de la cuenta del participante (`admin/pilot/evidence/`).
   - **Script de Google** (`docs/piloto/apps-script`): crea el cuestionario del participante y recibe el monitoreo. Con los dos, arma el formato del participante, lo envía en PDF para firmar y deja las filas listas para `Resultados_piloto.xlsx`.
+  - La consola avisa cuando una tarea pasa del tiempo máximo o de dos ayudas sin estar marcada N.
 - **Todos los archivos que se suben se validan con la misma regla (#478).**
   - El formato se reconoce por los primeros bytes del archivo, no por la extensión. Cada campo tiene su tope y su mensaje:
 
