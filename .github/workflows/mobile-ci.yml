@@ -64,6 +64,13 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+          # Las dependencias de Gradle quedan en caché: sin ella cada corrida las baja todas de Maven Central, que a
+          # veces responde 429 (Too Many Requests) y tumba el job aunque el código esté bien (pasó en el PR #495)
+          cache: gradle
+          cache-dependency-path: |
+            narino_mobile/android/*.gradle*
+            narino_mobile/android/app/*.gradle*
+            narino_mobile/android/gradle/wrapper/gradle-wrapper.properties
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
