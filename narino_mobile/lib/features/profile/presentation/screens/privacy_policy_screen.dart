@@ -77,7 +77,8 @@ class PrivacyPolicyScreen extends StatelessWidget {
                   'Nombre completo y nombre artístico: identificación dentro de la Plataforma.'),
               PolicyBullet(
                   'Correo electrónico: gestión de cuenta y notificaciones.'),
-              PolicyBullet('Contraseña (hash cifrado): autenticación segura.'),
+              PolicyBullet(
+                  'Contraseña almacenada como hash con Argon2: autenticación segura; no se guarda en texto plano.'),
               PolicyBullet('Teléfono (opcional): contacto en transacciones.'),
               PolicySubtitle('Datos del Perfil Artístico (artistas)'),
               PolicyBullet(
@@ -121,7 +122,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                   'El registro de seguridad (acción realizada, fecha, IP y, si habías iniciado sesión, tu cuenta) se conserva 1 año; si eliminas tu cuenta, queda sin asociarse a ella.'),
               PolicyBullet(
                   'El registro técnico de envíos de notificaciones se conserva 1 año.'),              PolicyBullet(
-                  'La conversación con el asistente se recuerda hasta una hora para dar continuidad a las respuestas.'),
+                  'La Plataforma conserva temporalmente el historial del asistente hasta una hora para dar continuidad a las respuestas. Los proveedores externos pueden aplicar sus propios plazos de retención al contenido recibido, según el servicio, el plan y sus condiciones.'),
             ],
           ),
           const PolicyRightsSection(),
@@ -164,10 +165,12 @@ class PrivacyPolicyScreen extends StatelessWidget {
               PolicyBullet(
                   'Mapa de eventos en la app (OpenStreetMap): al abrir el mapa de un evento, los mosaicos se piden a los servidores de OpenStreetMap, que reciben la dirección IP de tu dispositivo. No se les envía tu nombre ni tu correo.'),
               PolicyBullet(
-                  'Proveedores de IA (Groq y Google Gemini; por defecto se consulta primero Groq y, si no responde, Gemini): el texto que escribes al asistente, los datos de la obra (título, técnica, materiales, dimensiones y descripción) cuando pides una descripción con IA, el texto de tus búsquedas de músicos y, al analizar el afiche de un evento, su texto y su imagen (la imagen solo a Gemini). No se envían tu nombre, correo ni teléfono.'),
+                  'Proveedores de IA (Groq y Google Gemini; el orden depende de la configuración del servicio): reciben, según la función, el texto que escribes al asistente y el contexto necesario para responder, los datos de la obra (título, técnica, materiales, dimensiones y descripción) al pedir una mejora, la búsqueda de músicos y el texto o la imagen de un afiche de evento. Las solicitudes se envían desde el servidor por HTTPS. La Plataforma no adjunta deliberadamente tu nombre, correo ni teléfono como campos de identificación para estas solicitudes; si los escribes en el texto o aparecen en un archivo enviado, también podrían transmitirse.'),
+              PolicyBullet(
+                  'El contenido enviado se procesa bajo las condiciones del proveedor de IA y del plan configurado. Google informa que el contenido de la capa gratuita de Gemini API puede utilizarse para mejorar sus productos, mientras que en la capa pagada indica que no se utiliza con ese fin. La Plataforma no garantiza qué plan está activo en cada entorno. Evita incluir datos sensibles o información personal de terceros en las consultas y archivos enviados a funciones de IA.'),
               SizedBox(height: 8),
               PolicyParagraph(
-                  'La Plataforma NO vende, alquila ni comparte datos personales con fines comerciales.'),
+                  'La Plataforma NO vende ni alquila datos personales. Cuando solicitas una función de IA, comparte con el proveedor correspondiente solo el contenido necesario para atender esa solicitud, conforme a lo descrito en esta sección.'),
             ],
           ),
           const PolicyDeleteAccountSection(),

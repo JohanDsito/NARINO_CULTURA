@@ -56,8 +56,8 @@ void main() {
     expect(find.text('Privacidad'), findsOneWidget);
     expect(find.text('Política de Privacidad'), findsOneWidget);
     expect(find.text('Lo esencial'), findsOneWidget);
-    expect(
-        find.textContaining('NO vende, alquila ni comparte'), findsOneWidget);
+    expect(find.textContaining('NO vende ni alquila datos personales'),
+        findsOneWidget);
     expect(find.textContaining('NO almacena datos de tarjetas'),
         findsOneWidget);
     expect(find.text('El ejercicio de tus derechos no tiene ningún costo.'),
@@ -191,6 +191,8 @@ void main() {
     expect(find.textContaining('afiches de eventos'), findsOneWidget);
     expect(find.textContaining('Resend'), findsOneWidget);
     expect(find.textContaining('Pasarela de pagos (Wompi)'), findsOneWidget);
+    expect(find.textContaining('capa gratuita de Gemini API'), findsOneWidget);
+    expect(find.textContaining('si los escribes en el texto'), findsOneWidget);
   });
 
   testWidgets('datos recolectados: IP en el registro de seguridad y Wompi',

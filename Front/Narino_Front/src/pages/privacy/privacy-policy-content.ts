@@ -3,7 +3,8 @@
  * backend (la versión que se guarda al registrarse) y con PUBLICACION_PLAY/politica_privacidad.html.
  *
  * Historial:
- * - 1.4 (1 dic 2026): datos de pago y liquidaciones de los artistas (#480) y correo de contacto definitivo.
+ * - 1.4 (1 dic 2026): aclara el envío de contenido a proveedores de IA y el tratamiento según el plan del
+ *   proveedor; datos de pago y liquidaciones de los artistas (#480); correo de contacto definitivo.
  * - 1.3 (30 nov 2026): plazos de conservación (órdenes y pagos hasta 10 años; registros 1 año), las cuentas con
  *   ventas se pueden eliminar, constancia de aceptación al registrarse, YouTube, OpenStreetMap y Google Fonts.
  * - 1.2 (28 nov 2026): primera versión publicada con los terceros, la eliminación de cuenta y el contacto.
@@ -27,8 +28,9 @@ export interface PolicySectionContent {
 }
 
 export const PRIVACY_HIGHLIGHTS = [
-  'La Plataforma NO vende, alquila ni comparte datos personales con fines comerciales.',
+  'La Plataforma NO vende ni alquila datos personales.',
   'Los pagos los procesa Wompi. La Plataforma NO almacena datos de tarjetas.',
+  'Las funciones de IA envían el contenido necesario a proveedores externos; evita incluir datos sensibles.',
   'El ejercicio de tus derechos no tiene ningún costo.',
   'Puedes eliminar tu cuenta desde la app o la web (ver sección 10).',
 ]
@@ -86,7 +88,7 @@ export const PRIVACY_SECTIONS: PolicySectionContent[] = [
         bullets: [
           'Nombre completo y nombre artístico: identificación dentro de la Plataforma.',
           'Correo electrónico: gestión de cuenta y notificaciones.',
-          'Contraseña (hash cifrado): autenticación segura.',
+          'Contraseña almacenada como hash con Argon2: autenticación segura; no se guarda en texto plano.',
           'Teléfono (opcional): contacto en transacciones.',
         ],
       },
@@ -130,7 +132,7 @@ export const PRIVACY_SECTIONS: PolicySectionContent[] = [
           'Tus datos de pago se conservan mientras tengas la cuenta y se borran al eliminarla. Las liquidaciones de tus ventas se conservan hasta 10 años junto con las órdenes, como soporte contable, solo con tu nombre artístico si eliminas tu cuenta.',
           'El registro de seguridad (acción realizada, fecha, IP y, si habías iniciado sesión, tu cuenta) se conserva 1 año; si eliminas tu cuenta, queda sin asociarse a ella.',
           'El registro técnico de envíos de notificaciones se conserva 1 año.',
-          'La conversación con el asistente se recuerda hasta una hora para dar continuidad a las respuestas.',
+          'La Plataforma conserva temporalmente el historial del asistente hasta una hora para dar continuidad a las respuestas. Los proveedores externos pueden aplicar sus propios plazos de retención al contenido recibido, según el servicio, el plan y sus condiciones.',
         ],
       },
     ],
@@ -204,12 +206,13 @@ export const PRIVACY_SECTIONS: PolicySectionContent[] = [
           'En la web, los videos de músicos se muestran incrustados desde YouTube (youtube-nocookie.com); al cargarse, Google recibe la IP de tu dispositivo.',
           'Tipografía de la app (Google Fonts): la primera vez que se usa, la app descarga la fuente Inter de los servidores de Google Fonts, que reciben la dirección IP de tu dispositivo. No se les envía tu nombre ni tu correo.',
           'Mapa de eventos en la app (OpenStreetMap): al abrir el mapa de un evento, los mosaicos se piden a los servidores de OpenStreetMap, que reciben la dirección IP de tu dispositivo. No se les envía tu nombre ni tu correo.',
-          'Proveedores de IA (Groq y Google Gemini; por defecto se consulta primero Groq y, si no responde, Gemini): el texto que escribes al asistente, los datos de la obra (título, técnica, materiales, dimensiones y descripción) cuando pides una descripción con IA, el texto de tus búsquedas de músicos y, al analizar el afiche de un evento, su texto y su imagen (la imagen solo a Gemini). No se envían tu nombre, correo ni teléfono.',
+          'Proveedores de IA (Groq y Google Gemini; el orden depende de la configuración del servicio): reciben, según la función, el texto que escribes al asistente y el contexto necesario para responder, los datos de la obra (título, técnica, materiales, dimensiones y descripción) al pedir una mejora, la búsqueda de músicos y el texto o la imagen de un afiche de evento. Las solicitudes se envían desde el servidor por HTTPS. La Plataforma no adjunta deliberadamente tu nombre, correo ni teléfono como campos de identificación para estas solicitudes; si los escribes en el texto o aparecen en un archivo enviado, también podrían transmitirse.',
+          'El contenido enviado se procesa bajo las condiciones del proveedor de IA y del plan configurado. Google informa que el contenido de la capa gratuita de Gemini API puede utilizarse para mejorar sus productos, mientras que en la capa pagada indica que no se utiliza con ese fin. La Plataforma no garantiza qué plan está activo en cada entorno. Evita incluir datos sensibles o información personal de terceros en las consultas y archivos enviados a funciones de IA.',
         ],
       },
       {
         paragraph:
-          'La Plataforma NO vende, alquila ni comparte datos personales con fines comerciales.',
+          'La Plataforma NO vende ni alquila datos personales. Cuando solicitas una función de IA, comparte con el proveedor correspondiente solo el contenido necesario para atender esa solicitud, conforme a lo descrito en esta sección.',
       },
     ],
   },

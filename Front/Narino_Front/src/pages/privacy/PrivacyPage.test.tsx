@@ -89,7 +89,7 @@ describe('PrivacyPage', () => {
 
     const esencial = screen.getByRole('region', { name: 'Lo esencial' })
     expect(within(esencial).getByText(/Puedes eliminar tu cuenta desde la app o la web/)).toBeInTheDocument()
-    expect(within(esencial).getByText(/NO vende, alquila ni comparte/)).toBeInTheDocument()
+    expect(within(esencial).getByText(/NO vende ni alquila datos personales/)).toBeInTheDocument()
   })
 
   it('muestra la eliminación de cuenta como sección 10 y el contacto como 11', () => {
@@ -158,7 +158,10 @@ describe('PrivacyPage', () => {
     expect(screen.getByText(/los videos de músicos se muestran incrustados desde YouTube/)).toHaveTextContent('youtube-nocookie.com')
     expect(screen.getByText(/Tipografía de la app \(Google Fonts\)/)).toHaveTextContent('dirección IP')
     expect(screen.getByText(/Almacenamiento de archivos \(Cloudinary\)/)).toHaveTextContent('afiches de eventos')
+    expect(screen.getByText(/El contenido enviado se procesa bajo las condiciones del proveedor de IA/)).toHaveTextContent('capa gratuita de Gemini API')
+    expect(screen.getByText(/La Plataforma no adjunta deliberadamente tu nombre/)).toHaveTextContent('si los escribes en el texto')
   })
+
 
   it('declara los archivos de músicos y la dirección IP del registro de seguridad', () => {
     renderPage()
