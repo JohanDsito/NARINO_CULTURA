@@ -205,24 +205,56 @@ def _auction_payment_expired(payload):
     return [InboxItem(order.buyer_id, "Venció el plazo de pago", body, {"order_id": str(order.id), "url": "/orders"})]
 
 
+def _titles(titles) -> str:
+    """«A», «B» y «C»."""
+    quoted = [f"«{title}»" for title in titles]
+    return quoted[0] if len(quoted) == 1 else f"{', '.join(quoted[:-1])} y {quoted[-1]}"
+
+
+def _back_to_cart(payload) -> tuple[str, dict] | None:
+    """Texto y enlace del aviso de una compra cancelada cuyas obras volvieron al carrito
+    (`MarketplaceService.release_cancelled_order`). None si el evento no lo dice (eventos anteriores)."""
+    if "returned_to_cart" not in payload:
+        return None
+    returned, unavailable = payload["returned_to_cart"], payload.get("unavailable") or []
+    parts = []
+    if returned:
+        verb = "Volvió" if len(returned) == 1 else "Volvieron"
+        parts.append(f"{verb} a tu carrito {_titles(returned)}: puedes pagar de nuevo cuando quieras.")
+    if unavailable:
+        state = "ya no está disponible" if len(unavailable) == 1 else "ya no están disponibles"
+        parts.append(f"{_titles(unavailable)} {state}.")
+    # Con obras en el carrito el aviso lleva a pagarlas; si no queda ninguna, al pedido
+    data = {"url": "/checkout"} if returned else {"order_id": payload.get("order_id"), "url": "/orders"}
+    return " ".join(parts), data
+
+
 def _order_reservation_expired(payload):
     from apps.marketplace.models import Order
 
     order = _get(Order.objects, payload.get("order_id"))
     if not order:
         return []
+    cart = _back_to_cart(payload)
+    if cart:
+        text, data = cart
+        return [InboxItem(order.buyer_id, "Tu reserva venció", f"No se completó el pago a tiempo. {text}", data)]
     body = "No se completó el pago a tiempo y las obras de tu pedido volvieron al catálogo."
     return [InboxItem(order.buyer_id, "Tu reserva venció", body, {"order_id": str(order.id), "url": "/orders"})]
 
 
 def _payment_webhook(payload):
-    if payload.get("status") != "APROBADO":
-        return []
     from apps.marketplace.models import Order
 
+    cart = _back_to_cart(payload) if payload.get("status") == "RECHAZADO" else None
+    if payload.get("status") != "APROBADO" and not cart:
+        return []
     order = _get(Order.objects.prefetch_related("items"), payload.get("order_id"))
     if not order:
         return []
+    if cart:
+        text, data = cart
+        return [InboxItem(order.buyer_id, "Tu pago no se completó", text, data)]
     data = {"order_id": str(order.id), "url": "/orders"}
     items = [InboxItem(order.buyer_id, "Pago confirmado", f"Recibimos tu pago de {format_price(order.total_amount)}.", data)]
     # Un renglón sin vendedor (su cuenta ya se eliminó) no tiene a quién avisar

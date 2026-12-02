@@ -5,8 +5,20 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+### Correcciones
+
+- **Pago fallido o vencido: las obras vuelven al carrito (#479).**
+  - Antes, al rechazarse o vencer el pago de una compra directa, la orden se cancelaba y las obras volvían solo al catálogo. Quien regresaba al carrito no las encontraba.
+  - Ahora las que siguen disponibles vuelven al carrito del comprador. Las que ya no lo están se avisan en la bandeja, con un enlace al carrito.
+  - Pagar de nuevo abre una orden nueva: Wompi no deja reutilizar la referencia de un pago terminado.
+- **Una anulación de Wompi (`VOIDED`) sobre una orden pagada la marca reembolsada (#479).** Antes se ignoraba.
+
 ### Mejoras
 
+- **App: al volver de Wompi se ve el resultado del pago (#479).**
+  - El checkout lleva `redirect-url`, que es `/payment/pending/<orden>` de la web. Android la abre en la app (App Link verificado con `.well-known/assetlinks.json`), y la app espera la confirmación y muestra el resultado.
+  - Sin la app, la web muestra la misma página.
+- **Pruebas por medio de pago (#479).** Tarjeta, PSE, Nequi y botón Bancolombia, con cada estado del webhook, en compra directa y en subasta. El e2e también cubre un pago rechazado que devuelve la obra al carrito.
 - **Todos los archivos que se suben se validan con la misma regla (#478).**
   - El formato se reconoce por los primeros bytes del archivo, no por la extensión. Cada campo tiene su tope y su mensaje:
 

@@ -204,6 +204,14 @@ export const routes: RouteObject[] = [
             )),
           },
           {
+            // Adonde vuelve el pago iniciado en la app (`redirect_url` de `payments/initiate/`). Con la app instalada,
+            // Android abre la app (App Link, `public/.well-known/assetlinks.json`); si no, la web muestra lo mismo.
+            path: 'payment/pending/:orderId',
+            lazy: ruta(() => import('@/pages/payment/PaymentPendingPage'), (pagina) => (
+              <ProtectedRoute allowedRoles={ANY_AUTH}>{pagina}</ProtectedRoute>
+            )),
+          },
+          {
             path: 'payment/declined',
             lazy: ruta(() => import('@/pages/payment/PaymentDeclinedPage'), (pagina) => (
               <ProtectedRoute allowedRoles={ANY_AUTH}>{pagina}</ProtectedRoute>

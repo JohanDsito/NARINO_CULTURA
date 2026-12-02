@@ -25,6 +25,20 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Retorno del pago: Wompi vuelve a la página de la web `/payment/pending/<orden>` y Android abre la app
+                 ahí (App Link verificado con `.well-known/assetlinks.json` de la web). Sin la app, se abre la web. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https"/>
+                <data android:host="narinocultura.uk"/>
+                <data android:host="www.narinocultura.uk"/>
+                <data android:host="narinocultura.up.railway.app"/>
+                <data android:pathPrefix="/payment/pending/"/>
+            </intent-filter>
+            <!-- go_router recibe la dirección del App Link y abre su ruta -->
+            <meta-data android:name="flutter_deeplinking_enabled" android:value="true"/>
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->

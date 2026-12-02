@@ -329,6 +329,23 @@ void main() {
       expect(url, contains('amount-in-cents=10000000'));
       expect(url, contains('reference=ref-abc'));
       expect(url, contains('signature:integrity=sig-xyz'));
+      expect(url, isNot(contains('redirect-url')));
+    });
+
+    test('con redirect_url, Wompi vuelve a esa página (que la app abre)', () async {
+      when(() => service.initiatePayment('order-1')).thenAnswer((_) async => {
+            'public_key': 'pub_test_123',
+            'reference': 'ref-abc',
+            'amount_in_cents': '10000000',
+            'currency': 'COP',
+            'integrity_signature': 'sig-xyz',
+            'redirect_url': 'https://narinocultura.uk/payment/pending/ref-abc',
+          });
+
+      final url = Uri.parse(await repo.initiatePayment('order-1'));
+
+      expect(url.queryParameters['redirect-url'],
+          'https://narinocultura.uk/payment/pending/ref-abc');
     });
 
     test('devuelve cadena vacía si faltan public_key o reference', () async {

@@ -9,6 +9,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:narino_cultura/features/marketplace/data/marketplace_repository.dart';
 import 'package:narino_cultura/features/marketplace/presentation/providers/cart_provider.dart';
 import 'package:narino_cultura/features/marketplace/presentation/screens/checkout_screen.dart';
+import 'package:narino_cultura/features/marketplace/presentation/screens/checkout_screen/checkout_esperando.dart';
 import 'package:narino_cultura/shared/widgets/design/design.dart';
 
 import '../support/mkt_factories.dart';
@@ -34,10 +35,14 @@ void main() {
   Future<void> abrir(WidgetTester tester,
           {bool pushed = false,
           DateTime Function()? ahora,
-          bool horizontal = false}) =>
+          bool horizontal = false,
+          bool esperandoPago = false}) =>
       mktPumpApp(
         tester,
-        CheckoutScreen(orderId: 'o1', ahora: ahora ?? DateTime.now),
+        CheckoutScreen(
+            orderId: 'o1',
+            esperandoPago: esperandoPago,
+            ahora: ahora ?? DateTime.now),
         pushed: pushed,
         // Un teléfono en horizontal: 800 × 360
         width: horizontal ? 800 : 430,
@@ -235,6 +240,27 @@ void main() {
       await mktSettle(tester);
 
       verify(() => repo.initiatePayment('o1')).called(1);
+    });
+  });
+
+  group('de vuelta desde Wompi (App Link)', () {
+    testWidgets('espera la confirmación sin ofrecer pagar otra vez y muestra el resultado',
+        (tester) async {
+      when(() => repo.getPaymentStatus('o1')).thenAnswer((_) async => 'pendiente');
+      await abrir(tester, esperandoPago: true);
+
+      expect(find.byType(CheckoutEsperando), findsOneWidget);
+      expect(find.textContaining('Pagar \$'), findsNothing);
+      // No hay una página de Wompi que reabrir
+      expect(find.text('Volver a abrir Wompi'), findsNothing);
+      verifyNever(() => repo.initiatePayment(any()));
+
+      when(() => repo.getPaymentStatus('o1')).thenAnswer((_) async => 'fallido');
+      await tester.pump(const Duration(seconds: 5));
+      await mktSettle(tester);
+      expect(find.text('ruta:/marketplace/payment-result?orderId=o1&success=false'),
+          findsOneWidget);
+      expect(abiertas, isEmpty);
     });
   });
 

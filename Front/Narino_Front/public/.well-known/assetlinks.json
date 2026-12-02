@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "uk.narinocultura.app",
+      "sha256_cert_fingerprints": [
+        "41:C2:85:F2:E2:9F:02:37:64:1C:42:3D:C4:41:01:9B:59:61:FE:E1:2B:2E:1E:1C:73:73:17:2A:0D:0F:33:C7"
+      ]
+    }
+  }
+]
