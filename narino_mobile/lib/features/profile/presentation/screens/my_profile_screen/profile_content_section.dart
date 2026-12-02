@@ -50,6 +50,22 @@ class ProfileContentSection extends StatelessWidget {
             subtitle: 'Lo que has vendido y cuánto has ganado',
             onTap: () => context.push('/marketplace/sales'),
           ),
+          if (!esMusico) ...[
+            ProfileOptionTile(
+              icon: Icons.account_balance_wallet_outlined,
+              accent: nc.oroA,
+              title: 'Mis pagos',
+              subtitle: 'Lo que te corresponde de tus ventas y cuándo te lo pagamos',
+              onTap: () => context.push('/profile/payouts'),
+            ),
+            ProfileOptionTile(
+              icon: Icons.account_balance_outlined,
+              accent: nc.oroA,
+              title: 'Datos de pago',
+              subtitle: 'Tu cuenta bancaria o tu Nequi para recibir los pagos',
+              onTap: () => context.push('/profile/payout-account'),
+            ),
+          ],
           if (profile?.disciplina.trim().isNotEmpty == true)
             ProfileOptionTile(
               icon: Icons.insights_rounded,

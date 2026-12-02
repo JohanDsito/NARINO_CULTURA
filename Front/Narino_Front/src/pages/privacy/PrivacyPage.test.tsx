@@ -66,11 +66,22 @@ describe('PrivacyPage', () => {
     expect(texto).toHaveTextContent('no lo tienen')
   })
 
-  it('muestra la versión 1.3 y su fecha', () => {
+  it('muestra la versión 1.4 y su fecha', () => {
     renderPage()
 
-    expect(screen.getByText(/Versión 1\.3 · 30 de noviembre de 2026/)).toBeInTheDocument()
-    expect(screen.queryByText(/Versión 1\.[12]/)).not.toBeInTheDocument()
+    expect(screen.getByText(/Versión 1\.4 · 1 de diciembre de 2026/)).toBeInTheDocument()
+    expect(screen.queryByText(/Versión 1\.[123]/)).not.toBeInTheDocument()
+  })
+
+  it('explica los datos de pago de los artistas: para qué, quién los ve, cuánto se conservan y qué se borra', () => {
+    renderPage()
+
+    expect(screen.getByText(/^Datos de pago \(artistas\): el titular/)).toHaveTextContent('Solo se usan para transferirte ese dinero')
+    expect(screen.getByText(/^Liquidaciones \(artistas\)/)).toBeInTheDocument()
+    expect(screen.getByText(/^Tus datos de pago se conservan mientras tengas la cuenta/)).toBeInTheDocument()
+    expect(screen.getByText(/^Entidad financiera de la transferencia/)).toBeInTheDocument()
+    expect(screen.getByText(/^Tus datos de pago \(titular, documento/)).toBeInTheDocument()
+    expect(screen.getByText(/^Las liquidaciones de tus ventas, hasta 10 años/)).toBeInTheDocument()
   })
 
   it('resume lo esencial, incluida la eliminación de la cuenta', () => {
@@ -78,7 +89,7 @@ describe('PrivacyPage', () => {
 
     const esencial = screen.getByRole('region', { name: 'Lo esencial' })
     expect(within(esencial).getByText(/Puedes eliminar tu cuenta desde la app o la web/)).toBeInTheDocument()
-    expect(within(esencial).getByText(/NO vende, alquila ni comparte/)).toBeInTheDocument()
+    expect(within(esencial).getByText(/NO vende ni alquila datos personales/)).toBeInTheDocument()
   })
 
   it('muestra la eliminación de cuenta como sección 10 y el contacto como 11', () => {
@@ -147,7 +158,10 @@ describe('PrivacyPage', () => {
     expect(screen.getByText(/los videos de músicos se muestran incrustados desde YouTube/)).toHaveTextContent('youtube-nocookie.com')
     expect(screen.getByText(/Tipografía de la app \(Google Fonts\)/)).toHaveTextContent('dirección IP')
     expect(screen.getByText(/Almacenamiento de archivos \(Cloudinary\)/)).toHaveTextContent('afiches de eventos')
+    expect(screen.getByText(/El contenido enviado se procesa bajo las condiciones del proveedor de IA/)).toHaveTextContent('capa gratuita de Gemini API')
+    expect(screen.getByText(/La Plataforma no adjunta deliberadamente tu nombre/)).toHaveTextContent('si los escribes en el texto')
   })
+
 
   it('declara los archivos de músicos y la dirección IP del registro de seguridad', () => {
     renderPage()

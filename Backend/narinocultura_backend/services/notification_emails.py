@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 
 from django.conf import settings
 from django.utils import formats, timezone
-from django.utils.dateparse import parse_datetime
+from django.utils.dateparse import parse_date, parse_datetime
 
 from services.email_service import first_name
 from utils.money import format_price
@@ -179,6 +179,27 @@ def _artwork_sold(payload, log):
     )
 
 
+def _payout_paid(payload, log):
+    reference = str(payload.get("order_id", ""))[:8].upper()
+    amount = format_price(payload.get("net_amount"))
+    return NotificationEmail(
+        to=payload.get("artist_email", ""),
+        subject="Te pagamos una venta — Nariño Cultura",
+        template="emails/notifications/payout_paid.html",
+        context={
+            "name": first_name(payload.get("artist_name")),
+            "amount": amount,
+            "details": [
+                ("Valor transferido", amount),
+                ("Fecha", formats.date_format(parse_date(payload.get("paid_at", "")), r"j \d\e F \d\e Y").lower()),
+                ("Referencia de la transferencia", payload.get("transfer_reference", "")),
+                ("Orden", reference),
+            ],
+            "payouts_url": _frontend("/dashboard/payouts"),
+        },
+    )
+
+
 BUILDERS = {
     "AUCTION_OPENED": _auction_opened,
     "AUCTION_REJECTED": _auction_rejected,
@@ -189,6 +210,7 @@ BUILDERS = {
     "EVENT_REMINDER": _event_reminder,
     "PROFILE_REMINDER": _profile_reminder,
     "ARTWORK_SOLD": _artwork_sold,
+    "PAYOUT_PAID": _payout_paid,
 }
 
 

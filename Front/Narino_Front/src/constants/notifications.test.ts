@@ -1,35 +1,26 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+
 import { Bell } from 'lucide-react'
 import { describe, expect, it } from 'vitest'
 
 import { NOTIFICATION_TYPES, notificationType } from '@/constants/notifications'
 
+// Los tipos que el backend guarda en la bandeja: las llaves de BUILDERS en services/notification_inbox.py
+const inbox = readFileSync(resolve(__dirname, '../../../../Backend/narinocultura_backend/services/notification_inbox.py'), 'utf-8')
+const tiposDelBackend = [...inbox.slice(inbox.indexOf('BUILDERS = {')).matchAll(/^ {4}"([A-Z_]+)":/gm)].map(([, tipo]) => tipo)
+
 describe('notificationType', () => {
-  it('cubre los tipos de la bandeja del backend, sin ARTWORK_SOLD (solo va por correo)', () => {
-    expect(Object.keys(NOTIFICATION_TYPES).sort()).toEqual(
-      [
-        'ARTWORK_APPROVED',
-        'ARTWORK_PRICE_DROP',
-        'ARTWORK_REJECTED',
-        'AUCTION_BID',
-        'AUCTION_CLOSED',
-        'AUCTION_OPENED',
-        'AUCTION_PAYMENT_EXPIRED',
-        'AUCTION_PENDING',
-        'AUCTION_REJECTED',
-        'EVENT_PUBLISHED',
-        'EVENT_REGISTRATION',
-        'EVENT_REMINDER',
-        'ORDER_RESERVATION_EXPIRED',
-        'PAYMENT_WEBHOOK',
-        'PROFILE_REMINDER',
-      ].sort(),
-    )
+  it('cubre exactamente los tipos de la bandeja del backend (ARTWORK_SOLD solo va por correo)', () => {
+    expect(tiposDelBackend).toContain('PAYOUT_PAID')
+    expect(Object.keys(NOTIFICATION_TYPES).sort()).toEqual(tiposDelBackend.sort())
     expect(notificationType('ARTWORK_SOLD').label).toBe('Aviso')
   })
 
   it('devuelve etiqueta e ícono conocidos o uno genérico', () => {
     expect(notificationType('ARTWORK_PRICE_DROP').label).toBe('Bajada de precio')
     expect(notificationType('PROFILE_REMINDER').label).toBe('Recordatorio de perfil')
+    expect(notificationType('PAYOUT_PAID').label).toBe('Pago recibido')
     expect(notificationType('ARTWORK_APPROVED').icon).toBe(NOTIFICATION_TYPES.ARTWORK_APPROVED.icon)
     expect(notificationType('INVENTADO')).toEqual({ label: 'Aviso', icon: Bell })
   })

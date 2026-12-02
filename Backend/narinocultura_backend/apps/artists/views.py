@@ -6,12 +6,14 @@ from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
-from apps.artists.models import ArtistProfile, Follow, PortfolioItem, WorkshopMember
+from apps.artists.models import ArtistProfile, Follow, PayoutAccount, PortfolioItem, WorkshopMember
 from apps.artists.serializers import (
     PORTFOLIO_MAX_ITEMS,
     ArtistProfileSerializer,
     ArtistProfileSummarySerializer,
+    PayoutAccountSerializer,
     PortfolioItemSerializer,
 )
 from apps.artworks.models import PUBLIC_ARTWORK_STATUSES
@@ -169,3 +171,28 @@ class MyPortfolioViewSet(viewsets.ModelViewSet):
         PortfolioItem.objects.bulk_update(ordered, ["position"])
         return Response(self.get_serializer(ordered, many=True).data)
 
+
+class MyPayoutAccountAPIView(APIView):
+    """Datos de pago del artista autenticado (#480). Solo él los ve y los cambia aquí; completos, también un
+    administrador en «Pagos a artistas». Un artista sin datos todavía recibe 404."""
+
+    permission_classes = [IsAuthenticated]
+
+    def _artist(self, request):
+        artist = ArtistProfile.objects.filter(user=request.user).first()
+        if artist is None:
+            raise NotFound("No tienes perfil de artista.")
+        return artist
+
+    def get(self, request):
+        account = PayoutAccount.objects.filter(artist=self._artist(request)).first()
+        if account is None:
+            raise NotFound("Aún no registras tus datos de pago.")
+        return Response(PayoutAccountSerializer(account).data)
+
+    def put(self, request):
+        artist = self._artist(request)
+        serializer = PayoutAccountSerializer(PayoutAccount.objects.filter(artist=artist).first(), data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save(artist=artist)
+        return Response(serializer.data)

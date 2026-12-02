@@ -77,7 +77,8 @@ class PrivacyPolicyScreen extends StatelessWidget {
                   'Nombre completo y nombre artístico: identificación dentro de la Plataforma.'),
               PolicyBullet(
                   'Correo electrónico: gestión de cuenta y notificaciones.'),
-              PolicyBullet('Contraseña (hash cifrado): autenticación segura.'),
+              PolicyBullet(
+                  'Contraseña almacenada como hash con Argon2: autenticación segura; no se guarda en texto plano.'),
               PolicyBullet('Teléfono (opcional): contacto en transacciones.'),
               PolicySubtitle('Datos del Perfil Artístico (artistas)'),
               PolicyBullet(
@@ -92,6 +93,10 @@ class PrivacyPolicyScreen extends StatelessWidget {
                   'Historial de compras/ventas: gestión de órdenes y comprobantes.'),
               PolicyBullet(
                   'Datos de pago: los procesa la pasarela (Wompi). La Plataforma NO almacena número de tarjeta ni código de seguridad. Sí guarda la respuesta completa que Wompi envía de cada pago: estado, método, referencia, comprobante y tu correo.'),
+              PolicyBullet(
+                  'Datos de pago (artistas): el titular, el tipo y número de documento, y la cuenta bancaria (banco, tipo y número) o el celular de Nequi donde recibes lo que te corresponde de tus ventas. Solo se usan para transferirte ese dinero y dejar registro del pago. Los ves y los cambias tú en «Datos de pago»; completos solo los ve el administrador que hace los pagos, y en «Mis pagos» la cuenta se muestra enmascarada (últimos 4 dígitos).'),
+              PolicyBullet(
+                  'Liquidaciones (artistas): por cada venta pagada se registra lo que te corresponde (valor bruto, comisión de la Plataforma y neto) y, cuando se te paga, la fecha, la referencia de la transferencia y quién la registró.'),
               PolicySubtitle('Datos de Navegación'),
               PolicyBullet(
                   'Visualizaciones de obras: se cuenta el total de vistas de cada obra para ordenar el catálogo y mostrar estadísticas al artista. Para no contar dos veces la misma visita, se recuerda durante una hora que ya viste esa obra; no queda guardado en la base de datos.'),
@@ -112,10 +117,12 @@ class PrivacyPolicyScreen extends StatelessWidget {
               PolicyBullet(
                   'Si eres artista y eliminas tu cuenta, tus ventas se conservan en esas órdenes solo con el título de la obra, su precio y tu nombre artístico, sin tu correo, tu teléfono ni otros datos tuyos (ver sección 10).'),
               PolicyBullet(
+                  'Tus datos de pago se conservan mientras tengas la cuenta y se borran al eliminarla. Las liquidaciones de tus ventas se conservan hasta 10 años junto con las órdenes, como soporte contable, solo con tu nombre artístico si eliminas tu cuenta.'),
+              PolicyBullet(
                   'El registro de seguridad (acción realizada, fecha, IP y, si habías iniciado sesión, tu cuenta) se conserva 1 año; si eliminas tu cuenta, queda sin asociarse a ella.'),
               PolicyBullet(
                   'El registro técnico de envíos de notificaciones se conserva 1 año.'),              PolicyBullet(
-                  'La conversación con el asistente se recuerda hasta una hora para dar continuidad a las respuestas.'),
+                  'La Plataforma conserva temporalmente el historial del asistente hasta una hora para dar continuidad a las respuestas. Los proveedores externos pueden aplicar sus propios plazos de retención al contenido recibido, según el servicio, el plan y sus condiciones.'),
             ],
           ),
           const PolicyRightsSection(),
@@ -144,6 +151,8 @@ class PrivacyPolicyScreen extends StatelessWidget {
               PolicyBullet(
                   'Pasarela de pagos (Wompi): para procesar transacciones.'),
               PolicyBullet(
+                  'Entidad financiera de la transferencia (banco o Nequi): para pagarte lo que te corresponde de tus ventas, recibe el titular, el documento y la cuenta o el celular de destino.'),
+              PolicyBullet(
                   'Proveedor de correo (Resend, con respaldo por SMTP): envío de verificación, recuperación de contraseña y notificaciones. Recibe tu correo y tu nombre.'),
               PolicyBullet(
                   'Infraestructura cloud (Railway): alojamiento con garantías de seguridad.'),
@@ -156,10 +165,12 @@ class PrivacyPolicyScreen extends StatelessWidget {
               PolicyBullet(
                   'Mapa de eventos en la app (OpenStreetMap): al abrir el mapa de un evento, los mosaicos se piden a los servidores de OpenStreetMap, que reciben la dirección IP de tu dispositivo. No se les envía tu nombre ni tu correo.'),
               PolicyBullet(
-                  'Proveedores de IA (Groq y Google Gemini; por defecto se consulta primero Groq y, si no responde, Gemini): el texto que escribes al asistente, los datos de la obra (título, técnica, materiales, dimensiones y descripción) cuando pides una descripción con IA, el texto de tus búsquedas de músicos y, al analizar el afiche de un evento, su texto y su imagen (la imagen solo a Gemini). No se envían tu nombre, correo ni teléfono.'),
+                  'Proveedores de IA (Groq y Google Gemini; el orden depende de la configuración del servicio): reciben, según la función, el texto que escribes al asistente y el contexto necesario para responder, los datos de la obra (título, técnica, materiales, dimensiones y descripción) al pedir una mejora, la búsqueda de músicos y el texto o la imagen de un afiche de evento. Las solicitudes se envían desde el servidor por HTTPS. La Plataforma no adjunta deliberadamente tu nombre, correo ni teléfono como campos de identificación para estas solicitudes; si los escribes en el texto o aparecen en un archivo enviado, también podrían transmitirse.'),
+              PolicyBullet(
+                  'El contenido enviado se procesa bajo las condiciones del proveedor de IA y del plan configurado. Google informa que el contenido de la capa gratuita de Gemini API puede utilizarse para mejorar sus productos, mientras que en la capa pagada indica que no se utiliza con ese fin. La Plataforma no garantiza qué plan está activo en cada entorno. Evita incluir datos sensibles o información personal de terceros en las consultas y archivos enviados a funciones de IA.'),
               SizedBox(height: 8),
               PolicyParagraph(
-                  'La Plataforma NO vende, alquila ni comparte datos personales con fines comerciales.'),
+                  'La Plataforma NO vende ni alquila datos personales. Cuando solicitas una función de IA, comparte con el proveedor correspondiente solo el contenido necesario para atender esa solicitud, conforme a lo descrito en esta sección.'),
             ],
           ),
           const PolicyDeleteAccountSection(),
@@ -174,7 +185,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
           ),
           const SizedBox(height: 24),
           Text(
-            'Nariño Cultura · Versión 1.3 · San Juan de Pasto, Nariño, 30 de noviembre de 2026\n'
+            'Nariño Cultura · Versión 1.4 · San Juan de Pasto, Nariño, 1 de diciembre de 2026\n'
             'Universidad Cooperativa de Colombia · Ingeniería de Software',
             textAlign: TextAlign.center,
             style: AppTypography.bodySmall(color: nc.textMuted),

@@ -27,6 +27,16 @@ abstract final class Glosario {
     'INACTIVA': EtiquetaGlosario('Inactiva', 'Inactivas'),
   };
 
+  /// Liquidación al artista (`Payout.Status`, #480).
+  static const Map<String, EtiquetaGlosario> liquidacion = {
+    'PENDIENTE': EtiquetaGlosario('Pendiente', 'Pendientes'),
+    'PAGADA': EtiquetaGlosario('Pagada', 'Pagadas'),
+    'ANULADA': EtiquetaGlosario('Anulada', 'Anuladas'),
+  };
+
+  /// Etiqueta de una liquidación; un estado que la app no conoce se muestra como «Pendiente».
+  static String liquidacionEtiqueta(String valor) => (liquidacion[valor] ?? liquidacion['PENDIENTE']!).etiqueta;
+
   static const Map<String, EtiquetaGlosario> subasta = {
     'PENDIENTE': EtiquetaGlosario('En revisión', 'En revisión'),
     'ACTIVA': EtiquetaGlosario('En curso', 'En curso'),

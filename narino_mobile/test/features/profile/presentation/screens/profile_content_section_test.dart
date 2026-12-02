@@ -38,4 +38,13 @@ void main() {
 
     expect(find.text('ruta: /marketplace/sales'), findsOneWidget);
   });
+
+  for (final (titulo, ruta) in [('Mis pagos', '/profile/payouts'), ('Datos de pago', '/profile/payout-account')]) {
+    testWidgets('«$titulo» lleva a su pantalla', (tester) async {
+      await abrir(tester);
+      await tester.tap(find.text(titulo));
+      await tester.pumpAndSettle();
+      expect(find.text('ruta: $ruta'), findsOneWidget);
+    });
+  }
 }

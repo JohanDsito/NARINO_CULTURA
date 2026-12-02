@@ -29,7 +29,7 @@ class PolicyIntro extends StatelessWidget {
                     .copyWith(fontSize: 24)),
             const SizedBox(height: 4),
             Text(
-                'Nariño Cultura · Versión 1.3 · 30 de noviembre de 2026\n'
+                'Nariño Cultura · Versión 1.4 · 1 de diciembre de 2026\n'
                 'Universidad Cooperativa de Colombia',
                 textAlign: TextAlign.center,
                 style: AppTypography.bodySmall(color: nc.textMuted)),
@@ -52,13 +52,17 @@ class PolicyIntro extends StatelessWidget {
               PolicyHighlight(
                   icon: Icons.block_rounded,
                   accent: nc.successA,
-                  text: 'La Plataforma NO vende, alquila ni comparte datos '
-                      'personales con fines comerciales.'),
+                  text: 'La Plataforma NO vende ni alquila datos personales.'),
               PolicyHighlight(
                   icon: Icons.credit_card_off_outlined,
                   accent: nc.tienda,
                   text: 'Los pagos los procesa Wompi. La Plataforma NO '
                       'almacena datos de tarjetas.'),
+              PolicyHighlight(
+                  icon: Icons.auto_awesome_outlined,
+                  accent: nc.azulA,
+                  text: 'Las funciones de IA envían el contenido necesario a '
+                      'proveedores externos; evita incluir datos sensibles.'),
               PolicyHighlight(
                   icon: Icons.verified_user_outlined,
                   accent: nc.azulA,

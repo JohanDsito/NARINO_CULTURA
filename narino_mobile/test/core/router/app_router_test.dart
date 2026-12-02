@@ -201,6 +201,8 @@ void main() {
       '/profile/password',
       '/profile/delete-account',
       '/profile/portfolio',
+      '/profile/payouts',
+      '/profile/payout-account',
       '/profile/stats',
       '/profile/privacy',
       '/artistas/5',

@@ -148,3 +148,52 @@ class WorkshopMember(TimeStampedUUIDModel):
 
     def __str__(self):
         return f"{self.name} ({self.trade})"
+
+
+class PayoutAccount(TimeStampedUUIDModel):
+    """Datos de pago del artista (#480): a quién y adónde le transfiere la plataforma lo que le corresponde de sus
+    ventas. Una cuenta bancaria o un Nequi.
+
+    Son datos personales y financieros: solo los ven completos el propio artista y un administrador; en cualquier
+    otra respuesta van enmascarados (`masked`). Se borran con la cuenta del artista."""
+
+    class DocumentType(models.TextChoices):
+        CC = "CC", "Cédula de ciudadanía"
+        CE = "CE", "Cédula de extranjería"
+        NIT = "NIT", "NIT"
+        PASAPORTE = "PASAPORTE", "Pasaporte"
+
+    class Method(models.TextChoices):
+        BANCO = "BANCO", "Cuenta bancaria"
+        NEQUI = "NEQUI", "Nequi"
+
+    class AccountType(models.TextChoices):
+        AHORROS = "AHORROS", "Ahorros"
+        CORRIENTE = "CORRIENTE", "Corriente"
+
+    artist = models.OneToOneField(ArtistProfile, on_delete=models.CASCADE, related_name="payout_account")
+    holder_name = models.CharField(max_length=120)
+    document_type = models.CharField(max_length=10, choices=DocumentType.choices)
+    document_number = models.CharField(max_length=20)
+    method = models.CharField(max_length=5, choices=Method.choices)
+    bank_name = models.CharField(max_length=80, blank=True)
+    account_type = models.CharField(max_length=10, choices=AccountType.choices, blank=True)
+    account_number = models.CharField(max_length=30, blank=True)
+    nequi_phone = models.CharField(max_length=10, blank=True)
+
+    def __str__(self):
+        return f"{self.holder_name} ({self.get_method_display()})"
+
+    @staticmethod
+    def mask(value: str) -> str:
+        """Solo los últimos 4 caracteres: «•••• 1234»."""
+        return f"•••• {value[-4:]}" if value else ""
+
+    def masked(self) -> dict:
+        """Lo que se puede mostrar fuera del perfil del propio artista y del panel de administración."""
+        return {
+            "holder_name": self.holder_name,
+            "method": self.method,
+            "bank_name": self.bank_name,
+            "account": self.mask(self.account_number if self.method == self.Method.BANCO else self.nequi_phone),
+        }

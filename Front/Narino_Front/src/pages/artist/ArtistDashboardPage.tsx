@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { CalendarPlus, ImagePlus, Images, Palette } from 'lucide-react'
+import { CalendarPlus, ImagePlus, Images, Palette, Wallet } from 'lucide-react'
 
 import {
   getArtistFollowers,
@@ -9,6 +9,7 @@ import {
   uploadArtistProfileImage,
 } from '@/api/artists.api'
 import { ArtistProfileForm } from '@/components/artist/artist-profile-form'
+import { PayoutAccountForm } from '@/components/artist/payout-account-form'
 import { FollowStatsCard } from '@/components/profile/follow-stats-card'
 import { ProfileImageUpload } from '@/components/profile/profile-image-upload'
 import { Button } from '@/components/ui/button'
@@ -80,12 +81,20 @@ export default function ArtistDashboardPage() {
                 </Button>
               </DashboardActionCard>
 
+              <DashboardActionCard icon={Wallet} title="Mis pagos" description="Lo que te corresponde de tus ventas y cuándo te lo transferimos.">
+                <Button asChild variant="outline" className="w-full">
+                  <Link to={ROUTES.DASHBOARD.PAYOUTS}>Ver mis pagos</Link>
+                </Button>
+              </DashboardActionCard>
+
               <DashboardActionCard icon={CalendarPlus} title="Eventos" description="Publica exposiciones, talleres o presentaciones. Será revisado por el administrador antes de aparecer en el calendario.">
                 <Button asChild className="w-full">
                   <Link to={ROUTES.DASHBOARD.EVENTS_NEW}>Crear evento</Link>
                 </Button>
               </DashboardActionCard>
             </div>
+
+            {profile && <PayoutAccountForm />}
           </div>
 
           {/* Right column */}
