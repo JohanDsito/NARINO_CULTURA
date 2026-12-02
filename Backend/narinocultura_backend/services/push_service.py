@@ -33,7 +33,9 @@ def _session():
         credentials = service_account.Credentials.from_service_account_info(info, scopes=[FCM_SCOPE])
     except (ValueError, KeyError, TypeError) as exc:
         # No se registra el contenido: es una llave privada
-        logger.error("FIREBASE_CREDENTIALS_JSON no es una cuenta de servicio válida (%s): push apagado", type(exc).__name__)
+        logger.error(
+            "FIREBASE_CREDENTIALS_JSON no es una cuenta de servicio válida (%s): push apagado", type(exc).__name__
+        )
         return None
     return AuthorizedSession(credentials), project_id
 
@@ -53,8 +55,8 @@ class PushService:
             return 0
         session, project_id = sesion
         url = f"https://fcm.googleapis.com/v1/projects/{project_id}/messages:send"
-        # FCM solo acepta textos en `data`
-        datos = {str(k): str(v) for k, v in data.items() if v is not None}
+        # FCM solo acepta textos en `data`: lo que no es texto va en JSON (no con el repr de Python)
+        datos = {str(k): v if isinstance(v, str) else json.dumps(v) for k, v in data.items() if v is not None}
         enviados = 0
         for device in PushDevice.objects.filter(user_id=user_id):
             mensaje = {

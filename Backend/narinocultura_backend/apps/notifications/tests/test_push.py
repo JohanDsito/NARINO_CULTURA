@@ -122,15 +122,22 @@ class PushEncendidoTests(SinCacheDeLlave):
             respuesta(200, {}) if json["message"]["fid"] == "vivo" else respuesta(404, no_existe)
         )
         enviados = PushService.send_to_user(
-            self.ana.id, "Te pagamos una venta", "Te transferimos $90.000.", {"url": "/dashboard/payouts", "n": 3, "x": None}
+            self.ana.id,
+            "Te pagamos una venta",
+            "Te transferimos $90.000.",
+            {"url": "/dashboard/payouts", "n": 3, "x": None, "ids": ["a", "b"], "ok": True},
         )
         self.assertEqual(enviados, 1)
         self.assertEqual(sorted(PushDevice.objects.values_list("fid", flat=True)), ["de-otra-cuenta", "vivo"])
         url, mensaje = self.sesion.post.call_args_list[0].args[0], self.sesion.post.call_args_list[0].kwargs["json"]
         self.assertEqual(url, "https://fcm.googleapis.com/v1/projects/narino-test/messages:send")
-        self.assertEqual(mensaje["message"]["notification"], {"title": "Te pagamos una venta", "body": "Te transferimos $90.000."})
+        self.assertEqual(
+            mensaje["message"]["notification"], {"title": "Te pagamos una venta", "body": "Te transferimos $90.000."}
+        )
         # FCM solo acepta textos en data; lo que viene vacío no se manda
-        self.assertEqual(mensaje["message"]["data"], {"url": "/dashboard/payouts", "n": "3"})
+        self.assertEqual(
+            mensaje["message"]["data"], {"url": "/dashboard/payouts", "n": "3", "ids": '["a", "b"]', "ok": "true"}
+        )
         self.assertEqual(mensaje["message"]["android"], {"priority": "high", "notification": {"channel_id": "avisos"}})
 
     def test_un_fid_mal_formado_se_borra_pero_un_mensaje_mal_armado_no(self):
@@ -141,7 +148,12 @@ class PushEncendidoTests(SinCacheDeLlave):
             self.assertEqual(PushService.send_to_user(self.ana.id, "T", "B", {}), 0)
         self.assertTrue(PushDevice.objects.exists())
 
-        fid_malo = {"error": {"status": "INVALID_ARGUMENT", "message": "The registration fid is not a valid Firebase Installation ID"}}
+        fid_malo = {
+            "error": {
+                "status": "INVALID_ARGUMENT",
+                "message": "The registration fid is not a valid Firebase Installation ID",
+            }
+        }
         self.sesion.post.return_value = respuesta(400, fid_malo)
         self.assertEqual(PushService.send_to_user(self.ana.id, "T", "B", {}), 0)
         self.assertFalse(PushDevice.objects.exists())
@@ -169,12 +181,17 @@ class PushEncendidoTests(SinCacheDeLlave):
 
     def test_la_tarea_lleva_titulo_texto_y_datos_del_aviso_al_celular(self):
         aviso = Notification.objects.create(
-            recipient=self.ana, notification_type="PAYOUT_PAID", title="Te pagamos una venta", body="Texto",
+            recipient=self.ana,
+            notification_type="PAYOUT_PAID",
+            title="Te pagamos una venta",
+            body="Texto",
             data={"url": "/dashboard/payouts"},
         )
         with patch.object(PushService, "send_to_user") as enviar:
             send_push([str(aviso.id)])
         enviar.assert_called_once_with(
-            self.ana.id, "Te pagamos una venta", "Texto",
+            self.ana.id,
+            "Te pagamos una venta",
+            "Texto",
             {"url": "/dashboard/payouts", "notification_id": aviso.id, "type": "PAYOUT_PAID"},
         )
