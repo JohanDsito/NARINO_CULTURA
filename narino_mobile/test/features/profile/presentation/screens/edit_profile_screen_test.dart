@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:narino_cultura/core/providers/leer_bytes_provider.dart';
 import 'package:narino_cultura/core/providers/user_role_provider.dart';
@@ -131,6 +133,7 @@ void main() {
     bool settle = true,
     Future<void> Function(String url)? limpiarCacheFoto,
     int largoFoto = 64,
+    Future<Uint8List> Function(XFile foto)? leerBytes,
   }) async {
     return pumpProfilePushed(
       tester,
@@ -145,8 +148,8 @@ void main() {
         currentUserRoleProvider.overrideWith((ref) async => rol),
         musicianRepositoryProvider.overrideWithValue(musicians),
         // Como un archivo real, la foto empieza con la firma de su formato (la app la revisa)
-        leerBytesProvider.overrideWithValue((foto) async =>
-            archivoCon(foto.path.endsWith('.gif') ? firmaGif : firmaPng, largoFoto)),
+        leerBytesProvider.overrideWithValue(leerBytes ??
+            (foto) async => archivoCon(foto.path.endsWith('.gif') ? firmaGif : firmaPng, largoFoto)),
       ],
       settle: settle,
     );
@@ -606,6 +609,26 @@ void main() {
       expect(find.text('La imagen debe ser JPEG, PNG, WebP o HEIC.'), findsOneWidget);
       final avatar = tester.widget<CircleAvatar>(find.byType(CircleAvatar));
       expect(avatar.backgroundImage, isNull);
+    });
+
+    // Revisar la foto toma un momento: si la persona sale de la pantalla mientras tanto, no pasa nada
+    testWidgets('si sale de la pantalla mientras se revisa la foto, no se usa', (tester) async {
+      installProfileFakeImagePicker(imagePath: pngPath);
+      final lectura = Completer<Uint8List>();
+      final router = await abrir(tester, leerBytes: (_) => lectura.future);
+
+      await tester.tap(find.byIcon(Icons.photo_camera_rounded));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Elegir de la galería'));
+      await tester.pump();
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(EditProfileScreen), findsNothing);
+
+      lectura.complete(archivoCon(firmaGif));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byType(SnackBar), findsNothing);
     });
 
     testWidgets('una foto de más de 10 MB se rechaza antes de subir', (tester) async {
