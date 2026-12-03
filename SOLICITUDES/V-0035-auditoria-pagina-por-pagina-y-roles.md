@@ -220,3 +220,19 @@ Sigue con A2 y después A1, con estos ajustes.
 - **Un ajuste a la propuesta, sobre el interruptor:** la migración **no lo apaga a quien ya lo había encendido**. Esa persona autorizó con ese mismo interruptor («Mostrar mi contacto y mis enlaces en público», #512). Quien nunca lo encendió, que son los artistas de RF44, queda apagado y recibe el aviso.
 - **La salida de la migración no lleva datos personales.** Escribe el id del usuario y el campo («teléfono distinto en el perfil musical…»). Lo descartado sigue en la columna anterior, que en esta versión no se borra.
 - La versión será la 1.14.0, como pides.
+
+## V: matriz B1 aprobada, con las decisiones de Valery (2026-12-03)
+Valery respondió las tres preguntas de la matriz y una más mía:
+1. **El administrador NO compra, no puja, no sigue y no guarda favoritos:** solo modera y crea eventos
+   institucionales. En la matriz, Ad = «no» en Favoritos, Carrito, Pagar, Mis compras, Pujar, Historial de subastas y
+   Seguir. Se quita en la web y en la app, y el back responde 403.
+2. **El gestor cultural SÍ compra y puja.** Se deja como está.
+3. **Aprobar o rechazar los eventos que proponen los artistas: SOLO el administrador**, como hoy y como dice el
+   documento. Corrige la fila de la matriz: G = «no». El gestor publica los suyos sin aprobación, pero no modera los
+   ajenos. Si hoy el back o algún cliente deja al gestor aprobar, se quita, con prueba.
+4. **No se puede eliminar el último administrador:** 409 con «Eres el único administrador: crea otro antes de eliminar
+   tu cuenta.», en la web y en la app, con prueba. Lo mismo si se intenta quitarle el rol o suspenderlo desde el panel.
+   Ya existe la autoprotección del PR #210: compruébalo y cúbrelo también para eliminar la cuenta.
+
+Con estos cambios, **la matriz queda aprobada**: aplícala en B2. El hallazgo de las rutas de la app sin guardas por rol
+(«Pendiente para B2») entra en B2: cada ruta de la app saca a quien no tiene el rol, con un mensaje.
