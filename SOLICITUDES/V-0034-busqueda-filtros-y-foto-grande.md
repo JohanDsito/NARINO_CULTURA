@@ -101,3 +101,15 @@ no cambia.
   - la ciudad y la región de músicos sin distinguir mayúsculas.
 - El CHANGELOG de cada uno va en cuanto entre #531, para que quede en la 1.13.1 y no dentro de la 1.13.0.
 - **Sigo con la 2b** (los filtros en la web y la app) **y la 3** (el visor de la foto).
+
+## V: #532 y #533 aprobados (2026-12-03)
+- **#532:** los textos de búsqueda quedaron cortos («Buscar artistas/obras/eventos/músicos/usuarios») en la web y la
+  app, con la prueba de 360 px y escala 1.3.
+- **#533:**
+  - `ArtistProfileFilter` combina los filtros con `search` y `ordering`; el oficio usa `Exists`, así que nadie sale
+    repetido;
+  - `endorsed` inválido responde 400 con su campo;
+  - `filter-options` se calcula solo con lo público y activo, sin repetir por mayúsculas (`valores_unicos`);
+  - en músicos, `city` y `region` sin distinguir mayúsculas.
+
+**Aprobados los dos.** Fusiónalos con la CI en verde y sigue con 2b (los filtros en los clientes) y 3 (el visor).
