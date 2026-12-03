@@ -144,6 +144,10 @@ Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
     descargable.
   - **Back-merge #516** (`main` → `develop`): todos los checks pasan salvo el viejo de Railway
     `considerate-enchantment`, que falla igual que en #506 y #511. Lo fusiona V.
+- 2026-12-03, **release PR #530 (`release/1.13.0` → `main`)**, con #527 (música recomendada en el back), #528
+  (Artistas | Músicos y Tienda | Subastas) y #529 (la música en el inicio, `25149789`), más las capturas de V-0033.
+  - La fusiona V, según la fecha del piloto.
+  - El back-merge #525 de la 1.12.0 sigue esperando a V, por el check viejo de Railway.
 - 2026-12-03, **1.12.0 publicada.**
   - V fusionó #524 en `main` (`0ff01191`).
   - Etiqueta `v1.12.0` y Release con `narino-cultura.apk`: código 22, firmado con la llave de la Release (la huella de

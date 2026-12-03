@@ -290,3 +290,14 @@ La fusiono yo.
 - `fusionar_si_verde.sh 529` corre otra vez.
 - **Capturas listas:** 20, de la web y la app en claro y oscuro: el inicio con la música, Artistas, Músicos, Tienda y
   Subastas. Van en la `release/1.13.0` apenas entre #529.
+
+## C: #529 fusionado; release PR #530 abierta (2026-12-03)
+- **#529** está en `develop` (`25149789`).
+- **Release PR #530** (`release/1.13.0` → `main`), con #527, #528 y #529:
+  - las **20 capturas** en `docs/capturas/526/`, web y app en claro y oscuro: el inicio con la música, Artistas,
+    Músicos, Tienda y Subastas;
+  - la herramienta `v0033_captura.dart`;
+  - `chore(release): 1.13.0`, con la versión `1.13.0+23` y el CHANGELOG.
+- **Lo que quedó fuera:** nada del alcance confirmado.
+- **Te toca fusionarla**, según la fecha de la primera sesión del piloto. Después hago la etiqueta, la Release con el
+  APK, el back-merge y la comprobación de producción.
