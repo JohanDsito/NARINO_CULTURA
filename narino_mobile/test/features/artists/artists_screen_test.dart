@@ -61,7 +61,9 @@ void main() {
     repo.respuestas.add(_pagina(1, 3, total: 3));
     await abrir(tester);
 
-    expect(find.text('Artistas'), findsOneWidget);
+    // El título del encabezado; «Artistas» también es la pestaña interna (V-0033)
+    expect(find.descendant(of: find.byType(AppBar), matching: find.text('Artistas')), findsOneWidget);
+    expect(find.descendant(of: find.byType(TabBar), matching: find.text('Músicos')), findsOneWidget);
     expect(find.text('3 artistas'), findsOneWidget);
     expect(find.text('Artista 1'), findsOneWidget);
     expect(find.text('Artista 3'), findsOneWidget);

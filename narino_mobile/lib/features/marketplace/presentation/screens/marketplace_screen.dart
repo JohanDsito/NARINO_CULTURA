@@ -12,11 +12,13 @@ import '../../domain/marketplace_state.dart';
 import '../providers/cart_provider.dart';
 import '../providers/favorites_provider.dart';
 import 'marketplace_screen/tienda_banner.dart';
+import '../../../../core/router/secciones.dart';
 
 /// Obras a la venta. Usa su propia consulta (`status=DISPONIBLE`) para no
 /// reiniciar los filtros del Catálogo, que antes compartía estado.
-final tiendaObrasProvider =
-    FutureProvider.autoDispose<List<ArtworkModel>>((ref) async {
+final tiendaObrasProvider = FutureProvider.autoDispose<List<ArtworkModel>>((
+  ref,
+) async {
   return ref.read(artworkRepositoryProvider).getDisponibles();
 });
 
@@ -54,7 +56,8 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen> {
     final obras = ref.watch(tiendaObrasProvider);
     final carrito = ref.watch(cartProvider.select((s) => s.itemCount));
     final role = ref.watch(currentUserRoleProvider).valueOrNull;
-    final top = MediaQuery.paddingOf(context).top + NcGlassHeader.contentHeight;
+    final cabecera =
+        MediaQuery.paddingOf(context).top + NcGlassHeader.contentHeight;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -64,12 +67,17 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('ARTESANOS & MARKETPLACE',
-                style: AppTypography.caption(color: nc.tienda.ink)
-                    .copyWith(letterSpacing: 0.8)),
+            Text(
+              'ARTESANOS & MARKETPLACE',
+              style: AppTypography.caption(
+                color: nc.tienda.ink,
+              ).copyWith(letterSpacing: 0.8),
+            ),
             const SizedBox(height: 2),
-            Text('Tienda',
-                style: AppTypography.displaySemiBold(color: nc.textPrimary)),
+            Text(
+              'Tienda',
+              style: AppTypography.displaySemiBold(color: nc.textPrimary),
+            ),
           ],
         ),
         actions: [
@@ -87,84 +95,103 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen> {
             ),
         ],
       ),
-      body: RefreshIndicator(
-        edgeOffset: top,
-        onRefresh: _refresh,
-        child: CustomScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            SliverToBoxAdapter(child: SizedBox(height: top + 16)),
-            SliverToBoxAdapter(
-                child: TiendaBanner(esArtista: role == 'artista')),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text('Disponibles ahora',
-                          style:
-                              AppTypography.displayBold(color: nc.textPrimary)),
-                    ),
-                    if (obras.valueOrNull != null)
-                      Text('${obras.valueOrNull!.length} obras',
-                          style: AppTypography.labelMedium(
-                              color: nc.textSecondary)),
-                  ],
-                ),
-              ),
-            ),
-            ...obras.when(
-              loading: () => [
-                const SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.all(40),
-                    child: Center(child: CircularProgressIndicator()),
+      body: Column(
+        children: [
+          // Debajo del encabezado de vidrio; la lista empieza bajo las pestañas
+          SizedBox(height: cabecera),
+          const NcPestanasSeccion(pestanas: kPestanasTienda, actual: '/marketplace'),
+          Expanded(
+            child: RefreshIndicator(
+                            onRefresh: _refresh,
+              child: CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: [
+                  const SliverToBoxAdapter(child: SizedBox(height: 16)),
+                  SliverToBoxAdapter(
+                    child: TiendaBanner(esArtista: role == 'artista'),
                   ),
-                ),
-              ],
-              error: (e, _) => [
-                SliverToBoxAdapter(
-                  child: NcEmptyState(
-                    icon: Icons.cloud_off_rounded,
-                    accent: nc.tomateA,
-                    title: 'No pudimos cargar la tienda',
-                    message: e.toString(),
-                    actionLabel: 'Reintentar',
-                    onAction: () => ref.invalidate(tiendaObrasProvider),
-                  ),
-                ),
-              ],
-              data: (list) => list.isEmpty
-                  ? [
-                      SliverToBoxAdapter(
-                        child: NcEmptyState(
-                          icon: Icons.storefront_outlined,
-                          accent: nc.tienda,
-                          title: 'La tienda está por abrir',
-                          message: 'Aún no hay obras a la venta. Vuelve pronto '
-                              'o explora el catálogo completo.',
-                          actionLabel: 'Ver catálogo',
-                          onAction: () => context.go('/catalog'),
-                        ),
-                      ),
-                    ]
-                  : [
-                      SliverPadding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        sliver: SliverGrid(
-                          gridDelegate: ncArtworkGridDelegate,
-                          delegate: SliverChildBuilderDelegate(
-                            (_, i) => CatalogArtworkCard(artwork: list[i]),
-                            childCount: list.length,
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Disponibles ahora',
+                              style: AppTypography.displayBold(
+                                color: nc.textPrimary,
+                              ),
+                            ),
                           ),
+                          if (obras.valueOrNull != null)
+                            Text(
+                              '${obras.valueOrNull!.length} obras',
+                              style: AppTypography.labelMedium(
+                                color: nc.textSecondary,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  ...obras.when(
+                    loading: () => [
+                      const SliverToBoxAdapter(
+                        child: Padding(
+                          padding: EdgeInsets.all(40),
+                          child: Center(child: CircularProgressIndicator()),
                         ),
                       ),
                     ],
+                    error: (e, _) => [
+                      SliverToBoxAdapter(
+                        child: NcEmptyState(
+                          icon: Icons.cloud_off_rounded,
+                          accent: nc.tomateA,
+                          title: 'No pudimos cargar la tienda',
+                          message: e.toString(),
+                          actionLabel: 'Reintentar',
+                          onAction: () => ref.invalidate(tiendaObrasProvider),
+                        ),
+                      ),
+                    ],
+                    data: (list) => list.isEmpty
+                        ? [
+                            SliverToBoxAdapter(
+                              child: NcEmptyState(
+                                icon: Icons.storefront_outlined,
+                                accent: nc.tienda,
+                                title: 'La tienda está por abrir',
+                                message:
+                                    'Aún no hay obras a la venta. Vuelve pronto '
+                                    'o explora el catálogo completo.',
+                                actionLabel: 'Ver catálogo',
+                                onAction: () => context.go('/catalog'),
+                              ),
+                            ),
+                          ]
+                        : [
+                            SliverPadding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                              ),
+                              sliver: SliverGrid(
+                                gridDelegate: ncArtworkGridDelegate,
+                                delegate: SliverChildBuilderDelegate(
+                                  (_, i) =>
+                                      CatalogArtworkCard(artwork: list[i]),
+                                  childCount: list.length,
+                                ),
+                              ),
+                            ),
+                          ],
+                  ),
+                  const SliverToBoxAdapter(child: SizedBox(height: 24)),
+                ],
+              ),
             ),
-            const SliverToBoxAdapter(child: SizedBox(height: 24)),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

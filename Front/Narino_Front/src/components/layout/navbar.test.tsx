@@ -108,6 +108,23 @@ describe('Navbar', () => {
     expect(screen.queryByRole('link', { name: 'Marketplace' })).not.toBeInTheDocument()
   })
 
+  it('V-0033: Catálogo · Artistas · Tienda · Eventos; Músicos y Subastas marcan su sección', () => {
+    const nombres = () =>
+      screen
+        .getAllByRole('link')
+        .map((enlace) => enlace.textContent)
+        .filter((texto) => ['Catálogo', 'Artistas', 'Músicos', 'Tienda', 'Subastas', 'Eventos'].includes(texto ?? ''))
+    const { unmount } = renderNavbar('/musicians')
+    // Escritorio y menú del celular: los mismos cuatro, en el mismo orden
+    expect(nombres().slice(0, 4)).toEqual(['Catálogo', 'Artistas', 'Tienda', 'Eventos'])
+    expect(nombres()).not.toContain('Músicos')
+    expect(nombres()).not.toContain('Subastas')
+    expect(screen.getAllByRole('link', { name: 'Artistas' })[0]).toHaveAttribute('aria-current', 'page')
+    unmount()
+    renderNavbar('/auctions/42')
+    expect(screen.getAllByRole('link', { name: 'Tienda' })[0]).toHaveAttribute('aria-current', 'page')
+  })
+
   it('shows the guest cart count from the local cart', () => {
     useCartStore.setState({
       items: [

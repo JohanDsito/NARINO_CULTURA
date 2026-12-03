@@ -65,7 +65,9 @@ void main() {
       (tester) async {
     await abrir(tester);
 
-    expect(find.text('Tienda'), findsOneWidget);
+    // El título del encabezado; «Tienda» también es la pestaña interna (V-0033)
+    expect(find.descendant(of: find.byType(NcGlassHeader), matching: find.text('Tienda')), findsOneWidget);
+    expect(find.descendant(of: find.byType(TabBar), matching: find.text('Subastas')), findsOneWidget);
     expect(find.text('ARTESANOS & MARKETPLACE'), findsOneWidget);
     expect(find.text('Compra directo al creador'), findsOneWidget);
     expect(find.text('Disponibles ahora'), findsOneWidget);

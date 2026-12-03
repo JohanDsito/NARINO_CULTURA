@@ -30,17 +30,20 @@ class MainShell extends ConsumerStatefulWidget {
       iconOutlined: Icons.grid_view_outlined,
       iconFilled: Icons.grid_view,
     ),
+    // Artistas | Músicos y Tienda | Subastas comparten pestaña (V-0033)
+    ShellTab(
+      path: '/artists',
+      label: 'Artistas',
+      iconOutlined: Icons.people_alt_outlined,
+      iconFilled: Icons.people_alt,
+      tambien: ['/musicians'],
+    ),
     ShellTab(
       path: '/marketplace',
       label: 'Tienda',
       iconOutlined: Icons.storefront_outlined,
       iconFilled: Icons.storefront,
-    ),
-    ShellTab(
-      path: '/auctions',
-      label: 'Subastas',
-      iconOutlined: Icons.gavel_outlined,
-      iconFilled: Icons.gavel,
+      tambien: ['/auctions'],
     ),
     ShellTab(
       path: '/events',
@@ -76,7 +79,8 @@ class _MainShellState extends ConsumerState<MainShell> {
   }
 
   void _updateIndex(String location) {
-    final idx = MainShell._tabs.indexWhere((t) => location.startsWith(t.path));
+    final idx = MainShell._tabs.indexWhere(
+        (t) => [t.path, ...t.tambien].any(location.startsWith));
     if (idx >= 0) setState(() => _selectedIndex = idx);
   }
 

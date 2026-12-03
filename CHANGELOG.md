@@ -14,6 +14,15 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
   Cada tema trae su músico, con los géneros y si ya lo sigue. Nunca la música propia ni repetida. Sin sesión, lo nuevo y lo más seguido.
 
+### Cambia
+
+- **Navegación: Artistas | Músicos y Tienda | Subastas (#526).**
+  - **App:** la barra es Inicio · Catálogo · Artistas · Tienda · Eventos · Perfil. Artistas lleva arriba las pestañas Artistas | Músicos, y Tienda, Tienda | Subastas; antes, Subastas tenía su propia pestaña y Artistas no estaba en la barra.
+  - **Web:** la barra es Catálogo · Artistas · Tienda · Eventos, con las mismas pestañas internas.
+  - Cada pestaña conserva su ruta, así que `/artists`, `/musicians`, `/marketplace` y `/auctions` siguen funcionando y abren la pestaña que les toca, y la barra marca su sección.
+  - «Descubre tu sonido» sigue en Músicos.
+  - Las pestañas tienen su propio fondo, para que el texto cumpla el contraste en claro y oscuro.
+
 ## [1.12.0] — 2026-12-03
 
 La prueba piloto completa dentro de la plataforma: el QR de un solo uso, el consentimiento con la firma en la pantalla,
