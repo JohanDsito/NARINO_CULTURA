@@ -16,7 +16,8 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
   - El participante toca «Vengo a la prueba piloto» en el login y pone el código que le da el observador. Arriba de todas las pantallas aparece una franja con la tarea, su instrucción y el tiempo.
   - Con «Empezar» corre el tiempo. La plataforma detecta sola cuándo terminó la tarea, con los mismos criterios de la evidencia del piloto, y pasa a la siguiente.
   - «Necesito ayuda» cuenta una ayuda. Con más de dos, o con «No pude», la tarea queda como N. Cada dato que la plataforma rechaza durante una tarea cuenta como error. El resultado S/A/N se calcula solo.
-  - El backend guarda el código del participante, el perfil, las horas y los conteos, sin nombre ni documento, y la consola de administración crea, ve y borra las sesiones.
+  - La consola «Monitoreo del piloto» de la web crea la sesión de cada participante y da el código de ingreso. Muestra en vivo el estado, el tiempo, las ayudas, los errores y el resultado de cada tarea. El observador solo agrega notas e incidentes y envía a la hoja de Google con el mismo formato de siempre.
+  - El backend guarda el código del participante, el perfil, las horas y los conteos, sin nombre ni documento. Las sesiones se borran desde la consola. El consentimiento del cuestionario ahora dice que la plataforma registra cada tarea.
 
 ### Correcciones
 

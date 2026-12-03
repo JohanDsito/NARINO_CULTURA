@@ -1,7 +1,7 @@
 # Cuestionario, monitoreo y formato del participante (Google)
 
 Con este script, el formato del participante se llena solo. Usa dos fuentes:
-1. **El monitoreo:** lo que el observador registra en la consola «Monitoreo del piloto» de la web (`/admin/pilot`), con la confirmación de la plataforma tarea por tarea.
+1. **El monitoreo:** lo que la plataforma midió en la sesión guiada de cada participante (tiempos, ayudas, errores y resultados), más las notas e incidentes del observador, desde la consola «Monitoreo del piloto» de la web (`/admin/pilot`).
 2. **La encuesta:** el cuestionario de Google que llena el participante al terminar (consentimiento, perfil, comparativa de tiempos, SUS y utilidad).
 
 Cuando las dos tienen el mismo código (P01, P02…), el script:
@@ -26,7 +26,7 @@ Cuando las dos tienen el mismo código (P01, P02…), el script:
    - **Implementar**, y copia la **URL** que termina en `/exec`.
 6. En la web, con la cuenta de administración, abre **Panel → Monitoreo del piloto → Conexión con la hoja de Google**. Pega la URL y la clave de envío. Quedan guardadas en ese navegador.
 7. **Ensayo general:**
-   - haz una sesión de prueba con el código P99: en la consola, «Verificar en la plataforma» y luego «Enviar a la hoja»;
+   - haz una sesión de prueba con el código P99: créala en la consola, entra con su código de ingreso en la app, haz las tareas y luego «Enviar a la hoja»;
    - responde el cuestionario con el mismo código y un correo tuyo;
    - en uno o dos minutos te llega el formato en PDF;
    - borra después las filas de P99 de todas las hojas.
@@ -35,30 +35,34 @@ Cuando las dos tienen el mismo código (P01, P02…), el script:
 
 Por participante:
 1. **En la consola:**
-   - escribe el código, el observador, el correo de la cuenta que va a usar, el perfil y el cliente;
-   - pulsa **Iniciar la sesión**.
-2. **Por cada tarea:**
-   - **Iniciar** cuando termina de leer la instrucción y **Terminar** al cumplirse el criterio;
-   - el resultado (S, A o N), los errores, las ayudas y una nota;
-   - si pasa del tiempo máximo, la consola lo avisa: márcala N.
-3. **Incidentes:** se anotan con su tarea, módulo y severidad.
-4. **Al terminar:**
-   - **Verificar en la plataforma** muestra si la cuenta cumplió cada criterio y a qué hora. Revisa lo que no coincida con lo que anotaste;
-   - **Enviar a la hoja**.
+   - escribe el código (P01, P02…), el observador, el perfil y el cliente, y pulsa **Crear la sesión**;
+   - díctale al participante el **código de ingreso** que aparece. Sirve por 12 horas.
+2. **El participante, en la app:** en el inicio de sesión toca **Vengo a la prueba piloto** y pone el código. Arriba de
+   todas las pantallas le queda una franja con la tarea y su instrucción:
+   - **Empezar** arranca el tiempo. La plataforma detecta sola cuándo cumplió el criterio de la Tabla 38 y pasa a la
+     siguiente;
+   - **Necesito ayuda** cuenta una ayuda. Con más de dos, la tarea queda N;
+   - **No pude** la deja N y pasa a la siguiente. Si pasa del tiempo máximo, también queda N;
+   - cada dato que la plataforma le rechaza durante la tarea cuenta como error.
+3. **En la consola**, la sesión se ve en vivo: el estado, el tiempo, las ayudas, los errores y el resultado de cada
+   tarea. El observador solo agrega una nota por tarea y los **incidentes**, con su tarea, módulo y severidad.
+4. **Al terminar** las tareas, **Enviar a la hoja**.
 5. **El participante abre el cuestionario** en su celular (o en el del equipo), con su código. Al enviarlo le llega su formato para firmar.
 6. **El formato firmado** vuelve por correo. Guárdalo en la carpeta de Drive del piloto, junto al PDF que generó el script.
 
 Si algo falla al enviar, **Descargar la sesión (JSON)** guarda una copia en el computador.
 
 Para corregir y volver a enviar:
-- corrige la sesión en la consola y envíala de nuevo;
+- corrige las notas o los incidentes en la consola y envíala de nuevo;
 - en la hoja, usa **Piloto → Volver a generar el formato de un código**.
 
 ## Datos personales (Ley 1581 de 2012)
 
 - **Nombre, documento y correo:** solo están en la hoja `Encuestas` y en el formato de cada persona. La hoja y la carpeta son privadas de la cuenta del equipo: no se comparten.
 - **Las hojas que van al Excel** (`Registro`, `Cliente y comparativa`, `Incidentes`) llevan solo el código, como pide la guía.
-- **La consola** guarda la sesión solo en el navegador del observador hasta enviarla. El backend no guarda nada del piloto: solo responde si la cuenta cumplió cada tarea.
+- **El backend** guarda por sesión el código del participante, el perfil, el cliente, las horas de cada tarea, las ayudas, los errores y la cuenta de prueba que usó. **No guarda el nombre ni el documento.**
+- **Las notas y los incidentes** del observador quedan solo en su navegador hasta enviarlos a la hoja.
+- **Las sesiones se borran** desde la consola (**Borrar la sesión**) al terminar el estudio. Si se elimina la cuenta de prueba, la sesión pierde el enlace con ella.
 - **El cuestionario** muestra el consentimiento completo antes de pedir datos, y sin aceptarlo no se puede enviar.
 - **Al terminar el estudio:** se borran la hoja `Encuestas` y los formatos que ya no hagan falta, como dice el consentimiento.
 
