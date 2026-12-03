@@ -9,7 +9,7 @@ from rest_framework.views import APIView
 
 from apps.pilot.models import PilotIncident, PilotSession, PilotTask
 from services.pilot_guide_service import DEF, PilotGuide, PilotStateError
-from services.pilot_report_service import PilotReports, link_url, qr_svg
+from services.pilot_report_service import PilotReports, link_url, qr_data_uri
 from services.pilot_response_service import PilotAnswerError, PilotAnswers, PilotPersonalData
 from utils.permissions import IsAdmin
 from utils.throttling import PilotThrottle
@@ -135,7 +135,7 @@ class PilotLinkAPIView(APIView):
 
 def _con_enlace(session) -> dict:
     """La sesión para la consola, con el enlace y el QR de ingreso (solo en el detalle: la lista no los necesita)."""
-    return PilotGuide.state(session, admin=True) | {"link_url": link_url(session), "qr_svg": qr_svg(session)}
+    return PilotGuide.state(session, admin=True) | {"link_url": link_url(session), "qr_data_uri": qr_data_uri(session)}
 
 
 class AdminPilotSessionsAPIView(APIView):

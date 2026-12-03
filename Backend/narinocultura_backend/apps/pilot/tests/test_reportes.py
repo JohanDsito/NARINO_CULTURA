@@ -33,9 +33,9 @@ class EnlaceYQrTests(APITestCase):
         creada = self.client.post(SESIONES, {"profile": "Gestor"}).data
         sesion = PilotSession.objects.get()
         self.assertEqual(creada["link_url"], f"https://narinocultura.uk/piloto/{sesion.link_token}")
-        self.assertTrue(creada["qr_svg"].startswith("<svg"))
+        self.assertTrue(creada["qr_data_uri"].startswith("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns"))
         self.assertEqual(self.client.get(f"{SESIONES}{sesion.id}/").data["link_url"], creada["link_url"])
-        self.assertNotIn("qr_svg", self.client.get(SESIONES).data[0])
+        self.assertNotIn("qr_data_uri", self.client.get(SESIONES).data[0])
 
 
 class PdfTests(APITestCase):

@@ -44,9 +44,9 @@ def link_url(session) -> str:
     return f"{settings.FRONTEND_URL.rstrip('/')}/piloto/{session.link_token}"
 
 
-def qr_svg(session) -> str:
-    """El QR del enlace, como SVG listo para mostrar en la consola."""
-    return segno.make(link_url(session), error="m").svg_inline(scale=6, border=2, dark="#1f2937")
+def qr_data_uri(session) -> str:
+    """El QR del enlace como imagen SVG en un data URI: la consola lo muestra en un <img>, sin insertar HTML."""
+    return segno.make(link_url(session), error="m").svg_data_uri(scale=6, border=2, dark="#1f2937")
 
 
 def _latin(texto) -> str:
