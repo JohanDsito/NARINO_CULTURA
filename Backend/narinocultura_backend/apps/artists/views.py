@@ -22,7 +22,7 @@ from apps.users.serializers import PublicUserSummarySerializer
 from services import follow_service
 from utils.list_cache import PublicListCacheMixin
 from utils.opciones_filtro import valores_unicos
-from utils.permissions import IsArtist
+from utils.permissions import IsArtist, NotAdmin
 
 
 class ArtistProfileViewSet(PublicListCacheMixin, viewsets.ModelViewSet):
@@ -114,14 +114,15 @@ class ArtistProfileViewSet(PublicListCacheMixin, viewsets.ModelViewSet):
         users = [f.follower for f in follows]
         return Response(PublicUserSummarySerializer(users, many=True, context={"request": request}).data)
 
-    @action(detail=False, methods=["get"], url_path="following")
+    # V-0035: seguir es de quien usa la plataforma; el administrador modera
+    @action(detail=False, methods=["get"], url_path="following", permission_classes=[NotAdmin])
     def following(self, request):
         """Perfiles de artista que sigue el usuario autenticado."""
         follows = Follow.objects.filter(follower=request.user, artist__is_public=True).select_related("artist")
         profiles = [f.artist for f in follows]
         return Response(ArtistProfileSummarySerializer(profiles, many=True, context={"request": request}).data)
 
-    @action(detail=True, methods=["post"], url_path="follow")
+    @action(detail=True, methods=["post"], url_path="follow", permission_classes=[NotAdmin])
     @transaction.atomic
     def follow(self, request, slug=None):
         # Autenticación garantizada por get_permissions: sin sesión DRF responde 401 antes de llegar aquí

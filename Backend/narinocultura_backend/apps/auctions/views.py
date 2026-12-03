@@ -10,7 +10,7 @@ from apps.auctions.permissions import IsAuctionSellerOrAdmin
 from apps.auctions.serializers import AuctionSerializer, BidCreateSerializer, BidHistorySerializer
 from services.auction_service import AuctionService, BidsBlockedError
 from utils.exceptions import BusinessLogicError
-from utils.permissions import IsAdmin, IsArtist
+from utils.permissions import IsAdmin, IsArtist, NotAdmin
 
 
 class AuctionViewSet(viewsets.ModelViewSet):
@@ -109,7 +109,8 @@ class AuctionViewSet(viewsets.ModelViewSet):
         serializer = BidHistorySerializer(page if page is not None else qs, many=True, context={"request": request})
         return self.get_paginated_response(serializer.data) if page is not None else Response(serializer.data)
 
-    @action(detail=True, methods=["post"], url_path="bid")
+    # V-0035: el administrador modera, no puja
+    @action(detail=True, methods=["post"], url_path="bid", permission_classes=[NotAdmin])
     def bid(self, request, pk=None):
         auction = self.get_object()
         serializer = BidCreateSerializer(data=request.data)
