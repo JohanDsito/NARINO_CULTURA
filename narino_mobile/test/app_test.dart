@@ -33,6 +33,7 @@ import 'support/mensajeria_falsa.dart';
 import 'support/pilot_falso.dart';
 import 'support/profile_fake_secure_storage.dart';
 import 'support/test_helpers.dart';
+import 'package:narino_cultura/core/router/permisos_de_ruta.dart';
 
 class _MockMarketplaceRepo extends Mock implements MarketplaceRepository {}
 
@@ -213,6 +214,20 @@ void main() {
     SessionExpiry.consumeMessage();
 
     expect(container.read(favoritesProvider.notifier), isNot(same(antes)));
+  });
+
+  testWidgets('V-0035: cuando el router saca a alguien de una ruta que su rol no tiene, se lo dice',
+      (tester) async {
+    await montar(tester);
+    avisoSinPermiso.value++;
+    await tester.pump();
+    expect(find.text('Esa página no está disponible para tu cuenta.'), findsOneWidget);
+
+    // Al cerrar la app deja de escuchar: otro aviso ya no se muestra
+    await tester.pumpWidget(const SizedBox());
+    avisoSinPermiso.value++;
+    await tester.pump();
+    expect(find.text('Esa página no está disponible para tu cuenta.'), findsNothing);
   });
 
   testWidgets('al cerrar la app deja de escuchar la expiración',

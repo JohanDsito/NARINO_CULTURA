@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/network/session_expiry.dart';
+import '../../core/providers/user_role_provider.dart';
+import 'permisos_de_ruta.dart';
 import '../../core/utils/storage_utils.dart';
 import '../../features/auctions/presentation/screens/auctions_screen.dart';
 import '../../features/auctions/presentation/screens/auction_detail_screen.dart';
@@ -121,6 +123,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             });
 
             if (!isAllowed) return '/catalog';
+          }
+          // V-0035: cada ruta saca a quien no tiene el rol (llegó por un enlace o un aviso), y se le dice por qué
+          if (!rutaPermitida(state.matchedLocation, await ref.read(currentUserRoleProvider.future))) {
+            avisoSinPermiso.value++;
+            return '/home';
           }
         }
         return null;
