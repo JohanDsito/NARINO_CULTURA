@@ -137,6 +137,15 @@ abre o fusiona un PR. Las decisiones, `main` y el material que no está en el re
 Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
 
 ### Registro de C
+- 2026-12-02 (noche), **piloto guiado: app fusionada, consola web en camino.**
+  - **El PC se reinició** a las 22:17 y dejó vacíos 5 objetos de git del commit de coordinación `92ac6a37`. Se
+    recuperaron de GitHub con el mismo hash, y `git fsck` quedó limpio.
+  - **#498 fusionado** (`9f730094`): la app del piloto guiado. CI local verde.
+  - **Consola web:** rama `feature/piloto-guiado-web`, con la consola rehecha sobre el backend, la guía y el
+    consentimiento digital. Web al 100 %. La CI local está corriendo; después vienen el PR y la fusión.
+  - **Falta:**
+    - la franja guiada para participantes en la web;
+    - que Valery ponga en el consentimiento impreso (`Formato_participante.docx`) la misma frase nueva.
 - 2026-12-02 (tarde), **corte para pasar a otro chat de C.**
   - **Fusionados en `develop`:** #493 (push con Firebase), #494 (guía del piloto a 1.9.0 y narinocultura.uk), #495
     (la app vuelve al destino tras el login), #496 (backend del piloto guiado, V-0025) y #497 (caché de Gradle en la CI).
