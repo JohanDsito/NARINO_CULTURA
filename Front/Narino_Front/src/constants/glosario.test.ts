@@ -30,8 +30,8 @@ const filas = doc
 const porObjeto = (objeto: string) => filas.filter(([o]) => o === objeto)
 
 describe('glosario de estados (docs/GLOSARIO.md)', () => {
-  it('el documento trae los 26 valores', () => {
-    expect(filas).toHaveLength(26)
+  it('el documento trae los 30 valores', () => {
+    expect(filas).toHaveLength(30)
   })
 
   it('las obras usan la etiqueta y el plural del glosario', () => {

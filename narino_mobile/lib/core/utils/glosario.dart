@@ -87,6 +87,11 @@ abstract final class Glosario {
     'POPULAR': EtiquetaGlosario('Popular esta semana', 'Popular esta semana'),
     'EVENT_TYPE': EtiquetaGlosario('Por tus eventos', 'Por tus eventos'),
     'UPCOMING': EtiquetaGlosario('Próximamente', 'Próximamente'),
+    // Música recomendada (V-0033)
+    'FOLLOWED_MUSICIAN': EtiquetaGlosario('Músico que sigues', 'Músico que sigues'),
+    'GENRE': EtiquetaGlosario('Por tus géneros', 'Por tus géneros'),
+    'NEW': EtiquetaGlosario('Nuevo', 'Nuevo'),
+    'MOST_FOLLOWED': EtiquetaGlosario('Lo más seguido', 'Lo más seguido'),
   };
 
   /// Un motivo que esta versión no conoce se muestra como «Recomendado».

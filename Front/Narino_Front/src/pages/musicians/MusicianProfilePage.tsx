@@ -17,6 +17,7 @@ import { ROUTES } from '@/constants/routes'
 import { AGGREGATION_TYPE_LABELS, MUSICAL_WORK_TYPE_LABELS } from '@/constants/labels'
 import { ProfileStat, SocialLinks } from '@/components/profile/public-profile'
 import { conSeguimiento, refrescarSeguimientos } from '@/utils/seguimientos'
+import { youtubeId } from '@/utils/youtube'
 
 export default function MusicianProfilePage() {
   const { slug } = useParams<{ slug: string }>()
@@ -246,14 +247,12 @@ export default function MusicianProfilePage() {
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {youtubeWorks.slice(0, 4).map((work) => {
-                    const youtubeId = work.youtube_url.match(
-                      /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|v\/))([^&?/]+)/,
-                    )?.[1]
+                    const idVideo = youtubeId(work.youtube_url)
                     return (
                       <Card key={work.id} className="p-0 overflow-hidden">
-                        {youtubeId ? (
+                        {idVideo ? (
                           <iframe
-                            src={`https://www.youtube-nocookie.com/embed/${youtubeId}`}
+                            src={`https://www.youtube-nocookie.com/embed/${idVideo}`}
                             title={work.title}
                             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                             allowFullScreen

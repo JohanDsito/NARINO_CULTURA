@@ -31,6 +31,10 @@ El **plural** es el que se usa en las pestañas y los filtros.
 | Recomendación | POPULAR | Popular esta semana | — |
 | Recomendación | EVENT_TYPE | Por tus eventos | — |
 | Recomendación | UPCOMING | Próximamente | — |
+| Recomendación | FOLLOWED_MUSICIAN | Músico que sigues | — |
+| Recomendación | GENRE | Por tus géneros | — |
+| Recomendación | NEW | Nuevo | — |
+| Recomendación | MOST_FOLLOWED | Lo más seguido | — |
 | Perfil | INDIVIDUAL | Creador individual | — |
 | Perfil | TALLER | Taller o agrupación | — |
 

@@ -179,6 +179,11 @@ export const RECOMMENDATION_REASONS: Record<string, string> = {
   POPULAR: 'Popular esta semana',
   EVENT_TYPE: 'Por tus eventos',
   UPCOMING: 'Próximamente',
+  // Música recomendada (V-0033)
+  FOLLOWED_MUSICIAN: 'Músico que sigues',
+  GENRE: 'Por tus géneros',
+  NEW: 'Nuevo',
+  MOST_FOLLOWED: 'Lo más seguido',
 }
 
 /** Un motivo que esta versión no conoce se muestra como «Recomendado» y no rompe la página. */

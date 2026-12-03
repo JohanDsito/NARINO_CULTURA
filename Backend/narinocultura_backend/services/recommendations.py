@@ -45,6 +45,7 @@ UPCOMING = "UPCOMING"
 FOLLOWED_MUSICIAN = "FOLLOWED_MUSICIAN"
 GENRE = "GENRE"
 NEW = "NEW"
+MOST_FOLLOWED = "MOST_FOLLOWED"
 
 
 @dataclass(frozen=True)
@@ -184,5 +185,6 @@ def recommend_music(user, recent_genres=(), limit=MUSIC_LIMIT):
         visible.filter(created_at__gte=timezone.now() - timedelta(days=NEW_MUSIC_DAYS)).order_by("-created_at"),
         NEW,
     )
-    take(visible.order_by("-musician__followers_count", "-views_count", "-created_at"), POPULAR)
+    # «Lo más seguido», no «Popular esta semana»: la música se ordena por los seguidores de su músico
+    take(visible.order_by("-musician__followers_count", "-views_count", "-created_at"), MOST_FOLLOWED)
     return picked

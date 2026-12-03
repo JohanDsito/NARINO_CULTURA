@@ -19,6 +19,9 @@ const EventCalendar = lazy(() =>
 const RecommendationsSection = lazy(() =>
   import('@/components/home/recommendations-section').then((m) => ({ default: m.RecommendationsSection })),
 )
+const MusicRecommendationsSection = lazy(() =>
+  import('@/components/home/music-recommendations-section').then((m) => ({ default: m.MusicRecommendationsSection })),
+)
 
 /** Accesos a cada sección con su color (como en la app): catálogo magenta, tienda naranja, subastas oro y eventos tomate. */
 const SECTIONS: {
@@ -161,6 +164,13 @@ export default function HomePage() {
         <RenderWhenVisible fallback={null}>
           <Suspense fallback={null}>
             <RecommendationsSection signedIn={isAuthenticated} />
+          </Suspense>
+        </RenderWhenVisible>
+
+        {/* Música recomendada (V-0033), al mismo nivel que las obras; tampoco reserva espacio si no hay */}
+        <RenderWhenVisible fallback={null}>
+          <Suspense fallback={null}>
+            <MusicRecommendationsSection signedIn={isAuthenticated} />
           </Suspense>
         </RenderWhenVisible>
 

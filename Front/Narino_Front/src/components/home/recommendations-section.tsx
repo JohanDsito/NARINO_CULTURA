@@ -1,24 +1,15 @@
 import { useQuery } from '@tanstack/react-query'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
-import { CalendarDays, Sparkles } from 'lucide-react'
+import { CalendarDays } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 import { getRecommendations } from '@/api/recommendations.api'
 import { ArtworkCard } from '@/components/artworks/artwork-card'
+import { MotivoRecomendacion } from '@/components/home/motivo-recomendacion'
 import { Card } from '@/components/ui/card'
-import { recommendationReason } from '@/constants/labels'
 import { ROUTES } from '@/constants/routes'
 import { getRecentCategories } from '@/utils/recentCategories'
-
-function Motivo({ code }: { code: string }) {
-  return (
-    <p className="mt-2 inline-flex items-center gap-1 font-body text-[12px] font-semibold text-magenta">
-      <Sparkles size={12} aria-hidden />
-      {recommendationReason(code)}
-    </p>
-  )
-}
 
 /**
  * RF31: obras y eventos recomendados en el inicio. Con sesión, según los artistas que la persona sigue y sus
@@ -41,7 +32,7 @@ export function RecommendationsSection({ signedIn }: { signedIn: boolean }) {
       {data.artworks.length > 0 && (
         <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {data.artworks.map((artwork) => (
-            <ArtworkCard key={artwork.id} artwork={artwork} footer={<Motivo code={artwork.recommendation_reason} />} />
+            <ArtworkCard key={artwork.id} artwork={artwork} footer={<MotivoRecomendacion code={artwork.recommendation_reason} />} />
           ))}
         </div>
       )}
@@ -56,7 +47,7 @@ export function RecommendationsSection({ signedIn }: { signedIn: boolean }) {
                     {format(new Date(event.start_date), "EEEE d 'de' MMMM, HH:mm", { locale: es })}
                   </span>
                   <h3 className="font-display text-[15px] font-bold text-text-primary">{event.title}</h3>
-                  <Motivo code={event.recommendation_reason} />
+                  <MotivoRecomendacion code={event.recommendation_reason} />
                 </Card>
               </Link>
             </li>

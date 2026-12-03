@@ -30,7 +30,7 @@ class SinSesionTests(APITestCase):
         musica = self.client.get(URL).data["music"]
         self.assertEqual(
             [(m["id"], m["recommendation_reason"]) for m in musica],
-            [(str(nuevo.id), "NEW"), (str(del_famoso.id), "POPULAR"), (str(de_otro.id), "POPULAR")],
+            [(str(nuevo.id), "NEW"), (str(del_famoso.id), "MOST_FOLLOWED"), (str(de_otro.id), "MOST_FOLLOWED")],
         )
         tarjeta = musica[1]
         self.assertEqual(tarjeta["musician"]["slug"], famoso.slug)
