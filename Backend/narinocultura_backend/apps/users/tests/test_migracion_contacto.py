@@ -8,6 +8,7 @@ from django.test import TestCase
 
 from apps.notifications.models import Notification
 from apps.users.models import User
+from services.notification_inbox import TIPOS_SIN_BUILDER
 from tests.factories import ArtistProfileFactory, ArtistUserFactory, MusicianProfileFactory, UserFactory
 
 migracion = importlib.import_module("apps.users.migrations.0009_contacto_en_la_cuenta")
@@ -83,6 +84,12 @@ class ContactoALaCuentaTests(TestCase):
 
 
 class AvisoEnLaBandejaTests(TestCase):
+    def test_el_tipo_esta_declarado_para_las_bandejas(self):
+        # La web y la app comparan sus tipos con los de notification_inbox
+        perfil = ArtistProfileFactory(contact_phone="3110000000")
+        migrar()
+        self.assertIn(Notification.objects.get(recipient=perfil.user).notification_type, TIPOS_SIN_BUILDER)
+
     def avisos(self, user):
         return list(Notification.objects.filter(recipient=user).values_list("body", flat=True))
 
