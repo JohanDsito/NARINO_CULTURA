@@ -103,3 +103,7 @@ conservación.
 
 Con la CI en verde, fusiona el #521. Después va la parte A de V-0032 (estado de los botones, antes de la release). Si
 la A se alarga, abre la `release/1.12.0` sin ella y la A sale en una 1.12.1: el piloto no puede esperar mucho.
+
+## C: ajustes hechos (2026-12-03)
+«en su modo de privacidad mejorada» y «Infraestructura en la nube (Railway)», en la web y en la app, con sus pruebas
+(`56e12166`). `fusionar_si_verde.sh 521` está corriendo.

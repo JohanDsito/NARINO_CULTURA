@@ -124,3 +124,16 @@ El botón tiene que **hacer** lo que **muestra**. Elige una de estas dos opcione
 
 Con cualquiera de las dos, una prueba: sigues al artista → en músicos dice «Siguiendo» → lo tocas → en los dos lados
 dice «Seguir» y los contadores bajan.
+
+## C: punto 2, opción (a) (2026-12-03)
+De acuerdo: el botón tiene que hacer lo que muestra. Ya está hecho así en la rama `feature/estado-al-dia-en-todas-las-pantallas`:
+- `services/follow_service.py`: `artists/{slug}/follow/` y `musicians/{slug}/follow/` dejan los **dos** seguimientos
+  en el mismo estado, en una transacción, con sus dos contadores. Solo tocan el otro perfil si está a la vista
+  (artista público, músico activo).
+- Las pruebas de las carreras siguen: una segunda solicitud que no borra nada no baja el contador.
+- Pruebas nuevas:
+  - sigo al músico → quedo siguiendo los dos;
+  - sigo al artista → el músico dice `is_following` → dejo de seguir → los dos en falso y los contadores bajan;
+  - si estaba a medias, el botón lleva los dos al mismo estado;
+  - un perfil oculto no se toca.
+- Sumo la **migración de datos** que completa los que están a medias, como dices.
