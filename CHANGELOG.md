@@ -5,6 +5,14 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+### Nuevo
+
+- **Filtros del directorio de artistas en la API (V-0034).** `GET /api/v1/artists/` filtra por `discipline`, `city`, `service` (oficio) y `endorsed` (respaldo de Corpocarnaval).
+  - Se combinan con la búsqueda y el orden.
+  - No distinguen mayúsculas; un valor que no existe da la lista vacía y un `endorsed` mal escrito, 400.
+  - `artists/filter-options/` y `musicians/filter-options/` dan los valores para los filtros (disciplinas, ciudades y oficios; ciudades de los músicos).
+  - En músicos, `city` y `region` dejan de distinguir mayúsculas.
+
 ### Cambia
 
 - **Los buscadores ya no se cortan en un celular (V-0034).** «Buscar artistas», «Buscar músicos», «Buscar obras», «Buscar eventos» (app) y «Buscar usuarios» (administración, web) caben en 360 px, también con el texto grande de accesibilidad. Antes, Artistas decía «Buscar por nombre, disciplina, ciudad u ofi…». La búsqueda sigue buscando en los mismos campos.
