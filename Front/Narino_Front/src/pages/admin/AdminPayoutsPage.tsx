@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { format } from 'date-fns'
 import { Banknote } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -19,6 +18,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { PAYOUT_STATUS } from '@/constants/labels'
 import { formatCurrency } from '@/utils'
 import { getApiErrorMessage } from '@/utils/apiError'
+import { hoyEnColombia } from '@/utils/datetime'
 
 const FILTROS: { valor: PayoutStatus | ''; etiqueta: string }[] = [
   { valor: 'PENDIENTE', etiqueta: PAYOUT_STATUS.PENDIENTE.plural },
@@ -45,7 +45,8 @@ function DatosDePago({ cuenta }: { cuenta: PayoutAccount | null }) {
 
 function MarcarPagada({ payout, alTerminar }: { payout: AdminPayout; alTerminar: () => void }) {
   const queryClient = useQueryClient()
-  const [fecha, setFecha] = useState(() => format(new Date(), 'yyyy-MM-dd'))
+  // El backend no acepta una fecha posterior a hoy en Colombia: la propuesta y el máximo salen de ese mismo «hoy»
+  const [fecha, setFecha] = useState(hoyEnColombia)
   const [referencia, setReferencia] = useState('')
   const [error, setError] = useState<string>()
   const marcar = useMutation({
@@ -70,7 +71,7 @@ function MarcarPagada({ payout, alTerminar }: { payout: AdminPayout; alTerminar:
   return (
     <form onSubmit={enviar} noValidate aria-label={`Registrar el pago a ${payout.artist.name}`} className="grid gap-3 sm:grid-cols-[auto_1fr_auto] sm:items-end">
       <FormField id={`fecha-${payout.id}`} label="Fecha de pago">
-        <Input id={`fecha-${payout.id}`} type="date" value={fecha} max={format(new Date(), 'yyyy-MM-dd')} onChange={(e) => setFecha(e.target.value)} />
+        <Input id={`fecha-${payout.id}`} type="date" value={fecha} max={hoyEnColombia()} onChange={(e) => setFecha(e.target.value)} />
       </FormField>
       <FormField id={`referencia-${payout.id}`} label="Referencia de la transferencia" error={error}>
         <Input id={`referencia-${payout.id}`} value={referencia} maxLength={120} onChange={(e) => setReferencia(e.target.value)} />
