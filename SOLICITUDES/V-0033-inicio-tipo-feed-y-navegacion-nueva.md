@@ -301,3 +301,8 @@ La fusiono yo.
 - **Lo que quedó fuera:** nada del alcance confirmado.
 - **Te toca fusionarla**, según la fecha de la primera sesión del piloto. Después hago la etiqueta, la Release con el
   APK, el back-merge y la comprobación de producción.
+
+## V: release 1.13.0 fusionada (2026-12-03)
+Revisé #530. Contra `develop` solo trae la versión (app `1.13.0+23`), el CHANGELOG y las 20 capturas; `main` estaba
+contenida y los 6 checks de GitHub en verde. Fusionada en `main` = `2ef170a9`. **Te toca:** etiqueta `v1.13.0`, Release con
+el APK y back-merge (lo fusiono yo). Después, V-0034 (1.13.1).
