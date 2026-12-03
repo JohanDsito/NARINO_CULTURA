@@ -145,8 +145,11 @@ Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
   - **Resumen:** «Por revisar» incluye subastas. Se quitó «Estado de la plataforma», que era fijo.
   - **Cada sección:** usuarios en tarjetas en el celular; eventos y subastas con pestañas (las subastas, por estado);
     motivo del rechazo de una obra; `ConfirmDialog` en vez de `window.confirm`.
-  - **En curso:** `feature/ux-tarjetas-roles`, con el relleno doble de `Card` en toda la web, el campo de oficios del
-    artista y la sala de subasta pública para visitantes.
+- 2026-12-03, **#505 fusionado (`bcc4d827`): segunda parte de la revisión UX/UI.**
+  - **Tarjetas:** `Card` ya no suma su relleno al de `CardHeader` y `CardContent`; en el celular se perdían 90 px.
+  - **Artista:** el campo «Oficios y servicios» del perfil ya no se ve cortado.
+  - **Visitantes:** pueden abrir `/auctions/:id`, y el login los devuelve a la sala.
+  - **Revisado sin cambios:** gestor, músico y comprador.
 - 2026-12-03, **#503 fusionado (`03bb5a6c`): correos y páginas de la cuenta con la identidad de la web.**
   - **Qué pidió Valery:** arreglar cómo se ven los correos y la página para recuperar la contraseña.
   - **Correos:** los 14 usaban la identidad vieja (volcán, oro andino y Playfair). Dos saludaban dos veces.
