@@ -51,6 +51,11 @@ class User(TimeStampedUUIDModel, AbstractBaseUser, PermissionsMixin):
     # administrador la habilite, lo que reinicia el conteo.
     unpaid_auction_wins = models.PositiveSmallIntegerField(default=0, db_default=0)
 
+    # Enlaces de la cuenta (#512). Solo el gestor cultural y el artista los publican; los demás roles no los guardan
+    # (#518, Ley 1581: principio de finalidad)
+    ACCOUNT_LINKS = ("website_url", "instagram_url", "facebook_url", "tiktok_url", "youtube_url")
+    PUBLISHING_ROLES = (Role.GESTOR_CULTURAL, Role.ARTISTA)
+
     objects = UserManager()
 
     USERNAME_FIELD = "email"
@@ -63,6 +68,21 @@ class User(TimeStampedUUIDModel, AbstractBaseUser, PermissionsMixin):
     @property
     def bids_blocked(self) -> bool:
         return self.unpaid_auction_wins >= UNPAID_AUCTION_WINS_LIMIT
+
+    @property
+    def publishes_contact(self) -> bool:
+        return self.role in self.PUBLISHING_ROLES
+
+    def save(self, *args, **kwargs):
+        # Al pasar a un rol que no publica (desde el panel o el admin de Django), sus enlaces y el interruptor se borran
+        if not self.publishes_contact:
+            for campo in self.ACCOUNT_LINKS:
+                setattr(self, campo, "")
+            self.show_public_contact = False
+            campos = kwargs.get("update_fields")
+            if campos is not None and "role" in campos:
+                kwargs["update_fields"] = {*campos, *self.ACCOUNT_LINKS, "show_public_contact"}
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.email
