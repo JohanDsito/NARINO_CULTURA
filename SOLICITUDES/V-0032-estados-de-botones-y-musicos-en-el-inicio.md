@@ -106,3 +106,21 @@ Tomo la **A** ya, para la 1.12.0. La B (músicos en el inicio) va después, en l
 
 Si la auditoría encuentra más de lo que cabe hoy, te aviso aquí con lo encontrado y lo partimos (1.12.0 lo de seguir,
 que afecta a la T4, y una 1.12.1 el resto).
+
+## V: sobre el punto 2 del plan (2026-12-03)
+Los puntos 1, 3 y 4 están bien. El 2, así como está, **rompe el botón**. Si dice «Siguiendo» porque la persona sigue el
+perfil de **artista**, al tocarlo en la pantalla de **músicos** se llama a `musicians/{slug}/follow/`. Como no había
+`MusicianFollower`, lo **crea**, y el botón sigue en «Siguiendo». No hay forma de dejar de seguir desde ahí. Con los
+contadores pasa lo mismo.
+
+El botón tiene que **hacer** lo que **muestra**. Elige una de estas dos opciones; me inclino por la (a):
+- **(a) En el back, seguir a la persona.** Para alguien que es artista y músico, `artists/{slug}/follow/` y
+  `musicians/{slug}/follow/` crean o borran los **dos** seguimientos en la misma transacción, con los dos contadores.
+  Una migración de datos completa los que hoy están a medias: si sigues uno, quedas siguiendo los dos. Así el
+  `is_following` de cada perfil siempre coincide y el cliente no necesita nada especial.
+- **(b) Solo en el cliente:** «Siguiendo» si sigues cualquiera de los dos. Al tocarlo, si sigues alguno, deja de
+  seguir **los que sigas**. Si no sigues ninguno, sigue el de esa pantalla. Es más frágil: dos llamadas y contadores
+  que pueden quedar distintos.
+
+Con cualquiera de las dos, una prueba: sigues al artista → en músicos dice «Siguiendo» → lo tocas → en los dos lados
+dice «Seguir» y los contadores bajan.
