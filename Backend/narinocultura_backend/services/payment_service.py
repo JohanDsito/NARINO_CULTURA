@@ -8,6 +8,7 @@ from decimal import Decimal
 
 from django.conf import settings
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from apps.artworks.models import Artwork
@@ -233,15 +234,22 @@ class PaymentService:
                 second_offer_order=order, second_offer_status=Auction.SecondOfferStatus.OFRECIDA
             ).update(second_offer_status=Auction.SecondOfferStatus.PAGADA)
         elif new_order_status == Order.Status.CANCELADO:
-            released = MarketplaceService.release_cancelled_order(order)
-            # El pago rechazado de la oferta al segundo postor la termina: solo se ofrece una vez y el artista lo sabe
-            offer = (
-                Auction.objects.select_for_update()
-                .filter(second_offer_order=order, second_offer_status=Auction.SecondOfferStatus.OFRECIDA)
+            # La orden vigente de una subasta (la del ganador o la oferta al segundo postor, #508): un pago rechazado
+            # no libera la obra antes del plazo. Mismo orden de bloqueo que el vencimiento: la orden, después la subasta
+            auction = (
+                Auction.objects.select_for_update().select_related("artwork", "seller")
+                .filter(
+                    Q(payment_order=order)
+                    | Q(second_offer_order=order, second_offer_status=Auction.SecondOfferStatus.OFRECIDA)
+                )
                 .first()
+                if order.order_type == Order.Type.SUBASTA
+                else None
             )
-            if offer is not None:
-                AuctionService.end_second_offer(offer, order, Auction.SecondOfferStatus.VENCIDA)
+            if auction is not None:
+                AuctionService.handle_declined_payment(auction, order)
+            else:
+                released = MarketplaceService.release_cancelled_order(order)
         else:
             # REEMBOLSADO, la otra transición posible (ORDER_TRANSITIONS): el dinero volvió al comprador
             PayoutService.void_for_order(order)

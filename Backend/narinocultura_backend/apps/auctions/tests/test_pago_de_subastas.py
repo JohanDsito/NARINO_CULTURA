@@ -276,16 +276,20 @@ class SegundoPostorTests(PagoDeSubastaBase):
         # El segundo postor no recibe el aviso de plazo vencido del ganador
         self.assertEqual([log.user for log in self._logs("AUCTION_PAYMENT_EXPIRED")], [self.winner])
 
-    def test_si_wompi_rechaza_el_pago_del_segundo_la_oferta_termina(self):
+    def test_un_pago_rechazado_del_segundo_fuera_de_plazo_termina_la_oferta(self):
         self._vencer(self._ganar_con_segundo())
         self.auction.refresh_from_db()
         offer = self.auction.second_offer_order
+        Order.objects.filter(id=offer.id).update(payment_due_at=timezone.now() - timedelta(minutes=1))
+        offer.refresh_from_db()
         self._webhook(offer, status="DECLINED")
         self.auction.refresh_from_db()
         self.artwork.refresh_from_db()
         self.assertEqual(self.auction.second_offer_status, Auction.SecondOfferStatus.VENCIDA)
+        self.assertEqual(self.auction.second_offer_order, offer)
         self.assertEqual(self.artwork.status, Artwork.Status.DISPONIBLE)
         self.assertEqual(self._logs("AUCTION_NOT_PAID")[-1].payload["by"], "SEGUNDO_POSTOR")
+        self.assertEqual(self._logs("AUCTION_PAYMENT_DECLINED"), [])
 
     def test_sin_segundo_postor_la_obra_vuelve_al_catalogo_y_se_avisa_al_artista(self):
         self._pujar(self.winner, "200000")
@@ -387,6 +391,175 @@ class SegundoPostorTests(PagoDeSubastaBase):
         r = self.client.delete(f"/api/v1/artworks/{self.artwork.id}/")
         self.assertEqual(r.status_code, 409)
         self.assertTrue(Artwork.objects.filter(id=self.artwork.id).exists())
+
+
+class PagoRechazadoTests(PagoDeSubastaBase):
+    """Revisión de V a #511: un pago rechazado antes del plazo no termina la subasta; se reintenta con otra orden."""
+
+    def _rechazar(self, order):
+        self._webhook(order, status="DECLINED")
+        order.refresh_from_db()
+        self.auction.refresh_from_db()
+        self.artwork.refresh_from_db()
+
+    def test_el_ganador_rechazado_recibe_otra_orden_con_el_mismo_plazo_y_despues_paga(self):
+        order = self._ganar_con_segundo()
+        marca = timezone.now() - timedelta(hours=3)
+        Order.objects.filter(id=order.id).update(reminder_24h_sent_at=marca)
+        order.refresh_from_db()
+
+        self._rechazar(order)
+
+        self.assertEqual(order.status, Order.Status.CANCELADO)
+        nueva = self.auction.payment_order
+        self.assertNotEqual(nueva, order)
+        self.assertEqual(
+            (nueva.buyer, nueva.total_amount, nueva.status, nueva.order_type),
+            (self.winner, order.total_amount, Order.Status.PENDIENTE, Order.Type.SUBASTA),
+        )
+        self.assertEqual(nueva.payment_due_at, order.payment_due_at)
+        self.assertEqual((nueva.reminder_24h_sent_at, nueva.reminder_2h_sent_at), (marca, None))
+        self.assertEqual(list(nueva.items.values_list("artwork_id", "price")), [(self.artwork.id, order.total_amount)])
+        # La obra sigue reservada, no hay incumplimiento ni segundo postor, y el artista no recibe nada
+        self.assertEqual(self.artwork.status, Artwork.Status.INACTIVA)
+        self.winner.refresh_from_db()
+        self.assertEqual(self.winner.unpaid_auction_wins, 0)
+        self.assertIsNone(self.auction.second_offer_to)
+        self.assertEqual(self._logs("AUCTION_NOT_PAID"), [])
+        aviso = Notification.objects.get(notification_type="AUCTION_PAYMENT_DECLINED")
+        self.assertEqual(aviso.recipient, self.winner)
+        self.assertEqual(aviso.title, "Pago rechazado")
+        self.assertTrue(aviso.body.startswith("Tu pago fue rechazado. Puedes intentarlo de nuevo antes del "))
+        self.assertEqual(aviso.data["order_id"], str(nueva.id))
+
+        self._webhook(nueva)
+        nueva.refresh_from_db()
+        self.artwork.refresh_from_db()
+        self.assertEqual(nueva.status, Order.Status.PAGADO)
+        self.assertEqual(self.artwork.status, Artwork.Status.VENDIDA)
+
+    def test_el_ganador_rechazado_que_no_reintenta_vence_igual_y_se_ofrece_al_segundo(self):
+        order = self._ganar_con_segundo()
+        self._rechazar(order)
+        self.assertEqual(self._vencer(self.auction.payment_order), 1)
+        self.auction.refresh_from_db()
+        self.winner.refresh_from_db()
+        self.assertEqual(self.winner.unpaid_auction_wins, 1)
+        self.assertEqual(self.auction.second_offer_to, self.second)
+        self.assertEqual(self._logs("AUCTION_NOT_PAID")[0].payload["outcome"], "SEGUNDO_POSTOR")
+
+    def test_la_oferta_rechazada_sigue_vigente_con_otra_orden_y_se_paga(self):
+        self._vencer(self._ganar_con_segundo())
+        self.auction.refresh_from_db()
+        offer = self.auction.second_offer_order
+
+        self._rechazar(offer)
+
+        nueva = self.auction.second_offer_order
+        self.assertNotEqual(nueva, offer)
+        self.assertEqual((nueva.buyer, nueva.total_amount), (self.second, offer.total_amount))
+        self.assertEqual(nueva.payment_due_at, offer.payment_due_at)
+        self.assertEqual(self.auction.second_offer_status, Auction.SecondOfferStatus.OFRECIDA)
+        self.assertEqual(self.artwork.status, Artwork.Status.INACTIVA)
+
+        self._webhook(nueva)
+        self.auction.refresh_from_db()
+        self.assertEqual(self.auction.second_offer_status, Auction.SecondOfferStatus.PAGADA)
+
+    def test_un_rechazo_que_llega_despues_del_plazo_es_un_vencimiento(self):
+        order = self._ganar_con_segundo()
+        Order.objects.filter(id=order.id).update(payment_due_at=timezone.now() - timedelta(minutes=1))
+        order.refresh_from_db()
+        self._rechazar(order)
+        self.winner.refresh_from_db()
+        self.assertEqual(self.auction.payment_order, order)
+        self.assertEqual(self.winner.unpaid_auction_wins, 1)
+        self.assertEqual(self.auction.second_offer_to, self.second)
+        self.assertEqual(self._logs("AUCTION_PAYMENT_DECLINED"), [])
+
+    def test_si_vence_primero_el_rechazo_que_llega_despues_no_cambia_nada(self):
+        order = self._ganar_con_segundo()
+        self._vencer(order)
+        self.auction.refresh_from_db()
+        offer = self.auction.second_offer_order
+        self._rechazar(order)
+        self.assertEqual(self.auction.second_offer_order, offer)
+        self.assertEqual(Order.objects.filter(buyer=self.winner).count(), 1)
+        self.assertEqual(self._logs("AUCTION_PAYMENT_DECLINED"), [])
+
+    def test_si_el_rechazo_llega_primero_el_vencimiento_no_toca_la_orden_nueva(self):
+        order = self._ganar_con_segundo()
+        self._rechazar(order)
+        self.assertEqual(AuctionService.expire_unpaid_orders(), 0)
+        self.auction.refresh_from_db()
+        self.assertEqual(self.auction.payment_order.status, Order.Status.PENDIENTE)
+        self.assertIsNone(self.auction.second_offer_to)
+
+    def test_si_la_obra_ya_no_esta_reservada_el_rechazo_no_crea_otra_orden(self):
+        order = self._ganar_con_segundo()
+        Artwork.objects.filter(id=self.artwork.id).update(status=Artwork.Status.VENDIDA)
+        self._rechazar(order)
+        self.assertEqual(self.auction.payment_order, order)
+        self.assertEqual(self.artwork.status, Artwork.Status.VENDIDA)
+        self.assertEqual(self._logs("AUCTION_PAYMENT_DECLINED"), [])
+
+    def test_una_orden_de_subasta_sin_su_subasta_libera_la_obra_como_antes(self):
+        order = Order.objects.create(
+            buyer=self.winner, total_amount=Decimal("5000"), order_type=Order.Type.SUBASTA,
+            payment_due_at=timezone.now() + timedelta(hours=1),
+        )
+        Artwork.objects.filter(id=self.artwork.id).update(status=Artwork.Status.INACTIVA)
+        OrderItem.objects.create(order=order, artwork=self.artwork, price=Decimal("5000"))
+        self._rechazar(order)
+        self.assertEqual(order.status, Order.Status.CANCELADO)
+        self.assertEqual(self.artwork.status, Artwork.Status.DISPONIBLE)
+
+    def test_el_correo_del_pago_rechazado_lleva_el_plazo_y_el_enlace(self):
+        self._rechazar(self._ganar_con_segundo())
+        correo = build_notification_email(NotificationLog.objects.get(notification_type="AUCTION_PAYMENT_DECLINED"))
+        self.assertEqual(correo.to, self.winner.email)
+        self.assertEqual(correo.subject, "Tu pago fue rechazado — Volcán Galeras")
+        self.assertEqual(correo.context["name"], "Gabriel")
+        self.assertEqual(correo.context["details"][0], ("Valor de la orden", "$200.000"))
+        self.assertTrue(correo.context["orders_url"].endswith("/orders"))
+        log = NotificationLog.objects.create(notification_type="AUCTION_PAYMENT_DECLINED", payload={"buyer_email": "a@demo.test"})
+        self.assertEqual(build_notification_email(log).context["name"], "")
+        self.assertEqual(build_inbox_items("AUCTION_PAYMENT_DECLINED", {"order_id": str(uuid.uuid4())}), [])
+
+
+class GanadorElegibleTests(PagoDeSubastaBase):
+    """Revisión de V a #511: si la puja más alta es de una cuenta bloqueada o inactiva, gana la siguiente elegible."""
+
+    def test_si_quien_va_ganando_queda_bloqueado_gana_la_siguiente_puja_con_su_monto(self):
+        self._pujar(self.second, "150000")
+        self._pujar(self.winner, "200000")
+        type(self.winner).objects.filter(id=self.winner.id).update(unpaid_auction_wins=2)
+        order = self._cerrar()
+        self.assertEqual(self.auction.winner, self.second)
+        self.assertEqual(self.auction.highest_bidder, self.second)
+        self.assertEqual(self.auction.current_price, Decimal("150000.00"))
+        self.assertEqual((order.buyer, order.total_amount), (self.second, Decimal("150000.00")))
+        self.assertEqual(self._logs("AUCTION_CLOSED")[0].payload["final_price"], "150000.00")
+
+    def test_una_cuenta_inactiva_tampoco_gana(self):
+        self._pujar(self.second, "150000")
+        self._pujar(self.winner, "200000")
+        type(self.winner).objects.filter(id=self.winner.id).update(is_active=False)
+        self.assertEqual(self._cerrar().buyer, self.second)
+
+    def test_sin_pujas_elegibles_no_hay_ganador_y_la_obra_vuelve_al_catalogo(self):
+        self._pujar(self.winner, "200000")
+        type(self.winner).objects.filter(id=self.winner.id).update(unpaid_auction_wins=2)
+        self.assertIsNone(self._cerrar())
+        self.artwork.refresh_from_db()
+        self.assertIsNone(self.auction.winner)
+        self.assertEqual(self.artwork.status, Artwork.Status.DISPONIBLE)
+
+    def test_si_quien_va_ganando_es_elegible_no_cambia_nada(self):
+        self._pujar(self.second, "150000")
+        self._pujar(self.winner, "200000")
+        order = self._cerrar()
+        self.assertEqual((self.auction.winner, order.total_amount), (self.winner, Decimal("200000.00")))
 
 
 class BloqueoDePujasTests(PagoDeSubastaBase):

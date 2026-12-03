@@ -7,10 +7,13 @@ dos cuentas nuevas (`place_bid`), la deja terminar y la cierra con la tarea prog
 pago del ganador con la tarea `expire_unpaid_auction_orders`. Las cuentas son nuevas en cada corrida, para que
 repetir la prueba no bloquee las pujas de nadie.
 
-Como seed_demo, solo corre con config.settings.e2e o config.settings.development, nunca en Railway. Imprime
-un JSON con los correos, la obra y la orden ofrecida.
+Con `--sin-vencer` se detiene después del cierre: el ganador tiene su orden pendiente y dentro del plazo (la
+prueba del pago rechazado que se reintenta, revisión de #511).
 
-Uso: DJANGO_SETTINGS_MODULE=config.settings.e2e python manage.py e2e_subasta_sin_pagar --clave <clave>
+Como seed_demo, solo corre con config.settings.e2e o config.settings.development, nunca en Railway. Imprime
+un JSON con los correos, la obra y la orden por pagar: la ofrecida al segundo o, con `--sin-vencer`, la del ganador.
+
+Uso: DJANGO_SETTINGS_MODULE=config.settings.e2e python manage.py e2e_subasta_sin_pagar --clave <clave> [--sin-vencer]
 """
 import json
 from datetime import timedelta
@@ -38,6 +41,9 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("--clave", required=True, help="Contraseña de las cuentas nuevas.")
+        parser.add_argument(
+            "--sin-vencer", action="store_true", help="Detenerse tras el cierre, con la orden del ganador pendiente."
+        )
 
     def handle(self, *args, **options):
         exigir_ambiente_de_pruebas("e2e_subasta_sin_pagar")
@@ -81,17 +87,20 @@ class Command(BaseCommand):
         Auction.objects.filter(id=subasta.id).update(ends_at=timezone.now() - timedelta(seconds=1))
         close_expired_auctions.apply()
         subasta.refresh_from_db()
-        # Pasan las 48 horas sin pagar: la tarea le ofrece la obra al segundo postor
-        Order.objects.filter(id=subasta.payment_order_id).update(payment_due_at=timezone.now() - timedelta(seconds=1))
-        expire_unpaid_auction_orders.apply()
-        subasta.refresh_from_db()
+        orden = subasta.payment_order_id
+        if not options["sin_vencer"]:
+            # Pasan las 48 horas sin pagar: la tarea le ofrece la obra al segundo postor
+            Order.objects.filter(id=orden).update(payment_due_at=timezone.now() - timedelta(seconds=1))
+            expire_unpaid_auction_orders.apply()
+            subasta.refresh_from_db()
+            orden = subasta.second_offer_order_id
 
         self.stdout.write(json.dumps({
             "artista": artista.email,
             "ganador": ganador.email,
             "segundo": segundo.email,
             "obra": obra.title,
-            "orden": str(subasta.second_offer_order_id),
+            "orden": str(orden),
         }))
 
     @staticmethod

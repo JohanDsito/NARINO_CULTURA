@@ -205,10 +205,16 @@ class AuctionService:
             AuctionService._cancel_orphaned(locked, actor=actor)
             return
         locked.status = Auction.Status.CERRADA
-        locked.winner_id = locked.highest_bidder_id
+        # Gana la puja más alta de una cuenta elegible: si la más alta es de una cuenta que quedó bloqueada o inactiva
+        # mientras la subasta seguía abierta, gana la siguiente, con su monto
+        winning_bid = AuctionService._eligible_bids(locked).first()
+        locked.winner_id = winning_bid.bidder_id if winning_bid else None
+        if winning_bid is not None and winning_bid.bidder_id != locked.highest_bidder_id:
+            locked.highest_bidder_id = winning_bid.bidder_id
+            locked.current_price = winning_bid.amount
         order = AuctionService._create_winner_order(locked) if locked.winner_id else None
         locked.payment_order = order
-        locked.save(update_fields=["status", "winner", "payment_order", "updated_at"])
+        locked.save(update_fields=["status", "winner", "highest_bidder", "current_price", "payment_order", "updated_at"])
 
         # Con ganador, la obra queda reservada (INACTIVA) hasta que pague o venza el plazo
         artwork.status = Artwork.Status.INACTIVA if locked.winner_id else Artwork.Status.DISPONIBLE
@@ -413,6 +419,54 @@ class AuctionService:
         AuctionService._notify_artist(auction, order, outcome="SEGUNDO_POSTOR")
 
     @staticmethod
+    def handle_declined_payment(auction: Auction, order: Order) -> None:
+        """Wompi rechazó el pago de la orden de una subasta (del ganador o de la oferta al segundo postor), que ya quedó
+        CANCELADO. La orden y la subasta llegan bloqueadas, en el mismo orden que en el vencimiento.
+
+        - **Antes del plazo** no se pierde nada: Wompi no deja reutilizar la referencia, así que se crea una orden de
+          reemplazo para la misma persona, por el mismo monto, con el mismo plazo y los recordatorios ya enviados. La obra
+          sigue reservada y se le avisa que puede intentarlo de nuevo.
+        - **Después del plazo** sigue el camino del vencimiento: incumplimiento, segundo postor y aviso al artista."""
+        is_offer = auction.second_offer_order_id == order.id
+        if auction.artwork.status != Artwork.Status.INACTIVA:
+            # La obra ya no está reservada para esta subasta (cambió por otra vía): no hay nada que reintentar ni liberar
+            return
+        if timezone.now() >= order.payment_due_at:
+            if is_offer:
+                AuctionService.end_second_offer(auction, order, Auction.SecondOfferStatus.VENCIDA)
+            else:
+                AuctionService._expire_winner_order(auction, order)
+            return
+        replacement = Order.objects.create(
+            buyer_id=order.buyer_id,
+            total_amount=order.total_amount,
+            status=Order.Status.PENDIENTE,
+            order_type=Order.Type.SUBASTA,
+            payment_due_at=order.payment_due_at,
+            reminder_24h_sent_at=order.reminder_24h_sent_at,
+            reminder_2h_sent_at=order.reminder_2h_sent_at,
+        )
+        OrderItem.objects.create(order=replacement, artwork=auction.artwork, price=order.total_amount)
+        if is_offer:
+            auction.second_offer_order = replacement
+            auction.save(update_fields=["second_offer_order", "updated_at"])
+        else:
+            auction.payment_order = replacement
+            auction.save(update_fields=["payment_order", "updated_at"])
+        NotificationService.send(
+            "AUCTION_PAYMENT_DECLINED",
+            {
+                "auction_id": str(auction.id),
+                "order_id": str(replacement.id),
+                "artwork_title": auction.artwork.title,
+                "buyer_email": replacement.buyer_email,
+                "total_amount": str(replacement.total_amount),
+                "payment_due_at": replacement.payment_due_at.isoformat(),
+            },
+            user=replacement.buyer,
+        )
+
+    @staticmethod
     def _count_unpaid_win(user_id) -> None:
         """Suma un incumplimiento; si con este la cuenta llega al límite, le avisa que sus pujas quedaron bloqueadas."""
         User.objects.filter(id=user_id).update(unpaid_auction_wins=F("unpaid_auction_wins") + 1)
@@ -421,17 +475,21 @@ class AuctionService:
             NotificationService.send("BIDS_BLOCKED", {"user_id": str(user.id), "user_email": user.email}, user=user)
 
     @staticmethod
-    def _second_best_bid(auction: Auction) -> Bid | None:
-        """La puja más alta de otra persona: ni el ganador, ni el vendedor, ni una cuenta inactiva o con las pujas
-        bloqueadas. Es la más alta de esa persona, así que la orden va por el monto de su propia puja."""
+    def _eligible_bids(auction: Auction):
+        """Pujas de cuentas que pueden comprar: ni el vendedor, ni una cuenta inactiva o con las pujas bloqueadas.
+        De la más alta a la más baja; a igual monto, la primera."""
         return (
             Bid.objects.filter(auction=auction, bidder__is_active=True)
-            .exclude(bidder_id=auction.winner_id)
             .exclude(bidder_id=auction.seller_id)
             .exclude(bidder__unpaid_auction_wins__gte=UNPAID_AUCTION_WINS_LIMIT)
             .order_by("-amount", "created_at")
-            .first()
         )
+
+    @staticmethod
+    def _second_best_bid(auction: Auction) -> Bid | None:
+        """La puja elegible más alta de otra persona que no es el ganador. Es la más alta de esa persona, así que la
+        orden va por el monto de su propia puja."""
+        return AuctionService._eligible_bids(auction).exclude(bidder_id=auction.winner_id).first()
 
     @staticmethod
     def _release_artworks(order: Order) -> None:

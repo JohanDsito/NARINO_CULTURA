@@ -224,6 +224,16 @@ def _auction_payment_reminder(payload):
     return [InboxItem(order.buyer_id, "Recuerda pagar tu subasta", body, {"order_id": str(order.id), "url": "/orders"})]
 
 
+def _auction_payment_declined(payload):
+    from apps.marketplace.models import Order
+
+    order = _get(Order.objects, payload.get("order_id"))
+    if not order:
+        return []
+    body = f"Tu pago fue rechazado. Puedes intentarlo de nuevo antes del {_when(order.payment_due_at)}."
+    return [InboxItem(order.buyer_id, "Pago rechazado", body, {"order_id": str(order.id), "url": "/orders"})]
+
+
 def _auction_second_offer(payload):
     from apps.marketplace.models import Order
 
@@ -388,6 +398,7 @@ BUILDERS = {
     "AUCTION_CLOSED": _auction_closed,
     "AUCTION_PAYMENT_EXPIRED": _auction_payment_expired,
     "AUCTION_PAYMENT_REMINDER": _auction_payment_reminder,
+    "AUCTION_PAYMENT_DECLINED": _auction_payment_declined,
     "AUCTION_SECOND_OFFER": _auction_second_offer,
     "AUCTION_NOT_PAID": _auction_not_paid,
     "BIDS_BLOCKED": _bids_blocked,

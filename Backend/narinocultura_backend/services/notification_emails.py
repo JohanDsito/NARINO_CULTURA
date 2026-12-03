@@ -120,6 +120,22 @@ def _auction_payment_reminder(payload, log):
     )
 
 
+def _auction_payment_declined(payload, log):
+    user = log.user
+    due = format_date(payload.get("payment_due_at"))
+    return NotificationEmail(
+        to=payload.get("buyer_email", ""),
+        subject=f"Tu pago fue rechazado — {payload.get('artwork_title', '')}",
+        template="emails/notifications/auction_payment_declined.html",
+        context={
+            "name": user.first_name if user else "",
+            "due": due,
+            "details": [("Valor de la orden", format_price(payload.get("total_amount"))), ("Paga antes del", due)],
+            "orders_url": _frontend("/orders"),
+        },
+    )
+
+
 def _auction_second_offer(payload, log):
     user = log.user
     amount = format_price(payload.get("total_amount"))
@@ -289,6 +305,7 @@ BUILDERS = {
     "AUCTION_CLOSED": _auction_closed,
     "AUCTION_PAYMENT_EXPIRED": _auction_payment_expired,
     "AUCTION_PAYMENT_REMINDER": _auction_payment_reminder,
+    "AUCTION_PAYMENT_DECLINED": _auction_payment_declined,
     "AUCTION_SECOND_OFFER": _auction_second_offer,
     "AUCTION_NOT_PAID": _auction_not_paid,
     "BIDS_BLOCKED": _bids_blocked,
