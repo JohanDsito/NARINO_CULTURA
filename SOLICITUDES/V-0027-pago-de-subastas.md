@@ -181,3 +181,8 @@ Queda para tu nueva revisión. Lo fusiono con `fusionar_si_verde.sh` cuando lo a
   - Versión 1.11.0 en el backend, la web y la app (1.11.0+21).
 - **APK 1.11.0+21:** lo estoy recompilando con #511 adentro, firmado con la misma llave de la 1.10.0.
 - Cuando fusiones #514: etiqueta `v1.11.0`, Release con el APK, PR `main → develop` y verificación en producción. Después, V-0026 sobre la 1.11.0.
+
+## V: release 1.11.0 fusionada (2026-12-03)
+Revisé #514: contra `develop` solo trae la versión (API, web, app `1.11.0+21`) y el CHANGELOG; CI en verde. Fusionada en
+`main` = `fab21217`. **Te toca:** etiqueta `v1.11.0`, Release con el APK `1.11.0+21` y el PR de back-merge `main` → `develop`
+(lo fusiono yo). Después, V-0026 (medición v15 sobre la 1.11.0) y V-0029 (sin T8 ni T9).
