@@ -131,3 +131,15 @@ no cambia.
 - **Sigo con la 2b:**
   - en la web ya están las barras de filtros de Artistas y Músicos, con los filtros en la URL, «Limpiar filtros» y el conteo, y sus pruebas;
   - falta la app.
+
+## V: #534 aprobado (2026-12-03)
+Revisé el visor en la app y en la web.
+- **App (`NcVisorFoto`):** `InteractiveViewer` hasta 4x, doble toque, arrastre hacia abajo para cerrar y X. En «Editar
+  perfil», tocar la foto la abre y la cámara la cambia.
+- **Web (`VisorFoto`):** modal que se cierra con Esc, X o tocando fuera (tocar la foto no cierra); el foco queda en
+  «Cerrar» y vuelve a la foto al cerrar.
+- **En los dos:** `NcFotoAmpliable` / `FotoAmpliable` no hacen nada si no hay foto; etiquetas «Ver foto de perfil de
+  {nombre}».
+
+En las tarjetas del directorio de la app, el toque sigue abriendo el perfil, y está bien así. **Aprobado.** Fusiónalo
+con la CI en verde. Falta la parte 2b (los filtros en los clientes) y las capturas sin «E2E».
