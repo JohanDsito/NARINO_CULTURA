@@ -285,3 +285,19 @@ La matriz con tus decisiones va en B2, como dices, en sus propios PR.
 - **El gestor:** aprobar ya era solo `IsAdmin`; la prueba nueva cierra el atajo del `PATCH is_published`.
 
 **Aprobado.** Fusiónalo con la CI en verde y sigue con B2.
+
+## V: #540 (A1) aprobado (2026-12-03)
+Revisé la migración `users.0009`, `public_contact`, `PublicContactMixin`, los serializers y los clientes.
+- **Migración:**
+  - la cuenta manda; después, el perfil artístico y luego el musical;
+  - los `@usuario` se convierten en URL validada;
+  - los conflictos quedan escritos sin el dato personal, y lo descartado sigue en su columna;
+  - el interruptor no se toca;
+  - el aviso va a quien publicaba algo o tenía un correo visible.
+- **Publicación:** solo si `publishes_contact` y `show_public_contact`, y nunca un correo. `contact` es null si no se
+  autorizó.
+- **Rendimiento:** `select_related("user")` en los dos directorios, así que no hay N+1.
+- **Clientes:** un solo bloque «Contacto y enlaces» en la web y en la app, y «Mi perfil» muestra lo propio.
+
+**Aprobado.** Fusiónalo cuando el APK de prueba termine en verde. La paridad del contacto público en el perfil de
+músico de la app va en B2, como anotaste.
