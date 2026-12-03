@@ -71,6 +71,16 @@ describe('ArtistsPage', () => {
     )
   })
 
+  it('V-0034: la tarjeta lleva al perfil; con foto, la foto se abre en grande', async () => {
+    mockedList.mockResolvedValue([artist({ slug: 'ana', artistic_name: 'Ana Barniz', profile_image_url: 'https://cdn.example.com/ana.jpg' }), LUIS])
+    renderPage()
+    expect(await screen.findByRole('link', { name: 'Ana Barniz' })).toHaveAttribute('href', '/artists/ana')
+    fireEvent.click(screen.getByRole('button', { name: 'Ver foto de perfil de Ana Barniz' }))
+    expect(screen.getByRole('dialog', { name: 'Foto de perfil de Ana Barniz' })).toBeInTheDocument()
+    // Sin foto, la inicial y ningún botón
+    expect(screen.queryByRole('button', { name: /Ver foto de perfil de Luis/ })).not.toBeInTheDocument()
+  })
+
   it('busca en el servidor cuando la persona deja de escribir', async () => {
     renderPage()
     await screen.findByText('Ana Barniz')

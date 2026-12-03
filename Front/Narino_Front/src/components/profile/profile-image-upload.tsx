@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { SUBIDA } from '@/constants/limites'
 import { errorDeArchivo, IMAGEN } from '@/utils/archivos'
+import { FotoAmpliable } from '@/components/ui/foto-ampliable'
 
 interface ProfileImageUploadProps {
   currentUrl?: string
@@ -71,7 +72,10 @@ export function ProfileImageUpload({
         <div className="relative">
           <div className="h-24 w-24 overflow-hidden rounded-full ring-2 ring-border">
             {displayUrl ? (
-              <img src={displayUrl} alt={name} className="h-full w-full object-cover" />
+              // Tocarla la abre en grande; cambiarla sigue siendo el botón de la cámara (V-0034)
+              <FotoAmpliable src={displayUrl} nombre={name} className="block h-full w-full">
+                <img src={displayUrl} alt={name} className="h-full w-full object-cover" />
+              </FotoAmpliable>
             ) : (
               <div className="flex h-full w-full items-center justify-center bg-tierra/10 text-3xl font-bold text-tierra">
                 {initial}

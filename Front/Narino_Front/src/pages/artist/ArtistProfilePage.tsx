@@ -22,6 +22,7 @@ import { formatCurrency } from '@/utils'
 import { ProfileStat, SocialLinks } from '@/components/profile/public-profile'
 import { conSeguimiento, refrescarSeguimientos } from '@/utils/seguimientos'
 import type { ArtistProfile } from '@/types/artist'
+import { FotoAmpliable } from '@/components/ui/foto-ampliable'
 
 export default function ArtistProfilePage() {
   const { slug } = useParams<{ slug: string }>()
@@ -128,11 +129,10 @@ export default function ArtistProfilePage() {
           <div className="flex-none">
             <div className="w-28 h-28 md:w-36 md:h-36 rounded-full ring-2 ring-magenta/40 overflow-hidden bg-magenta-tint flex items-center justify-center shadow-xl">
               {artist.profile_image_url ? (
-                <img
-                  src={artist.profile_image_url}
-                  alt={artist.artistic_name}
-                  className="w-full h-full object-cover"
-                />
+                // Tocarla la abre en grande (V-0034)
+                <FotoAmpliable src={artist.profile_image_url} nombre={artist.artistic_name} className="block h-full w-full">
+                  <img src={artist.profile_image_url} alt={artist.artistic_name} className="w-full h-full object-cover" />
+                </FotoAmpliable>
               ) : (
                 <span className="font-display font-bold text-magenta text-5xl">
                   {artist.artistic_name.charAt(0)}
