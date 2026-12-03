@@ -12,6 +12,7 @@ import 'musician_reviews_tab.dart';
 import 'musician_stat.dart';
 import 'musician_tabs_delegate.dart';
 import 'musician_works_tab.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class MusicianProfileHeader extends ConsumerWidget {
   const MusicianProfileHeader({super.key, required this.musician});
@@ -97,7 +98,14 @@ class MusicianProfileHeader extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         // Sin desplazar hacia arriba: la barra fija lo recortaba.
-                        MusicoAvatar(musician: m, radius: 38),
+                        // Tocarla la abre en grande (V-0034)
+                        NcFotoAmpliable(
+                          imagen: (m.photoUrl ?? '').isNotEmpty
+                              ? CachedNetworkImageProvider(m.photoUrl!)
+                              : null,
+                          nombre: m.name,
+                          child: MusicoAvatar(musician: m, radius: 38),
+                        ),
                         const Spacer(),
                         if (!esMio) SeguirButton(musician: m),
                         if (esMio)
