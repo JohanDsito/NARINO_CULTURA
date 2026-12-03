@@ -74,32 +74,6 @@ class MusicianListNotifier extends StateNotifier<MusicianListState>
     state = const MusicianListState();
     load();
   }
-
-  Future<void> toggleFollow(String slug) async {
-    final idx = state.musicians.indexWhere((m) => m.slug == slug);
-    if (idx == -1) return;
-    final before = state.musicians[idx];
-    final optimistic = before.copyWith(
-      isFollowing: !before.isFollowing,
-      followersCount: before.isFollowing
-          ? (before.followersCount - 1).clamp(0, 1 << 30)
-          : before.followersCount + 1,
-    );
-    final updated = [...state.musicians];
-    updated[idx] = optimistic;
-    state = state.copyWith(musicians: updated);
-
-    try {
-      await _repo.toggleFollow(slug);
-    } catch (_) {
-      final revert = [...state.musicians];
-      final currentIdx = revert.indexWhere((m) => m.slug == slug);
-      if (currentIdx != -1) {
-        revert[currentIdx] = before;
-        state = state.copyWith(musicians: revert);
-      }
-    }
-  }
 }
 
 // ─── Detalle de músico ────────────────────────────────────────────────────────

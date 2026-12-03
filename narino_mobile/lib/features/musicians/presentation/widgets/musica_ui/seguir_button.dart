@@ -20,13 +20,13 @@ class SeguirButton extends ConsumerWidget {
     final nc = context.nc;
     final logueado = ref.watch(currentUserRoleProvider).valueOrNull != null;
     if (!logueado) return const SizedBox.shrink();
-    // La lista de `musicians/following/` es la fuente de verdad.
-    final sigue = ref.watch(seguidosProvider).sigue(musician.slug);
+    // Lo que trae el músico del servidor, con lo que la persona cambió en esta sesión encima (V-0032)
+    final sigue = ref.watch(seguidosProvider).sigue(musician);
 
     Future<void> alternar() async {
       HapticFeedback.selectionClick();
       final ok =
-          await ref.read(seguidosProvider.notifier).alternar(musician.slug);
+          await ref.read(seguidosProvider.notifier).alternar(musician);
       if (!ok && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
             content: Text('No se pudo actualizar. Intenta de nuevo.')));

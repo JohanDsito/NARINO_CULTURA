@@ -84,21 +84,19 @@ void main() {
   });
 
   group('SeguidosState', () {
-    test('sigue consulta el conjunto actual', () {
-      const s = SeguidosState(inicial: {'a'}, actual: {'a', 'b'});
-      expect(s.sigue('b'), isTrue);
-      expect(s.sigue('z'), isFalse);
+    final seguido = cobdMusico(slug: 'a', isFollowing: true);
+    final otro = cobdMusico(slug: 'b');
+
+    test('sin cambios en la sesión, manda lo que trajo cada músico del servidor', () {
+      const s = SeguidosState();
+      expect((s.sigue(seguido), s.sigue(otro)), (true, false));
+      expect((s.delta(seguido), s.delta(otro)), (0, 0));
     });
 
-    test('delta compara con lo que dijo el servidor', () {
-      const s = SeguidosState(inicial: {'a'}, actual: {'b'});
-      // 'a': estaba y ya no -> -1 ; 'b': no estaba y ahora sí -> +1
-      expect(s.delta('a', servidorDiceQueSigue: false), -1);
-      expect(s.delta('b', servidorDiceQueSigue: false), 1);
-      // El detalle dice que lo sigue y sigue -> 0.
-      const t = SeguidosState(inicial: {}, actual: {'c'});
-      expect(t.delta('c', servidorDiceQueSigue: true), 0);
-      expect(t.delta('d', servidorDiceQueSigue: false), 0);
+    test('lo que cambió en la sesión manda, y el contador se ajusta respecto al del servidor', () {
+      const s = SeguidosState(cambios: {'a': false, 'b': true});
+      expect((s.sigue(seguido), s.sigue(otro)), (false, true));
+      expect((s.delta(seguido), s.delta(otro)), (-1, 1));
     });
   });
 }

@@ -153,8 +153,12 @@ class CobdRepoMusicos extends MusicianRepository {
   Future<bool> toggleFollow(String slug) async {
     if (errorSeguir != null) throw errorSeguir!;
     seguidos.add(slug);
-    return true;
+    // Como el servidor: alterna y responde cómo quedó
+    final antes = _sigueAhora[slug] ?? (siguiendo.contains(slug) || musicos.any((m) => m.slug == slug && m.isFollowing));
+    return _sigueAhora[slug] = !antes;
   }
+
+  final _sigueAhora = <String, bool>{};
 
   @override
   Future<MusicalWorkModel> addWork(
