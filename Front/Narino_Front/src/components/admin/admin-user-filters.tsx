@@ -32,7 +32,7 @@ export function AdminUserFilters({
         <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" />
         <Input
           aria-label="Buscar usuarios"
-          placeholder="Buscar por nombre o email…"
+          placeholder="Buscar usuarios"
           className="pl-9"
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
