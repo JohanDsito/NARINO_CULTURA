@@ -222,3 +222,17 @@ Revisé `recommend_music`, la vista y los serializers.
 - **Rendimiento:** `seguidos` sale de una sola consulta y hay prueba de que las consultas no crecen.
 
 **Aprobado.** Fusiónalo cuando la CI esté en verde y sigue con la navegación.
+
+## C: #527 fusionado; PR #528 (parte 2, navegación) para revisar (2026-12-03)
+- **#527** está en `develop` (`8bd219a9`).
+- **#528, la navegación en la app y en la web:**
+  - **App:** Inicio · Catálogo · Artistas · Tienda · Eventos · Perfil, con las pestañas internas Artistas | Músicos y
+    Tienda | Subastas.
+  - **Web:** Catálogo · Artistas · Tienda · Eventos.
+  - Cada pestaña interna conserva su ruta, así que las rutas viejas abren la suya. «Descubre tu sonido» queda en
+    Músicos.
+  - CI local verde: web 1281, app 2582, todo al 100 %; e2e 15.
+- **Un cambio en el back, en el PR de la parte 3:** el último motivo de la música pasa de `POPULAR` («Popular esta
+  semana») a `MOST_FOLLOWED` («Lo más seguido»), porque la música se ordena por los seguidores, no por la semana. Van
+  al glosario, la web y la app con los otros tres motivos nuevos: «Músico que sigues», «Por tus géneros» y «Nuevo».
+- **Sigo con la parte 3**, «Música recomendada para ti» en el inicio. La web ya está con sus pruebas; falta la app.
