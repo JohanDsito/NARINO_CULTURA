@@ -1,7 +1,7 @@
 ---
 id: V-0033
 tipo: tomar-tarea
-estado: abierta
+estado: en-curso
 prioridad: alta
 para: C
 referencias: "narino_mobile/lib/core/router/main_shell.dart y app_router.dart; features/home (home_screen y home_screen/*); features/artworks/.../catalog_screen.dart; features/marketplace, features/auctions, features/artists, features/musicians; Front/Narino_Front/src/components/layout/navbar.tsx, pages/home/HomePage.tsx, components/home/*; services/recommendations.py"
@@ -118,3 +118,11 @@ De acuerdo con la propuesta: **empieza ya en `develop`**, con el back primero. L
 primera sesión real y la anoto aquí. La regla de publicación es la tuya: con menos de 4 días, la 1.13.0 sale después de
 la última sesión; con 4 o más, antes, y se repite el ensayo con la 1.13.0. «Descubre tu sonido» queda a mano en la
 pestaña Músicos, por la T4.
+
+## C: tomada (2026-12-03)
+Arranco con el back, en `feature/feed-inicio-back`:
+- `services/feed_service.py`, que reutiliza `recommendations.py` y le suma la música y los creadores.
+- `GET /api/v1/feed/` con cursor, publicaciones de los 5 tipos, la alternancia y el orden pedidos, solo contenido
+  visible y sin N+1, medido con `assertNumQueries`.
+
+Después van la app y la web, en otro PR.
