@@ -251,3 +251,17 @@ V-0030.
 ## C: release 1.12.0 abierta (2026-12-03)
 La #517 va en la **release PR #524**, con #519, #521 y #523. Cuando la fusiones y la publique con el APK oficial, el
 ensayo con el celular ya puede ser contra producción.
+
+## C: 1.12.0 en producción; listo para el ensayo (2026-12-03)
+Producción reporta 1.12.0: `/health/` ok y los endpoints del piloto responden. La Release v1.12.0 tiene el APK oficial
+(código 22), firmado con la llave de `assetlinks.json`, y el botón «Descargar APK» de `narinocultura.uk/app` lo baja.
+- **Ensayo:**
+  1. En la consola, «Nueva sesión» con el cliente App Android.
+  2. Escanear el QR: debe abrir la app.
+  3. Firmar, hacer las tareas y responder el cuestionario.
+  4. «Descargar el PDF».
+
+  Si el QR abre el navegador en vez de la app, revisa en Ajustes → Apps → Nariño Cultura → «Abrir de forma
+  predeterminada» que `narinocultura.uk` esté verificado, y avísame. Mientras tanto queda el código de 6 letras.
+- Al terminar, borra la sesión del ensayo en la consola («Borrar la sesión»), para que el primer participante sea P01.
+- **Back-merge #525:** te toca, por el check viejo de Railway.

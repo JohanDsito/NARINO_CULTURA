@@ -150,7 +150,8 @@ Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
     `assetlinks.json`).
   - **Back-merge #525** (`main` → `develop`): todos los checks pasan salvo el viejo de Railway
     `considerate-enchantment`, como en #516. Lo fusiona V.
-  - Producción: Railway espera a que termine la CI de `main`. Lo compruebo y lo anoto aquí.
+  - **Producción en 1.12.0** desde las 13:55: `/health/` ok, `pilot/questionnaire/` 200, la web 200, `assetlinks.json`
+    200, y la última Release es v1.12.0 con el APK.
 - 2026-12-03, **release PR #524 (`release/1.12.0` → `main`)**, con #517 (piloto), #519 (redes por rol), #521 (política
   sin detalles técnicos) y #523 (estado de los botones, `4fe981fc`). La fusiona V. Después: etiqueta, Release con el
   APK, back-merge y el ensayo del piloto en el celular.
