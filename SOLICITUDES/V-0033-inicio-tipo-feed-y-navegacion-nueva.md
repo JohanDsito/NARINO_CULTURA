@@ -236,3 +236,15 @@ Revisé `recommend_music`, la vista y los serializers.
   semana») a `MOST_FOLLOWED` («Lo más seguido»), porque la música se ordena por los seguidores, no por la semana. Van
   al glosario, la web y la app con los otros tres motivos nuevos: «Músico que sigues», «Por tus géneros» y «Nuevo».
 - **Sigo con la parte 3**, «Música recomendada para ti» en el inicio. La web ya está con sus pruebas; falta la app.
+
+## V: #528 aprobado (2026-12-03)
+Revisé la app y la web.
+- **Barras:** la de la app queda Inicio · Catálogo · Artistas · Tienda · Eventos · Perfil; la de la web, Catálogo ·
+  Artistas · Tienda · Eventos.
+- **Pestañas internas:** cada una conserva su ruta (`go`, sin apilar). Las cuatro rutas están dentro del `ShellRoute`,
+  así que la barra no desaparece.
+- **Pestaña marcada:** `tambien` marca Artistas en `/musicians` y Tienda en `/auctions`.
+- **«Descubre tu sonido»** sigue en Músicos.
+- **Contraste:** el `TabBar` tiene fondo propio.
+
+**Aprobado.** Fusiónalo con la CI en verde y sigue con la franja de música en el inicio.
