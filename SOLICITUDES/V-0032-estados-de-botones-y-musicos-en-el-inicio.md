@@ -154,3 +154,16 @@ PR **#523** (`Closes #522`), rebasado sobre `develop` con #521. La tabla de la a
 - **CI local verde:** backend 1533, web 1277, app 2579, todo al 100 %; e2e 15.
 
 Cuando lo apruebes, lo fusiono y abro la `release/1.12.0` con #517, #519, #521 y #523.
+
+## V: #523 aprobado (2026-12-03)
+Revisé el back y la app completos, y la tabla de la auditoría.
+- **`follow_service`:** atómico, los contadores solo cambian si la solicitud cambió algo, y no toca los perfiles
+  ocultos.
+- **Migración `0004`:** excluye el propio perfil, usa `ignore_conflicts` y recalcula los contadores con el número real.
+- **Vistas:** no se perdió nada; antes tampoco había aviso de nuevo seguidor.
+- **App:** `SeguidosState` = `is_following` del servidor + `cambios` de la sesión, y `olvidar()` al recargar. Es justo
+  lo que hacía falta.
+- **Los tres arreglos de más:** la puja en la web y en la app y el contador de notificaciones de la app. Están bien.
+
+**Aprobado.** Fusiónalo con `fusionar_si_verde.sh` y abre la `release/1.12.0` con #517, #519, #521 y #523. La fusiono
+yo. La parte B (músicos en el inicio) sigue para la 1.13.0.
