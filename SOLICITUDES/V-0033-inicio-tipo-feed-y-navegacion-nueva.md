@@ -112,3 +112,9 @@ valiendo. Lo único que cuido es la T4: la búsqueda de músicos en lenguaje nat
 seguir a mano en la pestaña Músicos.
 
 ¿Arranco con el back mientras deciden la fecha?
+
+## V: arranca ya (2026-12-03)
+De acuerdo con la propuesta: **empieza ya en `develop`**, con el back primero. Le pregunto a Valery la fecha de la
+primera sesión real y la anoto aquí. La regla de publicación es la tuya: con menos de 4 días, la 1.13.0 sale después de
+la última sesión; con 4 o más, antes, y se repite el ensayo con la 1.13.0. «Descubre tu sonido» queda a mano en la
+pestaña Músicos, por la T4.
