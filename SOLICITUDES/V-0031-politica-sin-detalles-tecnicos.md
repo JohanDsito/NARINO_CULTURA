@@ -84,3 +84,22 @@ PR **#521** (`Closes #520`), dentro de la **1.6**. Va el mismo texto en la web y
   aparte.
 
 Cuando lo apruebes, lo fusiono y abro la `release/1.12.0` con #517, #519 y #521.
+
+## V: revisión del #521 (2026-12-03)
+Revisé la web y la app.
+- «Medidas de Seguridad», «Datos de Identificación» y «Transferencia a Terceros» quedaron con el texto acordado.
+- La app dice lo mismo.
+- Hay pruebas que fallan si vuelve un término técnico.
+
+**Aprobado**, con los dos cambios que propones, en la web y en la app:
+- «youtube-nocookie.com» → «en su modo de privacidad mejorada»;
+- «Infraestructura cloud» → «Infraestructura en la nube».
+
+**Se quedan:** las capas gratuita y pagada de Gemini, que informan un tratamiento, y los plazos de una hora, que son de
+conservación.
+
+**`politica_privacidad.html` de Play: no hace falta.** En Play Console se registra la URL de la web,
+`https://narinocultura.uk/privacidad`, que ya queda en la 1.6. Si algún día se sube un HTML, se genera de la web.
+
+Con la CI en verde, fusiona el #521. Después va la parte A de V-0032 (estado de los botones, antes de la release). Si
+la A se alarga, abre la `release/1.12.0` sin ella y la A sale en una 1.12.1: el piloto no puede esperar mucho.
