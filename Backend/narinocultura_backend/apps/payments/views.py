@@ -132,17 +132,20 @@ class AdminPayoutsAPIView(APIView):
     def get(self, request):
         payouts = _payouts()
         status_filter = request.query_params.get("status", "")
-        if status_filter:
-            if status_filter not in Payout.Status.values:
-                raise ValidationError({"status": "Usa PENDIENTE, PAGADA o ANULADA."})
-            payouts = payouts.filter(status=status_filter)
+        if status_filter and status_filter not in Payout.Status.values:
+            raise ValidationError({"status": "Usa PENDIENTE, PAGADA o ANULADA."})
         artist = request.query_params.get("artist", "")
         if artist:
             try:
                 payouts = payouts.filter(artist_id=uuid.UUID(artist))
             except ValueError:
                 raise ValidationError({"artist": "No es un id de usuario válido."}) from None
-        return Response({**_payout_totals(payouts), "results": AdminPayoutSerializer(payouts, many=True).data})
+        # Los totales («Por pagar» y «Pagado») no dependen de la pestaña de estado: con el filtro aplicado antes,
+        # «Pendientes» siempre decía «Pagado: $0» y «Pagadas», «Por pagar: $0». Sí respetan el filtro por artista.
+        totals = _payout_totals(payouts)
+        if status_filter:
+            payouts = payouts.filter(status=status_filter)
+        return Response({**totals, "results": AdminPayoutSerializer(payouts, many=True).data})
 
 
 class AdminMarkPayoutPaidAPIView(APIView):
