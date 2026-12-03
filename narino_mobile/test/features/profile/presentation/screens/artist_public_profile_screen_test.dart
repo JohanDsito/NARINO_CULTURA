@@ -265,6 +265,14 @@ void main() {
       expect(find.text('Editar perfil'), findsNothing);
     });
 
+    testWidgets('V-0035: el administrador no sigue a nadie: sin botón y sin pedir su lista de seguidos',
+        (tester) async {
+      await abrir(tester, rol: 'admin');
+
+      expect(find.text('Seguir'), findsNothing);
+      verifyNever(() => repo.getMyFollowing());
+    });
+
     testWidgets('con sesión toca seguir: llama al servidor y suma un seguidor',
         (tester) async {
       when(() => repo.followArtist(any())).thenAnswer((_) async => _perfil());

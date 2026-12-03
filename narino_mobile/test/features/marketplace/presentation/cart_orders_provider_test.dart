@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:narino_cultura/core/providers/user_role_provider.dart';
 import 'package:narino_cultura/features/marketplace/data/marketplace_repository.dart';
 import 'package:narino_cultura/features/marketplace/domain/marketplace_state.dart';
 import 'package:narino_cultura/features/marketplace/presentation/providers/cart_provider.dart';
@@ -18,6 +19,31 @@ void main() {
   group('CartNotifier', () {
     late CartNotifier cart;
     setUp(() => cart = CartNotifier(repo));
+
+    test('V-0035: para el administrador el carrito no se pide al servidor', () async {
+      final c = ProviderContainer(overrides: [
+        marketplaceRepositoryProvider.overrideWithValue(repo),
+        currentUserRoleProvider.overrideWith((ref) async => 'admin'),
+      ]);
+      addTearDown(c.dispose);
+      await c.read(currentUserRoleProvider.future);
+      await c.read(cartProvider.notifier).loadCart();
+      verifyNever(() => repo.getCart());
+      expect(c.read(cartProvider).status, MarketplaceStatus.success);
+      expect(c.read(cartProvider).items, isEmpty);
+    });
+
+    test('con otro rol sí se pide', () async {
+      when(() => repo.getCart()).thenAnswer((_) async => []);
+      final c = ProviderContainer(overrides: [
+        marketplaceRepositoryProvider.overrideWithValue(repo),
+        currentUserRoleProvider.overrideWith((ref) async => 'comprador'),
+      ]);
+      addTearDown(c.dispose);
+      await c.read(currentUserRoleProvider.future);
+      await c.read(cartProvider.notifier).loadCart();
+      verify(() => repo.getCart()).called(1);
+    });
 
     test('arranca vacío y sin cargar', () {
       expect(cart.state.status, MarketplaceStatus.initial);

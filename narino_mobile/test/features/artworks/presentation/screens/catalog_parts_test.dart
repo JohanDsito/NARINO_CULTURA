@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:narino_cultura/core/providers/user_role_provider.dart';
 import 'package:narino_cultura/features/artworks/domain/artwork_model.dart';
 import 'package:narino_cultura/features/artworks/domain/artwork_state.dart';
 import 'package:narino_cultura/features/artworks/presentation/providers/artwork_provider.dart';
@@ -390,6 +391,18 @@ void main() {
           Scaffold(body: ArtworkFavoriteButton(artwork: a)),
           overrides: [favoritesProvider.overrideWith((_) => n)],
         );
+
+    testWidgets('V-0035: el administrador no ve el corazón', (tester) async {
+      await tester.pumpWidget(covbApp(
+        Scaffold(body: ArtworkFavoriteButton(artwork: testArtwork(id: '9'))),
+        overrides: [
+          favoritesProvider.overrideWith((_) => CovbFavoritesNotifier()),
+          currentUserRoleProvider.overrideWith((ref) async => 'admin'),
+        ],
+      ));
+      await tester.pump();
+      expect(find.byIcon(Icons.favorite_border_rounded), findsNothing);
+    });
 
     testWidgets('no favorita: corazón vacío y etiqueta Agregar',
         (tester) async {

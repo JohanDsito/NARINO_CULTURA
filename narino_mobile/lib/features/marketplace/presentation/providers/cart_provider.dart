@@ -3,21 +3,34 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/marketplace_repository.dart';
 import '../../domain/marketplace_state.dart';
 import '../../../../core/providers/sin_estado_tras_desechar.dart';
+import '../../../../core/providers/user_role_provider.dart';
 
 final marketplaceRepositoryProvider =
     Provider<MarketplaceRepository>((ref) => MarketplaceRepository());
 
 final cartProvider = StateNotifierProvider<CartNotifier, CartState>(
-  (ref) => CartNotifier(ref.read(marketplaceRepositoryProvider)),
+  (ref) => CartNotifier(
+    ref.read(marketplaceRepositoryProvider),
+    esAdmin: () => ref.read(currentUserRoleProvider).valueOrNull == 'admin',
+  ),
 );
 
 class CartNotifier extends StateNotifier<CartState>
     with SinEstadoTrasDesechar<CartState> {
-  CartNotifier(this._repo) : super(const CartState());
+  CartNotifier(this._repo, {bool Function()? esAdmin})
+      : _esAdmin = esAdmin ?? (() => false),
+        super(const CartState());
 
   final MarketplaceRepository _repo;
 
+  /// V-0035: el administrador no compra; su carrito no se pide al servidor.
+  final bool Function() _esAdmin;
+
   Future<void> loadCart() async {
+    if (_esAdmin()) {
+      state = state.copyWith(status: MarketplaceStatus.success, items: const []);
+      return;
+    }
     state = state.copyWith(status: MarketplaceStatus.loading, clearError: true);
     try {
       // Se espera ANTES de leer `state`: durante la carga pueden haber

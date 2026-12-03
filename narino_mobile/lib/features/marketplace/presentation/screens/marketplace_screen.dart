@@ -81,12 +81,14 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen> {
           ],
         ),
         actions: [
-          NcIconButton(
-            icon: Icons.favorite_border_rounded,
-            tooltip: 'Favoritos',
-            onPressed: () => context.push('/marketplace/favorites'),
-          ),
-          if (role != null)
+          // V-0035: el administrador modera la tienda; no compra ni guarda favoritos
+          if (role != 'admin')
+            NcIconButton(
+              icon: Icons.favorite_border_rounded,
+              tooltip: 'Favoritos',
+              onPressed: () => context.push('/marketplace/favorites'),
+            ),
+          if (role != null && role != 'admin')
             NcIconButton(
               icon: Icons.shopping_bag_outlined,
               tooltip: 'Carrito',
@@ -107,9 +109,10 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 slivers: [
                   const SliverToBoxAdapter(child: SizedBox(height: 16)),
-                  SliverToBoxAdapter(
-                    child: TiendaBanner(esArtista: role == 'artista'),
-                  ),
+                  if (role != 'admin')
+                    SliverToBoxAdapter(
+                      child: TiendaBanner(esArtista: role == 'artista'),
+                    ),
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),

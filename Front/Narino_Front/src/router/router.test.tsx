@@ -81,7 +81,8 @@ vi.mock('@/components/layout/app-layout', async () => {
   return { AppLayout: () => <Outlet /> }
 })
 
-type Access = 'none' | 'any' | 'artist' | 'admin'
+// usa: quien usa la plataforma (todos menos el administrador, V-0035)
+type Access = 'none' | 'any' | 'usa' | 'artist' | 'admin'
 
 // [url, página que debe abrir, quién puede entrar]
 const ROUTES: [string, string, Access][] = [
@@ -108,19 +109,19 @@ const ROUTES: [string, string, Access][] = [
   ['/auctions/7', 'AuctionRoomPage', 'none'],
   ['/auctions/new', 'AuctionFormPage', 'artist'],
   ['/auctions/7/edit', 'AuctionFormPage', 'artist'],
-  ['/auctions/history', 'AuctionHistoryPage', 'any'],
+  ['/auctions/history', 'AuctionHistoryPage', 'usa'],
   ['/events', 'EventsPage', 'none'],
   ['/events/7', 'EventDetailPage', 'none'],
-  ['/checkout', 'CheckoutPage', 'any'],
-  ['/orders', 'OrdersPage', 'any'],
-  ['/orders/a1b2c3d4-0000-0000-0000-000000000000', 'OrderDetailPage', 'any'],
-  ['/favorites', 'FavoritesPage', 'any'],
+  ['/checkout', 'CheckoutPage', 'usa'],
+  ['/orders', 'OrdersPage', 'usa'],
+  ['/orders/a1b2c3d4-0000-0000-0000-000000000000', 'OrderDetailPage', 'usa'],
+  ['/favorites', 'FavoritesPage', 'usa'],
   ['/notifications', 'NotificationsPage', 'any'],
   ['/profile', 'UserProfilePage', 'any'],
-  ['/payment/success', 'PaymentSuccessPage', 'any'],
-  ['/payment/pending', 'PaymentPendingPage', 'any'],
-  ['/payment/pending/a1b2c3d4-0000-0000-0000-000000000000?id=01-1531231271-19365', 'PaymentPendingPage', 'any'],
-  ['/payment/declined', 'PaymentDeclinedPage', 'any'],
+  ['/payment/success', 'PaymentSuccessPage', 'usa'],
+  ['/payment/pending', 'PaymentPendingPage', 'usa'],
+  ['/payment/pending/a1b2c3d4-0000-0000-0000-000000000000?id=01-1531231271-19365', 'PaymentPendingPage', 'usa'],
+  ['/payment/declined', 'PaymentDeclinedPage', 'usa'],
   ['/dashboard', 'ArtistRoleSelectPage', 'artist'],
   ['/dashboard/profile', 'ArtistDashboardPage', 'artist'],
   ['/dashboard/portfolio', 'ArtistPortfolioPage', 'artist'],
@@ -171,7 +172,7 @@ describe('router', () => {
     expect(await screen.findByText(`pagina:${page}`)).toBeInTheDocument()
   })
 
-  it.each(ROUTES.filter(([, , access]) => access === 'any' || access === 'artist'))(
+  it.each(ROUTES.filter(([, , access]) => access === 'any' || access === 'usa' || access === 'artist'))(
     '%s abre %s para una artista con sesión',
     async (url, page) => {
       signIn('artist')
@@ -188,6 +189,13 @@ describe('router', () => {
       expect(await screen.findByText(`pagina:${page}`)).toBeInTheDocument()
     },
   )
+
+  // V-0035: comprar, pujar y guardar favoritos son de quien usa la plataforma; el administrador modera
+  it.each(ROUTES.filter(([, , access]) => access === 'usa'))('%s no abre para un administrador: lo lleva al inicio', async (url) => {
+    signIn('admin')
+    renderAt(url)
+    expect(await screen.findByText('pagina:HomePage')).toBeInTheDocument()
+  })
 
   it.each(ROUTES.filter(([, , access]) => access !== 'none'))('%s sin sesión lleva al login', async (url) => {
     renderAt(url)

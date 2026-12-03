@@ -119,11 +119,13 @@ class ProfileSummaryCard extends StatelessWidget {
                     ? () => context.push('/profile/my-artworks')
                     : null,
               ),
-              ProfileStat(
-                valor: '$favs',
-                label: 'Favoritos',
-                onTap: () => context.push('/marketplace/favorites'),
-              ),
+              // V-0035: el administrador no guarda favoritos
+              if (role != 'admin')
+                ProfileStat(
+                  valor: '$favs',
+                  label: 'Favoritos',
+                  onTap: () => context.push('/marketplace/favorites'),
+                ),
             ],
           ),
           const SizedBox(height: 18),

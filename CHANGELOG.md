@@ -29,6 +29,11 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
       los enlaces (`website_url`, `instagram_url`, `facebook_url`, `tiktok_url`, `youtube_url`) ni los `*_handle`.
     - En su lugar traen `contact`, que viene en `null` si la persona no publicó nada.
     - Un cliente viejo que todavía mande esos campos recibe 200, y los campos se ignoran.
+- **El administrador modera y no usa la tienda (V-0035).**
+  - **Lo que ya no ve:** ni el carrito, ni los favoritos, ni «Mis compras», «Agregar al carrito», «Pujar» o «Seguir», en la web y en la app. Sigue moderando: obras, subastas, eventos, pagos a artistas y el detalle de cualquier orden para dar soporte.
+  - **El back lo respalda:** el carrito, los favoritos, el checkout, «Mis compras», rechazar una oferta, iniciar un pago, pujar y seguir le responden 403 con «El administrador modera la plataforma: no compra, no puja, no sigue ni guarda favoritos.»
+  - **Por la URL:** en la web, quien entra a una página que su rol no tiene recibe «Esa página no está disponible para tu cuenta.» y vuelve al inicio. Antes lo llevaba al inicio sin decirle nada.
+
 ### Correcciones
 
 - **El único administrador ya no puede eliminar su cuenta (V-0035).** «Eliminar cuenta» responde 409 con «Eres el único administrador: crea otro antes de eliminar tu cuenta.», en la web y en la app, para que la plataforma no se quede sin quien modere. Quitarle el rol o suspenderlo desde el panel ya estaba impedido (#210).

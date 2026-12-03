@@ -21,10 +21,13 @@ import { TelefonoPublico } from '@/components/profile/telefono-publico'
 import { conSeguimiento, refrescarSeguimientos } from '@/utils/seguimientos'
 import { youtubeId } from '@/utils/youtube'
 import { FotoAmpliable } from '@/components/ui/foto-ampliable'
+import { useEsAdmin } from '@/hooks/useEsAdmin'
 
 export default function MusicianProfilePage() {
   const { slug } = useParams<{ slug: string }>()
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  // V-0035: el administrador no sigue a nadie
+  const esAdmin = useEsAdmin()
   const queryClient = useQueryClient()
   const countView = useWorkViewCounter()
 
@@ -179,7 +182,7 @@ export default function MusicianProfilePage() {
             <SocialLinks links={socialLinks} />
 
             {/* Actions */}
-            {isAuthenticated && (
+            {isAuthenticated && !esAdmin && (
               <Button
                 variant={isFollowing ? 'secondary' : 'primary'}
                 onClick={() => followMutation.mutate(slug!)}

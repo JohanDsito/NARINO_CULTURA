@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { addFavorite, getFavorites, removeFavorite, type FavoriteItem } from '@/api/marketplace.api'
 import { useAuthStore } from '@/store/authStore'
 import { getApiErrorMessage } from '@/utils/apiError'
+import { useEsAdmin } from '@/hooks/useEsAdmin'
 
 export const FAVORITES_KEY = ['favorites'] as const
 
@@ -19,12 +20,14 @@ interface ToggleVars {
  */
 export function useFavorites() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  const esAdmin = useEsAdmin()
   const queryClient = useQueryClient()
 
   const query = useQuery({
     queryKey: FAVORITES_KEY,
     queryFn: () => getFavorites(),
-    enabled: isAuthenticated,
+    // V-0035: el administrador no guarda favoritos
+    enabled: isAuthenticated && !esAdmin,
     staleTime: 60 * 1000,
   })
   const favorites = useMemo(() => (isAuthenticated ? (query.data ?? []) : []), [isAuthenticated, query.data])

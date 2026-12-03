@@ -163,6 +163,15 @@ describe('syncCartToServer', () => {
     expect(useCartStore.getState().items).toEqual([])
   })
 
+  it('V-0035: para el administrador descarta el carrito local sin mandarlo al servidor', async () => {
+    useAuthStore.setState({ user: { id: 'a', role: 'admin' } as never })
+    useCartStore.setState({ items: [{ ...ITEM, quantity: 1 }] })
+    await syncCartToServer()
+    expect(addCartItem).not.toHaveBeenCalled()
+    expect(useCartStore.getState().items).toEqual([])
+    useAuthStore.setState({ user: null })
+  })
+
   it('si todas fallan conserva el carrito local', async () => {
     useCartStore.setState({ items: [{ ...ITEM, quantity: 1 }] })
     vi.mocked(addCartItem).mockRejectedValue(new Error('x'))

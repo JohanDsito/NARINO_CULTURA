@@ -20,12 +20,14 @@ from apps.payments.serializers import (
 )
 from services.payment_service import PaymentService
 from services.payout_service import PayoutService
-from utils.permissions import IsAdmin, IsArtist
+from utils.permissions import IsAdmin, IsArtist, NotAdmin
 
 logger = logging.getLogger("apps.payments")
 
 
 class InitiatePaymentAPIView(APIView):
+    permission_classes = [NotAdmin]
+
     def post(self, request):
         serializer = PaymentInitiateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
