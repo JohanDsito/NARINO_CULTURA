@@ -46,7 +46,9 @@ void main() {
   });
 
   Future<void> abrir(WidgetTester tester) async {
-    await pumpProfileRouted(tester, const PrivacyPolicyScreen(),
+    // Construida al correr la prueba, no como constante: así el constructor se ejecuta siempre (con `const` lo evalúa
+    // el compilador, y la suite completa a veces no lo registra en la cobertura)
+    await pumpProfileRouted(tester, PrivacyPolicyScreen(key: UniqueKey()),
         size: const Size(800, 6000));
     await tester.pumpAndSettle();
   }
@@ -120,6 +122,21 @@ void main() {
     }
   });
 
+  test('#520: no expone detalles técnicos de la configuración (algoritmos, framework, protocolos ni cifras de límites)',
+      () {
+    const carpeta = 'lib/features/profile/presentation/screens';
+    final fuentes = [
+      File('$carpeta/privacy_policy_screen.dart'),
+      ...Directory('$carpeta/privacy_policy_screen').listSync().whereType<File>(),
+    ];
+    final texto = fuentes.map((f) => f.readAsStringSync()).join('\n');
+    for (final termino in ['JWT', 'HS256', 'Argon2', 'ORM', 'Django', 'SMTP', 'HTTPS', 'TLS', 'SQL']) {
+      expect(RegExp('\\b$termino\\b').hasMatch(texto), isFalse, reason: termino);
+    }
+    expect(RegExp('intentos por (minuto|hora)|solicitudes por hora|el acceso dura').hasMatch(texto), isFalse);
+    expect(texto, contains('Tu contraseña se guarda protegida de forma irreversible'));
+  });
+
   testWidgets('derechos y canales vienen abiertos', (tester) async {
     await abrir(tester);
 
@@ -156,7 +173,7 @@ void main() {
       'Autorización para el Tratamiento': 'casilla obligatoria',
       'Datos Recolectados y Finalidades': 'Datos de Navegación',
       'Tiempo de Conservación': 'Datos de cuenta activa',
-      'Medidas de Seguridad': 'Argon2',
+      'Medidas de Seguridad': 'nadie, ni siquiera el equipo de la Plataforma',
       'Transferencia a Terceros': 'Google Gemini',
       'Eliminación de la Cuenta': 'Zona de peligro',
       'Contacto': 'Correo de privacidad',
@@ -207,7 +224,7 @@ void main() {
     expect(find.textContaining('Cloudinary'), findsOneWidget);
     expect(find.textContaining('Mapa de eventos en la app (OpenStreetMap)'),
         findsOneWidget);
-    expect(find.textContaining('youtube-nocookie.com'), findsOneWidget);
+    expect(find.textContaining('en su modo de privacidad mejorada'), findsOneWidget);
     expect(find.textContaining('Tipografía de la app (Google Fonts)'),
         findsOneWidget);
     expect(find.textContaining('afiches de eventos'), findsOneWidget);

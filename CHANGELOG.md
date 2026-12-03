@@ -13,6 +13,7 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
   - `PATCH /users/me/` responde 400 si esos roles mandan un enlace con valor o el interruptor encendido. Lo vacío se acepta.
   - Una migración de datos borra los enlaces y apaga el interruptor de las cuentas de comprador y administrador. Pasar a una cuenta a uno de esos roles también los borra.
   - La política de privacidad pasa a la versión 1.6.
+- **La política de privacidad, sin detalles técnicos de la configuración (#520).** «Medidas de Seguridad» lo dice en lenguaje llano: la contraseña protegida, la información cifrada, la sesión que vence, el acceso por rol, el límite de intentos y los datos de pago ocultos en parte. Ya no nombra algoritmos, duraciones, el framework ni cifras de límites, que no le dicen nada a quien la lee y le ahorran trabajo a un atacante. Los proveedores siguen nombrados (Ley 1581), sin detalles técnicos. Va dentro de la versión 1.6. Una prueba en la web y otra en la app fallan si vuelven esos términos.
 
 ## [1.11.0] — 2026-12-03
 

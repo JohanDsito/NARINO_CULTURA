@@ -78,7 +78,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
               PolicyBullet(
                   'Correo electrónico: gestión de cuenta y notificaciones.'),
               PolicyBullet(
-                  'Contraseña almacenada como hash con Argon2: autenticación segura; no se guarda en texto plano.'),
+                  'Contraseña: para que solo tú entres a tu cuenta. Se guarda protegida y nadie puede verla.'),
               PolicyBullet(
                   'Teléfono (opcional): contacto en transacciones. Si eres gestor cultural o artista, solo se muestra en público si enciendes «Mostrar mi contacto y mis enlaces en público»; si eres comprador o administrador, no se muestra en público.'),
               PolicyBullet(
@@ -135,16 +135,16 @@ class PrivacyPolicyScreen extends StatelessWidget {
             titulo: 'Medidas de Seguridad',
             children: [
               PolicyBullet(
-                  'Autenticación con tokens JWT firmados (HS256): el acceso dura 30 minutos y la sesión se renueva hasta por 7 días.'),
+                  'Tu contraseña se guarda protegida de forma irreversible: nadie, ni siquiera el equipo de la Plataforma, puede verla.'),
               PolicyBullet(
-                  'Contraseñas almacenadas con Argon2 (nunca en texto plano).'),
-              PolicyBullet('Comunicaciones cifradas mediante HTTPS/TLS.'),
+                  'La información viaja cifrada entre tu dispositivo y la Plataforma.'),
+              PolicyBullet('Tu sesión vence sola después de un tiempo y hay que volver a iniciarla.'),
               PolicyBullet(
-                  'Control de acceso por roles (artista, comprador, gestor, administrador).'),
+                  'Cada persona solo puede ver y hacer lo que le corresponde a su rol (artista, comprador, gestor cultural o administrador).'),
               PolicyBullet(
-                  'Protección contra inyección SQL mediante ORM de Django.'),
+                  'Limitamos los intentos de inicio de sesión, de registro y de recuperación de contraseña para impedir que alguien adivine tu contraseña.'),
               PolicyBullet(
-                  'Límite de 5 intentos por minuto para iniciar sesión o registrarse, y de 3 solicitudes por hora para recuperar la contraseña.'),
+                  'Los datos de pago de los artistas solo los ven completos el propio artista y la administración; en los demás lugares aparecen ocultos en parte.'),
             ],
           ),
           const PolicySection(
@@ -156,19 +156,19 @@ class PrivacyPolicyScreen extends StatelessWidget {
               PolicyBullet(
                   'Entidad financiera de la transferencia (banco o Nequi): para pagarte lo que te corresponde de tus ventas, recibe el titular, el documento y la cuenta o el celular de destino.'),
               PolicyBullet(
-                  'Proveedor de correo (Resend, con respaldo por SMTP): envío de verificación, recuperación de contraseña y notificaciones. Recibe tu correo y tu nombre.'),
+                  'Proveedor de correo (Resend): envío de verificación, recuperación de contraseña y notificaciones. Recibe tu correo y tu nombre.'),
               PolicyBullet(
-                  'Infraestructura cloud (Railway): alojamiento con garantías de seguridad.'),
+                  'Infraestructura en la nube (Railway): alojamiento con garantías de seguridad.'),
               PolicyBullet(
                   'Almacenamiento de archivos (Cloudinary): fotos de perfil, imágenes de obras, afiches de eventos y archivos de músicos (foto, audio y miniaturas). Se borran de allí cuando se borra lo que los contiene.'),
               PolicyBullet(
-                  'En la web, los videos de músicos se muestran incrustados desde YouTube (youtube-nocookie.com); al cargarse, Google recibe la IP de tu dispositivo.'),
+                  'En la web, los videos de músicos se muestran incrustados desde YouTube, en su modo de privacidad mejorada; al cargarse, Google recibe la IP de tu dispositivo.'),
               PolicyBullet(
                   'Tipografía de la app (Google Fonts): la primera vez que se usa, la app descarga la fuente Inter de los servidores de Google Fonts, que reciben la dirección IP de tu dispositivo. No se les envía tu nombre ni tu correo.'),
               PolicyBullet(
                   'Mapa de eventos en la app (OpenStreetMap): al abrir el mapa de un evento, los mosaicos se piden a los servidores de OpenStreetMap, que reciben la dirección IP de tu dispositivo. No se les envía tu nombre ni tu correo.'),
               PolicyBullet(
-                  'Proveedores de IA (Groq y Google Gemini; el orden depende de la configuración del servicio): reciben, según la función, el texto que escribes al asistente y el contexto necesario para responder, los datos de la obra (título, técnica, materiales, dimensiones y descripción) al pedir una mejora, la búsqueda de músicos y el texto o la imagen de un afiche de evento. Las solicitudes se envían desde el servidor por HTTPS. La Plataforma no adjunta deliberadamente tu nombre, correo ni teléfono como campos de identificación para estas solicitudes; si los escribes en el texto o aparecen en un archivo enviado, también podrían transmitirse.'),
+                  'Proveedores de IA (Groq y Google Gemini): reciben, según la función, el texto que escribes al asistente y el contexto necesario para responder, los datos de la obra (título, técnica, materiales, dimensiones y descripción) al pedir una mejora, la búsqueda de músicos y el texto o la imagen de un afiche de evento. La Plataforma no adjunta deliberadamente tu nombre, correo ni teléfono como campos de identificación para estas solicitudes; si los escribes en el texto o aparecen en un archivo enviado, también podrían transmitirse.'),
               PolicyBullet(
                   'El contenido enviado se procesa bajo las condiciones del proveedor de IA y del plan configurado. Google informa que el contenido de la capa gratuita de Gemini API puede utilizarse para mejorar sus productos, mientras que en la capa pagada indica que no se utiliza con ese fin. La Plataforma no garantiza qué plan está activo en cada entorno. Evita incluir datos sensibles o información personal de terceros en las consultas y archivos enviados a funciones de IA.'),
               SizedBox(height: 8),

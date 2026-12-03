@@ -5,7 +5,7 @@ import { MemoryRouter, RouterProvider, createMemoryRouter } from 'react-router-d
 import { router } from '@/router'
 import { useAuthStore } from '@/store/authStore'
 import PrivacyPage from '@/pages/privacy/PrivacyPage'
-import { PRIVACY_EMAIL } from '@/pages/privacy/privacy-policy-content'
+import { PRIVACY_EMAIL, PRIVACY_HIGHLIGHTS, PRIVACY_SECTIONS } from '@/pages/privacy/privacy-policy-content'
 
 // Solo se aísla el marco de la aplicación (barra, pie): la página y la tabla de rutas son las reales.
 vi.mock('@/components/layout/app-layout', async () => {
@@ -64,6 +64,16 @@ describe('PrivacyPage', () => {
     const texto = screen.getByText(/el servidor no crea la cuenta si no recibe esa aceptación/)
     expect(texto).toHaveTextContent('la versión de la política que aceptaste y la fecha y hora de la aceptación')
     expect(texto).toHaveTextContent('no lo tienen')
+  })
+
+  it('#520: no expone detalles técnicos de la configuración (algoritmos, framework, protocolos ni cifras de límites)', () => {
+    const texto = JSON.stringify([PRIVACY_HIGHLIGHTS, PRIVACY_SECTIONS])
+    for (const termino of ['JWT', 'HS256', 'Argon2', 'ORM', 'Django', 'SMTP', 'HTTPS', 'TLS', 'SQL']) {
+      expect(texto, termino).not.toMatch(new RegExp(`\\b${termino}\\b`))
+    }
+    expect(texto).not.toMatch(/intentos por (minuto|hora)|solicitudes por hora|el acceso dura/)
+    renderPage()
+    expect(screen.getByText(/^Tu contraseña se guarda protegida de forma irreversible/)).toBeInTheDocument()
   })
 
   it('muestra la versión 1.6 y su fecha', () => {
@@ -169,7 +179,7 @@ describe('PrivacyPage', () => {
     expect(screen.getByText(/Proveedor de correo \(Resend/)).toBeInTheDocument()
     expect(screen.getByText(/Pasarela de pagos \(Wompi\)/)).toBeInTheDocument()
     expect(screen.getByText(/Mapa de eventos en la app \(OpenStreetMap\)/)).toHaveTextContent('dirección IP')
-    expect(screen.getByText(/los videos de músicos se muestran incrustados desde YouTube/)).toHaveTextContent('youtube-nocookie.com')
+    expect(screen.getByText(/los videos de músicos se muestran incrustados desde YouTube/)).toHaveTextContent('en su modo de privacidad mejorada')
     expect(screen.getByText(/Tipografía de la app \(Google Fonts\)/)).toHaveTextContent('dirección IP')
     expect(screen.getByText(/Almacenamiento de archivos \(Cloudinary\)/)).toHaveTextContent('afiches de eventos')
     expect(screen.getByText(/El contenido enviado se procesa bajo las condiciones del proveedor de IA/)).toHaveTextContent('capa gratuita de Gemini API')
