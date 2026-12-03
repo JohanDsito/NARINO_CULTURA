@@ -8,7 +8,7 @@ from django.utils.dateparse import parse_datetime
 from rest_framework.test import APITestCase
 
 from apps.artists.models import Follow
-from apps.pilot.models import ALFABETO_INGRESO, PilotSession, PilotTask
+from apps.pilot.models import ALFABETO_INGRESO, PilotResponse, PilotSession, PilotTask
 from services.pilot_guide_service import PilotGuide
 from tests.factories import AdminUserFactory, ArtistProfileFactory, UserFactory
 
@@ -25,7 +25,7 @@ class ConsolaTests(APITestCase):
         self.client.force_authenticate(self.admin)
 
     def crear(self, **datos):
-        return self.client.post(SESIONES, {"code": "p01", "profile": "Creador", "observer": " Johan ", **datos})
+        return self.client.post(SESIONES, {"profile": "Creador", **datos})
 
     def test_solo_la_administracion_maneja_las_sesiones(self):
         self.client.force_authenticate(UserFactory())
@@ -35,33 +35,34 @@ class ConsolaTests(APITestCase):
     def test_crea_la_sesion_con_su_codigo_de_ingreso_y_las_tareas_de_su_perfil(self):
         r = self.crear()
         self.assertEqual(r.status_code, 201, r.data)
-        self.assertEqual((r.data["code"], r.data["observer"], r.data["client"]), ("P01", "Johan", "App Android"))
+        # #515: el código es el siguiente libre y el observador, quien crea la sesión, con su nombre completo
+        nombre = f"{self.admin.first_name} {self.admin.last_name}".strip()
+        self.assertEqual((r.data["code"], r.data["observer"], r.data["client"]), ("P01", nombre, "App Android"))
         self.assertEqual(len(r.data["join_code"]), 6)
         self.assertTrue(set(r.data["join_code"]) <= set(ALFABETO_INGRESO))
-        self.assertEqual([t["id"] for t in r.data["tasks"]], ["T1", "T2", "T3", "T4", "T7"])
+        self.assertEqual([t["id"] for t in r.data["tasks"]], ["T1", "T2", "T3", "T4", "T7", "T8", "T9"])
+        self.assertEqual(
+            [t["block"] for t in r.data["tasks"]], ["Tareas"] * 5 + ["Datos de la cuenta"] * 2
+        )
         self.assertEqual(r.data["current"], "T1")
         self.assertIsNone(r.data["participant_email"])
         self.assertEqual(PilotSession.objects.get().created_by, self.admin)
 
-        comprador = self.crear(code="P02", profile="Comprador", client="Web")
-        self.assertEqual([t["id"] for t in comprador.data["tasks"]], ["T1", "T4", "T5", "T6"])
+        comprador = self.crear(profile="Comprador", client="Web")
+        self.assertEqual(comprador.data["code"], "P02")
+        self.assertEqual([t["id"] for t in comprador.data["tasks"]], ["T1", "T4", "T5", "T6", "T8"])
         self.assertEqual(str(PilotSession.objects.get(code="P02")), "P02")
         self.assertEqual(str(PilotTask.objects.get(session__code="P02", task="T5")), "P02 T5")
 
     def test_rechaza_datos_que_no_son_del_formato(self):
-        r = self.crear(code="Ana", profile="Otro", client="iPhone")
+        r = self.crear(profile="Otro", client="iPhone")
         self.assertEqual(r.status_code, 400)
-        self.assertEqual(r.data["code"], "Usa el código del participante: P01, P02…")
         self.assertEqual(r.data["profile"], "Elige el perfil del participante.")
         self.assertEqual(r.data["client"], "Elige App Android o Web.")
-
-        self.crear()
-        repetida = self.crear()
-        self.assertEqual(repetida.data["code"], "Ya hay una sesión con el código P01: bórrala para repetirla.")
-        self.assertEqual(PilotSession.objects.count(), 1)
+        self.assertFalse(PilotSession.objects.exists())
 
     def test_lista_ve_y_borra_las_sesiones_con_el_correo_de_la_cuenta_enlazada(self):
-        sesion = PilotGuide.create(code="P03", profile="Gestor", client="App Android", observer="", created_by=None)
+        sesion = PilotGuide.create(code="P03", profile="Gestor", client="App Android", created_by=None)
         participante = UserFactory(email="p03@correo.co")
         PilotGuide.link(sesion, participante)
 
@@ -77,20 +78,20 @@ class ConsolaTests(APITestCase):
         self.assertEqual(self.client.get(f"{SESIONES}{sesion.id}/").status_code, 404)
 
     def test_si_se_borra_la_cuenta_de_prueba_los_tiempos_se_quedan_con_el_codigo(self):
-        sesion = PilotGuide.create(code="P04", profile="Creador", client="Web", observer="", created_by=None)
+        sesion = PilotGuide.create(code="P04", profile="Creador", client="Web", created_by=None)
         participante = UserFactory()
         PilotGuide.link(sesion, participante)
         participante.delete()
         sesion.refresh_from_db()
         self.assertIsNone(sesion.participant)
-        self.assertEqual(sesion.tasks.count(), 5)
+        self.assertEqual(sesion.tasks.count(), 7)
 
 
 class ParticipanteTests(APITestCase):
     def setUp(self):
-        self.sesion = PilotGuide.create(
-            code="P01", profile="Creador", client="App Android", observer="", created_by=None
-        )
+        self.sesion = PilotGuide.create(code="P01", profile="Creador", client="App Android", created_by=None)
+        # Sin consentimiento no arranca la T1 (#515): estas pruebas parten de él firmado
+        PilotResponse.objects.create(session=self.sesion, consented_at=timezone.now())
         self.url = f"/api/v1/pilot/{self.sesion.join_code}/"
         self.usuario = UserFactory()
 
@@ -210,7 +211,8 @@ class ParticipanteTests(APITestCase):
         self.assertEqual(t2["detail"], "Perfil «Ana Barniz» guardado.")
 
     def test_la_t4_necesita_seguir_a_un_artista_y_la_busqueda_de_musicos(self):
-        sesion = PilotGuide.create(code="P05", profile="Comprador", client="App Android", observer="", created_by=None)
+        sesion = PilotGuide.create(code="P05", profile="Comprador", client="App Android", created_by=None)
+        PilotResponse.objects.create(session=sesion, consented_at=timezone.now())
         url = f"/api/v1/pilot/{sesion.join_code}/"
         PilotGuide.link(sesion, self.usuario)
         PilotTask.objects.filter(session=sesion, task="T1").update(started_at=hace(300), finished_at=hace(250))
@@ -228,7 +230,8 @@ class ParticipanteTests(APITestCase):
         self.assertEqual((t4["status"], t4["searched"]), ("terminada", True))
 
     def test_seguir_sin_buscar_no_termina_la_t4_y_buscar_en_otra_tarea_no_cuenta(self):
-        sesion = PilotGuide.create(code="P06", profile="Comprador", client="App Android", observer="", created_by=None)
+        sesion = PilotGuide.create(code="P06", profile="Comprador", client="App Android", created_by=None)
+        PilotResponse.objects.create(session=sesion, consented_at=timezone.now())
         url = f"/api/v1/pilot/{sesion.join_code}/"
         PilotGuide.link(sesion, self.usuario)
         self.client.post(f"{url}start/")
@@ -249,10 +252,10 @@ class ParticipanteTests(APITestCase):
         self.assertEqual(self.accion("link", 409)["detail"], "Esta prueba ya está enlazada a otra cuenta.")
 
     def test_al_terminar_todas_las_tareas_la_sesion_termina(self):
-        PilotTask.objects.filter(session=self.sesion).exclude(task="T7").update(
+        PilotTask.objects.filter(session=self.sesion).exclude(task="T9").update(
             started_at=hace(500), finished_at=hace(400)
         )
-        self.iniciada_hace("T7", 30)
+        self.iniciada_hace("T9", 30)
         datos = self.accion("give-up")
         self.assertIsNone(datos["current"])
         self.assertIsNotNone(datos["finished_at"])

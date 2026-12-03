@@ -12,7 +12,9 @@ from django.contrib.auth import get_user_model
 
 from utils.money import format_price
 
-TAREAS = ("T1", "T2", "T3", "T4", "T5", "T6", "T7")
+TAREAS = ("T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9")
+# Las redes de la cuenta que cuentan para la T8 (#515)
+REDES = ("website_url", "instagram_url", "facebook_url", "tiktok_url", "youtube_url")
 
 
 def _iso(moment):
@@ -44,12 +46,14 @@ class PilotService:
                 "T5": PilotService._t5(user, since),
                 "T6": PilotService._t6(user, since),
                 "T7": PilotService._t7(user, since),
+                "T8": PilotService._t8(user, since),
+                "T9": PilotService._t9(user, since),
             },
         }
 
     @staticmethod
     def task_evidence(task: str, user, since=None) -> dict:
-        """El criterio de una sola tarea (T1 a T7), como en `evidence_for`. Lo usa la prueba guiada al comprobar la
+        """El criterio de una sola tarea (T1 a T9), como en `evidence_for`. Lo usa la prueba guiada al comprobar la
         tarea en curso."""
         if task == "T1":
             return PilotService._t1(user)
@@ -152,3 +156,25 @@ class PilotService:
         if not con_afiche:
             return _tarea(False, evento.created_at, f"«{evento.title}» {estado}, sin afiche.")
         return _tarea(True, evento.created_at, f"«{evento.title}» {estado}, con su afiche.")
+
+    @staticmethod
+    def _t8(user, since):
+        """Al menos una red o la página web en la cuenta, publicadas, y guardadas desde el inicio de la tarea."""
+        redes = [campo for campo in REDES if getattr(user, campo)]
+        if not redes:
+            return _tarea(False, detail="La cuenta no tiene redes ni página web.")
+        if since and user.updated_at < since:
+            return _tarea(False, detail="La cuenta no cambió desde el inicio de la tarea.")
+        if not user.show_public_contact:
+            return _tarea(False, user.updated_at, f"Agregó {len(redes)} enlace(s), pero no los dejó visibles.")
+        return _tarea(True, user.updated_at, f"{len(redes)} enlace(s) visibles para el público.")
+
+    @staticmethod
+    def _t9(user, since):
+        """Datos de pago del perfil de artista, creados o actualizados desde el inicio de la tarea."""
+        from apps.artists.models import PayoutAccount
+
+        cuenta = _desde(PayoutAccount.objects.filter(artist__user=user), since, "updated_at").first()
+        if cuenta is None:
+            return _tarea(False, detail="No registró datos de pago en la sesión.")
+        return _tarea(True, cuenta.updated_at, f"Datos de pago guardados ({cuenta.get_method_display()}).")
