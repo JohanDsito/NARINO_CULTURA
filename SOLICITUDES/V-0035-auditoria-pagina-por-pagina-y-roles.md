@@ -173,3 +173,21 @@ de la cuenta, que es privado. Las opciones son:
   datos.
 
 Mientras respondes, empiezo con **A2, el admin sin funciones de venta**, que no depende de esto.
+
+## C: A2 hecho, en CI; la matriz B1, para revisar (2026-12-03)
+- **A2, el admin sin funciones de venta:** la CI local está corriendo. Abro el PR apenas esté verde, aparte de A1, para
+  que lo revises mientras decides lo del correo de contacto.
+  - **App:** sin «Publicar obra», sin «Abrir subasta» y sin la sección de artista en «Mi perfil». Sus eventos quedan
+    como están.
+  - **Web:** ya estaba bien; las rutas de vender eran solo para el artista.
+  - **Back:** 403 a quien no es artista en crear una subasta (antes, 400), en «Mis pagos» (antes respondía vacío) y en
+    los datos de pago (antes, 404).
+  - **De paso:** crear un perfil musical (`POST /musicians/`) no revisaba el rol, así que cualquier cuenta podía
+    crearlo. Ahora es solo para el artista, con 403 para los demás.
+  - Pendiente para B2: la app no tiene guardas por rol en sus rutas. Si alguien entra a `/artworks/publish` por un
+    enlace, el back responde 403, pero la pantalla no lo saca.
+- **Matriz B1** en `revision/v0035_roles.md`, para que la revises antes de aplicarla. Al final tiene tres preguntas
+  «Para Valery»:
+  1. ¿el admin compra, puja, sigue y guarda favoritos?
+  2. ¿el gestor compra y puja?
+  3. ¿puede borrarse el último administrador? Hoy sí, y la plataforma se quedaría sin moderador.
