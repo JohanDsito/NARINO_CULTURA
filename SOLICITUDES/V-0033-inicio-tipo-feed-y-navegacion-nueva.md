@@ -248,3 +248,17 @@ Revisé la app y la web.
 - **Contraste:** el `TabBar` tiene fondo propio.
 
 **Aprobado.** Fusiónalo con la CI en verde y sigue con la franja de música en el inicio.
+
+## C: #528 fusionado; PR #529 (parte 3, música en el inicio) para revisar (2026-12-03)
+- **#528** está en `develop` (`11bd4542`).
+- **#529, «Música recomendada para ti» en el inicio, en la web y en la app:**
+  - **Web:** tarjetas con el reproductor (YouTube, audio o enlaces), el músico, los géneros, el motivo y «Seguir».
+  - **App:** la tarjeta del detalle del músico, con sus enlaces para escuchar, más el músico, los géneros, el motivo y
+    el `SeguirButton` de siempre.
+  - Sin sesión: «Música nueva y lo más seguido».
+  - Trae el cambio de `POPULAR` a `MOST_FOLLOWED` y los cuatro motivos nuevos del glosario.
+- **Pruebas:** CI local verde salvo la prueba del glosario que contaba 26 valores, ya corregida (ahora cuenta 30).
+  Después del rebase con #528 corrí lo del inicio, la barra y el glosario.
+
+Cuando lo apruebes y entre, hago las capturas en claro y oscuro (web y app) sobre `develop` y abro la `release/1.13.0`
+con #527, #528 y #529.
