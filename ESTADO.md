@@ -137,6 +137,16 @@ abre o fusiona un PR. Las decisiones, `main` y el material que no está en el re
 Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
 
 ### Registro de C
+- 2026-12-03, **#504 fusionado (`f757d3d4`): revisión UX/UI del panel de administración.**
+  - **Qué pidió Valery:** revisar la web en todos los roles, sobre todo el panel de administración y su interactividad.
+  - **Menú:** marco común con el menú siempre a la vista: columna en el computador y franja en el celular. Lleva
+    contadores de pendientes de obras, eventos y subastas.
+  - **Secciones:** el mismo encabezado y ancho en todas.
+  - **Resumen:** «Por revisar» incluye subastas. Se quitó «Estado de la plataforma», que era fijo.
+  - **Cada sección:** usuarios en tarjetas en el celular; eventos y subastas con pestañas (las subastas, por estado);
+    motivo del rechazo de una obra; `ConfirmDialog` en vez de `window.confirm`.
+  - **En curso:** `feature/ux-tarjetas-roles`, con el relleno doble de `Card` en toda la web, el campo de oficios del
+    artista y la sala de subasta pública para visitantes.
 - 2026-12-03, **#503 fusionado (`03bb5a6c`): correos y páginas de la cuenta con la identidad de la web.**
   - **Qué pidió Valery:** arreglar cómo se ven los correos y la página para recuperar la contraseña.
   - **Correos:** los 14 usaban la identidad vieja (volcán, oro andino y Playfair). Dos saludaban dos veces.
