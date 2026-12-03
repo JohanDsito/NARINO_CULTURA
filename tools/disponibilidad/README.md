@@ -3,7 +3,7 @@
 `.github/workflows/disponibilidad.yml` corre cada 15 minutos (y a mano con *Run workflow*):
 
 1. `GET https://narinocultura-production.up.railway.app/health/`: 200 con `status: ok` y la base de datos y la caché en `ok`.
-2. `GET https://narinocultura.up.railway.app/`: 200 con la página de la web.
+2. `GET https://narinocultura.uk/`: 200 con la página de la web.
 
 Si cualquiera falla, la corrida falla. No hay reintentos, para no inflar la cifra. El historial de corridas en GitHub
 Actions es el registro de disponibilidad. Solo hace dos GET y no usa secretos.

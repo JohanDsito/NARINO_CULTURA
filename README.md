@@ -19,7 +19,7 @@ Proyecto de grado de Ingeniería de Software · Universidad Cooperativa de Colom
 
 | | |
 |---|---|
-| Web | <https://narinocultura.up.railway.app> |
+| Web | <https://narinocultura.uk> |
 | API (documentación interactiva) | <https://narinocultura-production.up.railway.app/api/docs/> |
 | App Android (APK de la última versión) | <https://github.com/JohanDsito/NARINO_CULTURA/releases/latest/download/narino-cultura.apk> |
 | Versiones y cambios | [Releases](https://github.com/JohanDsito/NARINO_CULTURA/releases) · [CHANGELOG](CHANGELOG.md) |
