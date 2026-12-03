@@ -30,6 +30,7 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 ### Correcciones
 
 - **Músicos (app) mostraba solo los primeros 20.** Ahora la lista carga más al llegar al final, y el conteo dice el total de músicos (antes decía «N artistas» y contaba solo los cargados).
+- **El visor de la foto quedaba debajo de la barra superior (web).** Abierto desde un perfil, la barra tapaba la parte de arriba de la foto y la X para cerrar. Ahora va por encima de todo.
 
 ## [1.13.0] — 2026-12-03
 

@@ -1,9 +1,13 @@
 import { useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 
 /**
  * La foto de perfil en grande (V-0034): un modal que se cierra con Esc, con la X o tocando fuera. Mientras está abierto
  * el foco queda en él, y al cerrarlo vuelve a la foto que lo abrió.
+ *
+ * Va en un portal sobre `body`: dentro de un contenedor con `transform` (las tarjetas animadas), un `fixed` queda
+ * atrapado en esa capa y la barra superior lo tapaba, con la X incluida.
  */
 export function VisorFoto({ src, nombre, onClose }: { src: string; nombre: string; onClose: () => void }) {
   const cerrar = useRef<HTMLButtonElement>(null)
@@ -26,7 +30,7 @@ export function VisorFoto({ src, nombre, onClose }: { src: string; nombre: strin
     }
   }, [onClose])
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -49,6 +53,7 @@ export function VisorFoto({ src, nombre, onClose }: { src: string; nombre: strin
         className="max-h-full max-w-full rounded-card object-contain"
         onClick={(e) => e.stopPropagation()}
       />
-    </div>
+    </div>,
+    document.body,
   )
 }
