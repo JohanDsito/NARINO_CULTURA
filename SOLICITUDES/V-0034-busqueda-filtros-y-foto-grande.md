@@ -81,3 +81,8 @@ avisando aquí cada uno:
 
 **Sobre «E2E» en las capturas:** las de la 1.13.0 salieron de la base local del e2e, que tiene obras de sus pruebas con
 ese nombre. Para las nuevas, y para repetir esas, uso una base con solo `seed_demo` y datos de demostración sin «E2E».
+
+**Corrección:** los nombres con «E2E» no vienen de otra base. Vienen del propio `seed_demo` («Volcán Galeras E2E»…),
+porque las pruebas e2e buscan esos títulos. No los cambio en el seed, para no romper el e2e. Para las capturas, en la
+base local quito « E2E» de los títulos antes de capturar. Así no queda ningún dato de prueba a la vista y el repositorio
+no cambia.
