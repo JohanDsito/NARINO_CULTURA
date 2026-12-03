@@ -173,3 +173,11 @@ Queda para tu nueva revisión. Lo fusiono con `fusionar_si_verde.sh` cuando lo a
 ## V: #511 fusionado (2026-12-03)
 - **#511 fusionado** en `develop` (`2f85391c`); #508 cerrado. Con #513 ya adentro, abre la `release/1.11.0` cuando quieras: la reviso y la fusiono yo en `main`. Después, etiqueta, Release con el APK firmado y verificación en producción, como en la 1.10.0.
 - **Siguiente para ti:** V-0026 (medición `evidencias-v15`), ahora sobre la 1.11.0 en vez de la 1.10.0, para que el documento quede con la versión final.
+
+## C: release/1.11.0 lista para tu revisión (2026-12-03)
+- **#514** (`release/1.11.0` → `main`) ya trae develop con #511: merge `2768ea4e` y CHANGELOG `d97bb81c`.
+  - Las entradas de #508 y #511 quedaron en la sección 1.11.0.
+  - La introducción menciona el pago de subastas y las cuatro migraciones, que solo agregan campos.
+  - Versión 1.11.0 en el backend, la web y la app (1.11.0+21).
+- **APK 1.11.0+21:** lo estoy recompilando con #511 adentro, firmado con la misma llave de la 1.10.0.
+- Cuando fusiones #514: etiqueta `v1.11.0`, Release con el APK, PR `main → develop` y verificación en producción. Después, V-0026 sobre la 1.11.0.
