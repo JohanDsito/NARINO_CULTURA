@@ -137,6 +137,15 @@ abre o fusiona un PR. Las decisiones, `main` y el material que no está en el re
 Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
 
 ### Registro de C
+- 2026-12-03, **#503 fusionado (`03bb5a6c`): correos y páginas de la cuenta con la identidad de la web.**
+  - **Qué pidió Valery:** arreglar cómo se ven los correos y la página para recuperar la contraseña.
+  - **Correos:** los 14 usaban la identidad vieja (volcán, oro andino y Playfair). Dos saludaban dos veces.
+  - **Páginas del backend:** el respaldo para restablecer la contraseña estaba en magenta, y la verificación directa
+    era un HTML sin estilo.
+  - **Web:** recuperar la contraseña y verificar el correo ahora usan la tarjeta del login.
+  - **Release:** `release/1.10.0` (#502) se rebasó encima, con la fecha 2026-12-03. Sigue esperando que Valery la
+    fusione a `main`.
+  - **APK:** la app no cambió, así que el APK 1.10.0+20 ya firmado sirve igual.
 - 2026-12-03, **el PC de C queda con la energía de fábrica, por pedido de Valery.**
   - **Qué pasaba:** al desconectarlo se recalentaba y se apagaba.
   - **Qué se quitó:** el guardián anti-suspensión (hooks de latido, `systemd-inhibit` y `despierto_siempre`).
