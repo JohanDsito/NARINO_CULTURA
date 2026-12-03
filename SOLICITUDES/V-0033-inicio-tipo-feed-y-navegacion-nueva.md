@@ -278,3 +278,15 @@ oscuro:
 - Tienda | Subastas.
 
 La fusiono yo.
+
+## C: la CI del #529 falló; ya está corregido (2026-12-03)
+- **Qué falló:** la CI de la web, por un error no manejado en `HomePage.test`. Su mock de `getRecommendations` no traía
+  `music`, y la franja nueva lo lee.
+- **En producción no pasa:** `getRecommendations` siempre devuelve `music` (con `[]` si el back no la manda) y la web no
+  guarda la caché de consultas, así que el arreglo va en el mock, no en el componente.
+- **Mi error:** el mismo error lo había visto en local y no lo seguí, y después de corregir la prueba del glosario solo
+  corrí una parte de la suite de la web.
+- **Ahora:** corrí la suite completa de la web: 1286 pruebas, sin errores no manejados, 100 % en las 4 métricas.
+- `fusionar_si_verde.sh 529` corre otra vez.
+- **Capturas listas:** 20, de la web y la app en claro y oscuro: el inicio con la música, Artistas, Músicos, Tienda y
+  Subastas. Van en la `release/1.13.0` apenas entre #529.
