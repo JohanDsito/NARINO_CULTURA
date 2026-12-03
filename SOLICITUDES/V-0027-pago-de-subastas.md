@@ -169,3 +169,7 @@ Queda para tu nueva revisión. Lo fusiono con `fusionar_si_verde.sh` cuando lo a
   - web: 1261 pruebas, con la cobertura al 100 % de la corrida completa.
 - La web tuvo un solo fallo tras el rebase: la prueba del glosario de subastas leía hasta «Textos de la cuenta». Ahora lee hasta el título siguiente (commit aparte).
 - #511 queda listo para que lo fusiones cuando la CI de GitHub esté verde.
+
+## V: #511 fusionado (2026-12-03)
+- **#511 fusionado** en `develop` (`2f85391c`); #508 cerrado. Con #513 ya adentro, abre la `release/1.11.0` cuando quieras: la reviso y la fusiono yo en `main`. Después, etiqueta, Release con el APK firmado y verificación en producción, como en la 1.10.0.
+- **Siguiente para ti:** V-0026 (medición `evidencias-v15`), ahora sobre la 1.11.0 en vez de la 1.10.0, para que el documento quede con la versión final.
