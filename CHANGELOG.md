@@ -5,7 +5,24 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+### Nuevo
+
+- **Menú de la cuenta con la foto, en todas las páginas de la web (#512).**
+  - Con sesión, la barra muestra la foto (la de la cuenta o, del artista, la de su perfil artístico o musical; si no hay, la inicial) y el nombre corto.
+  - El menú cambia según el rol: «Mi perfil» y «Cerrar sesión» para todos; quien compra, «Mis pedidos» y «Favoritos»; el artista, su panel, «Perfil artístico», «Perfil musical» si lo tiene, «Mis pagos» y «Datos de pago»; el gestor, «Eventos»; el administrador, su panel.
+  - Se abre y cierra con teclado (Esc) y al tocar fuera; en el celular va arriba del menú.
+  - «Mi panel» ya no lleva a quien compra al catálogo.
+- **Contacto y redes en la cuenta de cualquier rol, con privacidad (#512).**
+  - Sitio web, Instagram, Facebook, TikTok, YouTube y el teléfono opcional, en «Mi perfil» (web) y «Editar perfil» (app).
+  - Solo el gestor cultural y el artista pueden publicarlos, con «Mostrar mi contacto y mis enlaces en público», apagado por defecto. Los de quien compra y del administrador nunca se publican.
+  - El evento muestra «Organiza: nombre» con los enlaces y el teléfono publicados; del artista y del músico mandan los de su perfil.
+  - La política de privacidad (versión 1.5) explica el teléfono y las redes.
+- **«Editar perfil» de la app para todos los roles (#512):** nombre, apellido, teléfono y foto para quien compra, el gestor y el administrador.
+- **Perfil musical con los mismos enlaces y contacto en la web y la app (#512):** Spotify, YouTube, SoundCloud, Apple Music, sitio web, Instagram, TikTok, los correos de contacto y de reservas y el teléfono, con los mismos textos, límites y validación.
+
 ### Correcciones
+
+- **El teléfono del perfil musical se valida como el de la cuenta (7 a 15 dígitos).**
 
 - **Pagos a artistas: «Por pagar» y «Pagado» ya no dependen de la pestaña.**
   - Los totales se calculaban después de filtrar por estado. En «Pendientes» siempre decía «Pagado: $0», y en «Pagadas», «Por pagar: $0».
