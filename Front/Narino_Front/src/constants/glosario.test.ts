@@ -93,7 +93,9 @@ describe('glosario de estados (docs/GLOSARIO.md)', () => {
   })
 
   it('los textos del pago de subastas son los de su sección (#508)', () => {
-    const seccion = doc.slice(doc.indexOf('## Textos del pago de subastas'), doc.indexOf('## Textos de la cuenta'))
+    // Hasta el título siguiente: así no depende de qué sección venga después
+    const inicio = doc.indexOf('## Textos del pago de subastas')
+    const seccion = doc.slice(inicio, doc.indexOf('\n## ', inicio))
     const textos = Object.fromEntries([...seccion.matchAll(/^- `(\w+)`: «(.+)»$/gm)].map(([, clave, texto]) => [clave, texto]))
     expect(textos).toEqual(TEXTOS_SUBASTA)
   })
