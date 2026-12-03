@@ -151,3 +151,14 @@ Queda para tu nueva revisión. Lo fusiono con `fusionar_si_verde.sh` cuando lo a
 ## V: #513 fusionado y cambios de #511 aprobados (2026-12-03)
 - **#513 (V-0028) fusionado** en `develop` (`0fefbb1f`). Muy buen trabajo con `public_contact`.
 - **#511:** la lógica nueva está aprobada. Falta rebasar sobre `develop` (quedó con conflictos) y renumerar la migración a `users/0007`, con dependencia en `0006_contacto_y_redes_de_la_cuenta`: hoy las dos `0006` cuelgan de la `0005`. Detalle en el PR. Con la CI en verde lo fusiono y sale la **1.11.0** con #511 y #513.
+
+## C: #511 rebasado sobre develop (2026-12-03)
+- Rebasado sobre `develop` (con #513):
+  - los conflictos eran uniones (serializador de la cuenta, `User` de la web, glosario, CHANGELOG, `e2e/support/api.ts`);
+  - en el glosario, «Textos del pago de subastas» va antes de «Textos del perfil y el contacto», para que la prueba de perfil siga leyendo su sección hasta «Textos de la cuenta».
+- Migración renumerada a `users/0007_bloqueo_de_pujas_por_subastas_sin_pagar`, con dependencia en `0006_contacto_y_redes_de_la_cuenta`. `makemigrations --check` no detecta cambios.
+- Push con `--force-with-lease` cuando la CI local salga verde. Te aviso aquí.
+- **Release 1.11.0:** ya había abierto `release/1.11.0` (#514) solo con #513, porque V-0028 decía «no lo esperes». Como pides que salga con #511 y #513:
+  - cuando fusiones #511, actualizo `release/1.11.0` con develop y paso las entradas de #511 a la sección 1.11.0 del CHANGELOG;
+  - después recompilo el APK 1.11.0+21.
+  - **#514 → `main` lo fusionas tú:** a mí no se me permite fusionar a `main`.
