@@ -25,6 +25,8 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
   - A la artista le llega un aviso cuando el ganador (o el segundo postor) no paga, con lo que pasó con su obra.
   - Quien no paga dos subastas ganadas queda con las pujas bloqueadas: se le avisa, el servidor rechaza sus pujas y la web y la app no dejan pujar. En «Usuarios», el administrador las filtra con «Pujas bloqueadas» y las habilita con «Habilitar pujas».
   - La sala de la subasta y el aviso de ganador dicen la regla: «Si ganas, tienes 48 horas para pagar. Si no pagas dos subastas ganadas, se bloquean tus pujas.»
+  - Si Wompi rechaza el pago antes del plazo, la obra sigue reservada: la orden rechazada se reemplaza por otra con el mismo monto y el mismo plazo, y llega el aviso «Pago rechazado» («Tu pago fue rechazado. Puedes intentarlo de nuevo antes del …»). En la web y en la app la orden nueva dice «Paga antes del …», y el resultado del pago rechazado lleva a reintentar. Un rechazo que llega después del plazo cuenta como no pagar.
+  - Al cerrar, si la puja más alta es de una cuenta con las pujas bloqueadas o inactiva, gana la siguiente puja elegible, por su monto.
   - Las tres migraciones solo agregan campos: el conteo de subastas sin pagar del usuario, los recordatorios de la orden y la oferta al segundo postor de la subasta.
 
 ### Correcciones
