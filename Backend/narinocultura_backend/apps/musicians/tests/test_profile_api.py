@@ -97,15 +97,20 @@ class ProfileGenresTests(APITestCase):
         self.assertEqual(response.data["bio"], "Nueva bio")
         self.assertEqual(list(profile.genres.values_list("pk", flat=True)), [salsa.pk])
 
-    def test_el_telefono_sigue_el_contrato_de_la_cuenta(self):
-        # #512: el teléfono del perfil musical puede publicarse junto a los eventos, con la regla de 7 a 15 dígitos
+    def test_un_cliente_viejo_que_manda_el_contacto_de_antes_recibe_200_y_se_ignora(self):
+        # V-0035: el teléfono, los correos y los enlaces viven en la cuenta; la app 1.13.x aún los manda aquí
         profile = MusicianProfileFactory(user=self.user)
-        response = self.client.patch(f"{BASE}{profile.slug}/", {"phone": "123"}, format="json")
-        self.assertEqual(response.status_code, 400)
-        self.assertEqual(response.data["phone"], ["Escribe un teléfono válido (7 a 15 dígitos)"])
-        response = self.client.patch(f"{BASE}{profile.slug}/", {"phone": "+57 312 000 0000"}, format="json")
+        response = self.client.patch(
+            f"{BASE}{profile.slug}/",
+            {"phone": "123", "booking_email": "x@y.co", "contact_email": "no", "instagram_handle": "@x", "city": "Ipiales"},
+            format="json",
+        )
         self.assertEqual(response.status_code, 200, response.data)
-        self.assertEqual(self.client.patch(f"{BASE}{profile.slug}/", {"phone": ""}, format="json").status_code, 200)
+        self.assertIsNone(response.data["contact"])
+        for campo in ("phone", "booking_email", "contact_email", "instagram_handle", "tiktok_handle", "website_url", "youtube_url"):
+            self.assertNotIn(campo, response.data)
+        profile.refresh_from_db()
+        self.assertEqual((profile.city, profile.phone, profile.booking_email), ("Ipiales", "", ""))
 
 
 class OwnMusicalWorksTests(APITestCase):

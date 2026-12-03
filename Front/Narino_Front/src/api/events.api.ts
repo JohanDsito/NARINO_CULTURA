@@ -1,5 +1,6 @@
 import axiosInstance from './axiosInstance'
 import { listFrom } from './paginated'
+import type { ContactoPublico } from '@/types'
 
 export interface Event {
   id: string
@@ -27,14 +28,8 @@ export interface Event {
   updated_at: string
 }
 
-export interface OrganizerContact {
-  website_url: string
-  instagram_url: string
-  facebook_url: string
-  tiktok_url: string
-  youtube_url: string
-  phone: string
-}
+/** El contacto público del organizador: el mismo de los perfiles (V-0035). */
+export type OrganizerContact = ContactoPublico
 
 export interface CreateEventPayload {
   title: string

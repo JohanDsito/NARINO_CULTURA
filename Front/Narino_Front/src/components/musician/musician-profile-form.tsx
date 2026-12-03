@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 
 import {
@@ -13,11 +14,11 @@ import { Select } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { AGGREGATION_TYPE_LABELS } from '@/constants/labels'
 import { LARGO } from '@/constants/limites'
+import { ROUTES } from '@/constants/routes'
 import { TEXTOS_PERFIL } from '@/constants/textos-perfil'
 import type { AggregationType, MusicianProfile, User } from '@/types'
 import { getApiErrorMessage } from '@/utils/apiError'
 import { enlaceValido, normalizarEnlace } from '@/utils/enlaces'
-import { PHONE_MESSAGE, isValidPhone } from '@/utils/phone'
 import { ProfileFormCard } from '@/components/profile/profile-form-card'
 
 const AGGREGATION_OPTIONS = Object.entries(AGGREGATION_TYPE_LABELS) as [AggregationType, string][]
@@ -48,59 +49,23 @@ function formFromProfile(profile: MusicianProfile | null, user: User | null) {
   }
 }
 
-type CampoDeContacto =
-  | 'spotify_url'
-  | 'youtube_url'
-  | 'soundcloud_url'
-  | 'apple_music_url'
-  | 'website_url'
-  | 'instagram_handle'
-  | 'tiktok_handle'
-  | 'contact_email'
-  | 'booking_email'
-  | 'phone'
+type CampoDeContacto = 'spotify_url' | 'soundcloud_url' | 'apple_music_url'
 
 /**
- * Enlaces y contacto del perfil musical (#512), con los mismos textos, límites y validación en la app
- * (`docs/GLOSARIO.md`, «Textos del perfil y el contacto»). Los enlaces aceptan la dirección sin `https://`.
+ * Las plataformas de música del perfil musical. El teléfono y los demás enlaces se escriben una sola vez, en «Contacto
+ * y redes» de la cuenta (V-0035). Los textos y la validación son los mismos en la app (`docs/GLOSARIO.md`), y los
+ * enlaces aceptan la dirección sin `https://`.
  */
-const CAMPOS_DE_CONTACTO: {
-  campo: CampoDeContacto
-  label: string
-  placeholder: string
-  tipo: 'enlace' | 'usuario' | 'correo' | 'telefono'
-}[] = [
-  { campo: 'spotify_url', label: 'Spotify', placeholder: 'https://open.spotify.com/...', tipo: 'enlace' },
-  { campo: 'youtube_url', label: 'YouTube', placeholder: 'https://youtube.com/...', tipo: 'enlace' },
-  { campo: 'soundcloud_url', label: 'SoundCloud', placeholder: 'https://soundcloud.com/...', tipo: 'enlace' },
-  { campo: 'apple_music_url', label: 'Apple Music', placeholder: 'https://music.apple.com/...', tipo: 'enlace' },
-  { campo: 'website_url', label: TEXTOS_PERFIL.sitioWeb, placeholder: 'tusitio.com', tipo: 'enlace' },
-  { campo: 'instagram_handle', label: 'Instagram', placeholder: '@usuario', tipo: 'usuario' },
-  { campo: 'tiktok_handle', label: 'TikTok', placeholder: '@usuario', tipo: 'usuario' },
-  { campo: 'contact_email', label: TEXTOS_PERFIL.correoContacto, placeholder: 'tu@correo.com', tipo: 'correo' },
-  { campo: 'booking_email', label: TEXTOS_PERFIL.correoReservas, placeholder: 'reservas@correo.com', tipo: 'correo' },
-  { campo: 'phone', label: TEXTOS_PERFIL.telefonoOpcional, placeholder: '+57 300 000 0000', tipo: 'telefono' },
+const CAMPOS_DE_CONTACTO: { campo: CampoDeContacto; label: string; placeholder: string }[] = [
+  { campo: 'spotify_url', label: 'Spotify', placeholder: 'https://open.spotify.com/...' },
+  { campo: 'soundcloud_url', label: 'SoundCloud', placeholder: 'https://soundcloud.com/...' },
+  { campo: 'apple_music_url', label: 'Apple Music', placeholder: 'https://music.apple.com/...' },
 ]
 
-const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
-/** Valor que se envía (los enlaces con `https://`) o el mensaje si no es válido. */
-function revisar(tipo: (typeof CAMPOS_DE_CONTACTO)[number]['tipo'], texto: string): { valor: string; error?: string } {
-  const valor = texto.trim()
-  if (tipo === 'enlace') {
-    const enlace = normalizarEnlace('', valor)
-    return enlaceValido(enlace) ? { valor: enlace } : { valor, error: TEXTOS_PERFIL.revisaElEnlace }
-  }
-  if (tipo === 'correo') return valor === '' || CORREO.test(valor) ? { valor } : { valor, error: TEXTOS_PERFIL.revisaElCorreo }
-  if (tipo === 'telefono') return isValidPhone(valor) ? { valor } : { valor, error: PHONE_MESSAGE }
-  return { valor }
-}
-
-const MAXIMO: Record<(typeof CAMPOS_DE_CONTACTO)[number]['tipo'], number> = {
-  enlace: LARGO.enlace,
-  usuario: LARGO.usuarioRed,
-  correo: LARGO.correo,
-  telefono: LARGO.telefono,
+/** Valor que se envía (con `https://`) o el mensaje si no es un enlace válido. */
+function revisar(texto: string): { valor: string; error?: string } {
+  const enlace = normalizarEnlace('', texto.trim())
+  return enlaceValido(enlace) ? { valor: enlace } : { valor: texto.trim(), error: TEXTOS_PERFIL.revisaElEnlace }
 }
 
 /**
@@ -125,7 +90,7 @@ export function MusicianProfileForm({ profile, user }: MusicianProfileFormProps)
       if (!form.artistic_name.trim()) {
         throw new Error('El nombre artístico es obligatorio.')
       }
-      const revisados = CAMPOS_DE_CONTACTO.map(({ campo, tipo }) => [campo, revisar(tipo, form[campo])] as const)
+      const revisados = CAMPOS_DE_CONTACTO.map(({ campo }) => [campo, revisar(form[campo])] as const)
       const conError = revisados.filter(([, r]) => r.error)
       setErrores(Object.fromEntries(conError.map(([campo, r]) => [campo, r.error])))
       if (conError.length > 0) throw new Error(conError[0][1].error)
@@ -162,14 +127,14 @@ export function MusicianProfileForm({ profile, user }: MusicianProfileFormProps)
     }))
   }
 
-  const campoDeContacto = ({ campo, label, placeholder, tipo }: (typeof CAMPOS_DE_CONTACTO)[number]) => (
+  const campoDeContacto = ({ campo, label, placeholder }: (typeof CAMPOS_DE_CONTACTO)[number]) => (
     <div key={campo} className="space-y-1">
       <Label htmlFor={campo}>{label}</Label>
       <Input
         id={campo}
-        type={tipo === 'correo' ? 'email' : tipo === 'telefono' ? 'tel' : 'text'}
-        inputMode={tipo === 'enlace' ? 'url' : undefined}
-        maxLength={MAXIMO[tipo]}
+        type="text"
+        inputMode="url"
+        maxLength={LARGO.enlace}
         placeholder={placeholder}
         value={form[campo]}
         aria-invalid={errores[campo] ? true : undefined}
@@ -251,12 +216,13 @@ export function MusicianProfileForm({ profile, user }: MusicianProfileFormProps)
 
           <fieldset className="grid gap-4 md:col-span-2 md:grid-cols-2">
             <legend className="mb-2 font-display text-base font-bold text-text-primary">{TEXTOS_PERFIL.enlacesMusica}</legend>
-            {CAMPOS_DE_CONTACTO.filter(({ tipo }) => tipo === 'enlace' || tipo === 'usuario').map(campoDeContacto)}
-          </fieldset>
-
-          <fieldset className="grid gap-4 md:col-span-2 md:grid-cols-2">
-            <legend className="mb-2 font-display text-base font-bold text-text-primary">{TEXTOS_PERFIL.contactoMusica}</legend>
-            {CAMPOS_DE_CONTACTO.filter(({ tipo }) => tipo === 'correo' || tipo === 'telefono').map(campoDeContacto)}
+            {CAMPOS_DE_CONTACTO.map(campoDeContacto)}
+            <p className="font-body text-sm text-text-secondary md:col-span-2">
+              {TEXTOS_PERFIL.contactoEnLaCuenta}{' '}
+              <Link to={ROUTES.PROFILE} className="text-azul underline">
+                {TEXTOS_PERFIL.contactoYRedes}
+              </Link>
+            </p>
           </fieldset>
 
           <div className="space-y-2 md:col-span-2">

@@ -78,7 +78,9 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
       );
     }
 
-    final links = profile?.redesSociales.entries
+    // V-0035: lo de la cuenta, que la persona siempre ve aunque no lo haya publicado
+    final cuenta = profile?.cuenta;
+    final links = cuenta?.enlaces.entries
             .where((e) => e.value.trim().isNotEmpty)
             .toList() ??
         const <MapEntry<String, String>>[];
@@ -108,7 +110,15 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                     'para tener acceso completo.',
               ),
             ],
-            if (links.isNotEmpty) ProfileWebLinksSection(links: links),
+            if (cuenta != null &&
+                (links.isNotEmpty ||
+                    cuenta.correo.isNotEmpty ||
+                    cuenta.telefono.isNotEmpty))
+              ProfileWebLinksSection(
+                links: links,
+                correo: cuenta.correo,
+                telefono: cuenta.telefono,
+              ),
             if (esArtista)
               ProfileContentSection(
                 profile: profile,

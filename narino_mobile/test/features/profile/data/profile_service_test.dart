@@ -333,24 +333,20 @@ void main() {
         disciplina: 'Pintura',
         biografia: 'Bio',
         ciudad: '  Pasto ',
-        redesSociales: {'instagram': ' ig ', 'website': ''},
         artistId: 'ana',
       );
 
+      // V-0035: los enlaces y el teléfono son de la cuenta; el perfil artístico ya no los recibe
       final req = adapter.callsTo('PATCH', detail('ana')).single;
       expect(req.data, {
         'artistic_name': 'Ana',
         'discipline': 'Pintura',
         'bio': 'Bio',
         'city': 'Pasto',
-        'instagram_url': 'ig',
-        'facebook_url': '',
-        'tiktok_url': '',
-        'website_url': '',
       });
     });
 
-    test('RF41 y RF42: manda tipo, contacto, oficios y colaboradores (sin enlace, artist_slug vacío)',
+    test('RF41 y RF42: manda tipo, oficios y colaboradores (sin enlace, artist_slug vacío)',
         () async {
       stubUser('artista');
       adapter
@@ -360,8 +356,6 @@ void main() {
       await service.updateMyProfile(
         artistId: 'ana',
         tipoPerfil: 'TALLER',
-        correoContacto: ' taller@narino.co ',
-        telefonoContacto: ' +57 300 123 4567 ',
         servicios: ['Barniz de Pasto'],
         colaboradores: const [
           ColaboradorTaller(nombre: 'Rosa', oficio: 'Tejedora', artistaSlug: 'rosa-tejidos'),
@@ -371,8 +365,6 @@ void main() {
 
       expect(adapter.callsTo('PATCH', detail('ana')).single.data, {
         'profile_type': 'TALLER',
-        'contact_email': 'taller@narino.co',
-        'contact_phone': '+57 300 123 4567',
         'services': ['Barniz de Pasto'],
         'members': [
           {'name': 'Rosa', 'trade': 'Tejedora', 'artist_slug': 'rosa-tejidos'},

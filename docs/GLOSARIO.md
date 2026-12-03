@@ -87,12 +87,24 @@ bloqueada y la regla del aviso de ganador.
 Tipos de aviso nuevos: `AUCTION_PAYMENT_REMINDER` «Recordatorio de pago», `AUCTION_SECOND_OFFER` «Oferta de subasta»,
 `AUCTION_NOT_PAID` «Subasta sin pagar», `AUCTION_PAYMENT_DECLINED` «Pago rechazado» y `BIDS_BLOCKED` «Pujas bloqueadas».
 
+Tipo de aviso de V-0035: `CONTACTO_PUBLICO` «Contacto público». Llega una vez, con la migración que pasa el contacto
+de los perfiles a la cuenta, y lleva a editar el perfil.
+
 ## Textos del perfil y el contacto
 
-El perfil de todos los roles (#512): el menú de la cuenta en la web, «Contacto y redes» (solo del gestor cultural y del artista, #518) en «Mi perfil» (web) y en
-«Editar perfil» (app), los enlaces y el contacto del perfil musical, y el organizador de un evento. La web los compara
-con `src/constants/textos-perfil.ts` y la app con `Glosario`. Los enlaces aceptan la dirección completa o `@usuario` (en
-Instagram, Facebook, TikTok y YouTube) y se guardan con `https://`; no pasan de `enlace` caracteres (tabla de límites).
+Los textos del perfil de todos los roles (#512). Aparecen en:
+- el menú de la cuenta, en la web;
+- «Contacto y redes», que es solo del gestor cultural y del artista (#518). Está en «Mi perfil» en la web y en
+  «Editar perfil» en la app;
+- el perfil musical;
+- el organizador de un evento.
+
+Desde V-0035, el teléfono y los enlaces se escriben solo en «Contacto y redes». Los perfiles artístico y musical ya no
+los repiten, y no se publica ningún correo.
+
+La web los compara con `src/constants/textos-perfil.ts` y la app con `Glosario`. Los enlaces aceptan la dirección
+completa o `@usuario` (en Instagram, Facebook, TikTok y YouTube) y se guardan con `https://`. No pasan de `enlace`
+caracteres (tabla de límites).
 
 - `miPerfil`: «Mi perfil»
 - `contactoYRedes`: «Contacto y redes»
@@ -100,15 +112,12 @@ Instagram, Facebook, TikTok y YouTube) y se guardan con `https://`; no pasan de 
 - `sitioWeb`: «Sitio web»
 - `telefonoOpcional`: «Teléfono (opcional)»
 - `mostrarContactoPublico`: «Mostrar mi contacto y mis enlaces en público»
-- `ayudaContactoPublico`: «Encendido, se ven junto a los eventos que organizas, con tu teléfono si lo diste. Apagado, nadie los ve.»
+- `ayudaContactoPublico`: «Encendido, se ven en tu perfil público y junto a los eventos que organizas, con tu teléfono si lo diste. Apagado, nadie los ve.»
+- `contactoEnLaCuenta`: «Tu teléfono y tus enlaces se escriben una sola vez, en «Contacto y redes». Se ven en tu perfil público solo si lo activas.»
 - `revisaElEnlace`: «Revisa el enlace»
 - `contactoGuardado`: «Contacto y redes guardados.»
 - `perfilMusical`: «Perfil musical»
-- `enlacesMusica`: «Música y redes»
-- `contactoMusica`: «Contacto para presentaciones»
-- `correoContacto`: «Correo de contacto»
-- `correoReservas`: «Correo para reservas»
-- `revisaElCorreo`: «Revisa el correo»
+- `enlacesMusica`: «Plataformas de música»
 - `organiza`: «Organiza»
 
 ## Textos de la cuenta

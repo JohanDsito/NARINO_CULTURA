@@ -187,11 +187,9 @@ class _ArtistProfileViewState extends ConsumerState<ArtistProfileView> {
                 const SizedBox(height: 20),
                 ArtistOficios(oficios: p.servicios),
               ],
-              if (p.correoContacto.isNotEmpty ||
-                  p.telefonoContacto.isNotEmpty) ...[
+              if (p.telefonoContacto.isNotEmpty) ...[
                 const SizedBox(height: 20),
-                ArtistContacto(
-                    correo: p.correoContacto, telefono: p.telefonoContacto),
+                ArtistContacto(telefono: p.telefonoContacto),
               ],
               if (p.esTaller && p.colaboradores.isNotEmpty) ...[
                 const SizedBox(height: 20),

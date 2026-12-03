@@ -34,15 +34,8 @@ export interface CreateMusicianProfilePayload {
   founding_year?: number
   genre_ids?: number[]
   spotify_url?: string
-  youtube_url?: string
   soundcloud_url?: string
   apple_music_url?: string
-  instagram_handle?: string
-  tiktok_handle?: string
-  website_url?: string
-  contact_email?: string
-  booking_email?: string
-  phone?: string
 }
 
 /** Las ciudades de los músicos activos, para el filtro (V-0034). */

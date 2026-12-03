@@ -69,8 +69,8 @@ class ProfileService {
   Future<Map<String, dynamic>> getMyProfile() async {
     final userResponse = await _dio.get(ApiConstants.myProfile);
     final userData = Map<String, dynamic>.from(userResponse.data as Map);
-    // #512: el contacto y las redes de la cuenta van aparte (`_cuenta`): el artista tiene los de su perfil artístico
-    // con los mismos nombres de campo.
+    // #512: el contacto y las redes de la cuenta van aparte (`_cuenta`). Desde V-0035 son los únicos: el perfil
+    // artístico solo trae `contact`, lo que la persona publicó.
     return {...await _perfilDe(userData), '_cuenta': userData};
   }
 
@@ -122,12 +122,9 @@ class ProfileService {
     String? disciplina,
     String? biografia,
     File? foto,
-    Map<String, String>? redesSociales,
     String? artistId,
     String? ciudad,
     String? tipoPerfil,
-    String? correoContacto,
-    String? telefonoContacto,
     List<String>? servicios,
     List<ColaboradorTaller>? colaboradores,
     Map<String, dynamic>? cambiosCuenta,
@@ -168,19 +165,10 @@ class ProfileService {
       if (disciplina != null) artistUpdates['discipline'] = disciplina;
       if (biografia != null) artistUpdates['bio'] = biografia;
       if (ciudad != null) artistUpdates['city'] = ciudad.trim();
-      if (redesSociales != null) {
-        String toUrl(String? v) => v?.trim() ?? '';
-        artistUpdates['instagram_url'] = toUrl(redesSociales['instagram']);
-        artistUpdates['facebook_url'] = toUrl(redesSociales['facebook']);
-        artistUpdates['tiktok_url'] = toUrl(redesSociales['tiktok']);
-        // Se envía aunque esté vacío para poder quitar el sitio web.
-        artistUpdates['website_url'] = toUrl(redesSociales['website']);
-      }
-      // RF41 y RF42: tipo de perfil, contacto, oficios y colaboradores. Mandar `services` o `members` reemplaza la
-      // lista entera; `members` solo se manda para un taller (el backend rechaza colaboradores de un individual).
+      // RF41 y RF42: tipo de perfil, oficios y colaboradores. Mandar `services` o `members` reemplaza la lista entera;
+      // `members` solo se manda para un taller (el backend rechaza colaboradores de un individual). El teléfono y los
+      // enlaces son de la cuenta (V-0035) y van en [cambiosCuenta].
       if (tipoPerfil != null) artistUpdates['profile_type'] = tipoPerfil;
-      if (correoContacto != null) artistUpdates['contact_email'] = correoContacto.trim();
-      if (telefonoContacto != null) artistUpdates['contact_phone'] = telefonoContacto.trim();
       if (servicios != null) artistUpdates['services'] = servicios;
       if (colaboradores != null) {
         artistUpdates['members'] = [

@@ -240,9 +240,10 @@ class MeAPIView(generics.RetrieveUpdateAPIView):
 
     def perform_update(self, serializer):
         serializer.save()
-        # La agenda pública muestra el nombre y el contacto del organizador (#512)
+        # La agenda pública y el directorio de artistas muestran el nombre o el contacto de la cuenta (#512, V-0035)
         if ORGANIZER_FIELDS & serializer.validated_data.keys():
             invalidate_list_cache("events")
+            invalidate_list_cache("artists")
 
 
 class MePasswordAPIView(APIView):

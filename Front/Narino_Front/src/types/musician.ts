@@ -1,4 +1,5 @@
 // Matches backend apps.musicians.models.MusicianProfile exactly.
+import type { ContactoPublico } from './contacto'
 export type AggregationType = 'SOLISTA' | 'BANDA' | 'DJ' | 'COLECTIVO' | 'DUO' | 'TRIO'
 
 export interface MusicGenre {
@@ -21,15 +22,10 @@ export interface MusicianProfile {
   founding_year?: number
   genres: MusicGenre[]
   spotify_url: string
-  youtube_url: string
   soundcloud_url: string
   apple_music_url: string
-  instagram_handle: string
-  tiktok_handle: string
-  website_url: string
-  contact_email: string
-  booking_email: string
-  phone: string
+  /** V-0035: el teléfono y los enlaces de su cuenta, si los publicó; nunca un correo. */
+  contact: ContactoPublico | null
   profile_image_url: string
   is_verified: boolean
   is_active: boolean

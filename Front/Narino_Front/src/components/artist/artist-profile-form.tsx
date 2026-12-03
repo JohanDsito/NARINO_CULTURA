@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 
 import { createArtistProfile, updateArtistProfile } from '@/api/artists.api'
@@ -10,6 +11,8 @@ import { Textarea } from '@/components/ui/textarea'
 import type { ArtistProfile, User } from '@/types'
 import { PROFILE_TYPES } from '@/constants/labels'
 import { LARGO } from '@/constants/limites'
+import { ROUTES } from '@/constants/routes'
+import { TEXTOS_PERFIL } from '@/constants/textos-perfil'
 import { getApiErrorMessage } from '@/utils/apiError'
 import { ProfileFormCard } from '@/components/profile/profile-form-card'
 import { MembersEditor, type MemberDraft } from '@/components/artist/members-editor'
@@ -37,8 +40,6 @@ export function ArtistProfileForm({ profile, user }: ArtistProfileFormProps) {
     discipline: profile?.discipline ?? '',
     bio: profile?.bio ?? '',
     profile_type: profile?.profile_type ?? 'INDIVIDUAL',
-    contact_email: profile?.contact_email ?? '',
-    contact_phone: profile?.contact_phone ?? '',
   }))
   const [services, setServices] = useState<string[]>(() => profile?.services ?? [])
   const [members, setMembers] = useState<MemberDraft[]>(() =>
@@ -67,8 +68,6 @@ export function ArtistProfileForm({ profile, user }: ArtistProfileFormProps) {
         discipline: form.discipline.trim(),
         bio: form.bio.trim(),
         profile_type: form.profile_type,
-        contact_email: form.contact_email.trim(),
-        contact_phone: form.contact_phone.trim(),
         services,
         // Un creador individual no manda colaboradores: el backend quita los que tuviera
         ...(isWorkshop ? { members: cleanMembers } : {}),
@@ -129,27 +128,13 @@ export function ArtistProfileForm({ profile, user }: ArtistProfileFormProps) {
               onChange={(event) => updateField('bio', event.target.value)}
             />
           </div>
-          <div className="space-y-1">
-            <Label htmlFor="contactEmail">Correo de contacto</Label>
-            <Input
-              id="contactEmail"
-              type="email"
-              value={form.contact_email}
-              onChange={(event) => updateField('contact_email', event.target.value)}
-              placeholder="Se muestra en tu perfil público"
-            />
-          </div>
-          <div className="space-y-1">
-            <Label htmlFor="contactPhone">Teléfono de contacto</Label>
-            <Input
-              id="contactPhone"
-              maxLength={LARGO.telefono}
-              type="tel"
-              value={form.contact_phone}
-              onChange={(event) => updateField('contact_phone', event.target.value)}
-              placeholder="+57 300 123 4567"
-            />
-          </div>
+          {/* V-0035: el teléfono y los enlaces se escriben una sola vez, en la cuenta */}
+          <p className="font-body text-sm text-text-secondary md:col-span-2">
+            {TEXTOS_PERFIL.contactoEnLaCuenta}{' '}
+            <Link to={ROUTES.PROFILE} className="text-magenta underline">
+              {TEXTOS_PERFIL.contactoYRedes}
+            </Link>
+          </p>
           <ServicesEditor value={services} onChange={setServices} />
           <div className="space-y-1 md:col-span-2">
             <Label htmlFor="profileType">Tipo de perfil</Label>

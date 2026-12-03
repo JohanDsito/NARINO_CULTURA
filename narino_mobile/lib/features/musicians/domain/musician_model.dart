@@ -19,22 +19,15 @@ class MusicianModel {
   final int reviewsCount;
   final bool isVerified;
 
-  /// Enlaces y contacto del perfil musical (#512), con el nombre de campo del backend ([camposDeContacto]); vacíos si
-  /// no hay.
+  /// Las plataformas de música del perfil (#512), con el nombre de campo del backend ([camposDeContacto]); vacías si
+  /// no hay. El teléfono y los demás enlaces son de la cuenta (V-0035).
   final Map<String, String> enlacesYContacto;
 
-  /// Campos de enlaces y contacto que edita el músico, los mismos que la web.
+  /// Las plataformas de música que edita el músico, las mismas que la web.
   static const camposDeContacto = [
     'spotify_url',
-    'youtube_url',
     'soundcloud_url',
     'apple_music_url',
-    'website_url',
-    'instagram_handle',
-    'tiktok_handle',
-    'contact_email',
-    'booking_email',
-    'phone',
   ];
 
   const MusicianModel({

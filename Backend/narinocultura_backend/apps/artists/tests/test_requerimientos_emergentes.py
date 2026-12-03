@@ -17,7 +17,6 @@ from services.notification_emails import build_notification_email
 from services.notification_inbox import build_inbox_items
 from services.profile_reminders import due_profiles, send_profile_reminders
 from tests.factories import AdminUserFactory, ArtistProfileFactory, ArtistUserFactory, ArtworkFactory, UserFactory
-from utils.phone import PHONE_MESSAGE
 
 SEND = "services.profile_reminders.NotificationService.send"
 
@@ -27,32 +26,42 @@ def perfil_url(artista):
 
 
 class ContactoProfesionalTests(APITestCase):
-    """RF44."""
+    """RF44, con V-0035: el contacto del perfil sale de la cuenta y solo con el interruptor."""
 
     def setUp(self):
-        self.artista = ArtistProfileFactory()
+        self.artista = ArtistProfileFactory(user__phone="+57 300 123 4567", user__instagram_url="https://www.instagram.com/taller")
         self.client.force_authenticate(self.artista.user)
 
-    def test_guarda_y_muestra_el_correo_y_el_telefono_de_contacto(self):
-        r = self.client.patch(perfil_url(self.artista), {"contact_email": "taller@ejemplo.co", "contact_phone": "+57 300 123 4567"}, format="json")
+    def publico(self):
+        self.client.force_authenticate(None)
+        return self.client.get(perfil_url(self.artista)).data
+
+    def test_sin_el_interruptor_no_se_ve_nada(self):
+        publico = self.publico()
+        self.assertIsNone(publico["contact"])
+        for campo in ("contact_email", "contact_phone", "website_url", "instagram_url", "facebook_url", "tiktok_url"):
+            self.assertNotIn(campo, publico)
+
+    def test_con_el_interruptor_se_ve_el_de_la_cuenta_y_nunca_un_correo(self):
+        user = self.artista.user
+        user.show_public_contact = True
+        user.save()
+        contacto = self.publico()["contact"]
+        self.assertEqual(contacto["phone"], "+57 300 123 4567")
+        self.assertEqual(contacto["instagram_url"], "https://www.instagram.com/taller")
+        self.assertNotIn("email", contacto)
+
+    def test_un_cliente_viejo_que_manda_los_campos_de_antes_recibe_200_y_se_ignoran(self):
+        # La app 1.13.x manda estos campos al guardar el perfil artístico: no se rompe nada y no se guardan
+        r = self.client.patch(
+            perfil_url(self.artista),
+            {"contact_email": "taller@ejemplo.co", "contact_phone": "12ab", "website_url": "https://taller.co", "bio": "Nueva"},
+            format="json",
+        )
 
         self.assertEqual(r.status_code, 200, r.data)
-        self.client.force_authenticate(None)
-        publico = self.client.get(perfil_url(self.artista)).data
-        self.assertEqual(publico["contact_email"], "taller@ejemplo.co")
-        self.assertEqual(publico["contact_phone"], "+57 300 123 4567")
-
-    def test_un_telefono_invalido_o_un_correo_invalido_se_rechazan(self):
-        r = self.client.patch(perfil_url(self.artista), {"contact_phone": "12ab", "contact_email": "no-es-correo"}, format="json")
-
-        self.assertEqual(r.status_code, 400)
-        self.assertEqual(r.data["contact_phone"], [PHONE_MESSAGE])
-        self.assertIn("contact_email", r.data)
-
-    def test_vacios_son_validos(self):
-        r = self.client.patch(perfil_url(self.artista), {"contact_email": "", "contact_phone": ""}, format="json")
-
-        self.assertEqual(r.status_code, 200)
+        self.artista.refresh_from_db()
+        self.assertEqual((self.artista.bio, self.artista.contact_email, self.artista.contact_phone), ("Nueva", "", ""))
 
 
 class OficiosYServiciosTests(APITestCase):

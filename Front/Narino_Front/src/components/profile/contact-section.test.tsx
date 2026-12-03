@@ -14,7 +14,7 @@ vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }))
 
 const actualizar = vi.mocked(updateMe)
 const AYUDA_PUBLICA =
-  'Encendido, se ven junto a los eventos que organizas, con tu teléfono si lo diste. Apagado, nadie los ve.'
+  'Encendido, se ven en tu perfil público y junto a los eventos que organizas, con tu teléfono si lo diste. Apagado, nadie los ve.'
 
 function cuenta(role: User['role'], extra: Partial<User> = {}): User {
   return { id: 'u1', email: 'lucia@test.com', first_name: 'Lucía', last_name: 'Paz', role, is_verified: true, ...extra }

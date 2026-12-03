@@ -1,5 +1,6 @@
 // Tipos de dominio, uno por archivo. Importar siempre desde '@/types'.
 export * from './common'
+export * from './contacto'
 export * from './auth'
 export * from './artist'
 export * from './artwork'

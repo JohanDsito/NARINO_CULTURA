@@ -1,4 +1,5 @@
 // Matches backend apps.artists.models.ArtistProfile exactly.
+import type { ContactoPublico } from './contacto'
 /** Colaborador de un taller (RF41); `artist` es su perfil, si lo tiene y es público. */
 export interface WorkshopMember {
   name: string
@@ -15,15 +16,10 @@ export interface ArtistProfile {
   trajectory: string
   discipline: string | null
   city: string
-  website_url: string
-  instagram_url: string
-  facebook_url: string
-  tiktok_url: string
   /** RF41: `INDIVIDUAL` o `TALLER`; un taller lista a sus colaboradores en `members`. */
   profile_type: string
-  /** RF44: contacto profesional publicado en el perfil (vacío si no lo indicó). */
-  contact_email: string
-  contact_phone: string
+  /** RF44, V-0035: el teléfono y los enlaces de su cuenta, si los publicó; nunca un correo. */
+  contact: ContactoPublico | null
   /** RF42: oficios y servicios adicionales, en su orden. */
   services: string[]
   members: WorkshopMember[]

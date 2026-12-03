@@ -3,8 +3,8 @@ from django.db.models import Avg
 from rest_framework import serializers
 
 from apps.musicians.models import MusicalWork, MusicGenre, MusicianProfile, MusicianReview
+from apps.users.contacto_publico import PublicContactMixin
 from utils.media import AUDIO_UPLOAD, IMAGE_UPLOAD, THUMBNAIL_UPLOAD, public_name
-from utils.phone import validate_optional_phone
 
 
 class MusicianSocialStatsMixin(serializers.Serializer):
@@ -65,7 +65,7 @@ class MusicalWorkSerializer(serializers.ModelSerializer):
         extra_kwargs = {"audio_file": {"validators": [AUDIO_UPLOAD]}, "thumbnail": {"validators": [THUMBNAIL_UPLOAD]}}
 
 
-class MusicianProfileSerializer(MusicianSocialStatsMixin, serializers.ModelSerializer):
+class MusicianProfileSerializer(PublicContactMixin, MusicianSocialStatsMixin, serializers.ModelSerializer):
     genres = MusicGenreSerializer(many=True, read_only=True)
     genre_ids = serializers.PrimaryKeyRelatedField(
         queryset=MusicGenre.objects.all(),
@@ -94,15 +94,9 @@ class MusicianProfileSerializer(MusicianSocialStatsMixin, serializers.ModelSeria
             "genres",
             "genre_ids",
             "spotify_url",
-            "youtube_url",
             "soundcloud_url",
             "apple_music_url",
-            "instagram_handle",
-            "tiktok_handle",
-            "website_url",
-            "contact_email",
-            "booking_email",
-            "phone",
+            "contact",
             "profile_image",
             "profile_image_url",
             "is_verified",
@@ -136,10 +130,6 @@ class MusicianProfileSerializer(MusicianSocialStatsMixin, serializers.ModelSeria
     def get_works_count(self, obj):
         return obj.works.count()
 
-    def validate_phone(self, value):
-        # El mismo contrato que el teléfono de la cuenta (#512): se puede publicar junto a los eventos
-        return validate_optional_phone(value)
-
     def validate(self, attrs):
         request = self.context.get("request")
         if request and request.method == "POST":
@@ -172,7 +162,7 @@ class MusicianProfileSerializer(MusicianSocialStatsMixin, serializers.ModelSeria
         return instance
 
 
-class MusicianProfileListSerializer(MusicianSocialStatsMixin, serializers.ModelSerializer):
+class MusicianProfileListSerializer(PublicContactMixin, MusicianSocialStatsMixin, serializers.ModelSerializer):
     genres = MusicGenreSerializer(many=True, read_only=True)
     profile_image_url = serializers.SerializerMethodField(read_only=True)
 
@@ -189,8 +179,7 @@ class MusicianProfileListSerializer(MusicianSocialStatsMixin, serializers.ModelS
             "genres",
             "profile_image_url",
             "spotify_url",
-            "youtube_url",
-            "instagram_handle",
+            "contact",
             "is_verified",
             "is_following",
             "followers_count",
