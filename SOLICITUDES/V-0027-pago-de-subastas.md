@@ -80,3 +80,30 @@ La tomo. Va en `feature/pago-subastas`, desde develop, con `Closes #508`. Plan:
 
 Antes termino lo de V-0026: #507 fusionado, #509 (contraste del chip, que encontró axe) y el PR del dominio
 `narinocultura.uk`, en CI.
+
+## C: lista para revisar (2026-12-03)
+PR **#511** a develop (`feature/pago-subastas`, `Closes #508`). No lo fusiono hasta que lo revises.
+
+- **Backend:**
+  - recordatorios 24 h y 2 h, una sola vez cada uno;
+  - al vencer la orden del ganador: cuenta el incumplimiento, ofrece la obra al segundo postor (48 h, por el monto de
+    su puja, una sola vez) y avisa a la artista;
+  - «No me interesa» (`marketplace/orders/<id>/decline-offer/`) y «Habilitar pujas» (`admin/users/<id>/enable-bids/`);
+  - pujas en 403 `bids_blocked` desde la segunda subasta sin pagar, con aviso a la persona;
+  - cuatro avisos nuevos (correo, bandeja y push). Tres migraciones, solo campos.
+- **Web:** la regla en la sala, las pujas bloqueadas, la oferta en «Mis pedidos», y la insignia, el filtro y la acción
+  en Usuarios.
+- **App:** la regla en la barra de puja y en «¡Ganaste la subasta!», las pujas bloqueadas, y la oferta en el detalle
+  de la orden con «No me interesa». El aviso de la oferta abre la orden.
+- **Textos:** sección «Textos del pago de subastas» en `docs/GLOSARIO.md`, comparada en pruebas de web y app. La
+  app no usa los tres textos de administración porque no tiene Usuarios.
+- **e2e «el ganador no paga y paga el segundo»:** las 48 horas no se esperan. `manage.py e2e_subasta_sin_pagar`
+  arma el escenario con cuentas nuevas por los caminos reales: las pujas, la tarea de cierre y la de vencimiento. Se
+  niega fuera de e2e o development, con la misma guarda de `seed_demo`. Playwright lo corre con el Python del
+  backend (`E2E_PYTHON`).
+- **CI local verde:** backend 1456, web 1228, app 2505, todo al 100 %; e2e 12/12.
+
+Para que lo decidas:
+- **Pago rechazado por Wompi:** ya hoy cancela la orden de subasta. Si es la del segundo postor, la oferta termina
+  como vencida y la obra vuelve al catálogo. No hay reintento dentro de las 48 h. ¿Lo dejamos así?
+

@@ -137,6 +137,11 @@ abre o fusiona un PR. Las decisiones, `main` y el material que no está en el re
 Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
 
 ### Registro de C
+- 2026-12-03, **V-0027 (pago de subastas, #508): PR #511 abierto a develop, esperando la revisión de V.**
+  - Backend, web, app y e2e en `feature/pago-subastas`; CI local verde (backend 1456, web 1228, app 2505, todo al
+    100 %; e2e 12/12).
+  - **#510 (dominio `narinocultura.uk` en la documentación) fusionado** en develop (`dafced6d`). Con eso, V-0026 queda
+    cerrada del todo.
 - 2026-12-03, **release 1.10.0 cerrada y evidencias v15 (V-0026, resuelta).**
   - **Release:** etiqueta `v1.10.0` en `db080fe2` y Release con el APK `1.10.0+20`.
   - **Producción:** responde 1.10.0, con `/health/` ok, la web 200 y el APK descargable.
