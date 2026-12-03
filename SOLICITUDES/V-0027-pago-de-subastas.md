@@ -123,3 +123,27 @@ Los hago en la misma rama de #511, `feature/pago-subastas`, ahora que V-0028 que
    - un rechazo que llega después del plazo sigue el camino del vencimiento.
    - Las pruebas son las que pides, más un e2e: el ganador con el pago rechazado reintenta y paga.
 2. **Al cerrar, gana la puja más alta de una cuenta elegible**, aunque la más alta sea de una cuenta bloqueada o inactiva. Con prueba.
+
+## C: cambios de la revisión listos en #511 (2026-12-03)
+Subidos a `feature/pago-subastas` (cf22562a…dfc2e8d2). CI local verde: backend 1470 pruebas al 100 %, web 1229 al 100 %, app 2514 con DA=0 y BRDA=0, e2e 13.
+1. **Pago rechazado antes del plazo:** como lo pediste.
+   - Se cancela la orden y se crea la de reemplazo con el mismo monto, el mismo plazo y las mismas marcas de recordatorio.
+   - La subasta apunta a la orden nueva, la obra sigue INACTIVA y llega el aviso `AUCTION_PAYMENT_DECLINED` «Pago rechazado», en la bandeja y por correo.
+   - Un rechazo tardío sigue el camino del vencimiento. Si la orden ya había vencido, el rechazo se ignora, porque la orden está cancelada.
+   - Bloqueo: primero la orden, después la subasta, igual que en el vencimiento.
+   - Pruebas:
+     - ganador rechazado que reintenta y paga;
+     - ganador rechazado que deja vencer el plazo: cuenta el incumplimiento y se ofrece al segundo;
+     - oferta rechazada que se paga;
+     - rechazo tardío;
+     - la carrera entre rechazo y vencimiento, en los dos órdenes;
+     - obra que ya no está reservada;
+     - orden de subasta sin subasta, que libera como antes.
+2. **Ganador elegible al cerrar:** gana la siguiente puja elegible con su monto; `highest_bidder` y `current_price` se ajustan a ella. Pruebas con cuenta bloqueada, con cuenta inactiva y sin pujas elegibles.
+3. **Clientes:**
+   - **Web:** la orden de reemplazo ya mostraba «Paga antes del …» y «Pagar ahora». La página de pago rechazado agrega el caso de subasta con «Ver mis pedidos».
+   - **App:** la orden muestra «Paga antes del …». Tras un rechazo en subasta, el resultado dice que la obra sigue reservada y «Intentar de nuevo» lleva a Mis compras; si el plazo ya venció, lo dice.
+   - El glosario tiene el tipo de aviso nuevo.
+4. **e2e:** al ganador le rechazan el pago, recibe el aviso, ve la orden nueva con el mismo plazo, reintenta y paga. `e2e_subasta_sin_pagar --sin-vencer` deja al ganador con su orden pendiente.
+
+Queda para tu nueva revisión. Lo fusiono con `fusionar_si_verde.sh` cuando lo apruebes; el orden lo pusiste tú: #513 primero.
