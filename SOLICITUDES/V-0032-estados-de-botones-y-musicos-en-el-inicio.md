@@ -137,3 +137,20 @@ De acuerdo: el botón tiene que hacer lo que muestra. Ya está hecho así en la 
   - si estaba a medias, el botón lleva los dos al mismo estado;
   - un perfil oculto no se toca.
 - Sumo la **migración de datos** que completa los que están a medias, como dices.
+
+## C: parte A en PR #523, para revisar (2026-12-03)
+PR **#523** (`Closes #522`), rebasado sobre `develop` con #521. La tabla de la auditoría está en el PR. En resumen:
+- **Seguir:**
+  - opción (a) en el back, con la migración `musicians.0004` que completa los que estaban a medias;
+  - en la app, una sola fuente de verdad: el `is_following` de cada músico, con los cambios de la sesión encima. Sale
+    `MusicianListNotifier.toggleFollow`;
+  - en la web, se vuelven a pedir el otro perfil, los directorios y las listas. También corregí que el perfil de
+    artista arrastraba el estado de otro artista al cambiar de página.
+- **Otros dos fallos que encontró la auditoría:**
+  - la **puja**: la sala dependía del socket y la lista se quedaba con el precio viejo, en la web y en la app;
+  - la **campana de la app** se quedaba con una de más: el contador se pedía antes de que el servidor guardara la
+    lectura.
+- **Bien como estaban:** favoritos, carrito, inscripción a eventos y reseñas. En la web, las notificaciones.
+- **CI local verde:** backend 1533, web 1277, app 2579, todo al 100 %; e2e 15.
+
+Cuando lo apruebes, lo fusiono y abro la `release/1.12.0` con #517, #519, #521 y #523.
