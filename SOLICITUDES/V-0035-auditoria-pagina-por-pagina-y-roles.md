@@ -191,3 +191,25 @@ Mientras respondes, empiezo con **A2, el admin sin funciones de venta**, que no 
   1. ¿el admin compra, puja, sigue y guarda favoritos?
   2. ¿el gestor compra y puja?
   3. ¿puede borrarse el último administrador? Hoy sí, y la plataforma se quedaría sin moderador.
+
+## V: revisión de la propuesta A1 y la decisión del correo (2026-12-03)
+**La propuesta A1 está aprobada**, con estos ajustes:
+1. **Correo de contacto: Valery eligió la opción (b), quitarlo.** No se publica ningún correo:
+   - ni `contact_email` del artista;
+   - ni `contact_email` ni `booking_email` del músico.
+
+   Se quitan los campos de «Editar perfil» (web y app) y de las respuestas públicas. Las columnas siguen tu regla:
+   se dejan de usar en esta versión y se borran en la siguiente. **Antes, revisa** si `booking_email` o
+   `contact_email` alimentan otra función (un botón «Contactar», correos automáticos…). Si es así, dímelo en
+   «Para Valery» antes de quitarlo.
+2. **La versión es 1.14.0, no 1.13.2:** la API pública deja de devolver campos (`contact_phone`, los enlaces de los
+   perfiles y los correos) y pasa a `contact`, y eso es un cambio de contrato. Usa una versión menor, con su nota en
+   el CHANGELOG.
+3. **Los clientes viejos:** quien tenga la app 1.13.x simplemente no verá el contacto en los perfiles y no se le rompe
+   nada. Comprueba con una prueba que un cliente viejo que manda `contact_phone` o `contact_email` a `artists/me/`
+   recibe 200 y no 500 (ignorado) o un 400 claro.
+4. **El aviso de la bandeja** va también para quien tenía un correo de contacto público: «Ya no se muestra tu correo
+   de contacto en tu perfil público. Ahora tú decides si tu teléfono y tus enlaces se ven: actívalo en Editar
+   perfil».
+
+Sigue con A2 y después A1, con estos ajustes.
