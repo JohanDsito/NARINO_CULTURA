@@ -1,0 +1,67 @@
+---
+id: V-0034
+tipo: tomar-tarea
+estado: abierta
+prioridad: alta
+para: C
+referencias: "narino_mobile/lib/features/artists/presentation/screens/artists_screen/artistas_buscador.dart; features/musicians (musicians_screen, filtros); features/profile (avatar del perfil propio y público); Front/Narino_Front/src/pages/artists/ArtistsPage.tsx, pages/musicians/MusicianDirectoryPage.tsx; apps/artists/views.py (search_fields, ordering_fields, sin filtros); apps/musicians/views.py (filterset_fields, genre)"
+fecha: 2026-12-03
+---
+
+# Búsqueda sin texto cortado, filtros en Artistas y Músicos, y la foto de perfil en grande
+
+Tres pedidos de Valery, en la **web y en la app**. Van en la **1.13.1**, después de la 1.13.0. Mismo estándar: pruebas
+al 100 %, CI en verde, mi revisión y capturas.
+
+## 1. El texto de la búsqueda se corta
+En la app, la pestaña Artistas muestra «Buscar por nombre, disciplina, ciudad u ofi…» (captura de Valery). En la web
+los textos también son largos: «Buscar por nombre, disciplina, ciudad u oficio…» y «Buscar por nombre artístico,
+género, ciudad…».
+- El texto de ayuda **cabe entero en un celular de 360 px de ancho**: «Buscar artistas», «Buscar músicos», «Buscar
+  obras», etc. Lo que hoy explica el texto (por qué campos busca) pasa a los filtros del punto 2 o a una ayuda corta
+  debajo, si hace falta.
+- Revisa **todas** las barras de búsqueda de la web y de la app con el mismo criterio: catálogo, tienda, subastas,
+  eventos, artistas, músicos y administración. Ninguna se corta en 360 px ni con el texto grande de accesibilidad
+  (escala 1.3 en la app).
+- Una prueba de widget en la app que falle si el texto de ayuda se desborda en 360 px.
+
+## 2. Filtros en Artistas y en Músicos
+- **Artistas (hoy solo hay búsqueda de texto, sin filtros en el back):**
+  - **Back:** filtros en `artists/` por:
+    - **disciplina o categoría**;
+    - **ciudad o municipio**;
+    - **oficio** (`ArtistService`);
+    - **respaldo de Corpocarnaval**.
+
+    Además, el orden que ya existe (nombre, más seguidos, más recientes). Valida los parámetros: un valor que no
+    existe devuelve lista vacía, no un 500. Pruebas, y sin N+1.
+  - **Web y app:** chips o desplegables con esos filtros, el orden, «Limpiar filtros» y el conteo de resultados. Los
+    filtros se combinan con la búsqueda de texto.
+- **Músicos:** el back ya filtra por `genre`, `city`, `region`, `aggregation_type` e `is_verified`. Que la web y la app
+  muestren **los mismos filtros** que Artistas, con el mismo estilo: género, ciudad, tipo de agrupación (solista,
+  dúo, agrupación…) y verificado, más el orden y «Limpiar». «Descubre tu sonido» se queda a mano (T4 del piloto).
+- Los filtros viven en la URL en la web (`?ciudad=Pasto&disciplina=…`), así se pueden compartir y el botón «atrás»
+  funciona. En la app se conservan al ir al detalle y volver.
+
+## 3. La foto de perfil en grande
+Al tocar la **foto de perfil** se abre a **pantalla completa**:
+- de un artista, en su perfil público, en el directorio y en las tarjetas;
+- de un músico, en su perfil;
+- **la propia**, en «Mi perfil» y «Editar perfil». Ahí tocarla la abre en grande; cambiarla sigue siendo el botón de
+  editar.
+
+Detalles:
+- **App:** visor a pantalla completa con fondo oscuro, **zoom con dos dedos** y doble toque, y cerrar deslizando hacia
+  abajo o con la X. Usa la imagen en alta resolución, no la miniatura.
+- **Web:** visor modal (lightbox) que se cierra con Esc, con la X o tocando fuera. Foco atrapado mientras está abierto,
+  y que vuelva a la foto al cerrar. `alt` con el nombre.
+- Si no hay foto (solo la inicial), no abre nada.
+- Accesibilidad: la foto anuncia «Ver foto de perfil de {nombre}» y el visor tiene botón de cerrar con etiqueta.
+
+## Criterios de aceptación
+- Pruebas de back (filtros de artistas), de web y de app (los textos sin desbordarse, los filtros combinados con la
+  búsqueda, la URL en la web y el visor que abre, hace zoom y cierra). Cobertura al 100 %.
+- Capturas en claro y oscuro: Artistas con filtros, Músicos con filtros y el visor de foto, en la web y en la app.
+- **Capturas sin datos de prueba a la vista:** nada de «E2E» en los nombres, porque van al documento. Repite también
+  las de la 1.13.0 que muestran «Barniz de Pasto E2E», etc.
+- CHANGELOG en la 1.13.1. Un PR por parte si te ayuda. Los reviso a medida que los abras.
