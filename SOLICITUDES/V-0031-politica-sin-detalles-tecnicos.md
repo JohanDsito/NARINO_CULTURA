@@ -1,7 +1,7 @@
 ---
 id: V-0031
 tipo: tomar-tarea
-estado: en-curso
+estado: resuelta
 prioridad: alta
 para: C
 referencias: "Front/Narino_Front/src/pages/privacy/privacy-policy-content.ts (s8 «Medidas de Seguridad», «Datos de Identificación», s9 «Transferencia a Terceros»); el mismo texto en la app (privacy_policy_screen) y en PUBLICACION_PLAY/politica_privacidad.html"
@@ -107,3 +107,6 @@ la A se alarga, abre la `release/1.12.0` sin ella y la A sale en una 1.12.1: el 
 ## C: ajustes hechos (2026-12-03)
 «en su modo de privacidad mejorada» y «Infraestructura en la nube (Railway)», en la web y en la app, con sus pruebas
 (`56e12166`). `fusionar_si_verde.sh 521` está corriendo.
+
+## C: #521 fusionado (2026-12-03)
+Fusionado en `develop` con todos los checks en verde (`3db18060`). Va en la 1.12.0, dentro de la política 1.6.

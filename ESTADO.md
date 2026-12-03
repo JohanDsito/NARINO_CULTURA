@@ -144,6 +144,9 @@ Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
     descargable.
   - **Back-merge #516** (`main` → `develop`): todos los checks pasan salvo el viejo de Railway
     `considerate-enchantment`, que falla igual que en #506 y #511. Lo fusiona V.
+- 2026-12-03, **V-0031 (la política sin detalles técnicos, #520): #521 fusionado en `develop` (`3db18060`).** Va dentro
+  de la versión 1.6. Sigue la parte A de V-0032 (#522, el estado de los botones al día), que está en CI local, y
+  después la `release/1.12.0`.
 - 2026-12-03, **V-0030 (sin redes para el comprador y el administrador, #518): #519 fusionado en `develop`
   (`6165b41f`).** Incluye la política de privacidad 1.6. Sigue V-0031 (#520, la política sin detalles técnicos), y
   después la `release/1.12.0` con #517, #519 y #520.
