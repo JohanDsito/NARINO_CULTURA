@@ -24,6 +24,7 @@ abstract final class ApiConstants {
 
   // Artistas
   static const String artists = '/api/v1/artists/';
+  static const String artistFilterOptions = '/api/v1/artists/filter-options/';
   static const String artistMe = '/api/v1/artists/me/';
   static const String artistDetail = '/api/v1/artists/{slug}/';
   static const String profileById = '/api/v1/artists/{slug}/';
@@ -72,6 +73,7 @@ abstract final class ApiConstants {
   static const String musicians = '/api/v1/musicians/';
   static const String musicianMe = '/api/v1/musicians/me/';
   static const String musicianGenres = '/api/v1/musicians/genres/';
+  static const String musicianFilterOptions = '/api/v1/musicians/filter-options/';
   static const String musicianDetail = '/api/v1/musicians/{slug}/';
   static const String musicianFollow = '/api/v1/musicians/{slug}/follow/';
   static const String musicianWorks = '/api/v1/musicians/{slug}/works/';

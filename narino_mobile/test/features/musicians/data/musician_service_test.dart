@@ -21,22 +21,33 @@ void main() {
   });
 
   group('getMusicians', () {
-    test('envía solo los filtros con valor, más la página', () async {
+    test('envía la búsqueda, los filtros del directorio y la página (V-0034)',
+        () async {
       http.on('GET', '$base/', body: {'results': [], 'count': 0});
       await service.getMusicians(
-          search: 'ana', genre: 'rock', city: 'Pasto', aggregationType: 'BANDA', page: 2);
+          search: 'ana',
+          filtros: {
+            'genre': 'rock',
+            'city': 'Pasto',
+            'aggregation_type': 'BANDA',
+            'is_verified': 'true',
+            'ordering': '-followers_count',
+          },
+          page: 2);
       expect(http.peticiones.single.queryParameters, {
         'search': 'ana',
         'genre': 'rock',
         'city': 'Pasto',
         'aggregation_type': 'BANDA',
+        'is_verified': 'true',
+        'ordering': '-followers_count',
         'page': 2,
       });
     });
 
-    test('omite filtros vacíos o nulos', () async {
+    test('sin búsqueda ni filtros solo manda la página', () async {
       http.on('GET', '$base/', body: {'results': []});
-      await service.getMusicians(search: '', genre: '', city: null, aggregationType: '');
+      await service.getMusicians(search: '');
       expect(http.peticiones.single.queryParameters, {'page': 1});
     });
 
@@ -53,6 +64,18 @@ void main() {
       http.on('GET', '$base/', body: 'raro');
       expect((await service.getMusicians())['results'], isEmpty);
     });
+  });
+
+  test('getFilterCities da las ciudades; una respuesta rara, ninguna (V-0034)',
+      () async {
+    http.on('GET', '$base/filter-options/', body: {
+      'cities': ['Ipiales', 'Pasto', 3]
+    });
+    expect(await service.getFilterCities(), ['Ipiales', 'Pasto']);
+    http.on('GET', '$base/filter-options/', body: {'cities': 'Pasto'});
+    expect(await service.getFilterCities(), isEmpty);
+    http.on('GET', '$base/filter-options/', body: 'raro');
+    expect(await service.getFilterCities(), isEmpty);
   });
 
   test('getMusicianDetail pide por slug', () async {
@@ -97,7 +120,9 @@ void main() {
       test('$ruta acepta lista, paginado y vacío', () async {
         http.on('GET', ruta, body: [1, 2]);
         expect(await llamar(service), [1, 2]);
-        http.on('GET', ruta, body: {'results': [3]});
+        http.on('GET', ruta, body: {
+          'results': [3]
+        });
         expect(await llamar(service), [3]);
         http.on('GET', ruta, body: {'otra': 1});
         expect(await llamar(service), isEmpty);
@@ -182,14 +207,18 @@ void main() {
       expect(http.peticiones.single.data, {'artistic_name': 'Ana'});
     });
 
-    test('#512: manda los enlaces y el contacto con los nombres del backend', () async {
+    test('#512: manda los enlaces y el contacto con los nombres del backend',
+        () async {
       http.on('PATCH', '$base/ana/', body: {'slug': 'ana'});
       await service.saveMyProfile(
           artisticName: 'Ana',
           existingSlug: 'ana',
           enlacesYContacto: {'website_url': 'https://ana.co', 'phone': ''});
-      expect(http.peticiones.single.data,
-          {'artistic_name': 'Ana', 'website_url': 'https://ana.co', 'phone': ''});
+      expect(http.peticiones.single.data, {
+        'artistic_name': 'Ana',
+        'website_url': 'https://ana.co',
+        'phone': ''
+      });
     });
 
     test('un slug vacío cuenta como sin perfil', () async {

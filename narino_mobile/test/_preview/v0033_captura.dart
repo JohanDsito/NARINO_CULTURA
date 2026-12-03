@@ -28,7 +28,12 @@ class _ConSesion extends AuthNotifier {
 
 class _Artistas extends ArtistDirectoryRepository {
   @override
-  Future<ArtistPage> getArtists({String? search, int page = 1}) async => (
+  Future<OpcionesFiltroArtistas> getFilterOptions() async =>
+      const OpcionesFiltroArtistas();
+
+  @override
+  Future<ArtistPage> getArtists(
+          {String? search, int page = 1, Map<String, String> filtros = const {}}) async => (
         artists: [
           for (final (nombre, disciplina, ciudad) in [
             ('María Torres', 'Pintura', 'Ipiales'),

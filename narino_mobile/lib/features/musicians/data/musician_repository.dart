@@ -1,8 +1,16 @@
 import 'package:dio/dio.dart';
 
 import '../../../core/network/api_error.dart';
+import '../../../core/network/paginado.dart';
 import '../domain/musician_model.dart';
 import 'musician_service.dart';
+
+/// Una página del directorio ya convertida a modelos.
+typedef MusicianPage = ({
+  List<MusicianModel> musicians,
+  int total,
+  bool hasMore
+});
 
 class MusicianRepository {
   MusicianRepository({MusicianService? service})
@@ -10,29 +18,40 @@ class MusicianRepository {
 
   final MusicianService _service;
 
-  Future<List<MusicianModel>> getMusicians({
+  /// Una página del directorio, con el total y si hay otra página.
+  Future<MusicianPage> getMusicians({
     String? search,
-    String? genre,
-    String? city,
-    String? aggregationType,
+    Map<String, String> filtros = const {},
     int page = 1,
   }) async {
     try {
       final data = await _service.getMusicians(
         search: search,
-        genre: genre,
-        city: city,
-        aggregationType: aggregationType,
+        filtros: filtros,
         page: page,
       );
       final results = data['results'];
-      if (results is List) {
-        return results
-            .whereType<Map>()
-            .map((e) => MusicianModel.fromJson(e.cast<String, dynamic>()))
-            .toList();
-      }
-      return const [];
+      final musicos = results is List
+          ? results
+              .whereType<Map>()
+              .map((e) => MusicianModel.fromJson(e.cast<String, dynamic>()))
+              .toList()
+          : const <MusicianModel>[];
+      // Sin `count` (respuesta sin paginar), el total es lo que llegó
+      final total = data['count'];
+      return (
+        musicians: musicos,
+        total: total is num && total > 0 ? total.toInt() : musicos.length,
+        hasMore: siguienteDe(data) != null,
+      );
+    } on DioException catch (e) {
+      throw _parseDioError(e);
+    }
+  }
+
+  Future<List<String>> getFilterCities() async {
+    try {
+      return await _service.getFilterCities();
     } on DioException catch (e) {
       throw _parseDioError(e);
     }

@@ -117,7 +117,18 @@ class CobdRepoMusicos extends MusicianRepository {
   Future<void>? puertaMiPerfil;
   Object? errorMiPerfil;
 
-  final List<Map<String, String?>> consultas = [];
+  /// Cada petición del directorio: `search`, `filtros` y `page`.
+  final List<Map<String, Object?>> consultas = [];
+
+  /// Si no es null, la página n del directorio es `paginas[n - 1]` (y hay más mientras queden).
+  List<List<MusicianModel>>? paginas;
+
+  /// El total que dice el servidor; si es null, lo que se devuelve.
+  int? total;
+
+  /// Ciudades para el filtro del directorio (V-0034).
+  List<String> ciudades = const [];
+  Object? errorCiudades;
   final List<String> seguidos = [];
   final List<({String slug, int rating, String? comment})> resenasEnviadas = [];
   final List<Map<String, dynamic>> obrasEnviadas = [];
@@ -130,17 +141,26 @@ class CobdRepoMusicos extends MusicianRepository {
   final List<Map<String, Object?>> perfilesGuardados = [];
 
   @override
-  Future<List<MusicianModel>> getMusicians({
+  Future<MusicianPage> getMusicians({
     String? search,
-    String? genre,
-    String? city,
-    String? aggregationType,
+    Map<String, String> filtros = const {},
     int page = 1,
   }) async {
-    consultas.add({'search': search, 'genre': genre, 'city': city});
+    consultas.add({'search': search, 'filtros': filtros, 'page': page});
     if (puerta != null) await puerta;
     if (error != null) throw error!;
-    return musicos;
+    final lista = paginas == null ? musicos : paginas![page - 1];
+    return (
+      musicians: lista,
+      total: total ?? lista.length,
+      hasMore: paginas != null && page < paginas!.length,
+    );
+  }
+
+  @override
+  Future<List<String>> getFilterCities() async {
+    if (errorCiudades != null) throw errorCiudades!;
+    return ciudades;
   }
 
   @override
@@ -154,7 +174,9 @@ class CobdRepoMusicos extends MusicianRepository {
     if (errorSeguir != null) throw errorSeguir!;
     seguidos.add(slug);
     // Como el servidor: alterna y responde cómo quedó
-    final antes = _sigueAhora[slug] ?? (siguiendo.contains(slug) || musicos.any((m) => m.slug == slug && m.isFollowing));
+    final antes = _sigueAhora[slug] ??
+        (siguiendo.contains(slug) ||
+            musicos.any((m) => m.slug == slug && m.isFollowing));
     return _sigueAhora[slug] = !antes;
   }
 
@@ -186,7 +208,10 @@ class CobdRepoMusicos extends MusicianRepository {
   Future<void> deleteWork(String id) async {
     if (errorBorrarObra != null) throw errorBorrarObra!;
     obrasBorradas.add(id);
-    obras = [for (final o in obras) if (o.id != id) o];
+    obras = [
+      for (final o in obras)
+        if (o.id != id) o
+    ];
   }
 
   @override
