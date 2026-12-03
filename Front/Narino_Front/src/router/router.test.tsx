@@ -61,6 +61,9 @@ vi.mock('@/pages/musicians/MusicianWorkEditPage', () => ({ default: () => <div>p
 vi.mock('@/pages/musicians/MusicianWorksPage', () => ({ default: () => <div>pagina:MusicianWorksPage</div> }))
 vi.mock('@/pages/not-found/NotFoundPage', () => ({ default: () => <div>pagina:NotFoundPage</div> }))
 vi.mock('@/pages/privacy/PrivacyPage', () => ({ default: () => <div>pagina:PrivacyPage</div> }))
+vi.mock('@/pages/pilot/PilotLinkPage', () => ({ default: () => <div>pagina:PilotLinkPage</div> }))
+vi.mock('@/pages/pilot/PilotConsentPage', () => ({ default: () => <div>pagina:PilotConsentPage</div> }))
+vi.mock('@/pages/pilot/PilotQuestionnairePage', () => ({ default: () => <div>pagina:PilotQuestionnairePage</div> }))
 vi.mock('@/pages/app/AppDownloadPage', () => ({ default: () => <div>pagina:AppDownloadPage</div> }))
 vi.mock('@/pages/artist/ArtistPayoutsPage', () => ({ default: () => <div>pagina:ArtistPayoutsPage</div> }))
 vi.mock('@/pages/admin/AdminPayoutsPage', () => ({ default: () => <div>pagina:AdminPayoutsPage</div> }))
@@ -89,6 +92,9 @@ const ROUTES: [string, string, Access][] = [
   ['/forgot-password', 'ForgotPasswordPage', 'none'],
   ['/reset-password', 'ResetPasswordPage', 'none'],
   ['/privacidad', 'PrivacyPage', 'none'],
+  ['/piloto/consentimiento', 'PilotConsentPage', 'none'],
+  ['/piloto/cuestionario', 'PilotQuestionnairePage', 'none'],
+  ['/piloto/Vt3x-9_token', 'PilotLinkPage', 'none'],
   ['/artists', 'ArtistsPage', 'none'],
   ['/artists/demo', 'ArtistProfilePage', 'none'],
   ['/artworks', 'ArtworksCatalogPage', 'none'],

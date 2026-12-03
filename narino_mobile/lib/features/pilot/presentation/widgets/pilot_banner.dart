@@ -12,8 +12,9 @@ import '../providers/pilot_ui_state.dart';
 
 String _reloj(int segundos) => '${segundos ~/ 60}:${(segundos % 60).toString().padLeft(2, '0')}';
 
-/// La franja de la prueba piloto guiada, arriba de todas las pantallas: la tarea que sigue con su instrucción, el
-/// tiempo y los botones del participante. La plataforma detecta sola cuándo termina cada tarea.
+/// La franja de la prueba piloto guiada, arriba de todas las pantallas. Primero lleva al consentimiento; luego muestra
+/// la tarea que sigue con su instrucción, el tiempo y los botones del participante (la plataforma detecta sola cuándo
+/// termina cada tarea), y al final lleva al cuestionario (#515).
 class PilotBanner extends ConsumerStatefulWidget {
   const PilotBanner({super.key});
 
@@ -71,13 +72,22 @@ class _PilotBannerState extends ConsumerState<PilotBanner> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                tarea == null
+                tarea == null || !sesion.consentida
                     ? 'Prueba piloto ${sesion.codigo}'
                     : 'Prueba piloto · Tarea ${sesion.numeroActual} de ${sesion.tareas.length}',
                 style: texto.labelMedium?.copyWith(color: nc.textSecondary),
               ),
               const SizedBox(height: 4),
-              if (tarea == null) ..._terminada(control, texto) else ..._tarea(estado, tarea, control, texto),
+              if (!sesion.consentida)
+                ..._paso('Antes de empezar, lea y firme el consentimiento informado.', 'Leer y firmar',
+                    '/piloto/consentimiento', texto)
+              else if (tarea != null)
+                ..._tarea(estado, tarea, control, texto)
+              else if (!sesion.respondida)
+                ..._paso('Terminaste las tareas. Ahora responde el cuestionario: son unos minutos.',
+                    'Responder el cuestionario', '/piloto/cuestionario', texto)
+              else
+                ..._terminada(control, texto),
               if (estado.error != null) ...[
                 const SizedBox(height: 6),
                 Text(estado.error!, style: texto.bodySmall?.copyWith(color: nc.error)),
@@ -89,9 +99,15 @@ class _PilotBannerState extends ConsumerState<PilotBanner> {
     );
   }
 
+  /// Un paso fuera de las tareas: el aviso y el botón que lleva a su pantalla.
+  List<Widget> _paso(String aviso, String boton, String ruta, TextTheme texto) => [
+        Text(aviso, style: texto.bodyMedium),
+        const SizedBox(height: 8),
+        NcPrimaryButton(label: boton, onPressed: () => ref.read(pilotNavegarProvider)(ruta)),
+      ];
+
   List<Widget> _terminada(PilotController control, TextTheme texto) => [
-        Text('Terminaste la prueba. ¡Gracias! Ahora responde el cuestionario que te indiquen.',
-            style: texto.bodyMedium),
+        Text('Terminaste la prueba. ¡Gracias por participar!', style: texto.bodyMedium),
         const SizedBox(height: 8),
         NcSecondaryButton(label: 'Salir del modo piloto', onPressed: control.salir),
       ];

@@ -69,6 +69,52 @@ class PilotController extends StateNotifier<PilotUiState> with SinEstadoTrasDese
     }
   }
 
+  /// Con el QR o el enlace del observador (#515). Devuelve si quedó dentro de la prueba.
+  Future<bool> canjear(String token) async {
+    state = const PilotUiState(ocupado: true);
+    try {
+      final r = await _service.canjear(token);
+      await _almacen.write(key: clave, value: r.codigo);
+      _poner(r.codigo, r.sesion);
+      return true;
+    } on DioException catch (e) {
+      state = PilotUiState(error: _mensaje(e));
+      return false;
+    }
+  }
+
+  /// El consentimiento firmado. Devuelve los errores por campo (`general` si no son de un campo); vacío si se guardó.
+  Future<Map<String, String>> firmar(Map<String, dynamic> datos) => _enviar('consent', datos);
+
+  /// Las respuestas del cuestionario del final, con los mismos errores que [firmar].
+  Future<Map<String, String>> responder(Map<String, dynamic> datos) => _enviar('answers', datos);
+
+  Future<Map<String, String>> _enviar(String paso, Map<String, dynamic> datos) async {
+    final codigo = state.codigo!;
+    try {
+      _ponerSiSigue(codigo, await _service.enviar(codigo, paso, datos));
+      return const {};
+    } on DioException catch (e) {
+      return erroresDeEnvio(e);
+    }
+  }
+
+  /// Los errores de un 400 por campo (el primero de cada lista); el `detail` de un 409, como `general`. Sin respuesta
+  /// del servidor, `general` dice que no hay conexión.
+  static Map<String, String> erroresDeEnvio(DioException e) {
+    final datos = e.response?.data;
+    final errores = <String, String>{};
+    if (datos is Map) {
+      for (final entrada in datos.entries) {
+        final valor = entrada.value;
+        final mensaje = valor is List ? valor.firstOrNull : valor;
+        if (mensaje != null) errores[entrada.key == 'detail' ? 'general' : entrada.key.toString()] = mensaje.toString();
+      }
+    }
+    if (errores.isEmpty) errores['general'] = sinConexion;
+    return errores;
+  }
+
   Future<void> empezar() => _accion('start', boton: true);
 
   Future<void> pedirAyuda() => _accion('help', boton: true);
@@ -141,8 +187,9 @@ class PilotController extends StateNotifier<PilotUiState> with SinEstadoTrasDese
   }
 
   /// Una respuesta que llega después de salir del modo piloto no vuelve a meter al celular en la prueba.
+  /// Solo si el celular sigue en esa prueba: no si salió, ni si el control ya se desechó (leer `state` lanzaría).
   void _ponerSiSigue(String codigo, PilotSession sesion) {
-    if (state.codigo == codigo) _poner(codigo, sesion);
+    if (mounted && state.codigo == codigo) _poner(codigo, sesion);
   }
 
   void _ponerError(String error) {

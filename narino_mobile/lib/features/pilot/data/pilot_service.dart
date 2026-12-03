@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/api_client.dart';
+import '../domain/pilot_questionnaire.dart';
 import '../domain/pilot_session.dart';
 import 'pilot_error_interceptor.dart';
 
@@ -31,6 +32,25 @@ class PilotService {
 
   /// Deja la prueba a nombre de la cuenta con la sesión iniciada.
   Future<PilotSession> enlazar(String codigo) => accion(codigo, 'link');
+
+  /// El QR o el enlace `/piloto/<token>` (#515): sirve una sola vez y da el código de ingreso, con el que se sigue.
+  Future<({String codigo, PilotSession sesion})> canjear(String token) async {
+    final r = await _dio.post('${ApiConstants.pilot}link/${Uri.encodeComponent(token)}/', data: const {});
+    final json = Map<String, dynamic>.from(r.data as Map);
+    return (codigo: (json['join_code'] ?? '').toString(), sesion: PilotSession.fromJson(json));
+  }
+
+  /// Los textos del consentimiento y del cuestionario, los mismos de la web.
+  Future<PilotQuestionnaire> cuestionario() async {
+    final r = await _dio.get('${ApiConstants.pilot}questionnaire/');
+    return PilotQuestionnaire.fromJson(Map<String, dynamic>.from(r.data as Map));
+  }
+
+  /// El consentimiento (`consent`, antes de la T1) o el cuestionario (`answers`, al terminar las tareas).
+  Future<PilotSession> enviar(String codigo, String paso, Map<String, dynamic> datos) async {
+    final r = await _dio.post(_ruta(codigo, paso), data: datos);
+    return PilotSession.fromJson(Map<String, dynamic>.from(r.data as Map));
+  }
 
   /// Avisa de cada dato que la plataforma rechace. Devuelve cómo dejar de escuchar.
   void Function() escucharRechazos(void Function() alRechazo) {

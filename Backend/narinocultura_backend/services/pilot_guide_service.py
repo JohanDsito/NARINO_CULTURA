@@ -101,12 +101,24 @@ def _iso(moment):
 
 class PilotGuide:
     @staticmethod
+    def next_code() -> str:
+        """El siguiente código libre: P01, P02… (#515: ya no se escribe a mano)."""
+        from apps.pilot.models import PilotSession
+
+        usados = set(PilotSession.objects.values_list("code", flat=True))
+        for n in range(1, 100):
+            if f"P{n:02d}" not in usados:
+                return f"P{n:02d}"
+        raise PilotStateError("Ya se usaron los 99 códigos de participante: borra una sesión para crear otra.")
+
+    @staticmethod
     @transaction.atomic
-    def create(*, code, profile, client, observer, created_by):
+    def create(*, profile, client, created_by, code=None):
+        """La sesión con sus tareas. El observador es quien la crea; el código, el siguiente libre."""
         from apps.pilot.models import PilotSession, PilotTask
 
         session = PilotSession.objects.create(
-            code=code, profile=profile, client=client, observer=observer, created_by=created_by
+            code=code or PilotGuide.next_code(), profile=profile, client=client, created_by=created_by
         )
         PilotTask.objects.bulk_create([PilotTask(session=session, task=d.id) for d in TAREAS if profile in d.perfiles])
         return session
@@ -118,6 +130,24 @@ class PilotGuide:
 
         vigentes = PilotSession.objects.filter(created_at__gte=timezone.now() - timedelta(hours=HORAS_VIGENCIA))
         return vigentes.filter(join_code=(join_code or "").strip().upper()).first()
+
+    @staticmethod
+    def redeem_link(token: str):
+        """El QR o el enlace `/piloto/<token>` (#515): sirve una sola vez y dentro de las mismas 12 horas. Devuelve la
+        sesión, con la que el cliente sigue por su código de ingreso; si ya se usó o venció, `None`."""
+        from apps.pilot.models import PilotSession
+
+        limite = timezone.now() - timedelta(hours=HORAS_VIGENCIA)
+        with transaction.atomic():
+            session = (
+                PilotSession.objects.select_for_update()
+                .filter(link_token=token or "", link_used_at__isnull=True, created_at__gte=limite)
+                .first()
+            )
+            if session is not None:
+                session.link_used_at = timezone.now()
+                session.save(update_fields=["link_used_at", "updated_at"])
+        return session
 
     # Estado
 
@@ -174,10 +204,18 @@ class PilotGuide:
     # Acciones del participante
 
     @staticmethod
+    def consented(session) -> bool:
+        from apps.pilot.models import PilotResponse
+
+        return PilotResponse.objects.filter(session=session, consented_at__isnull=False).exists()
+
+    @staticmethod
     def start(session) -> None:
         tarea = PilotGuide.current(session)
         if tarea is None:
             raise PilotStateError("La prueba ya terminó.")
+        if not PilotGuide.consented(session):
+            raise PilotStateError("Primero lea y firme el consentimiento informado.")
         if tarea.started_at is None:
             tarea.started_at = timezone.now()
             tarea.save(update_fields=["started_at", "updated_at"])
@@ -262,8 +300,19 @@ class PilotGuide:
         return "en_curso" if tarea.started_at else "pendiente"
 
     @staticmethod
+    def observer_name(session) -> str:
+        """Quien creó la sesión, con su nombre completo; las sesiones anteriores a #515 traen el que se escribió."""
+        creador = session.created_by
+        if creador is not None:
+            return f"{creador.first_name} {creador.last_name}".strip() or creador.email
+        return session.observer
+
+    @staticmethod
     def state(session, *, admin: bool = False) -> dict:
+        from services.pilot_response_service import PilotAnswers
+
         actual = PilotGuide.current(session)
+        respuesta = PilotAnswers.of(session)
         estado = {
             "code": session.code,
             "profile": session.profile,
@@ -272,6 +321,9 @@ class PilotGuide:
             "started_at": _iso(session.started_at),
             "finished_at": _iso(session.finished_at),
             "current": actual.task if actual else None,
+            # El cuestionario (#515): el consentimiento antes de la T1 y lo demás al terminar las tareas
+            "consented": bool(respuesta and respuesta.consented_at),
+            "answered": bool(respuesta and respuesta.answered_at),
             "max_helps": MAX_AYUDAS,
             # La hora del servidor: la app mide el tiempo con ella, no con el reloj del celular
             "now": _iso(timezone.now()),
@@ -296,11 +348,21 @@ class PilotGuide:
             ],
         }
         if admin:
+            notas = {t.task: t.note for t in session.tasks.all()}
+            for tarea in estado["tasks"]:
+                tarea["note"] = notas[tarea["id"]]
             estado |= {
                 "id": str(session.id),
                 "join_code": session.join_code,
-                "observer": session.observer,
+                "link_token": session.link_token,
+                "link_used": session.link_used_at is not None,
+                "observer": PilotGuide.observer_name(session),
                 "participant_email": session.participant.email if session.participant_id else None,
                 "created_at": _iso(session.created_at),
+                "incidents": [
+                    {"id": str(i.id), "task": i.task, "module": i.module, "what": i.what, "severity": i.severity}
+                    for i in session.incidents.all()
+                ],
+                "response": PilotAnswers.admin_view(respuesta),
             }
         return estado

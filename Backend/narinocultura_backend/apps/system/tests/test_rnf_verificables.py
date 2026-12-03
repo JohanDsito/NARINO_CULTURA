@@ -125,6 +125,10 @@ PUBLICAS = {
     # Prueba piloto guiada: el participante empieza la T1 antes de tener cuenta. Exige el código de ingreso aleatorio
     # que da el observador (vence a las 12 horas), con límite de tasa por IP, y no muestra datos personales
     ("pilot/<join_code>/", "get"), ("pilot/<join_code>/<action>/", "post"),
+    # El consentimiento y el cuestionario del piloto (#515) van con el mismo código; el enlace del QR es un token
+    # aleatorio de un solo uso que vence a las 12 horas, y el texto de las preguntas no tiene datos de nadie
+    ("pilot/<join_code>/consent/", "post"), ("pilot/<join_code>/answers/", "post"),
+    ("pilot/link/<token>/", "post"), ("pilot/questionnaire/", "get"),
 }
 
 

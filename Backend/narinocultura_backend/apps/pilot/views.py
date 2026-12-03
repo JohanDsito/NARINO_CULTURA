@@ -1,6 +1,5 @@
-import re
-
 from django.db import IntegrityError, transaction
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.exceptions import NotFound, ValidationError
@@ -8,12 +7,17 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.pilot.models import PilotSession
-from services.pilot_guide_service import PilotGuide, PilotStateError
+from apps.pilot.models import PilotIncident, PilotSession, PilotTask
+from services.pilot_guide_service import DEF, PilotGuide, PilotStateError
+from services.pilot_report_service import PilotReports, link_url, qr_data_uri
+from services.pilot_response_service import PilotAnswerError, PilotAnswers, PilotPersonalData
 from utils.permissions import IsAdmin
 from utils.throttling import PilotThrottle
 
 CODIGO_NO_VALIDO = "El código de la prueba no es válido o ya venció. Pídele uno nuevo a quien te acompaña."
+ENLACE_NO_VALIDO = (
+    "Este enlace de la prueba ya se usó o venció. Pídele a quien te acompaña el código de respaldo o un enlace nuevo."
+)
 
 
 def _sesion_del_participante(join_code):
@@ -64,6 +68,54 @@ class PilotActionAPIView(APIView):
         return Response(PilotGuide.state(session))
 
 
+class PilotRedeemAPIView(APIView):
+    """El QR o el enlace `/piloto/<token>` (#515): una sola vez. Devuelve la prueba con su código de ingreso, con el que
+    el cliente sigue."""
+
+    permission_classes = [AllowAny]
+    throttle_classes = [PilotThrottle]
+
+    def post(self, request, token):
+        session = PilotGuide.redeem_link(token)
+        if session is None:
+            raise NotFound(ENLACE_NO_VALIDO)
+        with transaction.atomic():
+            session = PilotSession.objects.select_for_update().get(pk=session.pk)
+            PilotGuide.refresh(session)
+        return Response(PilotGuide.state(session) | {"join_code": session.join_code})
+
+
+class PilotQuestionnaireAPIView(APIView):
+    """Los textos del consentimiento y del cuestionario (#515), los mismos para la web y la app."""
+
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        return Response(PilotAnswers.questionnaire())
+
+
+class PilotAnswerAPIView(APIView):
+    """El consentimiento (antes de la T1) o el cuestionario (al terminar las tareas). Lo que se manda no vuelve en la
+    respuesta: el nombre, el documento y la firma no salen de aquí."""
+
+    permission_classes = [AllowAny]
+    throttle_classes = [PilotThrottle]
+    PASOS = {"consent": PilotAnswers.consent, "answers": PilotAnswers.answer}
+
+    def post(self, request, join_code, step):
+        datos = request.data if isinstance(request.data, dict) else {}
+        with transaction.atomic():
+            session = _sesion_del_participante(join_code)
+            PilotGuide.refresh(session)
+            try:
+                self.PASOS[step](session, datos)
+            except PilotAnswerError as exc:
+                raise ValidationError(exc.errors) from exc
+            except PilotStateError as exc:
+                return Response({"detail": str(exc)}, status=status.HTTP_409_CONFLICT)
+        return Response(PilotGuide.state(session))
+
+
 class PilotLinkAPIView(APIView):
     """Al iniciar sesión en el modo piloto: la prueba queda a nombre de esa cuenta, para comprobar sus tareas."""
 
@@ -81,6 +133,11 @@ class PilotLinkAPIView(APIView):
         return Response(PilotGuide.state(session))
 
 
+def _con_enlace(session) -> dict:
+    """La sesión para la consola, con el enlace y el QR de ingreso (solo en el detalle: la lista no los necesita)."""
+    return PilotGuide.state(session, admin=True) | {"link_url": link_url(session), "qr_data_uri": qr_data_uri(session)}
+
+
 class AdminPilotSessionsAPIView(APIView):
     """Consola del piloto: las sesiones guiadas y crear una nueva (devuelve el código de ingreso)."""
 
@@ -91,11 +148,9 @@ class AdminPilotSessionsAPIView(APIView):
         return Response([PilotGuide.state(s, admin=True) for s in sesiones])
 
     def post(self, request):
+        """Solo el perfil y el cliente (#515): el código es el siguiente libre y el observador, quien crea la sesión."""
         datos = request.data
-        code = str(datos.get("code", "")).strip().upper()
         errores = {}
-        if not re.fullmatch(r"P\d{2}", code):
-            errores["code"] = "Usa el código del participante: P01, P02…"
         if datos.get("profile") not in PilotSession.Profile.values:
             errores["profile"] = "Elige el perfil del participante."
         if datos.get("client", PilotSession.Client.APP) not in PilotSession.Client.values:
@@ -104,15 +159,16 @@ class AdminPilotSessionsAPIView(APIView):
             raise ValidationError(errores)
         try:
             session = PilotGuide.create(
-                code=code,
                 profile=datos["profile"],
                 client=datos.get("client", PilotSession.Client.APP),
-                observer=str(datos.get("observer", "")).strip()[:120],
                 created_by=request.user,
             )
+        except PilotStateError as exc:
+            raise ValidationError({"code": str(exc)}) from exc
         except IntegrityError as exc:
-            raise ValidationError({"code": f"Ya hay una sesión con el código {code}: bórrala para repetirla."}) from exc
-        return Response(PilotGuide.state(session, admin=True), status=status.HTTP_201_CREATED)
+            # Otra consola tomó el mismo código al mismo tiempo: se puede volver a intentar
+            raise ValidationError({"code": "Se creó otra sesión al mismo tiempo. Vuelve a intentarlo."}) from exc
+        return Response(_con_enlace(session), status=status.HTTP_201_CREATED)
 
 
 class AdminPilotSessionDetailAPIView(APIView):
@@ -122,8 +178,99 @@ class AdminPilotSessionDetailAPIView(APIView):
         with transaction.atomic():
             session = get_object_or_404(PilotSession.objects.select_for_update(), pk=pk)
             PilotGuide.refresh(session)
-        return Response(PilotGuide.state(session, admin=True))
+        return Response(_con_enlace(session))
 
     def delete(self, request, pk):
         get_object_or_404(PilotSession, pk=pk).delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class AdminPilotNoteAPIView(APIView):
+    """La nota del observador en una tarea de la sesión (#515: antes quedaba solo en el navegador de la consola)."""
+
+    permission_classes = [IsAdmin]
+
+    def put(self, request, pk, task):
+        tarea = get_object_or_404(PilotTask, session_id=pk, task=task)
+        nota = str(request.data.get("note") or "").strip()
+        if len(nota) > 1000:
+            raise ValidationError({"note": "Usa máximo 1000 caracteres."})
+        tarea.note = nota
+        tarea.save(update_fields=["note", "updated_at"])
+        return Response({"task": tarea.task, "note": tarea.note})
+
+
+class AdminPilotIncidentsAPIView(APIView):
+    """Los incidentes de la sesión: tarea, módulo, qué pasó y severidad (1 a 3), como en el formato."""
+
+    permission_classes = [IsAdmin]
+
+    def post(self, request, pk):
+        session = get_object_or_404(PilotSession, pk=pk)
+        datos = request.data
+        errores = {}
+        tarea = str(datos.get("task") or "").strip().upper()
+        if tarea and tarea not in DEF:
+            errores["task"] = "Elige una tarea de la sesión o déjala vacía."
+        que_paso = str(datos.get("what") or "").strip()
+        if not que_paso or len(que_paso) > 500:
+            errores["what"] = "Escribe qué pasó (máximo 500 caracteres)."
+        modulo = str(datos.get("module") or "").strip()
+        if len(modulo) > 80:
+            errores["module"] = "Usa máximo 80 caracteres."
+        severidad = datos.get("severity")
+        # En Python `True == 1`: un `true` del JSON no es la severidad 1
+        if isinstance(severidad, bool) or severidad not in (1, 2, 3):
+            errores["severity"] = "La severidad va de 1 a 3."
+        if errores:
+            raise ValidationError(errores)
+        incidente = PilotIncident.objects.create(
+            session=session, task=tarea, module=modulo, what=que_paso, severity=severidad
+        )
+        return Response({"id": str(incidente.id)}, status=status.HTTP_201_CREATED)
+
+
+class AdminPilotIncidentAPIView(APIView):
+    permission_classes = [IsAdmin]
+
+    def delete(self, request, pk, incident_id):
+        get_object_or_404(PilotIncident, session_id=pk, pk=incident_id).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class AdminPilotPersonalDataAPIView(APIView):
+    """«Borrar datos personales del piloto»: el nombre, el documento y la firma de todas las respuestas."""
+
+    permission_classes = [IsAdmin]
+
+    def delete(self, request):
+        return Response({"erased": PilotPersonalData.erase()})
+
+
+class AdminPilotPdfAPIView(APIView):
+    """El formato del participante en PDF, con la firma de la pantalla y todo lo de la sesión."""
+
+    permission_classes = [IsAdmin]
+
+    def get(self, request, pk):
+        session = get_object_or_404(PilotSession, pk=pk)
+        respuesta = HttpResponse(PilotReports.participant_pdf(session), content_type="application/pdf")
+        respuesta["Content-Disposition"] = f'attachment; filename="piloto-{session.code}.pdf"'
+        respuesta["Cache-Control"] = "no-store"
+        return respuesta
+
+
+class AdminPilotResultsAPIView(APIView):
+    """«Descargar resultados (.xlsx)»: la plantilla de resultados llena con todas las sesiones, solo con el código."""
+
+    permission_classes = [IsAdmin]
+
+    def get(self, request):
+        sesiones = PilotSession.objects.prefetch_related("tasks", "incidents")
+        respuesta = HttpResponse(
+            PilotReports.results_xlsx(sesiones),
+            content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        )
+        respuesta["Content-Disposition"] = 'attachment; filename="resultados-piloto.xlsx"'
+        respuesta["Cache-Control"] = "no-store"
+        return respuesta

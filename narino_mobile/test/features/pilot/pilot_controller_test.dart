@@ -55,6 +55,78 @@ void main() {
     });
   });
 
+  group('con el QR o el enlace', () {
+    test('canjea el token, guarda el código de ingreso y muestra la prueba', () async {
+      final futuro = control.canjear('tok-123');
+      expect(control.state.ocupado, isTrue);
+      expect(await futuro, isTrue);
+      expect(servicio.llamadas, ['canjear tok-123']);
+      expect(await guardado(), 'ABC234');
+      expect(control.state.activo, isTrue);
+    });
+
+    test('un enlace usado o vencido muestra el motivo y no entra', () async {
+      servicio.falla = errorPiloto(404, 'Este enlace ya se usó o venció.');
+      expect(await control.canjear('tok-123'), isFalse);
+      expect(control.state.error, 'Este enlace ya se usó o venció.');
+      expect(control.state.activo, isFalse);
+      expect(await guardado(), isNull);
+    });
+  });
+
+  group('el consentimiento y el cuestionario', () {
+    setUp(() async {
+      servicio.siguiente = sesionPilotoJson(consentida: false);
+      await control.unirse('ABC234');
+    });
+
+    test('firmar manda los datos y deja la sesión firmada', () async {
+      servicio.siguiente = sesionPilotoJson();
+      expect(await control.firmar({'nombre': 'Ana'}), isEmpty);
+      expect(servicio.llamadas.last, 'consent ABC234');
+      expect(servicio.enviado, {'nombre': 'Ana'});
+      expect(control.state.sesion!.consentida, isTrue);
+    });
+
+    test('responder va a su paso', () async {
+      servicio.siguiente = sesionPilotoJson(respondida: true);
+      expect(await control.responder({'municipio': 'Pasto'}), isEmpty);
+      expect(servicio.llamadas.last, 'answers ABC234');
+      expect(control.state.sesion!.respondida, isTrue);
+    });
+
+    test('un 400 da el primer error de cada campo y la sesión no cambia', () async {
+      servicio.falla = errorPiloto(400, null, {
+        'nombre': ['Escriba su nombre.', 'Otro.'],
+        'firma': 'Falta la firma.',
+        'vacio': [],
+      });
+      expect(await control.firmar({}), {'nombre': 'Escriba su nombre.', 'firma': 'Falta la firma.'});
+      expect(control.state.sesion!.consentida, isFalse);
+    });
+
+    test('el motivo de un 409 va como error general', () async {
+      servicio.falla = errorPiloto(409, 'El consentimiento ya está firmado.');
+      expect(await control.firmar({}), {'general': 'El consentimiento ya está firmado.'});
+    });
+
+    test('una respuesta que llega con el control ya desechado no se aplica ni falla', () async {
+      final puerta = Completer<void>();
+      servicio.puerta = puerta.future;
+      final pendiente = control.firmar({});
+      control.dispose();
+      puerta.complete();
+      expect(await pendiente, isEmpty);
+    });
+
+    test('sin respuesta del servidor dice que no hay conexión', () async {
+      servicio.falla = sinConexionPiloto();
+      expect(await control.responder({}), {'general': PilotController.sinConexion});
+      servicio.falla = errorPiloto(502, null, 'Bad gateway');
+      expect(await control.responder({}), {'general': PilotController.sinConexion});
+    });
+  });
+
   group('al abrir la app', () {
     test('sin código guardado no hace nada', () async {
       await control.cargar();

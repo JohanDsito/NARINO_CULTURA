@@ -13,6 +13,7 @@ import 'package:narino_cultura/features/auctions/domain/auction_model.dart';
 import 'package:narino_cultura/features/events/domain/event_model.dart';
 import 'package:narino_cultura/features/marketplace/presentation/screens/checkout_screen.dart';
 import 'package:narino_cultura/features/musicians/domain/musical_work_model.dart';
+import 'package:narino_cultura/features/pilot/presentation/providers/pilot_provider.dart';
 import 'package:narino_cultura/shared/widgets/design/design.dart';
 
 import '../../support/cobd_harness.dart';
@@ -100,6 +101,26 @@ void main() {
       final r = await abrir(tester);
       expect(await ir(tester, r, '/privacy-policy'), '/privacy-policy');
       expect(find.text('Política de Privacidad'), findsOneWidget);
+    });
+
+    testWidgets('las pantallas de la prueba piloto se abren con o sin sesión', (tester) async {
+      for (final sesion in [false, true]) {
+        if (sesion) conSesion();
+        final r = await abrir(tester);
+        expect(await ir(tester, r, '/piloto/consentimiento'), '/piloto/consentimiento');
+        expect(find.textContaining('Esta pantalla es de la prueba piloto'), findsOneWidget);
+        expect(await ir(tester, r, '/piloto/cuestionario'), '/piloto/cuestionario');
+        // El enlace del QR (aquí el backend responde 404: ofrece el código de respaldo)
+        expect(await ir(tester, r, '/piloto/tok-1'), '/piloto/tok-1');
+        expect(find.text('Vengo a la prueba piloto'), findsOneWidget);
+      }
+    });
+
+    testWidgets('la franja del piloto navega con el router de la app', (tester) async {
+      final r = await abrir(tester);
+      ProviderScope.containerOf(tester.element(find.byType(MaterialApp))).read(pilotNavegarProvider)('/register');
+      await cobdAsentar(tester, pasos: 12);
+      expect(ruta(r), '/register');
     });
 
     testWidgets('verify-email-pending sin correo usa texto vacío',
