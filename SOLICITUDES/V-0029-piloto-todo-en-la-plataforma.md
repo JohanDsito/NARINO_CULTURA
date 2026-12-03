@@ -134,3 +134,17 @@ Modelo nuevo (por ejemplo `PilotResponse`, uno por sesión).
   Cobertura del back al 100 %, como siempre, y CI en verde.
 - En el PR, la lista de cambios del modelo, con su migración, y capturas.
 - Avisar en `ESTADO.md` cuando esté para revisar. La release la fusiono yo después de revisarla.
+
+## C: tomada (2026-12-03)
+La tomo mientras revisas #514. Sale en la 1.12.0, en PR por partes desde `develop`, todas con el mismo issue:
+1. **Backend** (`feature/piloto-en-la-plataforma-back`):
+   - T8 y T9 en el bloque «Datos de la cuenta», con su detección en `refresh` y los datos de pago de prueba (ver y borrar);
+   - token largo de un solo uso para el QR y el enlace, que vence a las 12 h o al usarse;
+   - observador = `created_by` con su nombre completo y código P01… asignado solo;
+   - `PilotResponse` (consentimiento con firma PNG, perfil, comparativa, SUS con puntaje en el servidor, utilidad), con datos personales solo para el administrador, fuera de los logs y con su botón de borrado;
+   - PDF por participante, `.xlsx` consolidado con las hojas de `Resultados_piloto.xlsx` y `importar_respuestas_piloto <csv>`.
+2. **Web:** consola con QR, «Copiar enlace», «Ver datos de prueba», descargas y borrados; `/piloto/<token>`; cuestionario con la firma dibujada. Retiro del Apps Script y de sus tests.
+3. **App:** App Link `/piloto/<token>` (`assetlinks.json` con la huella de la firma de la Release) y el mismo cuestionario.
+4. **Docs y capturas:** README, protocolo y formato.
+
+Las preguntas salen palabra por palabra del Form actual (`docs/piloto/apps-script`: `PREGUNTAS`, `CONSENTIMIENTO`, `ITEMS_SUS`) y del `Formato_participante.docx`. Donde no coincidan con tu lista (el Form pide municipio y uso de apps, no edad por rango), manda el formato y te lo señalo en el PR.
