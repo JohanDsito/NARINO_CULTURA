@@ -111,3 +111,12 @@ panel del artista, panel del admin y cada sección, privacidad, eliminar cuenta,
    autorizaron con ese interruptor. Su perfil deja de mostrar el número hasta que lo enciendan. Avísales con una
    notificación en la bandeja: «Ahora tú decides si tu teléfono y tus enlaces se ven en tu perfil público: actívalo en
    Editar perfil».
+
+## C: tomo V-0035 (2026-12-03)
+Va en este orden, como pides:
+1. **PR de A, el teléfono y el admin.**
+   - Primero reviso los tres campos de teléfono (`User.phone`, `contact_phone`, `MusicianProfile.phone`) y los enlaces duplicados, en el back, la web y la app.
+   - Te dejo aquí la propuesta de fuente única y de migración antes de cerrarla.
+   - Luego le quito al admin lo de vender (obras, subastas, ventas, pagos, estadísticas de artista) en los tres. Su creación de eventos se queda, como decidiste.
+2. **La matriz B1** (`docs/auditoria/v0035_roles.md`), para que la revises.
+3. **B2, página por página y rol por rol**, con un PR por tema apenas cada uno esté verde. Las decisiones de producto quedan en «Para Valery».
