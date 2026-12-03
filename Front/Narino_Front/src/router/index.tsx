@@ -72,6 +72,20 @@ export const routes: RouteObject[] = [
             lazy: ruta(() => import('@/pages/privacy/PrivacyPage')),
           },
 
+          // ── Prueba piloto (#515): sin cuenta; el participante entra con el QR o el código ──
+          {
+            path: 'piloto/consentimiento',
+            lazy: ruta(() => import('@/pages/pilot/PilotConsentPage')),
+          },
+          {
+            path: 'piloto/cuestionario',
+            lazy: ruta(() => import('@/pages/pilot/PilotQuestionnairePage')),
+          },
+          {
+            path: 'piloto/:token',
+            lazy: ruta(() => import('@/pages/pilot/PilotLinkPage')),
+          },
+
           // ── Artistas ──────────────────────────────────────────────────────
           {
             path: 'artists',

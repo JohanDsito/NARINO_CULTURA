@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useNavigate } from 'react-router-dom'
 
 import { getPilotParticipant } from '@/api/pilot.api'
 import { FormField } from '@/components/forms'
@@ -11,13 +12,15 @@ import { usePilotStore } from '@/store/pilotStore'
 import { getServerDetail } from '@/utils/apiError'
 
 /**
- * «Vengo a la prueba piloto», en el inicio de sesión: pide el código de ingreso que dicta el observador y deja al
- * navegador en el modo piloto. Ya dentro de una prueba, no aparece.
+ * «Vengo a la prueba piloto», en el inicio de sesión: el respaldo del QR (#515). Pide el código de ingreso que dicta el
+ * observador, deja al navegador en el modo piloto y lleva al consentimiento si falta. Ya dentro de una prueba, no
+ * aparece.
  */
 export function PilotJoin() {
   const codigoActual = usePilotStore((s) => s.codigo)
   const entrar = usePilotStore((s) => s.entrar)
   const queryClient = useQueryClient()
+  const navigate = useNavigate()
   const [abierto, setAbierto] = useState(false)
   const [codigo, setCodigo] = useState('')
 
@@ -27,6 +30,7 @@ export function PilotJoin() {
       queryClient.setQueryData(clavePiloto(limpio), sesion)
       entrar(limpio)
       setAbierto(false)
+      if (!sesion.consented) navigate('/piloto/consentimiento')
     },
   })
 
