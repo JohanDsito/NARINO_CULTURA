@@ -11,7 +11,8 @@ import {
   type PayoutStatus,
 } from '@/api/payouts.api'
 import { FormField } from '@/components/forms'
-import { PageShell } from '@/components/layout/page-shell'
+import { AdminPageHeader } from '@/components/admin/admin-page-header'
+import { FiltroSegmentado, type OpcionFiltro } from '@/components/admin/filtro-segmentado'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -20,7 +21,7 @@ import { formatCurrency } from '@/utils'
 import { getApiErrorMessage } from '@/utils/apiError'
 import { hoyEnColombia } from '@/utils/datetime'
 
-const FILTROS: { valor: PayoutStatus | ''; etiqueta: string }[] = [
+const FILTROS: OpcionFiltro<PayoutStatus | ''>[] = [
   { valor: 'PENDIENTE', etiqueta: PAYOUT_STATUS.PENDIENTE.plural },
   { valor: 'PAGADA', etiqueta: PAYOUT_STATUS.PAGADA.plural },
   { valor: 'ANULADA', etiqueta: PAYOUT_STATUS.ANULADA.plural },
@@ -132,16 +133,10 @@ export default function AdminPayoutsPage() {
   })
 
   return (
-    <div className="min-h-screen pt-16">
-      <PageShell title="Pagos a artistas" subtitle="Lo que se le debe a cada artista por sus ventas y el registro de cada transferencia" />
-      <div className="mx-auto flex max-w-5xl flex-col gap-5 px-6 py-8">
-        <div role="group" aria-label="Estado" className="flex flex-wrap gap-2">
-          {FILTROS.map(({ valor, etiqueta }) => (
-            <Button key={etiqueta} size="sm" variant={filtro === valor ? 'primary' : 'outline'} aria-pressed={filtro === valor} onClick={() => setFiltro(valor)}>
-              {etiqueta}
-            </Button>
-          ))}
-        </div>
+    <>
+      <AdminPageHeader title="Pagos a artistas" subtitle="Lo que se le debe a cada artista por sus ventas y el registro de cada transferencia" />
+      <div className="flex flex-col gap-5">
+        <FiltroSegmentado etiqueta="Estado" opciones={FILTROS} valor={filtro} onChange={setFiltro} />
         {isLoading || !data ? (
           <Skeleton className="h-40 w-full" />
         ) : (
@@ -165,6 +160,6 @@ export default function AdminPayoutsPage() {
           </>
         )}
       </div>
-    </div>
+    </>
   )
 }

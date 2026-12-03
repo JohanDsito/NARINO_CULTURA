@@ -1,31 +1,89 @@
+import { useState, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
-import { CalendarClock, CheckCircle, XCircle, MapPin, Ticket, Trash2 } from 'lucide-react'
+import { CheckCircle, MapPin, Ticket, Trash2, XCircle } from 'lucide-react'
 import { toast } from 'sonner'
 
-import { approveEvent, getApprovedEvents, getPendingEvents, rejectEvent } from '@/api/admin.api'
+import { approveEvent, getApprovedEvents, rejectEvent } from '@/api/admin.api'
+import { AdminPageHeader } from '@/components/admin/admin-page-header'
+import { FiltroSegmentado } from '@/components/admin/filtro-segmentado'
+import { eventosPendientes } from '@/components/admin/pendientes'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
-import { PageShell } from '@/components/layout/page-shell'
-import { useAuthStore } from '@/store/authStore'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { EventCalendar } from '@/components/events'
 import { eventType } from '@/constants/labels'
-import { TableHeaderCells } from '@/components/data'
+import type { Event } from '@/api/events.api'
+
+type Seccion = 'pendientes' | 'publicados' | 'calendario'
+
+/** Quitar un evento: rechazar uno pendiente o retirar uno ya publicado (el backend usa el mismo endpoint). */
+type Retiro = { evento: Event; publicado: boolean }
+
+const fechaHora = (iso: string) => (iso ? format(new Date(iso), 'd MMM yyyy, HH:mm', { locale: es }) : '—')
+const organizador = (ev: Event) => `${ev.organizer.first_name} ${ev.organizer.last_name}`.trim()
+
+function Vacio({ icono: Icono, titulo, texto }: { icono: typeof Ticket; titulo?: string; texto: string }) {
+  return (
+    <Card className="p-0 md:p-0">
+      <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
+        <Icono size={36} className="text-verde opacity-60" aria-hidden />
+        {titulo && <p className="font-medium text-text-primary">{titulo}</p>}
+        <p className="text-sm text-text-secondary">{texto}</p>
+      </CardContent>
+    </Card>
+  )
+}
+
+function Cargando() {
+  return (
+    <div className="space-y-3">
+      {Array.from({ length: 3 }).map((_, i) => (
+        <div key={i} className="h-24 animate-pulse rounded-xl border border-border bg-bg-subtle" />
+      ))}
+    </div>
+  )
+}
+
+/** Tarjeta de un evento: flyer, datos y, a la derecha (abajo en el celular), sus acciones. */
+function EventoCard({ ev, children }: { ev: Event; children: ReactNode }) {
+  return (
+    <Card className="p-0 md:p-0">
+      <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
+        {ev.image_url && (
+          <img src={ev.image_url} alt={ev.title} className="h-20 w-20 flex-none rounded-lg object-cover sm:h-16 sm:w-16" />
+        )}
+        <div className="min-w-0 flex-1 space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="font-semibold text-text-primary">{ev.title}</p>
+            <Badge variant="secondary" className="text-[10px]">
+              {eventType(ev.event_type).label}
+            </Badge>
+          </div>
+          <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-text-secondary">
+            <span className="flex items-center gap-1">
+              <MapPin size={11} aria-hidden />
+              {ev.location}
+            </span>
+            <span>{fechaHora(ev.start_date)}</span>
+            <span>Por: {organizador(ev)}</span>
+          </div>
+          {ev.description && <p className="line-clamp-1 text-xs text-text-secondary">{ev.description}</p>}
+        </div>
+        <div className="flex flex-none items-center gap-2">{children}</div>
+      </CardContent>
+    </Card>
+  )
+}
 
 export default function AdminEventsPage() {
-  const user = useAuthStore((s) => s.user)
-  const isAdmin = user?.role === 'admin'
   const queryClient = useQueryClient()
+  const [seccion, setSeccion] = useState<Seccion>('pendientes')
+  const [retiro, setRetiro] = useState<Retiro | null>(null)
 
-  const { data: pendingEvents = [], isLoading } = useQuery({
-    queryKey: ['admin-pending-events'],
-    queryFn: () => getPendingEvents(),
-    staleTime: 0,
-    refetchInterval: 30_000,
-  })
-
+  const { data: pendingEvents = [], isLoading } = useQuery(eventosPendientes)
   const { data: approvedEvents = [], isLoading: isLoadingApproved } = useQuery({
     queryKey: ['admin-approved-events'],
     queryFn: () => getApprovedEvents(),
@@ -33,248 +91,126 @@ export default function AdminEventsPage() {
     refetchInterval: 30_000,
   })
 
+  const refrescar = async () => {
+    await queryClient.invalidateQueries({ queryKey: ['admin-pending-events'] })
+    await queryClient.invalidateQueries({ queryKey: ['admin-approved-events'] })
+    await queryClient.invalidateQueries({ queryKey: ['admin-metrics'] })
+  }
+
   const approveMutation = useMutation({
     mutationFn: approveEvent,
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['admin-pending-events'] })
-      await queryClient.invalidateQueries({ queryKey: ['admin-metrics'] })
+      await refrescar()
       toast.success('Evento aprobado y publicado en el calendario.')
     },
     onError: () => toast.error('No se pudo aprobar el evento.'),
   })
 
-  const rejectMutation = useMutation({
-    mutationFn: rejectEvent,
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['admin-pending-events'] })
-      toast.success('Evento rechazado y eliminado.')
+  const removeMutation = useMutation({
+    mutationFn: (r: Retiro) => rejectEvent(r.evento.id),
+    onSuccess: async (_data, r) => {
+      await refrescar()
+      toast.success(r.publicado ? 'Evento eliminado.' : 'Evento rechazado y eliminado.')
     },
-    onError: () => toast.error('No se pudo rechazar el evento.'),
+    onError: (_error, r) => toast.error(r.publicado ? 'No se pudo eliminar el evento.' : 'No se pudo rechazar el evento.'),
+    onSettled: () => setRetiro(null),
   })
 
-  const deleteApprovedMutation = useMutation({
-    mutationFn: rejectEvent,
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['admin-approved-events'] })
-      await queryClient.invalidateQueries({ queryKey: ['admin-metrics'] })
-      toast.success('Evento eliminado.')
-    },
-    onError: () => toast.error('No se pudo eliminar el evento.'),
-  })
-
-  const handleReject = (id: string, title: string) => {
-    if (!window.confirm(`¿Rechazar y eliminar el evento "${title}"? Esta acción no se puede deshacer.`))
-      return
-    rejectMutation.mutate(id)
-  }
-
-  const handleDeleteApproved = (id: string, title: string) => {
-    if (!window.confirm(`¿Eliminar el evento publicado "${title}"? Esta acción no se puede deshacer.`))
-      return
-    deleteApprovedMutation.mutate(id)
-  }
-
-  const isPending = approveMutation.isPending || rejectMutation.isPending
+  const ocupado = approveMutation.isPending || removeMutation.isPending
 
   return (
-    <div className="min-h-screen pt-16">
-      <PageShell
-        title="Gestión de Eventos"
-        subtitle="Aprueba, rechaza y supervisa todos los eventos de la plataforma"
+    <>
+      <AdminPageHeader title="Eventos" subtitle="Aprueba lo que proponen artistas y gestores, y supervisa lo publicado" />
+
+      <FiltroSegmentado
+        etiqueta="Sección"
+        className="mb-5"
+        valor={seccion}
+        onChange={setSeccion}
+        opciones={[
+          { valor: 'pendientes', etiqueta: 'Por aprobar', cuenta: pendingEvents.length },
+          { valor: 'publicados', etiqueta: 'Publicados', cuenta: approvedEvents.length },
+          { valor: 'calendario', etiqueta: 'Calendario' },
+        ]}
       />
 
-      <div className="mx-auto max-w-6xl space-y-10 px-6 py-8">
-
-        {/* Pending queue */}
-        <section>
-          <div className="mb-4 flex items-center gap-2">
-            <CalendarClock size={18} className="text-oro" />
-            <h2 className="text-lg font-semibold text-text-primary">
-              Eventos pendientes de aprobación
-            </h2>
-            {pendingEvents.length > 0 && (
-              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-oro-fill px-1.5 text-[10px] font-bold text-on-oro">
-                {pendingEvents.length}
-              </span>
-            )}
+      {seccion === 'pendientes' &&
+        (isLoading ? (
+          <Cargando />
+        ) : pendingEvents.length === 0 ? (
+          <Vacio icono={CheckCircle} titulo="Todo al día" texto="No hay eventos pendientes de aprobación." />
+        ) : (
+          <div className="space-y-3">
+            {pendingEvents.map((ev) => (
+              <EventoCard key={ev.id} ev={ev}>
+                <Button
+                  size="sm"
+                  className="gap-1.5 bg-verde-fill text-on-verde hover:bg-verde-fill/90"
+                  disabled={ocupado}
+                  onClick={() => approveMutation.mutate(ev.id)}
+                >
+                  <CheckCircle size={13} aria-hidden />
+                  Aprobar
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-1.5 border-error/40 text-error hover:bg-error/10"
+                  disabled={ocupado}
+                  onClick={() => setRetiro({ evento: ev, publicado: false })}
+                >
+                  <XCircle size={13} aria-hidden />
+                  Rechazar
+                </Button>
+              </EventoCard>
+            ))}
           </div>
+        ))}
 
-          {isLoading ? (
-            <div className="space-y-3">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="h-24 animate-pulse rounded-xl border border-border bg-bg-subtle" />
-              ))}
-            </div>
-          ) : pendingEvents.length === 0 ? (
-            <Card>
-              <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-                <CheckCircle size={36} className="text-verde opacity-60" />
-                <p className="font-medium text-text-primary">Todo al día</p>
-                <p className="text-sm text-text-secondary">
-                  No hay eventos pendientes de aprobación.
-                </p>
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="space-y-3">
-              {pendingEvents.map((ev) => (
-                <Card key={ev.id}>
-                  <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
-                    {/* Flyer */}
-                    {ev.image_url && (
-                      <img
-                        src={ev.image_url}
-                        alt={ev.title}
-                        className="h-20 w-20 flex-none rounded-lg object-cover sm:h-16 sm:w-16"
-                      />
-                    )}
-
-                    {/* Info */}
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="font-semibold text-text-primary">{ev.title}</p>
-                        <Badge variant="secondary" className="text-[10px]">
-                          {eventType(ev.event_type).label}
-                        </Badge>
-                      </div>
-                      <div className="flex flex-wrap gap-3 text-xs text-text-secondary">
-                        <span className="flex items-center gap-1">
-                          <MapPin size={11} />
-                          {ev.location}
-                        </span>
-                        <span>
-                          {ev.start_date
-                            ? format(new Date(ev.start_date), 'd MMM yyyy, HH:mm', { locale: es })
-                            : '—'}
-                        </span>
-                        <span className="text-text-secondary/70">
-                          Por: {ev.organizer.first_name} {ev.organizer.last_name}
-                        </span>
-                      </div>
-                      {ev.description && (
-                        <p className="line-clamp-1 text-xs text-text-secondary">{ev.description}</p>
-                      )}
-                    </div>
-
-                    {/* Actions */}
-                    <div className="flex flex-none items-center gap-2">
-                      <Button
-                        size="sm"
-                        className="gap-1.5 bg-verde-fill text-on-verde hover:bg-verde-fill/90"
-                        disabled={isPending}
-                        onClick={() => approveMutation.mutate(ev.id)}
-                      >
-                        <CheckCircle size={13} />
-                        Aprobar
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="gap-1.5 border-error/40 text-error hover:bg-error/10"
-                        disabled={isPending}
-                        onClick={() => handleReject(ev.id, ev.title)}
-                      >
-                        <XCircle size={13} />
-                        Rechazar
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          )}
-        </section>
-
-        {/* Approved events management */}
-        <section>
-          <div className="mb-4 flex items-center gap-2">
-            <Ticket size={18} className="text-tierra" />
-            <h2 className="text-lg font-semibold text-text-primary">
-              Eventos publicados
-            </h2>
-            {approvedEvents.length > 0 && (
-              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-tierra/20 px-1.5 text-[10px] font-bold text-tierra">
-                {approvedEvents.length}
-              </span>
-            )}
+      {seccion === 'publicados' &&
+        (isLoadingApproved ? (
+          <Cargando />
+        ) : approvedEvents.length === 0 ? (
+          <Vacio icono={Ticket} texto="No hay eventos publicados." />
+        ) : (
+          <div className="space-y-3">
+            {approvedEvents.map((ev) => (
+              <EventoCard key={ev.id} ev={ev}>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="gap-1.5 text-error hover:bg-error/10 hover:text-error"
+                  disabled={ocupado}
+                  onClick={() => setRetiro({ evento: ev, publicado: true })}
+                >
+                  <Trash2 size={13} aria-hidden />
+                  Eliminar
+                </Button>
+              </EventoCard>
+            ))}
           </div>
+        ))}
 
-          {isLoadingApproved ? (
-            <div className="space-y-3">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="h-16 animate-pulse rounded-xl border border-border bg-bg-subtle" />
-              ))}
-            </div>
-          ) : approvedEvents.length === 0 ? (
-            <Card>
-              <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-                <Ticket size={36} className="text-tierra opacity-30" />
-                <p className="text-sm text-text-secondary">No hay eventos publicados.</p>
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="overflow-x-auto rounded-xl border border-border">
-              <table className="w-full text-left">
-                <thead className="border-b border-border bg-bg-subtle/40">
-                  <tr>
-                    <TableHeaderCells columns={['Evento', 'Tipo', 'Lugar', 'Fecha', 'Organizador', 'Acciones']} />
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {approvedEvents.map((ev) => (
-                    <tr key={ev.id} className="transition-colors hover:bg-bg-subtle/30">
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-3">
-                          {ev.image_url && (
-                            <img src={ev.image_url} alt={ev.title} className="h-10 w-10 flex-none rounded-md object-cover" />
-                          )}
-                          <span className="text-sm font-medium text-text-primary">{ev.title}</span>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 text-sm text-text-secondary">
-                        {eventType(ev.event_type).label}
-                      </td>
-                      <td className="px-4 py-3 text-sm text-text-secondary">
-                        <span className="flex items-center gap-1"><MapPin size={11} />{ev.location}</span>
-                      </td>
-                      <td className="px-4 py-3 text-sm text-text-secondary">
-                        {ev.start_date
-                          ? format(new Date(ev.start_date), 'd MMM yyyy', { locale: es })
-                          : '—'}
-                      </td>
-                      <td className="px-4 py-3 text-sm text-text-secondary">
-                        {ev.organizer.first_name} {ev.organizer.last_name}
-                      </td>
-                      <td className="px-4 py-3">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="gap-1.5 text-error hover:bg-error/10 hover:text-error"
-                          disabled={deleteApprovedMutation.isPending}
-                          onClick={() => handleDeleteApproved(ev.id, ev.title)}
-                        >
-                          <Trash2 size={13} />
-                          Eliminar
-                        </Button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
+      {/* La página ya tiene su título: el calendario va sin el suyo («Agenda cultural / Eventos») */}
+      {seccion === 'calendario' && <EventCalendar showCreateButton conEncabezado={false} />}
 
-        {/* Calendar */}
-        <section>
-          <div className="mb-4 flex items-center gap-2">
-            <CalendarClock size={18} className="text-tierra" />
-            <h2 className="text-lg font-semibold text-text-primary">Calendario de eventos publicados</h2>
-          </div>
-          <EventCalendar showCreateButton={isAdmin} />
-        </section>
-
-      </div>
-    </div>
+      <ConfirmDialog
+        open={retiro !== null}
+        title={retiro?.publicado ? 'Eliminar evento publicado' : 'Rechazar evento'}
+        description={
+          retiro && (
+            <p>
+              ¿{retiro.publicado ? 'Eliminar el evento publicado' : 'Rechazar y eliminar el evento'}{' '}
+              <strong>{retiro.evento.title}</strong>? Esta acción no se puede deshacer.
+            </p>
+          )
+        }
+        confirmLabel={removeMutation.isPending ? 'Guardando…' : retiro?.publicado ? 'Eliminar' : 'Rechazar'}
+        tone="danger"
+        isPending={removeMutation.isPending}
+        onConfirm={() => removeMutation.mutate(retiro!)}
+        onCancel={() => setRetiro(null)}
+      />
+    </>
   )
 }

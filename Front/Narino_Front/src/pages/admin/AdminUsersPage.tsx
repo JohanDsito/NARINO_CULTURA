@@ -13,7 +13,7 @@ import {
 import { AdminUserFilters, type StatusFilter } from '@/components/admin/admin-user-filters'
 import { CreateAccountForm } from '@/components/admin/create-account-form'
 import { AdminUserRow } from '@/components/admin/admin-user-row'
-import { PageShell } from '@/components/layout/page-shell'
+import { AdminPageHeader } from '@/components/admin/admin-page-header'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { ROLE_LABELS } from '@/constants/labels'
@@ -26,9 +26,59 @@ import { Pager, TableHeaderCells } from '@/components/data'
 type PendingChange =
   | { kind: 'role'; user: AdminUserListItem; role: UserRole }
   | { kind: 'active'; user: AdminUserListItem; active: boolean }
+  | { kind: 'delete'; user: AdminUserListItem }
 
 function userName(user: AdminUserListItem) {
   return `${user.first_name} ${user.last_name}`.trim() || user.email
+}
+
+/** Texto y tono del diálogo que confirma cada cambio: suspender y eliminar van en tomate. */
+function dialogFor(change: PendingChange) {
+  const name = <strong>{userName(change.user)}</strong>
+  switch (change.kind) {
+    case 'role':
+      return {
+        title: 'Cambiar rol',
+        confirmLabel: 'Cambiar rol',
+        tone: 'primary' as const,
+        description: (
+          <p>
+            ¿Cambiar el rol de {name} de {ROLE_LABELS[change.user.role]} a <strong>{ROLE_LABELS[change.role]}</strong>?
+            Sus permisos cambiarán de inmediato.
+          </p>
+        ),
+      }
+    case 'delete':
+      return {
+        title: 'Eliminar usuario',
+        confirmLabel: 'Eliminar',
+        tone: 'danger' as const,
+        description: (
+          <p>
+            ¿Eliminar permanentemente a {name} ({change.user.email})? Se borrará su perfil y no se puede deshacer.
+          </p>
+        ),
+      }
+    default:
+      return change.active
+        ? {
+            title: 'Restaurar cuenta',
+            confirmLabel: 'Restaurar',
+            tone: 'primary' as const,
+            description: <p>¿Restaurar la cuenta de {name}? Podrá volver a iniciar sesión.</p>,
+          }
+        : {
+            title: 'Suspender cuenta',
+            confirmLabel: 'Suspender',
+            tone: 'danger' as const,
+            description: (
+              <p>
+                ¿Suspender la cuenta de {name}? No podrá iniciar sesión hasta que la restaures. Sus datos y compras se
+                conservan.
+              </p>
+            ),
+          }
+  }
 }
 
 export default function AdminUsersPage() {
@@ -91,6 +141,7 @@ export default function AdminUsersPage() {
       toast.success('Usuario eliminado.')
     },
     onError: (error) => toast.error(getApiErrorMessage(error)),
+    onSettled: () => setPending(null),
   })
 
   const updateMutation = useMutation({
@@ -127,17 +178,13 @@ export default function AdminUsersPage() {
     setPending({ kind: 'active', user, active: !user.is_active })
   }
 
-  const handleDelete = (user: AdminUserListItem) => {
-    if (
-      !window.confirm(
-        `¿Eliminar permanentemente a "${user.email}"?\nEsta acción borrará su perfil y no se puede deshacer.`,
-      )
-    )
-      return
-    deleteMutation.mutate(user.id)
-  }
+  const handleDelete = (user: AdminUserListItem) => setPending({ kind: 'delete', user })
 
   const confirmPending = (change: PendingChange) => {
+    if (change.kind === 'delete') {
+      deleteMutation.mutate(change.user.id)
+      return
+    }
     updateMutation.mutate({
       id: change.user.id,
       payload: change.kind === 'role' ? { role: change.role } : { is_active: change.active },
@@ -146,16 +193,18 @@ export default function AdminUsersPage() {
 
   const hasFilters = Boolean(debouncedSearch || role || status !== 'all')
   const busy = updateMutation.isPending || deleteMutation.isPending
+  const dialog = pending ? dialogFor(pending) : null
 
   return (
-    <div className="min-h-screen pt-16">
-      <PageShell
-        title="Gestión de Usuarios"
+    <>
+      <AdminPageHeader
+        title="Usuarios"
         subtitle={`${total} usuario${total === 1 ? '' : 's'} ${hasFilters ? 'encontrado' : 'registrado'}${total === 1 ? '' : 's'}`}
+        actions={creating ? undefined : <Button onClick={() => setCreating(true)}>Crear cuenta</Button>}
       />
 
-      <div className="mx-auto max-w-6xl px-6 py-8">
-        {creating ? (
+      <div>
+        {creating && (
           <CreateAccountForm
             pending={createMutation.isPending}
             serverErrors={createErrors}
@@ -165,10 +214,6 @@ export default function AdminUsersPage() {
               setCreateErrors({})
             }}
           />
-        ) : (
-          <div className="mb-4 flex justify-end">
-            <Button onClick={() => setCreating(true)}>Crear cuenta</Button>
-          </div>
         )}
 
         <AdminUserFilters
@@ -207,14 +252,14 @@ export default function AdminUsersPage() {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-border">
-            <table className="w-full text-left">
-              <thead className="border-b border-border bg-bg-subtle/40">
+          <div className="overflow-hidden rounded-xl border border-border">
+            <table className="block w-full text-left md:table">
+              <thead className="hidden border-b border-border bg-bg-subtle/40 md:table-header-group">
                 <tr>
-                  <TableHeaderCells columns={['Usuario', 'Email', 'Rol', 'Estado', 'Acciones']} />
+                  <TableHeaderCells columns={['Usuario', 'Correo', 'Rol', 'Estado', 'Acciones']} />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody className="block divide-y divide-border md:table-row-group">
                 {users.map((user) => (
                   <AdminUserRow
                     key={user.id}
@@ -241,46 +286,16 @@ export default function AdminUsersPage() {
       </div>
 
       <ConfirmDialog
-        open={pending !== null}
-        title={
-          pending?.kind === 'role'
-            ? 'Cambiar rol'
-            : pending?.kind === 'active' && !pending.active
-              ? 'Suspender cuenta'
-              : 'Restaurar cuenta'
-        }
-        description={
-          pending?.kind === 'role' ? (
-            <p>
-              ¿Cambiar el rol de <strong>{userName(pending.user)}</strong> de {ROLE_LABELS[pending.user.role]} a{' '}
-              <strong>{ROLE_LABELS[pending.role]}</strong>? Sus permisos cambiarán de inmediato.
-            </p>
-          ) : pending?.kind === 'active' && !pending.active ? (
-            <p>
-              ¿Suspender la cuenta de <strong>{userName(pending.user)}</strong>? No podrá iniciar sesión hasta que
-              la restaures. Sus datos y compras se conservan.
-            </p>
-          ) : pending ? (
-            <p>
-              ¿Restaurar la cuenta de <strong>{userName(pending.user)}</strong>? Podrá volver a iniciar sesión.
-            </p>
-          ) : undefined
-        }
-        confirmLabel={
-          updateMutation.isPending
-            ? 'Guardando…'
-            : pending?.kind === 'role'
-              ? 'Cambiar rol'
-              : pending?.kind === 'active' && !pending.active
-                ? 'Suspender'
-                : 'Restaurar'
-        }
-        tone={pending?.kind === 'active' && !pending.active ? 'danger' : 'primary'}
-        isPending={updateMutation.isPending}
+        open={dialog !== null}
+        title={dialog?.title ?? ''}
+        description={dialog?.description}
+        confirmLabel={busy ? 'Guardando…' : (dialog?.confirmLabel ?? '')}
+        tone={dialog?.tone}
+        isPending={busy}
         // El diálogo solo se abre (y por lo tanto solo confirma) cuando hay un cambio pendiente
         onConfirm={() => confirmPending(pending!)}
         onCancel={() => setPending(null)}
       />
-    </div>
+    </>
   )
 }

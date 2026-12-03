@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { AxiosError, type AxiosResponse } from 'axios'
 import { toast } from 'sonner'
 
@@ -23,6 +23,9 @@ const mockedDelete = vi.mocked(deleteAdminArtwork)
 
 const PENDING = { id: 'p1', title: 'Pendiente uno', artist_slug: 'ana', price: '1000', created_at: '' }
 
+const enDialogo = async (nombre: string) =>
+  fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: nombre }))
+
 describe('AdminArtworksPage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -44,15 +47,33 @@ describe('AdminArtworksPage', () => {
     expect(screen.getByRole('button', { name: /Rechazar/ })).toBeInTheDocument()
   })
 
-  it('aprueba y rechaza una obra pendiente, con aviso y recarga', async () => {
+  it('aprueba una obra pendiente con aviso', async () => {
     mockedModerate.mockResolvedValue({ detail: 'Obra moderada.' })
     renderWithProviders(<AdminArtworksPage />)
     fireEvent.click(await screen.findByRole('button', { name: /Aprobar/ }))
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Obra aprobada'))
     expect(mockedModerate).toHaveBeenCalledWith('p1', { status: 'DISPONIBLE', reason: undefined })
+  })
+
+  it('rechazar pide el motivo que le llega al artista; sin motivo no deja confirmar', async () => {
+    mockedModerate.mockResolvedValue({ detail: 'Obra moderada.' })
+    renderWithProviders(<AdminArtworksPage />)
+    fireEvent.click(await screen.findByRole('button', { name: /Rechazar/ }))
+    const dialogo = await screen.findByRole('alertdialog', { name: 'Rechazar obra' })
+    expect(dialogo).toHaveTextContent('La obra Pendiente uno no se publicará. Al artista le llega este motivo:')
+    const motivo = within(dialogo).getByLabelText('Motivo del rechazo')
+    expect(motivo).toHaveValue('No cumple los requisitos')
+    fireEvent.change(motivo, { target: { value: '   ' } })
+    expect(within(dialogo).getByRole('button', { name: 'Rechazar' })).toBeDisabled()
+    fireEvent.change(motivo, { target: { value: '  Las fotos están borrosas  ' } })
+    await enDialogo('Rechazar')
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Obra rechazada; le avisamos al artista con el motivo.'))
+    expect(mockedModerate).toHaveBeenLastCalledWith('p1', { status: 'INACTIVA', reason: 'Las fotos están borrosas' })
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+
+    // Al volver a abrir, el motivo empieza de nuevo con el texto sugerido
     fireEvent.click(screen.getByRole('button', { name: /Rechazar/ }))
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Obra rechazada'))
-    expect(mockedModerate).toHaveBeenLastCalledWith('p1', { status: 'INACTIVA', reason: 'No cumple los requisitos' })
+    expect(within(await screen.findByRole('alertdialog')).getByLabelText('Motivo del rechazo')).toHaveValue('No cumple los requisitos')
   })
 
   it('si la moderación falla avisa', async () => {
@@ -77,25 +98,36 @@ describe('AdminArtworksPage', () => {
     expect(await screen.findByText('Pendiente uno')).toBeInTheDocument()
   })
 
-  it('"Ver" abre la obra en otra pestaña', async () => {
-    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+  it('"Ver" es un enlace a la obra que abre otra pestaña', async () => {
     renderWithProviders(<AdminArtworksPage />)
-    fireEvent.click(await screen.findByRole('button', { name: /Ver/ }))
-    expect(open).toHaveBeenCalledWith('/artworks/p1', '_blank', 'noopener')
+    const ver = (await screen.findByText('Ver')).closest('a')!
+    expect(ver).toHaveAttribute('href', '/artworks/p1')
+    expect(ver).toHaveAttribute('target', '_blank')
+    expect(ver).toHaveAttribute('rel', 'noopener noreferrer')
   })
 
-  it('eliminar pide confirmación; si se cancela no borra y si se acepta borra y avisa', async () => {
+  it('eliminar pide confirmación en el diálogo; si se cancela no borra y si se acepta borra y avisa', async () => {
     mockedDelete.mockResolvedValue(undefined)
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
     renderWithProviders(<AdminArtworksPage />)
     fireEvent.click(await screen.findByRole('button', { name: /Eliminar/ }))
-    expect(confirm).toHaveBeenCalledWith('¿Eliminar permanentemente "Pendiente uno"? Esta acción no se puede deshacer.')
+    const dialogo = await screen.findByRole('alertdialog', { name: 'Eliminar obra' })
+    expect(dialogo).toHaveTextContent('¿Eliminar permanentemente Pendiente uno? Esta acción no se puede deshacer.')
+    expect(within(dialogo).queryByLabelText('Motivo del rechazo')).not.toBeInTheDocument()
+    await enDialogo('Cancelar')
     expect(mockedDelete).not.toHaveBeenCalled()
 
-    confirm.mockReturnValue(true)
-    fireEvent.click(screen.getByRole('button', { name: /Eliminar/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /Eliminar/ }))
+    await enDialogo('Eliminar')
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Obra eliminada.'))
     expect(mockedDelete.mock.calls[0][0]).toBe('p1')
+  })
+
+  it('mientras guarda, el diálogo dice "Guardando…"', async () => {
+    mockedDelete.mockReturnValue(new Promise(() => {}))
+    renderWithProviders(<AdminArtworksPage />)
+    fireEvent.click(await screen.findByRole('button', { name: /Eliminar/ }))
+    await enDialogo('Eliminar')
+    expect(await within(screen.getByRole('alertdialog')).findByRole('button', { name: 'Guardando…' })).toBeDisabled()
   })
 
   it('con un pago en curso muestra el mensaje del servidor (409 temporal)', async () => {
@@ -105,17 +137,17 @@ describe('AdminArtworksPage', () => {
         data: { detail: 'Hay un pago en curso por una de las obras: no se puede eliminar todavía. Intenta de nuevo en unas horas.', code: 'payment_in_progress' },
       } as AxiosResponse),
     )
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
     renderWithProviders(<AdminArtworksPage />)
     fireEvent.click(await screen.findByRole('button', { name: /Eliminar/ }))
+    await enDialogo('Eliminar')
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Hay un pago en curso por una de las obras: no se puede eliminar todavía. Intenta de nuevo en unas horas.'))
   })
 
   it('si eliminar falla avisa', async () => {
     mockedDelete.mockRejectedValue(new Error('x'))
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
     renderWithProviders(<AdminArtworksPage />)
     fireEvent.click(await screen.findByRole('button', { name: /Eliminar/ }))
+    await enDialogo('Eliminar')
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('No se pudo eliminar la obra.'))
   })
 

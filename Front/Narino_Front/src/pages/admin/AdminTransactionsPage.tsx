@@ -3,7 +3,7 @@ import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { Receipt } from 'lucide-react'
 import { getAdminTransactions } from '@/api/admin.api'
-import { PageShell } from '@/components/layout/page-shell'
+import { AdminPageHeader } from '@/components/admin/admin-page-header'
 import { TRANSACTION_STATUS_LABELS } from '@/constants/labels'
 import { formatCurrency } from '@/utils'
 import { TableHeaderCells } from '@/components/data'
@@ -16,10 +16,10 @@ export default function AdminTransactionsPage() {
   })
 
   return (
-    <div className="min-h-screen pt-16">
-      <PageShell title="Transacciones" subtitle="Auditoría de los pagos de la plataforma" />
+    <>
+      <AdminPageHeader title="Transacciones" subtitle="Auditoría de los pagos de la plataforma" />
 
-      <div className="mx-auto max-w-6xl px-6 py-8">
+      <div>
         {isLoading ? (
           <div className="space-y-3">
             {Array.from({ length: 5 }).map((_, i) => (
@@ -32,34 +32,35 @@ export default function AdminTransactionsPage() {
             <p className="font-body text-sm">No hay transacciones registradas.</p>
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-card border border-border">
-            <table className="w-full text-left">
-              <thead className="border-b border-border bg-bg-card">
+          <div className="overflow-hidden rounded-card border border-border">
+            {/* En el celular cada fila es una tarjeta de dos columnas; desde md vuelve a ser la tabla */}
+            <table className="block w-full text-left md:table">
+              <thead className="hidden border-b border-border bg-bg-card md:table-header-group">
                 <tr>
                   <TableHeaderCells columns={['Orden', 'Comprador', 'Tipo', 'Monto', 'Pago', 'Fecha']} />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody className="block divide-y divide-border md:table-row-group">
                 {transactions.map((tx) => {
                   const statusInfo = TRANSACTION_STATUS_LABELS[tx.status] ?? { label: tx.status, color: '' }
                   return (
-                    <tr key={tx.id} className="hover:bg-bg-card/50 transition-colors">
-                      <td className="px-4 py-3 font-mono text-text-primary text-sm">
+                    <tr key={tx.id} className="grid grid-cols-2 items-center gap-x-3 gap-y-1 px-4 py-3 transition-colors hover:bg-bg-card/50 md:table-row md:p-0">
+                      <td className="md:table-cell md:px-4 md:py-3 min-w-0 font-mono text-text-primary text-sm">
                         #{tx.order_id.slice(0, 8).toUpperCase()}
                       </td>
-                      <td className="px-4 py-3 font-body text-text-secondary text-sm">{tx.buyer_email}</td>
-                      <td className="px-4 py-3 font-body text-text-muted text-sm">
+                      <td className="md:table-cell md:px-4 md:py-3 min-w-0 break-words text-right md:text-left font-body text-text-secondary text-sm">{tx.buyer_email}</td>
+                      <td className="md:table-cell md:px-4 md:py-3 min-w-0 font-body text-text-muted text-sm">
                         {tx.order_type === 'COMPRA_DIRECTA' ? 'Directa' : 'Subasta'}
                       </td>
-                      <td className="px-4 py-3 font-body font-semibold text-oro text-sm">
+                      <td className="md:table-cell md:px-4 md:py-3 min-w-0 break-words text-right md:text-left font-body font-semibold text-oro text-sm">
                         {formatCurrency(parseFloat(tx.amount))}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="md:table-cell md:px-4 md:py-3 min-w-0">
                         <span className={`rounded-tag px-2.5 py-0.5 font-body text-[11px] font-medium ${statusInfo.color}`}>
                           {statusInfo.label}
                         </span>
                       </td>
-                      <td className="px-4 py-3 font-body text-text-muted text-sm">
+                      <td className="md:table-cell md:px-4 md:py-3 min-w-0 break-words text-right md:text-left font-body text-text-muted text-sm">
                         {tx.created_at
                           ? format(new Date(tx.created_at), 'd MMM yyyy', { locale: es })
                           : '—'}
@@ -72,6 +73,6 @@ export default function AdminTransactionsPage() {
           </div>
         )}
       </div>
-    </div>
+    </>
   )
 }

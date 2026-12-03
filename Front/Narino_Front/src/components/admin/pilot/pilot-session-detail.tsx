@@ -93,7 +93,7 @@ export function PilotSessionDetail({ sesion, recibida, onBorrada }: { sesion: Se
 
   return (
     <div className="flex flex-col gap-5">
-      <Card>
+      <Card className="p-0 md:p-0">
         <CardHeader className="pb-3">
           <CardTitle nivel={2} className="text-lg">
             Sesión {sesion.code} · {sesion.profile} · {sesion.client}
@@ -156,7 +156,7 @@ export function PilotSessionDetail({ sesion, recibida, onBorrada }: { sesion: Se
         onCambio={(incidentes) => setAnotaciones((a) => ({ ...a, incidentes }))}
       />
 
-      <Card>
+      <Card className="p-0 md:p-0">
         <CardHeader className="pb-3">
           <CardTitle nivel={2} className="text-lg">Cerrar la sesión</CardTitle>
         </CardHeader>
