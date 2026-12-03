@@ -20,6 +20,9 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ### Correcciones
 
+- **Pagos a artistas: la fecha de pago propuesta es la de hoy en Colombia.**
+  - El formulario «Marcar pagada» proponía la fecha del navegador. Desde las 7 p. m. de Colombia, un navegador en UTC o en una zona más al este ya proponía mañana, y el backend respondía «La fecha de pago no puede ser posterior a hoy.».
+  - Ahora la fecha propuesta y la máxima salen del mismo «hoy» que usa el backend (America/Bogota).
 - **Detalle de un evento: el afiche se ve entero.**
   - Antes se recortaba para llenar la cabecera, y en un afiche vertical se perdían la fecha y el lugar.
   - Ahora se ve completo sobre una copia desenfocada de sí mismo. Al tocarlo, en la app se abre a pantalla completa con zoom, y en la web se abre la imagen completa.
