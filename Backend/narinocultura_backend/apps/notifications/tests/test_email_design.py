@@ -18,6 +18,10 @@ TEMPLATES = {
     "emails/notifications/auction_payment_expired.html": {"details": [("Valor de la orden", "$50.000")]},
     "emails/notifications/payment_approved.html": {"amount": "$75.000", "details": [("Valor pagado", "$75.000")], "orders_url": f"{FRONTEND}/orders"},
     "emails/notifications/event_registration.html": {"event_title": "Noche andina", "details": [("Lugar", "Teatro Imperial")], "event_url": f"{FRONTEND}/events/1"},
+    "emails/notifications/event_reminder.html": {"event_title": "Noche andina", "details": [("Lugar", "Teatro Imperial")], "event_url": f"{FRONTEND}/events/1"},
+    "emails/notifications/profile_reminder.html": {"artistic_name": "Ana del Galeras", "days": 30, "profile_url": f"{FRONTEND}/dashboard/profile"},
+    "emails/notifications/artwork_sold.html": {"artworks": "Carnaval", "details": [("Te corresponde", "$90.000")], "sales_url": f"{FRONTEND}/dashboard/sales"},
+    "emails/notifications/payout_paid.html": {"amount": "$90.000", "details": [("Valor transferido", "$90.000")], "payouts_url": f"{FRONTEND}/dashboard/payouts"},
 }
 
 
@@ -26,17 +30,40 @@ def render(template, **extra):
 
 
 class EmailDesignTests(SimpleTestCase):
-    """Los 10 correos comparten la identidad visual de la plataforma."""
+    """Los correos comparten la identidad de la web y la app (docs/TOKENS_VISUALES.md)."""
 
     def test_every_email_uses_the_brand_layout(self):
         for template in TEMPLATES:
             with self.subTest(template=template):
                 html = render(template, name="Ana")
-                self.assertIn("#2D1B00", html)  # encabezado Volcán
-                self.assertIn("#C9921A", html)  # línea Oro andino
-                self.assertIn("Nariño Cultura", html)
+                self.assertIn("linear-gradient(135deg, #FF6600, #E50050)", html)  # el signo "N" de la marca
+                self.assertIn("#FF3300, #FF6600, #D4AF37, #E50050, #0055FF", html)  # la serpentina
+                self.assertIn("background-color:#F5F5F7", html)  # el fondo de la web
+                self.assertIn("Plataforma cultural de Nariño: obras, subastas, eventos y música de artistas nariñenses.", html)
                 self.assertIn("Hola Ana,", html)
                 self.assertIn(FRONTEND, html)
+
+    def test_no_email_keeps_the_old_palette(self):
+        # Volcán, oro andino, tierra y la letra con serifas de antes del rediseño de la web
+        for template in TEMPLATES:
+            with self.subTest(template=template):
+                html = render(template, name="Ana")
+                for old in ("#2D1B00", "#C9921A", "#8B4513", "#1A1208", "#5C4F3A", "#9C8E78", "Playfair", "Georgia"):
+                    self.assertNotIn(old, html)
+
+    def test_buttons_use_the_web_blue(self):
+        html = render("emails/notifications/auction_won.html", name="Ana")
+        self.assertIn('bgcolor="#0055FF"', html)
+
+    def test_the_greeting_appears_once(self):
+        for template in TEMPLATES:
+            with self.subTest(template=template):
+                self.assertEqual(plain_text(render(template, name="Ana")).count("Hola"), 1)
+
+    def test_template_comments_never_reach_the_email(self):
+        html = render("emails/welcome.html", name="Ana")
+        self.assertNotIn("TOKENS_VISUALES", html)
+        self.assertNotIn("{#", html)
 
     def test_greeting_without_name_has_no_dangling_space(self):
         for template in TEMPLATES:

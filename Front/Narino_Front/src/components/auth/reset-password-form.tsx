@@ -9,7 +9,7 @@ import { confirmPasswordReset } from '@/api/auth.api'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { getApiErrorMessage } from '@/utils/apiError'
-import { PASSWORD_MISMATCH_MESSAGE, passwordField } from '@/utils/passwordRules'
+import { PASSWORD_LENGTH_MESSAGE, PASSWORD_MISMATCH_MESSAGE, passwordField } from '@/utils/passwordRules'
 import { FormField } from '@/components/forms'
 import { TEXTOS_CUENTA } from '@/constants/textos-cuenta'
 
@@ -70,7 +70,7 @@ export function ResetPasswordForm({ codigoDelEnlace }: { codigoDelEnlace?: strin
         </FormField>
       )}
 
-      <FormField id="newPassword" label="Nueva contraseña" error={errors.newPassword?.message}>
+      <FormField id="newPassword" label="Nueva contraseña" error={errors.newPassword?.message} hint={PASSWORD_LENGTH_MESSAGE}>
         <Input id="newPassword" type="password" autoComplete="new-password" {...register('newPassword')} />
       </FormField>
 

@@ -2,9 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 
 import { verifyEmail } from '@/api/auth.api'
-import { PageShell } from '@/components/layout/page-shell'
+import { AuthPageLayout } from '@/components/auth/auth-page-layout'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { TEXTOS_CUENTA } from '@/constants/textos-cuenta'
 import { getApiErrorMessage } from '@/utils/apiError'
 
@@ -53,26 +52,20 @@ export default function VerifyEmailPage() {
         : 'No fue posible verificar el correo'
 
   return (
-    <PageShell
+    <AuthPageLayout
       title={title}
-      description="Confirma tu cuenta para poder iniciar sesión en Nariño Cultura."
+      footer={
+        <Link to="/" className="inline-block text-sm font-medium text-azul hover:underline">
+          Volver al inicio
+        </Link>
+      }
     >
-      <Card className="mx-auto max-w-xl">
-        <CardHeader>
-          <CardTitle>{title}</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <p className="text-sm text-text-secondary">{message}</p>
-          <div className="flex flex-wrap gap-3">
-            <Button asChild aria-label="Ir a iniciar sesión">
-              <Link to="/login">Ir a iniciar sesión</Link>
-            </Button>
-            <Button variant="outline" asChild aria-label="Volver al inicio">
-              <Link to="/">Volver al inicio</Link>
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-    </PageShell>
+      <div className="space-y-6">
+        <p className="text-center text-text-secondary">{message}</p>
+        <Button asChild className="w-full">
+          <Link to="/login">Ir a iniciar sesión</Link>
+        </Button>
+      </div>
+    </AuthPageLayout>
   )
 }

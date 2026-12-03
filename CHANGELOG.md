@@ -21,6 +21,12 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ### Correcciones
 
+- **Los correos y las páginas de la cuenta tienen la identidad de la web.**
+  - Los 14 correos todavía usaban la identidad anterior: café volcán, oro andino y letra con serifas. Ahora tienen la «N» con el degradado naranja a magenta, la serpentina de colores, el botón azul y la descripción oficial en el pie.
+  - «Te pagamos una venta» y «Mantén tu perfil al día» saludaban dos veces.
+  - Las páginas de respaldo del backend también tienen ahora la marca, en tema claro u oscuro. Antes, el enlace «Verifica directamente aquí» abría un título suelto sin estilo, y la página para restablecer la contraseña usaba otros colores.
+  - En la web, «Recuperar contraseña», «Define tu nueva contraseña» y la verificación del correo usan la misma tarjeta del login. Antes, el título quedaba pegado al menú y se repetía dentro de la tarjeta.
+  - La contraseña nueva muestra la regla de 8 a 128 caracteres antes de escribirla.
 - **Pagos a artistas: la fecha de pago propuesta es la de hoy en Colombia.**
   - El formulario «Marcar pagada» proponía la fecha del navegador. Desde las 7 p. m. de Colombia, un navegador en UTC o en una zona más al este ya proponía mañana, y el backend respondía «La fecha de pago no puede ser posterior a hoy.».
   - Ahora la fecha propuesta y la máxima salen del mismo «hoy» que usa el backend (America/Bogota).

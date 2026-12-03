@@ -7,8 +7,6 @@ import { PilotJoin } from '@/components/pilot/pilot-join'
 export default function LoginPage() {
   return (
     <AuthPageLayout
-      intro="Nariño Cultura es la plataforma para impulsar el ecosistema artístico como artista en la ciudad de Pasto."
-      cta={{ label: 'Explorar obras', to: '/artworks' }}
       title="Iniciar sesión"
       footer={
         <>

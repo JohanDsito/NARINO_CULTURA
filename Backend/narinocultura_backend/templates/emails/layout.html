@@ -5,42 +5,52 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="x-apple-disable-message-reformatting">
 <meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
 <title>{% block title %}Nariño Cultura{% endblock %}</title>
 <style>
   @media only screen and (max-width: 620px) {
-    .container { width: 100% !important; }
-    .px { padding-left: 24px !important; padding-right: 24px !important; }
-    .h1 { font-size: 24px !important; line-height: 32px !important; }
+    .outer { padding: 16px 8px !important; }
+    .px { padding-left: 22px !important; padding-right: 22px !important; }
+    .h1 { font-size: 24px !important; line-height: 30px !important; }
   }
 </style>
 </head>
-<body style="margin:0; padding:0; background-color:#F7F3EE; -webkit-text-size-adjust:100%;">
+{% comment %}Identidad de la web y la app (docs/TOKENS_VISUALES.md): fondo #F5F5F7, texto #1D1D1F, la "N" sobre el degradado
+   naranja → magenta, la serpentina de colores y el azul de los botones. Los estilos van en línea: Gmail y Outlook
+   ignoran casi todo lo demás, y sin la regla @media el correo igual cabe en el celular.{% endcomment %}
+<body style="margin:0; padding:0; background-color:#F5F5F7; -webkit-text-size-adjust:100%;">
 {# Texto de vista previa que muestran Gmail y Outlook junto al asunto #}
 <div style="display:none; max-height:0; overflow:hidden; opacity:0; mso-hide:all;">{% block preheader %}{% endblock %}&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>
 
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F7F3EE;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F5F5F7;">
   <tr>
-    <td align="center" style="padding:32px 12px;">
-      <table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%; max-width:600px;">
+    <td class="outer" align="center" style="padding:32px 12px;">
+      <table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%; max-width:600px; background-color:#FFFFFF; border:1px solid #E6E6E9; border-radius:20px; border-collapse:separate; overflow:hidden;">
 
-        <!-- Encabezado: Volcán + Oro andino -->
+        <!-- Serpentina: tomate, naranja, oro, magenta y azul, como el pie de la web -->
         <tr>
-          <td align="center" style="background-color:#2D1B00; border-radius:14px 14px 0 0; padding:30px 24px 26px;">
-            <div style="font-family:'Playfair Display', Georgia, 'Times New Roman', serif; font-size:30px; line-height:36px; font-weight:700; color:#F0C060; letter-spacing:0.5px;">Nariño Cultura</div>
-            <div style="font-family:'Cormorant Garamond', Georgia, serif; font-style:italic; font-size:16px; line-height:22px; color:#C4B89E; padding-top:6px;">Arte, música y tradición del sur de Colombia</div>
-          </td>
+          <td bgcolor="#FF6600" style="height:5px; line-height:5px; font-size:0; background-color:#FF6600; background-image:linear-gradient(90deg, #FF3300, #FF6600, #D4AF37, #E50050, #0055FF);">&nbsp;</td>
         </tr>
+
+        <!-- Encabezado: el signo "N" y el nombre -->
         <tr>
-          <td style="background-color:#C9921A; height:4px; line-height:4px; font-size:0;">&nbsp;</td>
+          <td class="px" style="padding:28px 40px 0;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td width="40" height="40" align="center" valign="middle" bgcolor="#FF6600" style="width:40px; height:40px; border-radius:12px; background-color:#FF6600; background-image:linear-gradient(135deg, #FF6600, #E50050); font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:20px; line-height:40px; font-weight:800; color:#FFFFFF;">N</td>
+                <td style="padding-left:12px; font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:20px; line-height:24px; font-weight:800; letter-spacing:-0.4px; color:#1D1D1F;">Nariño Cultura</td>
+              </tr>
+            </table>
+          </td>
         </tr>
 
         <!-- Contenido -->
         <tr>
-          <td class="px" style="background-color:#FFFFFF; padding:40px 48px 36px; border-left:1px solid #DDD6CA; border-right:1px solid #DDD6CA;">
-            {% block eyebrow_wrapper %}{% if eyebrow %}<div style="font-family:Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:#C9921A; padding-bottom:10px;">{{ eyebrow }}</div>{% endif %}{% endblock %}
-            <h1 class="h1" style="margin:0 0 20px; font-family:'Playfair Display', Georgia, 'Times New Roman', serif; font-size:28px; line-height:36px; font-weight:700; color:#1A1208;">{% block heading %}{% endblock %}</h1>
-            <p style="margin:0 0 16px; font-family:Arial, Helvetica, sans-serif; font-size:16px; line-height:26px; color:#1A1208;">Hola{% if name %} {{ name }}{% endif %},</p>
-            <div style="font-family:Arial, Helvetica, sans-serif; font-size:16px; line-height:26px; color:#5C4F3A;">
+          <td class="px" style="padding:28px 40px 36px;">
+            {% block eyebrow_wrapper %}{% if eyebrow %}<div style="font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:12px; line-height:16px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:#C8004A; padding-bottom:10px;">{{ eyebrow }}</div>{% endif %}{% endblock %}
+            <h1 class="h1" style="margin:0 0 20px; font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:28px; line-height:34px; font-weight:800; letter-spacing:-0.8px; color:#1D1D1F;">{% block heading %}{% endblock %}</h1>
+            <p style="margin:0 0 16px; font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:16px; line-height:26px; color:#1D1D1F;">Hola{% if name %} {{ name }}{% endif %},</p>
+            <div style="font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:16px; line-height:26px; color:#4E4E53;">
               {% block content %}{% endblock %}
             </div>
           </td>
@@ -48,16 +58,16 @@
 
         <!-- Pie -->
         <tr>
-          <td class="px" style="background-color:#EDE8E1; border-radius:0 0 14px 14px; padding:24px 48px; border:1px solid #DDD6CA; border-top:0;">
-            <p style="margin:0 0 8px; font-family:Arial, Helvetica, sans-serif; font-size:13px; line-height:20px; color:#5C4F3A;">
-              <strong style="color:#2D1B00;">Nariño Cultura</strong> · Plataforma cultural del departamento de Nariño
+          <td class="px" style="padding:24px 40px 28px; background-color:#F5F5F7; border-top:1px solid #E6E6E9;">
+            <p style="margin:0 0 8px; font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:13px; line-height:20px; color:#4E4E53;">
+              <strong style="color:#1D1D1F;">Nariño Cultura</strong> · Plataforma cultural de Nariño: obras, subastas, eventos y música de artistas nariñenses.
             </p>
-            <p style="margin:0 0 8px; font-family:Arial, Helvetica, sans-serif; font-size:12px; line-height:18px; color:#9C8E78;">
+            <p style="margin:0 0 8px; font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:12px; line-height:18px; color:#6A6A6F;">
               {% block footer_reason %}Recibes este correo porque tienes una cuenta en Nariño Cultura.{% endblock %}
             </p>
-            <p style="margin:0; font-family:Arial, Helvetica, sans-serif; font-size:12px; line-height:18px;">
-              <a href="{{ frontend_url }}" style="color:#8B4513; text-decoration:underline;">Visitar la plataforma</a>
-              <span style="color:#9C8E78;"> · © {% now "Y" %} Nariño Cultura</span>
+            <p style="margin:0; font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:12px; line-height:18px;">
+              <a href="{{ frontend_url }}" style="color:#0055FF; font-weight:600; text-decoration:none;">Visitar la plataforma</a>
+              <span style="color:#6A6A6F;"> · © {% now "Y" %} Nariño Cultura</span>
             </p>
           </td>
         </tr>
