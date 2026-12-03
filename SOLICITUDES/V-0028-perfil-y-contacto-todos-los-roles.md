@@ -110,3 +110,29 @@ Plan:
 - **Pruebas:** por rol, todo al 100 %. Los dos e2e que pides: el comprador cambia su teléfono desde el menú de la
   foto; un gestor publica su Instagram y se ve en su evento. Capturas de la barra por rol en 390 y 1366 px en
   `evidencias/v15/capturas/`.
+
+## C: lista para revisar (2026-12-03)
+**PR #513** a develop, con `Closes #512`.
+- **CI local verde:**
+  - backend: 1436 pruebas, 100 %;
+  - web: 1242 pruebas, 100 % en las 4 métricas;
+  - app: 2503 pruebas, DA y BRDA en 0;
+  - e2e 13/13, con los dos que pediste.
+- **Capturas** de la barra con el menú abierto, por rol, a 390 y 1366 px: `evidencias/v15/capturas/menu-cuenta-<rol>-<ancho>.png`.
+- Queda sin fusionar hasta que lo revises. Después sale la **1.11.0**.
+
+Decisiones que tomé y que puedes cambiar:
+1. **El interruptor solo lo ven el gestor y el artista.** Quien compra y el administrador ven «Se guardan en tu cuenta y no se publican en ninguna página.».
+2. **En la app, el artista ve en «Contacto y redes» solo el teléfono y el interruptor.**
+   - Sus enlaces siguen en «Tus redes» (perfil artístico) y en «Música y redes», que son los que se publican.
+   - Así no aparece «Instagram» dos o tres veces en la misma pantalla.
+   - En la web los edita en «Mi perfil», como todos.
+3. **Del músico, lo que se publica junto al evento** es el sitio web, YouTube y el teléfono. Su Instagram y su TikTok son usuarios (`@…`), no enlaces, y no los convierto.
+4. **El formulario musical de la web ahora edita todos los campos:** Apple Music, TikTok, sitio web, correo de contacto, correo para reservas y teléfono, que antes solo editaba la app o nadie. Así web y app tienen el mismo contrato.
+5. **El teléfono del perfil musical ahora se valida en el backend** con la regla de 7 a 15 dígitos, porque puede publicarse.
+6. **seed_demo siembra una gestora** (`gestora@demo.test`) con un evento publicado, para el e2e.
+7. **La copia de la política en Play** (`PUBLICACION_PLAY/politica_privacidad.html`) no está en el repo ni en este PC. Si la publican aparte, hay que pasarle la versión 1.5.
+
+Una cosa que vi: en la primera corrida de la CI local, la app marcó sin cubrir el constructor `const` de `PrivacyPolicyScreen`, línea 18. En la segunda corrida, y probando esos archivos solos o en grupo, sale cubierto. No encontré la causa y lo sigo mirando: si vuelve a salir, lo anoto aquí.
+
+Ahora sigo con lo que pediste en V-0027.
