@@ -22,9 +22,6 @@ const RED: Record<RedDeLaCuenta, { nombre: string; ejemplo: string; red: string 
   youtube_url: { nombre: 'YouTube', ejemplo: '@tucanal', red: 'youtube' },
 }
 
-/** Solo quien organiza eventos (gestor cultural y artista) puede publicar su contacto (#512). */
-const PUBLICAN: User['role'][] = ['artist', 'cultural_manager']
-
 type Valores = Record<RedDeLaCuenta, string>
 
 function valoresDe(user: User): Valores {
@@ -32,18 +29,18 @@ function valoresDe(user: User): Valores {
 }
 
 /**
- * «Contacto y redes» de cualquier rol (#512): los enlaces de la cuenta y, para quien organiza eventos, el interruptor
- * «Mostrar mi contacto y mis enlaces en público» (apagado por defecto). El teléfono está en los datos de arriba.
+ * «Contacto y redes» del gestor cultural y del artista (#512, #518), los únicos roles que los publican: los enlaces de
+ * la cuenta y el interruptor «Mostrar mi contacto y mis enlaces en público» (apagado por defecto). El teléfono está en
+ * los datos de arriba. «Mi perfil» la muestra solo a esos roles (`publicaContacto`).
  */
 export function ContactSection({ user }: { user: User }) {
   const updateUser = useAuthStore((s) => s.updateUser)
   const [valores, setValores] = useState<Valores>(() => valoresDe(user))
   const [publico, setPublico] = useState(Boolean(user.show_public_contact))
   const [errores, setErrores] = useState<Partial<Record<RedDeLaCuenta, string>>>({})
-  const publica = PUBLICAN.includes(user.role)
 
   const guardar = useMutation({
-    mutationFn: (payload: Valores & { show_public_contact?: boolean }) => updateMe(payload),
+    mutationFn: (payload: Valores & { show_public_contact: boolean }) => updateMe(payload),
     onSuccess: (fresco) => {
       updateUser(fresco)
       setValores(valoresDe(fresco))
@@ -68,7 +65,7 @@ export function ContactSection({ user }: { user: User }) {
     const invalidos = REDES_DE_LA_CUENTA.filter((campo) => !enlaceValido(normalizados[campo]))
     setErrores(Object.fromEntries(invalidos.map((campo) => [campo, TEXTOS_PERFIL.revisaElEnlace])))
     if (invalidos.length > 0) return
-    guardar.mutate(publica ? { ...normalizados, show_public_contact: publico } : normalizados)
+    guardar.mutate({ ...normalizados, show_public_contact: publico })
   }
 
   return (
@@ -100,29 +97,25 @@ export function ContactSection({ user }: { user: User }) {
           </div>
         ))}
 
-        {publica ? (
-          <label className="flex items-start gap-3 rounded-btn border border-border p-3">
-            <input
-              type="checkbox"
-              role="switch"
-              checked={publico}
-              onChange={(e) => setPublico(e.target.checked)}
-              aria-labelledby="contacto-publico"
-              aria-describedby="contacto-publico-ayuda"
-              className="mt-1 h-4 w-4 rounded border-border text-azul focus:ring-azul"
-            />
-            <span>
-              <span id="contacto-publico" className="block font-body text-sm font-semibold text-text-primary">
-                {TEXTOS_PERFIL.mostrarContactoPublico}
-              </span>
-              <span id="contacto-publico-ayuda" className="block font-body text-[13px] text-text-secondary">
-                {TEXTOS_PERFIL.ayudaContactoPublico}
-              </span>
+        <label className="flex items-start gap-3 rounded-btn border border-border p-3">
+          <input
+            type="checkbox"
+            role="switch"
+            checked={publico}
+            onChange={(e) => setPublico(e.target.checked)}
+            aria-labelledby="contacto-publico"
+            aria-describedby="contacto-publico-ayuda"
+            className="mt-1 h-4 w-4 rounded border-border text-azul focus:ring-azul"
+          />
+          <span>
+            <span id="contacto-publico" className="block font-body text-sm font-semibold text-text-primary">
+              {TEXTOS_PERFIL.mostrarContactoPublico}
             </span>
-          </label>
-        ) : (
-          <p className="font-body text-[13px] text-text-secondary">{TEXTOS_PERFIL.ayudaContactoPrivado}</p>
-        )}
+            <span id="contacto-publico-ayuda" className="block font-body text-[13px] text-text-secondary">
+              {TEXTOS_PERFIL.ayudaContactoPublico}
+            </span>
+          </span>
+        </label>
 
         <Button type="submit" variant="primary" className="w-full" disabled={guardar.isPending}>
           {guardar.isPending ? 'Guardando…' : 'Guardar contacto y redes'}

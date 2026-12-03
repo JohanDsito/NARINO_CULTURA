@@ -66,11 +66,11 @@ describe('PrivacyPage', () => {
     expect(texto).toHaveTextContent('no lo tienen')
   })
 
-  it('muestra la versión 1.5 y su fecha', () => {
+  it('muestra la versión 1.6 y su fecha', () => {
     renderPage()
 
-    expect(screen.getByText(/Versión 1\.5 · 3 de diciembre de 2026/)).toBeInTheDocument()
-    expect(screen.queryByText(/Versión 1\.[1234]/)).not.toBeInTheDocument()
+    expect(screen.getByText(/Versión 1\.6 · 3 de diciembre de 2026/)).toBeInTheDocument()
+    expect(screen.queryByText(/Versión 1\.[12345]/)).not.toBeInTheDocument()
   })
 
   it('#512: dice qué contacto y qué redes se muestran en público, dónde y cuándo', () => {
@@ -79,8 +79,12 @@ describe('PrivacyPage', () => {
     const redes = screen.getByText(/^Contacto y redes \(opcional\)/)
     expect(redes).toHaveTextContent('apagado por defecto')
     expect(redes).toHaveTextContent('junto a los eventos que organizas')
-    expect(redes).toHaveTextContent('no se publican en ninguna página')
-    expect(screen.getByText(/^Teléfono \(opcional\)/)).toHaveTextContent('Mostrar mi contacto y mis enlaces en público')
+    // #518: solo los agregan quienes los publican
+    expect(redes).toHaveTextContent('Solo los agregan el gestor cultural y el artista')
+    expect(redes).toHaveTextContent('si tu cuenta pasa a uno de esos roles, se borran')
+    const telefono = screen.getByText(/^Teléfono \(opcional\)/)
+    expect(telefono).toHaveTextContent('Mostrar mi contacto y mis enlaces en público')
+    expect(telefono).toHaveTextContent('si eres comprador o administrador, no se muestra en público')
   })
 
   it('explica los datos de pago de los artistas: para qué, quién los ve, cuánto se conservan y qué se borra', () => {

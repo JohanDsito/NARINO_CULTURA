@@ -1,8 +1,9 @@
 /**
- * Texto de la política de privacidad (v1.5). Debe coincidir con el de la app móvil, con PRIVACY_POLICY_VERSION del
+ * Texto de la política de privacidad (v1.6). Debe coincidir con el de la app móvil, con PRIVACY_POLICY_VERSION del
  * backend (la versión que se guarda al registrarse) y con PUBLICACION_PLAY/politica_privacidad.html.
  *
  * Historial:
+ * - 1.6 (3 dic 2026): solo el gestor cultural y el artista agregan contacto y redes; los demás roles no (#518).
  * - 1.5 (3 dic 2026): contacto y redes de la cuenta de cualquier rol, y cuándo se muestran en público (#512).
  * - 1.4 (1 dic 2026): aclara el envío de contenido a proveedores de IA y el tratamiento según el plan del
  *   proveedor; datos de pago y liquidaciones de los artistas (#480); correo de contacto definitivo.
@@ -10,7 +11,7 @@
  *   ventas se pueden eliminar, constancia de aceptación al registrarse, YouTube, OpenStreetMap y Google Fonts.
  * - 1.2 (28 nov 2026): primera versión publicada con los terceros, la eliminación de cuenta y el contacto.
  */
-export const PRIVACY_VERSION = '1.5'
+export const PRIVACY_VERSION = '1.6'
 export const PRIVACY_DATE = '3 de diciembre de 2026'
 // El mismo de la app (`kCorreoPrivacidad`)
 export const PRIVACY_EMAIL = 'narinocultura@gmail.com'
@@ -90,8 +91,8 @@ export const PRIVACY_SECTIONS: PolicySectionContent[] = [
           'Nombre completo y nombre artístico: identificación dentro de la Plataforma.',
           'Correo electrónico: gestión de cuenta y notificaciones.',
           'Contraseña almacenada como hash con Argon2: autenticación segura; no se guarda en texto plano.',
-          'Teléfono (opcional): contacto en transacciones. Solo se muestra en público si enciendes «Mostrar mi contacto y mis enlaces en público».',
-          'Contacto y redes (opcional): sitio web, Instagram, Facebook, TikTok y YouTube. Se guardan en tu cuenta y solo se muestran en público si enciendes «Mostrar mi contacto y mis enlaces en público», que está apagado por defecto. Si eres gestor cultural o artista, se ven junto a los eventos que organizas, con tu teléfono si lo diste. Si eres comprador o administrador, no se publican en ninguna página. Los artistas y músicos muestran además los enlaces y el contacto de su perfil artístico o musical, que ya son públicos.',
+          'Teléfono (opcional): contacto en transacciones. Si eres gestor cultural o artista, solo se muestra en público si enciendes «Mostrar mi contacto y mis enlaces en público»; si eres comprador o administrador, no se muestra en público.',
+          'Contacto y redes (opcional): sitio web, Instagram, Facebook, TikTok y YouTube. Solo los agregan el gestor cultural y el artista, que son quienes los publican: se guardan en tu cuenta y solo se muestran en público si enciendes «Mostrar mi contacto y mis enlaces en público», que está apagado por defecto, junto a los eventos que organizas y con tu teléfono si lo diste. El comprador y el administrador no los agregan, y si tu cuenta pasa a uno de esos roles, se borran. Los artistas y músicos muestran además los enlaces y el contacto de su perfil artístico o musical, que ya son públicos.',
         ],
       },
       {

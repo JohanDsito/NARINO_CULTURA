@@ -27,22 +27,21 @@ function error400(data: unknown) {
   return new AxiosError('x', 'ERR', undefined, undefined, { status: 400, data } as AxiosResponse)
 }
 
-describe('ContactSection (#512)', () => {
+describe('ContactSection (#512, #518)', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     useAuthStore.setState({ user: null, isAuthenticated: true })
   })
 
-  it('comprador: edita sus redes pero no tiene interruptor, porque nunca se publica', async () => {
-    const user = cuenta('buyer')
+  it('artista: edita sus redes y las guarda con el interruptor, apagado por defecto', async () => {
+    const user = cuenta('artist')
     useAuthStore.setState({ user })
     actualizar.mockResolvedValue({ ...user, instagram_url: 'https://instagram.com/lucia' })
     renderWithProviders(<ContactSection user={user} />)
 
     expect(screen.getByRole('heading', { name: 'Contacto y redes' })).toBeInTheDocument()
     expect(screen.getByText('Pega el enlace o escribe tu @usuario.')).toBeInTheDocument()
-    expect(screen.getByText('Se guardan en tu cuenta y no se publican en ninguna página.')).toBeInTheDocument()
-    expect(screen.queryByRole('switch')).not.toBeInTheDocument()
+    expect(screen.getByRole('switch')).not.toBeChecked()
     expect(screen.getByLabelText('Instagram')).toHaveAttribute('maxLength', '200')
 
     escribir('Instagram', '@lucia')
@@ -54,6 +53,7 @@ describe('ContactSection (#512)', () => {
       facebook_url: '',
       tiktok_url: '',
       youtube_url: '',
+      show_public_contact: false,
     })
     expect(useAuthStore.getState().user?.instagram_url).toBe('https://instagram.com/lucia')
     expect(screen.getByLabelText('Instagram')).toHaveValue('https://instagram.com/lucia')
@@ -99,7 +99,7 @@ describe('ContactSection (#512)', () => {
 
   it('los errores del servidor por campo se muestran en su campo', async () => {
     actualizar.mockRejectedValue(error400({ youtube_url: ['Introduzca una URL válida.'], phone: ['otro'] }))
-    renderWithProviders(<ContactSection user={cuenta('buyer')} />)
+    renderWithProviders(<ContactSection user={cuenta('cultural_manager')} />)
     guardar()
     expect(await screen.findByText('Introduzca una URL válida.')).toBeInTheDocument()
     expect(screen.getByLabelText('YouTube')).toHaveAttribute('aria-invalid', 'true')
@@ -108,14 +108,14 @@ describe('ContactSection (#512)', () => {
 
   it('otro error se avisa con un mensaje', async () => {
     actualizar.mockRejectedValue(error400({ detail: 'No se pudo guardar.' }))
-    renderWithProviders(<ContactSection user={cuenta('buyer')} />)
+    renderWithProviders(<ContactSection user={cuenta('cultural_manager')} />)
     guardar()
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('No se pudo guardar.'))
   })
 
   it('mientras guarda, el botón dice «Guardando…» y no se puede volver a enviar', async () => {
     actualizar.mockReturnValue(new Promise(() => {}))
-    renderWithProviders(<ContactSection user={cuenta('buyer')} />)
+    renderWithProviders(<ContactSection user={cuenta('cultural_manager')} />)
     guardar()
     expect(await screen.findByRole('button', { name: 'Guardando…' })).toBeDisabled()
   })

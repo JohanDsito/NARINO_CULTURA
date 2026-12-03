@@ -57,6 +57,12 @@ export interface User {
 export const REDES_DE_LA_CUENTA = ['website_url', 'instagram_url', 'facebook_url', 'tiktok_url', 'youtube_url'] as const
 export type RedDeLaCuenta = (typeof REDES_DE_LA_CUENTA)[number]
 
+/**
+ * Solo el gestor cultural y el artista publican su contacto y sus redes, así que solo a ellos se les piden (#518). El
+ * comprador y el administrador no los guardan: el backend los rechaza.
+ */
+export const publicaContacto = (role: UserRole): boolean => role === 'artist' || role === 'cultural_manager'
+
 export interface AuthTokens {
   access: string
   refresh: string
