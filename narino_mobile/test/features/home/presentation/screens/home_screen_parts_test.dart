@@ -440,6 +440,11 @@ void main() {
   });
 
   group('acciones del encabezado', () {
+    testWidgets('V-0035: el administrador no ve el carrito', (tester) async {
+      await abrir(tester, hijo: const CartHeaderAction(), rol: 'admin');
+      expect(find.byTooltip('Carrito'), findsNothing);
+    });
+
     testWidgets('el carrito muestra la cantidad y abre el carrito',
         (tester) async {
       await abrir(

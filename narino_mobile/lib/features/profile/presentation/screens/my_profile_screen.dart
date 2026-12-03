@@ -124,7 +124,8 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                 profile: profile,
                 esMusico: esDisciplinaMusical(profile?.disciplina),
               ),
-            ProfileActivitySection(favoritos: favs),
+            // V-0035: el administrador no compra, no guarda favoritos ni sigue a nadie
+            if (role != 'admin') ProfileActivitySection(favoritos: favs),
             const ProfileSettingsSection(),
             ProfileLogoutFooter(onLogout: _logout),
           ],

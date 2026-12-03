@@ -4,8 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narino_cultura/core/network/api_error.dart';
+import 'package:narino_cultura/core/providers/user_role_provider.dart';
 import 'package:narino_cultura/features/marketplace/data/marketplace_repository.dart';
 import 'package:narino_cultura/features/marketplace/domain/favorite_model.dart';
+import 'package:narino_cultura/features/marketplace/domain/marketplace_state.dart';
 import 'package:narino_cultura/features/marketplace/presentation/providers/cart_provider.dart';
 import 'package:narino_cultura/features/marketplace/presentation/providers/favorites_provider.dart';
 import 'package:narino_cultura/features/marketplace/presentation/screens/favorites_screen.dart';
@@ -58,6 +60,30 @@ void main() {
   });
 
   group('FavoritesNotifier (#76, MO-CONN-02, MO-LOAD-02)', () {
+    test('V-0035: para el administrador no se piden favoritos', () async {
+      final c = ProviderContainer(overrides: [
+        marketplaceRepositoryProvider.overrideWithValue(repo),
+        currentUserRoleProvider.overrideWith((ref) async => 'admin'),
+      ]);
+      addTearDown(c.dispose);
+      await c.read(currentUserRoleProvider.future);
+      await c.read(favoritesProvider.notifier).loadFavorites();
+      expect(repo.gets, 0);
+      expect(c.read(favoritesProvider).status, MarketplaceStatus.success);
+      expect(c.read(favoritesProvider).favorites, isEmpty);
+    });
+
+    test('con otro rol sí se piden', () async {
+      final c = ProviderContainer(overrides: [
+        marketplaceRepositoryProvider.overrideWithValue(repo),
+        currentUserRoleProvider.overrideWith((ref) async => 'comprador'),
+      ]);
+      addTearDown(c.dispose);
+      await c.read(currentUserRoleProvider.future);
+      await c.read(favoritesProvider.notifier).loadFavorites();
+      expect(repo.gets, 1);
+    });
+
     test('el corazón cambia al instante, antes de que responda el servidor',
         () async {
       await notifier.loadFavorites();

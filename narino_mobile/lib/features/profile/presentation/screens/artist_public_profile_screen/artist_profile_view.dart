@@ -39,7 +39,10 @@ class _ArtistProfileViewState extends ConsumerState<ArtistProfileView> {
 
   bool _sigueSegunServidor() {
     // El perfil de artista no trae `is_following`: se deduce de la lista de
-    // seguidos (artists/following/).
+    // seguidos (artists/following/). Se pide solo con el rol ya conocido: sin sesión no hay lista, y el administrador
+    // no sigue a nadie (V-0035)
+    final rol = ref.watch(currentUserRoleProvider).valueOrNull;
+    if (rol == null || rol == 'admin') return widget.profile.esSeguido;
     final lista = ref.watch(myFollowingProvider).valueOrNull;
     if (lista == null) return widget.profile.esSeguido;
     return lista.any((p) => !p.esMusico && p.id == widget.profile.id);
@@ -83,7 +86,9 @@ class _ArtistProfileViewState extends ConsumerState<ArtistProfileView> {
             .clamp(0, 1 << 30);
     final miSlug = ref.watch(myProfileProvider).profile?.id;
     final esMio = miSlug != null && miSlug == p.id;
-    final logueado = ref.watch(currentUserRoleProvider).valueOrNull != null;
+    final rol = ref.watch(currentUserRoleProvider).valueOrNull;
+    // V-0035: el administrador no sigue a nadie
+    final puedeSeguir = rol != null && rol != 'admin';
     final obras = ref.watch(artistArtworksProvider(p.id));
     final links = p.redesSociales.entries
         .where((e) => e.value.trim().isNotEmpty)
@@ -108,7 +113,7 @@ class _ArtistProfileViewState extends ConsumerState<ArtistProfileView> {
                       expand: false,
                       onPressed: () => context.push('/profile/edit'),
                     )
-                  else if (logueado)
+                  else if (puedeSeguir)
                     FollowArtistButton(
                       sigue: sigue,
                       loading: _loading,
