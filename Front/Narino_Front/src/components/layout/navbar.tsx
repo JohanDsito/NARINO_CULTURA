@@ -1,24 +1,13 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import {
-  Bell,
-  Heart,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  Moon,
-  ShoppingCart,
-  Sun,
-  X,
-} from 'lucide-react'
+import { Bell, Heart, Menu, Moon, ShoppingCart, Sun, X } from 'lucide-react'
 
+import { AccountMenu, AccountMenuMovil } from '@/components/layout/account-menu'
 import { BrandMark } from '@/components/layout/brand-mark'
-import { useLogout } from '@/hooks/useAuth'
 import { useAuthStore } from '@/store/authStore'
 import { useCartCount } from '@/hooks/useCartCount'
 import { useUnreadNotifications } from '@/hooks/useUnreadNotifications'
 import { useThemeStore } from '@/store/themeStore'
-import { getArtistDashboardPath } from '@/utils/artistDiscipline'
 
 const links = [
   { to: '/artists', label: 'Artistas' },
@@ -37,18 +26,8 @@ export function Navbar() {
   const unreadCount = useUnreadNotifications()
   const user = useAuthStore((s) => s.user)
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
-  const logout = useLogout()
-
-  const artistDashboardPath = user?.id ? getArtistDashboardPath(user.id) : '/dashboard'
-
-  const accountPath =
-    user?.role === 'admin'
-      ? '/admin/dashboard'
-      : user?.role === 'artist'
-        ? artistDashboardPath
-        : user?.role === 'cultural_manager'
-          ? '/events'
-          : '/marketplace'
+  // Con sesión, la foto y el nombre abren el menú de la cuenta (#512)
+  const cuenta = isAuthenticated ? user : null
 
   const closeMenu = () => setIsMenuOpen(false)
 
@@ -141,24 +120,8 @@ export function Navbar() {
             )}
           </button>
 
-          {isAuthenticated ? (
-            <>
-              <Link
-                to={accountPath}
-                className="hidden items-center gap-2 rounded-btn bg-azul-fill px-4 py-2 font-body text-[13px] font-semibold text-on-azul no-underline transition-interactiva duration-rapida ease-spring active:scale-[0.97] hover:bg-azul-fill/90 md:inline-flex"
-              >
-                <LayoutDashboard size={15} />
-                Mi panel
-              </Link>
-              <button
-                type="button"
-                onClick={() => void logout()}
-                aria-label="Cerrar sesión"
-                className="hidden h-9 w-9 items-center justify-center rounded-full transition-colors duration-300 hover:bg-bg-subtle md:inline-flex"
-              >
-                <LogOut size={18} className="text-text-primary" />
-              </button>
-            </>
+          {cuenta ? (
+            <AccountMenu user={cuenta} />
           ) : (
             <Link
               to="/login"
@@ -182,30 +145,10 @@ export function Navbar() {
 
       {isMenuOpen && (
         <div className="grid gap-2 border-t border-border py-4 md:hidden">
+          {/* En el celular la cuenta va arriba del menú (#512) */}
+          {cuenta && <AccountMenuMovil user={cuenta} onElegir={closeMenu} />}
           {renderLinks('rounded-btn px-3 py-2 hover:bg-bg-subtle')}
-          {isAuthenticated ? (
-            <>
-              <Link
-                to={accountPath}
-                onClick={closeMenu}
-                className="flex items-center gap-2 rounded-btn px-3 py-2 font-body text-sm font-semibold text-text-primary no-underline transition-colors duration-300 hover:bg-bg-subtle"
-              >
-                <LayoutDashboard size={16} />
-                Mi panel
-              </Link>
-              <button
-                type="button"
-                onClick={() => {
-                  closeMenu()
-                  void logout()
-                }}
-                className="flex items-center gap-2 rounded-btn px-3 py-2 text-left font-body text-sm font-semibold text-text-primary transition-colors duration-300 hover:bg-bg-subtle"
-              >
-                <LogOut size={16} />
-                Cerrar sesión
-              </button>
-            </>
-          ) : (
+          {!cuenta && (
             <Link
               to="/login"
               onClick={closeMenu}

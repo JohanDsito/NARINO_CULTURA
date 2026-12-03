@@ -27,6 +27,9 @@ vi.mock('@/api/marketplace.api', () => ({
   getServerCart: vi.fn(),
 }))
 
+vi.mock('@/api/artists.api', () => ({ getMyArtistProfile: vi.fn().mockResolvedValue(null) }))
+vi.mock('@/api/musicians.api', () => ({ getMyMusicianProfile: vi.fn().mockResolvedValue(null) }))
+
 vi.mock('@/api/notifications.api', () => ({
   getUnreadNotificationsCount: vi.fn(),
 }))
@@ -162,8 +165,9 @@ describe('Navbar', () => {
       await screen.findByRole('link', { name: /notificaciones, 3 sin leer/i }),
     ).toHaveAttribute('href', '/notifications')
 
-    // Sin disciplina elegida el artista va primero al selector de panel
-    expect(screen.getByRole('link', { name: /mi panel/i })).toHaveAttribute(
+    // «Mi panel» está en el menú de la foto; sin disciplina elegida el artista va primero al selector de panel
+    await userEvent.click(screen.getByRole('button', { name: 'Menú de tu cuenta, Ana' }))
+    expect(screen.getAllByRole('link', { name: /mi panel/i })[0]).toHaveAttribute(
       'href',
       '/dashboard',
     )

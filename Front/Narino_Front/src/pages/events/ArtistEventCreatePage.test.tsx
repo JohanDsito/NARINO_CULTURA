@@ -204,7 +204,7 @@ describe('ArtistEventCreatePage: editar un evento en revisión', () => {
       location: 'Teatro Imperial',
       ticket_url: 'https://tuboleta.com/x',
       is_published: false,
-      organizer: { id: 'u1', email: 'a@x.co', first_name: 'Ana', last_name: 'Ruiz' },
+      organizer: { id: 'u1', first_name: 'Ana', last_name: 'Ruiz' },
       created_at: '',
       updated_at: '',
       ...overrides,
@@ -298,7 +298,7 @@ describe('ArtistEventCreatePage: editar un evento en revisión', () => {
 
   it.each([
     ['ya publicado', { is_published: true }],
-    ['de otra persona', { organizer: { id: 'otra', email: 'o@x.co', first_name: 'O', last_name: 'P' } }],
+    ['de otra persona', { organizer: { id: 'otra', first_name: 'O', last_name: 'P' } }],
   ])('un evento %s no se edita', async (_caso, overrides) => {
     mockedGet.mockResolvedValue({ data: saved(overrides) } as never)
     renderEdit()

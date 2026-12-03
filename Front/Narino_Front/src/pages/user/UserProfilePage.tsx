@@ -7,6 +7,7 @@ import { toast } from 'sonner'
 import { updateMe, uploadAvatar } from '@/api/auth.api'
 import { PageShell } from '@/components/layout/page-shell'
 import { ChangePasswordSection } from '@/components/profile/change-password-section'
+import { ContactSection } from '@/components/profile/contact-section'
 import { DeleteAccountSection } from '@/components/profile/delete-account-section'
 import { ProfileImageUpload } from '@/components/profile/profile-image-upload'
 import { Button } from '@/components/ui/button'
@@ -14,6 +15,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ROLE_LABELS } from '@/constants/labels'
 import { LARGO } from '@/constants/limites'
+import { TEXTOS_PERFIL } from '@/constants/textos-perfil'
 import { useAuthStore } from '@/store/authStore'
 import { getApiErrorMessage } from '@/utils/apiError'
 import { PHONE_MESSAGE, isValidPhone } from '@/utils/phone'
@@ -83,7 +85,7 @@ export default function UserProfilePage() {
 
   return (
     <div className="min-h-screen pt-16">
-      <PageShell title="Mi perfil" subtitle="Administra tu información personal" />
+      <PageShell title={TEXTOS_PERFIL.miPerfil} subtitle="Administra tu información personal" />
 
       <div className="mx-auto grid max-w-4xl gap-6 px-6 py-8 md:grid-cols-[1fr_280px]">
         <div className="space-y-8">
@@ -127,7 +129,7 @@ export default function UserProfilePage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="phone">Teléfono</Label>
+              <Label htmlFor="phone">{TEXTOS_PERFIL.telefonoOpcional}</Label>
               <Input id="phone" type="tel" maxLength={LARGO.telefono} placeholder="+57 300 000 0000" {...register('phone')} />
               {errors.phone ? <p className="font-body text-[12px] text-error">{errors.phone.message}</p> : null}
             </div>
@@ -141,6 +143,8 @@ export default function UserProfilePage() {
               {updateMutation.isPending ? 'Guardando…' : 'Guardar cambios'}
             </Button>
           </form>
+
+          <ContactSection user={user} />
 
           <ChangePasswordSection />
 

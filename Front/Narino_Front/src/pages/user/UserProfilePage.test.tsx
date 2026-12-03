@@ -51,7 +51,7 @@ describe('UserProfilePage', () => {
     expect(screen.getByText('Artista')).toBeInTheDocument()
     expect(screen.getByText('Verificado')).toBeInTheDocument()
     expect(screen.getByLabelText('Nombre')).toHaveValue('Ana')
-    expect(screen.getByLabelText('Teléfono')).toHaveValue('300')
+    expect(screen.getByLabelText('Teléfono (opcional)')).toHaveValue('300')
     expect(screen.getByRole('button', { name: 'Guardar cambios' })).toBeDisabled()
   })
 
@@ -60,7 +60,7 @@ describe('UserProfilePage', () => {
     renderWithProviders(<UserProfilePage />)
     expect(screen.queryByText('Verificado')).not.toBeInTheDocument()
     expect(screen.getByText('otro')).toBeInTheDocument()
-    expect(screen.getByLabelText('Teléfono')).toHaveValue('')
+    expect(screen.getByLabelText('Teléfono (opcional)')).toHaveValue('')
   })
 
   it('guarda los cambios, actualiza la sesión y avisa', async () => {
@@ -77,7 +77,7 @@ describe('UserProfilePage', () => {
   it('si cambia el teléfono lo envía recortado; si es inválido muestra el mensaje y no envía', async () => {
     mockedUpdate.mockResolvedValue({ ...USER, phone: '3001234567' })
     renderWithProviders(<UserProfilePage />)
-    const phone = screen.getByLabelText('Teléfono')
+    const phone = screen.getByLabelText('Teléfono (opcional)')
 
     fireEvent.change(phone, { target: { value: '-------' } })
     fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }))

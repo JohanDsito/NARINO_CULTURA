@@ -38,7 +38,7 @@ function ev(id: string, overrides: Partial<Event> = {}): Event {
     location: 'Pasto',
     image_url: 'https://img.test/flyer.jpg',
     is_published: false,
-    organizer: { id: 'u1', email: 'o@test.com', first_name: 'Olga', last_name: 'Paz' },
+    organizer: { id: 'u1', first_name: 'Olga', last_name: 'Paz' },
     created_at: '',
     updated_at: '',
     ...overrides,
@@ -89,7 +89,7 @@ describe('AdminEventsPage', () => {
         start_date: '',
         description: '',
         event_type: 'RARO' as Event['event_type'],
-        organizer: { id: 'u2', email: 'x@test.com', first_name: '', last_name: '' },
+        organizer: { id: 'u2', first_name: '', last_name: '' },
       }),
     ])
     renderWithProviders(<AdminEventsPage />)

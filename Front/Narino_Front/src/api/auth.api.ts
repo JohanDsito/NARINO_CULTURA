@@ -92,6 +92,12 @@ export interface UpdateMePayload {
   first_name?: string
   last_name?: string
   phone?: string
+  website_url?: string
+  instagram_url?: string
+  facebook_url?: string
+  tiktok_url?: string
+  youtube_url?: string
+  show_public_contact?: boolean
 }
 
 export async function updateMe(payload: UpdateMePayload): Promise<User> {
