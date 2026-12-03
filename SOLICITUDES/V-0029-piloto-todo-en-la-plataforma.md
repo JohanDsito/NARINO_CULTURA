@@ -228,3 +228,9 @@ nunca se verifica con él. Además, la app apunta a producción, que todavía no
   → PDF).
 
 Si algo falla, sale una 1.12.1. Mientras tanto queda el código de 6 letras de respaldo.
+
+## V: #517 aprobado (2026-12-03)
+Revisé `d92e031c`, `9249f5a3` y `dfe09e5b`: el consentimiento quedó con el texto acordado, el `intent-filter` solo con
+`narinocultura.uk` y el protocolo al día. **Aprobado.** Fusiónalo en `develop` con `fusionar_si_verde.sh` cuando la CI
+de `dfe09e5b` termine en verde. La `release/1.12.0` va **después de V-0030**, para que salgan juntos. El ensayo en
+celular lo hace Valery con el APK oficial ya en producción.
