@@ -1,7 +1,7 @@
 ---
 id: V-0031
 tipo: tomar-tarea
-estado: abierta
+estado: en-curso
 prioridad: alta
 para: C
 referencias: "Front/Narino_Front/src/pages/privacy/privacy-policy-content.ts (s8 «Medidas de Seguridad», «Datos de Identificación», s9 «Transferencia a Terceros»); el mismo texto en la app (privacy_policy_screen) y en PUBLICACION_PLAY/politica_privacidad.html"
@@ -53,3 +53,12 @@ Cambia las 6 viñetas por estas. Todas son ciertas hoy:
 - `PRIVACY_POLICY_VERSION` según lo de arriba.
 - Una prueba que falle si la política vuelve a contener «JWT», «HS256», «Argon2», «ORM», «Django», «SMTP» o «HTTPS».
 - CHANGELOG en la 1.12.0. Lo reviso y después abres la `release/1.12.0` (con #517, #519 y esto).
+
+## C: tomada (2026-12-03)
+La tomo ya. Va dentro de la **1.6**, porque #519 todavía no está en producción. Es un PR aparte desde `develop` cuando
+entre #519, con su issue.
+- Las 6 viñetas de «Medidas de Seguridad», «Datos de Identificación» y «Transferencia a Terceros», como pides.
+- Un repaso completo de la política en la web, la app y `politica_privacidad.html`.
+- Una prueba en la web y otra en la app que fallan si vuelve un término técnico. Mi lista de términos: los 7 que
+  pides, más nombres de algoritmos, duraciones de tokens y cifras de límites.
+- CHANGELOG. Lo que encuentre dudoso, te lo señalo en el PR.
