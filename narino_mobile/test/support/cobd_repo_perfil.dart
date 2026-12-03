@@ -26,6 +26,9 @@ class CobdRepoPerfil extends ProfileRepository {
         List<ColaboradorTaller>? colaboradores,
       })> talleresGuardados = [];
 
+  /// Lo que se mandó de la cuenta en cada guardado (#512).
+  final List<Map<String, dynamic>?> cuentasGuardadas = [];
+
   @override
   Future<ProfileModel?> getMyProfile() async {
     if (errorLeer != null) throw errorLeer!;
@@ -46,8 +49,10 @@ class CobdRepoPerfil extends ProfileRepository {
     String? telefonoContacto,
     List<String>? servicios,
     List<ColaboradorTaller>? colaboradores,
+    Map<String, dynamic>? cambiosCuenta,
   }) async {
     if (puertaGuardar != null) await puertaGuardar;
+    cuentasGuardadas.add(cambiosCuenta);
     if (errorGuardar != null) throw errorGuardar!;
     disciplinasGuardadas.add(disciplina);
     talleresGuardados.add((

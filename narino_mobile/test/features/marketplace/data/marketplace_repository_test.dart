@@ -310,6 +310,20 @@ void main() {
     });
   });
 
+  group('declineOffer (#508)', () {
+    test('rechaza la oferta de la orden', () async {
+      when(() => service.declineOffer('order-1')).thenAnswer((_) async {});
+      await repo.declineOffer('order-1');
+      verify(() => service.declineOffer('order-1')).called(1);
+    });
+
+    test('propaga el mensaje del servidor', () async {
+      when(() => service.declineOffer('order-1'))
+          .thenThrow(_httpError(400, data: {'detail': 'Esta oferta ya no está vigente.'}));
+      await expectLater(repo.declineOffer('order-1'), throwsA('Esta oferta ya no está vigente.'));
+    });
+  });
+
   group('initiatePayment', () {
     test('construye la URL de checkout de Wompi con los datos de la respuesta',
         () async {

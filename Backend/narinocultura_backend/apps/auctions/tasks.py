@@ -43,3 +43,13 @@ def expire_unpaid_auction_orders():
     expired = AuctionService.expire_unpaid_orders()
     if expired:
         logger.info("Expired %d unpaid auction order(s)", expired)
+
+
+@shared_task(ignore_result=True)
+def send_auction_payment_reminders():
+    """Recuerda pagar las órdenes de subasta 24 h y 2 h antes del plazo (#508). Se ejecuta cada 15 min vía Celery Beat."""
+    from services.auction_service import AuctionService
+
+    sent = AuctionService.send_payment_reminders()
+    if sent:
+        logger.info("Sent %d auction payment reminder(s)", sent)

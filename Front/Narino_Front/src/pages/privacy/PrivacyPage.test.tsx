@@ -66,11 +66,21 @@ describe('PrivacyPage', () => {
     expect(texto).toHaveTextContent('no lo tienen')
   })
 
-  it('muestra la versión 1.4 y su fecha', () => {
+  it('muestra la versión 1.5 y su fecha', () => {
     renderPage()
 
-    expect(screen.getByText(/Versión 1\.4 · 1 de diciembre de 2026/)).toBeInTheDocument()
-    expect(screen.queryByText(/Versión 1\.[123]/)).not.toBeInTheDocument()
+    expect(screen.getByText(/Versión 1\.5 · 3 de diciembre de 2026/)).toBeInTheDocument()
+    expect(screen.queryByText(/Versión 1\.[1234]/)).not.toBeInTheDocument()
+  })
+
+  it('#512: dice qué contacto y qué redes se muestran en público, dónde y cuándo', () => {
+    renderPage()
+
+    const redes = screen.getByText(/^Contacto y redes \(opcional\)/)
+    expect(redes).toHaveTextContent('apagado por defecto')
+    expect(redes).toHaveTextContent('junto a los eventos que organizas')
+    expect(redes).toHaveTextContent('no se publican en ninguna página')
+    expect(screen.getByText(/^Teléfono \(opcional\)/)).toHaveTextContent('Mostrar mi contacto y mis enlaces en público')
   })
 
   it('explica los datos de pago de los artistas: para qué, quién los ve, cuánto se conservan y qué se borra', () => {

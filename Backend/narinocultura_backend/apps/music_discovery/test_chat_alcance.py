@@ -83,10 +83,10 @@ class PlatformFactsTests(TestCase):
     def test_las_instrucciones_traen_los_hechos_de_la_app_y_la_regla_de_no_inventar(self):
         for hecho in (
             "HECHOS DE LA PLATAFORMA",
-            "https://narinocultura.up.railway.app",
+            "https://narinocultura.uk",
             "solo para Android",
             "APK",
-            "https://narinocultura.up.railway.app/app",
+            "https://narinocultura.uk/app",
             "No está en Google Play y no existe para iOS",
             "NO INVENTES",
             "di que no lo sabes",

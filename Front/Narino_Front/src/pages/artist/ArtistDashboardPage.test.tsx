@@ -42,7 +42,7 @@ const mockedUpdateArtistProfile = vi.mocked(
   updateArtistProfile,
 )
 
-function renderArtistDashboard() {
+function renderArtistDashboard(ruta = '/dashboard/profile') {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: {
@@ -53,7 +53,7 @@ function renderArtistDashboard() {
 
   return render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[ruta]}>
         <ArtistDashboardPage />
       </MemoryRouter>
     </QueryClientProvider>,
@@ -117,6 +117,26 @@ describe('ArtistDashboardPage', () => {
         }),
       )
     })
+  })
+
+  it('con #datos-de-pago (menú de la cuenta, #512) baja a esa sección cuando el perfil ya cargó', async () => {
+    const bajar = vi.fn()
+    Element.prototype.scrollIntoView = bajar
+    mockedGetMyArtistProfile.mockResolvedValue({ id: '1', slug: 'ana', artistic_name: 'Ana' } as Awaited<
+      ReturnType<typeof getMyArtistProfile>
+    >)
+    renderArtistDashboard('/dashboard/profile#datos-de-pago')
+    await waitFor(() => expect(bajar).toHaveBeenCalledWith({ block: 'start' }))
+    expect(bajar.mock.contexts[0]).toHaveAttribute('id', 'datos-de-pago')
+  })
+
+  it('sin perfil no hay sección de datos de pago a la cual bajar', async () => {
+    const bajar = vi.fn()
+    Element.prototype.scrollIntoView = bajar
+    mockedGetMyArtistProfile.mockResolvedValue(null)
+    renderArtistDashboard('/dashboard/profile#datos-de-pago')
+    expect(await screen.findByLabelText(/biografía/i)).toBeInTheDocument()
+    expect(bajar).not.toHaveBeenCalled()
   })
 
   it('updates an existing artist profile by slug', async () => {

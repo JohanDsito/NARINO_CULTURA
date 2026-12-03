@@ -1,7 +1,7 @@
 """
 Siembra datos de demostración para las pruebas end-to-end y el desarrollo local.
 
-Crea usuarios @demo.test (administrador, artista y comprador), una categoría, obras disponibles,
+Crea usuarios @demo.test (administrador, artista, comprador y gestora cultural), una categoría, obras disponibles,
 una subasta activa y un evento publicado. Es idempotente: se puede correr varias veces.
 
 Por seguridad NUNCA debe correr en producción: solo se ejecuta con config.settings.e2e o
@@ -32,6 +32,7 @@ DEMO_PASSWORD = "Demo1234!"
 ADMIN_EMAIL = "admin@demo.test"
 ARTIST_EMAIL = "artista@demo.test"
 BUYER_EMAIL = "comprador@demo.test"
+GESTOR_EMAIL = "gestora@demo.test"
 
 OBRAS_DISPONIBLES = (
     ("Volcán Galeras E2E", "450000"),
@@ -41,6 +42,22 @@ OBRAS_DISPONIBLES = (
 )
 OBRA_SUBASTA = "Santuario de Las Lajas E2E"
 EVENTO = "Concierto andino E2E"
+EVENTO_GESTORA = "Feria de artesanos E2E"
+
+
+def exigir_ambiente_de_pruebas(comando: str) -> None:
+    """Los comandos con datos de prueba solo corren con e2e o development, nunca en Railway ni contra su base."""
+    ambiente = os.environ.get("DJANGO_SETTINGS_MODULE", "")
+    if ambiente not in AMBIENTES_PERMITIDOS:
+        raise CommandError(
+            f"{comando} solo corre con {' o '.join(AMBIENTES_PERMITIDOS)} (ambiente actual: '{ambiente}')."
+        )
+    # development.py hereda la base de DB_HOST: en Railway, o contra su base, se niega igual
+    host_base = str(settings.DATABASES["default"].get("HOST") or "").lower()
+    if any(nombre.startswith("RAILWAY_") for nombre in os.environ) or any(
+        marca in host_base for marca in MARCAS_PRODUCCION
+    ):
+        raise CommandError(f"{comando} no corre en Railway ni contra su base de datos (producción).")
 
 
 class Command(BaseCommand):
@@ -54,23 +71,14 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
-        ambiente = os.environ.get("DJANGO_SETTINGS_MODULE", "")
-        if ambiente not in AMBIENTES_PERMITIDOS:
-            raise CommandError(
-                f"seed_demo solo corre con {' o '.join(AMBIENTES_PERMITIDOS)} (ambiente actual: '{ambiente}')."
-            )
-        # development.py hereda la base de DB_HOST: en Railway, o contra su base, se niega igual
-        host_base = str(settings.DATABASES["default"].get("HOST") or "").lower()
-        if any(nombre.startswith("RAILWAY_") for nombre in os.environ) or any(
-            marca in host_base for marca in MARCAS_PRODUCCION
-        ):
-            raise CommandError("seed_demo no corre en Railway ni contra su base de datos (producción).")
+        exigir_ambiente_de_pruebas("seed_demo")
         if not options["confirmar"]:
             raise CommandError("Falta la bandera --confirmar: este comando crea usuarios con contraseña conocida.")
 
         admin = self._usuario(ADMIN_EMAIL, "Laura", "Admin", User.Role.ADMINISTRADOR, is_staff=True)
         artista_user = self._usuario(ARTIST_EMAIL, "Ana", "Benavides", User.Role.ARTISTA)
         self._usuario(BUYER_EMAIL, "Carlos", "Díaz", User.Role.COMPRADOR)
+        gestora = self._usuario(GESTOR_EMAIL, "Lucía", "Paz", User.Role.GESTOR_CULTURAL)
 
         perfil, _ = ArtistProfile.objects.get_or_create(
             user=artista_user,
@@ -138,8 +146,23 @@ class Command(BaseCommand):
             },
         )
 
+        # Evento de la gestora: su contacto se ve en él solo si lo publica (#512)
+        Event.objects.get_or_create(
+            title=EVENTO_GESTORA,
+            organizer=gestora,
+            defaults={
+                "description": "Feria de demostración en Pasto.",
+                "event_type": Event.Type.FERIA,
+                "start_date": ahora + timedelta(days=12),
+                "end_date": ahora + timedelta(days=12, hours=5),
+                "location": "Plaza del Carnaval, Pasto",
+                "is_published": True,
+            },
+        )
+
         self.stdout.write(self.style.SUCCESS(
-            f"Datos de demostración listos: {ADMIN_EMAIL}, {ARTIST_EMAIL}, {BUYER_EMAIL} (clave {DEMO_PASSWORD})"
+            f"Datos de demostración listos: {ADMIN_EMAIL}, {ARTIST_EMAIL}, {BUYER_EMAIL}, {GESTOR_EMAIL} "
+            f"(clave {DEMO_PASSWORD})"
         ))
 
     @staticmethod

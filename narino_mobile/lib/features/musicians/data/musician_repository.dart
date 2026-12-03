@@ -164,6 +164,7 @@ class MusicianRepository {
     String? aggregationType,
     List<int>? genreIds,
     String? existingSlug,
+    Map<String, String>? enlacesYContacto,
   }) async {
     try {
       final data = await _service.saveMyProfile(
@@ -171,6 +172,7 @@ class MusicianRepository {
         aggregationType: aggregationType,
         genreIds: genreIds,
         existingSlug: existingSlug,
+        enlacesYContacto: enlacesYContacto,
       );
       return MusicianModel.fromJson(data);
     } on DioException catch (e) {

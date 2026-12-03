@@ -22,6 +22,8 @@ export interface AdminMetrics {
 
 export interface AdminUserListItem extends User {
   is_active: boolean
+  /** Subastas ganadas que vencieron sin pagar (#508); a las 2 se bloquean sus pujas */
+  unpaid_auction_wins: number
 }
 
 /** Fila de `GET /admin/artworks/pending/` (la vista no usa ArtworkSerializer). */
@@ -62,6 +64,8 @@ export interface AdminUserFilters {
   is_active?: boolean
   /** Palabras a buscar en el correo, el nombre o el apellido (en el servidor). */
   search?: string
+  /** Solo las cuentas con las pujas bloqueadas por subastas ganadas sin pagar (#508). */
+  bids_blocked?: boolean
   /** Página del listado (20 por página en el backend, #152). */
   page?: number
 }
@@ -77,6 +81,7 @@ export async function listAdminUsers(filters: AdminUserFilters = {}): Promise<Ad
   if (filters.role) params.role = mapRoleToBackendRole(filters.role)
   if (filters.is_active !== undefined) params.is_active = String(filters.is_active)
   if (filters.search?.trim()) params.search = filters.search.trim()
+  if (filters.bids_blocked) params.bids_blocked = 'true'
   if (page > 1) params.page = String(page)
   try {
     const { data } = await axiosInstance.get<PaginatedResponse<AdminUserListItem>>('/api/v1/admin/users/', { params })
@@ -121,6 +126,12 @@ export async function updateAdminUser(
   if (payload.role) body.role = mapRoleToBackendRole(payload.role)
   if (payload.is_active !== undefined) body.is_active = payload.is_active
   const { data } = await axiosInstance.patch<AdminUserListItem>(`/api/v1/admin/users/${uuid}/`, body)
+  return normalizeUser(data) as AdminUserListItem
+}
+
+/** «Habilitar pujas» (#508): reinicia el conteo de subastas ganadas sin pagar de la cuenta. */
+export async function enableUserBids(uuid: string): Promise<AdminUserListItem> {
+  const { data } = await axiosInstance.post<AdminUserListItem>(`/api/v1/admin/users/${uuid}/enable-bids/`)
   return normalizeUser(data) as AdminUserListItem
 }
 

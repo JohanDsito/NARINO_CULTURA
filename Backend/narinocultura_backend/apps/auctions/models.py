@@ -12,6 +12,12 @@ class Auction(TimeStampedUUIDModel):
         CERRADA = "CERRADA", "Cerrada"
         CANCELADA = "CANCELADA", "Cancelada"
 
+    class SecondOfferStatus(models.TextChoices):
+        OFRECIDA = "OFRECIDA", "Ofrecida"
+        PAGADA = "PAGADA", "Pagada"
+        RECHAZADA = "RECHAZADA", "Rechazada"
+        VENCIDA = "VENCIDA", "Vencida"
+
     artwork = models.OneToOneField(Artwork, on_delete=models.CASCADE, related_name="auction")
     seller = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="auctions_sold"
@@ -42,6 +48,24 @@ class Auction(TimeStampedUUIDModel):
         blank=True,
         on_delete=models.SET_NULL,
         related_name="auction",
+    )
+    # Si el ganador no paga a tiempo, la obra se ofrece una sola vez al segundo mejor postor (#508)
+    second_offer_to = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="auction_second_offers",
+    )
+    second_offer_order = models.OneToOneField(
+        "marketplace.Order",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="auction_second_offer",
+    )
+    second_offer_status = models.CharField(
+        max_length=20, choices=SecondOfferStatus.choices, blank=True, default="", db_default=""
     )
 
     class Meta:

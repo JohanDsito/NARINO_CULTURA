@@ -20,6 +20,17 @@ abstract final class Glosario {
   static const campoCodigo = 'Código del correo';
   static const codigoObligatorio = 'Escribe el código que te llegó al correo.';
 
+  // Pago de subastas (#508): «Textos del pago de subastas» de `docs/GLOSARIO.md`, los mismos de la web.
+  static const reglaDePago =
+      'Si ganas, tienes 48 horas para pagar. Si no pagas dos subastas ganadas, se bloquean tus pujas.';
+  static const pujasBloqueadas =
+      'No puedes pujar: tienes dos subastas ganadas sin pagar. Escribe al equipo de Nariño Cultura para habilitarte.';
+  static const ofertaPorTuPuja = 'Oferta por tu puja';
+  static const noMeInteresa = 'No me interesa';
+  static const rechazarOfertaTitulo = '¿Rechazar la oferta?';
+  static const rechazarOfertaTexto = 'La obra vuelve al catálogo y no se te volverá a ofrecer.';
+  static const ofertaRechazada = 'Rechazaste la oferta.';
+
   static const Map<String, EtiquetaGlosario> obra = {
     'DISPONIBLE': EtiquetaGlosario('Disponible', 'Disponibles'),
     'EN_SUBASTA': EtiquetaGlosario('En subasta', 'En subasta'),
@@ -117,4 +128,49 @@ abstract final class Glosario {
   /// Etiqueta de un rol interno; un rol desconocido se muestra como "Visitante".
   static String rolEtiqueta(String? interno) =>
       rol[rolValor(interno ?? '')]?.etiqueta ?? 'Visitante';
+}
+
+/// Textos del perfil de todos los roles (#512): «Contacto y redes» en «Editar perfil», los enlaces y el contacto del
+/// perfil musical y el organizador de un evento. Son los de `docs/GLOSARIO.md` («Textos del perfil y el contacto»), con
+/// una prueba que los compara; la web usa los mismos en `src/constants/textos-perfil.ts`.
+abstract final class TextosPerfil {
+  static const miPerfil = 'Mi perfil';
+  static const contactoYRedes = 'Contacto y redes';
+  static const ayudaRedes = 'Pega el enlace o escribe tu @usuario.';
+  static const sitioWeb = 'Sitio web';
+  static const telefonoOpcional = 'Teléfono (opcional)';
+  static const mostrarContactoPublico = 'Mostrar mi contacto y mis enlaces en público';
+  static const ayudaContactoPublico =
+      'Encendido, se ven junto a los eventos que organizas, con tu teléfono si lo diste. Apagado, nadie los ve.';
+  static const ayudaContactoPrivado = 'Se guardan en tu cuenta y no se publican en ninguna página.';
+  static const revisaElEnlace = 'Revisa el enlace';
+  static const contactoGuardado = 'Contacto y redes guardados.';
+  static const perfilMusical = 'Perfil musical';
+  static const enlacesMusica = 'Música y redes';
+  static const contactoMusica = 'Contacto para presentaciones';
+  static const correoContacto = 'Correo de contacto';
+  static const correoReservas = 'Correo para reservas';
+  static const revisaElCorreo = 'Revisa el correo';
+  static const organiza = 'Organiza';
+
+  /// Todos, con la clave del glosario, para compararlos con el documento.
+  static const todos = {
+    'miPerfil': miPerfil,
+    'contactoYRedes': contactoYRedes,
+    'ayudaRedes': ayudaRedes,
+    'sitioWeb': sitioWeb,
+    'telefonoOpcional': telefonoOpcional,
+    'mostrarContactoPublico': mostrarContactoPublico,
+    'ayudaContactoPublico': ayudaContactoPublico,
+    'ayudaContactoPrivado': ayudaContactoPrivado,
+    'revisaElEnlace': revisaElEnlace,
+    'contactoGuardado': contactoGuardado,
+    'perfilMusical': perfilMusical,
+    'enlacesMusica': enlacesMusica,
+    'contactoMusica': contactoMusica,
+    'correoContacto': correoContacto,
+    'correoReservas': correoReservas,
+    'revisaElCorreo': revisaElCorreo,
+    'organiza': organiza,
+  };
 }

@@ -247,7 +247,7 @@ describe('ArtistEventCreatePage: leer afiche con IA', () => {
       location: 'Teatro Imperial',
       ticket_url: '',
       is_published: false,
-      organizer: { id: 'u1', email: 'a@x.co', first_name: 'Ana', last_name: 'Ruiz' },
+      organizer: { id: 'u1', first_name: 'Ana', last_name: 'Ruiz' },
       created_at: '',
       updated_at: '',
     }

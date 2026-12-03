@@ -233,6 +233,44 @@ void main() {
     });
   });
 
+  group('#512: OrganizadorEvento', () {
+    Map<String, dynamic> evento(Object? organizer) =>
+        {'id': '1', 'title': 'E', 'start_date': '2026-12-01T10:00:00Z', 'organizer': organizer};
+
+    test('trae el nombre y solo los enlaces http(s) publicados, con el teléfono', () {
+      final o = EventModel.fromJson(evento({
+        'id': 'g1',
+        'first_name': 'Lucía',
+        'last_name': 'Paz',
+        'contact': {
+          'website_url': '',
+          'instagram_url': 'https://instagram.com/lucia',
+          'facebook_url': 'javascript:alert(1)',
+          'tiktok_url': 'https://localhost',
+          'youtube_url': 'https://www.youtube.com/@lucia',
+          'phone': ' 3001234567 ',
+        },
+      })).organizador!;
+      expect(o.nombre, 'Lucía Paz');
+      expect(o.enlaces, {
+        'instagram': 'https://instagram.com/lucia',
+        'youtube': 'https://www.youtube.com/@lucia',
+      });
+      expect(o.telefono, '3001234567');
+    });
+
+    test('sin contacto publicado no hay enlaces ni teléfono; sin apellido usa el nombre', () {
+      final o = EventModel.fromJson(evento({'id': 'g1', 'first_name': 'Lucía', 'contact': null})).organizador!;
+      expect(o.nombre, 'Lucía');
+      expect(o.enlaces, isEmpty);
+      expect(o.telefono, '');
+    });
+
+    test('sin organizador no hay organizador', () {
+      expect(EventModel.fromJson(evento(null)).organizador, isNull);
+    });
+  });
+
   group('EventModel.tipoLabel', () {
     test('devuelve la etiqueta correspondiente al tipo', () {
       final event = EventModel(

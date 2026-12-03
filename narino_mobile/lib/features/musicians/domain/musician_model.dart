@@ -19,6 +19,24 @@ class MusicianModel {
   final int reviewsCount;
   final bool isVerified;
 
+  /// Enlaces y contacto del perfil musical (#512), con el nombre de campo del backend ([camposDeContacto]); vacíos si
+  /// no hay.
+  final Map<String, String> enlacesYContacto;
+
+  /// Campos de enlaces y contacto que edita el músico, los mismos que la web.
+  static const camposDeContacto = [
+    'spotify_url',
+    'youtube_url',
+    'soundcloud_url',
+    'apple_music_url',
+    'website_url',
+    'instagram_handle',
+    'tiktok_handle',
+    'contact_email',
+    'booking_email',
+    'phone',
+  ];
+
   const MusicianModel({
     required this.slug,
     required this.name,
@@ -33,6 +51,7 @@ class MusicianModel {
     required this.averageRating,
     required this.reviewsCount,
     required this.isVerified,
+    this.enlacesYContacto = const {},
   });
 
   factory MusicianModel.fromJson(Map<String, dynamic> json) {
@@ -75,6 +94,9 @@ class MusicianModel {
       reviewsCount: parseJsonInt(json['reviews_count'] ?? json['reviewsCount']),
       isVerified:
           json['is_verified'] as bool? ?? json['isVerified'] as bool? ?? false,
+      enlacesYContacto: {
+        for (final c in camposDeContacto) c: json[c]?.toString() ?? '',
+      },
     );
   }
 

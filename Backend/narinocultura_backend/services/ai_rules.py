@@ -111,7 +111,7 @@ _APP_RE = re.compile(
 
 APP_REPLY = (
     "La app de Nariño Cultura es solo para Android (7.0 o superior) y se descarga como APK desde la página "
-    "«Descarga la app» de la web: https://narinocultura.up.railway.app/app. No está en Google Play ni existe para "
+    "«Descarga la app» de la web: https://narinocultura.uk/app. No está en Google Play ni existe para "
     "iOS; en un iPhone puedes usar la web desde el navegador."
 )
 

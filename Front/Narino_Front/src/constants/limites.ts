@@ -43,6 +43,9 @@ export const LARGO = {
   ciudadMusico: 100,
   region: 100,
   biografia: 500,
+  // Enlaces (URLField) y usuario de Instagram o TikTok del músico (#512)
+  enlace: 200,
+  usuarioRed: 100,
   // Portafolio, reseñas, servicios y taller
   tituloPortafolio: 120,
   descripcionPortafolio: 1000,

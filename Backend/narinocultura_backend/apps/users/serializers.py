@@ -162,12 +162,19 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
 
 class UserMeSerializer(serializers.ModelSerializer):
     avatar_url = serializers.SerializerMethodField(read_only=True)
+    # Subastas ganadas sin pagar (#508): la sala deshabilita el botón de pujar con el mensaje de la API
+    bids_blocked = serializers.BooleanField(read_only=True)
     avatar = serializers.FileField(write_only=True, required=False, allow_null=True, validators=[IMAGE_UPLOAD])
 
     class Meta:
         model = User
-        fields = ("id", "email", "first_name", "last_name", "role", "phone", "avatar_url", "avatar", "is_verified")
-        read_only_fields = ("id", "email", "role", "is_verified")
+        fields = (
+            "id", "email", "first_name", "last_name", "role", "phone", "avatar_url", "avatar", "is_verified",
+            # Contacto y redes de la cuenta (#512): opcionales, solo se publican con show_public_contact
+            "website_url", "instagram_url", "facebook_url", "tiktok_url", "youtube_url", "show_public_contact",
+            "bids_blocked",
+        )
+        read_only_fields = ("id", "email", "role", "is_verified", "bids_blocked")
 
     def validate_phone(self, value):
         return validate_optional_phone(value)

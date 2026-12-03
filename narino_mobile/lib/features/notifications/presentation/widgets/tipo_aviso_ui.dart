@@ -20,6 +20,13 @@ class TipoAvisoUi {
     'AUCTION_PENDING': TipoAvisoUi(Icons.hourglass_top_rounded, (nc) => nc.oroA),
     'AUCTION_REJECTED': TipoAvisoUi(Icons.block_rounded, (nc) => nc.tomateA),
     'AUCTION_PAYMENT_EXPIRED': TipoAvisoUi(Icons.timer_off_outlined, (nc) => nc.tomateA),
+    // Pago de subastas (#508): recordatorio, oferta al segundo postor, subasta sin pagar y pujas bloqueadas.
+    'AUCTION_PAYMENT_REMINDER': TipoAvisoUi(Icons.alarm_rounded, (nc) => nc.oroA),
+    'AUCTION_SECOND_OFFER': TipoAvisoUi(Icons.local_offer_outlined, (nc) => nc.oroA),
+    'AUCTION_NOT_PAID': TipoAvisoUi(Icons.money_off_rounded, (nc) => nc.tomateA),
+    // Revisión de #511: Wompi rechazó el pago antes del plazo y hay una orden nueva para reintentar.
+    'AUCTION_PAYMENT_DECLINED': TipoAvisoUi(Icons.credit_card_off_outlined, (nc) => nc.tomateA),
+    'BIDS_BLOCKED': TipoAvisoUi(Icons.do_not_disturb_on_outlined, (nc) => nc.tomateA),
     // Un administrador registró la transferencia de una venta (#480).
     'PAYOUT_PAID': TipoAvisoUi(Icons.account_balance_wallet_outlined, (nc) => nc.successA),
     // Nueva obra de un artista que sigues.

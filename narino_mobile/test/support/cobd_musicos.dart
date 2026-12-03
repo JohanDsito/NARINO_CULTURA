@@ -232,6 +232,7 @@ class CobdRepoMusicos extends MusicianRepository {
     String? aggregationType,
     List<int>? genreIds,
     String? existingSlug,
+    Map<String, String>? enlacesYContacto,
   }) async {
     if (errorGuardarPerfil != null) throw errorGuardarPerfil!;
     perfilesGuardados.add({
@@ -239,6 +240,7 @@ class CobdRepoMusicos extends MusicianRepository {
       'agrupacion': aggregationType,
       'generos': genreIds,
       'slug': existingSlug,
+      if (enlacesYContacto != null) 'contacto': enlacesYContacto,
     });
     return cobdMusico(name: artisticName);
   }

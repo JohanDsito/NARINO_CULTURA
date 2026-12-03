@@ -4,7 +4,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { AxiosError, type AxiosResponse } from 'axios'
 import { MemoryRouter } from 'react-router-dom'
 
-import { createAdminUser, listAdminUsers, updateAdminUser, type AdminUserListItem } from '@/api/admin.api'
+import { createAdminUser, enableUserBids, listAdminUsers, updateAdminUser, type AdminUserListItem } from '@/api/admin.api'
 import AdminUsersPage from '@/pages/admin/AdminUsersPage'
 import { useAuthStore } from '@/store/authStore'
 import { paginaDeUsuarios } from '@/test/fixtures'
@@ -16,11 +16,13 @@ vi.mock('@/api/admin.api', () => ({
   listAdminUsers: vi.fn(),
   updateAdminUser: vi.fn(),
   deleteAdminUser: vi.fn(),
+  enableUserBids: vi.fn(),
 }))
 
 const mockedList = vi.mocked(listAdminUsers)
 const mockedUpdate = vi.mocked(updateAdminUser)
 const mockedCreate = vi.mocked(createAdminUser)
+const mockedEnableBids = vi.mocked(enableUserBids)
 
 function user(overrides: Partial<AdminUserListItem>): AdminUserListItem {
   return {
@@ -174,6 +176,58 @@ describe('AdminUsersPage', () => {
 
     fireEvent.change(screen.getByLabelText('Filtrar por estado'), { target: { value: 'active' } })
     await waitFor(() => expect(mockedList).toHaveBeenLastCalledWith({ role: 'artist', is_active: true, page: 1 }))
+
+    fireEvent.change(screen.getByLabelText('Filtrar por estado'), { target: { value: 'bids_blocked' } })
+    await waitFor(() =>
+      expect(mockedList).toHaveBeenLastCalledWith({ role: 'artist', is_active: undefined, bids_blocked: true, page: 1 }),
+    )
+  })
+
+  describe('#508: pujas bloqueadas por subastas sin pagar', () => {
+    const BLOQUEADA = user({ bids_blocked: true, unpaid_auction_wins: 2 })
+
+    beforeEach(() => {
+      mockedList.mockResolvedValue(paginaDeUsuarios([ME, BLOQUEADA]))
+    })
+
+    it('marca la cuenta y solo a ella le ofrece «Habilitar pujas»', async () => {
+      renderPage()
+      const fila = (await screen.findByText('ana@test.com')).closest('tr')!
+      expect(within(fila).getByText('Pujas bloqueadas')).toBeInTheDocument()
+      expect(within(fila).getByRole('button', { name: 'Habilitar pujas' })).toBeInTheDocument()
+      expect(screen.getAllByRole('button', { name: 'Habilitar pujas' })).toHaveLength(1)
+    })
+
+    it('habilita las pujas tras confirmar y avisa', async () => {
+      mockedEnableBids.mockResolvedValueOnce(undefined as never)
+      renderPage()
+      fireEvent.click(await screen.findByRole('button', { name: 'Habilitar pujas' }))
+
+      const dialog = screen.getByRole('alertdialog')
+      expect(dialog).toHaveTextContent(
+        '¿Habilitar las pujas de Ana Mora? Tiene 2 subastas ganadas sin pagar; el conteo vuelve a cero.',
+      )
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Habilitar pujas' }))
+
+      await waitFor(() => expect(mockedEnableBids).toHaveBeenCalledWith('u2'))
+      await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Pujas habilitadas.'))
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    })
+
+    it('muestra el error del backend si no se pueden habilitar', async () => {
+      mockedEnableBids.mockRejectedValueOnce(
+        new AxiosError('x', 'ERR', undefined, undefined, {
+          status: 404,
+          data: { detail: 'Usuario no encontrado.' },
+        } as AxiosResponse),
+      )
+      renderPage()
+      fireEvent.click(await screen.findByRole('button', { name: 'Habilitar pujas' }))
+      fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Habilitar pujas' }))
+
+      await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Usuario no encontrado.'))
+      expect(toast.success).not.toHaveBeenCalled()
+    })
   })
 
   describe('RF34: crear cuentas', () => {

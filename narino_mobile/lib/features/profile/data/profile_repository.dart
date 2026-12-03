@@ -36,6 +36,7 @@ class ProfileRepository {
     String? telefonoContacto,
     List<String>? servicios,
     List<ColaboradorTaller>? colaboradores,
+    Map<String, dynamic>? cambiosCuenta,
   }) async {
     try {
       final data = await _service.updateMyProfile(
@@ -51,6 +52,7 @@ class ProfileRepository {
         telefonoContacto: telefonoContacto,
         servicios: servicios,
         colaboradores: colaboradores,
+        cambiosCuenta: cambiosCuenta,
       );
       return ProfileModel.fromJson(data);
     } on DioException catch (e) {

@@ -91,8 +91,15 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             estado == 'reembolsado';
         if (terminal) {
           _orders.stopPaymentPolling();
+          // En una subasta el resultado necesita el plazo: antes de él se reintenta con otra orden
+          final orden =
+              ref.read(orderDetailProvider(widget.orderId)).valueOrNull;
+          final plazo = orden != null && orden.esSubasta
+              ? orden.pagarAntesDe?.toUtc().toIso8601String()
+              : null;
           context.go('/marketplace/payment-result?orderId=${widget.orderId}'
-              '&success=${estado == 'completado'}');
+              '&success=${estado == 'completado'}'
+              '${plazo == null ? '' : '&antes=${Uri.encodeQueryComponent(plazo)}'}');
           return;
         }
         if (widget.ahora().difference(_inicioEspera!) > _kMaxEspera) {

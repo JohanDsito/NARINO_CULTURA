@@ -42,7 +42,20 @@ export interface User {
   avatar_url?: string   // URLField in backend (not "avatar")
   phone?: string
   is_verified: boolean
+  // Contacto y redes de la cuenta (#512): opcionales; solo se publican con show_public_contact
+  website_url?: string
+  instagram_url?: string
+  facebook_url?: string
+  tiktok_url?: string
+  youtube_url?: string
+  show_public_contact?: boolean
+  /** Dos subastas ganadas sin pagar (#508): no puede pujar hasta que un administrador lo habilite */
+  bids_blocked?: boolean
 }
+
+/** Redes de la cuenta (#512), en el orden en que se muestran. */
+export const REDES_DE_LA_CUENTA = ['website_url', 'instagram_url', 'facebook_url', 'tiktok_url', 'youtube_url'] as const
+export type RedDeLaCuenta = (typeof REDES_DE_LA_CUENTA)[number]
 
 export interface AuthTokens {
   access: string

@@ -40,7 +40,7 @@ function ev(i: number): Event {
     end_date: '2026-05-10T12:00:00Z',
     location: 'Pasto',
     is_published: false,
-    organizer: { id: 'u1', email: 'o@test.com', first_name: 'O', last_name: 'P' },
+    organizer: { id: 'u1', first_name: 'O', last_name: 'P' },
     created_at: '',
     updated_at: '',
   }

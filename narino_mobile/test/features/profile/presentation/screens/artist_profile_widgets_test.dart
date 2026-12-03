@@ -52,9 +52,13 @@ void main() {
           MapEntry('facebook', 'https://f'),
           MapEntry('tiktok', 'https://t'),
           MapEntry('website', 'https://w'),
+          MapEntry('youtube', 'https://y'),
           MapEntry('otra', 'https://o'),
         ]),
       )));
+
+      expect(find.text('YouTube'), findsOneWidget);
+      expect(find.byIcon(Icons.smart_display_outlined), findsOneWidget);
 
       expect(find.text('Instagram'), findsOneWidget);
       expect(find.text('Facebook'), findsOneWidget);

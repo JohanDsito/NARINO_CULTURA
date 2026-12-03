@@ -21,6 +21,7 @@ EventModel cobdEvento({
   bool publicado = true,
   String? ticketUrl,
   String? organizadorId,
+  OrganizadorEvento? organizador,
 }) =>
     EventModel(
       id: id,
@@ -40,6 +41,7 @@ EventModel cobdEvento({
       publicado: publicado,
       ticketUrl: ticketUrl,
       organizadorId: organizadorId,
+      organizador: organizador,
     );
 
 /// Repositorio de eventos controlado por el test: devuelve [eventos] o lanza

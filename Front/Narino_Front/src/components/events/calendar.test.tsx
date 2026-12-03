@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { useState } from 'react'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
@@ -41,7 +43,7 @@ function ev(id: string, start: string, overrides: Partial<Event> = {}): Event {
     end_date: start,
     location: 'Teatro Imperial',
     is_published: true,
-    organizer: { id: 'u1', email: 'o@test.com', first_name: 'Olga', last_name: 'Paz' },
+    organizer: { id: 'u1', first_name: 'Olga', last_name: 'Paz' },
     created_at: '',
     updated_at: '',
     ...overrides,
@@ -107,6 +109,40 @@ describe('Calendar', () => {
     // El nombre de cada día lleva la fecha completa y sus eventos
     // (en jsdom no hay CSS: los bloques se unen sin espacio; el navegador los separa)
     expect(screen.getByRole('button', { name: /^20 de mayo de 2026\s*Evento 1\s*Evento 2\s*\+1 más$/ })).toBeInTheDocument()
+  })
+
+  // RNF09 (WCAG 1.4.3): axe midió 4,44:1 en la web publicada 1.10.0 porque el tinte translúcido caía sobre el gris del
+  // día. El chip va sobre la base opaca de tarjeta, y con los tokens reales el contraste pasa AA en los dos temas.
+  it('el chip de cada evento va sobre la base de tarjeta y su texto pasa AA en claro y en oscuro', () => {
+    render(<Calendar events={[ev('1', '2026-05-20T10:00:00')]} selectedDate={new Date('2026-05-20T00:00:00')} />)
+    const chip = screen.getByText('Evento 1')
+    expect(chip).toHaveClass('bg-tomate-tint', 'text-tomate')
+    expect(chip.parentElement).toHaveClass('bg-bg-card')
+    expect(chip.parentElement).toHaveAttribute('title', 'Evento 1')
+
+    const css = readFileSync(resolve(__dirname, '../../index.css'), 'utf-8')
+    const tema = (selector: string) => css.slice(css.indexOf(`${selector} {`), css.indexOf('}', css.indexOf(`${selector} {`)))
+    const token = (bloque: string, nombre: string) => {
+      const valor = new RegExp(`--${nombre}:\\s*([^;]+);`).exec(bloque)![1].trim()
+      const rgba = /rgba\((\d+), (\d+), (\d+), ([\d.]+)\)/.exec(valor)
+      if (rgba) return { rgb: [+rgba[1], +rgba[2], +rgba[3]], alfa: +rgba[4] }
+      return { rgb: [1, 3, 5].map((i) => parseInt(valor.slice(i, i + 2), 16)), alfa: 1 }
+    }
+    const luminancia = (rgb: number[]) => {
+      const [r, g, b] = rgb.map((c) => (c / 255 <= 0.03928 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4))
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+    const contraste = (selector: string) => {
+      const bloque = tema(selector)
+      const base = token(bloque, 'bg-card').rgb
+      const tinte = token(bloque, 'tomate-tint')
+      const fondo = base.map((c, i) => tinte.alfa * tinte.rgb[i] + (1 - tinte.alfa) * c)
+      const [a, b] = [luminancia(token(bloque, 'tomate').rgb), luminancia(fondo)]
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+    }
+    expect(contraste(':root')).toBeGreaterThanOrEqual(4.5)
+    expect(contraste('.dark')).toBeGreaterThanOrEqual(4.5)
+    expect(contraste(':root').toFixed(2)).toBe('4.99')
   })
 
   // RNF09 (WCAG 2.1.1): rejilla de WAI-ARIA con un solo día en el orden de tabulación

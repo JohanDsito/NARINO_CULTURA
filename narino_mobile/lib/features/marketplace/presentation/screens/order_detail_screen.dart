@@ -5,9 +5,11 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/nc_theme.dart';
+import '../../../../core/utils/glosario.dart';
 import '../../../../shared/widgets/design/design.dart';
 import '../providers/orders_provider.dart';
 import '../widgets/tienda_ui.dart';
+import 'order_detail_screen/rechazar_oferta_boton.dart';
 
 class OrderDetailScreen extends ConsumerWidget {
   const OrderDetailScreen({super.key, required this.orderId});
@@ -59,6 +61,23 @@ class OrderDetailScreen extends ConsumerWidget {
                           Text('Creada el ${fechaCorta(order.creadoEn)}',
                               style: AppTypography.bodySmall(
                                   color: nc.textSecondary)),
+                          if (order.isPendiente &&
+                              order.pagarAntesDe != null) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                                'Paga antes del ${fechaYHora(order.pagarAntesDe!)}.',
+                                style: AppTypography.bodySmall(
+                                    color: nc.textSecondary)),
+                          ],
+                          // El ganador no pagó y la obra se le ofrece a quien hizo la segunda mejor puja (#508)
+                          if (order.isPendiente && order.esSegundaOferta) ...[
+                            const SizedBox(height: 8),
+                            NcStatusPill(
+                              label: Glosario.ofertaPorTuPuja,
+                              accent: nc.subastas,
+                              icon: Icons.local_offer_outlined,
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -137,11 +156,20 @@ class OrderDetailScreen extends ConsumerWidget {
       ),
       bottomNavigationBar: orderAsync.valueOrNull?.isPendiente == true
           ? NcGlassBottomBar(
-              child: NcPrimaryButton(
-                label: 'Completar pago',
-                icon: Icons.credit_card_rounded,
-                onPressed: () =>
-                    context.push('/marketplace/checkout?orderId=$orderId'),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  NcPrimaryButton(
+                    label: 'Completar pago',
+                    icon: Icons.credit_card_rounded,
+                    onPressed: () =>
+                        context.push('/marketplace/checkout?orderId=$orderId'),
+                  ),
+                  if (orderAsync.requireValue.esSegundaOferta) ...[
+                    const SizedBox(height: 10),
+                    RechazarOfertaBoton(orderId: orderId),
+                  ],
+                ],
               ),
             )
           : null,

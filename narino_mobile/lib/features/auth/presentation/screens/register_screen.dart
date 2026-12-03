@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/utils/telefono.dart';
 import '../../../../core/theme/nc_theme.dart';
 import '../../../../shared/widgets/design/design.dart';
 import '../../domain/auth_state.dart';
@@ -81,20 +82,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     if (v.isEmpty) return 'Ingresa $que';
     if (v.length < 2) return 'Mínimo 2 caracteres';
     return null;
-  }
-
-  /// Teléfono opcional: si viene, de 7 a 25 caracteres entre dígitos, espacios, `+` y `-`,
-  /// y con entre 7 y 15 dígitos.
-  String? _validatePhone(String? value) {
-    final v = value?.trim() ?? '';
-    if (v.isEmpty) return null;
-    final digitos = RegExp(r'\d').allMatches(v).length;
-    final valido = v.length >= 7 &&
-        v.length <= 25 &&
-        RegExp(r'^[0-9 +\-]+$').hasMatch(v) &&
-        digitos >= 7 &&
-        digitos <= 15;
-    return valido ? null : 'Escribe un teléfono válido (7 a 15 dígitos)';
   }
 
   String? _validateEmail(String? value) {
@@ -265,7 +252,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   prefixIcon: Icon(Icons.phone_outlined),
                   counterText: '',
                 ),
-                validator: _validatePhone,
+                validator: validarTelefono,
                 forceErrorText: errorDe('phone'),
               ),
               const SizedBox(height: 14),

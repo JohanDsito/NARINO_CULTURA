@@ -18,12 +18,22 @@ export interface Event {
   is_registered?: boolean            // solo con sesión: si el usuario ya está inscrito
   organizer: {
     id: string                       // UUID
-    email: string
     first_name: string
     last_name: string
+    /** Enlaces y teléfono que el organizador publica (#512); null si no publica nada. */
+    contact?: OrganizerContact | null
   }
   created_at: string
   updated_at: string
+}
+
+export interface OrganizerContact {
+  website_url: string
+  instagram_url: string
+  facebook_url: string
+  tiktok_url: string
+  youtube_url: string
+  phone: string
 }
 
 export interface CreateEventPayload {

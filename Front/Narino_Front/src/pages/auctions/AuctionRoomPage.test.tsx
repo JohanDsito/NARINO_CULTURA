@@ -181,6 +181,63 @@ describe('AuctionRoomPage', () => {
     expect(input).toHaveValue(300000)
   })
 
+  describe('#508: regla de pago y pujas bloqueadas', () => {
+    const REGLA = 'Si ganas, tienes 48 horas para pagar. Si no pagas dos subastas ganadas, se bloquean tus pujas.'
+    const BLOQUEADAS =
+      'No puedes pujar: tienes dos subastas ganadas sin pagar. Escribe al equipo de Nariño Cultura para habilitarte.'
+
+    function rechazo(status: number, data?: unknown) {
+      return new AxiosError('x', 'ERR', undefined, undefined, { status, data } as AxiosResponse)
+    }
+
+    it('la regla de pago se lee junto al formulario y en la invitación a iniciar sesión', async () => {
+      renderRoom()
+      expect(await screen.findByText(REGLA)).toBeInTheDocument()
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+
+      useAuthStore.setState({ isAuthenticated: false })
+      expect(await screen.findByText('Debes iniciar sesión para hacer una puja.')).toBeInTheDocument()
+      expect(screen.getByText(REGLA)).toBeInTheDocument()
+    })
+
+    it('con las pujas ya bloqueadas al entrar, avisa y no deja escribir ni pujar', async () => {
+      useAuthStore.setState({ isAuthenticated: true, user: { ...SELLER, id: 'u', bids_blocked: true } })
+      renderRoom()
+      expect(await screen.findByRole('alert')).toHaveTextContent(BLOQUEADAS)
+      expect(screen.getByRole('spinbutton')).toBeDisabled()
+      expect(getButton(/Pujar/)).toBeDisabled()
+    })
+
+    it('si el servidor responde que están bloqueadas, avisa y bloquea el formulario', async () => {
+      mockedBid.mockRejectedValue(rechazo(403, { detail: BLOQUEADAS, code: 'bids_blocked' }))
+      renderRoom()
+      const input = await screen.findByRole('spinbutton')
+      fireEvent.change(input, { target: { value: '300000' } })
+      fireEvent.click(getButton(/Pujar/))
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(BLOQUEADAS)
+      expect(toast.error).toHaveBeenCalledWith(BLOQUEADAS)
+      expect(input).toBeDisabled()
+      expect(getButton(/Pujar/)).toBeDisabled()
+    })
+
+    it.each([
+      ['otro 403', rechazo(403, { detail: 'No permitido.' })],
+      ['un 403 sin cuerpo', rechazo(403)],
+      ['un 400', rechazo(400, { code: 'bids_blocked' })],
+    ])('%s no bloquea: es el aviso de siempre', async (_caso, error) => {
+      mockedBid.mockRejectedValue(error)
+      renderRoom()
+      const input = await screen.findByRole('spinbutton')
+      fireEvent.change(input, { target: { value: '300000' } })
+      fireEvent.click(getButton(/Pujar/))
+
+      await waitFor(() => expect(toast.error).toHaveBeenCalledWith('No se pudo registrar la puja. Verifica el monto.'))
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+      expect(input).not.toBeDisabled()
+    })
+  })
+
   it('eventos en tiempo real: conectado, snapshot, puja nueva (recarga el historial del servidor) y cierre', async () => {
     renderRoom()
     await screen.findByText(/200\.000/)

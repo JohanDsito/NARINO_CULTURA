@@ -10,6 +10,9 @@ from apps.users.managers import UserManager
 from utils.media import UPLOAD_PATH_MAX_LENGTH, UniqueUploadPath
 from utils.models import TimeStampedUUIDModel
 
+# Subastas ganadas sin pagar con las que se bloquean las pujas de la cuenta (#508)
+UNPAID_AUCTION_WINS_LIMIT = 2
+
 
 class User(TimeStampedUUIDModel, AbstractBaseUser, PermissionsMixin):
     class Role(models.TextChoices):
@@ -30,11 +33,23 @@ class User(TimeStampedUUIDModel, AbstractBaseUser, PermissionsMixin):
         upload_to=UniqueUploadPath("avatars"), max_length=UPLOAD_PATH_MAX_LENGTH,
         blank=True, null=True,
     )
+    # Contacto y redes de la cuenta, para cualquier rol (#512). Opcionales; solo se publican con show_public_contact
+    # (apagado por defecto) y solo para quien organiza eventos (ver apps/users/public_contact.py).
+    # default + db_default: los INSERT del contenedor anterior (que no conoce estos campos) no fallan en un despliegue
+    website_url = models.URLField(blank=True, default="", db_default="")
+    instagram_url = models.URLField(blank=True, default="", db_default="")
+    facebook_url = models.URLField(blank=True, default="", db_default="")
+    tiktok_url = models.URLField(blank=True, default="", db_default="")
+    youtube_url = models.URLField(blank=True, default="", db_default="")
+    show_public_contact = models.BooleanField(default=False, db_default=False)
     # Constancia del consentimiento (Ley 1581 de 2012): versión de la política que aceptó al registrarse y cuándo.
     # Las cuentas anteriores a este registro (y las creadas por un administrador) quedan en blanco / NULL.
     # default + db_default: los INSERT del contenedor anterior (que no conoce este campo) no fallan en un despliegue
     privacy_policy_version = models.CharField(max_length=20, blank=True, default="", db_default="")
     privacy_accepted_at = models.DateTimeField(null=True, blank=True)
+    # Subastas ganadas que vencieron sin pagar (#508). A la segunda, la cuenta no puede pujar hasta que un
+    # administrador la habilite, lo que reinicia el conteo.
+    unpaid_auction_wins = models.PositiveSmallIntegerField(default=0, db_default=0)
 
     objects = UserManager()
 
@@ -44,6 +59,10 @@ class User(TimeStampedUUIDModel, AbstractBaseUser, PermissionsMixin):
     class Meta:
         ordering = ["-created_at"]
         indexes = [models.Index(fields=["email"])]
+
+    @property
+    def bids_blocked(self) -> bool:
+        return self.unpaid_auction_wins >= UNPAID_AUCTION_WINS_LIMIT
 
     def __str__(self):
         return self.email

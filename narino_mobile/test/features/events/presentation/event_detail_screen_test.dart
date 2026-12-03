@@ -159,6 +159,19 @@ void main() {
       expect(find.text('© OpenStreetMap'), findsNothing);
     });
 
+    testWidgets('#512: muestra quién organiza con lo que publicó; sin nombre no muestra el bloque', (tester) async {
+      await abrirVista(
+          tester,
+          cobdEvento(
+              organizador: const OrganizadorEvento(
+                  nombre: 'Lucía Paz', enlaces: {'youtube': 'https://www.youtube.com/@lucia'})));
+      expect(find.text('Organiza: Lucía Paz', findRichText: true), findsOneWidget);
+      expect(find.text('YouTube'), findsOneWidget);
+
+      await abrirVista(tester, cobdEvento(organizador: const OrganizadorEvento(nombre: '')));
+      expect(find.textContaining('Organiza', findRichText: true), findsNothing);
+    });
+
     testWidgets('con coordenadas muestra el mapa', (tester) async {
       await abrirVista(
           tester, cobdEvento(latitud: 1.2136, longitud: -77.2811));

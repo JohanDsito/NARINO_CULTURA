@@ -14,8 +14,14 @@ vi.mock('@/hooks/useAuth', () => ({ useLogout: () => logout }))
 vi.mock('@/hooks/useCartCount', () => ({ useCartCount: () => 0 }))
 vi.mock('@/hooks/useUnreadNotifications', () => ({ useUnreadNotifications: () => unread.value }))
 
+vi.mock('@/api/artists.api', () => ({ getMyArtistProfile: vi.fn().mockResolvedValue(null) }))
+vi.mock('@/api/musicians.api', () => ({ getMyMusicianProfile: vi.fn().mockResolvedValue(null) }))
+
 function signIn(role: User['role'], id = 'u1') {
-  useAuthStore.setState({ isAuthenticated: true, user: { id, role } as User })
+  useAuthStore.setState({
+    isAuthenticated: true,
+    user: { id, role, email: 'lucia@test.com', first_name: 'Lucía', last_name: 'Paz', is_verified: true },
+  })
 }
 
 describe('Navbar: casos de borde', () => {
@@ -27,11 +33,14 @@ describe('Navbar: casos de borde', () => {
     useThemeStore.setState({ theme: 'light' })
   })
 
-  it('el botón de cerrar sesión de escritorio llama a logout', () => {
+  it('el menú de la foto de escritorio cierra la sesión', () => {
     signIn('buyer')
     renderWithProviders(<Navbar />)
-    fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Menú de tu cuenta, Lucía' }))
+    const salir = screen.getAllByRole('button', { name: 'Cerrar sesión' })
+    fireEvent.click(salir[0])
     expect(logout).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole('button', { name: 'Menú de tu cuenta, Lucía' })).toHaveAttribute('aria-expanded', 'false')
   })
 
   it('más de 99 notificaciones sin leer se muestran como 99+', () => {
@@ -49,26 +58,11 @@ describe('Navbar: casos de borde', () => {
     expect(useThemeStore.getState().theme).toBe('light')
   })
 
-  it('la gestora cultural entra a eventos desde "Mi panel"; una artista a su panel', () => {
-    signIn('cultural_manager')
-    const first = renderWithProviders(<Navbar />)
-    expect(screen.getByRole('link', { name: 'Mi panel' })).toHaveAttribute('href', '/events')
-    first.unmount()
-
-    signIn('admin')
-    const second = renderWithProviders(<Navbar />)
-    expect(screen.getByRole('link', { name: 'Mi panel' })).toHaveAttribute('href', '/admin/dashboard')
-    second.unmount()
-
-    signIn('artist')
+  it('sin sesión, aunque quede un usuario guardado, no muestra el menú de la cuenta', () => {
+    useAuthStore.setState({ isAuthenticated: false, user: { id: 'u1', role: 'buyer' } as User })
     renderWithProviders(<Navbar />)
-    expect(screen.getByRole('link', { name: 'Mi panel' })).toHaveAttribute('href', '/dashboard')
-  })
-
-  it('una artista sin id usa el panel por defecto', () => {
-    useAuthStore.setState({ isAuthenticated: true, user: { role: 'artist' } as User })
-    renderWithProviders(<Navbar />)
-    expect(screen.getByRole('link', { name: 'Mi panel' })).toHaveAttribute('href', '/dashboard')
+    expect(screen.queryByRole('button', { name: /Menú de tu cuenta/ })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: 'Iniciar sesión' }).length).toBeGreaterThan(0)
   })
 
   it('menú móvil sin sesión: ofrece Iniciar sesión y se cierra al elegirlo', () => {
@@ -84,6 +78,8 @@ describe('Navbar: casos de borde', () => {
     signIn('buyer')
     renderWithProviders(<Navbar />)
     fireEvent.click(screen.getByRole('button', { name: 'Abrir menú' }))
+    // El menú de la cuenta va arriba del menú móvil
+    expect(screen.getByRole('list', { name: 'Tu cuenta' })).toBeInTheDocument()
     const buttons = screen.getAllByRole('button', { name: /Cerrar sesión/ })
     fireEvent.click(buttons[buttons.length - 1])
     expect(logout).toHaveBeenCalled()

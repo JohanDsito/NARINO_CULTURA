@@ -16,5 +16,11 @@ class EventsConfig(AppConfig):
 
         register_file_cleanup(Event, "flyer")
         register_list_cache_invalidation("events", Event)
+        # La agenda trae el contacto público del organizador (#512): también se invalida cuando cambian sus perfiles.
+        # Los cambios de su cuenta la invalidan en users/me (MeAPIView), solo si tocan esos datos.
+        from apps.artists.models import ArtistProfile
+        from apps.musicians.models import MusicianProfile
+
+        register_list_cache_invalidation("events", ArtistProfile, MusicianProfile)
         post_delete.connect(delete_legacy_flyer, sender=Event, dispatch_uid="events:delete_legacy_flyer")
 

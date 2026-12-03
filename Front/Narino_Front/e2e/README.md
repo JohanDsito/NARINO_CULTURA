@@ -13,6 +13,7 @@ cualquier petición a `*.railway.app` y `*.wompi.co`.
 | `purchase.spec.ts` | Catálogo, detalle, carrito, checkout, `payments/initiate`, webhook de Wompi firmado en Node y orden "Pagado" en "Mis pedidos" |
 | `auction.spec.ts` | Dos sesiones en la misma subasta: una puja y la otra la ve en vivo por WebSocket |
 | `events-admin.spec.ts` | El artista crea un evento, el admin lo aprueba y aparece en eventos; el admin ve los usuarios |
+| `pago-subasta.spec.ts` | El ganador de una subasta no paga: la artista recibe el aviso y quien hizo la segunda mejor puja ve la oferta en «Mis pedidos» («No me interesa» incluido) y la paga (#508) |
 
 Wompi se simula así: el back usa llaves falsas (`config/settings/e2e.py`), Playwright intercepta
 `https://checkout.wompi.co/**` y la prueba firma el webhook con el secreto falso `e2e_events_secret`
@@ -51,5 +52,10 @@ Notas:
   repetir sin volver a sembrar. La subasta sembrada acepta pujas cada vez más altas.
 - En Windows, corre Playwright y Vitest desde una ruta con la letra de unidad en MAYÚSCULA (`C:/...`).
 - Variables opcionales: `E2E_BASE_URL` (por defecto `http://127.0.0.1:4173`), `E2E_API_URL`
-  (`http://127.0.0.1:8000`), `E2E_WOMPI_EVENTS_SECRET` (`e2e_events_secret`).
+  (`http://127.0.0.1:8000`), `E2E_WOMPI_EVENTS_SECRET` (`e2e_events_secret`) y `E2E_PYTHON` (`python`).
+- `pago-subasta.spec.ts` no espera las 48 horas del plazo de pago: corre `manage.py e2e_subasta_sin_pagar`,
+  que cierra la subasta y vence el plazo con las mismas tareas programadas de producción. Por eso la terminal
+  de Playwright necesita el Python del backend (`E2E_PYTHON` si no es `python`) y las mismas
+  `DJANGO_SETTINGS_MODULE` y `DATABASE_URL` que daphne. Como `seed_demo`, el comando se niega fuera de e2e o
+  development.
 - `npm run e2e:typecheck` revisa los tipos de estas pruebas.

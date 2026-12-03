@@ -79,7 +79,10 @@ class PrivacyPolicyScreen extends StatelessWidget {
                   'Correo electrónico: gestión de cuenta y notificaciones.'),
               PolicyBullet(
                   'Contraseña almacenada como hash con Argon2: autenticación segura; no se guarda en texto plano.'),
-              PolicyBullet('Teléfono (opcional): contacto en transacciones.'),
+              PolicyBullet(
+                  'Teléfono (opcional): contacto en transacciones. Solo se muestra en público si enciendes «Mostrar mi contacto y mis enlaces en público».'),
+              PolicyBullet(
+                  'Contacto y redes (opcional): sitio web, Instagram, Facebook, TikTok y YouTube. Se guardan en tu cuenta y solo se muestran en público si enciendes «Mostrar mi contacto y mis enlaces en público», que está apagado por defecto. Si eres gestor cultural o artista, se ven junto a los eventos que organizas, con tu teléfono si lo diste. Si eres comprador o administrador, no se publican en ninguna página. Los artistas y músicos muestran además los enlaces y el contacto de su perfil artístico o musical, que ya son públicos.'),
               PolicySubtitle('Datos del Perfil Artístico (artistas)'),
               PolicyBullet(
                   'Fotografía de perfil y obras: exhibición pública en catálogo.'),
@@ -185,7 +188,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
           ),
           const SizedBox(height: 24),
           Text(
-            'Nariño Cultura · Versión 1.4 · San Juan de Pasto, Nariño, 1 de diciembre de 2026\n'
+            'Nariño Cultura · Versión 1.5 · San Juan de Pasto, Nariño, 3 de diciembre de 2026\n'
             'Universidad Cooperativa de Colombia · Ingeniería de Software',
             textAlign: TextAlign.center,
             style: AppTypography.bodySmall(color: nc.textMuted),
