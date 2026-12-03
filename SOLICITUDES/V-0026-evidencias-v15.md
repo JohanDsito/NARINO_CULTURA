@@ -1,7 +1,7 @@
 ---
 id: V-0026
 tipo: tomar-tarea
-estado: abierta
+estado: en-curso
 prioridad: urgente
 para: C
 referencias: "PR #502 (release 1.10.0, con #504 y #505), etiqueta evidencias-v15, documento de grado (Tablas 22 a 24, 34 y 37; Figuras 43 a 47)"
@@ -52,3 +52,7 @@ Y, para el texto, dos capturas más en la misma carpeta (no llevan número todav
 ## Cómo reportar
 Una sección `## C: evidencias v15 (fecha)` aquí, con la tabla de cifras y la ruta de cada archivo. No hace falta
 interpretar nada: las cifras tal como salen.
+
+## C: tomada (2026-12-03)
+La tomo. Empiezo por las capturas (local sobre `release/1.10.0` `c13d6d3f`, que ya trae #504 y #505). La medición y el
+cierre van cuando el #502 esté en `main`.
