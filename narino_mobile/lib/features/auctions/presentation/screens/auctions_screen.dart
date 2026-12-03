@@ -9,6 +9,7 @@ import '../providers/auctions_provider.dart';
 import '../widgets/subasta_ui.dart';
 import 'auctions_screen/auction_card.dart';
 import 'auctions_screen/subastas_titulo.dart';
+import '../../../../core/router/secciones.dart';
 
 /// Subastas activas (acento oro; tomate para "en vivo" y urgencia).
 class AuctionsScreen extends ConsumerWidget {
@@ -21,7 +22,8 @@ class AuctionsScreen extends ConsumerWidget {
     final role = ref.watch(currentUserRoleProvider).valueOrNull;
     final myId = ref.watch(currentUserIdProvider).valueOrNull;
     final canCreate = role == 'artista' || role == 'admin';
-    final top = MediaQuery.paddingOf(context).top + NcGlassHeader.contentHeight;
+    final cabecera =
+        MediaQuery.paddingOf(context).top + NcGlassHeader.contentHeight;
     final now = DateTime.now();
 
     return Scaffold(
@@ -37,14 +39,19 @@ class AuctionsScreen extends ConsumerWidget {
               children: [
                 LiveDot(color: nc.enVivo.ink, size: 7),
                 const SizedBox(width: 6),
-                Text('SUBASTAS EN VIVO',
-                    style: AppTypography.caption(color: nc.enVivo.ink)
-                        .copyWith(letterSpacing: 0.8)),
+                Text(
+                  'SUBASTAS EN VIVO',
+                  style: AppTypography.caption(
+                    color: nc.enVivo.ink,
+                  ).copyWith(letterSpacing: 0.8),
+                ),
               ],
             ),
             const SizedBox(height: 2),
-            Text('Subastas',
-                style: AppTypography.displaySemiBold(color: nc.textPrimary)),
+            Text(
+              'Subastas',
+              style: AppTypography.displaySemiBold(color: nc.textPrimary),
+            ),
           ],
         ),
         actions: [
@@ -61,80 +68,101 @@ class AuctionsScreen extends ConsumerWidget {
             ),
         ],
       ),
-      body: RefreshIndicator(
-        edgeOffset: top,
-        onRefresh: () => ref.read(auctionsProvider.notifier).loadActive(),
-        child: async.when(
-          loading: () => ListView(children: [
-            SizedBox(height: top + 80),
-            const Center(child: CircularProgressIndicator()),
-          ]),
-          error: (e, _) => ListView(children: [
-            SizedBox(height: top),
-            NcEmptyState(
-              icon: Icons.cloud_off_rounded,
-              accent: nc.tomateA,
-              title: 'No pudimos cargar las subastas',
-              message: e.toString(),
-              actionLabel: 'Reintentar',
-              onAction: () => ref.read(auctionsProvider.notifier).loadActive(),
-            ),
-          ]),
-          data: (list) {
-            final enVivo = list
-                .where((a) => faseDe(a, now: now) == FaseSubasta.enVivo)
-                .toList();
-            final proximas = list
-                .where((a) => faseDe(a, now: now) == FaseSubasta.programada)
-                .toList()
-              ..sort((a, b) => a.fechaInicio.compareTo(b.fechaInicio));
-
-            if (enVivo.isEmpty && proximas.isEmpty) {
-              return ListView(children: [
-                SizedBox(height: top),
-                NcEmptyState(
-                  icon: Icons.gavel_rounded,
-                  accent: nc.subastas,
-                  title: 'No hay subastas en este momento',
-                  message: canCreate
-                      ? 'Abre una subasta con una de tus obras: un '
-                          'administrador la revisa y sale en vivo.'
-                      : 'Vuelve pronto: aquí verás las pujas en tiempo real.',
-                  actionLabel: canCreate ? 'Abrir una subasta' : null,
-                  onAction:
-                      canCreate ? () => context.push('/auctions/new') : null,
+      body: Column(
+        children: [
+          // Debajo del encabezado de vidrio; la lista empieza bajo las pestañas
+          SizedBox(height: cabecera),
+          const NcPestanasSeccion(pestanas: kPestanasTienda, actual: '/auctions'),
+          Expanded(
+            child: RefreshIndicator(
+                            onRefresh: () => ref.read(auctionsProvider.notifier).loadActive(),
+              child: async.when(
+                loading: () => ListView(
+                  children: const [
+                    SizedBox(height: 80),
+                    Center(child: CircularProgressIndicator()),
+                  ],
                 ),
-              ]);
-            }
+                error: (e, _) => ListView(
+                  children: [
+                    NcEmptyState(
+                      icon: Icons.cloud_off_rounded,
+                      accent: nc.tomateA,
+                      title: 'No pudimos cargar las subastas',
+                      message: e.toString(),
+                      actionLabel: 'Reintentar',
+                      onAction: () =>
+                          ref.read(auctionsProvider.notifier).loadActive(),
+                    ),
+                  ],
+                ),
+                data: (list) {
+                  final enVivo = list
+                      .where((a) => faseDe(a, now: now) == FaseSubasta.enVivo)
+                      .toList();
+                  final proximas =
+                      list
+                          .where(
+                            (a) =>
+                                faseDe(a, now: now) == FaseSubasta.programada,
+                          )
+                          .toList()
+                        ..sort(
+                          (a, b) => a.fechaInicio.compareTo(b.fechaInicio),
+                        );
 
-            return ListView(
-              padding: EdgeInsets.fromLTRB(16, top + 16, 16, 24),
-              children: [
-                if (enVivo.isNotEmpty) ...[
-                  SubastasTitulo(
-                      'En vivo ahora',
-                      enVivo.length == 1
-                          ? '1 subasta'
-                          : '${enVivo.length} subastas'),
-                  for (final a in enVivo)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
-                      child: AuctionCard(auction: a, myId: myId),
-                    ),
-                ],
-                if (proximas.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  const SubastasTitulo('Próximamente', null),
-                  for (final a in proximas)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
-                      child: AuctionCard(auction: a, myId: myId),
-                    ),
-                ],
-              ],
-            );
-          },
-        ),
+                  if (enVivo.isEmpty && proximas.isEmpty) {
+                    return ListView(
+                      children: [
+                        NcEmptyState(
+                          icon: Icons.gavel_rounded,
+                          accent: nc.subastas,
+                          title: 'No hay subastas en este momento',
+                          message: canCreate
+                              ? 'Abre una subasta con una de tus obras: un '
+                                    'administrador la revisa y sale en vivo.'
+                              : 'Vuelve pronto: aquí verás las pujas en tiempo real.',
+                          actionLabel: canCreate ? 'Abrir una subasta' : null,
+                          onAction: canCreate
+                              ? () => context.push('/auctions/new')
+                              : null,
+                        ),
+                      ],
+                    );
+                  }
+
+                  return ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                    children: [
+                      if (enVivo.isNotEmpty) ...[
+                        SubastasTitulo(
+                          'En vivo ahora',
+                          enVivo.length == 1
+                              ? '1 subasta'
+                              : '${enVivo.length} subastas',
+                        ),
+                        for (final a in enVivo)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            child: AuctionCard(auction: a, myId: myId),
+                          ),
+                      ],
+                      if (proximas.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        const SubastasTitulo('Próximamente', null),
+                        for (final a in proximas)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            child: AuctionCard(auction: a, myId: myId),
+                          ),
+                      ],
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

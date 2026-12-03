@@ -361,6 +361,53 @@ void main() {
       expect(ruta(r), '/profile');
     });
 
+    testWidgets('V-0033: la barra es Inicio · Catálogo · Artistas · Tienda · Eventos · Perfil, y cada ruta vieja abre su pestaña',
+        (tester) async {
+      conSesion();
+      final r = await abrir(tester);
+      final barra = find.byType(NcTabBar);
+      expect(
+        [for (final t in tester.widget<NcTabBar>(barra).items) t.label],
+        ['Inicio', 'Catálogo', 'Artistas', 'Tienda', 'Eventos', 'Perfil'],
+      );
+      int marcada() => tester.widget<NcTabBar>(barra).currentIndex;
+      for (final (ruta, pestana, interna) in [
+        ('/artists', 2, 'Artistas'),
+        ('/musicians', 2, 'Músicos'),
+        ('/marketplace', 3, 'Tienda'),
+        ('/auctions', 3, 'Subastas'),
+      ]) {
+        await ir(tester, r, ruta);
+        expect(marcada(), pestana, reason: ruta);
+        final tabs = tester.widget<TabBar>(find.byType(TabBar));
+        final indice = DefaultTabController.of(tester.element(find.byType(TabBar))).index;
+        expect((tabs.tabs[indice] as Tab).text, interna, reason: ruta);
+      }
+    });
+
+    testWidgets('V-0033: las pestañas internas cambian de pantalla sin salir de su pestaña de la barra', (tester) async {
+      conSesion();
+      final r = await abrir(tester);
+      await ir(tester, r, '/marketplace');
+      await tester.tap(find.descendant(of: find.byType(TabBar), matching: find.text('Subastas')));
+      await cobdAsentar(tester, pasos: 12);
+      expect(ruta(r), '/auctions');
+      expect(tester.widget<NcTabBar>(find.byType(NcTabBar)).currentIndex, 3);
+      // Tocar la pestaña en la que ya está no navega
+      await tester.tap(find.descendant(of: find.byType(TabBar), matching: find.text('Subastas')));
+      await cobdAsentar(tester);
+      expect(ruta(r), '/auctions');
+
+      await tester.tap(find.descendant(of: find.byType(NcTabBar), matching: find.text('Artistas')));
+      await cobdAsentar(tester, pasos: 12);
+      await tester.tap(find.descendant(of: find.byType(TabBar), matching: find.text('Músicos')));
+      await cobdAsentar(tester, pasos: 12);
+      expect(ruta(r), '/musicians');
+      expect(tester.widget<NcTabBar>(find.byType(NcTabBar)).currentIndex, 2);
+      // «Descubre tu sonido» queda a mano en Músicos (T4 del piloto)
+      expect(find.text('Descubre tu sonido'), findsOneWidget);
+    });
+
     testWidgets('una ruta que no es pestaña conserva la selección',
         (tester) async {
       conSesion();
