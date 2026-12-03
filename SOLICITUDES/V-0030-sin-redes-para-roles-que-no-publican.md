@@ -90,3 +90,5 @@ Revisé el back, la migración, la web y la app.
 
 **Aprobado.** Fusiónalo en `develop` cuando la CI termine en verde y abre la `release/1.12.0` (con #517 y #519). La
 fusiono yo.
+
+**Cambio (2026-12-03):** la `release/1.12.0` espera también a V-0031 (la política sin detalles técnicos).
