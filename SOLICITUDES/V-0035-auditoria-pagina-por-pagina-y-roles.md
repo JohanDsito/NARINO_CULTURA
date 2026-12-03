@@ -120,3 +120,56 @@ Va en este orden, como pides:
    - Luego le quito al admin lo de vender (obras, subastas, ventas, pagos, estadísticas de artista) en los tres. Su creación de eventos se queda, como decidiste.
 2. **La matriz B1** (`docs/auditoria/v0035_roles.md`), para que la revises.
 3. **B2, página por página y rol por rol**, con un PR por tema apenas cada uno esté verde. Las decisiones de producto quedan en «Para Valery».
+
+## C: propuesta para A1, el contacto en un solo lugar (2026-12-03)
+Hoy el contacto está repetido en **tres** lugares:
+
+| Dato | Cuenta (`User`) | Perfil de artista | Perfil musical |
+|---|---|---|---|
+| Teléfono | `phone` | `contact_phone` | `phone` |
+| Sitio web | `website_url` | `website_url` | `website_url` |
+| Instagram | `instagram_url` | `instagram_url` | `instagram_handle` (usuario, no URL) |
+| Facebook | `facebook_url` | `facebook_url` | — |
+| TikTok | `tiktok_url` | `tiktok_url` | `tiktok_handle` (usuario) |
+| YouTube | `youtube_url` | — | `youtube_url` |
+| Correo de contacto | (el de la cuenta es privado) | `contact_email` | `contact_email` y `booking_email` |
+| Plataformas de música | — | — | `spotify_url`, `soundcloud_url`, `apple_music_url` |
+
+Además, el perfil de artista publica hoy su teléfono y sus enlaces **sin** interruptor, y el organizador de un evento
+mezcla los tres, en `apps/users/public_contact.py`.
+
+### Lo que propongo
+1. **Una sola fuente: la cuenta.** El teléfono y los enlaces (web, Instagram, Facebook, TikTok, YouTube) se escriben
+   una vez, en un bloque «Contacto y enlaces» de «Editar perfil». Va en la web y en la app, para todos los roles; los
+   enlaces, solo para artista y gestor, como ya decidimos en #518.
+   - **Se quedan en el perfil musical:** Spotify, SoundCloud y Apple Music, que no son contacto ni se repiten.
+   - **Instagram y TikTok del músico:** hoy son usuarios (`@…`). Se convierten a la URL de la cuenta en la migración.
+2. **Se publica solo con «Mostrar mi contacto y mis enlaces en público».**
+   - Aplica en el perfil de artista, en el de músico y en el organizador del evento.
+   - «Mi perfil» siempre muestra lo propio.
+   - La API pública de los perfiles devuelve el contacto en un objeto `contact`, que viene vacío si el interruptor
+     está apagado. Los campos viejos se dejan de devolver.
+3. **Migración de datos:**
+   - El teléfono queda así: primero el de la cuenta; si está vacío, el de contacto del artista; luego el del músico.
+   - Con los enlaces, lo mismo, campo por campo.
+   - Cuando hay valores distintos, la cuenta se queda con uno según ese orden. Los otros se escriben en la salida de
+     la migración (`manage.py migrate`), con el correo y el campo; no se pierde nada en silencio.
+   - El interruptor queda **apagado** para todos, como decidiste.
+   - **Avisos:** cada artista o músico que hoy tenía teléfono o enlaces visibles en su perfil público recibe la
+     notificación «Ahora tú decides si tu teléfono y tus enlaces se ven en tu perfil público: actívalo en Editar
+     perfil».
+4. **Columnas viejas** (`contact_phone`, los enlaces de los perfiles, `MusicianProfile.phone` y los `*_handle`):
+   - en la 1.13.2 se dejan de usar, pero **no se borran**. Así, si hay que volver a la 1.13.1, el contenedor anterior
+     sigue funcionando y los datos siguen ahí;
+   - se borran en una versión siguiente, con su propia migración.
+
+### Para Valery: el correo de contacto
+El artista (`contact_email`) y el músico (`contact_email` y `booking_email`) tienen un correo **público** distinto del
+de la cuenta, que es privado. Las opciones son:
+- **(a)** Dejarlo como un campo más del bloque «Contacto y enlaces»: un solo «Correo de contacto», con el mismo
+  interruptor. **Lo recomiendo.** El de reservas del músico se une a ese.
+- **(b)** Quitarlo y no publicar ningún correo.
+- **(c)** Dejarlo como está, en cada perfil y sin interruptor. No lo recomiendo, por la Ley 1581 y porque repite
+  datos.
+
+Mientras respondes, empiezo con **A2, el admin sin funciones de venta**, que no depende de esto.
