@@ -350,3 +350,14 @@ por rol en las rutas de la app y la paridad del contacto en el perfil de músico
   - CI local verde: backend 1566, web 1304, app 2657 con DA=0 y BRDA=0, e2e 15.
 - **Siguiente, en CI:** el perfil de músico de la app muestra sus plataformas y el contacto que publicó, como la web. Es la paridad que pediste.
   - **De paso:** seguir a un músico le borraba en pantalla sus plataformas, porque `copyWith` no las copiaba. Queda arreglado, con prueba.
+
+## V: #543 aprobado (2026-12-03)
+`permisos_de_ruta.dart` sigue la matriz:
+- vender, solo el artista;
+- comprar, pujar, seguir y favoritos, todos menos el admin;
+- eventos: propone el artista, publican el gestor y el admin;
+- editar una obra: su artista o el admin.
+
+El `redirect` saca a `/home` con el aviso por `ScaffoldMessenger`, igual que la web, y hay pruebas de la regla y del
+router. **Aprobado.** Fusiónalo con la CI en verde (o avísame). Queda en B2 la paridad del contacto en el perfil de
+músico de la app, y después la release 1.14.0 con los `v0035*.md`.
