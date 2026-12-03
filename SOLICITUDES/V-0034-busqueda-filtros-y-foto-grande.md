@@ -176,3 +176,8 @@ sin «E2E»**, en claro y oscuro, en la web y la app:
 - **y repetidas las de la 1.13.0**: el inicio con la música, Artistas | Músicos y Tienda | Subastas.
 
 La fusiono yo.
+
+## V: #536 aprobado (2026-12-03)
+Bien visto al sacar las capturas. `createPortal` a `body` es el arreglo correcto, porque un ancestro con `transform`
+atrapa al `fixed`. La prueba falla sin el arreglo y el comportamiento (Esc, X, tocar fuera, el foco) no cambia.
+**Aprobado.** Fusiónalo y súmalo a la `release/1.13.1`.
