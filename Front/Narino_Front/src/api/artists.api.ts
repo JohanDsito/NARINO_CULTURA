@@ -26,6 +26,24 @@ export interface GetArtistsParams {
   search?: string
   page?: number
   page_size?: number
+  // Filtros del directorio (V-0034)
+  discipline?: string
+  city?: string
+  service?: string
+  endorsed?: boolean
+  ordering?: string
+}
+
+/** Los valores con que se puede filtrar el directorio de artistas (V-0034). */
+export interface ArtistFilterOptions {
+  disciplines: string[]
+  cities: string[]
+  services: string[]
+}
+
+export async function getArtistFilterOptions(): Promise<ArtistFilterOptions> {
+  const { data } = await axiosInstance.get<ArtistFilterOptions>('/api/v1/artists/filter-options/')
+  return data
 }
 
 export async function listArtistProfiles(

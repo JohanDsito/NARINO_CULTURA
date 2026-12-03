@@ -3,7 +3,9 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { Search, Music } from 'lucide-react'
 import { FaSpotify, FaYoutube } from 'react-icons/fa'
-import { listMusicians } from '@/api/musicians.api'
+import { getMusicGenres, getMusicianFilterOptions, listMusicians } from '@/api/musicians.api'
+import { FiltrosDirectorio } from '@/components/directorio/filtros-directorio'
+import { useFiltrosUrl } from '@/hooks/useFiltrosUrl'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { PageShell } from '@/components/layout/page-shell'
@@ -14,26 +16,47 @@ import { Escalonado } from '@/components/layout/escalonado'
 import { PestanasSeccion } from '@/components/layout/pestanas-seccion'
 import { PESTANAS_ARTISTAS } from '@/constants/secciones'
 
-const AGGREGATION_OPTIONS: { value: AggregationType | ''; label: string }[] = [
-  { value: '', label: 'Todos' },
-  { value: 'SOLISTA', label: 'Solistas' },
-  { value: 'BANDA', label: 'Bandas' },
-  { value: 'DJ', label: 'DJs' },
-  { value: 'COLECTIVO', label: 'Colectivos' },
-  { value: 'DUO', label: 'Dúos' },
-  { value: 'TRIO', label: 'Tríos' },
+/** Tipos de agrupación para el filtro (sin «Todos», que pone la barra de filtros). */
+const TIPOS = [
+  { valor: 'SOLISTA', texto: 'Solistas' },
+  { valor: 'BANDA', texto: 'Bandas' },
+  { valor: 'DJ', texto: 'DJs' },
+  { valor: 'COLECTIVO', texto: 'Colectivos' },
+  { valor: 'DUO', texto: 'Dúos' },
+  { valor: 'TRIO', texto: 'Tríos' },
+]
+
+/** Filtros del directorio en la URL (V-0034), los mismos de Artistas. */
+const FILTROS = ['genero', 'ciudad', 'tipo', 'verificado', 'orden'] as const
+
+const ORDEN_MUSICOS = [
+  { valor: '', texto: 'Más populares' },
+  { valor: '-followers_count', texto: 'Más seguidos' },
+  { valor: '-created_at', texto: 'Más recientes' },
 ]
 
 export default function MusicianDirectoryPage() {
   const [search, setSearch] = useState('')
-  const [aggregationType, setAggregationType] = useState<AggregationType | ''>('')
+  const filtros = useFiltrosUrl(FILTROS)
+  const { genero, ciudad, tipo, verificado, orden } = filtros.valores
+
+  const { data: generos = [] } = useQuery({ queryKey: ['musician-genres'], queryFn: getMusicGenres, staleTime: 10 * 60 * 1000 })
+  const { data: opcionesFiltro } = useQuery({
+    queryKey: ['musicians', 'filter-options'],
+    queryFn: getMusicianFilterOptions,
+    staleTime: 10 * 60 * 1000,
+  })
 
   const { data, isLoading } = useQuery({
-    queryKey: ['musicians', search, aggregationType],
+    queryKey: ['musicians', search, genero, ciudad, tipo, verificado, orden],
     queryFn: () =>
       listMusicians({
         search: search || undefined,
-        aggregation_type: aggregationType || undefined,
+        genre: genero || undefined,
+        city: ciudad || undefined,
+        aggregation_type: (tipo || undefined) as AggregationType | undefined,
+        is_verified: verificado === 'si' ? true : undefined,
+        ordering: orden || undefined,
         page_size: 18,
       }),
     staleTime: 2 * 60 * 1000,
@@ -59,27 +82,34 @@ export default function MusicianDirectoryPage() {
             <input
               type="search"
               placeholder="Buscar músicos"
+              aria-label="Buscar músicos"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full rounded-input border border-border bg-bg-card pl-9 pr-4 py-2.5 font-body text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-azul/50"
             />
           </div>
-          <div className="flex gap-2 flex-wrap">
-            {AGGREGATION_OPTIONS.map((opt) => (
-              <button
-                key={opt.value}
-                onClick={() => setAggregationType(opt.value as AggregationType | '')}
-                className={`rounded-btn px-3 py-1.5 font-body text-[13px] transition-colors ${
-                  aggregationType === opt.value
-                    ? 'bg-azul-fill text-on-azul font-semibold'
-                    : 'border border-border text-text-muted hover:text-text-primary hover:border-azul/50'
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
         </div>
+
+        <FiltrosDirectorio
+          etiqueta="Filtros de músicos"
+          desplegables={[
+            { clave: 'genero', etiqueta: 'Género', todos: 'Todos', opciones: generos.map((g) => ({ valor: g.slug, texto: g.name })) },
+            {
+              clave: 'ciudad',
+              etiqueta: 'Ciudad',
+              todos: 'Todas',
+              opciones: (opcionesFiltro?.cities ?? []).map((c) => ({ valor: c, texto: c })),
+            },
+            { clave: 'tipo', etiqueta: 'Tipo de agrupación', todos: 'Todos', opciones: TIPOS },
+          ]}
+          interruptor={{ clave: 'verificado', etiqueta: 'Solo verificados' }}
+          orden={ORDEN_MUSICOS}
+          valores={filtros.valores}
+          poner={(clave, valor) => filtros.poner(clave as (typeof FILTROS)[number], valor)}
+          limpiar={filtros.limpiar}
+          hayFiltros={filtros.hayFiltros}
+          conteo={isLoading ? '' : `${data?.count ?? 0} ${data?.count === 1 ? 'músico' : 'músicos'}`}
+        />
 
         {/* Link a Music Discovery */}
         <div className="mb-8 rounded-card border border-azul/30 bg-azul-tint p-4 flex items-center justify-between flex-wrap gap-3">
