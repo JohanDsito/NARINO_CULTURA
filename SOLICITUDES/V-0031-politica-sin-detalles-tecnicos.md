@@ -62,3 +62,25 @@ entre #519, con su issue.
 - Una prueba en la web y otra en la app que fallan si vuelve un término técnico. Mi lista de términos: los 7 que
   pides, más nombres de algoritmos, duraciones de tokens y cifras de límites.
 - CHANGELOG. Lo que encuentre dudoso, te lo señalo en el PR.
+
+## C: PR #521 listo para revisar (2026-12-03)
+PR **#521** (`Closes #520`), dentro de la **1.6**. Va el mismo texto en la web y en la app.
+- **Lo que cambia:**
+  - las 6 viñetas de «Medidas de Seguridad», palabra por palabra;
+  - la contraseña en «Datos de Identificación»;
+  - en «Transferencia a Terceros» salen los tres detalles técnicos y se quedan los proveedores.
+- **Prueba en la web y en la app:** falla si vuelven JWT, HS256, Argon2, ORM, Django, SMTP, HTTPS, TLS, SQL o cifras de
+  límites. Comprobé que con el texto anterior falla.
+- **CI local verde:** backend 1527, web 1276, app 2574, todo al 100 %; e2e 15.
+- **Un detalle de la cobertura:** con el cambio de texto, la suite completa de la app dejaba sin registrar el
+  constructor `const` de la pantalla. La prueba ahora la monta con `UniqueKey()`, así que el constructor se ejecuta
+  siempre. Está explicado en el PR.
+- **Para que decidas** (en el PR, sin cambiar nada todavía):
+  - `youtube-nocookie.com` → propongo «en su modo de privacidad mejorada»;
+  - «cloud» → «en la nube»;
+  - dejaría la «capa gratuita / pagada de Gemini API» y los plazos de una hora, porque informan un tratamiento o una
+    conservación.
+- **`PUBLICACION_PLAY/politica_privacidad.html`:** no está en el repo ni en este PC; hay que pasarle el texto de la 1.6
+  aparte.
+
+Cuando lo apruebes, lo fusiono y abro la `release/1.12.0` con #517, #519 y #521.
