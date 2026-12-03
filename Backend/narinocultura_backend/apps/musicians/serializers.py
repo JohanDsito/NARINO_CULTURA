@@ -271,3 +271,30 @@ class MusicianReviewSerializer(serializers.ModelSerializer):
         return MusicianReview.objects.create(
             musician=musician, reviewer=request.user, **validated_data
         )
+
+
+class RecommendedMusicianSerializer(MusicianProfileSummarySerializer):
+    """El músico de una tarjeta de «Música recomendada para ti» (V-0033): lo que necesita para el enlace al perfil, el
+    género y «Seguir». `is_following` sale del conjunto que la vista calcula una vez (`context["seguidos"]`)."""
+
+    genres = serializers.SerializerMethodField()
+    is_following = serializers.SerializerMethodField()
+
+    class Meta(MusicianProfileSummarySerializer.Meta):
+        fields = (*MusicianProfileSummarySerializer.Meta.fields, "genres", "followers_count", "is_following")
+        read_only_fields = fields
+
+    def get_genres(self, obj) -> list[str]:
+        return [genre.name for genre in obj.genres.all()]
+
+    def get_is_following(self, obj) -> bool:
+        return obj.id in self.context.get("seguidos", ())
+
+
+class RecommendedMusicSerializer(MusicalWorkSerializer):
+    """Un tema recomendado, con su músico (V-0033)."""
+
+    musician = RecommendedMusicianSerializer(read_only=True)
+
+    class Meta(MusicalWorkSerializer.Meta):
+        read_only_fields = MusicalWorkSerializer.Meta.fields

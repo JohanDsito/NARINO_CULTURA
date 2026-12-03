@@ -5,6 +5,35 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+## [1.13.0] — 2026-12-03
+
+La música gana su lugar: «Música recomendada para ti» en el inicio, al mismo nivel que las obras, y una pestaña
+Artistas en la barra con Artistas | Músicos. Tienda y Subastas comparten pantalla con sus pestañas, y el Catálogo y el
+calendario del inicio se quedan. Es versión menor: la respuesta de recomendaciones agrega `music` sin romper la API,
+las rutas de siempre siguen funcionando y no hay migraciones.
+
+### Nuevo
+
+- **Música recomendada (#526).** `GET /api/v1/artworks/recommendations/` trae también `music`, con temas de músicos activos:
+  - primero los de los músicos que la persona sigue;
+  - después los de sus géneros de interés (los de esos músicos y los que consultó hace poco, `?genres=`);
+  - y, para completar, lo nuevo y lo de los músicos más seguidos.
+
+  Cada tema trae su músico, con los géneros y si ya lo sigue. Nunca la música propia ni repetida. Sin sesión, lo nuevo y lo más seguido.
+- **«Música recomendada para ti» en el inicio, en la web y en la app (#526),** al mismo nivel que las obras recomendadas.
+  - Cada tema trae su reproductor (el video de YouTube o el audio en la web; en la app, los mismos enlaces del detalle del músico), el músico, que lleva a su perfil, sus géneros, el motivo y «Seguir», con el estado al día en todas las pantallas.
+  - Sin sesión, «Música nueva y lo más seguido».
+  - Motivos nuevos en el glosario: «Músico que sigues», «Por tus géneros», «Nuevo» y «Lo más seguido». La música ya no usa «Popular esta semana», porque se ordena por los seguidores.
+
+### Cambia
+
+- **Navegación: Artistas | Músicos y Tienda | Subastas (#526).**
+  - **App:** la barra es Inicio · Catálogo · Artistas · Tienda · Eventos · Perfil. Artistas lleva arriba las pestañas Artistas | Músicos, y Tienda, Tienda | Subastas; antes, Subastas tenía su propia pestaña y Artistas no estaba en la barra.
+  - **Web:** la barra es Catálogo · Artistas · Tienda · Eventos, con las mismas pestañas internas.
+  - Cada pestaña conserva su ruta, así que `/artists`, `/musicians`, `/marketplace` y `/auctions` siguen funcionando y abren la pestaña que les toca, y la barra marca su sección.
+  - «Descubre tu sonido» sigue en Músicos.
+  - Las pestañas tienen su propio fondo, para que el texto cumpla el contraste en claro y oscuro.
+
 ## [1.12.0] — 2026-12-03
 
 La prueba piloto completa dentro de la plataforma: el QR de un solo uso, el consentimiento con la firma en la pantalla,

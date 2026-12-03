@@ -10,6 +10,7 @@ import '../../../../shared/widgets/design/design.dart';
 import '../../../profile/presentation/screens/following_screen/following_tile.dart';
 import '../providers/artist_directory_provider.dart';
 import 'artists_screen/artistas_buscador.dart';
+import '../../../../core/router/secciones.dart';
 
 /// Directorio de artistas: paginado (20 en 20) y con búsqueda en el servidor.
 class ArtistsScreen extends ConsumerStatefulWidget {
@@ -34,8 +35,10 @@ class _ArtistsScreenState extends ConsumerState<ArtistsScreen> {
   void _buscar(String v) {
     setState(() {});
     _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 450),
-        () => ref.read(artistDirectoryProvider.notifier).setSearch(v.trim()));
+    _debounce = Timer(
+      const Duration(milliseconds: 450),
+      () => ref.read(artistDirectoryProvider.notifier).setSearch(v.trim()),
+    );
   }
 
   void _limpiar() {
@@ -121,24 +124,34 @@ class _ArtistsScreenState extends ConsumerState<ArtistsScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('CREADORES DE NARIÑO',
-                  style: AppTypography.caption(color: nc.catalogo.ink)
-                      .copyWith(letterSpacing: 0.8)),
+              Text(
+                'CREADORES DE NARIÑO',
+                style: AppTypography.caption(
+                  color: nc.catalogo.ink,
+                ).copyWith(letterSpacing: 0.8),
+              ),
               const Text('Artistas'),
             ],
           ),
         ),
         body: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-              child: ArtistasBuscador(
-                controller: _searchCtrl,
-                onChanged: _buscar,
-                onClear: _limpiar,
+            const NcPestanasSeccion(pestanas: kPestanasArtistas, actual: '/artists'),
+            Expanded(
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+                    child: ArtistasBuscador(
+                      controller: _searchCtrl,
+                      onChanged: _buscar,
+                      onClear: _limpiar,
+                    ),
+                  ),
+                  Expanded(child: cuerpo),
+                ],
               ),
             ),
-            Expanded(child: cuerpo),
           ],
         ),
       ),

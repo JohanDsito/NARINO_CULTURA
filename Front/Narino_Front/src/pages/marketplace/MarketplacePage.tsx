@@ -11,6 +11,8 @@ import { AUCTION_STATUS } from '@/constants/labels'
 import { ROUTES } from '@/constants/routes'
 import { formatCurrency } from '@/utils'
 import { Escalonado } from '@/components/layout/escalonado'
+import { PestanasSeccion } from '@/components/layout/pestanas-seccion'
+import { PESTANAS_TIENDA } from '@/constants/secciones'
 
 export default function MarketplacePage() {
   const { data: artworksData } = useQuery({
@@ -32,6 +34,7 @@ export default function MarketplacePage() {
 
   return (
     <div className="min-h-screen pt-16">
+      <PestanasSeccion etiqueta="Tienda y subastas" pestanas={PESTANAS_TIENDA} />
       {/* Hero */}
       <section className="relative px-6 md:px-16 py-20 overflow-hidden">
         <div className="max-w-4xl mx-auto text-center relative z-10">

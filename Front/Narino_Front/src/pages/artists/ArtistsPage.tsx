@@ -11,6 +11,8 @@ import { ENDORSEMENT_LABEL } from '@/constants/labels'
 import { ROUTES } from '@/constants/routes'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { Escalonado } from '@/components/layout/escalonado'
+import { PestanasSeccion } from '@/components/layout/pestanas-seccion'
+import { PESTANAS_ARTISTAS } from '@/constants/secciones'
 
 /** Máximo que acepta el backend por página (`max_page_size`). */
 const ARTISTS_PAGE_SIZE = 100
@@ -49,6 +51,7 @@ export default function ArtistsPage() {
 
   return (
     <div className="min-h-screen pt-16">
+      <PestanasSeccion etiqueta="Artistas y músicos" pestanas={PESTANAS_ARTISTAS} />
       <PageShell
         eyebrow="Artistas visuales"
         accent="magenta"

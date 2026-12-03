@@ -15,6 +15,8 @@ import { ROUTES } from '@/constants/routes'
 import { useAuthStore } from '@/store/authStore'
 import type { AuctionStatus } from '@/types'
 import { formatCurrency } from '@/utils'
+import { PestanasSeccion } from '@/components/layout/pestanas-seccion'
+import { PESTANAS_TIENDA } from '@/constants/secciones'
 
 const TABS: { label: string; value: AuctionStatus }[] = (['ACTIVA', 'CERRADA', 'CANCELADA'] as const).map(
   (value) => ({ label: AUCTION_STATUS[value].plural, value }),
@@ -34,6 +36,7 @@ export default function AuctionsPage() {
 
   return (
     <div className="min-h-screen pt-16">
+      <PestanasSeccion etiqueta="Tienda y subastas" pestanas={PESTANAS_TIENDA} />
       <PageShell
         eyebrow="Subastas en vivo"
         accent="oro"
