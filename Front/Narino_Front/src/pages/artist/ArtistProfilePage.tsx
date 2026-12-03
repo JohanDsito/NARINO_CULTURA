@@ -1,7 +1,6 @@
 import { useParams, Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { UserPlus, UserCheck, Globe, ExternalLink, ArrowLeft, Palette, BadgeCheck } from 'lucide-react'
-import { FaInstagram, FaFacebook, FaTiktok } from 'react-icons/fa'
+import { UserPlus, UserCheck, ArrowLeft, Palette, BadgeCheck } from 'lucide-react'
 import { toast } from 'sonner'
 import { getArtistBySlug, followArtist } from '@/api/artists.api'
 import { getArtworks } from '@/api/artworks.api'
@@ -15,7 +14,9 @@ import { ProfileSkeleton } from '@/components/layout/skeletons/profile-skeleton'
 import { useAuthStore } from '@/store/authStore'
 import { ENDORSEMENT_LABEL, artworkStatus, profileType } from '@/constants/labels'
 import { ROLE } from '@/constants/roles'
-import { ArtistContact, ArtistServices, WorkshopMembersList } from '@/components/artist/artist-public-details'
+import { ArtistServices, WorkshopMembersList } from '@/components/artist/artist-public-details'
+import { enlacesDeContacto } from '@/components/profile/enlaces-de-contacto'
+import { TelefonoPublico } from '@/components/profile/telefono-publico'
 import { EndorsementToggle } from '@/components/artist/endorsement-toggle'
 import { ROUTES } from '@/constants/routes'
 import { formatCurrency } from '@/utils'
@@ -78,33 +79,8 @@ export default function ArtistProfilePage() {
   const artworks = artworksData?.results ?? []
   const artworksCount = artworksData?.count ?? 0
 
-  const socialLinks = [
-    artist.instagram_url && {
-      href: artist.instagram_url,
-      label: 'Instagram',
-      icon: <FaInstagram size={15} />,
-      hover: 'hover:text-[#E1306C]',
-    },
-    artist.facebook_url && {
-      href: artist.facebook_url,
-      label: 'Facebook',
-      icon: <FaFacebook size={15} />,
-      hover: 'hover:text-[#1877F2]',
-    },
-    artist.tiktok_url && {
-      href: artist.tiktok_url,
-      label: 'TikTok',
-      icon: <FaTiktok size={15} />,
-      hover: 'hover:text-text-primary',
-    },
-    artist.website_url && {
-      href: artist.website_url,
-      label: 'Sitio web',
-      icon: <Globe size={15} />,
-      hover: 'hover:text-magenta',
-      extra: <ExternalLink size={11} className="opacity-60" />,
-    },
-  ]
+  // V-0035: el contacto sale de la cuenta, y solo si la persona lo publicó
+  const socialLinks = enlacesDeContacto(artist.contact, 'hover:text-magenta')
 
   return (
     <div className="min-h-screen pt-16">
@@ -194,7 +170,7 @@ export default function ArtistProfilePage() {
 
             {/* Oficios y servicios (RF42) y contacto profesional (RF44) */}
             <ArtistServices services={artist.services ?? []} />
-            <ArtistContact email={artist.contact_email ?? ''} phone={artist.contact_phone ?? ''} />
+            <TelefonoPublico contacto={artist.contact} hover="hover:text-magenta" />
 
             {/* Redes sociales */}
             <SocialLinks links={socialLinks} />

@@ -35,7 +35,8 @@ function musician(id: string, overrides: Partial<MusicianProfile> = {}): Musicia
       { id: 4, name: 'Pop', slug: 'pop', description: '', icon: '' },
     ],
     spotify_url: 'https://open.spotify.com/x',
-    youtube_url: 'https://youtube.com/x',
+    // V-0035: YouTube sale del contacto que la persona publicó
+    contact: { website_url: '', instagram_url: '', facebook_url: '', tiktok_url: '', youtube_url: 'https://youtube.com/x', phone: '' },
     profile_image_url: 'https://img.test/m.jpg',
     is_verified: true,
     ...overrides,
@@ -70,7 +71,7 @@ describe('MusicianDirectoryPage', () => {
   it('músico mínimo: inicial como avatar, tipo desconocido tal cual y sin extras', async () => {
     mockedList.mockResolvedValue(
       paginated([
-        musician('2', { profile_image_url: '', is_verified: false, city: '', genres: [], spotify_url: '', youtube_url: '', aggregation_type: 'OTRO' as MusicianProfile['aggregation_type'] }),
+        musician('2', { profile_image_url: '', is_verified: false, city: '', genres: [], spotify_url: '', contact: null, aggregation_type: 'OTRO' as MusicianProfile['aggregation_type'] }),
       ]),
     )
     renderWithProviders(<MusicianDirectoryPage />)

@@ -5,7 +5,7 @@ import { toast } from 'sonner'
 
 import { setArtistEndorsement } from '@/api/admin.api'
 import { updateArtistProfile } from '@/api/artists.api'
-import { ArtistContact, ArtistServices, WorkshopMembersList } from '@/components/artist/artist-public-details'
+import { ArtistServices, WorkshopMembersList } from '@/components/artist/artist-public-details'
 import { ArtistProfileForm } from '@/components/artist/artist-profile-form'
 import { EndorsementToggle } from '@/components/artist/endorsement-toggle'
 import { MEMBERS_MAX, MembersEditor, type MemberDraft } from '@/components/artist/members-editor'
@@ -104,8 +104,7 @@ describe('ArtistProfileForm: campos de RF41, RF42 y RF44', () => {
     discipline: '',
     bio: '',
     profile_type: 'TALLER',
-    contact_email: 'taller@ejemplo.co',
-    contact_phone: '300 123 4567',
+    contact: null,
     services: ['Carrozas'],
     members: [
       { name: 'Rosa', trade: 'Costurera', artist: { slug: 'rosa', artistic_name: 'Rosa' } },
@@ -113,21 +112,25 @@ describe('ArtistProfileForm: campos de RF41, RF42 y RF44', () => {
     ],
   } as unknown as ArtistProfile
 
-  it('carga el taller y manda contacto, oficios y colaboradores recortados', async () => {
+  it('carga el taller y manda oficios y colaboradores recortados; el contacto ya no va aquí (V-0035)', async () => {
     vi.mocked(updateArtistProfile).mockResolvedValue(taller)
     renderWithProviders(<ArtistProfileForm profile={taller} user={null} />)
     expect(screen.getByLabelText('Tipo de perfil')).toHaveValue('TALLER')
     expect(screen.getByLabelText('Enlace del perfil del colaborador 1')).toHaveValue('rosa')
-    fireEvent.change(screen.getByLabelText('Teléfono de contacto'), { target: { value: ' +57 300 ' } })
+    // El teléfono y los enlaces se escriben en «Contacto y redes»: el formulario lleva allá
+    expect(screen.queryByLabelText('Teléfono de contacto')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Correo de contacto')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Contacto y redes' })).toHaveAttribute('href', '/profile')
     fireEvent.change(screen.getByLabelText('Oficio del colaborador 2'), { target: { value: ' Maestro tallador ' } })
 
     fireEvent.click(getButton('Guardar perfil'))
 
     await waitFor(() => expect(updateArtistProfile).toHaveBeenCalled())
+    for (const campo of ['contact_email', 'contact_phone', 'website_url', 'instagram_url']) {
+      expect(vi.mocked(updateArtistProfile).mock.calls[0][1]).not.toHaveProperty(campo)
+    }
     expect(vi.mocked(updateArtistProfile).mock.calls[0][1]).toMatchObject({
       profile_type: 'TALLER',
-      contact_email: 'taller@ejemplo.co',
-      contact_phone: '+57 300',
       services: ['Carrozas'],
       members: [
         { name: 'Rosa', trade: 'Costurera', artist_slug: 'rosa' },
@@ -163,25 +166,10 @@ describe('ArtistProfileForm: campos de RF41, RF42 y RF44', () => {
     expect(screen.queryByText('Colaboradores del taller')).not.toBeInTheDocument()
     fireEvent.change(screen.getByLabelText('Tipo de perfil'), { target: { value: 'TALLER' } })
     expect(screen.getByText('Colaboradores del taller')).toBeInTheDocument()
-    fireEvent.change(screen.getByLabelText('Correo de contacto'), { target: { value: 'a@b.co' } })
-    expect(screen.getByLabelText('Correo de contacto')).toHaveValue('a@b.co')
   })
 })
 
 describe('Detalles públicos del perfil', () => {
-  it('contacto con mailto y tel (solo dígitos y +); nada si no hay contacto', () => {
-    const { rerender, container } = renderWithProviders(<ArtistContact email="taller@ejemplo.co" phone="+57 (300) 123-4567" />)
-    expect(screen.getByRole('link', { name: /taller@ejemplo.co/ })).toHaveAttribute('href', 'mailto:taller@ejemplo.co')
-    expect(screen.getByRole('link', { name: /\+57 \(300\)/ })).toHaveAttribute('href', 'tel:+573001234567')
-
-    rerender(<ArtistContact email="" phone="300" />)
-    expect(screen.queryByRole('link', { name: /@/ })).not.toBeInTheDocument()
-    rerender(<ArtistContact email="a@b.co" phone="" />)
-    expect(screen.queryByRole('link', { name: /^300/ })).not.toBeInTheDocument()
-    rerender(<ArtistContact email="" phone="" />)
-    expect(container).toBeEmptyDOMElement()
-  })
-
   it('oficios como etiquetas; sin oficios no muestra nada', () => {
     const { rerender, container } = render(<ArtistServices services={['Talla', 'Costura']} />)
     expect(within(screen.getByRole('list', { name: 'Oficios y servicios' })).getAllByRole('listitem')).toHaveLength(2)

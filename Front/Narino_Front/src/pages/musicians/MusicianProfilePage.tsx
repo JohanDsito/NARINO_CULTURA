@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { UserPlus, UserCheck, Globe, ArrowLeft, ExternalLink, Music2 } from 'lucide-react'
-import { FaSpotify, FaYoutube, FaSoundcloud, FaInstagram } from 'react-icons/fa'
+import { UserPlus, UserCheck, ArrowLeft, Music2 } from 'lucide-react'
+import { FaApple, FaSpotify, FaYoutube, FaSoundcloud } from 'react-icons/fa'
 import { toast } from 'sonner'
 import { getMusicianBySlug, getMusicianWorks, followMusician } from '@/api/musicians.api'
 import { Button } from '@/components/ui/button'
@@ -16,6 +16,8 @@ import { useWorkViewCounter } from '@/hooks/useWorkViewCounter'
 import { ROUTES } from '@/constants/routes'
 import { AGGREGATION_TYPE_LABELS, MUSICAL_WORK_TYPE_LABELS } from '@/constants/labels'
 import { ProfileStat, SocialLinks } from '@/components/profile/public-profile'
+import { enlacesDeContacto } from '@/components/profile/enlaces-de-contacto'
+import { TelefonoPublico } from '@/components/profile/telefono-publico'
 import { conSeguimiento, refrescarSeguimientos } from '@/utils/seguimientos'
 import { youtubeId } from '@/utils/youtube'
 import { FotoAmpliable } from '@/components/ui/foto-ampliable'
@@ -69,6 +71,7 @@ export default function MusicianProfilePage() {
   const audioWorks = works.filter((w) => w.work_type !== 'VIDEO')
   const hasWorks = works.length > 0
 
+  // Las plataformas de música son del perfil; el resto del contacto sale de la cuenta, si lo publicó (V-0035)
   const socialLinks = [
     musician.spotify_url && {
       href: musician.spotify_url,
@@ -76,31 +79,19 @@ export default function MusicianProfilePage() {
       icon: <FaSpotify size={15} />,
       hover: 'hover:text-[#1DB954]',
     },
-    musician.youtube_url && {
-      href: musician.youtube_url,
-      label: 'YouTube',
-      icon: <FaYoutube size={15} />,
-      hover: 'hover:text-[#FF0000]',
-    },
     musician.soundcloud_url && {
       href: musician.soundcloud_url,
       label: 'SoundCloud',
       icon: <FaSoundcloud size={15} />,
       hover: 'hover:text-orange-400',
     },
-    musician.instagram_handle && {
-      href: `https://instagram.com/${musician.instagram_handle.replace(/^@/, '')}`,
-      label: `@${musician.instagram_handle.replace(/^@/, '')}`,
-      icon: <FaInstagram size={15} />,
-      hover: 'hover:text-azul',
+    musician.apple_music_url && {
+      href: musician.apple_music_url,
+      label: 'Apple Music',
+      icon: <FaApple size={15} />,
+      hover: 'hover:text-text-primary',
     },
-    musician.website_url && {
-      href: musician.website_url,
-      label: 'Sitio web',
-      icon: <Globe size={15} />,
-      hover: 'hover:text-azul',
-      extra: <ExternalLink size={11} className="opacity-60" />,
-    },
+    ...enlacesDeContacto(musician.contact, 'hover:text-azul'),
   ]
 
   return (
@@ -184,6 +175,7 @@ export default function MusicianProfilePage() {
             )}
 
             {/* Social links */}
+            <TelefonoPublico contacto={musician.contact} hover="hover:text-azul" />
             <SocialLinks links={socialLinks} />
 
             {/* Actions */}

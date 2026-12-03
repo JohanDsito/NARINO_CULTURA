@@ -34,10 +34,17 @@ const MUSICIAN = {
   bio: 'Música de los Andes',
   genres: [{ id: 1, name: 'Folclor', slug: 'f', description: '', icon: '🪕' }],
   spotify_url: 'https://open.spotify.com/a',
-  youtube_url: 'https://youtube.com/a',
   soundcloud_url: 'https://soundcloud.com/a',
-  instagram_handle: '@duoandino',
-  website_url: 'https://duo.test',
+  apple_music_url: 'https://music.apple.com/a',
+  // V-0035: el contacto sale de la cuenta, solo si lo publicó
+  contact: {
+    website_url: 'https://duo.test',
+    instagram_url: 'https://www.instagram.com/duoandino',
+    facebook_url: '',
+    tiktok_url: '',
+    youtube_url: 'https://youtube.com/a',
+    phone: '+57 312 000 0000',
+  },
   profile_image_url: 'https://img.test/d.jpg',
   is_verified: true,
   followers_count: 33,
@@ -78,8 +85,10 @@ describe('MusicianProfilePage', () => {
     expect(hrefOf('Spotify')).toBe('https://open.spotify.com/a')
     expect(hrefOf('YouTube')).toBe('https://youtube.com/a')
     expect(hrefOf('SoundCloud')).toBe('https://soundcloud.com/a')
-    expect(hrefOf('@duoandino')).toBe('https://instagram.com/duoandino')
+    expect(hrefOf('Apple Music')).toBe('https://music.apple.com/a')
+    expect(hrefOf('Instagram')).toBe('https://www.instagram.com/duoandino')
     expect(hrefOf('Sitio web')).toBe('https://duo.test')
+    expect(screen.getByRole('link', { name: /312 000 0000/ })).toHaveAttribute('href', 'tel:+573120000000')
     expect(screen.getByText('33')).toBeInTheDocument()
     expect(await screen.findByText('Aún no hay obras publicadas')).toBeInTheDocument()
     expect(screen.queryByText('Seguir')).not.toBeInTheDocument()
@@ -88,7 +97,7 @@ describe('MusicianProfilePage', () => {
   it('perfil mínimo: inicial, tipo desconocido, sin año, géneros, bio ni redes', async () => {
     mockedMusician.mockResolvedValue({
       ...MUSICIAN, profile_image_url: '', is_verified: false, founding_year: undefined, genres: [], bio: '',
-      spotify_url: '', youtube_url: '', soundcloud_url: '', instagram_handle: '', website_url: '',
+      spotify_url: '', soundcloud_url: '', apple_music_url: '', contact: null,
       aggregation_type: 'OTRO' as MusicianProfile['aggregation_type'],
     })
     renderPage()
@@ -97,6 +106,7 @@ describe('MusicianProfilePage', () => {
     expect(screen.queryByText('Verificado')).not.toBeInTheDocument()
     expect(screen.queryByText(/Desde/)).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /Spotify/ })).not.toBeInTheDocument()
+    expect(document.querySelector('a[href^="tel:"]')).toBeNull()
   })
 
   it('obras: videos con embed o enlace, y música con enlaces, duración, año y destacada', async () => {

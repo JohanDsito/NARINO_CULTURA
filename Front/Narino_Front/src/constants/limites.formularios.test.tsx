@@ -104,7 +104,6 @@ const FORMULARIOS: [string, () => ReactElement, [string, keyof typeof LARGO][], 
       ['city', 'municipio'],
       ['discipline', 'disciplina'],
       ['bio', 'biografia'],
-      ['contactPhone', 'telefono'],
     ],
   ],
   [

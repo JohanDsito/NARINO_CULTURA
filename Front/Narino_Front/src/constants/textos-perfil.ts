@@ -11,11 +11,13 @@ export const TEXTOS_PERFIL = {
   telefonoOpcional: 'Teléfono (opcional)',
   mostrarContactoPublico: 'Mostrar mi contacto y mis enlaces en público',
   ayudaContactoPublico:
-    'Encendido, se ven junto a los eventos que organizas, con tu teléfono si lo diste. Apagado, nadie los ve.',
+    'Encendido, se ven en tu perfil público y junto a los eventos que organizas, con tu teléfono si lo diste. Apagado, nadie los ve.',
+  contactoEnLaCuenta:
+    'Tu teléfono y tus enlaces se escriben una sola vez, en «Contacto y redes». Se ven en tu perfil público solo si lo activas.',
   revisaElEnlace: 'Revisa el enlace',
   contactoGuardado: 'Contacto y redes guardados.',
   perfilMusical: 'Perfil musical',
-  enlacesMusica: 'Música y redes',
+  enlacesMusica: 'Plataformas de música',
   contactoMusica: 'Contacto para presentaciones',
   correoContacto: 'Correo de contacto',
   correoReservas: 'Correo para reservas',
