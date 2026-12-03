@@ -224,7 +224,7 @@ void main() {
     expect(find.textContaining('Cloudinary'), findsOneWidget);
     expect(find.textContaining('Mapa de eventos en la app (OpenStreetMap)'),
         findsOneWidget);
-    expect(find.textContaining('youtube-nocookie.com'), findsOneWidget);
+    expect(find.textContaining('en su modo de privacidad mejorada'), findsOneWidget);
     expect(find.textContaining('Tipografía de la app (Google Fonts)'),
         findsOneWidget);
     expect(find.textContaining('afiches de eventos'), findsOneWidget);

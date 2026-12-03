@@ -179,7 +179,7 @@ describe('PrivacyPage', () => {
     expect(screen.getByText(/Proveedor de correo \(Resend/)).toBeInTheDocument()
     expect(screen.getByText(/Pasarela de pagos \(Wompi\)/)).toBeInTheDocument()
     expect(screen.getByText(/Mapa de eventos en la app \(OpenStreetMap\)/)).toHaveTextContent('dirección IP')
-    expect(screen.getByText(/los videos de músicos se muestran incrustados desde YouTube/)).toHaveTextContent('youtube-nocookie.com')
+    expect(screen.getByText(/los videos de músicos se muestran incrustados desde YouTube/)).toHaveTextContent('en su modo de privacidad mejorada')
     expect(screen.getByText(/Tipografía de la app \(Google Fonts\)/)).toHaveTextContent('dirección IP')
     expect(screen.getByText(/Almacenamiento de archivos \(Cloudinary\)/)).toHaveTextContent('afiches de eventos')
     expect(screen.getByText(/El contenido enviado se procesa bajo las condiciones del proveedor de IA/)).toHaveTextContent('capa gratuita de Gemini API')

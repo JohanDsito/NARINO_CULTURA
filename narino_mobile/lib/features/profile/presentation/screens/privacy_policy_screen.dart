@@ -158,11 +158,11 @@ class PrivacyPolicyScreen extends StatelessWidget {
               PolicyBullet(
                   'Proveedor de correo (Resend): envío de verificación, recuperación de contraseña y notificaciones. Recibe tu correo y tu nombre.'),
               PolicyBullet(
-                  'Infraestructura cloud (Railway): alojamiento con garantías de seguridad.'),
+                  'Infraestructura en la nube (Railway): alojamiento con garantías de seguridad.'),
               PolicyBullet(
                   'Almacenamiento de archivos (Cloudinary): fotos de perfil, imágenes de obras, afiches de eventos y archivos de músicos (foto, audio y miniaturas). Se borran de allí cuando se borra lo que los contiene.'),
               PolicyBullet(
-                  'En la web, los videos de músicos se muestran incrustados desde YouTube (youtube-nocookie.com); al cargarse, Google recibe la IP de tu dispositivo.'),
+                  'En la web, los videos de músicos se muestran incrustados desde YouTube, en su modo de privacidad mejorada; al cargarse, Google recibe la IP de tu dispositivo.'),
               PolicyBullet(
                   'Tipografía de la app (Google Fonts): la primera vez que se usa, la app descarga la fuente Inter de los servidores de Google Fonts, que reciben la dirección IP de tu dispositivo. No se les envía tu nombre ni tu correo.'),
               PolicyBullet(
