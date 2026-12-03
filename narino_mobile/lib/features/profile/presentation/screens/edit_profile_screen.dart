@@ -17,6 +17,7 @@ import '../widgets/disciplinas.dart';
 import 'edit_profile_screen/colaborador_editable.dart';
 import 'edit_profile_screen/edit_profile_contact_section.dart';
 import 'edit_profile_screen/edit_profile_cuenta_section.dart';
+import 'edit_profile_screen/edit_profile_telefono_field.dart';
 import 'edit_profile_screen/edit_profile_music_links_section.dart';
 import 'edit_profile_screen/edit_profile_members_section.dart';
 import 'edit_profile_screen/edit_profile_services_section.dart';
@@ -276,18 +277,19 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     _salir();
   }
 
-  /// Lo que se guarda de la cuenta (#512). El teléfono solo si cambió; el apellido y los enlaces, si no es artista (los
-  /// del artista están en «Tus redes» y «Música y redes», y son los que se publican); el interruptor, solo para quien
-  /// organiza eventos.
+  /// Lo que se guarda de la cuenta (#512). El teléfono solo si cambió; el apellido, si no es artista; los enlaces de la
+  /// cuenta, solo del gestor (los del artista están en «Tus redes» y «Música y redes», y el comprador y el
+  /// administrador no los tienen: #518); el interruptor, solo para quien organiza eventos.
   Map<String, dynamic> _cambiosCuenta(String? role) {
     final telefono = _telefonoCuentaCtrl.text.trim();
+    final publica = publicaSuContacto(role ?? 'artista');
     return {
       if (!_esArtista(role)) 'last_name': _apellidoCtrl.text.trim(),
       if (telefono != _telefonoGuardado) 'phone': telefono,
-      if (!_esArtista(role))
+      if (publica && !_esArtista(role))
         for (final e in _redesCuenta.entries)
           ContactoCuenta.campos[e.key]!: normalizarEnlace(e.key, e.value.text),
-      if (publicaSuContacto(role ?? 'artista')) 'show_public_contact': _publico,
+      if (publica) 'show_public_contact': _publico,
     };
   }
 
@@ -365,6 +367,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     if (state.profile != null) _initFrom(state.profile!);
     final role = ref.watch(currentUserRoleProvider).valueOrNull;
     final esArtista = _esArtista(role);
+    final publica = publicaSuContacto(role ?? 'artista');
     final esMusica = esDisciplinaMusical(_disciplina);
 
     return PopScope(
@@ -410,6 +413,12 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 esArtista: esArtista,
                 apellido: _apellidoCtrl,
                 onNombreChanged: () => setState(() {}),
+                extra: [
+                  if (!publica) ...[
+                    const SizedBox(height: 14),
+                    EditProfileTelefonoField(controller: _telefonoCuentaCtrl, guardado: _telefonoGuardado),
+                  ],
+                ],
               ),
               if (esArtista) ...[
                 const SizedBox(height: 16),
@@ -475,18 +484,19 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 const SizedBox(height: 16),
                 EditProfileLinksSection(links: _links),
               ],
-              const SizedBox(height: 16),
-              EditProfileCuentaSection(
-                telefono: _telefonoCuentaCtrl,
-                telefonoGuardado: _telefonoGuardado,
-                redes: esArtista ? const {} : _redesCuenta,
-                publica: publicaSuContacto(role ?? 'artista'),
-                publico: _publico,
-                onPublico: (v) => setState(() {
-                  _publico = v;
-                  _dirty = true;
-                }),
-              ),
+              if (publica) ...[
+                const SizedBox(height: 16),
+                EditProfileCuentaSection(
+                  telefono: _telefonoCuentaCtrl,
+                  telefonoGuardado: _telefonoGuardado,
+                  redes: esArtista ? const {} : _redesCuenta,
+                  publico: _publico,
+                  onPublico: (v) => setState(() {
+                    _publico = v;
+                    _dirty = true;
+                  }),
+                ),
+              ],
             ],
           ),
         ),

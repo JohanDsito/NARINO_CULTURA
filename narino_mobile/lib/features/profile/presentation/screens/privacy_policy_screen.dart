@@ -80,9 +80,9 @@ class PrivacyPolicyScreen extends StatelessWidget {
               PolicyBullet(
                   'Contraseña almacenada como hash con Argon2: autenticación segura; no se guarda en texto plano.'),
               PolicyBullet(
-                  'Teléfono (opcional): contacto en transacciones. Solo se muestra en público si enciendes «Mostrar mi contacto y mis enlaces en público».'),
+                  'Teléfono (opcional): contacto en transacciones. Si eres gestor cultural o artista, solo se muestra en público si enciendes «Mostrar mi contacto y mis enlaces en público»; si eres comprador o administrador, no se muestra en público.'),
               PolicyBullet(
-                  'Contacto y redes (opcional): sitio web, Instagram, Facebook, TikTok y YouTube. Se guardan en tu cuenta y solo se muestran en público si enciendes «Mostrar mi contacto y mis enlaces en público», que está apagado por defecto. Si eres gestor cultural o artista, se ven junto a los eventos que organizas, con tu teléfono si lo diste. Si eres comprador o administrador, no se publican en ninguna página. Los artistas y músicos muestran además los enlaces y el contacto de su perfil artístico o musical, que ya son públicos.'),
+                  'Contacto y redes (opcional): sitio web, Instagram, Facebook, TikTok y YouTube. Solo los agregan el gestor cultural y el artista, que son quienes los publican: se guardan en tu cuenta y solo se muestran en público si enciendes «Mostrar mi contacto y mis enlaces en público», que está apagado por defecto, junto a los eventos que organizas y con tu teléfono si lo diste. El comprador y el administrador no los agregan, y si tu cuenta pasa a uno de esos roles, se borran. Los artistas y músicos muestran además los enlaces y el contacto de su perfil artístico o musical, que ya son públicos.'),
               PolicySubtitle('Datos del Perfil Artístico (artistas)'),
               PolicyBullet(
                   'Fotografía de perfil y obras: exhibición pública en catálogo.'),
@@ -188,7 +188,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
           ),
           const SizedBox(height: 24),
           Text(
-            'Nariño Cultura · Versión 1.5 · San Juan de Pasto, Nariño, 3 de diciembre de 2026\n'
+            'Nariño Cultura · Versión 1.6 · San Juan de Pasto, Nariño, 3 de diciembre de 2026\n'
             'Universidad Cooperativa de Colombia · Ingeniería de Software',
             textAlign: TextAlign.center,
             style: AppTypography.bodySmall(color: nc.textMuted),
