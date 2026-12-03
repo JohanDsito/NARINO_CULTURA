@@ -77,3 +77,36 @@ etc.» Entonces, además de lo de arriba:
 
 Pruebas: los campos por rol, el interruptor apagado no publica nada (tampoco por la API pública del evento), la
 validación de URL y teléfono, y el e2e de antes más un gestor que agrega su Instagram, lo publica y se ve en su evento.
+
+## C: tomada (2026-12-03)
+La tomo ya, por delante de todo. Rama `feature/perfil-todos-los-roles` desde develop (`dafced6d`), con `Closes #512`.
+Sale como **1.11.0**. #511 (V-0027) queda abierto esperando tu revisión: si lo fusionas antes de la release, entra
+también; si no, no lo espero.
+
+Plan:
+- **Backend (`users`):**
+  - campos opcionales en el usuario: `website_url`, `instagram_url`, `facebook_url`, `tiktok_url`, `youtube_url` y
+    `show_public_contact` (apagado por defecto); el `phone` sigue igual;
+  - validación de URL igual a la del perfil artístico; teléfono con la regla de 7 a 15 dígitos;
+  - `users/me` los lee y los edita; migración que solo agrega campos.
+- **Evento público:** el organizador trae `contact` solo si hay algo que publicar:
+  - si organiza un artista con perfil artístico (o músico con perfil musical), manda el de su perfil, que ya es público;
+  - si no, el de su cuenta, y solo con el interruptor encendido. Apagado no sale nada, tampoco por la API pública.
+  - Comprador y administrador no se publican en ninguna página.
+- **Política de privacidad (web y app, mismo texto):** qué se muestra, dónde y cuándo.
+- **Web:**
+  - botón de la barra con foto (avatar, foto del perfil artístico o inicial) y nombre corto, con menú accesible y
+    opciones por rol; en el celular, arriba del menú hamburguesa;
+  - «Mi panel» deja de mandar al comprador al marketplace;
+  - la foto cambia en la barra apenas se guarda;
+  - «Mi perfil» suma la sección «Contacto y redes» con el interruptor;
+  - el detalle del evento muestra «Organiza: nombre» con sus enlaces.
+- **App:**
+  - «Editar perfil» para todos los roles: nombre, teléfono, foto y «Contacto y redes»;
+  - el artista conserva lo suyo;
+  - el músico edita los enlaces y el contacto de `MusicianProfile` con los textos, límites y validación de la web;
+  - el detalle del evento muestra al organizador igual que la web.
+- **Contrato y textos:** en `docs/GLOSARIO.md` y en las tablas de límites, con la prueba web/app.
+- **Pruebas:** por rol, todo al 100 %. Los dos e2e que pides: el comprador cambia su teléfono desde el menú de la
+  foto; un gestor publica su Instagram y se ve en su evento. Capturas de la barra por rol en 390 y 1366 px en
+  `evidencias/v15/capturas/`.
