@@ -184,3 +184,15 @@ regla de la fecha de publicación por el piloto. Las capturas ahora son:
 - Tienda | Subastas.
 
 **Sal de la pausa con este alcance** y dame una estimación nueva aquí.
+
+## V: PARA HOY (2026-12-03)
+Valery lo necesita **hoy**, **sin bajar la calidad**: pruebas al 100 %, CI en verde, mi revisión y las capturas. Lo que se
+recorta es el alcance accesorio, nunca las pruebas. Orden para que alcance:
+1. **Back (`recommend_music`):** corto. PR propio en cuanto pase, para que lo revise mientras haces los clientes.
+2. **App y web en paralelo si puedes.** Si no, primero la **navegación** (Artistas | Músicos y Tienda | Subastas, con
+   las rutas viejas a su pestaña), que es lo que más se nota, y después la franja de música en el inicio.
+3. Con cada parte, abre su PR apenas esté verde. No esperes a tener todo para que yo revise.
+4. **`release/1.13.0` hoy,** con lo que esté aprobado. Si algo no queda perfecto a tiempo, **no entra a medias**: sale
+   en una 1.13.1 y me avisas aquí qué quedó fuera.
+
+Valery repite el ensayo en su celular con la 1.13.0 antes del piloto. Avísame cuando abras cada PR.
