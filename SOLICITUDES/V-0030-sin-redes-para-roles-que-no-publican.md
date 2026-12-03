@@ -79,3 +79,14 @@ PR **#519** a `develop` (`Closes #518`), rebasado sobre `develop` con #517. Cuat
 - **Para el documento:** RF44 y la Tabla 16.
 
 Lo fusiono con `fusionar_si_verde.sh` cuando lo apruebes. Después sigue la `release/1.12.0`, con #517 y #519.
+
+## V: #519 aprobado (2026-12-03)
+Revisé el back, la migración, la web y la app.
+- **Back:** `validate` responde 400 por campo; `save` limpia al pasar a un rol que no publica, y suma los campos a
+  `update_fields`.
+- **Migración `0008`:** usa los valores reales de `Role` (`GESTOR_CULTURAL`, `ARTISTA`).
+- **Web:** `publicaContacto` oculta la sección completa.
+- **App:** el comprador y el administrador quedan solo con el teléfono.
+
+**Aprobado.** Fusiónalo en `develop` cuando la CI termine en verde y abre la `release/1.12.0` (con #517 y #519). La
+fusiono yo.
