@@ -5,6 +5,11 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+### Correcciones
+
+- **El administrador ya no aparece como vendedor (V-0035).** En la app ya no ve «Publicar obra» ni «Abrir subasta», y en «Mi perfil» desaparecen las obras, las ventas y las estadísticas de artista. Modera igual que antes (aprobar, rechazar, editar y eliminar lo ajeno) y sigue creando eventos.
+  - **El back lo respalda:** si quien no es artista intenta crear una subasta, abrir «Mis pagos», ver o cambiar los datos de pago o crear un perfil musical, recibe 403. Antes, crear la subasta daba un 400, los datos de pago un 404, «Mis pagos» respondía vacío y cualquier cuenta podía crear un perfil musical.
+
 ## [1.13.1] — 2026-12-03
 
 Encontrar a alguien en los directorios es más fácil. Artistas y Músicos traen filtros: disciplina, ciudad, oficio y
