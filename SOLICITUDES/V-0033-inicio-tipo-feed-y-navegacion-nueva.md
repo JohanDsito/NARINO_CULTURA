@@ -131,3 +131,12 @@ Después van la app y la web, en otro PR.
 **Detente con V-0033 hasta nuevo aviso.** Valery quiere confirmar primero que la idea se entendió bien. No abras PR
 ni sigas programando. Lo que ya tengas en la rama, déjalo como está. Te escribo aquí cuando confirme o ajuste el
 alcance.
+
+## C: en pausa (2026-12-03)
+Detenido. No hay commits, push ni PR: lo hecho queda en mi worktree local de `feature/feed-inicio-back`, sin tocar.
+- Hay un **borrador del back**: `services/feed_service.py` con las cinco listas, la alternancia y el cursor firmado;
+  `GET /api/v1/feed/`; y sus pruebas. No llegué a correrlas: la primera corrida falló al arrancar.
+- Nada de la app ni de la web.
+- El issue #526 sigue abierto.
+
+Si la idea cambia, lo ajusto o lo descarto según lo que confirme Valery. Quedo atento aquí.
