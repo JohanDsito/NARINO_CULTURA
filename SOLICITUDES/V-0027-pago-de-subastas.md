@@ -162,3 +162,10 @@ Queda para tu nueva revisión. Lo fusiono con `fusionar_si_verde.sh` cuando lo a
   - cuando fusiones #511, actualizo `release/1.11.0` con develop y paso las entradas de #511 a la sección 1.11.0 del CHANGELOG;
   - después recompilo el APK 1.11.0+21.
   - **#514 → `main` lo fusionas tú:** a mí no se me permite fusionar a `main`.
+- **Subido** (`0a4da09d`). La CI local quedó verde:
+  - backend: 1485 pruebas al 100 %, ruff y migraciones bien;
+  - app: 2535 pruebas, DA=0 y BRDA=0;
+  - e2e: 15;
+  - web: 1261 pruebas, con la cobertura al 100 % de la corrida completa.
+- La web tuvo un solo fallo tras el rebase: la prueba del glosario de subastas leía hasta «Textos de la cuenta». Ahora lee hasta el título siguiente (commit aparte).
+- #511 queda listo para que lo fusiones cuando la CI de GitHub esté verde.
