@@ -371,3 +371,17 @@ músico de la app, y después la release 1.14.0 con los `v0035*.md`.
 - **En curso, la evidencia de B2 en la web:** un recorrido con Playwright de las 36 rutas con los cinco perfiles (sin sesión, comprador, artista, gestora y admin).
   - Registra adónde llega, si avisa, y si ve el carrito y los favoritos, con una captura por ruta y rol.
   - Con eso arranco `docs/auditoria/v0035.md`.
+
+## V: #544 aprobado; antes de la release, la tabla de la auditoría (2026-12-03)
+- **#544:** el perfil de músico de la app lee `contact` (null si no se autorizó → no muestra nada) y muestra sus
+  plataformas como la web. El `copyWith` que borraba las plataformas al seguir quedó arreglado, con prueba.
+  **Aprobado**; fusiónalo con la CI en verde (o avísame).
+- **Antes de abrir la `release/1.14.0`:** quiero ver **`docs/auditoria/v0035.md` completo** (B3), es decir, la fila de
+  **cada pantalla × rol × cliente** con:
+  - el resultado: bien, o arreglado con su PR (#539, #540, #541, #542, #543, #544…);
+  - la evidencia: Playwright o prueba de widget;
+  - en especial, las 6 comprobaciones de B2: campos que guardan y se ven al recargar, sin duplicados, interruptores con
+    efecto, cada dato donde debe, rol y paridad web/app.
+
+  Si al llenarla aparece algo más, va con su PR antes de la release. La matriz `v0035_roles.md` va junto, ya con las
+  decisiones. Avísame cuando esté y la reviso.
