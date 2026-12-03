@@ -63,6 +63,31 @@ El **plural** es el que se usa en las pestañas y los filtros.
 - **«Mantén tu perfil al día»** (RF40): el aviso que llega cuando el perfil lleva 30 días sin novedades. En la lista
   de avisos su tipo se llama «Recordatorio de perfil».
 
+## Textos del perfil y el contacto
+
+El perfil de todos los roles (#512): el menú de la cuenta en la web, «Contacto y redes» en «Mi perfil» (web) y en
+«Editar perfil» (app), los enlaces y el contacto del perfil musical, y el organizador de un evento. La web los compara
+con `src/constants/textos-perfil.ts` y la app con `Glosario`. Los enlaces aceptan la dirección completa o `@usuario` (en
+Instagram, Facebook, TikTok y YouTube) y se guardan con `https://`; no pasan de `enlace` caracteres (tabla de límites).
+
+- `miPerfil`: «Mi perfil»
+- `contactoYRedes`: «Contacto y redes»
+- `ayudaRedes`: «Pega el enlace o escribe tu @usuario.»
+- `sitioWeb`: «Sitio web»
+- `telefonoOpcional`: «Teléfono (opcional)»
+- `mostrarContactoPublico`: «Mostrar mi contacto y mis enlaces en público»
+- `ayudaContactoPublico`: «Encendido, se ven junto a los eventos que organizas, con tu teléfono si lo diste. Apagado, nadie los ve.»
+- `ayudaContactoPrivado`: «Se guardan en tu cuenta y no se publican en ninguna página.»
+- `revisaElEnlace`: «Revisa el enlace»
+- `contactoGuardado`: «Contacto y redes guardados.»
+- `perfilMusical`: «Perfil musical»
+- `enlacesMusica`: «Música y redes»
+- `contactoMusica`: «Contacto para presentaciones»
+- `correoContacto`: «Correo de contacto»
+- `correoReservas`: «Correo para reservas»
+- `revisaElCorreo`: «Revisa el correo»
+- `organiza`: «Organiza»
+
 ## Textos de la cuenta
 
 Restablecer la contraseña y verificar el correo (#483). Para la persona, lo que llega por correo es un **enlace** o un

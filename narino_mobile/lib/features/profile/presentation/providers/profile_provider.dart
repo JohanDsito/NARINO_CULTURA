@@ -59,6 +59,7 @@ class ProfileNotifier extends StateNotifier<ProfileState>
     String? telefonoContacto,
     List<String>? servicios,
     List<ColaboradorTaller>? colaboradores,
+    Map<String, dynamic>? cambiosCuenta,
   }) async {
     state = state.copyWith(isSaving: true, clearError: true);
     try {
@@ -75,6 +76,7 @@ class ProfileNotifier extends StateNotifier<ProfileState>
         telefonoContacto: telefonoContacto,
         servicios: servicios,
         colaboradores: colaboradores,
+        cambiosCuenta: cambiosCuenta,
       );
       state = state.copyWith(
         profile: saved,
@@ -103,6 +105,7 @@ class ProfileNotifier extends StateNotifier<ProfileState>
     String? telefonoContacto,
     List<String>? servicios,
     List<ColaboradorTaller>? colaboradores,
+    Map<String, dynamic>? cambiosCuenta,
   }) async {
     final saved = await updateMyProfile(
       nombreArtistico: nombreArtistico,
@@ -117,6 +120,7 @@ class ProfileNotifier extends StateNotifier<ProfileState>
       telefonoContacto: telefonoContacto,
       servicios: servicios,
       colaboradores: colaboradores,
+      cambiosCuenta: cambiosCuenta,
     );
     return saved != null;
   }

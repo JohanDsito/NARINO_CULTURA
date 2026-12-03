@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -68,15 +69,15 @@ void main() {
         findsOneWidget);
   });
 
-  testWidgets('muestra la versión 1.4 con su fecha, sin rastro de las anteriores',
+  testWidgets('muestra la versión 1.5 con su fecha, sin rastro de las anteriores',
       (tester) async {
     await abrir(tester);
 
-    expect(find.textContaining('Versión 1.4 · 1 de diciembre de 2026'),
+    expect(find.textContaining('Versión 1.5 · 3 de diciembre de 2026'),
         findsOneWidget);
     expect(
-        find.textContaining('Versión 1.4 · San Juan de Pasto'), findsOneWidget);
-    for (final vieja in ['Versión 1.1', 'Versión 1.2', 'Versión 1.3']) {
+        find.textContaining('Versión 1.5 · San Juan de Pasto'), findsOneWidget);
+    for (final vieja in ['Versión 1.1', 'Versión 1.2', 'Versión 1.3', 'Versión 1.4']) {
       expect(find.textContaining(vieja), findsNothing);
     }
   });
@@ -103,6 +104,19 @@ void main() {
       'Las liquidaciones de tus ventas, hasta 10 años junto con las órdenes, solo con tu nombre artístico y sin',
     ]) {
       expect(find.textContaining(texto), findsOneWidget, reason: texto);
+    }
+  });
+
+  testWidgets('#512: dice qué contacto y qué redes se muestran en público, con el texto de la web',
+      (tester) async {
+    await abrir(tester);
+    await tester.tap(find.text('Datos Recolectados y Finalidades'));
+    await tester.pumpAndSettle();
+    // El mismo texto que privacy-policy-content.ts de la web
+    final web = File('../Front/Narino_Front/src/pages/privacy/privacy-policy-content.ts').readAsStringSync();
+    for (final inicio in ['Contacto y redes (opcional)', 'Teléfono (opcional)']) {
+      final texto = RegExp("'(${RegExp.escape(inicio)}[^']*)'").firstMatch(web)![1]!;
+      expect(find.text(texto), findsOneWidget, reason: inicio);
     }
   });
 
@@ -281,7 +295,7 @@ void main() {
       expect(tester.takeException(), isNull, reason: titulo);
     }
     await tester.scrollUntilVisible(
-        find.textContaining('Versión 1.4 · San'), 300,
+        find.textContaining('Versión 1.5 · San'), 300,
         scrollable: find.byType(Scrollable).first);
     expect(tester.takeException(), isNull);
   });

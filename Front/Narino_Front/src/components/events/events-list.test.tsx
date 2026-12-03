@@ -26,7 +26,7 @@ function event(id: string, start: Date, hours = 2, extra: Partial<Event> = {}): 
     end_date: new Date(start.getTime() + hours * 3_600_000).toISOString(),
     location: 'Pasto',
     is_published: true,
-    organizer: { id: 'o', email: 'o@x.co', first_name: 'O', last_name: 'P' },
+    organizer: { id: 'o', first_name: 'O', last_name: 'P' },
     created_at: '',
     updated_at: '',
     ...extra,

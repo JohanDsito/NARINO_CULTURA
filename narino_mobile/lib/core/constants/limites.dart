@@ -44,6 +44,10 @@ abstract final class Limites {
   static const region = 100;
   static const biografia = 500;
 
+  // Enlaces (URLField) y usuario de Instagram o TikTok del músico (#512)
+  static const enlace = 200;
+  static const usuarioRed = 100;
+
   // Portafolio, reseñas, servicios y taller
   static const tituloPortafolio = 120;
   static const descripcionPortafolio = 1000;

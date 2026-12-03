@@ -69,7 +69,12 @@ class ProfileService {
   Future<Map<String, dynamic>> getMyProfile() async {
     final userResponse = await _dio.get(ApiConstants.myProfile);
     final userData = Map<String, dynamic>.from(userResponse.data as Map);
+    // #512: el contacto y las redes de la cuenta van aparte (`_cuenta`): el artista tiene los de su perfil artístico
+    // con los mismos nombres de campo.
+    return {...await _perfilDe(userData), '_cuenta': userData};
+  }
 
+  Future<Map<String, dynamic>> _perfilDe(Map<String, dynamic> userData) async {
     if ((userData['role'] as String?)?.toLowerCase() == 'artista') {
       // GET /artists/me/: el perfil propio en una sola petición (trae
       // artworks_count e is_following). 404 = aún no tiene perfil artístico.
@@ -125,6 +130,7 @@ class ProfileService {
     String? telefonoContacto,
     List<String>? servicios,
     List<ColaboradorTaller>? colaboradores,
+    Map<String, dynamic>? cambiosCuenta,
   }) async {
     // ─── 1. Obtener userId del usuario actual ─────────────────────────────────
     final userResponse = await _dio.get(ApiConstants.myProfile);
@@ -132,10 +138,15 @@ class ProfileService {
     final userId = userData['id']?.toString();
 
     // ─── 2. PATCH usuario (texto + avatar en multipart si hay foto nueva) ────
+    // [cambiosCuenta]: apellido, teléfono, enlaces e interruptor de la cuenta (#512)
+    final cuenta = {
+      if (nombreArtistico != null && nombreArtistico.isNotEmpty)
+        'first_name': nombreArtistico,
+      ...?cambiosCuenta,
+    };
     if (foto != null) {
       final formData = FormData.fromMap({
-        if (nombreArtistico != null && nombreArtistico.isNotEmpty)
-          'first_name': nombreArtistico,
+        for (final c in cuenta.entries) c.key: c.value.toString(),
         'avatar': await MultipartFile.fromFile(
           foto.path,
           filename: foto.path.split(Platform.pathSeparator).last,
@@ -146,8 +157,8 @@ class ProfileService {
         data: formData,
         options: Options(contentType: 'multipart/form-data'),
       );
-    } else if (nombreArtistico != null && nombreArtistico.isNotEmpty) {
-      await _dio.patch(ApiConstants.myProfile, data: {'first_name': nombreArtistico});
+    } else if (cuenta.isNotEmpty) {
+      await _dio.patch(ApiConstants.myProfile, data: cuenta);
     }
 
     // ─── 3. Actualizar perfil artístico (solo ARTISTAs) ───────────────────────

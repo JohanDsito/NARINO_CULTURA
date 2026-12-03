@@ -43,7 +43,7 @@ function ev(id: string, start: string, overrides: Partial<Event> = {}): Event {
     end_date: start,
     location: 'Teatro Imperial',
     is_published: true,
-    organizer: { id: 'u1', email: 'o@test.com', first_name: 'Olga', last_name: 'Paz' },
+    organizer: { id: 'u1', first_name: 'Olga', last_name: 'Paz' },
     created_at: '',
     updated_at: '',
     ...overrides,

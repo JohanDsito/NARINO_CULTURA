@@ -118,3 +118,48 @@ abstract final class Glosario {
   static String rolEtiqueta(String? interno) =>
       rol[rolValor(interno ?? '')]?.etiqueta ?? 'Visitante';
 }
+
+/// Textos del perfil de todos los roles (#512): «Contacto y redes» en «Editar perfil», los enlaces y el contacto del
+/// perfil musical y el organizador de un evento. Son los de `docs/GLOSARIO.md` («Textos del perfil y el contacto»), con
+/// una prueba que los compara; la web usa los mismos en `src/constants/textos-perfil.ts`.
+abstract final class TextosPerfil {
+  static const miPerfil = 'Mi perfil';
+  static const contactoYRedes = 'Contacto y redes';
+  static const ayudaRedes = 'Pega el enlace o escribe tu @usuario.';
+  static const sitioWeb = 'Sitio web';
+  static const telefonoOpcional = 'Teléfono (opcional)';
+  static const mostrarContactoPublico = 'Mostrar mi contacto y mis enlaces en público';
+  static const ayudaContactoPublico =
+      'Encendido, se ven junto a los eventos que organizas, con tu teléfono si lo diste. Apagado, nadie los ve.';
+  static const ayudaContactoPrivado = 'Se guardan en tu cuenta y no se publican en ninguna página.';
+  static const revisaElEnlace = 'Revisa el enlace';
+  static const contactoGuardado = 'Contacto y redes guardados.';
+  static const perfilMusical = 'Perfil musical';
+  static const enlacesMusica = 'Música y redes';
+  static const contactoMusica = 'Contacto para presentaciones';
+  static const correoContacto = 'Correo de contacto';
+  static const correoReservas = 'Correo para reservas';
+  static const revisaElCorreo = 'Revisa el correo';
+  static const organiza = 'Organiza';
+
+  /// Todos, con la clave del glosario, para compararlos con el documento.
+  static const todos = {
+    'miPerfil': miPerfil,
+    'contactoYRedes': contactoYRedes,
+    'ayudaRedes': ayudaRedes,
+    'sitioWeb': sitioWeb,
+    'telefonoOpcional': telefonoOpcional,
+    'mostrarContactoPublico': mostrarContactoPublico,
+    'ayudaContactoPublico': ayudaContactoPublico,
+    'ayudaContactoPrivado': ayudaContactoPrivado,
+    'revisaElEnlace': revisaElEnlace,
+    'contactoGuardado': contactoGuardado,
+    'perfilMusical': perfilMusical,
+    'enlacesMusica': enlacesMusica,
+    'contactoMusica': contactoMusica,
+    'correoContacto': correoContacto,
+    'correoReservas': correoReservas,
+    'revisaElCorreo': revisaElCorreo,
+    'organiza': organiza,
+  };
+}

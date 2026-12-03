@@ -134,11 +134,14 @@ class MusicianService {
     String? aggregationType,
     List<int>? genreIds,
     String? existingSlug,
+    Map<String, String>? enlacesYContacto,
   }) async {
     final payload = <String, dynamic>{
       'artistic_name': artisticName,
       if (aggregationType != null) 'aggregation_type': aggregationType,
       if (genreIds != null && genreIds.isNotEmpty) 'genre_ids': genreIds,
+      // #512: enlaces y contacto, con los nombres de campo del backend
+      ...?enlacesYContacto,
     };
 
     final Response res;

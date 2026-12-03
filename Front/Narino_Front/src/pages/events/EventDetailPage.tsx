@@ -6,6 +6,7 @@ import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { toast } from 'sonner'
 import { eventsApi } from '@/api/events.api'
+import { OrganizerContactBlock } from '@/components/events/organizer-contact'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -241,16 +242,7 @@ export default function EventDetailPage() {
                 </div>
               )}
 
-              {event.organizer && (
-                <div className="border-t border-border pt-4">
-                  <p className="font-body text-[11px] uppercase tracking-widest text-text-muted mb-1">
-                    Organizador
-                  </p>
-                  <p className="font-body text-sm text-text-primary">
-                    {event.organizer.first_name} {event.organizer.last_name}
-                  </p>
-                </div>
-              )}
+              {event.organizer && <OrganizerContactBlock organizer={event.organizer} />}
             </div>
           </div>
         </div>

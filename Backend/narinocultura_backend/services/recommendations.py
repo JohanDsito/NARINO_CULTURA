@@ -117,7 +117,8 @@ def recommend_artworks(user, recent_categories=(), limit=ARTWORK_LIMIT):
 def recommend_events(user, limit=EVENT_LIMIT):
     upcoming = (
         Event.objects.filter(is_published=True, start_date__gte=timezone.now())
-        .select_related("organizer")
+        # El contacto público del organizador (#512) lee sus perfiles en la misma consulta
+        .select_related("organizer", "organizer__artistprofile", "organizer__musician_profile")
         .order_by("start_date")
     )
     picked = []

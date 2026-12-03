@@ -182,6 +182,16 @@ void main() {
       expect(http.peticiones.single.data, {'artistic_name': 'Ana'});
     });
 
+    test('#512: manda los enlaces y el contacto con los nombres del backend', () async {
+      http.on('PATCH', '$base/ana/', body: {'slug': 'ana'});
+      await service.saveMyProfile(
+          artisticName: 'Ana',
+          existingSlug: 'ana',
+          enlacesYContacto: {'website_url': 'https://ana.co', 'phone': ''});
+      expect(http.peticiones.single.data,
+          {'artistic_name': 'Ana', 'website_url': 'https://ana.co', 'phone': ''});
+    });
+
     test('un slug vacío cuenta como sin perfil', () async {
       http.on('POST', '$base/', status: 201, body: {'slug': 'n'});
       await service.saveMyProfile(artisticName: 'Ana', existingSlug: '');

@@ -6,17 +6,20 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 /**
  * Marco común de los formularios de perfil (artista y músico): tarjeta con "Crear perfil" o "Editar perfil",
- * el `<form>` en dos columnas y el botón "Guardar perfil". Cada formulario solo pone sus campos.
+ * el `<form>` en dos columnas y el botón "Guardar perfil". Cada formulario solo pone sus campos. Con
+ * `validaSusCampos` el navegador no frena el envío: el formulario marca cada campo con el texto del glosario.
  */
 export function ProfileFormCard({
   isEditing,
   isPending,
   onSubmit,
+  validaSusCampos = false,
   children,
 }: {
   isEditing: boolean
   isPending: boolean
   onSubmit: () => void
+  validaSusCampos?: boolean
   children: ReactNode
 }) {
   return (
@@ -30,6 +33,7 @@ export function ProfileFormCard({
       <CardContent>
         <form
           className="grid gap-4 md:grid-cols-2"
+          noValidate={validaSusCampos}
           onSubmit={(event) => {
             event.preventDefault()
             onSubmit()

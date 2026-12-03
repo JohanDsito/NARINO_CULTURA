@@ -30,6 +30,15 @@ class User(TimeStampedUUIDModel, AbstractBaseUser, PermissionsMixin):
         upload_to=UniqueUploadPath("avatars"), max_length=UPLOAD_PATH_MAX_LENGTH,
         blank=True, null=True,
     )
+    # Contacto y redes de la cuenta, para cualquier rol (#512). Opcionales; solo se publican con show_public_contact
+    # (apagado por defecto) y solo para quien organiza eventos (ver apps/users/public_contact.py).
+    # default + db_default: los INSERT del contenedor anterior (que no conoce estos campos) no fallan en un despliegue
+    website_url = models.URLField(blank=True, default="", db_default="")
+    instagram_url = models.URLField(blank=True, default="", db_default="")
+    facebook_url = models.URLField(blank=True, default="", db_default="")
+    tiktok_url = models.URLField(blank=True, default="", db_default="")
+    youtube_url = models.URLField(blank=True, default="", db_default="")
+    show_public_contact = models.BooleanField(default=False, db_default=False)
     # Constancia del consentimiento (Ley 1581 de 2012): versión de la política que aceptó al registrarse y cuándo.
     # Las cuentas anteriores a este registro (y las creadas por un administrador) quedan en blanco / NULL.
     # default + db_default: los INSERT del contenedor anterior (que no conoce este campo) no fallan en un despliegue

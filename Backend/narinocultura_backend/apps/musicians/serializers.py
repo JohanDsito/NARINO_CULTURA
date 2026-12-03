@@ -4,6 +4,7 @@ from rest_framework import serializers
 
 from apps.musicians.models import MusicalWork, MusicGenre, MusicianProfile, MusicianReview
 from utils.media import AUDIO_UPLOAD, IMAGE_UPLOAD, THUMBNAIL_UPLOAD, public_name
+from utils.phone import validate_optional_phone
 
 
 class MusicianSocialStatsMixin(serializers.Serializer):
@@ -134,6 +135,10 @@ class MusicianProfileSerializer(MusicianSocialStatsMixin, serializers.ModelSeria
 
     def get_works_count(self, obj):
         return obj.works.count()
+
+    def validate_phone(self, value):
+        # El mismo contrato que el teléfono de la cuenta (#512): se puede publicar junto a los eventos
+        return validate_optional_phone(value)
 
     def validate(self, attrs):
         request = self.context.get("request")

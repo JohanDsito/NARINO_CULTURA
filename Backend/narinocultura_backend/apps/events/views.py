@@ -37,7 +37,8 @@ class EventViewSet(PublicListCacheMixin, viewsets.ModelViewSet):
         return super().get_permissions()
 
     def get_queryset(self):
-        qs = Event.objects.select_related("organizer")
+        # El contacto público del organizador (#512) lee sus perfiles artístico y musical en la misma consulta
+        qs = Event.objects.select_related("organizer", "organizer__artistprofile", "organizer__musician_profile")
         user = self.request.user
         if user.is_authenticated and user.role in {"GESTOR_CULTURAL", "ADMINISTRADOR"}:
             pass

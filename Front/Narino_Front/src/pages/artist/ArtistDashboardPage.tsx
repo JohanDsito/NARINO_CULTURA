@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { CalendarPlus, ImagePlus, Images, Palette, Wallet } from 'lucide-react'
 
@@ -28,6 +29,11 @@ export default function ArtistDashboardPage() {
     enabled: user?.role === 'artist',
   })
   const profile = profileQuery.data ?? null
+  // «Datos de pago» del menú de la cuenta (#512) llega con #datos-de-pago: se baja a la sección cuando ya está
+  const { hash } = useLocation()
+  useEffect(() => {
+    if (hash && profile) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' })
+  }, [hash, profile])
 
   const uploadImageMutation = useProfileImageUpload({
     slug: profile?.slug,
@@ -94,7 +100,11 @@ export default function ArtistDashboardPage() {
               </DashboardActionCard>
             </div>
 
-            {profile && <PayoutAccountForm />}
+            {profile && (
+              <div id="datos-de-pago" className="scroll-mt-20">
+                <PayoutAccountForm />
+              </div>
+            )}
           </div>
 
           {/* Right column */}

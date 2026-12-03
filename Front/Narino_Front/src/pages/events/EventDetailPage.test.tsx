@@ -30,7 +30,7 @@ function event(overrides: Partial<Event> = {}): Event {
     location: 'Teatro Imperial, Pasto',
     is_published: true,
     is_registered: false,
-    organizer: { id: 'u1', email: 'gestor@narino.test', first_name: 'Gestor', last_name: 'Cultural' },
+    organizer: { id: 'u1', first_name: 'Gestor', last_name: 'Cultural' },
     created_at: '',
     updated_at: '',
     ...overrides,
