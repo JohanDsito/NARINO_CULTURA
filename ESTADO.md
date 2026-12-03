@@ -141,17 +141,9 @@ Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
   - **El PC se reinició** a las 22:17 y dejó vacíos 5 objetos de git del commit de coordinación `92ac6a37`. Se
     recuperaron de GitHub con el mismo hash, y `git fsck` quedó limpio.
   - **#498 fusionado** (`9f730094`): la app del piloto guiado. CI local verde.
-  - **#499 abierto:** la consola web del piloto guiado, la guía, y el consentimiento digital y el impreso con la misma
-    frase nueva. En el impreso solo cambió ese texto; sigue en 4 páginas, revisado con LibreOffice. La CI local quedó
-    verde, pero en GitHub falló el e2e de liquidaciones, que no tiene relación con el piloto.
-  - **Bug encontrado por ese fallo, arreglado en #500:**
-    - **Causa:** el formulario «Marcar pagada» proponía la fecha del navegador, pero el backend compara con hoy en
-      Colombia. Desde las 7 p. m. de Colombia, un navegador en UTC o más al este proponía mañana y recibía un 400.
-    - **Arreglo:** `hoyEnColombia()` en `utils/datetime.ts`.
-    - **Prueba:** con `TZ=UTC` la prueba falla con el código viejo.
-    - **Estado:** con la CI local verde, se fusiona con el script. Después se rebasa #499 sobre develop.
-  - **Franja guiada para participantes en la web:** rama `feature/piloto-guiado-web-franja`, encadenada sobre #499.
-    Web al 100 % y CI local verde. El PR va después de #499.
+  - **Fusionado en develop:** #499 (consola web, guía y los dos consentimientos), #500 (fecha de pago en hora de
+    Colombia) y #501 (franja guiada en la web). V-0025 queda resuelta.
+  - **Sigue:** la release de la tanda (main, etiqueta, APK y back-merge) para que el piloto guiado llegue a producción.
 - 2026-12-02 (tarde), **corte para pasar a otro chat de C.**
   - **Fusionados en `develop`:** #493 (push con Firebase), #494 (guía del piloto a 1.9.0 y narinocultura.uk), #495
     (la app vuelve al destino tras el login), #496 (backend del piloto guiado, V-0025) y #497 (caché de Gradle en la CI).

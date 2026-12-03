@@ -1,7 +1,7 @@
 ---
 id: V-0025
 tipo: tomar-tarea
-estado: en-curso
+estado: resuelta
 prioridad: alta
 para: C
 referencias: "docs/piloto/; Front/Narino_Front/src/pilot/sesion.ts; src/pages/admin/AdminPilotPage.tsx; services/pilot_service.py"
@@ -70,3 +70,27 @@ La consola de monitoreo (#486) está mal planteada: el observador cronometra y a
   - la franja guiada para quien hace la prueba en la web;
   - la guía y el consentimiento.
 
+
+## C: resuelta (2026-12-02, noche)
+- **Fusionado en develop:**
+  - backend #496;
+  - app #498;
+  - consola web, guía y consentimiento #499;
+  - la franja para quien hace la prueba en la web #501.
+- **El participante:**
+  - En el login de la app o de la web toca «Vengo a la prueba piloto» y escribe el código de ingreso que le dicta el
+    observador.
+  - Desde ahí la franja le muestra cada tarea con «Empezar», «Necesito ayuda» y «No pude». La plataforma mide sola el
+    tiempo, los errores y cuándo termina cada tarea.
+- **El observador** (`/admin/pilot`):
+  - crea la sesión y ve todo en vivo;
+  - agrega notas e incidentes;
+  - cuando el participante termina, envía a la hoja con el mismo formato, así que el Apps Script no cambia.
+- **Consentimiento:** el del cuestionario (`Logica.gs`) y el impreso (`Formato_participante.docx`) dicen ahora que la
+  plataforma registra el tiempo, las ayudas y los errores de cada tarea con el código y la cuenta de prueba.
+- **Corrección sobre lo planeado:** borrar la cuenta de prueba **no** borra la sesión: el participante queda vacío y el
+  resto se conserva. Las sesiones se borran desde la consola al terminar el estudio, y así lo dice la guía.
+- **De paso:** el e2e de liquidaciones falló en GitHub a las 10:36 p. m. de Colombia. Era un bug real: «Marcar pagada»
+  proponía la fecha del navegador y no la de Colombia, y desde las 7 p. m. daba 400. Quedó arreglado en #500.
+- **Para que Valery lo use:** falta desplegar la tanda (release a main, etiqueta y APK nueva). La APK actual no tiene la
+  franja.
