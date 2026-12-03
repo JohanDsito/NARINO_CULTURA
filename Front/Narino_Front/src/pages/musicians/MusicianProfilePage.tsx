@@ -16,6 +16,7 @@ import { useWorkViewCounter } from '@/hooks/useWorkViewCounter'
 import { ROUTES } from '@/constants/routes'
 import { AGGREGATION_TYPE_LABELS, MUSICAL_WORK_TYPE_LABELS } from '@/constants/labels'
 import { ProfileStat, SocialLinks } from '@/components/profile/public-profile'
+import { conSeguimiento, refrescarSeguimientos } from '@/utils/seguimientos'
 
 export default function MusicianProfilePage() {
   const { slug } = useParams<{ slug: string }>()
@@ -40,11 +41,10 @@ export default function MusicianProfilePage() {
     mutationFn: (target: string) => followMusician(target),
     onSuccess: (res, target) => {
       // El estado nuevo lo dice el servidor (`following`) y se guarda en el perfil de ESTE músico (por slug)
-      queryClient.setQueryData<MusicianProfile>(['musician', target], (old) =>
-        old && { ...old, is_following: res.following },
-      )
+      queryClient.setQueryData<MusicianProfile>(['musician', target], (old) => old && conSeguimiento(old, res.following))
       toast.success(res.detail)
-      void queryClient.invalidateQueries({ queryKey: ['musician', target] })
+      // También su perfil de artista, los directorios y las listas de seguidos (V-0032)
+      refrescarSeguimientos(queryClient)
     },
     onError: () => toast.error('No se pudo actualizar el seguimiento.'),
   })

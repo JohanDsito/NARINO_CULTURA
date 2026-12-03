@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { UserPlus, UserCheck, Globe, ExternalLink, ArrowLeft, Palette, BadgeCheck } from 'lucide-react'
@@ -21,14 +20,14 @@ import { EndorsementToggle } from '@/components/artist/endorsement-toggle'
 import { ROUTES } from '@/constants/routes'
 import { formatCurrency } from '@/utils'
 import { ProfileStat, SocialLinks } from '@/components/profile/public-profile'
+import { conSeguimiento, refrescarSeguimientos } from '@/utils/seguimientos'
+import type { ArtistProfile } from '@/types/artist'
 
 export default function ArtistProfilePage() {
   const { slug } = useParams<{ slug: string }>()
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
   const isAdmin = useAuthStore((s) => s.user?.role === ROLE.admin)
   const queryClient = useQueryClient()
-  // null = usar lo que diga el backend; boolean = estado optimista tras seguir/dejar de seguir
-  const [followOverride, setFollowOverride] = useState<boolean | null>(null)
 
   const { data: artist, isLoading, isError } = useQuery({
     queryKey: ['artist', slug],
@@ -36,7 +35,7 @@ export default function ArtistProfilePage() {
     enabled: Boolean(slug),
   })
 
-  const isFollowing = followOverride ?? artist?.is_following ?? false
+  const isFollowing = artist?.is_following ?? false
 
   const { data: artworksData } = useQuery({
     queryKey: ['artworks', 'artist', slug],
@@ -51,11 +50,13 @@ export default function ArtistProfilePage() {
   })
 
   const followMutation = useMutation({
-    mutationFn: () => followArtist(slug!),
-    onSuccess: (res) => {
-      setFollowOverride(!isFollowing)
+    // El slug viaja con la petición: si se cambia de artista mientras responde, el resultado se guarda en el correcto
+    mutationFn: (target: string) => followArtist(target),
+    onSuccess: (res, target) => {
+      queryClient.setQueryData<ArtistProfile>(['artist', target], (old) => old && conSeguimiento(old, res.following))
       toast.success(res.detail)
-      void queryClient.invalidateQueries({ queryKey: ['artist', slug] })
+      // También su perfil de músico, los directorios y las listas de seguidos (V-0032)
+      refrescarSeguimientos(queryClient)
     },
     onError: () => toast.error('No se pudo actualizar el seguimiento.'),
   })
@@ -202,7 +203,7 @@ export default function ArtistProfilePage() {
             {isAuthenticated && (
               <Button
                 variant={isFollowing ? 'secondary' : 'primary'}
-                onClick={() => followMutation.mutate()}
+                onClick={() => followMutation.mutate(slug!)}
                 disabled={followMutation.isPending}
                 className="gap-2"
               >

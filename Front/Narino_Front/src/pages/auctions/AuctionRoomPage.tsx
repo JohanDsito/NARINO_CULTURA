@@ -76,6 +76,8 @@ export default function AuctionRoomPage() {
       case 'bid_placed':
         setLivePrice(parseFloat(event.current_price))
         queryClient.invalidateQueries({ queryKey: ['auction-bids', id] })
+        // La lista de subastas muestra el precio actual: al volver, ya está al día (V-0032)
+        queryClient.invalidateQueries({ queryKey: ['auctions'] })
         toast.success(`Nueva puja: ${formatCurrency(parseFloat(event.amount))}`)
         break
       case 'auction_closed':
@@ -95,8 +97,11 @@ export default function AuctionRoomPage() {
     onSuccess: () => {
       toast.success('Puja registrada exitosamente')
       setBidAmount('')
+      // El precio de la sala no depende de que el socket esté conectado, y la lista queda al día (V-0032)
+      queryClient.invalidateQueries({ queryKey: ['auction', id] })
       queryClient.invalidateQueries({ queryKey: ['auction-bids', id] })
       queryClient.invalidateQueries({ queryKey: ['auction-history'] })
+      queryClient.invalidateQueries({ queryKey: ['auctions'] })
     },
     onError: (error) => {
       if (axios.isAxiosError(error) && error.response?.status === 403 && error.response.data?.code === 'bids_blocked') {
