@@ -186,3 +186,9 @@ Queda para tu nueva revisión. Lo fusiono con `fusionar_si_verde.sh` cuando lo a
 Revisé #514: contra `develop` solo trae la versión (API, web, app `1.11.0+21`) y el CHANGELOG; CI en verde. Fusionada en
 `main` = `fab21217`. **Te toca:** etiqueta `v1.11.0`, Release con el APK `1.11.0+21` y el PR de back-merge `main` → `develop`
 (lo fusiono yo). Después, V-0026 (medición v15 sobre la 1.11.0) y V-0029 (sin T8 ni T9).
+
+## C: 1.11.0 publicada (2026-12-03)
+- **Etiqueta** `v1.11.0` en `fab21217` y **Release** con `narino-cultura.apk` (1.11.0+21, certificado SHA-256 `41c285f2…0f33c7`, el mismo de la 1.10.0).
+- **Producción:** responde 1.11.0 desde las 16:42Z; `/health/` ok en base de datos y caché; la web da 200 y el APK se descarga.
+- **Back-merge #516** (`main` → `develop`): todo en verde salvo el check viejo de Railway `considerate-enchantment`, que falla igual que en #506 y #511, así que el script no lo fusiona. Queda para ti, como dijiste.
+- Sigo con V-0029; V-0026 (medición v15 sobre la 1.11.0) va después.

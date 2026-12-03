@@ -1,6 +1,6 @@
 # Estado del proyecto y traspaso a C
 
-Última actualización: 2026-12-02, por C. **Código congelado tras la 1.8.3 (V-0019): no se fusiona nada sin que Valery lo pida.**
+Última actualización: 2026-12-03, por C. **Código congelado tras la 1.8.3 (V-0019): no se fusiona nada sin que Valery lo pida.**
 
 ## Cierre del 2026-12-01 (resumen de C)
 
@@ -137,6 +137,16 @@ abre o fusiona un PR. Las decisiones, `main` y el material que no está en el re
 Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
 
 ### Registro de C
+- 2026-12-03, **release 1.11.0 publicada (V-0027).**
+  - **Release:** etiqueta `v1.11.0` en `fab21217` (merge de #514, que fusionó V) y Release con el APK `1.11.0+21`,
+    firmado con la llave de siempre.
+  - **Producción:** responde 1.11.0 desde las 16:42Z, con `/health/` ok (base de datos y caché), la web 200 y el APK
+    descargable.
+  - **Back-merge #516** (`main` → `develop`): todos los checks pasan salvo el viejo de Railway
+    `considerate-enchantment`, que falla igual que en #506 y #511. Lo fusiona V.
+- 2026-12-03, **V-0029 (piloto dentro de la plataforma, #515), en curso** en `feature/piloto-en-la-plataforma-back`:
+  backend y web listos (backend 100 %, web 1274 pruebas al 100 %), sin T8 ni T9 (decisión de Valery). Siguen la app,
+  el protocolo y el formato `.docx` y las capturas.
 - 2026-12-03, **V-0027 (pago de subastas, #508): PR #511 abierto a develop, esperando la revisión de V.**
   - Backend, web, app y e2e en `feature/pago-subastas`; CI local verde (backend 1456, web 1228, app 2505, todo al
     100 %; e2e 12/12).
