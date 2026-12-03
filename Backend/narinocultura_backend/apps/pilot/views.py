@@ -1,4 +1,5 @@
 from django.db import IntegrityError, transaction
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.exceptions import NotFound, ValidationError
@@ -8,6 +9,7 @@ from rest_framework.views import APIView
 
 from apps.pilot.models import PilotIncident, PilotSession, PilotTask
 from services.pilot_guide_service import DEF, PilotGuide, PilotStateError
+from services.pilot_report_service import PilotReports, link_url, qr_svg
 from services.pilot_response_service import PilotAnswerError, PilotAnswers, PilotPersonalData, PilotTestPayout
 from utils.permissions import IsAdmin
 from utils.throttling import PilotThrottle
@@ -131,6 +133,11 @@ class PilotLinkAPIView(APIView):
         return Response(PilotGuide.state(session))
 
 
+def _con_enlace(session) -> dict:
+    """La sesión para la consola, con el enlace y el QR de ingreso (solo en el detalle: la lista no los necesita)."""
+    return PilotGuide.state(session, admin=True) | {"link_url": link_url(session), "qr_svg": qr_svg(session)}
+
+
 class AdminPilotSessionsAPIView(APIView):
     """Consola del piloto: las sesiones guiadas y crear una nueva (devuelve el código de ingreso)."""
 
@@ -161,7 +168,7 @@ class AdminPilotSessionsAPIView(APIView):
         except IntegrityError as exc:
             # Otra consola tomó el mismo código al mismo tiempo: se puede volver a intentar
             raise ValidationError({"code": "Se creó otra sesión al mismo tiempo. Vuelve a intentarlo."}) from exc
-        return Response(PilotGuide.state(session, admin=True), status=status.HTTP_201_CREATED)
+        return Response(_con_enlace(session), status=status.HTTP_201_CREATED)
 
 
 class AdminPilotSessionDetailAPIView(APIView):
@@ -171,7 +178,7 @@ class AdminPilotSessionDetailAPIView(APIView):
         with transaction.atomic():
             session = get_object_or_404(PilotSession.objects.select_for_update(), pk=pk)
             PilotGuide.refresh(session)
-        return Response(PilotGuide.state(session, admin=True))
+        return Response(_con_enlace(session))
 
     def delete(self, request, pk):
         get_object_or_404(PilotSession, pk=pk).delete()
@@ -225,8 +232,8 @@ class AdminPilotIncidentsAPIView(APIView):
 class AdminPilotIncidentAPIView(APIView):
     permission_classes = [IsAdmin]
 
-    def delete(self, request, pk, incident_pk):
-        get_object_or_404(PilotIncident, session_id=pk, pk=incident_pk).delete()
+    def delete(self, request, pk, incident_id):
+        get_object_or_404(PilotIncident, session_id=pk, pk=incident_id).delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -249,3 +256,32 @@ class AdminPilotPersonalDataAPIView(APIView):
 
     def delete(self, request):
         return Response({"erased": PilotPersonalData.erase()})
+
+
+class AdminPilotPdfAPIView(APIView):
+    """El formato del participante en PDF, con la firma de la pantalla y todo lo de la sesión."""
+
+    permission_classes = [IsAdmin]
+
+    def get(self, request, pk):
+        session = get_object_or_404(PilotSession, pk=pk)
+        respuesta = HttpResponse(PilotReports.participant_pdf(session), content_type="application/pdf")
+        respuesta["Content-Disposition"] = f'attachment; filename="piloto-{session.code}.pdf"'
+        respuesta["Cache-Control"] = "no-store"
+        return respuesta
+
+
+class AdminPilotResultsAPIView(APIView):
+    """«Descargar resultados (.xlsx)»: la plantilla de resultados llena con todas las sesiones, solo con el código."""
+
+    permission_classes = [IsAdmin]
+
+    def get(self, request):
+        sesiones = PilotSession.objects.prefetch_related("tasks", "incidents")
+        respuesta = HttpResponse(
+            PilotReports.results_xlsx(sesiones),
+            content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        )
+        respuesta["Content-Disposition"] = 'attachment; filename="resultados-piloto.xlsx"'
+        respuesta["Cache-Control"] = "no-store"
+        return respuesta
