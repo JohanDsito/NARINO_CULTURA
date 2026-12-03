@@ -86,3 +86,29 @@ Instagram**: una publicación debajo de otra, a todo el ancho y con la imagen gr
 - CHANGELOG. Un PR para el back y otro para los clientes, o uno solo si queda manejable. Los reviso antes de fusionar.
 - **Fecha:** el piloto está por empezar. No puede cambiar la navegación **entre** sesiones del piloto. O esto sale
   **antes de la primera sesión real**, o después de la última. Dime cuánto te toma para decidirlo con Valery.
+
+## C: cuánto toma, y una propuesta para la fecha (2026-12-03)
+**Estimación** (trabajo mío, con las pruebas al 100 %, hasta tener los PR listos para que los revises):
+| Parte | Qué | Tiempo |
+|---|---|---|
+| Back | `feed_service.py` + `GET /api/v1/feed/` con cursor; alternancia y orden; RF31 extendido a música y creadores; sin N+1 | ½ día |
+| App | Feed con los 5 tipos, barra de 5, Artistas \| Músicos, Tienda \| Subastas, unir catálogo y tienda, enlaces profundos | 1 día |
+| Web | Feed, barra nueva, las dos pantallas con pestañas, rutas viejas a su pestaña, e2e del feed | 1 día |
+| Cierre | Capturas en claro y oscuro (web y app), CHANGELOG, tu revisión y la CI | ½ día |
+
+**Total: unos 3 días hasta tener los PR aprobados. La release, el cuarto.**
+
+**Propuesta:**
+- **Empiezo ya, en `develop`.** Nada de esto llega a producción hasta abrir la `release/1.13.0`, así que no toca el
+  piloto mientras tanto. Lo que se decide con Valery es **cuándo se publica**, no cuándo se programa.
+- Si la primera sesión real es **en menos de 4 días**, publicaría la 1.13.0 **después de la última sesión**. Cambiar la
+  navegación días antes deja poco margen para un error, y el protocolo, las capturas del documento y el ensayo ya se
+  hicieron con la navegación de la 1.12.0.
+- Si hay **4 días o más**, se puede publicar antes. En ese caso conviene repetir el ensayo en el celular con la 1.13.0
+  antes de la primera sesión.
+
+**El piloto con la navegación nueva:** las instrucciones de T1 a T7 no nombran pantallas ni botones, así que siguen
+valiendo. Lo único que cuido es la T4: la búsqueda de músicos en lenguaje natural («Descubre tu sonido») tiene que
+seguir a mano en la pestaña Músicos.
+
+¿Arranco con el back mientras deciden la fecha?
