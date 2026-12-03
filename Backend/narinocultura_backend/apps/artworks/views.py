@@ -23,10 +23,12 @@ from apps.artworks.serializers import (
     CategorySerializer,
 )
 from apps.events.serializers import EventSerializer
+from apps.musicians.models import MusicianFollower
+from apps.musicians.serializers import RecommendedMusicSerializer
 from apps.notifications.models import NotificationLog
 from services.ai_service import AIService
 from services.notification_service import NotificationService
-from services.recommendations import parse_recent_categories, recommend_artworks, recommend_events
+from services.recommendations import parse_recent_categories, recommend_artworks, recommend_events, recommend_music
 from utils.http import client_ip
 from utils.list_cache import PublicListCacheMixin
 from utils.permissions import IsAdmin
@@ -143,11 +145,23 @@ class ArtworkViewSet(PublicListCacheMixin, viewsets.ModelViewSet):
 
     @action(detail=False, methods=["get"], url_path="recommendations", permission_classes=[AllowAny])
     def recommendations(self, request):
-        """RF31: obras y eventos recomendados por reglas (services/recommendations.py), con el motivo de cada uno.
-        ?categories=3,1 trae las categorías que la persona consultó hace poco: el cliente las recuerda en el
-        dispositivo y el servidor no las guarda."""
+        """RF31: obras, eventos y música (V-0033) recomendados por reglas (services/recommendations.py), con el motivo
+        de cada uno. ?categories=3,1 y ?genres=2,5 traen las categorías y los géneros que la persona consultó hace
+        poco: el cliente los recuerda en el dispositivo y el servidor no los guarda."""
         recent = parse_recent_categories(request.query_params.get("categories"))
+        recent_genres = parse_recent_categories(request.query_params.get("genres"))
         context = self.get_serializer_context()
+        music = recommend_music(request.user, recent_genres)
+        # A quién sigue, en una sola consulta para todas las tarjetas
+        context["seguidos"] = (
+            set(
+                MusicianFollower.objects.filter(
+                    user=request.user, musician_id__in=[r.item.musician_id for r in music]
+                ).values_list("musician_id", flat=True)
+            )
+            if request.user.is_authenticated
+            else set()
+        )
         return Response({
             "artworks": [
                 {**ArtworkSerializer(r.item, context=context).data, "recommendation_reason": r.reason}
@@ -156,6 +170,10 @@ class ArtworkViewSet(PublicListCacheMixin, viewsets.ModelViewSet):
             "events": [
                 {**EventSerializer(r.item, context=context).data, "recommendation_reason": r.reason}
                 for r in recommend_events(request.user)
+            ],
+            "music": [
+                {**RecommendedMusicSerializer(r.item, context=context).data, "recommendation_reason": r.reason}
+                for r in music
             ],
         })
 

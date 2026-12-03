@@ -12,7 +12,11 @@ Nunca se recomiendan las obras propias, las que ya compró ni las que ya tiene e
 Eventos próximos y publicados, sin los que ya tiene inscritos: primero los de artistas que sigue, después los de los
 tipos de evento a los que se ha inscrito antes y, para completar, los más cercanos en el tiempo.
 
-Una persona sin sesión recibe las obras populares de la semana y los próximos eventos.
+Música (V-0033): temas de músicos activos. Primero los de los músicos que sigue; después, los de sus géneros de interés
+(los de esos músicos y los que consultó hace poco, que manda el cliente); para completar, lo nuevo de las últimas dos
+semanas y lo de los músicos más seguidos. Nunca la música propia.
+
+Una persona sin sesión recibe las obras populares de la semana, los próximos eventos y la música nueva y más seguida.
 """
 from dataclasses import dataclass
 from datetime import timedelta
@@ -24,9 +28,12 @@ from apps.artists.models import Follow
 from apps.artworks.models import Artwork
 from apps.events.models import Event, EventRegistration
 from apps.marketplace.models import Favorite, Order, OrderItem
+from apps.musicians.models import MusicalWork, MusicGenre, MusicianFollower
 
 ARTWORK_LIMIT = 12
 EVENT_LIMIT = 6
+MUSIC_LIMIT = 8
+NEW_MUSIC_DAYS = 14
 MAX_RECENT_CATEGORIES = 5
 POPULAR_DAYS = 7
 
@@ -35,6 +42,9 @@ CATEGORY = "CATEGORY"
 POPULAR = "POPULAR"
 EVENT_TYPE = "EVENT_TYPE"
 UPCOMING = "UPCOMING"
+FOLLOWED_MUSICIAN = "FOLLOWED_MUSICIAN"
+GENRE = "GENRE"
+NEW = "NEW"
 
 
 @dataclass(frozen=True)
@@ -140,4 +150,39 @@ def recommend_events(user, limit=EVENT_LIMIT):
         types = set(registrations.values_list("event__event_type", flat=True))
         take(upcoming.filter(event_type__in=types), EVENT_TYPE)
     take(upcoming, UPCOMING)
+    return picked
+
+
+def recommend_music(user, recent_genres=(), limit=MUSIC_LIMIT):
+    visible = (
+        MusicalWork.objects.filter(musician__is_active=True)
+        .select_related("musician")
+        .prefetch_related("musician__genres")
+    )
+    picked = []
+    seen = set()
+
+    def take(queryset, reason):
+        remaining = limit - len(picked)
+        if remaining <= 0:
+            return
+        for work in queryset.exclude(id__in=seen)[:remaining]:
+            seen.add(work.id)
+            picked.append(Recommendation(work, reason))
+
+    genres = list(recent_genres)
+    if user.is_authenticated:
+        seen.update(MusicalWork.objects.filter(musician__user=user).values_list("id", flat=True))
+        followed = list(MusicianFollower.objects.filter(user=user).values_list("musician_id", flat=True))
+        take(visible.filter(musician_id__in=followed).order_by("-created_at"), FOLLOWED_MUSICIAN)
+        for genre_id in MusicGenre.objects.filter(musicians__in=followed).values_list("id", flat=True).distinct():
+            if genre_id not in genres:
+                genres.append(genre_id)
+    if genres:
+        take(visible.filter(musician__genres__in=genres).distinct().order_by("-views_count", "-created_at"), GENRE)
+    take(
+        visible.filter(created_at__gte=timezone.now() - timedelta(days=NEW_MUSIC_DAYS)).order_by("-created_at"),
+        NEW,
+    )
+    take(visible.order_by("-musician__followers_count", "-views_count", "-created_at"), POPULAR)
     return picked
