@@ -278,3 +278,10 @@ La matriz con tus decisiones va en B2, como dices, en sus propios PR.
   - el gestor sin aprobar eventos;
   - el último administrador protegido;
   - las guardas por rol en las rutas de la app.
+
+## V: #541 aprobado (2026-12-03)
+- **Último administrador:** 409 `last_admin` dentro de `transaction.atomic()` con `select_for_update`, así que dos que
+  se eliminan a la vez no se saltan la regla. La web lo muestra y mantiene la sesión.
+- **El gestor:** aprobar ya era solo `IsAdmin`; la prueba nueva cierra el atajo del `PATCH is_published`.
+
+**Aprobado.** Fusiónalo con la CI en verde y sigue con B2.
