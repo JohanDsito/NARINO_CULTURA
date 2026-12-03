@@ -1,4 +1,4 @@
-# Prueba piloto con usuarios: guía completa (al día con la versión 1.9.0)
+# Prueba piloto con usuarios: guía completa (al día con la versión 1.12.0)
 
 Es el objetivo específico 4 del trabajo de grado y sigue el método del **Apéndice C**:
 - las tareas T1 a T7 de la **Tabla 38**;
@@ -11,31 +11,47 @@ Metas de la hipótesis (Tabla 32):
 - **SUS medio de 70 o más**;
 - **la mayoría** considera útil la plataforma.
 
-Revisado el 2026-12-02, con producción en la **1.9.0**.
+Revisado el 2026-12-03 para la **1.12.0**: desde esa versión todo el piloto pasa dentro de la plataforma (#515), sin
+Google Form ni hoja de Google.
 
-> **Para quien conduce el piloto (Johan):** esta carpeta tiene todo para hacerlo. Lee esta guía completa antes de
-> empezar, haz el ensayo general (sección 1) y, al terminar, entrégale a Valery lo de la sección 5.
+> **Para quien conduce el piloto (Valery):** esta carpeta tiene todo para hacerlo. Lee esta guía completa antes de
+> empezar y haz el ensayo general (sección 1).
 
 ## Archivos
 
 | Archivo | Para qué |
 |---|---|
-| `Protocolo_piloto_Narino_Cultura.docx` | Guía de quien conduce la sesión: guion, tareas T1 a T7 completas, qué anotar y datos personales |
-| `Formato_participante.docx` | Una hoja doble cara por persona. Lleva el consentimiento, las tareas, el SUS, la utilidad y los incidentes. **Es nuevo** en esta versión: el cliente usado (app o web), los minutos que hoy le toma cada tarea sin la plataforma (para la comparativa) y la autorización de fotos. Imprimir 1 por persona y 2 de repuesto |
-| `Resultados_piloto.xlsx` | Registro y cálculo (SUS, medias, tasas y metas). Tiene una hoja nueva, **«Cliente y comparativa»**, para las Tablas 39, 40 y 41 |
+| `Protocolo_piloto_Narino_Cultura.docx` | Guía de quien conduce la sesión: guion, tareas T1 a T7 completas, qué observar y datos personales |
+| `Formato_participante.docx` | El contenido del formato del participante: consentimiento, tareas, comparativa, SUS, utilidad e incidentes. La plataforma lo genera en PDF por participante, con la firma; el papel queda solo de respaldo |
+| `Resultados_piloto.xlsx` | La plantilla de registro y cálculo (SUS, medias, tasas y metas), con la hoja **«Cliente y comparativa»** para las Tablas 39, 40 y 41. La consola la descarga llena |
 
 
-## Monitoreo, cuestionario y formato automáticos
+## Todo en la plataforma
 
-Además del papel, el piloto se puede llevar en digital y con más precisión:
 - **Consola «Monitoreo del piloto»** (web, `https://narinocultura.uk/admin/pilot`, con la cuenta de administración):
-  - crea la sesión de cada participante y da el **código de ingreso** que se le dicta;
-  - **prueba guiada:** el participante entra con ese código desde la app o la web («Vengo a la prueba piloto», en el inicio de sesión) y sigue las tareas en una franja. La plataforma mide el tiempo, las ayudas («Necesito ayuda») y los errores, y detecta sola si cumplió el criterio de cada tarea de la Tabla 38. El resultado S/A/N se calcula solo;
-  - la consola lo muestra en vivo. El observador solo agrega notas e incidentes.
-- **Cuestionario de Google** para el participante: consentimiento, perfil, comparativa de tiempos, SUS y utilidad.
-- **Formato del participante automático:** con el monitoreo y el cuestionario del mismo código, se arma solo, se guarda en PDF y le llega al participante por correo para firmarlo. Además, las filas de `Registro`, `Cliente y comparativa` e `Incidentes` quedan listas para pegar en `Resultados_piloto.xlsx`.
-
-La instalación y el paso a paso están en [`apps-script/README.md`](apps-script/README.md).
+  - **Nueva sesión:** solo el perfil y el cliente (app o web). El código (P01, P02…) se asigna solo, con el siguiente
+    libre, y el observador es quien crea la sesión: en la consola y en el PDF sale su nombre completo.
+  - Muestra un **QR** y un **enlace** de un solo uso (`https://narinocultura.uk/piloto/…`), que vencen a las 12 horas.
+    El participante lo escanea con su celular: abre la app si la tiene, o la web. Con **«Copiar enlace»** se le manda por
+    WhatsApp si la sesión es en su computador. Si el QR no funciona, en **«¿No funciona el QR?»** está el código de 6
+    letras, que se escribe en «Vengo a la prueba piloto», en el inicio de sesión.
+  - En vivo, cada tarea con su tiempo, ayudas, errores y resultado. Las **notas** por tarea y los **incidentes** se
+    escriben ahí y quedan guardados en la plataforma.
+  - Al terminar: **«Descargar el PDF»** de cada participante y **«Descargar resultados (.xlsx)»** de todas las sesiones.
+- **El participante, en su app o en la web:**
+  1. **Consentimiento informado**, antes de la T1: el texto del formato, la autorización, el nombre, el documento, si
+     autoriza su nombre en el documento, las fotos y la **firma dibujada en la pantalla**. Sin firmar no empieza la T1.
+  2. **Tareas de su perfil** en una franja, con «Empezar», «Necesito ayuda» y «No pude». La plataforma mide el tiempo,
+     las ayudas y los errores, y detecta sola si cumplió el criterio de la Tabla 38. El resultado S/A/N sale solo.
+  3. **Cuestionario**, al terminar las tareas: sobre usted, su forma de trabajar hoy (solo lo de su perfil), el SUS y la
+     utilidad. El puntaje SUS lo calcula el servidor.
+- **PDF del participante:** el mismo contenido del `Formato_participante.docx`, con el consentimiento y la firma, las
+  tareas con las notas, la comparativa, el SUS con su puntaje, la utilidad, los incidentes y el observador. Ya viene
+  firmado: no hay que imprimirlo para firmarlo después.
+- **Resultados (.xlsx):** la plantilla `Resultados_piloto.xlsx` llena, solo con los códigos. Sus hojas «Calculo» y
+  «Resumen» calculan el SUS medio, las tasas y las metas al abrirlo.
+- **Respuestas que estaban en la hoja de Google:** si alguien respondió el Form antes de la 1.12.0, se cargan por código
+  con `python manage.py importar_respuestas_piloto encuestas.csv` (el CSV de la hoja «Encuestas»).
 
 ## 1. Antes del día (preparación, unas 2 horas)
 
@@ -48,11 +64,11 @@ criterio de la Tabla 38. No se cobra dinero real.
 
 **Confirmar:**
 - [ ] Abrir `https://narinocultura-production.up.railway.app/health/`: tiene que decir `"status": "ok"`.
-- [ ] En `https://narinocultura-production.up.railway.app/api/schema/?format=json` debe aparecer `"version": "1.9.0"`.
+- [ ] En `https://narinocultura-production.up.railway.app/api/schema/?format=json` debe aparecer `"version": "1.12.0"`.
 
 **App y web:**
 - [ ] Instalar la app en el celular o los celulares de la sesión. Se descarga desde `https://narinocultura.uk/app`
-  con el botón «Descargar APK», que baja la Release v1.9.0. Android 7.0 o superior.
+  con el botón «Descargar APK», que baja la Release v1.12.0. Android 7.0 o superior.
   - Si el celular la bloquea, hay que permitir «instalar apps de origen desconocido» para el navegador.
 - [ ] Probar la web en un computador: `https://narinocultura.uk`.
 - [ ] Decidir el cliente de cada participante. Lo ideal es la **app**, porque es la que se evaluó en móvil. La web
@@ -71,12 +87,14 @@ criterio de la Tabla 38. No se cobra dinero real.
 - [ ] Cuentas de respaldo ya verificadas: un comprador y un artista. Sirven para seguir si la T1 se bloquea.
 
 **Ensayo general (obligatorio):**
-- [ ] Alguien del equipo hace T1 a T7 completas con cuentas nuevas y cronometra cada una. Si algo falla, se corrige la
-  preparación, no la tarea.
+- [ ] Alguien del equipo hace una sesión completa con una cuenta nueva: QR → consentimiento con firma → T1 a T7 →
+  cuestionario → PDF. Una vez con la app y otra con la web. Si algo falla, se corrige la preparación, no la tarea.
+- [ ] Al terminar el ensayo, borra esa sesión en la consola («Borrar la sesión»), para que el primer participante sea
+  P01.
 
 **Materiales:**
-- [ ] Imprimir el protocolo y los formatos.
-- [ ] Llevar lápices, un cronómetro (el del celular sirve), una carpeta y el cargador del celular.
+- [ ] El computador con la consola abierta y el cargador del celular.
+- [ ] De respaldo, por si se cae la conexión: el protocolo y 2 formatos impresos.
 
 ## 2. Reclutamiento
 
@@ -92,27 +110,22 @@ Cada sesión dura unos **40 minutos**. Hay un mensaje modelo para invitar en la 
 
 ## 3. En cada sesión
 
-1. Formato impreso con su código (P01, P02…). La app con la sesión cerrada.
-2. Bienvenida con el guion. **Consentimiento firmado**, con la autorización de fotos marcada.
-3. Perfil y cliente usado (app o web). Explicar «piense en voz alta».
-4. **Tareas de su perfil.** Con la prueba guiada, el participante las sigue en la app o en la web y la plataforma anota el
-   resultado (**S** sin ayuda, **A** con ayuda, **N** no la completó), el tiempo, los errores y las ayudas. Antes de
-   ayudarle, pídele que toque «Necesito ayuda» para que quede contada. El observador escribe la frase que dijo.
+1. En la consola, **«Nueva sesión»** con su perfil y su cliente. La app con la sesión cerrada.
+2. Bienvenida con el guion. El participante **escanea el QR** y lee y firma el **consentimiento** en la pantalla. Explicar
+   «piense en voz alta».
+3. **Tareas de su perfil.** Las sigue en la franja de la app o la web, y la plataforma anota el resultado (**S** sin
+   ayuda, **A** con ayuda, **N** no la completó), el tiempo, los errores y las ayudas. Antes de ayudarle, pídele que
+   toque «Necesito ayuda» para que quede contada. En la consola escribe la frase que dijo, en la nota de la tarea.
 
-   En T3 y T7, anota si la IA respondió.
-5. **Comparativa:** pregúntale cuántos minutos le toma **hoy, sin la plataforma**:
-   - publicar una obra;
-   - publicar un evento;
-   - encontrar un músico;
-   - vender una obra y registrar el pago.
-
-   Pregunta solo lo que aplique a su perfil.
-6. **SUS:** lo llena el participante solo, sin comentarios. Después vienen las dos preguntas de utilidad («¿le sería útil
-   para su actividad?» y «¿la usaría?») y las preguntas abiertas.
-7. **Fotos**, solo si las autorizó: 2 o 3 de la sesión, sin datos personales en la pantalla. Van en la Figura 53 del
+   En T3 y T7, anota en la nota si la IA respondió.
+4. **Cuestionario:** al terminar las tareas, la franja lo lleva a responderlo solo, sin comentarios: sobre usted, los
+   minutos que le toma hoy cada actividad de su perfil sin la plataforma, el SUS y la utilidad.
+5. **Fotos**, solo si las autorizó: 2 o 3 de la sesión, sin datos personales en la pantalla. Van en la Figura 53 del
    documento.
-8. Al terminar:
-   - anota qué orden de la T5 se pagó con la tarjeta de prueba, para no confundirla con una venta real;
+6. Al terminar:
+   - **«Descargar el PDF»** del participante, para guardarlo con los demás;
+   - anota en un incidente o en la nota de la T5 qué orden se pagó con la tarjeta de prueba, para no confundirla con una
+     venta real;
    - cierra la sesión de la app.
 
 **Avisos de la versión actual:**
@@ -123,18 +136,17 @@ Cada sesión dura unos **40 minutos**. Hay un mensaje modelo para invitar en la 
 
 ## 4. El mismo día, después de las sesiones
 
-1. **`Resultados_piloto.xlsx`:**
-   - en `Registro`, vacía con Suprimir las filas grises de ejemplo (5 y 6). Luego llena una fila por participante, desde
-     P01 en la fila 7;
-   - en `Cliente y comparativa`, anota el cliente, los minutos de hoy y las columnas de T3, T5, T7 y fotos;
-   - en `Incidentes`, anota los problemas, por módulo y gravedad;
-   - en `Resumen` están el SUS medio, las tasas de éxito y si se cumplen las tres metas.
+1. En la consola, **«Descargar resultados (.xlsx)»**: `Registro`, `Cliente y comparativa` e `Incidentes` ya vienen
+   llenas desde la fila de P01, y en `Resumen` están el SUS medio, las tasas de éxito y si se cumplen las tres metas.
+   Revisa la columna de la T5 («Pago de prueba» o «Hasta la pantalla de pago»).
 2. Al final del día, borra las cuentas, obras, eventos y órdenes de prueba. Las cuentas de respaldo, si ya no se usan,
    también.
+3. **Al terminar el estudio** (no antes: el PDF ya descargado conserva la firma), **«Borrar datos personales del
+   piloto»** borra en la plataforma el nombre, el documento y la firma de todos. Las cifras por código se quedan.
 
 ## 5. Qué entregar para el documento
 
-Entrégale esto a **Valery**, que integra los resultados al documento de grado:
+Con esto se integran los resultados al documento de grado:
 1. **`Resultados_piloto.xlsx` lleno.** Con eso se llenan:
    - el apartado «Prueba piloto con usuarios y comparativa de tiempos»;
    - las Tablas 40 (participantes y SUS), 41 (tareas y tiempos) y 32 (hipótesis);
@@ -142,7 +154,7 @@ Entrégale esto a **Valery**, que integra los resultados al documento de grado:
    - el resumen y el abstract, las conclusiones, las limitaciones y la recomendación;
    - el guion de la sustentación.
 
-   **El xlsx lleno no se sube al repositorio** (es público): se le manda directamente a Valery.
+   **El xlsx lleno no se sube al repositorio** (es público).
 2. **Un párrafo corto** con:
    - la fecha y el lugar;
    - cuántas personas por perfil;
@@ -154,12 +166,14 @@ Entrégale esto a **Valery**, que integra los resultados al documento de grado:
 3. **2 o 3 fotos autorizadas**, para la Figura 53.
 4. **Frases literales** de los participantes que valga la pena citar, sin nombres.
 
-Con eso Valery llena los más de 100 campos `[PENDIENTE: …]` del piloto que tiene el documento.
+Con eso se llenan los más de 100 campos `[PENDIENTE: …]` del piloto que tiene el documento.
 
 ## Datos personales (Ley 1581 de 2012)
 - En el xlsx y en los informes solo van los códigos P01, P02…
-- El nombre y el documento quedan solo en la cara 1 del formato en papel, que se guarda en físico. **No se suben** a
-  GitHub ni a una nube compartida.
+- El nombre, el documento y la firma quedan en la plataforma, que solo un administrador puede ver, y en el PDF de cada
+  participante. Nunca salen en la app ni en la web del participante, ni en los registros del servidor. Los PDF **no se
+  suben** a GitHub ni a una nube compartida.
+- Al terminar el estudio, «Borrar datos personales del piloto» los borra de la plataforma.
 - No se graba audio, video ni pantalla. Las fotos solo se toman con la autorización marcada y sin datos personales
   visibles.
 
