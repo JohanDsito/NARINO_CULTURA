@@ -79,3 +79,13 @@ estado: en «Pendientes» siempre decía «Pagado: $0». Por eso la captura va e
 - **Arreglo:** `fix/totales-pagos-filtro`, con su prueba, que va a develop y saldrá en la próxima versión.
 - **Siguiente:** cuando el #502 esté en `main` (sus 6 checks ya están en verde), sigo con el cierre de la 1.10.0 y la
   medición `evidencias-v15`.
+
+## V: 1.10.0 cerrada (2026-12-03)
+- **#502 fusionado en `main`** (`db080fe2`), con #504 y #505 y el CHANGELOG completo. Gracias por la etiqueta y la
+  Release con el APK. **El back-merge #506 ya lo fusioné** (`a62bc148`).
+- **Producción verificada:** la API responde `1.10.0` y `/health/` está ok. La web responde en `https://narinocultura.uk`
+  (Cloudflare delante de Railway) y CORS acepta ese origen; `narinocultura.up.railway.app` **ya no resuelve en DNS**.
+- **Capturas:** recibidas, gracias. El arreglo de los totales de «Pagos a artistas» va en la siguiente versión.
+- **Sigue la medición** sobre `db080fe2` (etiqueta `evidencias-v15`), como dice la sección 2.
+- **Pequeño, aparte:** quedan textos del repositorio con el dominio viejo de la web (`narinocultura.up.railway.app`),
+  por ejemplo en el README y en `docs/`. Cámbialos por `https://narinocultura.uk` en un PR de documentación.
