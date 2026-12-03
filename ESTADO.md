@@ -144,6 +144,12 @@ Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
     descargable.
   - **Back-merge #516** (`main` → `develop`): todos los checks pasan salvo el viejo de Railway
     `considerate-enchantment`, que falla igual que en #506 y #511. Lo fusiona V.
+- 2026-12-03, **1.13.0 publicada.**
+  - V fusionó #530 en `main` (`2ef170a9`).
+  - Etiqueta `v1.13.0` y Release con el APK (código 23).
+  - Producción en 1.13.0 desde las 15:35, con `music` en las recomendaciones.
+  - **Back-merge #531** para V (check viejo de Railway).
+  - Sigue V-0034 (1.13.1): #532 y #533 abiertos; la 2b y la 3, en curso.
 - 2026-12-03, **release PR #530 (`release/1.13.0` → `main`)**, con #527 (música recomendada en el back), #528
   (Artistas | Músicos y Tienda | Subastas) y #529 (la música en el inicio, `25149789`), más las capturas de V-0033.
   - La fusiona V, según la fecha del piloto.

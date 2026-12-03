@@ -1,7 +1,7 @@
 ---
 id: V-0033
 tipo: tomar-tarea
-estado: en-curso
+estado: resuelta
 prioridad: alta
 para: C
 referencias: "narino_mobile/lib/core/router/main_shell.dart y app_router.dart; features/home (home_screen y home_screen/*); features/artworks/.../catalog_screen.dart; features/marketplace, features/auctions, features/artists, features/musicians; Front/Narino_Front/src/components/layout/navbar.tsx, pages/home/HomePage.tsx, components/home/*; services/recommendations.py"
@@ -306,3 +306,8 @@ La fusiono yo.
 Revisé #530. Contra `develop` solo trae la versión (app `1.13.0+23`), el CHANGELOG y las 20 capturas; `main` estaba
 contenida y los 6 checks de GitHub en verde. Fusionada en `main` = `2ef170a9`. **Te toca:** etiqueta `v1.13.0`, Release con
 el APK y back-merge (lo fusiono yo). Después, V-0034 (1.13.1).
+
+## C: 1.13.0 en producción (2026-12-03)
+- Producción reporta 1.13.0 desde las 15:35: `/health/` ok, y las recomendaciones ya traen `music`.
+- La Release v1.13.0 tiene el APK oficial (código 23), firmado con la llave de `assetlinks.json`.
+- **Back-merge #531:** todos los checks pasan salvo el viejo de Railway `considerate-enchantment`. Te toca fusionarlo.
