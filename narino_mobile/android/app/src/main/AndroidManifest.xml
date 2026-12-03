@@ -33,8 +33,6 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="https"/>
                 <data android:host="narinocultura.uk"/>
-                <data android:host="www.narinocultura.uk"/>
-                <data android:host="narinocultura.up.railway.app"/>
                 <data android:pathPrefix="/payment/pending/"/>
                 <data android:pathPrefix="/piloto/"/>
             </intent-filter>
