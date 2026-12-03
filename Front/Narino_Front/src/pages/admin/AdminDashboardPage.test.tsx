@@ -9,6 +9,8 @@ import {
   type AdminTransaction,
 } from '@/api/admin.api'
 import type { Event } from '@/api/events.api'
+import { getAuctions } from '@/api/auctions.api'
+import type { Auction } from '@/types'
 import AdminDashboardPage from '@/pages/admin/AdminDashboardPage'
 import { renderWithProviders } from '@/test/render'
 import { getButton } from '@/test/queries'
@@ -20,6 +22,9 @@ vi.mock('@/api/admin.api', () => ({
   getAdminTransactions: vi.fn(),
 }))
 
+vi.mock('@/api/auctions.api', () => ({ getAuctions: vi.fn() }))
+
+const mockedAuctions = vi.mocked(getAuctions)
 const mockedMetrics = vi.mocked(getAdminMetrics)
 const mockedArtworks = vi.mocked(getPendingArtworks)
 const mockedEvents = vi.mocked(getPendingEvents)
@@ -41,6 +46,9 @@ function ev(i: number): Event {
   }
 }
 const art = (i: number) => ({ id: `p${i}`, title: `Obra ${i}`, artist_slug: `artista-${i}`, price: '50000', created_at: '' })
+
+const subasta = (i: number, extra: Partial<Auction> = {}) =>
+  ({ id: `s${i}`, artwork_title: `Subasta ${i}`, artist_name: 'Ana', base_price: '200000', ...extra }) as Auction
 
 function tx(overrides: Partial<AdminTransaction>): AdminTransaction {
   return {
@@ -71,9 +79,10 @@ describe('AdminDashboardPage', () => {
     mockedArtworks.mockResolvedValue([art(1)])
     mockedEvents.mockResolvedValue([ev(1)])
     mockedTx.mockResolvedValue([tx({})])
+    mockedAuctions.mockResolvedValue([])
   })
 
-  it('muestra las métricas, enlaces de acceso y estado de la plataforma', async () => {
+  it('muestra las métricas, cada una enlazada a su sección', async () => {
     renderWithProviders(<AdminDashboardPage />)
     expect(await screen.findByText('120')).toBeInTheDocument()
     expect(screen.getByText('45')).toBeInTheDocument()
@@ -84,8 +93,10 @@ describe('AdminDashboardPage', () => {
     expect(screen.getByText('Usuarios totales').closest('a')).toHaveAttribute('href', '/admin/users')
     expect(screen.getByText('Obras publicadas').closest('a')).toHaveAttribute('href', '/admin/artworks')
     expect(screen.getByText('Transacciones').closest('a')).toHaveAttribute('href', '/admin/transactions')
-    expect(screen.getByText('Registro de avisos').closest('a')).toHaveAttribute('href', '/admin/notifications')
-    expect(screen.getAllByText('Operativo')).toHaveLength(3)
+    expect(screen.getByText('Nuevos usuarios (30d)').closest('a')).toHaveAttribute('href', '/admin/users')
+    expect(screen.getByText('Ingresos (30d)').closest('a')).toHaveAttribute('href', '/admin/transactions')
+    // Ya no hay un «Estado de la plataforma» que siempre decía «Operativo» sin consultar nada
+    expect(screen.queryByText('Operativo')).not.toBeInTheDocument()
   })
 
   it('mientras no hay métricas muestra guiones', () => {
@@ -112,10 +123,22 @@ describe('AdminDashboardPage', () => {
     expect(screen.queryByText('Evento 4')).not.toBeInTheDocument()
     expect(screen.getByText('Ver 2 más →')).toHaveAttribute('href', '/admin/events')
     expect(screen.getByText('Ver 1 más →')).toHaveAttribute('href', '/admin/artworks')
-    expect(screen.getByText('artista-1')).toBeInTheDocument()
-    expect(screen.getAllByText(/50\.000/).length).toBeGreaterThan(0)
-    // 5 eventos + 4 obras en el contador general
-    expect(screen.getByText('9', { selector: 'span.rounded-full.bg-oro-fill, span.ml-1' })).toBeInTheDocument()
+    expect(screen.getByText(/artista-1 · \$\s?50\.000/)).toBeInTheDocument()
+    expect(screen.getAllByText(/Concierto · Pasto · 10 may 2026/i)).toHaveLength(3)
+    // Cada cola lleva su contador
+    expect(screen.getByText('5', { selector: 'span.bg-oro-fill' })).toBeInTheDocument()
+    expect(screen.getByText('4', { selector: 'span.bg-oro-fill' })).toBeInTheDocument()
+  })
+
+  it('las subastas por aprobar también están en «Por revisar», venga la lista paginada o no', async () => {
+    mockedAuctions.mockResolvedValue({ count: 2, next: null, previous: null, results: [subasta(1), subasta(2, { artwork_title: undefined, artist_name: undefined })] })
+    renderWithProviders(<AdminDashboardPage />)
+    expect(await screen.findByText('Subasta 1')).toBeInTheDocument()
+    expect(screen.getByText(/Ana · base \$\s?200\.000/)).toBeInTheDocument()
+    expect(screen.getByText('Obra sin título')).toBeInTheDocument()
+    expect(screen.getByText(/— · base/)).toBeInTheDocument()
+    expect(mockedAuctions).toHaveBeenCalledWith({ status: 'PENDIENTE' })
+    expect(screen.getByText('Revisar', { selector: 'a[href="/admin/auctions"]' })).toBeInTheDocument()
   })
 
   it('sin pendientes ni transacciones muestra los textos de vacío', async () => {
@@ -125,6 +148,7 @@ describe('AdminDashboardPage', () => {
     renderWithProviders(<AdminDashboardPage />)
     expect(await screen.findByText('No hay eventos pendientes')).toBeInTheDocument()
     expect(screen.getByText('No hay obras pendientes')).toBeInTheDocument()
+    expect(screen.getByText('No hay subastas pendientes')).toBeInTheDocument()
     expect(screen.getByText('No hay transacciones registradas.')).toBeInTheDocument()
   })
 
@@ -135,10 +159,10 @@ describe('AdminDashboardPage', () => {
     ])
     renderWithProviders(<AdminDashboardPage />)
     expect(await screen.findByText('#AAAAAAAA')).toBeInTheDocument()
-    expect(screen.getByText('Subasta')).toBeInTheDocument()
-    expect(screen.getAllByText('Directa')).toHaveLength(5)
+    expect(screen.getByText(/^Subasta · —$/)).toBeInTheDocument()
+    expect(screen.getAllByText(/^Directa · 1 abr 2026$/)).toHaveLength(5)
     expect(screen.queryByText('#BBBBBBB7')).not.toBeInTheDocument()
-    expect(screen.getAllByText('—').length).toBeGreaterThanOrEqual(2)
+    expect(screen.getAllByText('—').length).toBeGreaterThanOrEqual(1)
     expect(screen.getAllByText(/90\.000/)).toHaveLength(5)
   })
 
@@ -151,6 +175,7 @@ describe('AdminDashboardPage', () => {
     expect(mockedArtworks).toHaveBeenCalledTimes(2)
     expect(mockedEvents).toHaveBeenCalledTimes(2)
     expect(mockedTx).toHaveBeenCalledTimes(2)
+    expect(mockedAuctions).toHaveBeenCalledTimes(2)
   })
 
   it('transacciones recientes: el estado de pago aprobado se muestra como "Aprobado", no crudo', async () => {
@@ -170,5 +195,11 @@ describe('AdminDashboardPage', () => {
     mockedTx.mockResolvedValue([tx({ status: 'PENDIENTE' })])
     renderWithProviders(<AdminDashboardPage />)
     expect(await screen.findByText('Pendiente')).toBeInTheDocument()
+  })
+
+  it('con un estado de pago desconocido lo muestra tal cual', async () => {
+    mockedTx.mockResolvedValue([tx({ status: 'EN_DISPUTA' as AdminTransaction['status'] })])
+    renderWithProviders(<AdminDashboardPage />)
+    expect(await screen.findByText('EN_DISPUTA')).toBeInTheDocument()
   })
 })

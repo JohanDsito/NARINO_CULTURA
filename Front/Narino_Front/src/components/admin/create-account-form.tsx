@@ -46,7 +46,7 @@ export function CreateAccountForm({ pending, serverErrors, onSubmit, onCancel }:
   }
 
   return (
-    <Card className="mb-6">
+    <Card className="mb-6 p-0 md:p-0">
       <form onSubmit={submit} noValidate aria-label="Crear cuenta" className="grid gap-4 sm:grid-cols-2">
         <FormField id="new-first-name" label="Nombre" error={error('first_name')}>
           <Input id="new-first-name" maxLength={LARGO.nombres} value={values.first_name} onChange={(e) => set('first_name')(e.target.value)} />

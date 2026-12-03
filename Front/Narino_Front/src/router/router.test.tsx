@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
-import { RouterProvider, createMemoryRouter } from 'react-router-dom'
+import { Outlet, RouterProvider, createMemoryRouter } from 'react-router-dom'
 
 import { router, routes } from '@/router'
 import { precargarRuta } from '@/router/precarga'
@@ -10,6 +10,15 @@ import type { User } from '@/types'
 
 // Cada página se sustituye por un marcador: aquí se prueba la tabla de rutas (cuál página abre cada URL
 // y quién puede entrar), no las páginas, que tienen sus propias pruebas.
+// El marco del panel deja ver su marcador y, dentro, la sección
+vi.mock('@/pages/admin/AdminLayout', () => ({
+  default: () => (
+    <div>
+      marco:AdminLayout
+      <Outlet />
+    </div>
+  ),
+}))
 vi.mock('@/pages/admin/AdminArtworksPage', () => ({ default: () => <div>pagina:AdminArtworksPage</div> }))
 vi.mock('@/pages/admin/AdminDashboardPage', () => ({ default: () => <div>pagina:AdminDashboardPage</div> }))
 vi.mock('@/pages/admin/AdminEventsPage', () => ({ default: () => <div>pagina:AdminEventsPage</div> }))
@@ -191,6 +200,14 @@ describe('router', () => {
     signIn('admin')
     renderAt('/admin')
     expect(await screen.findByText('pagina:AdminDashboardPage')).toBeInTheDocument()
+  })
+
+  it('cada sección de administración se abre dentro del marco del panel', async () => {
+    signIn('admin')
+    renderAt('/admin/payouts')
+    expect((await screen.findByText('pagina:AdminPayoutsPage')).closest('div')!.parentElement).toHaveTextContent(
+      'marco:AdminLayout',
+    )
   })
 
   it('una URL desconocida abre la página 404', async () => {

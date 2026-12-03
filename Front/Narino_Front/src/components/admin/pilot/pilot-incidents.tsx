@@ -20,7 +20,7 @@ export function PilotIncidents({
   const [nuevo, setNuevo] = useState<Incidente>({ tarea: tareas[0], modulo: 'Cuenta', quepaso: '', severidad: 1 })
 
   return (
-    <Card>
+    <Card className="p-0 md:p-0">
       <CardHeader className="pb-3">
         <CardTitle nivel={2} className="text-lg">Incidentes</CardTitle>
       </CardHeader>

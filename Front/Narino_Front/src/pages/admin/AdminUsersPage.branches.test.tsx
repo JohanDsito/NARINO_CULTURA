@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { act, fireEvent, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { AxiosError, type AxiosResponse } from 'axios'
 
 import { deleteAdminUser, listAdminUsers, updateAdminUser, type AdminUserListItem } from '@/api/admin.api'
@@ -24,6 +24,11 @@ function user(overrides: Partial<AdminUserListItem>): AdminUserListItem {
   } as AdminUserListItem
 }
 
+/** Pulsa un botón del diálogo de confirmación (la fila tiene otro «Eliminar»). */
+async function enDialogo(nombre: string) {
+  fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: nombre }))
+}
+
 const ME = user({ id: 'admin1', email: 'yo@test.com', first_name: 'Yo', last_name: 'Admin', role: 'admin' })
 const ANA = user({})
 
@@ -42,35 +47,37 @@ describe('AdminUsersPage: eliminación, búsqueda y estados', () => {
         data: { detail: 'Hay un pago en curso por una de las obras: no se puede eliminar todavía. Intenta de nuevo en unas horas.', code: 'payment_in_progress' },
       } as AxiosResponse),
     )
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
     renderWithProviders(<AdminUsersPage />)
     await screen.findByText('Ana Mora')
     fireEvent.click(getButton(/Eliminar/))
+    await enDialogo('Eliminar')
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Hay un pago en curso por una de las obras: no se puede eliminar todavía. Intenta de nuevo en unas horas.'))
     expect(toast.success).not.toHaveBeenCalled()
   })
 
-  it('eliminar pide confirmación; cancelado no borra, aceptado borra y avisa', async () => {
+  it('eliminar pide confirmación en el diálogo; cancelado no borra, aceptado borra y avisa', async () => {
     mockedDelete.mockResolvedValueOnce(undefined)
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
     renderWithProviders(<AdminUsersPage />)
     await screen.findByText('Ana Mora')
     const deleteButton = getButton(/Eliminar/)
     fireEvent.click(deleteButton)
-    expect(confirm).toHaveBeenCalled()
+    const dialogo = await screen.findByRole('alertdialog', { name: 'Eliminar usuario' })
+    expect(dialogo).toHaveTextContent('¿Eliminar permanentemente a Ana Mora (ana@test.com)?')
+    await enDialogo('Cancelar')
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
     expect(mockedDelete).not.toHaveBeenCalled()
 
-    confirm.mockReturnValue(true)
     fireEvent.click(deleteButton)
+    await enDialogo('Eliminar')
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Usuario eliminado.'))
     expect(mockedDelete.mock.calls[0][0]).toBe('u2')
   })
 
   it('si el servidor no deja eliminar muestra su mensaje', async () => {
     mockedDelete.mockRejectedValue(new Error('El usuario tiene ventas'))
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
     renderWithProviders(<AdminUsersPage />)
     fireEvent.click(await findButton(/Eliminar/))
+    await enDialogo('Eliminar')
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('El usuario tiene ventas'))
   })
 

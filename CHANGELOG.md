@@ -19,6 +19,20 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
   - La consola «Monitoreo del piloto» de la web crea la sesión de cada participante y da el código de ingreso. Muestra en vivo el estado, el tiempo, las ayudas, los errores y el resultado de cada tarea. El observador solo agrega notas e incidentes y envía a la hoja de Google con el mismo formato de siempre.
   - El backend guarda el código del participante, el perfil, las horas y los conteos, sin nombre ni documento. Las sesiones se borran desde la consola. El consentimiento del cuestionario ahora dice que la plataforma registra cada tarea.
 
+### Cambiado
+
+- **Panel de administración: menú siempre a la vista y secciones ordenadas.**
+  - Todas las secciones comparten un marco con el menú: una columna a la izquierda en el computador y una franja deslizable bajo la barra en el celular. Antes, para cambiar de sección había que volver al resumen.
+  - El menú agrupa las secciones (General, Moderación, Dinero, Seguimiento). Obras, Eventos y Subastas muestran cuántas esperan revisión.
+  - Cada sección usa el mismo encabezado y el mismo ancho. Antes, el título quedaba muy abajo, con un espacio vacío arriba, y no se alineaba con el contenido.
+  - Resumen: cifras compactas, en dos columnas en el celular, y todas llevan a su sección. «Por revisar» junta obras, eventos y subastas. Las transacciones recientes caben en el celular. Se quitó «Estado de la plataforma», que siempre decía «Operativo» sin consultar nada.
+  - Usuarios: en el celular cada persona es una tarjeta con su rol, su estado y sus acciones. Antes, la tabla escondía esas columnas. La columna «Email» ahora se llama «Correo».
+  - Eventos: pestañas Por aprobar, Publicados y Calendario. El calendario ya no repite el título «Agenda cultural / Eventos».
+  - Subastas: además de la cola de aprobación, se pueden ver las que están en curso, finalizadas o canceladas, con el precio, las pujas y el enlace a la sala.
+  - Obras: al rechazar una obra se escribe el motivo que le llega al artista. Antes siempre era «No cumple los requisitos».
+  - Rechazar o eliminar usuarios, obras, eventos y subastas se confirma en el diálogo de la plataforma, no en el aviso del navegador.
+  - Transacciones y Registro de avisos se ven como tarjetas en el celular. Los filtros de Pagos a artistas se deslizan de lado en vez de partirse en dos renglones.
+
 ### Correcciones
 
 - **Los correos y las páginas de la cuenta tienen la identidad de la web.**
