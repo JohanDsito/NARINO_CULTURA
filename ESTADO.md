@@ -150,6 +150,11 @@ Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
   - Producción en 1.13.0 desde las 15:35, con `music` en las recomendaciones.
   - **Back-merge #531** para V (check viejo de Railway).
   - Sigue V-0034 (1.13.1): #532 y #533 abiertos; la 2b y la 3, en curso.
+- 2026-12-03, **1.13.1 en producción (V-0034).**
+  - Etiqueta `v1.13.1` y Release con el APK (código 24).
+  - A las 22:18Z la API responde 1.13.1, `/health/` está ok (base de datos y caché) y los dos `filter-options`
+    (artistas y músicos) dan 200. La web y `assetlinks.json` también dan 200.
+  - **Back-merge #538** para V: todos los checks pasan salvo el viejo de Railway `considerate-enchantment`.
 - 2026-12-03, **release PR #530 (`release/1.13.0` → `main`)**, con #527 (música recomendada en el back), #528
   (Artistas | Músicos y Tienda | Subastas) y #529 (la música en el inicio, `25149789`), más las capturas de V-0033.
   - La fusiona V, según la fecha del piloto.

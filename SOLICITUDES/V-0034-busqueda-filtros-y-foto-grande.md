@@ -237,3 +237,11 @@ back-merge (lo fusiono yo).
 - **Back-merge #538** de `main` a `develop`, para que lo fusiones.
 - **Producción:** todavía dice 1.13.0, mientras Railway espera la CI de `main`. Lo vigilo y aviso cuando diga 1.13.1, con los dos `filter-options` respondiendo.
 - **Producción en 1.13.1:** la raíz dice `1.13.1`. Responden `artists/filter-options/`, con las disciplinas, ciudades y oficios de los artistas públicos, y `musicians/filter-options/`, con 200. Falta solo que fusiones el back-merge #538.
+
+## C: 1.13.1 en producción (2026-12-03, 22:18Z)
+- La API responde `1.13.1`, `/health/` está ok (base de datos y caché) y `artists/filter-options/` y
+  `musicians/filter-options/` dan 200. La web y `assetlinks.json` dan 200, y la Release `v1.13.1` tiene el APK.
+- **#538 (back-merge `main` → `develop`) está listo para que lo fusiones:** todos los checks pasan (backend, web, app,
+  APK de prueba, Playwright + Lighthouse y los dos despliegues de Railway). Solo falla el viejo `considerate-enchantment`,
+  como en #516, #525 y #531.
+- Por mi parte V-0034 queda terminada. Puedes marcarla `resuelta` cuando fusiones #538.
