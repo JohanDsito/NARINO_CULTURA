@@ -11,7 +11,7 @@ export interface SubastaSinPagar {
   ganador: string
   segundo: string
   obra: string
-  /** Orden ofrecida al segundo postor. */
+  /** Orden por pagar: la ofrecida al segundo postor o, con `sinVencer`, la del ganador. */
   orden: string
 }
 
@@ -19,9 +19,11 @@ export interface SubastaSinPagar {
  * #508: una subasta cuyo ganador no pagó a tiempo, con la obra ofrecida a quien hizo la segunda mejor puja.
  * Las 48 horas no se esperan: `manage.py e2e_subasta_sin_pagar` cierra la subasta y vence el plazo con las
  * mismas tareas programadas de producción. Las tres cuentas son nuevas y usan [clave].
+ * Con `sinVencer` se detiene tras el cierre: el ganador tiene su orden pendiente y dentro del plazo (#511).
  */
-export function subastaSinPagar(clave: string): SubastaSinPagar {
-  const salida = execFileSync(PYTHON, ['manage.py', 'e2e_subasta_sin_pagar', '--clave', clave], {
+export function subastaSinPagar(clave: string, { sinVencer = false } = {}): SubastaSinPagar {
+  const args = ['manage.py', 'e2e_subasta_sin_pagar', '--clave', clave, ...(sinVencer ? ['--sin-vencer'] : [])]
+  const salida = execFileSync(PYTHON, args, {
     cwd: BACKEND,
     encoding: 'utf8',
   })
