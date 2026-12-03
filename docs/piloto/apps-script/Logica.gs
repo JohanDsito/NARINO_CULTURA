@@ -33,7 +33,8 @@ var CONSENTIMIENTO =
   'desarrollan el trabajo de grado «Nariño Cultura: plataforma integral para la gestión, difusión y ' +
   'comercialización del ecosistema artístico de Nariño». Entiendo que mi participación consiste en usar la ' +
   'aplicación mientras soy observado(a) y responder un cuestionario; que es voluntaria; que puedo retirarme en ' +
-  'cualquier momento sin dar razones; que no se graba audio, video ni pantalla; y que la información se usa ' +
+  'cualquier momento sin dar razones; que no se graba audio, video ni pantalla; que la plataforma registra, con ' +
+  'mi código y la cuenta de prueba, el tiempo, las ayudas y los errores de cada tarea; y que la información se usa ' +
   'únicamente con fines académicos y se guarda con un código, no con mi nombre. Autorizo el tratamiento de mis ' +
   'datos personales conforme a la Ley 1581 de 2012 y sé que puedo conocerlos, rectificarlos, pedir su supresión o ' +
   'revocar esta autorización escribiendo a los estudiantes.';
