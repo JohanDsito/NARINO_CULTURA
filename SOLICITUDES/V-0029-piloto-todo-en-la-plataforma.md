@@ -4,11 +4,14 @@ tipo: tomar-tarea
 estado: abierta
 prioridad: alta
 para: C
-referencias: "apps/pilot/models.py (PilotSession.join_code, observer); services/pilot_guide_service.py (TAREAS); Front/Narino_Front/src/components/admin/pilot/pilot-new-session-form.tsx; components/pilot/pilot-join.tsx; narino_mobile (modo piloto); docs/piloto/ (README, Protocolo, Formato_participante, apps-script/); users.User (website_url…youtube_url, show_public_contact); artists.PayoutAccount"
+referencias: "apps/pilot/models.py (PilotSession.join_code, observer); services/pilot_guide_service.py (TAREAS); Front/Narino_Front/src/components/admin/pilot/pilot-new-session-form.tsx; components/pilot/pilot-join.tsx; narino_mobile (modo piloto); docs/piloto/ (README, Protocolo, Formato_participante, apps-script/)"
 fecha: 2026-12-03
 ---
 
-# Prueba piloto 100 % dentro de la plataforma: T8 y T9, ingreso sin código, observador automático y cuestionario propio
+# Prueba piloto 100 % dentro de la plataforma: ingreso sin código, observador automático y cuestionario propio
+
+> **Cambio de Valery (2026-12-03): T8 y T9 quedan FUERA del piloto.** Las tareas siguen siendo T1 a T7 de la Tabla 38,
+> sin bloque «Datos de la cuenta» ni datos de pago de prueba. Abajo ya está quitado; ajusta tu plan.
 
 Va **después de la release 1.11.0 (#514)** y en paralelo con V-0026 si te alcanza. Sale en la **1.12.0**. Rama
 `feature/piloto-en-la-plataforma` desde `develop` (o varias, back/web/app), con su issue.
@@ -21,23 +24,7 @@ Lo pide Valery. Hoy el piloto depende de tres cosas que le estorban:
 Ella conduce todas las sesiones («lo haré yo, Valery Rosero»). Quiere que todo pase en la plataforma y que al final salga
 un PDF listo.
 
-## 1. Tareas nuevas T8 y T9 (bloque aparte de T1 a T7)
-
-Agregarlas a `TAREAS`. Van en un bloque propio, **«Datos de la cuenta»**, después de las de su perfil. La consola y el
-reporte las muestran separadas, para que las cifras de T1 a T7 no cambien de definición.
-
-| Id | Nombre | Instrucción (nombra el objetivo, no los botones) | Máx. | Perfiles | Criterio de detección |
-|---|---|---|---|---|---|
-| T8 | Agregar sus redes y publicarlas | «Agregue a su cuenta al menos una de sus redes o su página web y déjelas visibles para el público.» | 120 s | Todos | Desde el inicio de la tarea: la cuenta del participante tiene al menos un enlace (`website_url`, `instagram_url`, `facebook_url`, `tiktok_url`, `youtube_url`) **y** `show_public_contact = True` |
-| T9 | Registrar sus datos de pago | «Registre los datos de pago de prueba que le entregan, para recibir el dinero de sus ventas.» | 180 s | Creador, Más de uno | Existe un `PayoutAccount` del perfil de artista del participante, creado o actualizado después del inicio de la tarea |
-
-- **T9 se hace con datos de prueba, nunca con los reales:** titular, documento y cuenta ficticios que entrega la
-  consola (un botón «Ver datos de prueba» en la sesión). Son datos financieros (Ley 1581). El protocolo lo dice.
-- La detección es igual a la de las demás: la hace el servidor en `refresh`, con S/A/N, ayudas y errores. Hay que
-  probarla en web y en la app.
-- Al terminar el piloto, la consola ofrece **«Borrar datos de pago de prueba»** de las cuentas del piloto.
-
-## 2. Ingreso sin código manual
+## 1. Ingreso sin código manual
 
 - Al crear la sesión, la consola muestra un **QR** y un **enlace** de un solo uso:
   `https://narinocultura.uk/piloto/<token>`, con un token largo, no el código de 6 letras.
@@ -50,7 +37,7 @@ reporte las muestran separadas, para que las cifras de T1 a T7 no cambien de def
 - En la consola, un botón **«Copiar enlace»** para mandarlo por WhatsApp si la sesión es en el computador del
   participante.
 
-## 3. Observador automático
+## 2. Observador automático
 
 - Quitar el campo de texto «Observador» del formulario. `observer` (o mejor `created_by`) se toma del administrador con
   sesión iniciada, y en la consola y el PDF sale su **nombre completo** («Valery Rosero»).
@@ -58,7 +45,7 @@ reporte las muestran separadas, para que las cifras de T1 a T7 no cambien de def
   - perfil y cliente;
   - el código P01, P02… **se asigna solo**, con el siguiente libre.
 
-## 4. Las respuestas del participante, dentro de la plataforma (adiós Google)
+## 3. Las respuestas del participante, dentro de la plataforma (adiós Google)
 
 Después de las tareas, la misma franja del modo piloto lleva al participante por un **cuestionario propio**. Tiene las
 mismas preguntas y el mismo orden que el Google Form y el `Formato_participante.docx`; no se cambia ninguna redacción:
@@ -83,12 +70,11 @@ Modelo nuevo (por ejemplo `PilotResponse`, uno por sesión).
 - se borran con un botón **«Borrar datos personales del piloto»** cuando termine el estudio. Las cifras anónimas por
   código (P01…) se quedan para el documento.
 
-## 5. PDF del participante y reporte, generados por la plataforma
+## 4. PDF del participante y reporte, generados por la plataforma
 
 - **PDF por participante:**
   - se genera al cerrar la sesión y se descarga desde la consola;
-  - lleva el consentimiento con la firma, el perfil y el resultado de cada tarea (S/A/N, tiempo, ayudas, errores; T8 y
-    T9 en su bloque);
+  - lleva el consentimiento con la firma, el perfil y el resultado de cada tarea (S/A/N, tiempo, ayudas, errores);
   - además, la comparativa, el SUS con su puntaje, la utilidad, las notas e incidentes del observador y el nombre del
     observador;
   - el mismo contenido del `Formato_participante.docx`.
@@ -109,17 +95,16 @@ Modelo nuevo (por ejemplo `PilotResponse`, uno por sesión).
 - **Respuestas que ya estén en la hoja de Google:** si hay alguna, un comando
   `manage.py importar_respuestas_piloto <csv>` las carga en el modelo nuevo por código, para no perderlas.
 
-## 6. Documentación
+## 5. Documentación
 
 - Actualizar `docs/piloto/README.md`, el protocolo y el formato:
-  - T8 y T9;
   - el QR;
   - sin observador a mano;
   - el cuestionario en la plataforma;
   - el PDF.
 - **Capturas** (seed_demo, correos difuminados) de:
   - la consola con el QR;
-  - la franja con T8 y T9;
+  - la franja de tareas;
   - el consentimiento con la firma;
   - el PDF generado.
 
@@ -128,9 +113,9 @@ Modelo nuevo (por ejemplo `PilotResponse`, uno por sesión).
 ## Criterios de aceptación
 
 - Ensayo de una sesión completa en producción de prueba o en local con la app y con la web:
-  - QR → tareas T1…T9 según el perfil → cuestionario → PDF;
+  - QR → tareas T1…T7 según el perfil → cuestionario → PDF;
   - sin escribir ningún código y sin Google.
-- Tests de back (detección de T8 y T9, token del QR, SUS, permisos y borrado de datos personales), de web y de app.
+- Tests de back (token del QR, SUS, permisos y borrado de datos personales), de web y de app.
   Cobertura del back al 100 %, como siempre, y CI en verde.
 - En el PR, la lista de cambios del modelo, con su migración, y capturas.
 - Avisar en `ESTADO.md` cuando esté para revisar. La release la fusiono yo después de revisarla.
@@ -148,3 +133,8 @@ La tomo mientras revisas #514. Sale en la 1.12.0, en PR por partes desde `develo
 4. **Docs y capturas:** README, protocolo y formato.
 
 Las preguntas salen palabra por palabra del Form actual (`docs/piloto/apps-script`: `PREGUNTAS`, `CONSENTIMIENTO`, `ITEMS_SUS`) y del `Formato_participante.docx`. Donde no coincidan con tu lista (el Form pide municipio y uso de apps, no edad por rango), manda el formato y te lo señalo en el PR.
+
+## V: cambio de alcance (2026-12-03)
+Valery decidió que **T8 y T9 quedan fuera del piloto**. De tu plan, en el punto 1 se cae «T8 y T9 en el bloque “Datos de
+la cuenta”… datos de pago de prueba (ver y borrar)», y en el punto 2, «Ver datos de prueba». `TAREAS` no se toca: siguen
+T1 a T7. Lo demás queda igual. Sobre la pregunta: de acuerdo, **manda el formato** (municipio y uso de apps, como el Form).
