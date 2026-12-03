@@ -1,20 +1,27 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { CheckCircle, XCircle, Eye, Trash2, Layers } from 'lucide-react'
+import { CheckCircle, XCircle, Eye, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
-import {
-  deleteAdminArtwork,
-  getAllArtworks,
-  getPendingArtworks,
-  moderateArtwork,
-  type PendingArtwork,
-} from '@/api/admin.api'
+import { deleteAdminArtwork, getAllArtworks, moderateArtwork, type PendingArtwork } from '@/api/admin.api'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { PageShell } from '@/components/layout/page-shell'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { AdminPageHeader } from '@/components/admin/admin-page-header'
+import { FiltroSegmentado } from '@/components/admin/filtro-segmentado'
+import { obrasPendientes } from '@/components/admin/pendientes'
 import type { Artwork } from '@/types'
 import { artworkStatus } from '@/constants/labels'
 import { getServerDetail } from '@/utils/apiError'
+
+// Las pendientes vienen de una vista resumida (sin imagen, categoría ni estado)
+type Obra = Artwork | PendingArtwork
+
+/** Lo que el administrador está por confirmar: rechazar (con el motivo que le llega al artista) o eliminar. */
+type Accion = { tipo: 'rechazar'; obra: Obra } | { tipo: 'eliminar'; obra: Obra }
+
+const MOTIVO_POR_DEFECTO = 'No cumple los requisitos'
 
 function ArtworkRow({
   artwork,
@@ -22,78 +29,73 @@ function ArtworkRow({
   onApprove,
   onReject,
   isPending,
-  showModerate,
 }: {
-  // Las pendientes vienen de una vista resumida (sin imagen, categoría ni estado)
-  artwork: Artwork | PendingArtwork
-  onDelete: (id: string, title: string) => void
-  onApprove?: (id: string) => void
-  onReject?: (id: string) => void
+  artwork: Obra
+  onDelete: (artwork: Obra) => void
+  onApprove?: (artwork: Obra) => void
+  onReject?: (artwork: Obra) => void
   isPending: boolean
-  showModerate: boolean
 }) {
   const full = 'status' in artwork ? artwork : null
   const mainImage = full ? full.main_image_url || full.images?.[0]?.image_url || '' : ''
   const status = full?.status ?? 'INACTIVA'
   return (
-    <div className="flex items-center gap-4 rounded-card border border-border bg-bg-card p-4">
-      {mainImage && (
-        <img src={mainImage} alt={artwork.title} className="w-16 h-16 rounded-md object-cover flex-none" />
-      )}
-      <div className="flex-1 min-w-0">
-        <p className="font-body font-semibold text-text-primary text-sm">{artwork.title}</p>
-        {full?.category_detail && (
-          <p className="font-body text-text-muted text-[12px]">{full.category_detail.name}</p>
+    <li className="flex flex-col gap-4 rounded-card border border-border bg-bg-card p-4 sm:flex-row sm:items-center">
+      <div className="flex min-w-0 flex-1 items-center gap-4">
+        {mainImage && (
+          <img src={mainImage} alt={artwork.title} className="h-16 w-16 flex-none rounded-md object-cover" />
         )}
-        {!full && 'artist_slug' in artwork && (
-          <p className="font-body text-text-muted text-[12px]">{artwork.artist_slug}</p>
-        )}
-        <Badge variant={artworkStatus(status).variant} className="mt-1 text-[10px]">
-          {artworkStatus(status).label}
-        </Badge>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold text-text-primary">{artwork.title}</p>
+          {full?.category_detail && <p className="text-[12px] text-text-muted">{full.category_detail.name}</p>}
+          {!full && 'artist_slug' in artwork && <p className="text-[12px] text-text-muted">{artwork.artist_slug}</p>}
+          <Badge variant={artworkStatus(status).variant} className="mt-1 text-[10px]">
+            {artworkStatus(status).label}
+          </Badge>
+        </div>
       </div>
-      <div className="flex gap-2 flex-none flex-wrap">
-        <Button
-          variant="secondary"
-          className="gap-1.5 text-[13px] px-3 py-1.5"
-          onClick={() => window.open(`/artworks/${artwork.id}`, '_blank', 'noopener')}
-        >
-          <Eye size={14} />
-          Ver
+      <div className="flex flex-none flex-wrap gap-2">
+        <Button asChild variant="outline" size="sm" className="gap-1.5">
+          <a href={`/artworks/${artwork.id}`} target="_blank" rel="noopener noreferrer">
+            <Eye size={14} aria-hidden />
+            Ver
+          </a>
         </Button>
-        {showModerate && onApprove && (
+        {onApprove && (
           <Button
-            variant="primary"
-            className="gap-1.5 text-[13px] px-3 py-1.5 bg-selva hover:bg-selva/90"
+            size="sm"
+            className="gap-1.5 bg-verde-fill text-on-verde hover:bg-verde-fill/90"
             disabled={isPending}
-            onClick={() => onApprove(artwork.id)}
+            onClick={() => onApprove(artwork)}
           >
-            <CheckCircle size={14} />
+            <CheckCircle size={14} aria-hidden />
             Aprobar
           </Button>
         )}
-        {showModerate && onReject && (
+        {onReject && (
           <Button
-            variant="secondary"
-            className="gap-1.5 text-[13px] px-3 py-1.5 text-error border-error/30 hover:bg-error/5"
+            variant="outline"
+            size="sm"
+            className="gap-1.5 border-error/40 text-error hover:bg-error/10"
             disabled={isPending}
-            onClick={() => onReject(artwork.id)}
+            onClick={() => onReject(artwork)}
           >
-            <XCircle size={14} />
+            <XCircle size={14} aria-hidden />
             Rechazar
           </Button>
         )}
         <Button
-          variant="secondary"
-          className="gap-1.5 text-[13px] px-3 py-1.5 text-error border-error/30 hover:bg-error/5"
+          variant="ghost"
+          size="sm"
+          className="gap-1.5 text-error hover:bg-error/10 hover:text-error"
           disabled={isPending}
-          onClick={() => onDelete(artwork.id, artwork.title)}
+          onClick={() => onDelete(artwork)}
         >
-          <Trash2 size={14} />
+          <Trash2 size={14} aria-hidden />
           Eliminar
         </Button>
       </div>
-    </div>
+    </li>
   )
 }
 
@@ -102,12 +104,10 @@ type Tab = 'pending' | 'all'
 export default function AdminArtworksPage() {
   const queryClient = useQueryClient()
   const [tab, setTab] = useState<Tab>('pending')
+  const [accion, setAccion] = useState<Accion | null>(null)
+  const [motivo, setMotivo] = useState(MOTIVO_POR_DEFECTO)
 
-  const { data: pendingArtworks = [], isLoading: isLoadingPending } = useQuery({
-    queryKey: ['admin-pending-artworks'],
-    queryFn: () => getPendingArtworks(),
-    staleTime: 60 * 1000,
-  })
+  const { data: pendingArtworks = [], isLoading: isLoadingPending } = useQuery(obrasPendientes)
 
   const { data: allArtworks = [], isLoading: isLoadingAll } = useQuery({
     queryKey: ['admin-all-artworks'],
@@ -115,44 +115,53 @@ export default function AdminArtworksPage() {
     staleTime: 60 * 1000,
   })
 
+  const refrescar = async () => {
+    await queryClient.invalidateQueries({ queryKey: ['admin-pending-artworks'] })
+    await queryClient.invalidateQueries({ queryKey: ['admin-all-artworks'] })
+    await queryClient.invalidateQueries({ queryKey: ['admin-metrics'] })
+  }
+
   const deleteMutation = useMutation({
     mutationFn: deleteAdminArtwork,
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['admin-pending-artworks'] })
-      await queryClient.invalidateQueries({ queryKey: ['admin-all-artworks'] })
-      await queryClient.invalidateQueries({ queryKey: ['admin-metrics'] })
+      await refrescar()
       toast.success('Obra eliminada.')
     },
     // 409 payment_in_progress: la obra se está pagando; el servidor explica que hay que reintentar en unas horas
     onError: (error) => toast.error(getServerDetail(error) ?? 'No se pudo eliminar la obra.'),
+    onSettled: () => setAccion(null),
   })
-
-  const handleDelete = (id: string, title: string) => {
-    if (!window.confirm(`¿Eliminar permanentemente "${title}"? Esta acción no se puede deshacer.`))
-      return
-    deleteMutation.mutate(id)
-  }
 
   const moderateMutation = useMutation({
     mutationFn: ({ id, status, reason }: { id: string; status: 'DISPONIBLE' | 'INACTIVA'; reason?: string }) =>
       moderateArtwork(id, { status, reason }),
-    onSuccess: (_, { status }) => {
-      toast.success(status === 'DISPONIBLE' ? 'Obra aprobada' : 'Obra rechazada')
-      void queryClient.invalidateQueries({ queryKey: ['admin-pending-artworks'] })
-      void queryClient.invalidateQueries({ queryKey: ['admin-all-artworks'] })
+    onSuccess: async (_, { status }) => {
+      toast.success(status === 'DISPONIBLE' ? 'Obra aprobada' : 'Obra rechazada; le avisamos al artista con el motivo.')
+      await refrescar()
     },
     onError: () => toast.error('No se pudo procesar la acción'),
+    onSettled: () => setAccion(null),
   })
 
   const isActionPending = moderateMutation.isPending || deleteMutation.isPending
 
-  const artworks: (Artwork | PendingArtwork)[] = tab === 'pending' ? pendingArtworks : allArtworks
+  const artworks: Obra[] = tab === 'pending' ? pendingArtworks : allArtworks
   const isLoading = tab === 'pending' ? isLoadingPending : isLoadingAll
 
+  const pedirRechazo = (obra: Obra) => {
+    setMotivo(MOTIVO_POR_DEFECTO)
+    setAccion({ tipo: 'rechazar', obra })
+  }
+
+  const confirmar = (a: Accion) => {
+    if (a.tipo === 'eliminar') deleteMutation.mutate(a.obra.id)
+    else moderateMutation.mutate({ id: a.obra.id, status: 'INACTIVA', reason: motivo.trim() })
+  }
+
   return (
-    <div className="min-h-screen pt-16">
-      <PageShell
-        title="Gestión de Obras"
+    <>
+      <AdminPageHeader
+        title="Obras"
         subtitle={
           tab === 'pending'
             ? `${pendingArtworks.length} obra${pendingArtworks.length === 1 ? '' : 's'} pendiente${pendingArtworks.length === 1 ? '' : 's'} de revisión`
@@ -160,66 +169,83 @@ export default function AdminArtworksPage() {
         }
       />
 
-      <div className="mx-auto max-w-5xl px-6 py-8 space-y-6">
-        {/* Tabs */}
-        <div className="flex gap-2 border-b border-border">
-          <button
-            className={`pb-2 px-3 text-sm font-medium transition-colors border-b-2 -mb-px ${
-              tab === 'pending'
-                ? 'border-tierra text-tierra'
-                : 'border-transparent text-text-muted hover:text-text-primary'
-            }`}
-            onClick={() => setTab('pending')}
-          >
-            Pendientes de moderación
-            {pendingArtworks.length > 0 && (
-              <span className="ml-2 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-oro-fill px-1 text-[10px] font-bold text-on-oro">
-                {pendingArtworks.length}
-              </span>
-            )}
-          </button>
-          <button
-            className={`pb-2 px-3 text-sm font-medium transition-colors border-b-2 -mb-px flex items-center gap-1.5 ${
-              tab === 'all'
-                ? 'border-tierra text-tierra'
-                : 'border-transparent text-text-muted hover:text-text-primary'
-            }`}
-            onClick={() => setTab('all')}
-          >
-            <Layers size={13} />
-            Todas las obras
-          </button>
-        </div>
+      <FiltroSegmentado
+        etiqueta="Lista"
+        className="mb-5"
+        valor={tab}
+        onChange={setTab}
+        opciones={[
+          { valor: 'pending', etiqueta: 'Pendientes de moderación', cuenta: pendingArtworks.length },
+          { valor: 'all', etiqueta: 'Todas las obras' },
+        ]}
+      />
 
-        {isLoading ? (
-          <div className="space-y-4">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <div key={i} className="rounded-card border border-border bg-bg-card animate-pulse h-24" />
-            ))}
-          </div>
-        ) : artworks.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 py-24 text-text-muted">
-            <CheckCircle size={40} className="opacity-30" />
-            <p className="font-body text-sm">
-              {tab === 'pending' ? 'No hay obras pendientes de moderación.' : 'No hay obras registradas.'}
+      {isLoading ? (
+        <div className="space-y-4">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="h-24 animate-pulse rounded-card border border-border bg-bg-card" />
+          ))}
+        </div>
+      ) : artworks.length === 0 ? (
+        <div className="flex flex-col items-center gap-3 py-24 text-text-muted">
+          <CheckCircle size={40} className="opacity-30" aria-hidden />
+          <p className="text-sm">
+            {tab === 'pending' ? 'No hay obras pendientes de moderación.' : 'No hay obras registradas.'}
+          </p>
+        </div>
+      ) : (
+        <ul className="space-y-3">
+          {artworks.map((artwork) => (
+            <ArtworkRow
+              key={artwork.id}
+              artwork={artwork}
+              onDelete={(obra) => setAccion({ tipo: 'eliminar', obra })}
+              onApprove={tab === 'pending' ? (obra) => moderateMutation.mutate({ id: obra.id, status: 'DISPONIBLE' }) : undefined}
+              onReject={tab === 'pending' ? pedirRechazo : undefined}
+              isPending={isActionPending}
+            />
+          ))}
+        </ul>
+      )}
+
+      <ConfirmDialog
+        open={accion !== null}
+        title={accion?.tipo === 'rechazar' ? 'Rechazar obra' : 'Eliminar obra'}
+        description={
+          accion && (
+            <p>
+              {accion.tipo === 'rechazar' ? (
+                <>
+                  La obra <strong>{accion.obra.title}</strong> no se publicará. Al artista le llega este motivo:
+                </>
+              ) : (
+                <>
+                  ¿Eliminar permanentemente <strong>{accion.obra.title}</strong>? Esta acción no se puede deshacer.
+                </>
+              )}
             </p>
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {artworks.map((artwork) => (
-              <ArtworkRow
-                key={artwork.id}
-                artwork={artwork}
-                onDelete={handleDelete}
-                onApprove={tab === 'pending' ? (id) => moderateMutation.mutate({ id, status: 'DISPONIBLE' }) : undefined}
-                onReject={tab === 'pending' ? (id) => moderateMutation.mutate({ id, status: 'INACTIVA', reason: 'No cumple los requisitos' }) : undefined}
-                isPending={isActionPending}
-                showModerate={tab === 'pending'}
-              />
-            ))}
+          )
+        }
+        confirmLabel={isActionPending ? 'Guardando…' : accion?.tipo === 'rechazar' ? 'Rechazar' : 'Eliminar'}
+        tone="danger"
+        isPending={isActionPending}
+        confirmDisabled={accion?.tipo === 'rechazar' && !motivo.trim()}
+        onConfirm={() => confirmar(accion!)}
+        onCancel={() => setAccion(null)}
+      >
+        {accion?.tipo === 'rechazar' && (
+          <div className="space-y-1.5">
+            <Label htmlFor="motivo-rechazo">Motivo del rechazo</Label>
+            <Textarea
+              id="motivo-rechazo"
+              rows={3}
+              maxLength={500}
+              value={motivo}
+              onChange={(e) => setMotivo(e.target.value)}
+            />
           </div>
         )}
-      </div>
-    </div>
+      </ConfirmDialog>
+    </>
   )
 }

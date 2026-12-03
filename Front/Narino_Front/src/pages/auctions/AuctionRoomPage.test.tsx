@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { act, fireEvent, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { AxiosError, type AxiosResponse } from 'axios'
 import { toast } from 'sonner'
 
@@ -114,6 +116,26 @@ describe('AuctionRoomPage', () => {
     expect(await screen.findByText('Debes iniciar sesión para hacer una puja.')).toBeInTheDocument()
     expect(getLink('Iniciar sesión')).toHaveAttribute('href', '/login')
     expect(screen.queryByText('Hacer una puja')).not.toBeInTheDocument()
+  })
+
+  it('«Iniciar sesión» lleva al login recordando la sala, para volver a ella al entrar', async () => {
+    useAuthStore.setState({ isAuthenticated: false })
+    function Login() {
+      const { state } = useLocation()
+      return <p>login-desde:{(state as { from: string }).from}</p>
+    }
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <MemoryRouter initialEntries={['/auctions/9']}>
+          <Routes>
+            <Route path="/auctions/:id" element={<AuctionRoomPage />} />
+            <Route path="/login" element={<Login />} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+    fireEvent.click(await screen.findByRole('link', { name: 'Iniciar sesión' }))
+    expect(await screen.findByText('login-desde:/auctions/9')).toBeInTheDocument()
   })
 
   it('el botón Pujar se habilita solo con un monto mayor al actual y registra la puja', async () => {

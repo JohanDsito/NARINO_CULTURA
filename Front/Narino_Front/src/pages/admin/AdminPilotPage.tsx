@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { getPilotSessions } from '@/api/pilot.api'
 import { PilotNewSessionForm } from '@/components/admin/pilot/pilot-new-session-form'
 import { PilotSessionDetail } from '@/components/admin/pilot/pilot-session-detail'
-import { PageShell } from '@/components/layout/page-shell'
+import { AdminPageHeader } from '@/components/admin/admin-page-header'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { resumen, type SesionGuiada } from '@/pilot/guia'
 import { getApiErrorMessage } from '@/utils/apiError'
@@ -39,9 +39,9 @@ export default function AdminPilotPage() {
   }
 
   return (
-    <div className="min-h-screen pt-16">
-      <PageShell title="Monitoreo del piloto" subtitle="Cada participante sigue las tareas en su sesión; la plataforma mide tiempos, ayudas y errores" />
-      <div className="mx-auto flex max-w-5xl flex-col gap-5 px-6 py-8">
+    <>
+      <AdminPageHeader title="Monitoreo del piloto" subtitle="Cada participante sigue las tareas en su sesión; la plataforma mide tiempos, ayudas y errores" />
+      <div className="flex flex-col gap-5">
         <PilotNewSessionForm onCreada={creada} />
 
         <Card>
@@ -82,6 +82,6 @@ export default function AdminPilotPage() {
 
         {actual && <PilotSessionDetail key={actual.id} sesion={actual} recibida={dataUpdatedAt} onBorrada={borrada} />}
       </div>
-    </div>
+    </>
   )
 }
