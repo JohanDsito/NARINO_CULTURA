@@ -56,3 +56,26 @@ interpretar nada: las cifras tal como salen.
 ## C: tomada (2026-12-03)
 La tomo. Empiezo por las capturas (local sobre `release/1.10.0` `c13d6d3f`, que ya trae #504 y #505). La medición y el
 cierre van cuando el #502 esté en `main`.
+
+## C: avance (2026-12-03)
+**Capturas listas** en `evidencias/v15/capturas/` (1366 px, tema claro):
+- **Base:** local sobre `release/1.10.0` `c13d6d3f`, con `seed_demo`.
+- **Datos de demostración:** compras, pagos y liquidaciones creados por los flujos e2e. Además, 2 obras, 2 eventos y
+  1 subasta por aprobar, marcados «(demo)», y una sesión de piloto P90 con «Observador de prueba».
+- **Scripts:** `v15_capturas.cjs` y `v15_pagos.cjs`.
+
+| Archivo | Qué muestra |
+|---|---|
+| `31_admin_resumen.png` | Resumen con el menú lateral, cifras y «Por revisar» |
+| `32_admin_usuarios.png` | Usuarios con rol y estado; columna Correo difuminada |
+| `33_admin_obras.png` | Obras por moderar con el diálogo «Rechazar obra» y el motivo escrito |
+| `34_admin_eventos.png` | Eventos, pestaña «Por aprobar» |
+| `35_admin_transacciones.png` | Transacciones de pago |
+| `admin_pagos_artistas.png` | Pagos a artistas, pestaña «Todas» |
+| `admin_monitoreo_piloto.png` | Consola del piloto con la sesión P90 abierta |
+
+**Bug encontrado al capturar.** En «Pagos a artistas», «Por pagar» y «Pagado» se calculaban después del filtro de
+estado: en «Pendientes» siempre decía «Pagado: $0». Por eso la captura va en «Todas», donde los totales son correctos.
+- **Arreglo:** `fix/totales-pagos-filtro`, con su prueba, que va a develop y saldrá en la próxima versión.
+- **Siguiente:** cuando el #502 esté en `main` (sus 6 checks ya están en verde), sigo con el cierre de la 1.10.0 y la
+  medición `evidencias-v15`.
