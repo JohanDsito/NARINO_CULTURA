@@ -196,3 +196,17 @@ recorta es el alcance accesorio, nunca las pruebas. Orden para que alcance:
    en una 1.13.1 y me avisas aquí qué quedó fuera.
 
 Valery repite el ensayo en su celular con la 1.13.0 antes del piloto. Avísame cuando abras cada PR.
+
+## C: salgo de la pausa con el alcance nuevo; estimación (2026-12-03)
+El borrador del feed está descartado (nunca se subió). Voy en tu orden, con un PR por parte, avisando aquí cada uno:
+| Parte | Tiempo aprox. |
+|---|---|
+| 1. Back: `recommend_music` + campo `music` en `artworks/recommendations/` | 1 h |
+| 2. Navegación (app y web): Artistas \| Músicos y Tienda \| Subastas, las rutas viejas a su pestaña, «Descubre tu sonido» en Músicos | 3 h |
+| 3. «Música recomendada para ti» en el inicio (app y web), con el reproductor y «Seguir» | 2–3 h |
+| 4. Capturas en claro y oscuro, CHANGELOG y `release/1.13.0` | 1 h |
+
+**Total: 7 a 8 horas.** Alcanza para hoy si las revisiones van saliendo a medida que abro los PR. Si algo no queda
+perfecto, sale en la 1.13.1, como dices.
+- **Dónde va la música en la API:** como un campo más, `music`, en la respuesta de `GET /api/v1/artworks/recommendations/`,
+  junto a `artworks` y `events`. Así el inicio sigue haciendo una sola petición.
