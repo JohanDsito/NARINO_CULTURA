@@ -5,6 +5,15 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+## [1.11.0] — 2026-12-03
+
+Perfil, contacto y redes para todos los roles: el menú de la cuenta con la foto en la web, «Editar perfil» en la app
+para quien compra, el gestor y el administrador, y el contacto del organizador en sus eventos, publicado solo con
+permiso. También trae el pago de subastas: recordatorios, la oferta al segundo postor, el reintento de un pago
+rechazado y el bloqueo de pujas a quien no paga. Es versión menor: agrega campos y endpoints sin romper la API. Las
+cuatro migraciones solo agregan campos: el contacto y las redes de la cuenta, el conteo de subastas sin pagar del
+usuario, los recordatorios de la orden y la oferta al segundo postor de la subasta.
+
 ### Nuevo
 
 - **Menú de la cuenta con la foto, en todas las páginas de la web (#512).**
@@ -32,7 +41,6 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 ### Correcciones
 
 - **El teléfono del perfil musical se valida como el de la cuenta (7 a 15 dígitos).**
-
 - **Pagos a artistas: «Por pagar» y «Pagado» ya no dependen de la pestaña.**
   - Los totales se calculaban después de filtrar por estado. En «Pendientes» siempre decía «Pagado: $0», y en «Pagadas», «Por pagar: $0».
   - Ahora son los de todas las liquidaciones (o las del artista elegido), en cualquier pestaña.
