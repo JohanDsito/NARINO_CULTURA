@@ -63,6 +63,14 @@ def _numero(valor) -> str:
     return f"{valor:g}" if isinstance(valor, float) else str(valor)
 
 
+def _poner(hoja, fila, columna, valor) -> None:
+    """Una celda del .xlsx. El texto va siempre como texto: lo que escribe el participante (municipio, comentarios…)
+    no se vuelve una fórmula aunque empiece con «=»."""
+    celda = hoja.cell(row=fila, column=columna, value=valor)
+    if isinstance(valor, str):
+        celda.data_type = "s"
+
+
 class _Formato(FPDF):
     def __init__(self, codigo):
         super().__init__(format="Letter")
@@ -266,7 +274,7 @@ class PilotReports:
                 respuesta.comments if respuesta else "",
             ]
             for columna, valor in enumerate(valores, start=1):
-                registro.cell(row=fila, column=columna, value=valor if valor != "" else None)
+                _poner(registro, fila, columna, valor if valor != "" else None)
 
             t3, t5, t7 = tareas.get("T3"), tareas.get("T5"), tareas.get("T7")
             minutos = [
@@ -283,13 +291,13 @@ class PilotReports:
                 respuesta.photos if respuesta and respuesta.photos else None,
             ]
             for columna, valor in enumerate(comparativos, start=2):
-                comparativa.cell(row=fila_c, column=columna, value=valor)
+                _poner(comparativa, fila_c, columna, valor)
 
             for incidente in session.incidents.all():
                 for columna, valor in enumerate(
                     (session.code, incidente.task, incidente.module, incidente.what, incidente.severity), start=1
                 ):
-                    incidentes.cell(row=fila_incidente, column=columna, value=valor or None)
+                    _poner(incidentes, fila_incidente, columna, valor or None)
                 fila_incidente += 1
 
         salida = io.BytesIO()

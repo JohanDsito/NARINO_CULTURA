@@ -175,6 +175,23 @@ class ResultadosXlsxTests(APITestCase):
         # Las fórmulas del resumen siguen ahí: las calcula Excel al abrirlo
         self.assertTrue(str(libro["Resumen"]["B7"].value).startswith("=IF("))
 
+    def test_lo_que_se_escribe_va_como_texto_aunque_empiece_con_igual(self):
+        sesion = PilotGuide.create(profile="Comprador", client="Web", created_by=None)
+        PilotResponse.objects.create(
+            session=sesion, consented_at=hace(700), answered_at=hace(10), municipality='=HYPERLINK("http://x.co","y")',
+            app_usage="Poco", sus=SUS_OK, useful="No", would_use="No", comments="=1+1",
+        )
+        PilotIncident.objects.create(session=sesion, module="=A1", what="=2*3", severity=2)
+        libro = self.libro()
+        registro, incidentes = libro["Registro"], libro["Incidentes"]
+        for celda, texto in (
+            (registro["D7"], '=HYPERLINK("http://x.co","y")'),
+            (registro["AV7"], "=1+1"),
+            (incidentes["C6"], "=A1"),
+            (incidentes["D6"], "=2*3"),
+        ):
+            self.assertEqual((celda.value, celda.data_type), (texto, "s"), celda.coordinate)
+
     def test_sin_sesiones_sale_la_plantilla_vacia(self):
         libro = self.libro()
         self.assertIsNone(libro["Registro"]["B7"].value)

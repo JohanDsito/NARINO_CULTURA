@@ -176,6 +176,8 @@ class ConsentimientoTests(APITestCase):
         self.assertEqual(r.data["firma"], "Firme en el recuadro.")
         largo = self.firmar(nombre="A" * 151)
         self.assertEqual(largo.data["nombre"], "Use máximo 150 caracteres.")
+        # 1 y 0 no son Sí y No (en Python `1 == True`)
+        self.assertEqual(self.firmar(nombreEnDocumento=1).data["nombreEnDocumento"], "Elija una opción.")
         # Un cuerpo que no es un objeto se trata como vacío
         self.assertEqual(self.client.post(f"{self.url}consent/", [1], format="json").status_code, 400)
         self.assertFalse(PilotResponse.objects.exists())
@@ -247,6 +249,8 @@ class CuestionarioTests(APITestCase):
         self.assertEqual(set(r.data), {"municipio", "usoApps", "minMusico", "sus", "util", "usaria", "utilPorque"})
         self.assertEqual(r.data["minMusico"], "Escriba solo el número de minutos.")
         self.assertEqual(r.data["sus"], "Responda las 10 afirmaciones con un número del 1 al 5.")
+        con_true = self.responder(sus=[True] * 10)
+        self.assertEqual(con_true.data["sus"], "Responda las 10 afirmaciones con un número del 1 al 5.")
         for malo in ("muchos", "NaN", "100000"):
             self.assertEqual(self.responder(minMusico=malo).data["minMusico"], "Escriba solo el número de minutos.")
         self.assertFalse(PilotResponse.objects.get().answered_at)
@@ -341,6 +345,9 @@ class NotasEIncidentesTests(APITestCase):
             f"{self.base}incidents/", {"task": "T99", "module": "m" * 81, "what": "", "severity": 4}, format="json"
         )
         self.assertEqual(set(malo.data), {"task", "module", "what", "severity"})
+        # Un `true` del JSON no es la severidad 1 (en Python `True == 1`)
+        booleano = self.client.post(f"{self.base}incidents/", {"what": "x", "severity": True}, format="json")
+        self.assertEqual(set(booleano.data), {"severity"})
 
         self.assertEqual(self.client.delete(f"{self.base}incidents/{incidente.id}/").status_code, 204)
         self.assertEqual(PilotIncident.objects.count(), 1)

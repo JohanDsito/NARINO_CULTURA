@@ -101,9 +101,15 @@ class PilotAnswerError(ValueError):
         self.errors = errors
 
 
+def _entero(valor) -> bool:
+    """Un número entero del JSON; no un booleano, que en Python también es `int`."""
+    return isinstance(valor, int) and not isinstance(valor, bool)
+
+
 def sus_score(items) -> float | None:
     """Puntaje SUS: ((suma de impares − 5) + (25 − suma de pares)) × 2,5. `None` si falta algún ítem."""
-    if not isinstance(items, list) or len(items) != 10 or any(i not in (1, 2, 3, 4, 5) for i in items):
+    # En Python `True == 1`: un `true` del JSON no es una respuesta de la escala
+    if not isinstance(items, list) or len(items) != 10 or not all(_entero(i) and 1 <= i <= 5 for i in items):
         return None
     impares = sum(r - 1 for r in items[0::2])
     pares = sum(5 - r for r in items[1::2])
@@ -219,7 +225,7 @@ class PilotAnswers:
         if not re.fullmatch(r"[0-9A-Za-z-]{5,20}", documento):
             errores["documento"] = "Escriba el número de documento sin espacios ni puntos (5 a 20 caracteres)."
         en_documento = datos.get("nombreEnDocumento")
-        if en_documento not in (True, False):
+        if not isinstance(en_documento, bool):
             errores["nombreEnDocumento"] = "Elija una opción."
         fotos = _opcion(datos, "fotos", FOTOS, errores)
         firma = _firma_png(datos.get("firma"), errores)

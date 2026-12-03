@@ -219,7 +219,8 @@ class AdminPilotIncidentsAPIView(APIView):
         if len(modulo) > 80:
             errores["module"] = "Usa máximo 80 caracteres."
         severidad = datos.get("severity")
-        if severidad not in (1, 2, 3):
+        # En Python `True == 1`: un `true` del JSON no es la severidad 1
+        if isinstance(severidad, bool) or severidad not in (1, 2, 3):
             errores["severity"] = "La severidad va de 1 a 3."
         if errores:
             raise ValidationError(errores)
