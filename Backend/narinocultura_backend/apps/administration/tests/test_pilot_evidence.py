@@ -1,5 +1,4 @@
-"""Evidencia de la prueba piloto: el criterio de éxito de cada tarea T1 a T7 (Tabla 38) y de T8 y T9 (#515), visto desde
-la base."""
+"""Evidencia de la prueba piloto: el criterio de éxito de cada tarea T1 a T7 (Tabla 38), visto desde la base."""
 from datetime import timedelta
 from decimal import Decimal
 
@@ -7,7 +6,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.utils import timezone
 from rest_framework.test import APITestCase
 
-from apps.artists.models import Follow, PayoutAccount
+from apps.artists.models import Follow
 from apps.artworks.models import Artwork
 from apps.auctions.models import Auction, Bid
 from apps.events.models import Event
@@ -53,19 +52,11 @@ class PilotEvidenceTests(APITestCase):
             start_date=timezone.now(), end_date=timezone.now() + timedelta(hours=2),
             flyer=SimpleUploadedFile("afiche.png", PNG),
         )
-        self.usuario.refresh_from_db()
-        self.usuario.instagram_url = "https://www.instagram.com/ana.barniz"
-        self.usuario.show_public_contact = True
-        self.usuario.save()
-        PayoutAccount.objects.create(
-            artist=self.perfil, holder_name="Participante de prueba", document_type="CC", document_number="1000000001",
-            method="BANCO", bank_name="Banco de prueba", account_type="AHORROS", account_number="000111222333",
-        )
 
     def test_con_todo_hecho_cada_tarea_cumple_su_criterio(self):
         self._todo_completo()
         tareas = self._evidencia(since=self.inicio.isoformat())
-        self.assertEqual({t: v["ok"] for t, v in tareas.items()}, {f"T{i}": True for i in range(1, 10)})
+        self.assertEqual({t: v["ok"] for t, v in tareas.items()}, {f"T{i}": True for i in range(1, 8)})
         self.assertEqual(tareas["T1"]["detail"], "Cuenta verificada y sesión iniciada.")
         self.assertEqual(tareas["T2"]["detail"], "Perfil «Ana Barniz» guardado.")
         self.assertEqual(tareas["T3"]["detail"], "«Volcán» enviada a moderación (Inactiva); usó la mejora con IA.")
@@ -73,16 +64,13 @@ class PilotEvidenceTests(APITestCase):
         self.assertRegex(tareas["T5"]["detail"], r"^Orden [0-9A-F]{8} pagada con CARD\.$")
         self.assertEqual(tareas["T6"]["detail"], "Su puja de $2.000 es la oferta más alta.")
         self.assertEqual(tareas["T7"]["detail"], "«Noche andina» enviado a revisión, con su afiche.")
-        self.assertEqual(tareas["T8"]["detail"], "1 enlace(s) visibles para el público.")
-        self.assertEqual(tareas["T9"]["detail"], "Datos de pago guardados (Cuenta bancaria).")
         self.assertTrue(all(v["at"] for v in tareas.values()))
 
     def test_lo_anterior_al_inicio_de_la_sesion_no_cuenta(self):
         self._todo_completo()
         tareas = self._evidencia(since=(timezone.now() + timedelta(minutes=5)).isoformat())
         # T1 es la cuenta: no depende de la sesión. Lo demás se hizo antes y no cuenta.
-        self.assertEqual({t: v["ok"] for t, v in tareas.items()}, {"T1": True, **{f"T{i}": False for i in range(2, 10)}})
-        self.assertEqual(tareas["T8"]["detail"], "La cuenta no cambió desde el inicio de la tarea.")
+        self.assertEqual({t: v["ok"] for t, v in tareas.items()}, {"T1": True, **{f"T{i}": False for i in range(2, 8)}})
 
     def test_cada_tarea_incompleta_dice_que_falta(self):
         type(self.usuario).objects.filter(pk=self.usuario.pk).update(is_verified=False)
@@ -93,8 +81,6 @@ class PilotEvidenceTests(APITestCase):
         self.assertEqual(tareas["T5"]["detail"], "No creó ninguna orden en la sesión.")
         self.assertEqual(tareas["T6"]["detail"], "No pujó en la sesión.")
         self.assertEqual(tareas["T7"]["detail"], "No creó ningún evento en la sesión.")
-        self.assertEqual(tareas["T8"]["detail"], "La cuenta no tiene redes ni página web.")
-        self.assertEqual(tareas["T9"]["detail"], "No registró datos de pago en la sesión.")
         # El perfil de la fábrica tiene nombre y descripción: T2 sí se cumple
         self.assertTrue(tareas["T2"]["ok"])
 
@@ -114,9 +100,6 @@ class PilotEvidenceTests(APITestCase):
             organizer=self.usuario, title="Sin afiche", event_type=Event.Type.CONCIERTO, is_published=True,
             start_date=timezone.now(), end_date=timezone.now() + timedelta(hours=2),
         )
-        self.usuario.refresh_from_db()
-        self.usuario.website_url = "https://ana.example.com"
-        self.usuario.save()
         tareas = self._evidencia()
         self.assertEqual(tareas["T1"]["detail"], "Verificada, pero todavía no inicia sesión.")
         self.assertEqual(tareas["T2"]["detail"], "El perfil existe, pero falta la descripción o la disciplina.")
@@ -124,7 +107,6 @@ class PilotEvidenceTests(APITestCase):
         self.assertRegex(tareas["T5"]["detail"], r"^Orden [0-9A-F]{8} creada, en estado Pendiente\.$")
         self.assertEqual(tareas["T6"]["detail"], "Pujó $2.000, pero ya no es la oferta más alta.")
         self.assertEqual(tareas["T7"]["detail"], "«Sin afiche» publicado, sin afiche.")
-        self.assertEqual(tareas["T8"]["detail"], "Agregó 1 enlace(s), pero no los dejó visibles.")
         self.assertFalse(any(v["ok"] for t, v in tareas.items()))
 
     def test_pagada_sin_transaccion_aprobada_usa_la_hora_de_la_orden(self):

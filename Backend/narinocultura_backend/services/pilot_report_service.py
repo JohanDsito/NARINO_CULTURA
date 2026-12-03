@@ -4,8 +4,7 @@
 - El PDF de cada participante: el mismo contenido del `Formato_participante.docx`, con la firma que se dibujó en la
   pantalla, así que ya no se firma después.
 - El `.xlsx` de resultados: la plantilla `Resultados_piloto.xlsx` llena con las sesiones. Sus hojas «Calculo» y
-  «Resumen» calculan el SUS, las tareas sin ayuda, la utilidad y las metas con sus propias fórmulas. T8 y T9 van en su
-  hoja, «Datos de la cuenta», para no cambiar la definición de las cifras de T1 a T7.
+  «Resumen» calculan el SUS, las tareas sin ayuda, la utilidad y las metas con sus propias fórmulas.
 
 El `.xlsx` lleva solo el código (P01…), nunca el nombre ni el documento. El PDF sí, porque es el formato firmado de esa
 persona, y solo lo descarga un administrador."""
@@ -20,9 +19,8 @@ from django.conf import settings
 from django.utils import timezone
 from fpdf import FPDF
 from openpyxl import load_workbook
-from openpyxl.styles import Font
 
-from services.pilot_guide_service import BLOQUE_CUENTA, DEF, TAREAS, PilotGuide
+from services.pilot_guide_service import DEF, PilotGuide
 from services.pilot_response_service import (
     COMPARATIVA,
     CONSENTIMIENTO,
@@ -37,7 +35,6 @@ PLANTILLA = Path(__file__).resolve().parent.parent / "apps" / "pilot" / "plantil
 FILA_REGISTRO = 6
 FILA_COMPARATIVA = 4
 TAREAS_REGISTRO = ("T1", "T2", "T3", "T4", "T5", "T6", "T7")
-TAREAS_CUENTA = tuple(d.id for d in TAREAS if d.bloque == BLOQUE_CUENTA)
 
 # Las fuentes del PDF son las estándar (latin-1): lo que no cabe en ellas se escribe con su equivalente
 _EQUIVALENTES = str.maketrans({"…": "...", "—": "-", "–": "-", "•": "-", "“": '"', "”": '"', "‘": "'", "’": "'", "−": "-"})
@@ -157,9 +154,10 @@ class PilotReports:
                 pdf.image(io.BytesIO(bytes(respuesta.signature)), w=70)
                 pdf.set_font("Helvetica", size=10)
 
-        tareas = list(session.tasks.all())
-        for bloque in ("Tareas", BLOQUE_CUENTA):
-            filas = [
+        pdf.titulo("Resultado de cada tarea")
+        pdf.tabla(
+            ("Tarea", "Nombre", "Resultado", "Tiempo (s)", "Ayudas", "Errores", "Notas del observador"),
+            [
                 (
                     t.task,
                     DEF[t.task].nombre,
@@ -169,16 +167,10 @@ class PilotReports:
                     str(t.errors),
                     t.note,
                 )
-                for t in tareas
-                if DEF[t.task].bloque == bloque
-            ]
-            if filas:
-                pdf.titulo(f"Resultado de cada tarea - {bloque}")
-                pdf.tabla(
-                    ("Tarea", "Nombre", "Resultado", "Tiempo (s)", "Ayudas", "Errores", "Notas del observador"),
-                    filas,
-                    (12, 50, 20, 18, 14, 14, 46),
-                )
+                for t in session.tasks.all()
+            ],
+            (12, 50, 20, 18, 14, 14, 46),
+        )
         pdf.parrafo("S = completada sin ayuda; A = completada con ayuda; N = no completada (se anota el tiempo máximo).")
 
         if respuesta is not None and respuesta.answered_at is not None:
@@ -242,14 +234,6 @@ class PilotReports:
                 for celda in hoja[fila][: 48 if hoja is registro else 5]:
                     celda.value = None
 
-        cuenta = libro.create_sheet("Datos de la cuenta", index=libro.sheetnames.index("Registro") + 1)
-        cuenta.append(["Datos de la cuenta (T8 y T9): van aparte para no cambiar las cifras de T1 a T7"])
-        cuenta["A1"].font = Font(bold=True)
-        encabezado = ["Código", "Perfil"]
-        for tarea in TAREAS_CUENTA:
-            encabezado += [f"{tarea} Resultado", f"{tarea} Tiempo (s)", f"{tarea} Errores", f"{tarea} Ayudas"]
-        cuenta.append(encabezado)
-
         fila_incidente = 6
         for session in sorted(sessions, key=lambda s: s.code):
             numero = int(session.code[1:])
@@ -300,11 +284,6 @@ class PilotReports:
             ]
             for columna, valor in enumerate(comparativos, start=2):
                 comparativa.cell(row=fila_c, column=columna, value=valor)
-
-            datos_cuenta = [session.code, session.profile]
-            for tarea_id in TAREAS_CUENTA:
-                datos_cuenta += de_tarea(tarea_id)
-            cuenta.append([v if v != "" else None for v in datos_cuenta])
 
             for incidente in session.incidents.all():
                 for columna, valor in enumerate(

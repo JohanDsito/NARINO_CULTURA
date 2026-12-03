@@ -1,5 +1,5 @@
-"""#515: el piloto completo dentro de la plataforma. T8 y T9, el QR de un solo uso, el observador y el código solos,
-el consentimiento con firma, el cuestionario con el SUS, y los datos personales y de pago de prueba que se borran."""
+"""#515: el piloto completo dentro de la plataforma. El QR de un solo uso, el observador y el código solos, el
+consentimiento con firma, el cuestionario con el SUS, y los datos personales que se borran."""
 
 import base64
 import io
@@ -10,18 +10,16 @@ from django.utils import timezone
 from PIL import Image
 from rest_framework.test import APITestCase
 
-from apps.artists.models import PayoutAccount
-from apps.pilot.models import PilotIncident, PilotResponse, PilotSession, PilotTask
+from apps.pilot.models import PilotIncident, PilotResponse, PilotSession
 from services.pilot_guide_service import PilotGuide
 from services.pilot_response_service import (
     CONSENTIMIENTO,
-    DATOS_PAGO_PRUEBA,
     ITEMS_SUS,
     PilotAnswers,
     sus_interpretation,
     sus_score,
 )
-from tests.factories import AdminUserFactory, ArtistProfileFactory, UserFactory
+from tests.factories import AdminUserFactory, UserFactory
 
 SESIONES = "/api/v1/admin/pilot/sessions/"
 
@@ -352,66 +350,3 @@ class NotasEIncidentesTests(APITestCase):
         self.assertEqual(self.client.put(f"{self.base}notes/T1/", {"note": "x"}, format="json").status_code, 403)
         self.assertEqual(self.client.post(f"{self.base}incidents/", {}, format="json").status_code, 403)
 
-
-class DatosDePagoDePruebaTests(APITestCase):
-    def setUp(self):
-        self.client.force_authenticate(AdminUserFactory())
-
-    def cuenta(self, perfil):
-        return PayoutAccount.objects.create(artist=perfil, **DATOS_PAGO_PRUEBA)
-
-    def test_la_consola_muestra_los_datos_ficticios(self):
-        self.assertEqual(self.client.get("/api/v1/admin/pilot/test-payout/").data, DATOS_PAGO_PRUEBA)
-
-    def test_borra_solo_los_de_las_cuentas_del_piloto(self):
-        participante = ArtistProfileFactory()
-        ajeno = ArtistProfileFactory()
-        self.cuenta(participante)
-        self.cuenta(ajeno)
-        sesion = PilotGuide.create(profile="Creador", client="Web", created_by=None)
-        PilotGuide.link(sesion, participante.user)
-        PilotGuide.create(profile="Gestor", client="Web", created_by=None)  # sin cuenta enlazada
-
-        self.assertEqual(self.client.delete("/api/v1/admin/pilot/test-payout/").data, {"deleted": 1})
-        self.assertEqual(list(PayoutAccount.objects.values_list("artist", flat=True)), [ajeno.pk])
-
-
-class DeteccionT8T9Tests(APITestCase):
-    """La detección es la del servidor en `refresh`, como en las demás tareas, con el mismo S/A/N."""
-
-    def setUp(self):
-        self.perfil = ArtistProfileFactory()
-        self.usuario = self.perfil.user
-        self.sesion = PilotGuide.create(profile="Creador", client="App Android", created_by=None)
-        PilotResponse.objects.create(session=self.sesion, consented_at=timezone.now())
-        PilotGuide.link(self.sesion, self.usuario)
-        PilotTask.objects.filter(session=self.sesion).exclude(task__in=("T8", "T9")).update(
-            started_at=hace(900), finished_at=hace(800)
-        )
-        self.url = f"/api/v1/pilot/{self.sesion.join_code}/"
-
-    def estado(self, tarea_id):
-        datos = self.client.get(self.url).data
-        return datos, next(t for t in datos["tasks"] if t["id"] == tarea_id)
-
-    def test_t8_y_t9_se_detectan_solas_y_cierran_la_sesion(self):
-        self.client.post(f"{self.url}start/")
-        datos, t8 = self.estado("T8")
-        self.assertEqual((datos["current"], t8["block"], t8["status"]), ("T8", "Datos de la cuenta", "en_curso"))
-
-        self.usuario.refresh_from_db()
-        self.usuario.instagram_url = "https://www.instagram.com/participante"
-        self.usuario.save()
-        self.assertEqual(self.estado("T8")[1]["status"], "en_curso")  # sin publicar todavía
-        self.usuario.show_public_contact = True
-        self.usuario.save()
-        datos, t8 = self.estado("T8")
-        self.assertEqual((t8["status"], t8["result"]), ("terminada", "S"))
-        self.assertEqual(datos["current"], "T9")
-
-        self.client.post(f"{self.url}start/")
-        self.client.post(f"{self.url}help/")
-        PayoutAccount.objects.create(artist=self.perfil, **DATOS_PAGO_PRUEBA)
-        datos, t9 = self.estado("T9")
-        self.assertEqual((t9["status"], t9["result"], t9["helps"]), ("terminada", "A", 1))
-        self.assertIsNotNone(datos["finished_at"])

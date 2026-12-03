@@ -40,17 +40,14 @@ class ConsolaTests(APITestCase):
         self.assertEqual((r.data["code"], r.data["observer"], r.data["client"]), ("P01", nombre, "App Android"))
         self.assertEqual(len(r.data["join_code"]), 6)
         self.assertTrue(set(r.data["join_code"]) <= set(ALFABETO_INGRESO))
-        self.assertEqual([t["id"] for t in r.data["tasks"]], ["T1", "T2", "T3", "T4", "T7", "T8", "T9"])
-        self.assertEqual(
-            [t["block"] for t in r.data["tasks"]], ["Tareas"] * 5 + ["Datos de la cuenta"] * 2
-        )
+        self.assertEqual([t["id"] for t in r.data["tasks"]], ["T1", "T2", "T3", "T4", "T7"])
         self.assertEqual(r.data["current"], "T1")
         self.assertIsNone(r.data["participant_email"])
         self.assertEqual(PilotSession.objects.get().created_by, self.admin)
 
         comprador = self.crear(profile="Comprador", client="Web")
         self.assertEqual(comprador.data["code"], "P02")
-        self.assertEqual([t["id"] for t in comprador.data["tasks"]], ["T1", "T4", "T5", "T6", "T8"])
+        self.assertEqual([t["id"] for t in comprador.data["tasks"]], ["T1", "T4", "T5", "T6"])
         self.assertEqual(str(PilotSession.objects.get(code="P02")), "P02")
         self.assertEqual(str(PilotTask.objects.get(session__code="P02", task="T5")), "P02 T5")
 
@@ -84,7 +81,7 @@ class ConsolaTests(APITestCase):
         participante.delete()
         sesion.refresh_from_db()
         self.assertIsNone(sesion.participant)
-        self.assertEqual(sesion.tasks.count(), 7)
+        self.assertEqual(sesion.tasks.count(), 5)
 
 
 class ParticipanteTests(APITestCase):
@@ -252,10 +249,10 @@ class ParticipanteTests(APITestCase):
         self.assertEqual(self.accion("link", 409)["detail"], "Esta prueba ya está enlazada a otra cuenta.")
 
     def test_al_terminar_todas_las_tareas_la_sesion_termina(self):
-        PilotTask.objects.filter(session=self.sesion).exclude(task="T9").update(
+        PilotTask.objects.filter(session=self.sesion).exclude(task="T7").update(
             started_at=hace(500), finished_at=hace(400)
         )
-        self.iniciada_hace("T9", 30)
+        self.iniciada_hace("T7", 30)
         datos = self.accion("give-up")
         self.assertIsNone(datos["current"])
         self.assertIsNotNone(datos["finished_at"])

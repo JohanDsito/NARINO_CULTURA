@@ -22,11 +22,6 @@ MAX_AYUDAS = 2
 HORAS_VIGENCIA = 12
 
 
-# T1 a T7 son las de la Tabla 38; T8 y T9 (#515) van aparte para que esas cifras no cambien de definición
-BLOQUE_TAREAS = "Tareas"
-BLOQUE_CUENTA = "Datos de la cuenta"
-
-
 @dataclass(frozen=True)
 class DefTarea:
     id: str
@@ -34,7 +29,6 @@ class DefTarea:
     instruccion: str
     maximo: int
     perfiles: tuple[str, ...]
-    bloque: str = BLOQUE_TAREAS
 
 
 _TODOS = ("Creador", "Comprador", "Gestor", "Más de uno")
@@ -92,22 +86,6 @@ TAREAS = (
         "envíelo a revisión.",
         180,
         ("Creador", "Gestor", "Más de uno"),
-    ),
-    DefTarea(
-        "T8",
-        "Agregar sus redes y publicarlas",
-        "Agregue a su cuenta al menos una de sus redes o su página web y déjelas visibles para el público.",
-        120,
-        _TODOS,
-        BLOQUE_CUENTA,
-    ),
-    DefTarea(
-        "T9",
-        "Registrar sus datos de pago",
-        "Registre los datos de pago de prueba que le entregan, para recibir el dinero de sus ventas.",
-        180,
-        ("Creador", "Más de uno"),
-        BLOQUE_CUENTA,
     ),
 )
 DEF = {d.id: d for d in TAREAS}
@@ -352,7 +330,6 @@ class PilotGuide:
             "tasks": [
                 {
                     "id": t.task,
-                    "block": DEF[t.task].bloque,
                     "name": DEF[t.task].nombre,
                     "instruction": DEF[t.task].instruccion,
                     "max_seconds": DEF[t.task].maximo,

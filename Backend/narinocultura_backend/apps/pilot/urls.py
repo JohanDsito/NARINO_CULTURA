@@ -9,7 +9,6 @@ from apps.pilot.views import (
     AdminPilotResultsAPIView,
     AdminPilotSessionDetailAPIView,
     AdminPilotSessionsAPIView,
-    AdminPilotTestPayoutAPIView,
     PilotActionAPIView,
     PilotAnswerAPIView,
     PilotLinkAPIView,
@@ -32,7 +31,6 @@ urlpatterns = [
     ),
     path("admin/pilot/sessions/<uuid:pk>/pdf/", AdminPilotPdfAPIView.as_view(), name="admin-pilot-pdf"),
     path("admin/pilot/results/", AdminPilotResultsAPIView.as_view(), name="admin-pilot-results"),
-    path("admin/pilot/test-payout/", AdminPilotTestPayoutAPIView.as_view(), name="admin-pilot-test-payout"),
     path("admin/pilot/personal-data/", AdminPilotPersonalDataAPIView.as_view(), name="admin-pilot-personal-data"),
     # Antes que «pilot/<código>/…»: si no, «questionnaire» y «link» se leerían como códigos de ingreso
     path("pilot/questionnaire/", PilotQuestionnaireAPIView.as_view(), name="pilot-questionnaire"),

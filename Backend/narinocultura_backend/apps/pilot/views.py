@@ -10,7 +10,7 @@ from rest_framework.views import APIView
 from apps.pilot.models import PilotIncident, PilotSession, PilotTask
 from services.pilot_guide_service import DEF, PilotGuide, PilotStateError
 from services.pilot_report_service import PilotReports, link_url, qr_svg
-from services.pilot_response_service import PilotAnswerError, PilotAnswers, PilotPersonalData, PilotTestPayout
+from services.pilot_response_service import PilotAnswerError, PilotAnswers, PilotPersonalData
 from utils.permissions import IsAdmin
 from utils.throttling import PilotThrottle
 
@@ -235,18 +235,6 @@ class AdminPilotIncidentAPIView(APIView):
     def delete(self, request, pk, incident_id):
         get_object_or_404(PilotIncident, session_id=pk, pk=incident_id).delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
-
-
-class AdminPilotTestPayoutAPIView(APIView):
-    """«Ver datos de prueba» de la T9 y, al terminar el piloto, «Borrar datos de pago de prueba»."""
-
-    permission_classes = [IsAdmin]
-
-    def get(self, request):
-        return Response(PilotTestPayout.data())
-
-    def delete(self, request):
-        return Response({"deleted": PilotTestPayout.erase()})
 
 
 class AdminPilotPersonalDataAPIView(APIView):

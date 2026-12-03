@@ -331,32 +331,3 @@ class PilotPersonalData:
 
         pendientes = PilotResponse.objects.filter(personal_data_erased_at__isnull=True, consented_at__isnull=False)
         return pendientes.update(full_name="", document="", signature=None, personal_data_erased_at=timezone.now())
-
-
-# Los datos de pago de la T9: ficticios, nunca los reales del participante (son datos financieros)
-DATOS_PAGO_PRUEBA = {
-    "holder_name": "Participante de prueba",
-    "document_type": "CC",
-    "document_number": "1000000001",
-    "method": "BANCO",
-    "bank_name": "Banco de prueba",
-    "account_type": "AHORROS",
-    "account_number": "000111222333",
-}
-
-
-class PilotTestPayout:
-    @staticmethod
-    def data() -> dict:
-        return dict(DATOS_PAGO_PRUEBA)
-
-    @staticmethod
-    @transaction.atomic
-    def erase() -> int:
-        """«Borrar datos de pago de prueba»: los de las cuentas de los participantes del piloto. Devuelve cuántos."""
-        from apps.artists.models import PayoutAccount
-        from apps.pilot.models import PilotSession
-
-        participantes = PilotSession.objects.exclude(participant=None).values("participant_id")
-        borrados, _ = PayoutAccount.objects.filter(artist__user_id__in=participantes).delete()
-        return borrados

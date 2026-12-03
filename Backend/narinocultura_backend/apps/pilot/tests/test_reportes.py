@@ -61,7 +61,7 @@ class PdfTests(APITestCase):
         self.assertIn("todavía no responde el cuestionario", contenido)
         self.assertIn("Ninguno.", contenido)
 
-    def test_completo_lleva_firma_tareas_por_bloque_cuestionario_e_incidentes(self):
+    def test_completo_lleva_firma_tareas_cuestionario_e_incidentes(self):
         tareas = PilotTask.objects.filter(session=self.sesion)
         tareas.update(started_at=hace(600), finished_at=hace(500))
         PilotTask.objects.filter(session=self.sesion, task="T5").update(note="Dudó con el carrito.", helps=1)
@@ -76,7 +76,7 @@ class PdfTests(APITestCase):
         contenido = self.pdf()[1]
         for esperado in (
             "Ana Pérez", "1085123456", "No autorizo fotos", "Firma", "/Subtype /Image",
-            "Resultado de cada tarea - Tareas", "Resultado de cada tarea - Datos de la cuenta",
+            "Resultado de cada tarea", "Comprar una obra: carrito y pago",
             "Dudó con el carrito.", "Municipio donde vive", "Pasto", "No lo hace",
             "Puntaje SUS: 85 (Aceptable).", "Muy bien - gracias...", "No vio pagar.",
         ):
@@ -92,12 +92,10 @@ class PdfTests(APITestCase):
         self.assertIn("se borraron el", contenido)
         self.assertNotIn("/Subtype /Image", contenido)
 
-    def test_una_sesion_anterior_sin_t8_ni_t9_solo_trae_su_bloque(self):
+    def test_una_sesion_anterior_trae_el_observador_que_se_escribio(self):
         antigua = PilotSession.objects.create(code="P40", profile="Gestor", observer="Johan")
         PilotTask.objects.create(session=antigua, task="T1")
         contenido = self.pdf(antigua)[1]
-        self.assertIn("Resultado de cada tarea - Tareas", contenido)
-        self.assertNotIn("Datos de la cuenta", contenido)
         self.assertIn("sin terminar", contenido)
         self.assertIn("Observador: Johan", contenido)
 
@@ -144,8 +142,6 @@ class ResultadosXlsxTests(APITestCase):
         PilotTask.objects.filter(session=gestor, task="T7").update(started_at=hace(300))
 
         libro = self.libro()
-        self.assertIn("Datos de la cuenta", libro.sheetnames)
-        self.assertEqual(libro.sheetnames.index("Datos de la cuenta"), libro.sheetnames.index("Registro") + 1)
 
         registro = libro["Registro"]
         self.assertIsNone(registro["A5"].value)  # las filas de ejemplo se vacían
@@ -171,11 +167,6 @@ class ResultadosXlsxTests(APITestCase):
             ["Web", None, None, None, None, "Hasta la pantalla de pago, sin pagar", None, None, None],
         )
         self.assertEqual([c.value for c in comparativa[7]][7:9], [None, "No"])  # gestor: T3 no aplica, T7 sin hacer
-
-        cuenta = libro["Datos de la cuenta"]
-        self.assertEqual([c.value for c in cuenta[2]][:4], ["Código", "Perfil", "T8 Resultado", "T8 Tiempo (s)"])
-        self.assertEqual([c.value for c in cuenta[3]][:6], ["P01", "Más de uno", "S", 100, 0, 0])
-        self.assertEqual([c.value for c in cuenta[4]][6:10], [None] * 4)  # comprador: sin T9
 
         incidentes = libro["Incidentes"]
         self.assertIsNone(incidentes["A5"].value)
