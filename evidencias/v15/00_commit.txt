@@ -1,0 +1,7 @@
+Commit: db080fe24e673c34b9f0978cbea83800895ba23b
+Etiqueta: evidencias-v15 (también v1.10.0: db080fe24e673c34b9f0978cbea83800895ba23b)
+Mensaje: Merge pull request #502 from JohanDsito/release/1.10.0
+Fecha: 2026-12-03T07:41:19-05:00
+Python: Python 3.12.16 · Node: v24.21.0 · Flutter: Flutter 3.44.4 • channel [user-branch] • unknown source
+Playwright: 1.49.1 · Lighthouse: 12.1.0 (@lhci/cli 0.14.0) · axe-core: 4.14.1
+Sistema: Linux 7.0.0-44-generic

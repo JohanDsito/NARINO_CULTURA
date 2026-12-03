@@ -1,0 +1,40 @@
+inicio: 2026-12-03T08:02:23-05:00
+$ WEB=https://narinocultura.uk API=https://narinocultura-production.up.railway.app node axe_completo.cjs <node_modules> <axe-core 4.14.1>/axe.min.js axe_publicada_1.10.0.json
+light light /                              violaciones 2 revisar 1 reglas ok 25
+light light /artworks                      violaciones 0 revisar 2 reglas ok 20
+light light /artists                       violaciones 0 revisar 15 reglas ok 18
+light light /musicians                     violaciones 0 revisar 8 reglas ok 19
+light light /music-discovery               violaciones 0 revisar 1 reglas ok 18
+light light /marketplace                   violaciones 0 revisar 1 reglas ok 18
+light light /auctions                      violaciones 0 revisar 1 reglas ok 16
+light light /events                        violaciones 1 revisar 8 reglas ok 22
+light light /login                         violaciones 0 revisar 2 reglas ok 22
+light light /register                      violaciones 0 revisar 2 reglas ok 22
+light light /forgot-password               violaciones 0 revisar 2 reglas ok 21
+light light /privacidad                    violaciones 0 revisar 1 reglas ok 20
+light light /app                           violaciones 0 revisar 1 reglas ok 18
+light light /artworks/6109904a-74d4-4d3e-a violaciones 0 revisar 1 reglas ok 17
+light light /artists/lala                  violaciones 0 revisar 1 reglas ok 16
+light light /events/62a91067-c471-4430-88f violaciones 0 revisar 8 reglas ok 18
+dark dark /                              violaciones 0 revisar 69 reglas ok 25
+dark dark /artworks                      violaciones 0 revisar 8 reglas ok 20
+dark dark /artists                       violaciones 0 revisar 25 reglas ok 18
+dark dark /musicians                     violaciones 0 revisar 11 reglas ok 19
+dark dark /music-discovery               violaciones 0 revisar 1 reglas ok 18
+dark dark /marketplace                   violaciones 0 revisar 4 reglas ok 18
+dark dark /auctions                      violaciones 0 revisar 7 reglas ok 16
+dark dark /events                        violaciones 0 revisar 53 reglas ok 22
+dark dark /login                         violaciones 0 revisar 9 reglas ok 22
+dark dark /register                      violaciones 0 revisar 15 reglas ok 22
+dark dark /forgot-password               violaciones 0 revisar 6 reglas ok 21
+dark dark /privacidad                    violaciones 0 revisar 1 reglas ok 20
+dark dark /app                           violaciones 0 revisar 9 reglas ok 18
+dark dark /artworks/6109904a-74d4-4d3e-a violaciones 0 revisar 1 reglas ok 17
+dark dark /artists/lala                  violaciones 0 revisar 1 reglas ok 16
+dark dark /events/62a91067-c471-4430-88f violaciones 0 revisar 8 reglas ok 18
+TOTAL violaciones 3
+   light /: [color-contrast] span[title="Tributo"] — Element has insufficient color contrast of 4.44 (foreground color: #c82800, background color: #f2e2df, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1
+   light /: [color-contrast] button[data-dia="2026-12-19"] > .space-y-1.block > .text-xs.px-1\.5.py-0\.5 — Element has insufficient color contrast of 4.44 (foreground color: #c82800, background color: #f2e2df, font size: 9.0pt (12px), font wei
+   light /events: [color-contrast] .text-xs — Element has insufficient color contrast of 4.44 (foreground color: #c82800, background color: #f2e2df, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1
+[código de salida: 0]
+fin: 2026-12-03T08:03:47-05:00

@@ -1,0 +1,14 @@
+$ python3 resumen_publicada.py .
+/               n=3 rendimiento  83  accesibilidad 100  CLS 0.000  LCP 3.10 s  TBT 318 ms  FCP 2.63 s
+    corrida 1: 2026-12-03T12:58:06.187Z  rendimiento  84  LCP 3.22 s  CLS 0.000  TBT 244 ms  (lhr-1796302696420.json, Lighthouse 12.1.0)
+    corrida 2: 2026-12-03T12:58:19.845Z  rendimiento  82  LCP 3.10 s  CLS 0.000  TBT 348 ms  (lhr-1796302709603.json, Lighthouse 12.1.0)
+    corrida 3: 2026-12-03T12:58:32.640Z  rendimiento  83  LCP 3.09 s  CLS 0.000  TBT 318 ms  (lhr-1796302722273.json, Lighthouse 12.1.0)
+/artworks       n=3 rendimiento  63  accesibilidad 100  CLS 0.000  LCP 5.32 s  TBT 435 ms  FCP 3.28 s
+    corrida 1: 2026-12-03T12:58:45.254Z  rendimiento  61  LCP 5.86 s  CLS 0.000  TBT 435 ms  (lhr-1796302736257.json, Lighthouse 12.1.0)
+    corrida 2: 2026-12-03T12:58:59.204Z  rendimiento  67  LCP 5.32 s  CLS 0.000  TBT 318 ms  (lhr-1796302749337.json, Lighthouse 12.1.0)
+    corrida 3: 2026-12-03T12:59:12.292Z  rendimiento  63  LCP 5.24 s  CLS 0.000  TBT 446 ms  (lhr-1796302762527.json, Lighthouse 12.1.0)
+/artworks/<id>  n=3 rendimiento  68  accesibilidad 100  CLS 0.000  LCP 5.00 s  TBT 288 ms  FCP 3.66 s
+    corrida 1: 2026-12-03T12:59:25.458Z  rendimiento  70  LCP 5.01 s  CLS 0.000  TBT 210 ms  (lhr-1796302776042.json, Lighthouse 12.1.0)
+    corrida 2: 2026-12-03T12:59:38.977Z  rendimiento  67  LCP 5.00 s  CLS 0.000  TBT 291 ms  (lhr-1796302789550.json, Lighthouse 12.1.0)
+    corrida 3: 2026-12-03T12:59:52.426Z  rendimiento  68  LCP 4.89 s  CLS 0.000  TBT 288 ms  (lhr-1796302802844.json, Lighthouse 12.1.0)
+[código de salida: 0]

@@ -137,6 +137,16 @@ abre o fusiona un PR. Las decisiones, `main` y el material que no está en el re
 Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
 
 ### Registro de C
+- 2026-12-03, **release 1.10.0 cerrada y evidencias v15 (V-0026, resuelta).**
+  - **Release:** etiqueta `v1.10.0` en `db080fe2` y Release con el APK `1.10.0+20`.
+  - **Producción:** responde 1.10.0, con `/health/` ok, la web 200 y el APK descargable.
+  - **Back-merge #506:** lo fusionó V (`a62bc148`).
+  - **Dominio:** `narinocultura.up.railway.app` ya no resuelve. Falta un PR de documentación que cambie el dominio
+    viejo por `https://narinocultura.uk` (pedido de V).
+  - **Medición:** etiqueta `evidencias-v15`, con las cifras en `evidencias/v15/README.md`.
+  - **axe encontró 3 violaciones de contraste**, 4,44:1, en el chip de evento del calendario en tema claro. Va un
+    arreglo a develop.
+  - **Pendiente de PR:** `fix/totales-pagos-filtro`, con la CI local en verde. Va después de esta release.
 - 2026-12-03, **#504 fusionado (`f757d3d4`): revisión UX/UI del panel de administración.**
   - **Qué pidió Valery:** revisar la web en todos los roles, sobre todo el panel de administración y su interactividad.
   - **Menú:** marco común con el menú siempre a la vista: columna en el computador y franja en el celular. Lleva

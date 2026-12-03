@@ -1,0 +1,22 @@
+commit: db080fe24e673c34b9f0978cbea83800895ba23b (evidencias-v15)
+stack: Postgres 16 (docker), migrate, seed_demo --confirmar, daphne :8000, vite build con VITE_API_BASE_URL=http://127.0.0.1:8000 y vite preview :4173
+inicio: 2026-12-03T07:53:04-05:00
+$ E2E_BASE_URL=http://127.0.0.1:4173 API_URL=http://127.0.0.1:8000 npx playwright test --reporter=list
+
+Running 11 tests using 1 worker
+
+  ✓  1 [chromium] › auction.spec.ts:6:3 › Subasta en tiempo real › una puja de una persona se ve en vivo en otra sesión por WebSocket (3.6s)
+  ✓  2 [chromium] › auth.spec.ts:5:3 › Registro e inicio de sesión › una persona se registra y no entra hasta verificar su correo (1.5s)
+  ✓  3 [chromium] › auth.spec.ts:36:3 › Registro e inicio de sesión › un usuario verificado inicia sesión y llega al marketplace (917ms)
+  ✓  4 [chromium] › auth.spec.ts:42:3 › Registro e inicio de sesión › una contraseña incorrecta no inicia sesión (692ms)
+  ✓  5 [chromium] › auth.spec.ts:52:3 › Registro e inicio de sesión › las rutas privadas piden iniciar sesión (587ms)
+  ✓  6 [chromium] › calendario-teclado.spec.ts:12:1 › el calendario de eventos se recorre y se usa con el teclado (736ms)
+  ✓  7 [chromium] › events-admin.spec.ts:6:3 › Eventos y administración › el artista crea un evento, el admin lo aprueba y aparece en eventos (3.4s)
+  ✓  8 [chromium] › events-admin.spec.ts:44:3 › Eventos y administración › el administrador ve la lista de usuarios (1.4s)
+  ✓  9 [chromium] › liquidaciones.spec.ts:6:3 › Liquidaciones a artistas › una compra pagada se liquida y el artista recibe el aviso de la transferencia (6.9s)
+  ✓  10 [chromium] › purchase.spec.ts:14:3 › Compra con Wompi simulado › catálogo, carrito, pago y orden pagada tras el webhook firmado (3.6s)
+  ✓  11 [chromium] › purchase.spec.ts:86:3 › Compra con Wompi simulado › un pago rechazado devuelve la obra al carrito y lo avisa (2.5s)
+
+  11 passed (27.0s)
+[código de salida: 0]
+fin: 2026-12-03T07:53:32-05:00 · duración total con el stack: 28 s

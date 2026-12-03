@@ -1,0 +1,17 @@
+inicio: 2026-12-03T07:58:00-05:00
+$ npx @lhci/cli@0.14.0 collect --config=lighthouserc.json --url=https://narinocultura.uk/ --url=https://narinocultura.uk/artworks --url=https://narinocultura.uk/artworks/ba0e87af-98a5-4617-a1e7-0671a0ba6508
+Running Lighthouse 3 time(s) on https://narinocultura.uk/
+Run #1...done.
+Run #2...done.
+Run #3...done.
+Running Lighthouse 3 time(s) on https://narinocultura.uk/artworks
+Run #1...done.
+Run #2...done.
+Run #3...done.
+Running Lighthouse 3 time(s) on https://narinocultura.uk/artworks/ba0e87af-98a5-4617-a1e7-0671a0ba6508
+Run #1...done.
+Run #2...done.
+Run #3...done.
+Done running Lighthouse!
+[código de salida: 0]
+fin: 2026-12-03T08:00:02-05:00

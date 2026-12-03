@@ -1,0 +1,49 @@
+commit: db080fe24e673c34b9f0978cbea83800895ba23b (evidencias-v15) · fecha del commit: 2026-12-03T07:41:19-05:00
+
+$ git rev-list --count evidencias-v15
+977
+$ git rev-list --count --no-merges evidencias-v15
+753
+$ git rev-list --count --merges evidencias-v15
+224
+
+$ git log --merges --format=%s evidencias-v15 | grep -cE '^Merge pull request #[0-9]+'   # PR fusionados por GitHub
+198
+$ … | números de PR distintos
+198
+
+$ git shortlog -sn --no-merges evidencias-v15   # nombres de autor
+   378	Valery Rosero
+   187	Valery-Rosero
+    94	Juan Manuel cabrera
+    83	Johan Delgado
+    11	Johan D
+
+commits sin fusiones por persona (los dos nombres de autor de cada una juntos):
+  753  100.0 %  TOTAL
+  565   75,0 %  Valery Rosero (Valery Rosero + Valery-Rosero)
+   94   12,5 %  Juan Manuel cabrera
+   94   12,5 %  Johan Delgado (Johan Delgado + Johan D)
+
+$ git log --no-merges -300 --format=%s evidencias-v15 | grep -cE '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^)]+\))?!?: '
+de los últimos 300 commits sin fusiones, con prefijo de Conventional Commits: 297
+desglose por tipo:
+     99 fix
+     83 feat
+     33 test
+     24 docs
+     23 chore
+     22 refactor
+      6 perf
+      6 ci
+      1 build
+sin prefijo:
+  Panel de administración: menú fijo, secciones ordenadas y celular
+  hotfix(media): las imágenes subidas quedaban con la URL duplicada (1.8.5) (#371) (#372)
+  hotfix(media): las imágenes subidas quedaban con la URL duplicada (1.8.5) (#371)
+rango: del 2026-11-29 al 2026-12-03
+
+PR fusionados según GitHub (API de búsqueda, q="repo:JohanDsito/NARINO_CULTURA is:pr is:merged merged:<=2026-12-03T12:41:19Z"), hasta la hora del commit:
+  todos: 222
+  base develop: 175
+  base main: 46

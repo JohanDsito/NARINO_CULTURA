@@ -1,0 +1,22 @@
+Verificación de producción de la 1.10.0 · 2026-12-03T07:56:13-05:00
+
+$ curl -s https://narinocultura-production.up.railway.app/api/schema/ -H "Accept: application/json" | info.version
+1.10.0
+
+$ curl -s -w "
+HTTP %{http_code}
+" https://narinocultura-production.up.railway.app/health/
+{"status":"ok","checks":{"database":"ok","cache":"ok"}}
+HTTP 200
+
+$ curl -sI https://narinocultura.uk/ | primera línea
+HTTP/2 200 
+
+$ curl -sL -o narino-cultura.apk -w "HTTP %{http_code} · %{size_download} bytes
+" https://github.com/JohanDsito/NARINO_CULTURA/releases/download/v1.10.0/narino-cultura.apk
+HTTP 200 · 63118663 bytes
+sha256 descargado: b9288dfdd468d473f4bcf8a079b2de43f4f51568877dc39bd259a3cedf9438b5
+sha256 del APK subido: b9288dfdd468d473f4bcf8a079b2de43f4f51568877dc39bd259a3cedf9438b5
+
+$ aapt2 dump badging narino-cultura.apk | package
+package: name='uk.narinocultura.app' versionCode='20' versionName='1.10.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
