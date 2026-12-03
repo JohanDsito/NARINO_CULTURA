@@ -143,7 +143,12 @@ Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
   - **#498 fusionado** (`9f730094`): la app del piloto guiado. CI local verde.
   - **Fusionado en develop:** #499 (consola web, guía y los dos consentimientos), #500 (fecha de pago en hora de
     Colombia) y #501 (franja guiada en la web). V-0025 queda resuelta.
-  - **Sigue:** la release de la tanda (main, etiqueta, APK y back-merge) para que el piloto guiado llegue a producción.
+  - **Release 1.10.0, PR #502 (`release/1.10.0` → `main`):** solo el número de versión (1.10.0+20) y la fecha del
+    CHANGELOG. La CI local quedó verde. Las dos migraciones solo agregan tablas.
+    - **Fusión:** `fusionar_si_verde.sh` no fusiona hacia `main`, y la herramienta de C no dejó fusionar a `main`
+      automáticamente. Valery fusiona #502 cuando la CI esté verde.
+    - **Después:** etiqueta `v1.10.0`, la Release con el APK firmado y el back-merge `main → develop`.
+    - **APK:** se compila con el JDK 17 de Gradle y con `google-services.json`, así que el push queda activo en la app.
 - 2026-12-02 (tarde), **corte para pasar a otro chat de C.**
   - **Fusionados en `develop`:** #493 (push con Firebase), #494 (guía del piloto a 1.9.0 y narinocultura.uk), #495
     (la app vuelve al destino tras el login), #496 (backend del piloto guiado, V-0025) y #497 (caché de Gradle en la CI).
