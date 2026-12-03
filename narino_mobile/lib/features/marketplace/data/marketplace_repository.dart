@@ -99,6 +99,15 @@ class MarketplaceRepository {
     }
   }
 
+  /// «No me interesa» (#508): la obra ofrecida al segundo postor vuelve al catálogo.
+  Future<void> declineOffer(String orderId) async {
+    try {
+      await _service.declineOffer(orderId);
+    } on DioException catch (e) {
+      throw _err(e);
+    }
+  }
+
   Future<String> initiatePayment(String orderId) async {
     try {
       final data = await _service.initiatePayment(orderId);

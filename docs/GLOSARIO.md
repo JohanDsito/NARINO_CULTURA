@@ -63,6 +63,26 @@ El **plural** es el que se usa en las pestañas y los filtros.
 - **«Mantén tu perfil al día»** (RF40): el aviso que llega cuando el perfil lleva 30 días sin novedades. En la lista
   de avisos su tipo se llama «Recordatorio de perfil».
 
+## Textos del pago de subastas
+
+El pago de la subasta (#508): recordatorios, la oferta al segundo mejor postor y el bloqueo de pujas por no pagar.
+La web los compara con `src/constants/textos-subasta.ts`, la app con `Glosario` y el backend con su mensaje de puja
+bloqueada y la regla del aviso de ganador.
+
+- `reglaDePago`: «Si ganas, tienes 48 horas para pagar. Si no pagas dos subastas ganadas, se bloquean tus pujas.»
+- `pujasBloqueadas`: «No puedes pujar: tienes dos subastas ganadas sin pagar. Escribe al equipo de Nariño Cultura para habilitarte.»
+- `ofertaPorTuPuja`: «Oferta por tu puja»
+- `noMeInteresa`: «No me interesa»
+- `rechazarOfertaTitulo`: «¿Rechazar la oferta?»
+- `rechazarOfertaTexto`: «La obra vuelve al catálogo y no se te volverá a ofrecer.»
+- `ofertaRechazada`: «Rechazaste la oferta.»
+- `etiquetaPujasBloqueadas`: «Pujas bloqueadas»
+- `habilitarPujas`: «Habilitar pujas»
+- `pujasHabilitadas`: «Pujas habilitadas.»
+
+Tipos de aviso nuevos: `AUCTION_PAYMENT_REMINDER` «Recordatorio de pago», `AUCTION_SECOND_OFFER` «Oferta de subasta»,
+`AUCTION_NOT_PAID` «Subasta sin pagar», `AUCTION_PAYMENT_DECLINED` «Pago rechazado» y `BIDS_BLOCKED` «Pujas bloqueadas».
+
 ## Textos del perfil y el contacto
 
 El perfil de todos los roles (#512): el menú de la cuenta en la web, «Contacto y redes» en «Mi perfil» (web) y en

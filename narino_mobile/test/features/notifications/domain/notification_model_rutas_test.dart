@@ -18,6 +18,15 @@ void main() {
     expect(_con({}).referenciaId, isNull);
   });
 
+  test('#508: la oferta al segundo postor lleva a la orden, que es donde se paga o se rechaza', () {
+    NotificationModel aviso(String tipo, Map<String, dynamic> data) =>
+        NotificationModel.fromJson({'id': '1', 'type': tipo, 'data': data});
+    expect(aviso('AUCTION_SECOND_OFFER', {'auction_id': 's1', 'order_id': 'o1'}).ruta, '/marketplace/order/o1');
+    // Sin orden, la subasta; los demás avisos con subasta siguen yendo a ella
+    expect(aviso('AUCTION_SECOND_OFFER', {'auction_id': 's1'}).ruta, '/auctions/s1');
+    expect(aviso('AUCTION_NOT_PAID', {'auction_id': 's1', 'order_id': 'o1'}).ruta, '/auctions/s1');
+  });
+
   test('ignora el texto "null" como id', () {
     expect(_con({'auction_id': 'null'}).ruta, isNull);
   });

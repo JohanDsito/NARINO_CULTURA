@@ -8,6 +8,7 @@ from utils.phone import validate_optional_phone
 
 class AdminUserSerializer(serializers.ModelSerializer):
     avatar_url = serializers.SerializerMethodField(read_only=True)
+    bids_blocked = serializers.BooleanField(read_only=True)
 
     class Meta:
         model = User
@@ -23,8 +24,10 @@ class AdminUserSerializer(serializers.ModelSerializer):
             "avatar_url",
             "created_at",
             "last_login",
+            "unpaid_auction_wins",
+            "bids_blocked",
         )
-        read_only_fields = ("id", "email", "created_at", "last_login")
+        read_only_fields = ("id", "email", "created_at", "last_login", "unpaid_auction_wins", "bids_blocked")
 
     def validate_phone(self, value):
         return validate_optional_phone(value)

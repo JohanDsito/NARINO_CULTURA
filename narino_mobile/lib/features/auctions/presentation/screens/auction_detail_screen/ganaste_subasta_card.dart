@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/theme/nc_theme.dart';
+import '../../../../../core/utils/glosario.dart';
 import '../../../../../core/utils/money.dart';
 import '../../../../../shared/widgets/design/design.dart';
 import '../../../domain/auction_model.dart';
@@ -33,6 +34,10 @@ class GanasteSubastaCard extends StatelessWidget {
           Text('Completa el pago para recibir tu obra.',
               textAlign: TextAlign.center,
               style: AppTypography.bodyMedium(color: nc.textSecondary)),
+          const SizedBox(height: 6),
+          Text(Glosario.reglaDePago,
+              textAlign: TextAlign.center,
+              style: AppTypography.bodySmall(color: nc.textSecondary)),
           const SizedBox(height: 16),
           NcPrimaryButton(
             label: 'Pagar ${formatCOP(a.precioActual)}',

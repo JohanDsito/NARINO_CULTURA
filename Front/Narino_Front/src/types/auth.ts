@@ -49,6 +49,8 @@ export interface User {
   tiktok_url?: string
   youtube_url?: string
   show_public_contact?: boolean
+  /** Dos subastas ganadas sin pagar (#508): no puede pujar hasta que un administrador lo habilite */
+  bids_blocked?: boolean
 }
 
 /** Redes de la cuenta (#512), en el orden en que se muestran. */

@@ -123,6 +123,12 @@ export async function getOrder(id: string): Promise<Order | null> {
   }
 }
 
+/** «No me interesa» (#508): el segundo postor rechaza la obra de subasta que se le ofreció. */
+export async function declineAuctionOffer(orderId: string): Promise<Order> {
+  const { data } = await axiosInstance.post<Order>(`/api/v1/marketplace/orders/${orderId}/decline-offer/`)
+  return data
+}
+
 export async function getSales(): Promise<Sale[]> {
   const { data } = await axiosInstance.get<Sale[] | PaginatedResponse<Sale>>(
     '/api/v1/marketplace/sales/',

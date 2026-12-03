@@ -39,6 +39,26 @@ def format_date(value) -> str:
     return formats.date_format(timezone.localtime(moment), r"j \d\e F \d\e Y, g:i a").lower()
 
 
+def payment_rule() -> str:
+    """La regla de pago de las subastas en una línea (#508): la sala y el aviso de ganador la dicen igual."""
+    return (
+        f"Si ganas, tienes {settings.AUCTION_PAYMENT_HOURS} horas para pagar. "
+        "Si no pagas dos subastas ganadas, se bloquean tus pujas."
+    )
+
+
+def auction_not_paid_text(payload) -> str:
+    """Lo que pasó con la obra de una subasta sin pagar, para el artista (bandeja y correo)."""
+    title = payload.get("artwork_title", "")
+    if payload.get("by") == "SEGUNDO_POSTOR":
+        if payload.get("second_offer_status") == "RECHAZADA":
+            return f"El segundo mejor postor no quiso «{title}». La obra volvió al catálogo."
+        return f"El segundo mejor postor no pagó «{title}» a tiempo. La obra volvió al catálogo."
+    if payload.get("outcome") == "SEGUNDO_POSTOR":
+        return f"Quien ganó «{title}» no pagó a tiempo. Se la ofrecimos al segundo mejor postor."
+    return f"Quien ganó «{title}» no pagó a tiempo. La obra volvió al catálogo."
+
+
 def _auction_opened(payload, log):
     return NotificationEmail(
         to=payload.get("seller_email", ""),
@@ -78,7 +98,86 @@ def _auction_closed(payload, log):
             "payment_due": payment_due,
             "details": [("Obra", payload.get("artwork_title")), ("Precio final", final_price), ("Paga antes del", payment_due)],
             "orders_url": _frontend("/orders"),
+            "payment_rule": payment_rule(),
         },
+    )
+
+
+def _auction_payment_reminder(payload, log):
+    user = log.user
+    amount = format_price(payload.get("total_amount"))
+    due = format_date(payload.get("payment_due_at"))
+    return NotificationEmail(
+        to=payload.get("buyer_email", ""),
+        subject=f"Te quedan {payload.get('hours_left')} horas para pagar tu subasta",
+        template="emails/notifications/auction_payment_reminder.html",
+        context={
+            "name": user.first_name if user else "",
+            "hours_left": payload.get("hours_left"),
+            "details": [("Valor de la orden", amount), ("Paga antes del", due)],
+            "orders_url": _frontend("/orders"),
+        },
+    )
+
+
+def _auction_payment_declined(payload, log):
+    user = log.user
+    due = format_date(payload.get("payment_due_at"))
+    return NotificationEmail(
+        to=payload.get("buyer_email", ""),
+        subject=f"Tu pago fue rechazado — {payload.get('artwork_title', '')}",
+        template="emails/notifications/auction_payment_declined.html",
+        context={
+            "name": user.first_name if user else "",
+            "due": due,
+            "details": [("Valor de la orden", format_price(payload.get("total_amount"))), ("Paga antes del", due)],
+            "orders_url": _frontend("/orders"),
+        },
+    )
+
+
+def _auction_second_offer(payload, log):
+    user = log.user
+    amount = format_price(payload.get("total_amount"))
+    return NotificationEmail(
+        to=payload.get("buyer_email", ""),
+        subject=f"Te ofrecemos una obra — {payload.get('artwork_title', '')}",
+        template="emails/notifications/auction_second_offer.html",
+        context={
+            "name": user.first_name if user else "",
+            "artwork_title": payload.get("artwork_title"),
+            "amount": amount,
+            "hours": settings.AUCTION_PAYMENT_HOURS,
+            "details": [
+                ("Obra", payload.get("artwork_title")),
+                ("Tu puja", amount),
+                ("Paga antes del", format_date(payload.get("payment_due_at"))),
+            ],
+            "orders_url": _frontend("/orders"),
+        },
+    )
+
+
+def _auction_not_paid(payload, log):
+    return NotificationEmail(
+        to=payload.get("artist_email", ""),
+        subject=f"Tu subasta no se pagó — {payload.get('artwork_title', '')}",
+        template="emails/notifications/auction_not_paid.html",
+        context={
+            "name": first_name(payload.get("artist_name")),
+            "text": auction_not_paid_text(payload),
+            "auction_url": _frontend(f"/auctions/{payload.get('auction_id', '')}"),
+        },
+    )
+
+
+def _bids_blocked(payload, log):
+    user = log.user
+    return NotificationEmail(
+        to=payload.get("user_email", ""),
+        subject="Tus pujas están bloqueadas",
+        template="emails/notifications/bids_blocked.html",
+        context={"name": user.first_name if user else ""},
     )
 
 
@@ -205,6 +304,11 @@ BUILDERS = {
     "AUCTION_REJECTED": _auction_rejected,
     "AUCTION_CLOSED": _auction_closed,
     "AUCTION_PAYMENT_EXPIRED": _auction_payment_expired,
+    "AUCTION_PAYMENT_REMINDER": _auction_payment_reminder,
+    "AUCTION_PAYMENT_DECLINED": _auction_payment_declined,
+    "AUCTION_SECOND_OFFER": _auction_second_offer,
+    "AUCTION_NOT_PAID": _auction_not_paid,
+    "BIDS_BLOCKED": _bids_blocked,
     "PAYMENT_WEBHOOK": _payment_webhook,
     "EVENT_REGISTRATION": _event_registration,
     "EVENT_REMINDER": _event_reminder,

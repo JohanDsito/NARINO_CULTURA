@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Gavel, Clock, ArrowLeft, TrendingUp, Pencil } from 'lucide-react'
 import { formatDistanceToNow, format } from 'date-fns'
 import { es } from 'date-fns/locale'
+import axios from 'axios'
 import { toast } from 'sonner'
 import { deleteAuction, getAuctionBids, getAuctionById, placeBid } from '@/api/auctions.api'
 import { useAuctionSocket } from '@/services/auctionSocket'
@@ -17,6 +18,7 @@ import { useAuthStore } from '@/store/authStore'
 import { auctionStatus } from '@/constants/labels'
 import { MONTO } from '@/constants/limites'
 import { ROUTES } from '@/constants/routes'
+import { TEXTOS_SUBASTA } from '@/constants/textos-subasta'
 import { formatCurrency } from '@/utils'
 import { getApiErrorMessage } from '@/utils/apiError'
 
@@ -34,6 +36,10 @@ export default function AuctionRoomPage() {
   const location = useLocation()
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
   const userId = useAuthStore((s) => s.user?.id)
+  // Pujas bloqueadas por dos subastas ganadas sin pagar (#508): lo dice /users/me o, si llegó después, el 403 de la API
+  const blockedAtLogin = useAuthStore((s) => Boolean(s.user?.bids_blocked))
+  const [blockedNow, setBlockedNow] = useState(false)
+  const bidsBlocked = blockedAtLogin || blockedNow
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [confirmCancel, setConfirmCancel] = useState(false)
@@ -92,7 +98,12 @@ export default function AuctionRoomPage() {
       queryClient.invalidateQueries({ queryKey: ['auction-bids', id] })
       queryClient.invalidateQueries({ queryKey: ['auction-history'] })
     },
-    onError: () => {
+    onError: (error) => {
+      if (axios.isAxiosError(error) && error.response?.status === 403 && error.response.data?.code === 'bids_blocked') {
+        setBlockedNow(true)
+        toast.error(TEXTOS_SUBASTA.pujasBloqueadas)
+        return
+      }
       toast.error('No se pudo registrar la puja. Verifica el monto.')
     },
   })
@@ -224,9 +235,16 @@ export default function AuctionRoomPage() {
                 <p className="font-body text-text-muted text-sm">
                   Mínimo: {formatCurrency(minBid)}
                 </p>
+                <p className="font-body text-text-muted text-sm">{TEXTOS_SUBASTA.reglaDePago}</p>
+                {bidsBlocked && (
+                  <p role="alert" className="rounded-md border border-tomate/40 bg-tomate-tint px-3 py-2 text-sm font-medium text-tomate">
+                    {TEXTOS_SUBASTA.pujasBloqueadas}
+                  </p>
+                )}
                 <div className="flex flex-col gap-3 sm:flex-row">
                   <input
                     type="number"
+                    disabled={bidsBlocked}
                     min={minBid}
                     max={MONTO.maximo}
                     step={1000}
@@ -239,6 +257,7 @@ export default function AuctionRoomPage() {
                     variant="primary"
                     onClick={pujar}
                     disabled={
+                      bidsBlocked ||
                       bidMutation.isPending ||
                       !bidAmount ||
                       parseFloat(bidAmount) <= displayPrice
@@ -257,6 +276,7 @@ export default function AuctionRoomPage() {
                 <p className="font-body text-text-muted text-sm mb-3">
                   Debes iniciar sesión para hacer una puja.
                 </p>
+                <p className="font-body text-text-muted text-sm mb-3">{TEXTOS_SUBASTA.reglaDePago}</p>
                 {/* Al entrar, el login la devuelve a esta sala */}
                 <Button asChild variant="primary">
                   <Link to={ROUTES.LOGIN} state={{ from: location.pathname }}>

@@ -71,6 +71,55 @@ void main() {
       expect(find.text('ruta:/marketplace/cart'), findsOneWidget);
     });
 
+    testWidgets(
+        '#511: subasta rechazada antes del plazo: la obra sigue reservada y se reintenta desde «Mis compras»',
+        (tester) async {
+      await mktPumpApp(
+          tester,
+          PaymentResultScreen(
+              orderId: 'o1',
+              success: false,
+              pagarAntesDe: DateTime(2026, 12, 4, 9, 5),
+              ahora: () => DateTime(2026, 12, 3, 10)));
+      expect(find.textContaining('La obra sigue reservada para ti'),
+          findsOneWidget);
+      expect(find.textContaining('antes del 4 dic 2026, 09:05'), findsOneWidget);
+      expect(find.textContaining('carrito'), findsNothing);
+
+      await tester.tap(find.text('Intentar de nuevo'));
+      await mktSettle(tester);
+      expect(find.text('ruta:/marketplace/purchases'), findsOneWidget);
+    });
+
+    testWidgets('#511: subasta rechazada después del plazo: lo dice y lleva a sus compras',
+        (tester) async {
+      await mktPumpApp(
+          tester,
+          PaymentResultScreen(
+              orderId: 'o1',
+              success: false,
+              pagarAntesDe: DateTime(2026, 12, 4, 9, 5),
+              ahora: () => DateTime(2026, 12, 4, 9, 5)));
+      expect(find.textContaining('ya venció'), findsOneWidget);
+      expect(find.text('Intentar de nuevo'), findsNothing);
+
+      await tester.tap(find.text('Volver a la tienda'));
+      await mktSettle(tester);
+      expect(find.text('ruta:/marketplace'), findsOneWidget);
+    });
+
+    testWidgets('#511: por defecto la hora es la del reloj', (tester) async {
+      await mktPumpApp(
+          tester,
+          PaymentResultScreen(
+              orderId: 'o1',
+              success: false,
+              pagarAntesDe: DateTime.now().add(const Duration(days: 1))));
+      await tester.tap(find.text('Intentar de nuevo'));
+      await mktSettle(tester);
+      expect(find.text('ruta:/marketplace/purchases'), findsOneWidget);
+    });
+
     testWidgets('"Volver a la tienda" regresa a la tienda', (tester) async {
       await mktPumpApp(
           tester, const PaymentResultScreen(orderId: 'o1', success: false));

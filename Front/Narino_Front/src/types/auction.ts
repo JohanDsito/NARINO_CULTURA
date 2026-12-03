@@ -17,6 +17,8 @@ export interface Auction {
   artist_name?: string
   bids_count?: number
   payment_order_id?: string | null
+  /** Si el ganador no pagó (#508): cómo terminó la oferta al segundo postor; vacío si no hubo */
+  second_offer_status?: '' | 'OFRECIDA' | 'PAGADA' | 'RECHAZADA' | 'VENCIDA'
   created_at: string
   updated_at: string
 }

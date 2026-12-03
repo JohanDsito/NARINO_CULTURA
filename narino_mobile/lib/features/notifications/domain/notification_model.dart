@@ -40,6 +40,9 @@ class NotificationModel {
 
   /// Ruta de la app móvil a la que lleva la notificación, o `null`.
   String? get ruta {
+    // La oferta al segundo postor (#508) se paga o se rechaza en la orden, no en la subasta.
+    final oferta = tipo.toUpperCase() == 'AUCTION_SECOND_OFFER' ? _idOTexto(data['order_id']) : null;
+    if (oferta != null) return '/marketplace/order/$oferta';
     final auction = _idOTexto(data['auction_id']);
     if (auction != null) return '/auctions/$auction';
     final event = _idOTexto(data['event_id']);

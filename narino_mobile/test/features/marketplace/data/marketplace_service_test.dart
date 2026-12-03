@@ -355,4 +355,11 @@ void main() {
       expect(await service.getSalesHistory(), isEmpty);
     });
   });
+
+  test('#508: declineOffer hace POST a la orden', () async {
+    adapter.reply('POST', '/api/v1/marketplace/orders/o1/decline-offer/', 200, {'id': 'o1'});
+    await service.declineOffer('o1');
+    expect(adapter.requests.single.method, 'POST');
+    expect(adapter.requests.single.uri.path, '/api/v1/marketplace/orders/o1/decline-offer/');
+  });
 }

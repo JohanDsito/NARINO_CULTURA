@@ -34,6 +34,10 @@ const _meses = [
 /// `6 nov 2026`
 String fechaCorta(DateTime d) => '${d.day} ${_meses[d.month - 1]} ${d.year}';
 
+/// `6 nov 2026, 09:05`
+String fechaYHora(DateTime d) => '${fechaCorta(d)}, '
+    '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+
 /// Etiqueta en lenguaje claro para el estado interno de la orden.
 String estadoOrdenLabel(String estado) => Glosario.pedidoEtiqueta(estado);
 

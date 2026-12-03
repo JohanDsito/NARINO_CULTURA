@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import {
   createAdminUser,
   deleteAdminUser,
+  enableUserBids,
   listAdminUsers,
   updateAdminUser,
   type AdminUserListItem,
@@ -17,6 +18,7 @@ import { AdminPageHeader } from '@/components/admin/admin-page-header'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { ROLE_LABELS } from '@/constants/labels'
+import { TEXTOS_SUBASTA } from '@/constants/textos-subasta'
 import { useAuthStore } from '@/store/authStore'
 import type { UserRole } from '@/types'
 import { getApiErrorMessage, getApiFieldErrors } from '@/utils/apiError'
@@ -27,6 +29,7 @@ type PendingChange =
   | { kind: 'role'; user: AdminUserListItem; role: UserRole }
   | { kind: 'active'; user: AdminUserListItem; active: boolean }
   | { kind: 'delete'; user: AdminUserListItem }
+  | { kind: 'bids'; user: AdminUserListItem }
 
 function userName(user: AdminUserListItem) {
   return `${user.first_name} ${user.last_name}`.trim() || user.email
@@ -45,6 +48,18 @@ function dialogFor(change: PendingChange) {
           <p>
             ¿Cambiar el rol de {name} de {ROLE_LABELS[change.user.role]} a <strong>{ROLE_LABELS[change.role]}</strong>?
             Sus permisos cambiarán de inmediato.
+          </p>
+        ),
+      }
+    case 'bids':
+      return {
+        title: TEXTOS_SUBASTA.habilitarPujas,
+        confirmLabel: TEXTOS_SUBASTA.habilitarPujas,
+        tone: 'primary' as const,
+        description: (
+          <p>
+            ¿Habilitar las pujas de {name}? Tiene {change.user.unpaid_auction_wins} subastas ganadas sin pagar; el
+            conteo vuelve a cero.
           </p>
         ),
       }
@@ -97,7 +112,8 @@ export default function AdminUsersPage() {
   const debouncedSearch = useDebouncedValue(search.trim(), 300)
   const filters = {
     role: role || undefined,
-    is_active: status === 'all' ? undefined : status === 'active',
+    is_active: status === 'active' ? true : status === 'suspended' ? false : undefined,
+    bids_blocked: status === 'bids_blocked' || undefined,
     search: debouncedSearch || undefined,
     page,
   }
@@ -161,6 +177,16 @@ export default function AdminUsersPage() {
     onSettled: () => setPending(null),
   })
 
+  const enableBidsMutation = useMutation({
+    mutationFn: (id: string) => enableUserBids(id),
+    onSuccess: async () => {
+      await refresh()
+      toast.success(TEXTOS_SUBASTA.pujasHabilitadas)
+    },
+    onError: (error) => toast.error(getApiErrorMessage(error)),
+    onSettled: () => setPending(null),
+  })
+
   const askRoleChange = (user: AdminUserListItem, next: UserRole) => {
     // Un admin no puede quitarse su propio rol (el backend no lo impide, se valida aquí)
     if (user.id === currentUserId) {
@@ -185,6 +211,10 @@ export default function AdminUsersPage() {
       deleteMutation.mutate(change.user.id)
       return
     }
+    if (change.kind === 'bids') {
+      enableBidsMutation.mutate(change.user.id)
+      return
+    }
     updateMutation.mutate({
       id: change.user.id,
       payload: change.kind === 'role' ? { role: change.role } : { is_active: change.active },
@@ -192,7 +222,7 @@ export default function AdminUsersPage() {
   }
 
   const hasFilters = Boolean(debouncedSearch || role || status !== 'all')
-  const busy = updateMutation.isPending || deleteMutation.isPending
+  const busy = updateMutation.isPending || deleteMutation.isPending || enableBidsMutation.isPending
   const dialog = pending ? dialogFor(pending) : null
 
   return (
@@ -269,6 +299,7 @@ export default function AdminUsersPage() {
                     onRoleChange={askRoleChange}
                     onToggleActive={askToggleActive}
                     onDelete={handleDelete}
+                    onEnableBids={(user) => setPending({ kind: 'bids', user })}
                   />
                 ))}
               </tbody>

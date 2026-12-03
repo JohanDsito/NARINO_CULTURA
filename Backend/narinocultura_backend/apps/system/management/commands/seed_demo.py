@@ -45,6 +45,21 @@ EVENTO = "Concierto andino E2E"
 EVENTO_GESTORA = "Feria de artesanos E2E"
 
 
+def exigir_ambiente_de_pruebas(comando: str) -> None:
+    """Los comandos con datos de prueba solo corren con e2e o development, nunca en Railway ni contra su base."""
+    ambiente = os.environ.get("DJANGO_SETTINGS_MODULE", "")
+    if ambiente not in AMBIENTES_PERMITIDOS:
+        raise CommandError(
+            f"{comando} solo corre con {' o '.join(AMBIENTES_PERMITIDOS)} (ambiente actual: '{ambiente}')."
+        )
+    # development.py hereda la base de DB_HOST: en Railway, o contra su base, se niega igual
+    host_base = str(settings.DATABASES["default"].get("HOST") or "").lower()
+    if any(nombre.startswith("RAILWAY_") for nombre in os.environ) or any(
+        marca in host_base for marca in MARCAS_PRODUCCION
+    ):
+        raise CommandError(f"{comando} no corre en Railway ni contra su base de datos (producción).")
+
+
 class Command(BaseCommand):
     help = "Siembra usuarios @demo.test, obras, una subasta activa y un evento (solo e2e o development)"
 
@@ -56,17 +71,7 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
-        ambiente = os.environ.get("DJANGO_SETTINGS_MODULE", "")
-        if ambiente not in AMBIENTES_PERMITIDOS:
-            raise CommandError(
-                f"seed_demo solo corre con {' o '.join(AMBIENTES_PERMITIDOS)} (ambiente actual: '{ambiente}')."
-            )
-        # development.py hereda la base de DB_HOST: en Railway, o contra su base, se niega igual
-        host_base = str(settings.DATABASES["default"].get("HOST") or "").lower()
-        if any(nombre.startswith("RAILWAY_") for nombre in os.environ) or any(
-            marca in host_base for marca in MARCAS_PRODUCCION
-        ):
-            raise CommandError("seed_demo no corre en Railway ni contra su base de datos (producción).")
+        exigir_ambiente_de_pruebas("seed_demo")
         if not options["confirmar"]:
             raise CommandError("Falta la bandera --confirmar: este comando crea usuarios con contraseña conocida.")
 

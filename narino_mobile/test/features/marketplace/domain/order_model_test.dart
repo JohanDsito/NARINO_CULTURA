@@ -94,6 +94,21 @@ void main() {
       expect(order.wompiPaymentUrl, 'https://checkout.wompi.co/p/123');
     });
 
+    test('#511: tipo SUBASTA y plazo para pagar en hora local', () {
+      final order = OrderModel.fromJson({
+        ...baseJson(),
+        'order_type': 'SUBASTA',
+        'payment_due_at': '2026-12-04T15:00:00Z',
+      });
+      expect(order.esSubasta, isTrue);
+      expect(order.pagarAntesDe, DateTime.utc(2026, 12, 4, 15).toLocal());
+      expect(order.pagarAntesDe!.isUtc, isFalse);
+
+      final normal = OrderModel.fromJson(baseJson());
+      expect(normal.esSubasta, isFalse);
+      expect(normal.pagarAntesDe, isNull);
+    });
+
     test('usa order_id como respaldo cuando falta id', () {
       final json = {...baseJson()}..remove('id');
       final order = OrderModel.fromJson({...json, 'order_id': 'order-9'});

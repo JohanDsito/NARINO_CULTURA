@@ -294,6 +294,37 @@ void main() {
       });
     }
 
+    testWidgets('#511: en una subasta el resultado lleva el plazo de la orden',
+        (tester) async {
+      when(() => repo.getOrderDetail('o1')).thenAnswer((_) async =>
+          mktOrder(subasta: true, pagarAntesDe: DateTime.utc(2026, 12, 4, 15)));
+      when(() => repo.getPaymentStatus('o1')).thenAnswer((_) async => 'fallido');
+      await abrir(tester);
+      await pagar(tester);
+
+      await tester.pump(const Duration(seconds: 5));
+      await mktSettle(tester);
+
+      expect(
+          find.text('ruta:/marketplace/payment-result?orderId=o1&success=false'
+              '&antes=2026-12-04T15%3A00%3A00.000Z'),
+          findsOneWidget);
+    });
+
+    testWidgets('#511: una orden normal con plazo no lo pasa', (tester) async {
+      when(() => repo.getOrderDetail('o1')).thenAnswer(
+          (_) async => mktOrder(pagarAntesDe: DateTime.utc(2026, 12, 4, 15)));
+      when(() => repo.getPaymentStatus('o1')).thenAnswer((_) async => 'fallido');
+      await abrir(tester);
+      await pagar(tester);
+
+      await tester.pump(const Duration(seconds: 5));
+      await mktSettle(tester);
+
+      expect(find.text('ruta:/marketplace/payment-result?orderId=o1&success=false'),
+          findsOneWidget);
+    });
+
     testWidgets('mientras siga pendiente sigue esperando y consultando',
         (tester) async {
       when(() => repo.getPaymentStatus('o1')).thenAnswer((_) async => 'pendiente');

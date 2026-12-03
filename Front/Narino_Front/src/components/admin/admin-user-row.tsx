@@ -1,10 +1,11 @@
-import { Ban, RotateCcw, Trash2 } from 'lucide-react'
+import { Ban, Gavel, RotateCcw, Trash2 } from 'lucide-react'
 
 import type { AdminUserListItem } from '@/api/admin.api'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Select } from '@/components/ui/select'
 import { ROLE_LABELS } from '@/constants/labels'
+import { TEXTOS_SUBASTA } from '@/constants/textos-subasta'
 import type { UserRole } from '@/types'
 
 const ROLES = Object.keys(ROLE_LABELS) as UserRole[]
@@ -17,9 +18,19 @@ interface AdminUserRowProps {
   onRoleChange: (user: AdminUserListItem, role: UserRole) => void
   onToggleActive: (user: AdminUserListItem) => void
   onDelete: (user: AdminUserListItem) => void
+  /** «Habilitar pujas» de una cuenta bloqueada por subastas ganadas sin pagar (#508). */
+  onEnableBids: (user: AdminUserListItem) => void
 }
 
-export function AdminUserRow({ user, isSelf, busy, onRoleChange, onToggleActive, onDelete }: AdminUserRowProps) {
+export function AdminUserRow({
+  user,
+  isSelf,
+  busy,
+  onRoleChange,
+  onToggleActive,
+  onDelete,
+  onEnableBids,
+}: AdminUserRowProps) {
   const fullName = `${user.first_name} ${user.last_name}`.trim()
 
   return (
@@ -57,16 +68,25 @@ export function AdminUserRow({ user, isSelf, busy, onRoleChange, onToggleActive,
         </Select>
       </td>
       <td className="justify-self-end md:table-cell md:px-4 md:py-3">
-        {!user.is_active ? (
-          <Badge variant="tomate">Suspendida</Badge>
-        ) : user.is_verified ? (
-          <Badge variant="verde">Verificado</Badge>
-        ) : (
-          <Badge variant="secondary">Sin verificar</Badge>
-        )}
+        <div className="flex flex-wrap justify-end gap-1 md:justify-start">
+          {!user.is_active ? (
+            <Badge variant="tomate">Suspendida</Badge>
+          ) : user.is_verified ? (
+            <Badge variant="verde">Verificado</Badge>
+          ) : (
+            <Badge variant="secondary">Sin verificar</Badge>
+          )}
+          {user.bids_blocked && <Badge variant="tomate">{TEXTOS_SUBASTA.etiquetaPujasBloqueadas}</Badge>}
+        </div>
       </td>
       <td className="col-span-2 md:table-cell md:px-4 md:py-3">
         <div className="flex flex-wrap gap-1">
+          {user.bids_blocked && (
+            <Button variant="ghost" size="sm" className="gap-1.5" disabled={busy} onClick={() => onEnableBids(user)}>
+              <Gavel size={13} />
+              {TEXTOS_SUBASTA.habilitarPujas}
+            </Button>
+          )}
           {!isSelf && (
             <Button variant="ghost" size="sm" className="gap-1.5" disabled={busy} onClick={() => onToggleActive(user)}>
               {user.is_active ? <Ban size={13} /> : <RotateCcw size={13} />}

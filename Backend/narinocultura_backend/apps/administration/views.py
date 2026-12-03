@@ -20,7 +20,8 @@ from apps.events.models import Event
 from apps.marketplace.models import Order
 from apps.notifications.models import NotificationLog
 from apps.payments.models import Transaction
-from apps.users.models import User
+from apps.users.models import UNPAID_AUCTION_WINS_LIMIT, User
+from services.auction_service import AuctionService
 from services.email_service import EmailService
 from services.notification_service import NotificationService
 from services.pilot_service import PilotService
@@ -37,7 +38,8 @@ class AdminCreateUserAPIView(APIView):
 
     def get(self, request):
         """Lista paginada de usuarios (#152: 20 por página, `?page=` y `?page_size=` hasta 100) con búsqueda
-        (`?search=` en correo y nombre) y filtros `?role=`, `?is_active=` y `?is_verified=` (true/false)."""
+        (`?search=` en correo y nombre) y filtros `?role=`, `?is_active=`, `?is_verified=` y `?bids_blocked=`
+        (true/false)."""
         users = User.objects.all().order_by("-created_at")
         params = request.query_params
         # Cada palabra debe aparecer en el correo, el nombre o el apellido: así "Ana Pérez" encuentra a Ana Pérez
@@ -49,6 +51,11 @@ class AdminCreateUserAPIView(APIView):
             value = params.get(flag, "").lower()
             if value in {"true", "false"}:
                 users = users.filter(**{flag: value == "true"})
+        # Pujas bloqueadas por subastas ganadas sin pagar (#508)
+        blocked = params.get("bids_blocked", "").lower()
+        if blocked in {"true", "false"}:
+            limit = Q(unpaid_auction_wins__gte=UNPAID_AUCTION_WINS_LIMIT)
+            users = users.filter(limit) if blocked == "true" else users.exclude(limit)
         paginator = DefaultPagination()
         page = paginator.paginate_queryset(users, request, view=self)
         serializer = AdminUserSerializer(page, many=True, context={"request": request})
@@ -91,6 +98,16 @@ class AdminCreateUserAPIView(APIView):
             },
             status=status.HTTP_201_CREATED,
         )
+
+
+class AdminEnableBidsAPIView(APIView):
+    """POST: «Habilitar pujas» (#508). Reinicia el conteo de subastas ganadas sin pagar de la cuenta."""
+
+    permission_classes = [IsAdmin]
+
+    def post(self, request, pk):
+        user = AuctionService.enable_bids(user=get_object_or_404(User, pk=pk))
+        return Response(AdminUserSerializer(user, context={"request": request}).data)
 
 
 class AdminSafetyError(APIException):

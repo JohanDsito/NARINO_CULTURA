@@ -94,3 +94,12 @@ export async function actualizarMiCuenta(credenciales: Credenciales, datos: Reco
   const token = await tokenDe(credenciales)
   await pedir('/api/v1/users/me/', { metodo: 'PATCH', token, cuerpo: datos })
 }
+
+/** Avisos de la bandeja de una cuenta (el tipo y el título). */
+export async function avisosDe(credenciales: Credenciales): Promise<{ type: string; title: string }[]> {
+  const datos = await pedir<{ results?: { type: string; title: string }[] } | { type: string; title: string }[]>(
+    '/api/v1/notifications/',
+    { token: await tokenDe(credenciales) },
+  )
+  return Array.isArray(datos) ? datos : (datos.results ?? [])
+}
