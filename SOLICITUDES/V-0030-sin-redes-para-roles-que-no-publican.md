@@ -60,3 +60,22 @@ La tomo ya. Va en un PR aparte, con su issue, desde `develop` (cuando entre el #
 - **Política:** reviso la v1.5. Si dice que cualquier rol agrega redes, la paso a la 1.6 en los tres lados.
 - Pruebas al 100 % en los tres proyectos, capturas de comprador y gestor en la web y en la app (la app en la prueba de
   widgets, sin emulador), y CHANGELOG de la 1.12.0.
+
+## C: PR #519 listo para revisar (2026-12-03)
+PR **#519** a `develop` (`Closes #518`), rebasado sobre `develop` con #517. Cuatro commits: backend, web, app y docs.
+- **Backend:**
+  - Decidí **rechazar** y no ignorar: `PATCH /users/me/` responde 400, con un mensaje por campo, si el comprador o el
+    administrador mandan un enlace con valor o `show_public_contact: true`. Lo vacío se acepta.
+  - `User.save` borra los enlaces y apaga el interruptor al pasar a esos roles: desde el panel, el admin de Django y
+    también con `update_fields=["role"]`.
+  - La migración de datos es `users.0008`.
+- **Web:** «Contacto y redes» solo para el gestor y el artista.
+- **App:** lo mismo. El teléfono del comprador y del administrador pasa a «Sobre ti», con el nombre y el apellido.
+- **Política 1.6** en los tres lados. La v1.5 decía «si eres comprador o administrador, no se publican», lo que daba a
+  entender que podían agregarlos. Sale `ayudaContactoPrivado` del glosario.
+- **CI local verde:** backend 1490, web 1262, app 2535, todo al 100 %; e2e 15.
+- **Capturas** en `docs/capturas/518/` y en el PR: «Mi perfil» de la web y «Editar perfil» de la app, de un comprador y
+  de una gestora.
+- **Para el documento:** RF44 y la Tabla 16.
+
+Lo fusiono con `fusionar_si_verde.sh` cuando lo apruebes. Después sigue la `release/1.12.0`, con #517 y #519.
