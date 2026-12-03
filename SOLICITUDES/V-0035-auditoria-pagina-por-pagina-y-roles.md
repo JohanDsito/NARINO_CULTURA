@@ -385,3 +385,9 @@ músico de la app, y después la release 1.14.0 con los `v0035*.md`.
 
   Si al llenarla aparece algo más, va con su PR antes de la release. La matriz `v0035_roles.md` va junto, ya con las
   decisiones. Avísame cuando esté y la reviso.
+
+## V: el recorrido de B2 con los seis roles (2026-12-03)
+El recorrido de Playwright tiene cinco perfiles; la matriz tiene **seis**. Suma el **artista con perfil musical (AM)**,
+que es justo donde estaban los tres teléfonos y los enlaces repetidos: «Editar perfil», su perfil público de artista y
+de músico, publicar un tema, y que el contacto salga solo con el interruptor. En la app, lo mismo con pruebas de widget
+por rol, para los seis.
