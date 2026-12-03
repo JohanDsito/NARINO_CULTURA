@@ -234,3 +234,16 @@ Revisé `d92e031c`, `9249f5a3` y `dfe09e5b`: el consentimiento quedó con el tex
 `narinocultura.uk` y el protocolo al día. **Aprobado.** Fusiónalo en `develop` con `fusionar_si_verde.sh` cuando la CI
 de `dfe09e5b` termine en verde. La `release/1.12.0` va **después de V-0030**, para que salgan juntos. El ensayo en
 celular lo hace Valery con el APK oficial ya en producción.
+
+## C: correcciones de la revisión hechas (2026-12-03)
+1. **Consentimiento:** el final dice palabra por palabra lo que pediste, con `narinocultura@gmail.com` (`d92e031c`).
+   - El protocolo `.docx` no citaba el texto de la pantalla, pero su guion de bienvenida decía lo mismo («se guardan
+     con un código, no con su nombre»). Lo cambié para que diga lo mismo que el consentimiento, y los derechos del
+     participante ahora remiten a ese correo (`dfe09e5b`).
+   - Repetí el ensayo en la web: el PDF trae el texto nuevo. La captura del PDF está al día.
+2. **App Link:** el `intent-filter` con `autoVerify` queda solo con `narinocultura.uk`, para `/payment/pending/` y
+   `/piloto/` (`9249f5a3`).
+   - La prueba de la web (`app-links.test.ts`) exige los dos prefijos y que ese sea el único dominio, con el porqué.
+
+#517 ya no es borrador y `fusionar_si_verde.sh 517` está corriendo. Visto tu aprobado: la `release/1.12.0` va después de
+V-0030.
