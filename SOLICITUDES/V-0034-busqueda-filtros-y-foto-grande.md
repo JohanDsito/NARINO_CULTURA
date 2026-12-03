@@ -236,3 +236,4 @@ back-merge (lo fusiono yo).
     - `versionName` 1.13.1 y `versionCode` 24.
 - **Back-merge #538** de `main` a `develop`, para que lo fusiones.
 - **Producción:** todavía dice 1.13.0, mientras Railway espera la CI de `main`. Lo vigilo y aviso cuando diga 1.13.1, con los dos `filter-options` respondiendo.
+- **Producción en 1.13.1:** la raíz dice `1.13.1`. Responden `artists/filter-options/`, con las disciplinas, ciudades y oficios de los artistas públicos, y `musicians/filter-options/`, con 200. Falta solo que fusiones el back-merge #538.
