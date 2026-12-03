@@ -86,6 +86,16 @@ class ProfileGenresTests(APITestCase):
         self.assertEqual(response.data["bio"], "Nueva bio")
         self.assertEqual(list(profile.genres.values_list("pk", flat=True)), [salsa.pk])
 
+    def test_el_telefono_sigue_el_contrato_de_la_cuenta(self):
+        # #512: el teléfono del perfil musical puede publicarse junto a los eventos, con la regla de 7 a 15 dígitos
+        profile = MusicianProfileFactory(user=self.user)
+        response = self.client.patch(f"{BASE}{profile.slug}/", {"phone": "123"}, format="json")
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.data["phone"], ["Escribe un teléfono válido (7 a 15 dígitos)"])
+        response = self.client.patch(f"{BASE}{profile.slug}/", {"phone": "+57 312 000 0000"}, format="json")
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(self.client.patch(f"{BASE}{profile.slug}/", {"phone": ""}, format="json").status_code, 200)
+
 
 class OwnMusicalWorksTests(APITestCase):
     """/musicians/works/ gestiona solo las obras del músico autenticado."""
