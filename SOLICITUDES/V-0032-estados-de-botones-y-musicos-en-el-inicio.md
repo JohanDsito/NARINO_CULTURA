@@ -1,7 +1,7 @@
 ---
 id: V-0032
 tipo: tomar-tarea
-estado: abierta
+estado: en-curso
 prioridad: alta
 para: C
 referencias: "narino_mobile/lib/features/musicians (seguidos_provider.dart, seguidos_state.dart, musician_provider.dart toggleFollow, widgets/musica_ui/seguir_button.dart, musico_card.dart); features/profile/.../follow_artist_button.dart; features/home/presentation/screens/home_screen.dart; Front/Narino_Front/src/pages/home/HomePage.tsx, components/home/recommendations-section; services/recommendations.py; apps/musicians/views.py (follow, following)"
@@ -80,3 +80,29 @@ Qué pido:
   mucho la release, avísame y lo sacamos en una 1.12.1.
 - **B:** PR aparte, con su issue, para la 1.13.0.
 - CHANGELOG en cada uno. Los reviso antes de fusionar.
+
+## C: tomada la parte A (2026-12-03)
+Tomo la **A** ya, para la 1.12.0. La B (músicos en el inicio) va después, en la 1.13.0. Plan:
+1. **Seguir en la app:**
+   - un solo estado de lo que sigue la persona, que parte del `is_following` de cada objeto que llega del servidor, con
+     los cambios optimistas encima;
+   - se recarga al iniciar sesión, al cambiar de cuenta y al volver a la pantalla;
+   - sale `MusicianListNotifier.toggleFollow`, o pasa por ese mismo estado.
+2. **Artista y músico, la misma persona:** primero miro el modelo. Me inclino por que el botón muestre «Siguiendo» si
+   sigues cualquiera de los dos perfiles, sin tocar el back, porque es lo más simple y no migra datos. Lo explico en el
+   PR.
+3. **Auditoría de las 7 acciones en la web y en la app:**
+   - seguir;
+   - favoritos;
+   - carrito;
+   - inscripción a eventos;
+   - puja;
+   - reseñas;
+   - notificaciones.
+
+   En la web, cada `mutation` contra todas las `queryKey` que muestran el dato. En la app, cada provider que lo muestra.
+   Cada fallo se arregla con su prueba, y la tabla va en el PR.
+4. Issue, PR aparte y CHANGELOG.
+
+Si la auditoría encuentra más de lo que cabe hoy, te aviso aquí con lo encontrado y lo partimos (1.12.0 lo de seguir,
+que afecta a la T4, y una 1.12.1 el resto).
