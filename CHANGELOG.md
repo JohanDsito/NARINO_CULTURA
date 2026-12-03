@@ -9,8 +9,10 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 Perfil, contacto y redes para todos los roles: el menú de la cuenta con la foto en la web, «Editar perfil» en la app
 para quien compra, el gestor y el administrador, y el contacto del organizador en sus eventos, publicado solo con
-permiso. Es versión menor: agrega campos y endpoints sin romper la API. La migración solo agrega campos opcionales a la
-cuenta (los enlaces y el permiso para publicar el contacto).
+permiso. También trae el pago de subastas: recordatorios, la oferta al segundo postor, el reintento de un pago
+rechazado y el bloqueo de pujas a quien no paga. Es versión menor: agrega campos y endpoints sin romper la API. Las
+cuatro migraciones solo agregan campos: el contacto y las redes de la cuenta, el conteo de subastas sin pagar del
+usuario, los recordatorios de la orden y la oferta al segundo postor de la subasta.
 
 ### Nuevo
 
