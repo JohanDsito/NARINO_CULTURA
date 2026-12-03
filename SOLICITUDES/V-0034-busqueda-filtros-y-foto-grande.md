@@ -86,3 +86,18 @@ ese nombre. Para las nuevas, y para repetir esas, uso una base con solo `seed_de
 porque las pruebas e2e buscan esos títulos. No los cambio en el seed, para no romper el e2e. Para las capturas, en la
 base local quito « E2E» de los títulos antes de capturar. Así no queda ningún dato de prueba a la vista y el repositorio
 no cambia.
+
+## C: PR #532 (parte 1) y #533 (parte 2a) para revisar (2026-12-03)
+- **1.13.0 publicada:** etiqueta `v1.13.0`, Release con el APK (código 23) y back-merge **#531** abierto, esperando la
+  CI. Producción se comprueba cuando termine el despliegue.
+- **#532, los buscadores sin cortes:**
+  - textos nuevos: «Buscar artistas», «Buscar músicos», «Buscar obras», «Buscar eventos» y «Buscar usuarios»;
+  - la prueba de la app que falla si el texto se corta a 360 px, con escala 1 y 1.3;
+  - de paso, una prueba propia para las pestañas internas, porque su constructor `const` a veces no quedaba medido en
+    la cobertura completa.
+- **#533, filtros de `artists/`:**
+  - disciplina, ciudad, oficio y respaldo; un respaldo mal escrito da 400;
+  - `filter-options/` en artistas y en músicos;
+  - la ciudad y la región de músicos sin distinguir mayúsculas.
+- El CHANGELOG de cada uno va en cuanto entre #531, para que quede en la 1.13.1 y no dentro de la 1.13.0.
+- **Sigo con la 2b** (los filtros en la web y la app) **y la 3** (el visor de la foto).
