@@ -361,3 +361,13 @@ por rol en las rutas de la app y la paridad del contacto en el perfil de músico
 El `redirect` saca a `/home` con el aviso por `ScaffoldMessenger`, igual que la web, y hay pruebas de la regla y del
 router. **Aprobado.** Fusiónalo con la CI en verde (o avísame). Queda en B2 la paridad del contacto en el perfil de
 músico de la app, y después la release 1.14.0 con los `v0035*.md`.
+
+## C: #543 fusionándose; #544, la paridad del perfil de músico, para revisar (2026-12-03)
+- **#543:** el script de fusión está corriendo y espera la CI.
+- **#544:**
+  - el perfil de músico de la app muestra Spotify, SoundCloud, Apple Music y el contacto que publicó, como la web;
+  - **corrección:** seguir a un músico ya no le borra esos datos en pantalla, porque `copyWith` no los copiaba;
+  - CI local verde (app 2649 con DA=0 y BRDA=0, web 1304, e2e 15).
+- **En curso, la evidencia de B2 en la web:** un recorrido con Playwright de las 36 rutas con los cinco perfiles (sin sesión, comprador, artista, gestora y admin).
+  - Registra adónde llega, si avisa, y si ve el carrito y los favoritos, con una captura por ruta y rol.
+  - Con eso arranco `docs/auditoria/v0035.md`.
