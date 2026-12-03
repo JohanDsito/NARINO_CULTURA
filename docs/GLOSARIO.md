@@ -88,6 +88,26 @@ Instagram, Facebook, TikTok y YouTube) y se guardan con `https://`; no pasan de 
 - `revisaElCorreo`: «Revisa el correo»
 - `organiza`: «Organiza»
 
+## Textos del pago de subastas
+
+El pago de la subasta (#508): recordatorios, la oferta al segundo mejor postor y el bloqueo de pujas por no pagar.
+La web los compara con `src/constants/textos-subasta.ts`, la app con `Glosario` y el backend con su mensaje de puja
+bloqueada y la regla del aviso de ganador.
+
+- `reglaDePago`: «Si ganas, tienes 48 horas para pagar. Si no pagas dos subastas ganadas, se bloquean tus pujas.»
+- `pujasBloqueadas`: «No puedes pujar: tienes dos subastas ganadas sin pagar. Escribe al equipo de Nariño Cultura para habilitarte.»
+- `ofertaPorTuPuja`: «Oferta por tu puja»
+- `noMeInteresa`: «No me interesa»
+- `rechazarOfertaTitulo`: «¿Rechazar la oferta?»
+- `rechazarOfertaTexto`: «La obra vuelve al catálogo y no se te volverá a ofrecer.»
+- `ofertaRechazada`: «Rechazaste la oferta.»
+- `etiquetaPujasBloqueadas`: «Pujas bloqueadas»
+- `habilitarPujas`: «Habilitar pujas»
+- `pujasHabilitadas`: «Pujas habilitadas.»
+
+Tipos de aviso nuevos: `AUCTION_PAYMENT_REMINDER` «Recordatorio de pago», `AUCTION_SECOND_OFFER` «Oferta de subasta»,
+`AUCTION_NOT_PAID` «Subasta sin pagar» y `BIDS_BLOCKED` «Pujas bloqueadas».
+
 ## Textos de la cuenta
 
 Restablecer la contraseña y verificar el correo (#483). Para la persona, lo que llega por correo es un **enlace** o un

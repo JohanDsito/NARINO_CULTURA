@@ -8,7 +8,7 @@ from rest_framework.response import Response
 from apps.auctions.models import Auction, Bid
 from apps.auctions.permissions import IsAuctionSellerOrAdmin
 from apps.auctions.serializers import AuctionSerializer, BidCreateSerializer, BidHistorySerializer
-from services.auction_service import AuctionService
+from services.auction_service import AuctionService, BidsBlockedError
 from utils.exceptions import BusinessLogicError
 from utils.permissions import IsAdmin
 
@@ -117,6 +117,8 @@ class AuctionViewSet(viewsets.ModelViewSet):
                 bidder=request.user,
                 amount=serializer.validated_data["amount"],
             )
+        except BidsBlockedError as e:
+            return Response({"detail": str(e), "code": "bids_blocked"}, status=status.HTTP_403_FORBIDDEN)
         except ValueError as e:
             return Response({"detail": str(e)}, status=400)
         return Response({"detail": "Puja registrada.", "bid_id": str(bid.id)}, status=status.HTTP_201_CREATED)

@@ -8,15 +8,33 @@ from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
 from django.conf import settings
 from django.db import transaction
+from django.db.models import F, Q
 from django.utils import timezone
 
 from apps.artworks.models import Artwork
 from apps.auctions.models import Auction, Bid
 from apps.marketplace.models import Order, OrderItem
+from apps.users.models import UNPAID_AUCTION_WINS_LIMIT, User
 from services.notification_service import NotificationService
 from utils.media import public_name
 
 logger = logging.getLogger(__name__)
+
+BIDS_BLOCKED_MESSAGE = (
+    "No puedes pujar: tienes dos subastas ganadas sin pagar. Escribe al equipo de Nariño Cultura para habilitarte."
+)
+# Recordatorios de pago (#508): el campo de la orden que marca el envío y cuánto falta para el plazo
+REMINDERS = (
+    ("reminder_2h_sent_at", timedelta(hours=2), 2),
+    ("reminder_24h_sent_at", timedelta(hours=24), 24),
+)
+
+
+class BidsBlockedError(ValueError):
+    """La cuenta tiene las pujas bloqueadas por subastas ganadas sin pagar: la API responde 403."""
+
+    def __init__(self):
+        super().__init__(BIDS_BLOCKED_MESSAGE)
 
 
 class AuctionService:
@@ -107,6 +125,9 @@ class AuctionService:
             locked = Auction.objects.select_for_update().get(id=auction.id)
             if locked.seller_id == bidder.id:
                 raise ValueError("No puedes pujar en tu propia subasta.")
+            # Se lee de la base, no del usuario de la petición: el bloqueo pudo llegar mientras tanto
+            if User.objects.filter(id=bidder.id, unpaid_auction_wins__gte=UNPAID_AUCTION_WINS_LIMIT).exists():
+                raise BidsBlockedError()
             if locked.status != Auction.Status.ACTIVA:
                 raise ValueError("La subasta no está activa.")
 
@@ -242,25 +263,77 @@ class AuctionService:
 
     @staticmethod
     def _create_winner_order(locked: Auction) -> Order:
+        return AuctionService._create_order(locked, buyer_id=locked.winner_id, amount=locked.current_price)
+
+    @staticmethod
+    def _create_order(locked: Auction, *, buyer_id, amount: Decimal) -> Order:
         due = timezone.now() + timedelta(hours=settings.AUCTION_PAYMENT_HOURS)
         order = Order.objects.create(
-            buyer_id=locked.winner_id,
-            total_amount=locked.current_price,
+            buyer_id=buyer_id,
+            total_amount=amount,
             status=Order.Status.PENDIENTE,
             order_type=Order.Type.SUBASTA,
             payment_due_at=due,
         )
-        OrderItem.objects.create(order=order, artwork=locked.artwork, price=locked.current_price)
+        OrderItem.objects.create(order=order, artwork=locked.artwork, price=amount)
         return order
 
     @staticmethod
+    def send_payment_reminders() -> int:
+        """Recuerda pagar la orden de subasta 24 h y 2 h antes del plazo, una sola vez cada recordatorio.
+
+        Primero va el de 2 h: si la tarea no corrió a tiempo y ya faltan menos de 2 h, se manda solo ese y el de 24 h
+        se da por enviado. Una orden ya pagada o cancelada no recibe nada."""
+        now = timezone.now()
+        sent = 0
+        for field, window, hours in REMINDERS:
+            pending = Order.objects.filter(
+                order_type=Order.Type.SUBASTA,
+                status=Order.Status.PENDIENTE,
+                payment_due_at__gt=now,
+                payment_due_at__lte=now + window,
+                **{f"{field}__isnull": True},
+            )
+            for order_id in list(pending.values_list("id", flat=True)):
+                with transaction.atomic():
+                    # Se vuelve a leer con bloqueo: el webhook pudo pagarla, o una corrida simultánea avisar ya
+                    order = (
+                        Order.objects.select_for_update()
+                        .filter(id=order_id, status=Order.Status.PENDIENTE, **{f"{field}__isnull": True})
+                        .first()
+                    )
+                    if not order:
+                        continue
+                    fields = [field]
+                    setattr(order, field, now)
+                    if order.reminder_24h_sent_at is None:
+                        order.reminder_24h_sent_at = now
+                        fields.append("reminder_24h_sent_at")
+                    order.save(update_fields=[*fields, "updated_at"])
+                    NotificationService.send(
+                        "AUCTION_PAYMENT_REMINDER",
+                        {
+                            "order_id": str(order.id),
+                            "buyer_email": order.buyer_email,
+                            "total_amount": str(order.total_amount),
+                            "payment_due_at": order.payment_due_at.isoformat(),
+                            "hours_left": hours,
+                        },
+                        user=order.buyer,
+                    )
+                    sent += 1
+        return sent
+
+    @staticmethod
     def expire_unpaid_orders() -> int:
-        """Cancela las órdenes de subasta cuyo plazo de pago venció y libera sus obras.
+        """Cancela las órdenes de subasta cuyo plazo de pago venció.
+
+        - **Orden del ganador:** cuenta el incumplimiento (a la segunda, se bloquean sus pujas), ofrece la obra una sola
+          vez al segundo mejor postor y le avisa al artista. Si no hay segundo, la obra vuelve al catálogo.
+        - **Orden del segundo postor:** la oferta termina, la obra vuelve al catálogo y se le avisa al artista.
 
         Como en la compra directa, no toca una orden con un pago ya iniciado en Wompi (transacción PENDIENTE con id de
         Wompi, p. ej. un PSE en curso): ese pago se resuelve con el webhook."""
-        from apps.payments.models import Transaction
-
         expired_ids = list(
             Order.objects.filter(
                 order_type=Order.Type.SUBASTA,
@@ -273,30 +346,156 @@ class AuctionService:
             with transaction.atomic():
                 # Se vuelve a leer con bloqueo: el webhook de pago pudo confirmarla mientras tanto
                 order = Order.objects.select_for_update().filter(id=order_id, status=Order.Status.PENDIENTE).first()
-                if not order:
-                    continue
-                paying = Transaction.objects.filter(
-                    order=order, status=Transaction.Status.PENDIENTE
-                ).exclude(wompi_transaction_id="")
-                if paying.exists():
+                if not order or AuctionService._payment_in_progress(order):
                     continue
                 order.status = Order.Status.CANCELADO
                 order.save(update_fields=["status", "updated_at"])
-                for item in order.items.select_related("artwork").exclude(artwork=None):
-                    if item.artwork.status == Artwork.Status.INACTIVA:
-                        item.artwork.status = Artwork.Status.DISPONIBLE
-                        item.artwork.save(update_fields=["status", "updated_at"])
-                NotificationService.send(
-                    "AUCTION_PAYMENT_EXPIRED",
-                    {
-                        "order_id": str(order.id),
-                        "buyer_email": order.buyer_email,
-                        "total_amount": str(order.total_amount),
-                    },
-                    user=order.buyer,
+                auction = (
+                    Auction.objects.select_for_update()
+                    .filter(Q(payment_order=order) | Q(second_offer_order=order))
+                    .first()
                 )
+                if auction is not None and auction.second_offer_order_id == order.id:
+                    AuctionService.end_second_offer(auction, order, Auction.SecondOfferStatus.VENCIDA)
+                else:
+                    AuctionService._expire_winner_order(auction, order)
                 expired += 1
         return expired
+
+    @staticmethod
+    def _payment_in_progress(order: Order) -> bool:
+        from apps.payments.models import Transaction
+
+        return (
+            Transaction.objects.filter(order=order, status=Transaction.Status.PENDIENTE)
+            .exclude(wompi_transaction_id="")
+            .exists()
+        )
+
+    @staticmethod
+    def _expire_winner_order(auction: Auction | None, order: Order) -> None:
+        NotificationService.send(
+            "AUCTION_PAYMENT_EXPIRED",
+            {
+                "order_id": str(order.id),
+                "buyer_email": order.buyer_email,
+                "total_amount": str(order.total_amount),
+            },
+            user=order.buyer,
+        )
+        if order.buyer_id is not None:
+            AuctionService._count_unpaid_win(order.buyer_id)
+        # Solo se ofrece una obra que sigue reservada para esta subasta: si cambió de estado por otra vía, no se toca
+        reserved = auction is not None and auction.artwork.status == Artwork.Status.INACTIVA
+        second_bid = AuctionService._second_best_bid(auction) if reserved else None
+        if second_bid is None:
+            AuctionService._release_artworks(order)
+            if auction is not None:
+                AuctionService._notify_artist(auction, order, outcome="CATALOGO")
+            return
+        offer = AuctionService._create_order(auction, buyer_id=second_bid.bidder_id, amount=second_bid.amount)
+        auction.second_offer_to_id = second_bid.bidder_id
+        auction.second_offer_order = offer
+        auction.second_offer_status = Auction.SecondOfferStatus.OFRECIDA
+        auction.save(update_fields=["second_offer_to", "second_offer_order", "second_offer_status", "updated_at"])
+        NotificationService.send(
+            "AUCTION_SECOND_OFFER",
+            {
+                "auction_id": str(auction.id),
+                "order_id": str(offer.id),
+                "artwork_title": auction.artwork.title,
+                "buyer_email": offer.buyer_email,
+                "total_amount": str(offer.total_amount),
+                "payment_due_at": offer.payment_due_at.isoformat(),
+            },
+            user=offer.buyer,
+        )
+        AuctionService._notify_artist(auction, order, outcome="SEGUNDO_POSTOR")
+
+    @staticmethod
+    def _count_unpaid_win(user_id) -> None:
+        """Suma un incumplimiento; si con este la cuenta llega al límite, le avisa que sus pujas quedaron bloqueadas."""
+        User.objects.filter(id=user_id).update(unpaid_auction_wins=F("unpaid_auction_wins") + 1)
+        user = User.objects.get(id=user_id)
+        if user.unpaid_auction_wins == UNPAID_AUCTION_WINS_LIMIT:
+            NotificationService.send("BIDS_BLOCKED", {"user_id": str(user.id), "user_email": user.email}, user=user)
+
+    @staticmethod
+    def _second_best_bid(auction: Auction) -> Bid | None:
+        """La puja más alta de otra persona: ni el ganador, ni el vendedor, ni una cuenta inactiva o con las pujas
+        bloqueadas. Es la más alta de esa persona, así que la orden va por el monto de su propia puja."""
+        return (
+            Bid.objects.filter(auction=auction, bidder__is_active=True)
+            .exclude(bidder_id=auction.winner_id)
+            .exclude(bidder_id=auction.seller_id)
+            .exclude(bidder__unpaid_auction_wins__gte=UNPAID_AUCTION_WINS_LIMIT)
+            .order_by("-amount", "created_at")
+            .first()
+        )
+
+    @staticmethod
+    def _release_artworks(order: Order) -> None:
+        for item in order.items.select_related("artwork").exclude(artwork=None):
+            if item.artwork.status == Artwork.Status.INACTIVA:
+                item.artwork.status = Artwork.Status.DISPONIBLE
+                item.artwork.save(update_fields=["status", "updated_at"])
+
+    @staticmethod
+    def end_second_offer(auction: Auction, order: Order, status: str) -> None:
+        """La oferta al segundo postor termina sin venta (rechazada o vencida): la obra vuelve al catálogo y se le
+        avisa al artista. No cuenta como incumplimiento: era una oferta. Solo se ofrece una vez."""
+        auction.second_offer_status = status
+        auction.save(update_fields=["second_offer_status", "updated_at"])
+        AuctionService._release_artworks(order)
+        AuctionService._notify_artist(auction, order, outcome="CATALOGO")
+
+    @staticmethod
+    def _notify_artist(auction: Auction, order: Order, *, outcome: str) -> None:
+        """Al artista: quién no pagó (el ganador o el segundo postor) y qué pasó con la obra."""
+        artist = auction.seller
+        NotificationService.send(
+            "AUCTION_NOT_PAID",
+            {
+                "auction_id": str(auction.id),
+                "order_id": str(order.id),
+                "artwork_title": auction.artwork.title,
+                "artist_id": str(artist.id),
+                "artist_email": artist.email,
+                "artist_name": public_name(artist),
+                "by": "SEGUNDO_POSTOR" if auction.second_offer_order_id == order.id else "GANADOR",
+                "second_offer_status": auction.second_offer_status,
+                "outcome": outcome,
+            },
+        )
+
+    @staticmethod
+    def decline_second_offer(*, order_id, user) -> Order:
+        """«No me interesa»: el segundo postor rechaza la oferta y la obra vuelve al catálogo."""
+        with transaction.atomic():
+            # Mismo orden de bloqueo que el webhook y el vencimiento: primero la orden, después la subasta
+            order = Order.objects.select_for_update().filter(id=order_id).first()
+            auction = (
+                Auction.objects.select_for_update().select_related("artwork", "seller")
+                .filter(second_offer_order=order).first()
+                if order else None
+            )
+            if auction is None or order.buyer_id != user.id:
+                raise LookupError("No tienes una oferta con esa orden.")
+            if order.status != Order.Status.PENDIENTE or auction.second_offer_status != Auction.SecondOfferStatus.OFRECIDA:
+                raise ValueError("Esta oferta ya no está vigente.")
+            if AuctionService._payment_in_progress(order):
+                raise ValueError("Tienes un pago en curso para esta orden: espera a que Wompi lo resuelva.")
+            order.status = Order.Status.CANCELADO
+            order.save(update_fields=["status", "updated_at"])
+            AuctionService.end_second_offer(auction, order, Auction.SecondOfferStatus.RECHAZADA)
+            return order
+
+    @staticmethod
+    def enable_bids(*, user: User) -> User:
+        """«Habilitar pujas» del administrador: reinicia el conteo de subastas ganadas sin pagar."""
+        User.objects.filter(id=user.id).update(unpaid_auction_wins=0)
+        user.unpaid_auction_wins = 0
+        return user
 
     @staticmethod
     def _broadcast_on_commit(*, auction_id: str, payload: dict) -> None:

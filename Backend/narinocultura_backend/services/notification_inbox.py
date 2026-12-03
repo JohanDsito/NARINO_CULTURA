@@ -9,11 +9,12 @@ import logging
 import uuid
 from dataclasses import dataclass, field
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.utils import formats, timezone
 
-from services.notification_emails import parse_date_value
+from services.notification_emails import auction_not_paid_text, parse_date_value, payment_rule
 from utils.money import format_price
 
 logger = logging.getLogger("services.notifications")
@@ -177,7 +178,7 @@ def _auction_closed(payload):
         return [InboxItem(auction.seller_id, "Tu subasta cerró sin pujas", f"La obra «{title}» vuelve a estar disponible.", data)]
 
     due = _when(payload.get("payment_due_at"))
-    winner_body = f"Ganaste «{title}» por {price}." + (f" Paga antes del {due}." if due else "")
+    winner_body = f"Ganaste «{title}» por {price}." + (f" Paga antes del {due}. {payment_rule()}" if due else "")
     winner_data = {**data, "order_id": payload.get("order_id"), "url": "/orders"} if payload.get("order_id") else data
     items = [
         InboxItem(winner_id, "¡Ganaste la subasta!", winner_body, winner_data),
@@ -203,6 +204,52 @@ def _auction_payment_expired(payload):
         return []
     body = "La orden de la obra que ganaste en subasta se canceló porque venció el plazo de pago."
     return [InboxItem(order.buyer_id, "Venció el plazo de pago", body, {"order_id": str(order.id), "url": "/orders"})]
+
+
+def _order_title(order) -> str:
+    item = order.items.order_by("created_at").first()
+    return item.artwork_title if item else ""
+
+
+def _auction_payment_reminder(payload):
+    from apps.marketplace.models import Order
+
+    order = _get(Order.objects, payload.get("order_id"))
+    if not order:
+        return []
+    body = (
+        f"Te quedan {payload.get('hours_left')} horas para pagar «{_order_title(order)}» "
+        f"({format_price(order.total_amount)}). Paga antes del {_when(order.payment_due_at)}."
+    )
+    return [InboxItem(order.buyer_id, "Recuerda pagar tu subasta", body, {"order_id": str(order.id), "url": "/orders"})]
+
+
+def _auction_second_offer(payload):
+    from apps.marketplace.models import Order
+
+    order = _get(Order.objects, payload.get("order_id"))
+    if not order:
+        return []
+    body = (
+        f"Te ofrecemos la obra «{_order_title(order)}» por tu puja de {format_price(order.total_amount)}. "
+        f"Tienes {settings.AUCTION_PAYMENT_HOURS} horas para pagar. Si no te interesa, puedes rechazarla."
+    )
+    return [InboxItem(order.buyer_id, "Te ofrecemos una obra", body, {"order_id": str(order.id), "url": "/orders"})]
+
+
+def _auction_not_paid(payload):
+    auction = _auction(payload)
+    if not auction:
+        return []
+    return [InboxItem(auction.seller_id, "Tu subasta no se pagó", auction_not_paid_text(payload), _auction_data(auction))]
+
+
+def _bids_blocked(payload):
+    body = (
+        "No pagaste dos subastas ganadas, así que no puedes pujar. "
+        "Escribe al equipo de Nariño Cultura para habilitarte."
+    )
+    return [InboxItem(payload.get("user_id"), "Tus pujas están bloqueadas", body, {"url": "/auctions"})]
 
 
 def _titles(titles) -> str:
@@ -340,6 +387,10 @@ BUILDERS = {
     "AUCTION_BID": _auction_bid,
     "AUCTION_CLOSED": _auction_closed,
     "AUCTION_PAYMENT_EXPIRED": _auction_payment_expired,
+    "AUCTION_PAYMENT_REMINDER": _auction_payment_reminder,
+    "AUCTION_SECOND_OFFER": _auction_second_offer,
+    "AUCTION_NOT_PAID": _auction_not_paid,
+    "BIDS_BLOCKED": _bids_blocked,
     "PAYMENT_WEBHOOK": _payment_webhook,
     "EVENT_REGISTRATION": _event_registration,
     "EVENT_REMINDER": _event_reminder,

@@ -5,9 +5,9 @@ from utils.exceptions import AuctionInProgressError
 def cancel_pending_orders_of_deleted_artwork(sender, instance, **kwargs):
     """Una obra que se elimina ya no se puede comprar: sus órdenes aún por pagar se cancelan.
 
-    Primero, una subasta viva (activa, o cerrada con la orden del ganador sin pagar) frena el borrado: la cascada
-    se llevaría las pujas y la orden del ganador. Todas las puertas de borrado (obra, perfil de artista, cuenta,
-    admin de la API y de Django) pasan por esta señal."""
+    Primero, una subasta viva (activa, o cerrada con la orden del ganador o del segundo postor sin pagar) frena el
+    borrado: la cascada se llevaría las pujas y esa orden. Todas las puertas de borrado (obra, perfil de artista,
+    cuenta, admin de la API y de Django) pasan por esta señal."""
     from apps.auctions.models import Auction
     from apps.marketplace.models import Order
 
@@ -16,10 +16,12 @@ def cancel_pending_orders_of_deleted_artwork(sender, instance, **kwargs):
     if auction is not None:
         if auction.status == Auction.Status.ACTIVA:
             raise AuctionInProgressError()
+        # La orden del ganador o la oferta al segundo postor (#508), si siguen por pagar
+        pending = [pk for pk in (auction.payment_order_id, auction.second_offer_order_id) if pk is not None]
         if (
             auction.status == Auction.Status.CERRADA
-            and auction.payment_order_id is not None
-            and Order.objects.filter(pk=auction.payment_order_id, status=Order.Status.PENDIENTE).exists()
+            and pending
+            and Order.objects.filter(pk__in=pending, status=Order.Status.PENDIENTE).exists()
         ):
             raise AuctionInProgressError()
     MarketplaceService.cancel_pending_orders_for_artwork(instance)

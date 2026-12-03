@@ -10,6 +10,9 @@ from apps.users.managers import UserManager
 from utils.media import UPLOAD_PATH_MAX_LENGTH, UniqueUploadPath
 from utils.models import TimeStampedUUIDModel
 
+# Subastas ganadas sin pagar con las que se bloquean las pujas de la cuenta (#508)
+UNPAID_AUCTION_WINS_LIMIT = 2
+
 
 class User(TimeStampedUUIDModel, AbstractBaseUser, PermissionsMixin):
     class Role(models.TextChoices):
@@ -44,6 +47,9 @@ class User(TimeStampedUUIDModel, AbstractBaseUser, PermissionsMixin):
     # default + db_default: los INSERT del contenedor anterior (que no conoce este campo) no fallan en un despliegue
     privacy_policy_version = models.CharField(max_length=20, blank=True, default="", db_default="")
     privacy_accepted_at = models.DateTimeField(null=True, blank=True)
+    # Subastas ganadas que vencieron sin pagar (#508). A la segunda, la cuenta no puede pujar hasta que un
+    # administrador la habilite, lo que reinicia el conteo.
+    unpaid_auction_wins = models.PositiveSmallIntegerField(default=0, db_default=0)
 
     objects = UserManager()
 
@@ -53,6 +59,10 @@ class User(TimeStampedUUIDModel, AbstractBaseUser, PermissionsMixin):
     class Meta:
         ordering = ["-created_at"]
         indexes = [models.Index(fields=["email"])]
+
+    @property
+    def bids_blocked(self) -> bool:
+        return self.unpaid_auction_wins >= UNPAID_AUCTION_WINS_LIMIT
 
     def __str__(self):
         return self.email

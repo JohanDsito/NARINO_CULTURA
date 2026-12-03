@@ -32,10 +32,14 @@ class AuctionSerializer(serializers.ModelSerializer):
             "ends_at",
             "winner",
             "payment_order_id",
+            "second_offer_status",
             "created_at",
             "updated_at",
         )
-        read_only_fields = ("id", "seller", "current_price", "highest_bidder", "status", "winner", "created_at", "updated_at")
+        read_only_fields = (
+            "id", "seller", "current_price", "highest_bidder", "status", "winner", "second_offer_status", "created_at",
+            "updated_at",
+        )
 
     def get_artwork_image_url(self, obj) -> str:
         return artwork_image_url(obj.artwork, self.context.get("request"))
@@ -44,12 +48,16 @@ class AuctionSerializer(serializers.ModelSerializer):
         # Anotado en AuctionViewSet.get_queryset; si no, se cuenta aquí
         return obj.bids_total if hasattr(obj, "bids_total") else obj.bids.count()
 
-    def get_payment_order_id(self, obj):
-        # Solo el ganador ve la orden que debe pagar
+    def get_payment_order_id(self, obj) -> str | None:
+        # Solo el ganador ve la orden que debe pagar; si se le ofreció al segundo postor (#508), él ve la suya
         request = self.context.get("request")
         user = getattr(request, "user", None)
-        if obj.payment_order_id and user and user.is_authenticated and user.id == obj.winner_id:
+        if not (user and user.is_authenticated):
+            return None
+        if obj.payment_order_id and user.id == obj.winner_id:
             return str(obj.payment_order_id)
+        if obj.second_offer_order_id and user.id == obj.second_offer_to_id:
+            return str(obj.second_offer_order_id)
         return None
 
     def validate(self, attrs):

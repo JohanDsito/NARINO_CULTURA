@@ -11,8 +11,10 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.artworks.models import Artwork
+from apps.auctions.models import Auction
 from apps.marketplace.models import Order
 from apps.payments.models import Transaction
+from services.auction_service import AuctionService
 from services.marketplace_service import MarketplaceService
 from services.notification_service import NotificationService
 from services.payout_service import PayoutService
@@ -226,8 +228,20 @@ class PaymentService:
                 item.artwork.save(update_fields=["status", "updated_at"])
             payouts = PayoutService.create_for_paid_order(order)
             PaymentService._notify_artists_of_sale(order, payouts)
+            # Si era la oferta al segundo postor de una subasta (#508), queda registrada como pagada
+            Auction.objects.filter(
+                second_offer_order=order, second_offer_status=Auction.SecondOfferStatus.OFRECIDA
+            ).update(second_offer_status=Auction.SecondOfferStatus.PAGADA)
         elif new_order_status == Order.Status.CANCELADO:
             released = MarketplaceService.release_cancelled_order(order)
+            # El pago rechazado de la oferta al segundo postor la termina: solo se ofrece una vez y el artista lo sabe
+            offer = (
+                Auction.objects.select_for_update()
+                .filter(second_offer_order=order, second_offer_status=Auction.SecondOfferStatus.OFRECIDA)
+                .first()
+            )
+            if offer is not None:
+                AuctionService.end_second_offer(offer, order, Auction.SecondOfferStatus.VENCIDA)
         else:
             # REEMBOLSADO, la otra transición posible (ORDER_TRANSITIONS): el dinero volvió al comprador
             PayoutService.void_for_order(order)
