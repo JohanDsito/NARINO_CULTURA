@@ -43,7 +43,10 @@ describe('AuctionsPage', () => {
     expect(screen.getByText(/100\.000/)).toBeInTheDocument()
     expect(screen.getByText(/250\.000/)).toBeInTheDocument()
     expect(screen.getByText(/Cierra/)).toBeInTheDocument()
-    expect(screen.getByRole('link')).toHaveAttribute('href', '/auctions/s1')
+    // El enlace de la subasta; los otros dos son las pestañas Tienda | Subastas (V-0033)
+    const pestanas = screen.getByRole('navigation', { name: 'Tienda y subastas' })
+    const enlaces = screen.getAllByRole('link').filter((enlace) => !pestanas.contains(enlace))
+    expect(enlaces.map((enlace) => enlace.getAttribute('href'))).toEqual(['/auctions/s1'])
     expect(mockedGet).toHaveBeenCalledWith({ status: 'ACTIVA', page_size: 20 })
   })
 

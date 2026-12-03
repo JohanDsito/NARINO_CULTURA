@@ -9,13 +9,12 @@ import { useCartCount } from '@/hooks/useCartCount'
 import { useUnreadNotifications } from '@/hooks/useUnreadNotifications'
 import { useThemeStore } from '@/store/themeStore'
 
+// Artistas | Músicos y Tienda | Subastas comparten lugar en la barra (V-0033): el enlace queda marcado en las dos
 const links = [
-  { to: '/artists', label: 'Artistas' },
-  { to: '/artworks', label: 'Catálogo' },
-  { to: '/musicians', label: 'Músicos' },
-  { to: '/marketplace', label: 'Tienda' },
-  { to: '/auctions', label: 'Subastas' },
-  { to: '/events', label: 'Eventos' },
+  { to: '/artworks', label: 'Catálogo', tambien: [] },
+  { to: '/artists', label: 'Artistas', tambien: ['/musicians'] },
+  { to: '/marketplace', label: 'Tienda', tambien: ['/auctions'] },
+  { to: '/events', label: 'Eventos', tambien: [] },
 ]
 
 export function Navbar() {
@@ -32,8 +31,8 @@ export function Navbar() {
   const closeMenu = () => setIsMenuOpen(false)
 
   const renderLinks = (className: string) =>
-    links.map(({ to, label }) => {
-      const isActive = pathname.startsWith(to)
+    links.map(({ to, label, tambien }) => {
+      const isActive = [to, ...tambien].some((ruta) => pathname.startsWith(ruta))
 
       return (
         <Link

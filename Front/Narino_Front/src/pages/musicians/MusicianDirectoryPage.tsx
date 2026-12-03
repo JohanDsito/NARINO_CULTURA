@@ -11,6 +11,8 @@ import { ROUTES } from '@/constants/routes'
 import { AGGREGATION_TYPE_LABELS } from '@/constants/labels'
 import type { AggregationType } from '@/types'
 import { Escalonado } from '@/components/layout/escalonado'
+import { PestanasSeccion } from '@/components/layout/pestanas-seccion'
+import { PESTANAS_ARTISTAS } from '@/constants/secciones'
 
 const AGGREGATION_OPTIONS: { value: AggregationType | ''; label: string }[] = [
   { value: '', label: 'Todos' },
@@ -41,6 +43,7 @@ export default function MusicianDirectoryPage() {
 
   return (
     <div className="min-h-screen pt-16">
+      <PestanasSeccion etiqueta="Artistas y músicos" pestanas={PESTANAS_ARTISTAS} />
       <PageShell
         eyebrow="Música"
         accent="azul"
