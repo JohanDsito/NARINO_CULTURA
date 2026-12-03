@@ -139,6 +139,12 @@ class AuctionsService {
     await _dio.delete('${ApiConstants.auctions}$id/');
   }
 
+  /// Si la cuenta tiene las pujas bloqueadas (#508): `bids_blocked` de `GET users/me/`.
+  Future<bool> pujasBloqueadas() async {
+    final r = await _dio.get(ApiConstants.myProfile);
+    return (r.data as Map)['bids_blocked'] == true;
+  }
+
   Future<Map<String, dynamic>> bid({
     required String auctionId,
     required double monto,

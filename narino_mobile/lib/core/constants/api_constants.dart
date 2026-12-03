@@ -46,6 +46,8 @@ abstract final class ApiConstants {
   static const String cartItems = '/api/v1/marketplace/cart/items/';
   static const String orders = '/api/v1/marketplace/orders/';
   static const String orderDetail = '/api/v1/marketplace/orders/{id}/';
+  /// «No me interesa»: el segundo postor rechaza la obra que se le ofreció (#508).
+  static const String orderDeclineOffer = '/api/v1/marketplace/orders/{id}/decline-offer/';
   static const String favorites = '/api/v1/marketplace/favorites/';
   static const String checkout = '/api/v1/marketplace/checkout/';
   static const String salesHistory = '/api/v1/marketplace/sales/';

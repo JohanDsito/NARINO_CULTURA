@@ -6,9 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:narino_cultura/core/providers/user_role_provider.dart';
+import 'package:narino_cultura/core/utils/glosario.dart';
 import 'package:narino_cultura/features/auctions/data/auctions_repository.dart';
 import 'package:narino_cultura/features/auctions/domain/auction_bid_model.dart';
 import 'package:narino_cultura/features/auctions/domain/auction_model.dart';
+import 'package:narino_cultura/features/auctions/domain/pujas_bloqueadas.dart';
 import 'package:narino_cultura/features/auctions/presentation/providers/auctions_provider.dart';
 import 'package:narino_cultura/features/auctions/presentation/screens/auction_detail_screen.dart';
 
@@ -26,6 +28,7 @@ void main() {
   setUp(() {
     repo = _MockRepo();
     ws = AucFakeWsClient();
+    when(() => repo.pujasBloqueadas()).thenAnswer((_) async => false);
   });
 
   Future<void> abrir(
@@ -458,6 +461,61 @@ void main() {
       await aucSettle(tester);
 
       verify(() => repo.bid(auctionId: 'a1', monto: 500000)).called(1);
+    });
+  });
+
+  group('#508: regla de pago y pujas bloqueadas', () {
+    bool campoHabilitado(WidgetTester tester) =>
+        tester.widget<TextField>(find.byType(TextField)).enabled ?? true;
+
+    testWidgets('la barra de puja recuerda la regla de pago', (tester) async {
+      await abrir(tester, aucModel(id: 'a1'), userId: 'yo');
+      expect(find.text(Glosario.reglaDePago), findsOneWidget);
+      expect(find.text(Glosario.pujasBloqueadas), findsNothing);
+      expect(campoHabilitado(tester), isTrue);
+      verify(() => repo.pujasBloqueadas()).called(1);
+    });
+
+    testWidgets('con las pujas bloqueadas al entrar, avisa y no deja escribir, sugerir ni pujar',
+        (tester) async {
+      when(() => repo.pujasBloqueadas()).thenAnswer((_) async => true);
+      await abrir(tester, aucModel(id: 'a1', actual: 400000), userId: 'yo');
+
+      expect(find.text(Glosario.pujasBloqueadas), findsOneWidget);
+      expect(campoHabilitado(tester), isFalse);
+      await tester.tap(find.text(r'$420.000'));
+      await tester.tap(find.text('Pujar'));
+      await aucSettle(tester);
+      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, isEmpty);
+      verifyNever(() => repo.bid(auctionId: any(named: 'auctionId'), monto: any(named: 'monto')));
+    });
+
+    testWidgets('si el servidor rechaza la puja por estar bloqueada, la barra se bloquea',
+        (tester) async {
+      when(() => repo.bid(auctionId: 'a1', monto: 450000)).thenThrow(const PujasBloqueadas());
+      await abrir(tester, aucModel(id: 'a1', actual: 400000), userId: 'yo');
+
+      await tester.enterText(find.byType(TextField), '450000');
+      await tester.tap(find.text('Pujar'));
+      await aucSettle(tester);
+
+      // El aviso de la barra y el de abajo
+      expect(find.text(Glosario.pujasBloqueadas), findsNWidgets(2));
+      expect(campoHabilitado(tester), isFalse);
+    });
+
+    testWidgets('sin sesión, en su propia subasta o con la subasta cerrada no se consulta el bloqueo',
+        (tester) async {
+      await abrir(tester, aucModel(id: 'a1'));
+      await abrir(tester, aucModel(id: 'a2', artistaId: 'yo'), userId: 'yo');
+      await abrir(tester, aucModel(id: 'a3', estado: 'cerrada'), userId: 'yo');
+      verifyNever(() => repo.pujasBloqueadas());
+    });
+
+    testWidgets('quien gana ve la regla de pago junto a «Pagar»', (tester) async {
+      await abrir(tester, aucModel(estado: 'cerrada', ganadorId: 'yo', orderId: 'orden-1'), userId: 'yo');
+      expect(find.text('¡Ganaste la subasta!'), findsOneWidget);
+      expect(find.text(Glosario.reglaDePago), findsOneWidget);
     });
   });
 

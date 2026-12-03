@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../../core/network/api_error.dart';
 import '../domain/auction_model.dart';
+import '../domain/pujas_bloqueadas.dart';
 import 'auctions_service.dart';
 
 /// Repositorio de subastas: integra endpoints REST y acciones CRUD relacionadas
@@ -82,11 +83,26 @@ class AuctionsRepository {
     }
   }
 
+  /// Lanza [PujasBloqueadas] si el servidor la rechaza por subastas ganadas sin pagar (#508).
   Future<void> bid({required String auctionId, required double monto}) async {
     try {
       await _service.bid(auctionId: auctionId, monto: monto);
     } on DioException catch (e) {
+      final data = e.response?.data;
+      if (e.response?.statusCode == 403 && data is Map && data['code'] == 'bids_blocked') {
+        throw const PujasBloqueadas();
+      }
       throw _err(e);
+    }
+  }
+
+  /// Si la cuenta tiene las pujas bloqueadas (#508). Si no se puede saber, se deja pujar: el servidor igual
+  /// rechaza la puja con [PujasBloqueadas].
+  Future<bool> pujasBloqueadas() async {
+    try {
+      return await _service.pujasBloqueadas();
+    } on DioException {
+      return false;
     }
   }
 

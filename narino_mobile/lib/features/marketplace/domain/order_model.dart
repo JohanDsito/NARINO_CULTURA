@@ -14,6 +14,7 @@ class OrderModel {
     this.comprobantePdfUrl,
     this.wompiPaymentUrl,
     this.montoVendedor,
+    this.esSegundaOferta = false,
   });
 
   final String id;
@@ -27,6 +28,9 @@ class OrderModel {
   /// Solo en "Mis ventas": lo que le corresponde al artista (`seller_amount`).
   /// Si el backend aún no lo envía, es `null` y se usa [total].
   final double? montoVendedor;
+
+  /// Orden ofrecida al segundo mejor postor porque el ganador no pagó (#508): se paga o se rechaza.
+  final bool esSegundaOferta;
 
   /// Monto a mostrar en una venta.
   double get montoVenta => montoVendedor ?? total;
@@ -57,6 +61,7 @@ class OrderModel {
         montoVendedor: json['seller_amount'] == null
             ? null
             : double.tryParse(json['seller_amount'].toString()),
+        esSegundaOferta: json['is_second_offer'] == true,
       );
 
   bool get isPendiente => estado == 'pendiente';

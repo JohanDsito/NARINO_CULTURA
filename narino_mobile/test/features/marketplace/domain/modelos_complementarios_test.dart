@@ -53,6 +53,12 @@ void main() {
       expect(o.total, 300000);
     });
 
+    test('#508: is_second_offer marca la oferta al segundo postor; sin el campo no lo es', () {
+      expect(OrderModel.fromJson({'id': 'o1', 'is_second_offer': true}).esSegundaOferta, isTrue);
+      expect(OrderModel.fromJson({'id': 'o1', 'is_second_offer': false}).esSegundaOferta, isFalse);
+      expect(OrderModel.fromJson({'id': 'o1'}).esSegundaOferta, isFalse);
+    });
+
     test('sin seller_amount la venta vale el total', () {
       final o = OrderModel.fromJson({'id': 'o1', 'total': 800000});
       expect(o.montoVendedor, isNull);

@@ -135,6 +135,10 @@ class MarketplaceService {
     }
   }
 
+  Future<void> declineOffer(String orderId) async {
+    await _dio.post(ApiConstants.orderDeclineOffer.replaceAll('{id}', orderId));
+  }
+
   Future<Map<String, dynamic>> initiatePayment(String orderId) async {
     final r = await _dio.post(
       ApiConstants.initiatePayment,
