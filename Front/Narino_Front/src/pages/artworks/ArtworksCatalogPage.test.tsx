@@ -57,7 +57,7 @@ describe('ArtworksCatalogPage', () => {
     renderWithProviders(<ArtworksCatalogPage />)
     await screen.findByText('1 obra encontrada')
 
-    fireEvent.change(screen.getByPlaceholderText('Buscar obras…'), { target: { value: 'volcán' } })
+    fireEvent.change(screen.getByPlaceholderText('Buscar obras'), { target: { value: 'volcán' } })
     await waitFor(() =>
       expect(mockedArtworks).toHaveBeenLastCalledWith({ search: 'volcán', category: undefined, ordering: '-created_at', technique: undefined, price_min: undefined, price_max: undefined, page: 1, page_size: 12 }),
     )

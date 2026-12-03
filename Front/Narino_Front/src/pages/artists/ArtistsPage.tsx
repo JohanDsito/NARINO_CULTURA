@@ -68,7 +68,7 @@ export default function ArtistsPage() {
           />
           <input
             type="search"
-            placeholder="Buscar por nombre, disciplina, ciudad u oficio…"
+            placeholder="Buscar artistas"
             aria-label="Buscar artistas"
             value={search}
             onChange={(e) => setSearch(e.target.value)}

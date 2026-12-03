@@ -67,7 +67,7 @@ describe('ArtistsPage', () => {
     expect(screen.getAllByText('Público')).toHaveLength(1)
     expect(screen.getByRole('searchbox', { name: 'Buscar artistas' })).toHaveAttribute(
       'placeholder',
-      'Buscar por nombre, disciplina, ciudad u oficio…',
+      'Buscar artistas',
     )
   })
 

@@ -97,7 +97,7 @@ void main() {
       ..add(_pagina(7, 1, total: 1));
     await abrir(tester);
     // RF44: el buscador también encuentra por oficio
-    expect(find.text('Buscar por nombre, disciplina, ciudad u oficio…'), findsOneWidget);
+    expect(find.text('Buscar artistas'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), '  ana ');
     await tester.pump(const Duration(milliseconds: 200));
