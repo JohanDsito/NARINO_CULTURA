@@ -137,6 +137,12 @@ abre o fusiona un PR. Las decisiones, `main` y el material que no está en el re
 Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
 
 ### Registro de C
+- 2026-12-03, **el PC de C queda con la energía de fábrica, por pedido de Valery.**
+  - **Qué pasaba:** al desconectarlo se recalentaba y se apagaba.
+  - **Qué se quitó:** el guardián anti-suspensión (hooks de latido, `systemd-inhibit` y `despierto_siempre`).
+  - **Ajustes:** la energía de GNOME volvió a sus valores por defecto y el perfil a «Equilibrado».
+  - **Consecuencia:** la sección 7 de `CLAUDE.md` ya no aplica a este equipo. Si se suspende a mitad de una CI, se
+    vuelve a correr.
 - 2026-12-02 (noche), **piloto guiado: app fusionada, consola web en camino.**
   - **El PC se reinició** a las 22:17 y dejó vacíos 5 objetos de git del commit de coordinación `92ac6a37`. Se
     recuperaron de GitHub con el mismo hash, y `git fsck` quedó limpio.
