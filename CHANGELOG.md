@@ -12,6 +12,10 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
   - No distinguen mayúsculas; un valor que no existe da la lista vacía y un `endorsed` mal escrito, 400.
   - `artists/filter-options/` y `musicians/filter-options/` dan los valores para los filtros (disciplinas, ciudades y oficios; ciudades de los músicos).
   - En músicos, `city` y `region` dejan de distinguir mayúsculas.
+- **La foto de perfil se abre en grande (V-0034).** Al tocar la foto de un artista (perfil y directorio), de un músico (perfil) o la propia («Mi perfil» y «Editar perfil»):
+  - **App:** se abre a pantalla completa, con zoom de dos dedos o doble toque, y se cierra deslizando hacia abajo o con la X. En «Editar perfil», cambiarla es el botón de la cámara.
+  - **Web:** se abre en un visor que se cierra con Esc, con la X o tocando fuera, con el foco dentro mientras está abierto. La tarjeta del directorio de artistas ahora muestra la foto.
+  - Sin foto (solo la inicial), no se abre nada.
 
 ### Cambia
 
