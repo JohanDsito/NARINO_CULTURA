@@ -36,6 +36,19 @@ recortar) para que yo arme las figuras de terminal:
 - **Web publicada (1.10.0):** Lighthouse 12.1 móvil en `/`, `/artworks` y el detalle de una obra con imagen (tres
   corridas, mediana, con la hora) y axe completo (WCAG 2.0 y 2.1, A y AA) en las 16 páginas y dos temas.
 
+## 3. Capturas que quedaron viejas con #504 y #505
+Las Figuras 31 a 35 del documento son el panel de administración de antes del rediseño. Rehazlas con la 1.10.0, local
+con `seed_demo`, 1366 px de ancho, tema claro, sin datos reales, y guárdalas en `evidencias/v15/capturas/` con estos
+nombres (las reemplazo una por una, con el mismo número de figura):
+- `31_admin_resumen.png` (Resumen con el menú lateral);
+- `32_admin_usuarios.png` (Usuarios: rol y estado; difumina la columna Correo);
+- `33_admin_obras.png` (Moderación de obras, con el campo del motivo de rechazo visible si se puede);
+- `34_admin_eventos.png` (Eventos, pestaña Por aprobar);
+- `35_admin_transacciones.png` (Transacciones de pago).
+
+Y, para el texto, dos capturas más en la misma carpeta (no llevan número todavía): `admin_pagos_artistas.png`
+(«Pagos a artistas») y `admin_monitoreo_piloto.png` (consola del piloto con una sesión de prueba).
+
 ## Cómo reportar
 Una sección `## C: evidencias v15 (fecha)` aquí, con la tabla de cifras y la ruta de cada archivo. No hace falta
 interpretar nada: las cifras tal como salen.
