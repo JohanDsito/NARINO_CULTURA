@@ -30,6 +30,9 @@ class EventModel {
   /// Id de quien organiza el evento (`organizer.id`): solo esa persona lo edita o lo borra.
   final String? organizadorId;
 
+  /// Nombre y contacto publicado de quien organiza (#512); `null` si no llega.
+  final OrganizadorEvento? organizador;
+
   const EventModel({
     required this.id,
     required this.nombre,
@@ -48,6 +51,7 @@ class EventModel {
     this.publicado = true,
     this.ticketUrl,
     this.organizadorId,
+    this.organizador,
   });
 
   factory EventModel.fromJson(Map<String, dynamic> json) {
@@ -108,6 +112,9 @@ class EventModel {
       publicado: json['is_published'] as bool? ?? true,
       ticketUrl: _urlNoVacia(json['ticket_url']),
       organizadorId: _organizadorId(json['organizer']),
+      organizador: json['organizer'] is Map
+          ? OrganizadorEvento.fromJson((json['organizer'] as Map).cast<String, dynamic>())
+          : null,
       estaSuscrito: json['is_registered'] as bool? ??
           json['esta_suscrito'] as bool? ??
           json['is_subscribed'] as bool? ??
@@ -159,5 +166,37 @@ class EventModel {
       'Dic',
     ];
     return '${fecha.day} ${meses[fecha.month - 1]} · ${fecha.hour.toString().padLeft(2, '0')}:${fecha.minute.toString().padLeft(2, '0')}';
+  }
+}
+
+/// Quien organiza un evento y lo que decidió publicar (#512): el backend manda `contact` solo si el gestor o el
+/// artista encendió «Mostrar mi contacto y mis enlaces en público» (o si viene de su perfil, que ya es público).
+class OrganizadorEvento {
+  const OrganizadorEvento({required this.nombre, this.enlaces = const {}, this.telefono = ''});
+
+  final String nombre;
+
+  /// Red (`website`, `instagram`, `facebook`, `tiktok`, `youtube`) → enlace http(s); solo las que tienen uno.
+  final Map<String, String> enlaces;
+  final String telefono;
+
+  static const _redes = ['website', 'instagram', 'facebook', 'tiktok', 'youtube'];
+
+  factory OrganizadorEvento.fromJson(Map<String, dynamic> json) {
+    final contacto = json['contact'] is Map ? (json['contact'] as Map).cast<String, dynamic>() : const {};
+    return OrganizadorEvento(
+      nombre: '${json['first_name'] ?? ''} ${json['last_name'] ?? ''}'.trim(),
+      enlaces: {
+        for (final red in _redes)
+          // Solo http(s): nada de javascript: ni otros esquemas
+          if (_esHttp(contacto['${red}_url'])) red: contacto['${red}_url'].toString(),
+      },
+      telefono: contacto['phone']?.toString().trim() ?? '',
+    );
+  }
+
+  static bool _esHttp(Object? v) {
+    final uri = Uri.tryParse(v?.toString() ?? '');
+    return uri != null && (uri.scheme == 'http' || uri.scheme == 'https') && uri.host.contains('.');
   }
 }

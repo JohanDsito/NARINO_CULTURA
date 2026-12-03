@@ -97,6 +97,16 @@ void main() {
     }
   });
 
+  test('los textos del perfil son los de «Textos del perfil y el contacto» (#512)', () {
+    final doc = leerDoc('GLOSARIO.md');
+    final seccion = doc.substring(
+        doc.indexOf('## Textos del perfil y el contacto'), doc.indexOf('## Textos de la cuenta'));
+    final textos = {
+      for (final m in RegExp(r'^- `(\w+)`: «(.+)»$', multiLine: true).allMatches(seccion)) m[1]!: m[2]!,
+    };
+    expect(textos, TextosPerfil.todos);
+  });
+
   test('una liquidación con un estado desconocido se muestra como pendiente', () {
     expect(Glosario.liquidacionEtiqueta('PAGADA'), 'Pagada');
     expect(Glosario.liquidacionEtiqueta('OTRO'), 'Pendiente');

@@ -177,6 +177,19 @@ void main() {
   });
 
   group('MusicianModel.fromJson', () {
+    test('#512: lee los enlaces y el contacto; los que faltan quedan vacíos', () {
+      final m = MusicianModel.fromJson({
+        'slug': 'duo',
+        'spotify_url': 'https://open.spotify.com/a',
+        'booking_email': 'reservas@duo.co',
+        'phone': null,
+      });
+      expect(m.enlacesYContacto.keys, MusicianModel.camposDeContacto);
+      expect(m.enlacesYContacto['spotify_url'], 'https://open.spotify.com/a');
+      expect(m.enlacesYContacto['booking_email'], 'reservas@duo.co');
+      expect(m.enlacesYContacto['phone'], '');
+    });
+
     Map<String, dynamic> baseJson() => {
           'slug': 'los-andinos',
           'artistic_name': 'Los Andinos',

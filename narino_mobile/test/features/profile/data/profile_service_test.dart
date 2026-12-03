@@ -64,6 +64,32 @@ void main() {
       expect(data['is_verified'], true);
     });
 
+    test('#512: trae aparte el contacto y las redes de la cuenta (`_cuenta`)', () async {
+      final cuenta = {
+        'id': 'u1',
+        'role': 'Artista',
+        'last_name': 'Díaz',
+        'phone': '3001234567',
+        'instagram_url': 'https://instagram.com/cuenta',
+        'show_public_contact': true,
+      };
+      adapter
+        ..on('GET', ApiConstants.myProfile, data: cuenta)
+        ..on('GET', ApiConstants.artistMe, data: {'slug': 'ana', 'instagram_url': 'https://instagram.com/perfil'});
+
+      final data = await service.getMyProfile();
+
+      // El enlace del perfil artístico no se pisa con el de la cuenta
+      expect(data['instagram_url'], 'https://instagram.com/perfil');
+      expect(data['_cuenta'], cuenta);
+      final perfil = ProfileModel.fromJson(data);
+      expect(perfil.cuenta.apellido, 'Díaz');
+      expect(perfil.cuenta.telefono, '3001234567');
+      expect(perfil.cuenta.enlaces['instagram'], 'https://instagram.com/cuenta');
+      expect(perfil.cuenta.enlaces['youtube'], '');
+      expect(perfil.cuenta.publico, isTrue);
+    });
+
     test('404 propio de /artists/me/ (sin perfil) devuelve datos del usuario',
         () async {
       adapter
@@ -265,6 +291,23 @@ void main() {
       expect(Map.fromEntries(form.fields), {'first_name': 'Nuevo'});
       expect(form.files.single.key, 'avatar');
       expect(form.files.single.value.filename, 'foto.png');
+    });
+
+    test('#512: manda el contacto de la cuenta en el mismo PATCH, en JSON o con la foto', () async {
+      stubUser('gestor_cultural');
+      adapter.on('PATCH', ApiConstants.myProfile, data: {});
+      const cambios = {'phone': '3001234567', 'instagram_url': 'https://instagram.com/g', 'show_public_contact': true};
+
+      await service.updateMyProfile(nombreArtistico: 'Lucía', cambiosCuenta: cambios);
+      expect(adapter.callsTo('PATCH', ApiConstants.myProfile).single.data, {'first_name': 'Lucía', ...cambios});
+
+      await service.updateMyProfile(foto: file, cambiosCuenta: cambios);
+      final form = adapter.callsTo('PATCH', ApiConstants.myProfile).last.data as FormData;
+      expect(Map.fromEntries(form.fields), {
+        'phone': '3001234567',
+        'instagram_url': 'https://instagram.com/g',
+        'show_public_contact': 'true',
+      });
     });
 
     test('con foto y sin nombre no envía first_name', () async {

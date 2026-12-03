@@ -1,7 +1,9 @@
 import '../../../core/utils/json_num.dart';
 import 'colaborador_taller.dart';
+import 'contacto_cuenta.dart';
 export 'artistic_disciplines.dart';
 export 'colaborador_taller.dart';
+export 'contacto_cuenta.dart';
 
 /// Modelo de dominio que representa el perfil del usuario (artista/comprador/gestor).
 class ProfileModel {
@@ -40,6 +42,9 @@ class ProfileModel {
   /// Respaldo de Corpocarnaval (RF43).
   final bool respaldado;
 
+  /// Teléfono, apellido, enlaces e interruptor de la cuenta (#512), aparte de los del perfil artístico.
+  final ContactoCuenta cuenta;
+
   bool get esTaller => tipoPerfil == 'TALLER';
 
   const ProfileModel({
@@ -64,6 +69,7 @@ class ProfileModel {
     this.servicios = const [],
     this.colaboradores = const [],
     this.respaldado = false,
+    this.cuenta = const ContactoCuenta(),
   });
 
   factory ProfileModel.fromJson(Map<String, dynamic> json) {
@@ -123,6 +129,9 @@ class ProfileModel {
           if (m is Map) ColaboradorTaller.fromJson(m.cast<String, dynamic>()),
       ],
       respaldado: json['is_endorsed'] == true,
+      cuenta: json['_cuenta'] is Map
+          ? ContactoCuenta.fromJson((json['_cuenta'] as Map).cast<String, dynamic>())
+          : const ContactoCuenta(),
     );
   }
 }

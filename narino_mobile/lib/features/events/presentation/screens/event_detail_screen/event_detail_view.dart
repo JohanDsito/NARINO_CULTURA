@@ -13,6 +13,7 @@ import '../../providers/events_provider.dart';
 import '../../widgets/eventos_ui.dart';
 import '../../../../../shared/widgets/dialogs/confirmar_accion.dart';
 import 'acciones_organizador.dart';
+import 'evento_organiza.dart';
 import 'event_info_tile.dart';
 import 'evento_app_bar.dart';
 import 'evento_etiquetas.dart';
@@ -240,6 +241,10 @@ class _EventDetailViewState extends ConsumerState<EventDetailView> {
                   titulo: 'Con',
                   texto: e.artistasRelacionados.join(', '),
                 ),
+              ],
+              if (e.organizador != null && e.organizador!.nombre.isNotEmpty) ...[
+                const SizedBox(height: 20),
+                EventoOrganiza(organizador: e.organizador!),
               ],
               if ((e.descripcion ?? '').trim().isNotEmpty) ...[
                 const SizedBox(height: 26),

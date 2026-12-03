@@ -1,5 +1,6 @@
 /// Convierte lo que escribe la persona en una URL que acepte el backend
-/// (`URLField`): agrega `https://` y entiende `@usuario` en Instagram/TikTok.
+/// (`URLField`): agrega `https://` y entiende `@usuario` en Instagram, Facebook, TikTok y YouTube. La misma regla de la
+/// web (`src/utils/enlaces.ts`).
 String normalizarEnlace(String red, String texto) {
   var v = texto.trim();
   if (v.isEmpty) return '';
@@ -12,6 +13,8 @@ String normalizarEnlace(String red, String texto) {
         return 'https://www.tiktok.com/@$user';
       case 'facebook':
         return 'https://facebook.com/$user';
+      case 'youtube':
+        return 'https://www.youtube.com/@$user';
     }
   }
   if (!RegExp(r'^https?://', caseSensitive: false).hasMatch(v)) {

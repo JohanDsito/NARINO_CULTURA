@@ -5,7 +5,7 @@ import 'edit_profile_section.dart';
 import '../../../../../core/constants/limites.dart';
 import '../../../../../core/utils/limite_sin_recortar.dart';
 
-/// "Sobre ti": nombre y, para artistas, municipio y biografía.
+/// "Sobre ti": nombre y, para artistas, municipio y biografía; los demás roles, nombre y apellido (#512).
 class EditProfileAboutSection extends StatelessWidget {
   const EditProfileAboutSection({
     super.key,
@@ -14,9 +14,13 @@ class EditProfileAboutSection extends StatelessWidget {
     required this.bio,
     required this.esArtista,
     required this.onNombreChanged,
+    this.apellido,
   });
 
   final TextEditingController nombre;
+
+  /// Apellido de la cuenta; solo si no es artista (el artista usa su nombre artístico).
+  final TextEditingController? apellido;
   final TextEditingController ciudad;
   final TextEditingController bio;
   final bool esArtista;
@@ -43,6 +47,19 @@ class EditProfileAboutSection extends StatelessWidget {
               ? 'Escribe cómo quieres que te vean'
               : null,
         ),
+        if (!esArtista && apellido != null) ...[
+          const SizedBox(height: 14),
+          TextFormField(
+            controller: apellido,
+            textCapitalization: TextCapitalization.words,
+            maxLength: Limites.apellidos,
+            decoration: const InputDecoration(
+              labelText: 'Apellido',
+              prefixIcon: Icon(Icons.badge_outlined),
+              counterText: '',
+            ),
+          ),
+        ],
         if (esArtista) ...[
           const SizedBox(height: 14),
           TextFormField(

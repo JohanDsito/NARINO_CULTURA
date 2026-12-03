@@ -25,6 +25,8 @@ import '../../../../support/profile_fake_notifier.dart';
 import '../../../../support/profile_mock_repository.dart';
 import '../../../../support/profile_pump.dart';
 import 'package:narino_cultura/core/constants/limites.dart';
+import 'package:narino_cultura/core/utils/glosario.dart';
+import 'package:narino_cultura/core/utils/telefono.dart';
 import '../../../../support/largo_campo.dart';
 
 class _MockMusicians extends Mock implements MusicianRepository {}
@@ -43,6 +45,7 @@ ProfileModel _perfil({
   String telefono = '',
   List<String> servicios = const [],
   List<ColaboradorTaller> colaboradores = const [],
+  ContactoCuenta cuenta = const ContactoCuenta(),
 }) =>
     ProfileModel(
       id: 'ana',
@@ -64,6 +67,7 @@ ProfileModel _perfil({
       telefonoContacto: telefono,
       servicios: servicios,
       colaboradores: colaboradores,
+      cuenta: cuenta,
     );
 
 const _generos = [
@@ -72,7 +76,20 @@ const _generos = [
   MusicGenreModel(id: 3, name: 'Rock', slug: 'rock'),
 ];
 
-MusicianModel _musico({String slug = 'ana-musica'}) => MusicianModel(
+const _sinContactoMusical = {
+  'spotify_url': '',
+  'youtube_url': '',
+  'soundcloud_url': '',
+  'apple_music_url': '',
+  'website_url': '',
+  'instagram_handle': '',
+  'tiktok_handle': '',
+  'contact_email': '',
+  'booking_email': '',
+  'phone': '',
+};
+
+MusicianModel _musico({String slug = 'ana-musica', Map<String, String> contacto = const {}}) => MusicianModel(
       slug: slug,
       name: 'Ana',
       genres: const ['Cumbia'],
@@ -82,6 +99,7 @@ MusicianModel _musico({String slug = 'ana-musica'}) => MusicianModel(
       averageRating: 0,
       reviewsCount: 0,
       isVerified: false,
+      enlacesYContacto: contacto,
     );
 
 void main() {
@@ -115,6 +133,7 @@ void main() {
           telefonoContacto: any(named: 'telefonoContacto'),
           servicios: any(named: 'servicios'),
           colaboradores: any(named: 'colaboradores'),
+          cambiosCuenta: any(named: 'cambiosCuenta'),
         )).thenAnswer((_) async => _perfil());
     when(() => musicians.getGenres()).thenAnswer((_) async => _generos);
     when(() => musicians.getMyProfile()).thenAnswer((_) async => null);
@@ -123,6 +142,7 @@ void main() {
           aggregationType: any(named: 'aggregationType'),
           genreIds: any(named: 'genreIds'),
           existingSlug: any(named: 'existingSlug'),
+          enlacesYContacto: any(named: 'enlacesYContacto'),
         )).thenAnswer((_) async => _musico());
   });
 
@@ -196,10 +216,12 @@ void main() {
       expect(find.text('Pintura'), findsWidgets);
     });
 
-    testWidgets('un comprador solo edita su nombre', (tester) async {
+    testWidgets('un comprador edita su nombre, apellido y contacto, sin datos de artista', (tester) async {
       await abrir(tester, rol: 'comprador');
 
       expect(campo('Nombre'), findsOneWidget);
+      expect(campo('Apellido'), findsOneWidget);
+      expect(campo('Teléfono (opcional)'), findsOneWidget);
       expect(find.text('Tu disciplina'), findsNothing);
       expect(find.text('Tus redes'), findsNothing);
       expect(find.text('Municipio (opcional)'), findsNothing);
@@ -261,6 +283,7 @@ void main() {
           telefonoContacto: any(named: 'telefonoContacto'),
           servicios: any(named: 'servicios'),
           colaboradores: any(named: 'colaboradores'),
+          cambiosCuenta: any(named: 'cambiosCuenta'),
         )).called(1);
   });
 
@@ -285,6 +308,7 @@ void main() {
             telefonoContacto: any(named: 'telefonoContacto'),
             servicios: any(named: 'servicios'),
             colaboradores: any(named: 'colaboradores'),
+            cambiosCuenta: any(named: 'cambiosCuenta'),
           ));
     });
 
@@ -342,6 +366,7 @@ void main() {
             telefonoContacto: any(named: 'telefonoContacto'),
             servicios: any(named: 'servicios'),
             colaboradores: any(named: 'colaboradores'),
+            cambiosCuenta: any(named: 'cambiosCuenta'),
           )).called(1);
     });
 
@@ -374,6 +399,7 @@ void main() {
             telefonoContacto: any(named: 'telefonoContacto'),
             servicios: any(named: 'servicios'),
             colaboradores: any(named: 'colaboradores'),
+            cambiosCuenta: any(named: 'cambiosCuenta'),
           )).called(1);
       expect(find.text('Tu perfil quedó actualizado'), findsOneWidget);
       expect(find.text('INICIO'), findsOneWidget);
@@ -400,6 +426,7 @@ void main() {
             telefonoContacto: any(named: 'telefonoContacto'),
             servicios: any(named: 'servicios'),
             colaboradores: any(named: 'colaboradores'),
+            cambiosCuenta: any(named: 'cambiosCuenta'),
           )).called(1);
     });
 
@@ -421,6 +448,7 @@ void main() {
             telefonoContacto: any(named: 'telefonoContacto'),
             servicios: any(named: 'servicios'),
             colaboradores: any(named: 'colaboradores'),
+            cambiosCuenta: any(named: 'cambiosCuenta'),
           )).called(1);
       expect(find.text('INICIO'), findsOneWidget);
     });
@@ -440,6 +468,7 @@ void main() {
             telefonoContacto: any(named: 'telefonoContacto'),
             servicios: any(named: 'servicios'),
             colaboradores: any(named: 'colaboradores'),
+            cambiosCuenta: any(named: 'cambiosCuenta'),
           )).thenThrow('El nombre ya existe.');
       await abrir(tester);
 
@@ -501,6 +530,7 @@ void main() {
             telefonoContacto: any(named: 'telefonoContacto'),
             servicios: any(named: 'servicios'),
             colaboradores: any(named: 'colaboradores'),
+            cambiosCuenta: any(named: 'cambiosCuenta'),
           ));
     });
   });
@@ -536,6 +566,7 @@ void main() {
             telefonoContacto: any(named: 'telefonoContacto'),
             servicios: any(named: 'servicios'),
             colaboradores: any(named: 'colaboradores'),
+            cambiosCuenta: any(named: 'cambiosCuenta'),
           )).captured.single as File;
       expect(capturado.path, pngPath);
     });
@@ -692,6 +723,7 @@ void main() {
             telefonoContacto: any(named: 'telefonoContacto'),
             servicios: any(named: 'servicios'),
             colaboradores: any(named: 'colaboradores'),
+            cambiosCuenta: any(named: 'cambiosCuenta'),
           )).thenAnswer((_) async {
         await gate.future;
         return _perfil();
@@ -716,6 +748,7 @@ void main() {
             aggregationType: any(named: 'aggregationType'),
             genreIds: any(named: 'genreIds'),
             existingSlug: any(named: 'existingSlug'),
+            enlacesYContacto: any(named: 'enlacesYContacto'),
           )).thenAnswer((_) async {
         await gate.future;
         return _musico();
@@ -784,9 +817,17 @@ void main() {
       expect(marca('Andina'), findsNothing);
     });
 
-    testWidgets('guarda agrupación y géneros elegidos', (tester) async {
-      when(() => musicians.getMyProfile()).thenAnswer((_) async => _musico());
+    testWidgets('guarda agrupación, géneros, enlaces y contacto (#512)', (tester) async {
+      when(() => musicians.getMyProfile()).thenAnswer((_) async =>
+          _musico(contacto: {'spotify_url': 'https://open.spotify.com/a', 'phone': '3120000000'}));
       await abrir(tester, perfil: _perfil(disciplina: 'Música'));
+
+      expect(find.text('Música y redes'), findsOneWidget);
+      expect(find.text('Contacto para presentaciones'), findsOneWidget);
+      final spotify = find.byKey(const ValueKey('musica-spotify_url'));
+      expect(tester.widget<TextFormField>(spotify).controller!.text, 'https://open.spotify.com/a');
+      expect(largoDelCampo(tester, 'Apple Music'), Limites.enlace);
+      expect(largoDelCampo(tester, 'Correo para reservas'), Limites.correo);
 
       await tester.tap(find.text('Banda'));
       await tester.pumpAndSettle();
@@ -794,6 +835,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Cumbia'));
       await tester.pumpAndSettle();
+      final web = find.byKey(const ValueKey('musica-website_url'));
+      await tester.ensureVisible(web);
+      await tester.enterText(web, 'duo.co');
+      await tester.enterText(find.byKey(const ValueKey('musica-tiktok_handle')), ' @duo ');
       await guardar(tester);
 
       verify(() => musicians.saveMyProfile(
@@ -801,6 +846,13 @@ void main() {
             aggregationType: 'BANDA',
             genreIds: [1],
             existingSlug: 'ana-musica',
+            enlacesYContacto: {
+              ..._sinContactoMusical,
+              'spotify_url': 'https://open.spotify.com/a',
+              'website_url': 'https://duo.co',
+              'tiktok_handle': '@duo',
+              'phone': '3120000000',
+            },
           )).called(1);
       expect(find.text('Tu perfil quedó actualizado'), findsOneWidget);
     });
@@ -830,6 +882,7 @@ void main() {
             aggregationType: 'SOLISTA',
             genreIds: <int>[],
             existingSlug: null,
+            enlacesYContacto: _sinContactoMusical,
           )).called(1);
     });
 
@@ -840,6 +893,7 @@ void main() {
             aggregationType: any(named: 'aggregationType'),
             genreIds: any(named: 'genreIds'),
             existingSlug: any(named: 'existingSlug'),
+            enlacesYContacto: any(named: 'enlacesYContacto'),
           )).thenThrow('Falló');
       await abrir(tester, perfil: _perfil(disciplina: 'Música'));
 
@@ -906,6 +960,7 @@ void main() {
           telefonoContacto: any(named: 'telefonoContacto'),
           servicios: any(named: 'servicios'),
           colaboradores: captureAny(named: 'colaboradores'),
+          cambiosCuenta: any(named: 'cambiosCuenta'),
         )).captured.single as List<ColaboradorTaller>?;
 
     Map<String, Object?> guardado() {
@@ -922,6 +977,7 @@ void main() {
             telefonoContacto: captureAny(named: 'telefonoContacto'),
             servicios: captureAny(named: 'servicios'),
             colaboradores: any(named: 'colaboradores'),
+            cambiosCuenta: any(named: 'cambiosCuenta'),
           )).captured;
       return {'tipo': c[0], 'correo': c[1], 'telefono': c[2], 'servicios': c[3]};
     }
@@ -1013,6 +1069,7 @@ void main() {
             telefonoContacto: any(named: 'telefonoContacto'),
             servicios: any(named: 'servicios'),
             colaboradores: any(named: 'colaboradores'),
+            cambiosCuenta: any(named: 'cambiosCuenta'),
           ));
 
       await tocar(tester, find.byTooltip('Quitar colaborador 2'));
@@ -1039,6 +1096,158 @@ void main() {
       final selector = tester.widget<SegmentedButton<String>>(find.byType(SegmentedButton<String>));
       expect(selector.selected, {'INDIVIDUAL'});
       expect(find.text('Colaboradores del taller'), findsNothing);
+    });
+  });
+
+  group('#512: contacto y redes de la cuenta', () {
+    Map<String, dynamic> cuentaEnviada() => verify(() => repo.updateMyProfile(
+          nombreArtistico: any(named: 'nombreArtistico'),
+          disciplina: any(named: 'disciplina'),
+          biografia: any(named: 'biografia'),
+          foto: any(named: 'foto'),
+          redesSociales: any(named: 'redesSociales'),
+          artistId: any(named: 'artistId'),
+          ciudad: any(named: 'ciudad'),
+          tipoPerfil: any(named: 'tipoPerfil'),
+          correoContacto: any(named: 'correoContacto'),
+          telefonoContacto: any(named: 'telefonoContacto'),
+          servicios: any(named: 'servicios'),
+          colaboradores: any(named: 'colaboradores'),
+          cambiosCuenta: captureAny(named: 'cambiosCuenta'),
+        )).captured.single as Map<String, dynamic>;
+
+    Future<void> escribir(WidgetTester tester, String etiqueta, String texto) async {
+      await tester.ensureVisible(campo(etiqueta));
+      await tester.enterText(campo(etiqueta), texto);
+    }
+
+    testWidgets('comprador: guarda apellido, teléfono y enlaces normalizados, sin interruptor', (tester) async {
+      await abrir(tester,
+          rol: 'comprador',
+          perfil: _perfil(disciplina: '', cuenta: const ContactoCuenta(apellido: 'Díaz', telefono: '3001234567')));
+
+      expect(tester.widget<TextFormField>(campo('Apellido')).controller!.text, 'Díaz');
+      expect(find.text('Contacto y redes'), findsOneWidget);
+      expect(find.text(TextosPerfil.ayudaContactoPrivado), findsOneWidget);
+      expect(find.byType(Switch), findsNothing);
+      expect(largoDelCampo(tester, 'YouTube'), Limites.enlace);
+      expect(largoDelCampo(tester, 'Apellido'), Limites.apellidos);
+
+      await escribir(tester, 'Apellido', ' Paz ');
+      await escribir(tester, 'Teléfono (opcional)', ' 312 000 0000 ');
+      await escribir(tester, 'Instagram', '@ana');
+      await escribir(tester, 'YouTube', '@canal');
+      await guardar(tester);
+
+      expect(cuentaEnviada(), {
+        'last_name': 'Paz',
+        'phone': '312 000 0000',
+        'website_url': '',
+        'instagram_url': 'https://instagram.com/ana',
+        'facebook_url': '',
+        'tiktok_url': '',
+        'youtube_url': 'https://www.youtube.com/@canal',
+      });
+    });
+
+    testWidgets('administrador: sin interruptor; un teléfono viejo sin cambiar no se valida ni se manda',
+        (tester) async {
+      await abrir(tester,
+          rol: 'admin', perfil: _perfil(disciplina: '', cuenta: const ContactoCuenta(telefono: '123')));
+      expect(find.byType(Switch), findsNothing);
+
+      await guardar(tester);
+      expect(cuentaEnviada().containsKey('phone'), isFalse);
+    });
+
+    testWidgets('administrador: un teléfono nuevo fuera de la regla se marca y no se guarda', (tester) async {
+      await abrir(tester,
+          rol: 'admin', perfil: _perfil(disciplina: '', cuenta: const ContactoCuenta(telefono: '123')));
+      await escribir(tester, 'Teléfono (opcional)', '45');
+      await guardar(tester);
+      expect(find.text(mensajeTelefono), findsOneWidget);
+      verifyNever(() => repo.updateMyProfile(
+            nombreArtistico: any(named: 'nombreArtistico'),
+            disciplina: any(named: 'disciplina'),
+            biografia: any(named: 'biografia'),
+            foto: any(named: 'foto'),
+            redesSociales: any(named: 'redesSociales'),
+            artistId: any(named: 'artistId'),
+            ciudad: any(named: 'ciudad'),
+            tipoPerfil: any(named: 'tipoPerfil'),
+            correoContacto: any(named: 'correoContacto'),
+            telefonoContacto: any(named: 'telefonoContacto'),
+            servicios: any(named: 'servicios'),
+            colaboradores: any(named: 'colaboradores'),
+            cambiosCuenta: any(named: 'cambiosCuenta'),
+          ));
+    });
+
+    testWidgets('gestor: arranca con lo guardado y publica con el interruptor', (tester) async {
+      await abrir(tester,
+          rol: 'gestor',
+          perfil: _perfil(
+            disciplina: '',
+            cuenta: const ContactoCuenta(enlaces: {'instagram': 'https://instagram.com/gestora'}),
+          ));
+
+      expect(tester.widget<TextFormField>(campo('Instagram')).controller!.text, 'https://instagram.com/gestora');
+      final interruptor = find.widgetWithText(SwitchListTile, TextosPerfil.mostrarContactoPublico);
+      expect(tester.widget<SwitchListTile>(interruptor).value, isFalse);
+      expect(find.text(TextosPerfil.ayudaContactoPublico), findsOneWidget);
+
+      await tester.ensureVisible(interruptor);
+      await tester.tap(interruptor);
+      await tester.pumpAndSettle();
+      expect(tester.widget<SwitchListTile>(interruptor).value, isTrue);
+      await guardar(tester);
+
+      final cuenta = cuentaEnviada();
+      expect(cuenta['show_public_contact'], isTrue);
+      expect(cuenta['instagram_url'], 'https://instagram.com/gestora');
+    });
+
+    testWidgets('gestor con el interruptor encendido lo ve encendido', (tester) async {
+      await abrir(tester, rol: 'gestor', perfil: _perfil(disciplina: '', cuenta: const ContactoCuenta(publico: true)));
+      expect(tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value, isTrue);
+    });
+
+    testWidgets('artista: teléfono e interruptor de la cuenta; sus enlaces son los de «Tus redes»', (tester) async {
+      await abrir(tester);
+
+      expect(find.text('Contacto y redes'), findsOneWidget);
+      expect(campo('YouTube'), findsNothing);
+      expect(campo('Instagram'), findsOneWidget);
+      await escribir(tester, 'Teléfono (opcional)', '3001234567');
+      await guardar(tester);
+
+      expect(cuentaEnviada(), {'phone': '3001234567', 'show_public_contact': false});
+    });
+
+    testWidgets('músico: un enlace, un correo o un teléfono mal escritos se marcan y no se guarda', (tester) async {
+      await abrir(tester, perfil: _perfil(disciplina: 'Música'));
+
+      Future<void> poner(String campoMusica, String texto) async {
+        final f = find.byKey(ValueKey('musica-$campoMusica'));
+        await tester.ensureVisible(f);
+        await tester.enterText(f, texto);
+      }
+
+      await poner('spotify_url', 'no es enlace');
+      await poner('booking_email', 'reservas@');
+      await poner('phone', '12');
+      await guardar(tester);
+
+      expect(find.text(TextosPerfil.revisaElEnlace), findsOneWidget);
+      expect(find.text(TextosPerfil.revisaElCorreo), findsOneWidget);
+      expect(find.text(mensajeTelefono), findsOneWidget);
+      verifyNever(() => musicians.saveMyProfile(
+            artisticName: any(named: 'artisticName'),
+            aggregationType: any(named: 'aggregationType'),
+            genreIds: any(named: 'genreIds'),
+            existingSlug: any(named: 'existingSlug'),
+            enlacesYContacto: any(named: 'enlacesYContacto'),
+          ));
     });
   });
 }

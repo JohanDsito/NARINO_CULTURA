@@ -10,6 +10,10 @@ void main() {
           'https://facebook.com/ana.art');
     });
 
+    test('#512: @usuario de YouTube se convierte en su canal', () {
+      expect(normalizarEnlace('youtube', '@canal'), 'https://www.youtube.com/@canal');
+    });
+
     test('@usuario en una red sin atajo (sitio web) se trata como dominio', () {
       expect(normalizarEnlace('website', '@ana'), 'https://@ana');
     });

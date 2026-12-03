@@ -3,9 +3,10 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/theme/nc_theme.dart';
+import '../../../../../core/utils/glosario.dart';
 import '../../../../../shared/widgets/design/design.dart';
 
-/// Redes y sitio web del artista como pastillas que abren el navegador.
+/// Redes y sitio web del artista (o del organizador de un evento) como pastillas que abren el navegador.
 class ArtistLinksWrap extends StatelessWidget {
   const ArtistLinksWrap({super.key, required this.links});
 
@@ -51,6 +52,7 @@ class ArtistLinksWrap extends StatelessWidget {
         'instagram' => Icons.camera_alt_outlined,
         'facebook' => Icons.facebook_rounded,
         'tiktok' => Icons.music_video_outlined,
+        'youtube' => Icons.smart_display_outlined,
         _ => Icons.language_rounded,
       };
 
@@ -58,7 +60,8 @@ class ArtistLinksWrap extends StatelessWidget {
         'instagram' => 'Instagram',
         'facebook' => 'Facebook',
         'tiktok' => 'TikTok',
-        'website' => 'Sitio web',
+        'youtube' => 'YouTube',
+        'website' => TextosPerfil.sitioWeb,
         _ => red,
       };
 }
