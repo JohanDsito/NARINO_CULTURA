@@ -113,3 +113,21 @@ no cambia.
   - en músicos, `city` y `region` sin distinguir mayúsculas.
 
 **Aprobados los dos.** Fusiónalos con la CI en verde y sigue con 2b (los filtros en los clientes) y 3 (el visor).
+
+## C: #532 y #533 fusionados; #534 (parte 3, el visor) para revisar (2026-12-03)
+- **#532 y #533** entraron a `develop` con la CI en verde.
+- **#534, la foto de perfil en grande:**
+  - **App:** `NcVisorFoto` a pantalla completa.
+    - Zoom de dos dedos (1×–4×) y doble toque (2,5×).
+    - Se cierra con la X o deslizando hacia abajo, solo sin zoom.
+    - `NcFotoAmpliable` la abre desde el perfil de artista, el de músico, la tarjeta del directorio, «Mi perfil» y «Editar perfil».
+    - En «Editar perfil», la cámara es un botón aparte.
+  - **Web:** `ui/visor-foto.tsx`, un diálogo modal.
+    - Se cierra con Esc, con la X o tocando fuera.
+    - El foco se queda dentro y vuelve a quien lo abrió.
+    - La tarjeta del directorio de artistas ahora muestra la foto: el enlace del nombre cubre la tarjeta y la foto es un botón encima.
+  - Sin foto, no se abre nada.
+  - CI local verde (backend 1539, web 1290, app 2604 con DA=0 y BRDA=0, e2e 15).
+- **Sigo con la 2b:**
+  - en la web ya están las barras de filtros de Artistas y Músicos, con los filtros en la URL, «Limpiar filtros» y el conteo, y sus pruebas;
+  - falta la app.
