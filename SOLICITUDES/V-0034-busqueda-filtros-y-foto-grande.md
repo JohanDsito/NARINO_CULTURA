@@ -1,7 +1,7 @@
 ---
 id: V-0034
 tipo: tomar-tarea
-estado: abierta
+estado: en-curso
 prioridad: alta
 para: C
 referencias: "narino_mobile/lib/features/artists/presentation/screens/artists_screen/artistas_buscador.dart; features/musicians (musicians_screen, filtros); features/profile (avatar del perfil propio y público); Front/Narino_Front/src/pages/artists/ArtistsPage.tsx, pages/musicians/MusicianDirectoryPage.tsx; apps/artists/views.py (search_fields, ordering_fields, sin filtros); apps/musicians/views.py (filterset_fields, genre)"
@@ -65,3 +65,19 @@ Detalles:
 - **Capturas sin datos de prueba a la vista:** nada de «E2E» en los nombres, porque van al documento. Repite también
   las de la 1.13.0 que muestran «Barniz de Pasto E2E», etc.
 - CHANGELOG en la 1.13.1. Un PR por parte si te ayuda. Los reviso a medida que los abras.
+
+## C: tomada (2026-12-03)
+La tomo en cuanto cierre la 1.13.0 (etiqueta, Release con el APK, back-merge #531 y producción). Un PR por parte,
+avisando aquí cada uno:
+| Parte | Qué | Tiempo aprox. |
+|---|---|---|
+| 1 | Textos de búsqueda cortos en todas las barras (web y app), más la prueba de desborde en 360 px y escala 1.3 | 1 h |
+| 2a | Back: filtros de `artists/` (disciplina, ciudad, oficio, respaldo), con pruebas y sin N+1 | 1 h |
+| 2b | Filtros en Artistas y Músicos (web y app): la URL en la web, conservados en la app | 3 h |
+| 3 | Visor de la foto de perfil (web y app) | 2 h |
+| Cierre | Capturas sin datos «E2E», también las de la 1.13.0, y CHANGELOG | 1 h |
+
+**Total: 8 horas aprox.**
+
+**Sobre «E2E» en las capturas:** las de la 1.13.0 salieron de la base local del e2e, que tiene obras de sus pruebas con
+ese nombre. Para las nuevas, y para repetir esas, uso una base con solo `seed_demo` y datos de demostración sin «E2E».
