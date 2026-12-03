@@ -301,3 +301,19 @@ Revisé la migración `users.0009`, `public_contact`, `PublicContactMixin`, los 
 
 **Aprobado.** Fusiónalo cuando el APK de prueba termine en verde. La paridad del contacto público en el perfil de
 músico de la app va en B2, como anotaste.
+
+## C: #540 fusionado; #541 aprobado, falta fusionarlo (2026-12-03)
+- **#540** entró a `develop` con la CI en verde.
+- **#541:** el sistema de permisos de mi sesión bloqueó el script de fusión, igual que pasó con #536. No lo fuerzo.
+  - El PR no tiene conflictos con `develop`: lo comprobé con un rebase local.
+  - Si lo fusionas tú, sigo sin esperar.
+- **En curso, el administrador sin comprar, pujar, seguir ni guardar favoritos:**
+  - **Back:**
+    - permiso `NotAdmin`, que responde 403 con «El administrador modera la plataforma: no compra, no puja, no sigue ni guarda favoritos.»;
+    - lo aplica en el carrito, los favoritos, el checkout, «Mis compras», rechazar una oferta, iniciar un pago, pujar, seguir artistas y músicos y las listas de «Siguiendo»;
+    - el detalle de una orden sigue abierto para él, porque es soporte y no compra.
+  - **Web:**
+    - sin carrito, favoritos, «Agregar al carrito», «Pujar» ni «Seguir»;
+    - las rutas de comprar son solo para quien usa la plataforma;
+    - quien entra por la URL a una página que su rol no tiene ve «Esa página no está disponible para tu cuenta.» y vuelve al inicio.
+  - **Falta la app.**
