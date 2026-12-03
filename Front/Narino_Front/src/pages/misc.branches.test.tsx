@@ -28,7 +28,14 @@ vi.mock('@/api/admin.api', () => ({
   getPendingArtworks: vi.fn(),
   getPendingEvents: vi.fn(),
 }))
-vi.mock('@/api/artists.api', () => ({ getArtistBySlug: vi.fn(), listArtistProfiles: vi.fn(), followArtist: vi.fn(), getMyArtistProfile: vi.fn() }))
+vi.mock('@/api/artists.api', () => ({
+  getArtistBySlug: vi.fn(),
+  listArtistProfiles: vi.fn(),
+  followArtist: vi.fn(),
+  getMyArtistProfile: vi.fn(),
+  // Sin opciones: los desplegables de filtros solo muestran «Todas»
+  getArtistFilterOptions: vi.fn(async () => ({ disciplines: [], cities: [], services: [] })),
+}))
 vi.mock('@/api/artworks.api', () => ({ getArtworks: vi.fn(), getArtworkById: vi.fn(), aiEnhanceArtwork: vi.fn() }))
 vi.mock('@/api/portfolio.api', () => ({ getArtistPortfolio: vi.fn().mockResolvedValue([]) }))
 vi.mock('@/api/auth.api', () => ({ verifyEmail: vi.fn() }))

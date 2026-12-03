@@ -13,6 +13,8 @@ import type {
 import type { FollowItem } from '@/api/artists.api'
 
 export interface GetMusiciansParams {
+  /** Slug del género (V-0034). */
+  genre?: string
   aggregation_type?: AggregationType
   city?: string
   region?: string
@@ -41,6 +43,12 @@ export interface CreateMusicianProfilePayload {
   contact_email?: string
   booking_email?: string
   phone?: string
+}
+
+/** Las ciudades de los músicos activos, para el filtro (V-0034). */
+export async function getMusicianFilterOptions(): Promise<{ cities: string[] }> {
+  const { data } = await axiosInstance.get<{ cities: string[] }>('/api/v1/musicians/filter-options/')
+  return data
 }
 
 export async function listMusicians(

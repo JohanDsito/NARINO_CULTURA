@@ -18,6 +18,7 @@ import { AGGREGATION_TYPE_LABELS, MUSICAL_WORK_TYPE_LABELS } from '@/constants/l
 import { ProfileStat, SocialLinks } from '@/components/profile/public-profile'
 import { conSeguimiento, refrescarSeguimientos } from '@/utils/seguimientos'
 import { youtubeId } from '@/utils/youtube'
+import { FotoAmpliable } from '@/components/ui/foto-ampliable'
 
 export default function MusicianProfilePage() {
   const { slug } = useParams<{ slug: string }>()
@@ -123,7 +124,10 @@ export default function MusicianProfilePage() {
           <div className="flex-none">
             <div className="w-28 h-28 md:w-36 md:h-36 rounded-full ring-2 ring-azul/30 overflow-hidden bg-azul-tint flex items-center justify-center shadow-xl">
               {musician.profile_image_url ? (
-                <img src={musician.profile_image_url} alt={musician.artistic_name} className="w-full h-full object-cover" />
+                // Tocarla la abre en grande (V-0034)
+                <FotoAmpliable src={musician.profile_image_url} nombre={musician.artistic_name} className="block h-full w-full">
+                  <img src={musician.profile_image_url} alt={musician.artistic_name} className="w-full h-full object-cover" />
+                </FotoAmpliable>
               ) : (
                 <span className="font-display font-bold text-azul text-5xl">
                   {musician.artistic_name.charAt(0)}

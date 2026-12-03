@@ -29,11 +29,9 @@ class FollowingTile extends StatelessWidget {
     void abrir() =>
         context.push(p.esMusico ? '/musicians/${p.id}' : '/artistas/${p.id}');
 
+    // Dos acciones (V-0034): la tarjeta abre el perfil y la foto, en grande. Cada una con su nodo de accesibilidad
     return Semantics(
-      button: true,
-      label: '${p.nombreArtistico}, $sub',
-      onTap: abrir,
-      excludeSemantics: true,
+      container: true,
       child: NcPressable(
         onTap: abrir,
         pressedScale: 0.98,
@@ -46,86 +44,98 @@ class FollowingTile extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Container(
-                padding: const EdgeInsets.all(2),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: accent.fill, width: 2),
-                ),
-                child: CircleAvatar(
-                  radius: 24,
-                  backgroundColor: accent.tint,
-                  backgroundImage: (foto != null && foto.isNotEmpty)
-                      ? CachedNetworkImageProvider(foto)
-                      : null,
-                  child: (foto == null || foto.isEmpty)
-                      ? Text(inicial,
-                          style:
-                              AppTypography.displaySemiBold(color: accent.ink))
-                      : null,
+              NcFotoAmpliable(
+                imagen: (foto != null && foto.isNotEmpty)
+                    ? CachedNetworkImageProvider(foto)
+                    : null,
+                nombre: p.nombreArtistico,
+                child: Container(
+                  padding: const EdgeInsets.all(2),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: accent.fill, width: 2),
+                  ),
+                  child: CircleAvatar(
+                    radius: 24,
+                    backgroundColor: accent.tint,
+                    backgroundImage: (foto != null && foto.isNotEmpty)
+                        ? CachedNetworkImageProvider(foto)
+                        : null,
+                    child: (foto == null || foto.isEmpty)
+                        ? Text(inicial,
+                            style: AppTypography.displaySemiBold(
+                                color: accent.ink))
+                        : null,
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(p.nombreArtistico,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTypography.labelSemiBold(
-                                  color: nc.textPrimary)),
-                        ),
-                        if (p.esVerificado) ...[
-                          const SizedBox(width: 4),
-                          Icon(Icons.verified_rounded,
-                              size: 16, color: nc.azul),
-                        ],
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        Icon(
-                            p.esMusico
-                                ? Icons.music_note_rounded
-                                : (d?.icon ?? Icons.palette_outlined),
-                            size: 14,
-                            color: accent.ink),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text(sub,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style:
-                                  AppTypography.bodySmall(color: accent.ink)),
-                        ),
-                        if ((p.ciudad ?? '').isNotEmpty) ...[
-                          Text('  ·  ',
-                              style:
-                                  AppTypography.bodySmall(color: nc.textMuted)),
+                child: Semantics(
+                  button: true,
+                  label: '${p.nombreArtistico}, $sub',
+                  onTap: abrir,
+                  excludeSemantics: true,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
                           Flexible(
-                            child: Text(p.ciudad!,
+                            child: Text(p.nombreArtistico,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: AppTypography.bodySmall(
-                                    color: nc.textSecondary)),
+                                style: AppTypography.labelSemiBold(
+                                    color: nc.textPrimary)),
                           ),
+                          if (p.esVerificado) ...[
+                            const SizedBox(width: 4),
+                            Icon(Icons.verified_rounded,
+                                size: 16, color: nc.azul),
+                          ],
                         ],
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          Icon(
+                              p.esMusico
+                                  ? Icons.music_note_rounded
+                                  : (d?.icon ?? Icons.palette_outlined),
+                              size: 14,
+                              color: accent.ink),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(sub,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style:
+                                    AppTypography.bodySmall(color: accent.ink)),
+                          ),
+                          if ((p.ciudad ?? '').isNotEmpty) ...[
+                            Text('  ·  ',
+                                style: AppTypography.bodySmall(
+                                    color: nc.textMuted)),
+                            Flexible(
+                              child: Text(p.ciudad!,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTypography.bodySmall(
+                                      color: nc.textSecondary)),
+                            ),
+                          ],
+                        ],
+                      ),
+                      // RF43: la insignia del respaldo también en el directorio
+                      if (p.respaldado) ...[
+                        const SizedBox(height: 6),
+                        NcStatusPill(
+                            label: 'Respaldo de Corpocarnaval',
+                            accent: nc.oroA,
+                            icon: Icons.workspace_premium_outlined),
                       ],
-                    ),
-                    // RF43: la insignia del respaldo también en el directorio
-                    if (p.respaldado) ...[
-                      const SizedBox(height: 6),
-                      NcStatusPill(
-                          label: 'Respaldo de Corpocarnaval',
-                          accent: nc.oroA,
-                          icon: Icons.workspace_premium_outlined),
                     ],
-                  ],
+                  ),
                 ),
               ),
               Icon(Icons.chevron_right_rounded, color: nc.textMuted),

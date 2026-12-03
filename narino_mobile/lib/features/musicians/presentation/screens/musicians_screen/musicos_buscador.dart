@@ -22,7 +22,7 @@ class MusicosBuscador extends StatelessWidget {
       controller: controller,
       onChanged: onChanged,
       onClear: onClear,
-      hintText: 'Buscar artistas, ciudades o géneros',
+      hintText: 'Buscar músicos',
       accent: nc.musica,
     );
   }

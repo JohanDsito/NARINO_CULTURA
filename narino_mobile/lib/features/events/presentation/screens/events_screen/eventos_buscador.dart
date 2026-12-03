@@ -22,7 +22,7 @@ class EventosBuscador extends StatelessWidget {
       controller: controller,
       onChanged: onChanged,
       onClear: onClear,
-      hintText: 'Buscar por nombre, lugar o tema',
+      hintText: 'Buscar eventos',
       accent: nc.eventos,
       fillColor: nc.bgGlass,
     );

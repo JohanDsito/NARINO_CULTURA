@@ -5,6 +5,40 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+## [1.13.1] — 2026-12-03
+
+Encontrar a alguien en los directorios es más fácil. Artistas y Músicos traen filtros: disciplina, ciudad, oficio y
+respaldo, o género, ciudad, tipo y verificados, cada uno con su orden. En la web los filtros quedan en la URL. La foto
+de perfil se abre en grande, y los buscadores ya no se cortan en un celular. Es versión de parche, como se pidió en
+V-0034: la API solo agrega parámetros y dos rutas de consulta, sin romper nada, y no hay migraciones.
+
+### Nuevo
+
+- **Filtros del directorio de artistas en la API (V-0034).** `GET /api/v1/artists/` filtra por `discipline`, `city`, `service` (oficio) y `endorsed` (respaldo de Corpocarnaval).
+  - Se combinan con la búsqueda y el orden.
+  - No distinguen mayúsculas; un valor que no existe da la lista vacía y un `endorsed` mal escrito, 400.
+  - `artists/filter-options/` y `musicians/filter-options/` dan los valores para los filtros (disciplinas, ciudades y oficios; ciudades de los músicos).
+  - En músicos, `city` y `region` dejan de distinguir mayúsculas.
+- **La foto de perfil se abre en grande (V-0034).** Al tocar la foto de un artista (perfil y directorio), de un músico (perfil) o la propia («Mi perfil» y «Editar perfil»):
+  - **App:** se abre a pantalla completa, con zoom de dos dedos o doble toque, y se cierra deslizando hacia abajo o con la X. En «Editar perfil», cambiarla es el botón de la cámara.
+  - **Web:** se abre en un visor que se cierra con Esc, con la X o tocando fuera, con el foco dentro mientras está abierto. La tarjeta del directorio de artistas ahora muestra la foto.
+  - Sin foto (solo la inicial), no se abre nada.
+- **Filtros en los directorios de Artistas y Músicos, en la web y la app (V-0034).**
+  - **Artistas:** disciplina, ciudad, oficio, «Con respaldo de Corpocarnaval» y el orden (más recientes, nombre o más seguidos).
+  - **Músicos:** género, ciudad, tipo de agrupación, «Solo verificados» y el orden (más populares, más seguidos o más recientes).
+  - Se combinan con la búsqueda, dicen cuántos resultados hay y se quitan de a uno o todos con «Limpiar».
+  - **Web:** los filtros van en la URL (`/artists?ciudad=Pasto&respaldo=si`), así que se pueden compartir y «atrás» vuelve a ellos.
+  - **App:** «Filtros» abre un panel; cada filtro elegido queda como una píldora bajo el buscador y sigue ahí al volver de un perfil.
+
+### Cambia
+
+- **Los buscadores ya no se cortan en un celular (V-0034).** «Buscar artistas», «Buscar músicos», «Buscar obras», «Buscar eventos» (app) y «Buscar usuarios» (administración, web) caben en 360 px, también con el texto grande de accesibilidad. Antes, Artistas decía «Buscar por nombre, disciplina, ciudad u ofi…». La búsqueda sigue buscando en los mismos campos.
+
+### Correcciones
+
+- **Músicos (app) mostraba solo los primeros 20.** Ahora la lista carga más al llegar al final, y el conteo dice el total de músicos (antes decía «N artistas» y contaba solo los cargados).
+- **El visor de la foto quedaba debajo de la barra superior (web).** Abierto desde un perfil, la barra tapaba la parte de arriba de la foto y la X para cerrar. Ahora va por encima de todo.
+
 ## [1.13.0] — 2026-12-03
 
 La música gana su lugar: «Música recomendada para ti» en el inicio, al mismo nivel que las obras, y una pestaña

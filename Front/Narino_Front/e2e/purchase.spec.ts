@@ -27,7 +27,7 @@ test.describe('Compra con Wompi simulado', () => {
 
     // Catálogo -> detalle
     await page.goto('/artworks')
-    await page.getByPlaceholder('Buscar obras…').fill(obra.title)
+    await page.getByPlaceholder('Buscar obras').fill(obra.title)
     await page.getByRole('link', { name: new RegExp(obra.title) }).click()
     await expect(page.getByRole('heading', { name: obra.title })).toBeVisible()
 

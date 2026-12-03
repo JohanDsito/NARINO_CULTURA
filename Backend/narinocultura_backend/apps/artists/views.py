@@ -8,7 +8,8 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.artists.models import ArtistProfile, Follow, PayoutAccount, PortfolioItem, WorkshopMember
+from apps.artists.filters import ArtistProfileFilter
+from apps.artists.models import ArtistProfile, ArtistService, Follow, PayoutAccount, PortfolioItem, WorkshopMember
 from apps.artists.serializers import (
     PORTFOLIO_MAX_ITEMS,
     ArtistProfileSerializer,
@@ -20,6 +21,7 @@ from apps.artworks.models import PUBLIC_ARTWORK_STATUSES
 from apps.users.serializers import PublicUserSummarySerializer
 from services import follow_service
 from utils.list_cache import PublicListCacheMixin
+from utils.opciones_filtro import valores_unicos
 
 
 class ArtistProfileViewSet(PublicListCacheMixin, viewsets.ModelViewSet):
@@ -34,9 +36,11 @@ class ArtistProfileViewSet(PublicListCacheMixin, viewsets.ModelViewSet):
         "artistic_name", "user__first_name", "user__last_name", "discipline", "city", "bio", "services__name"
     )
     ordering_fields = ("artistic_name", "followers_count", "created_at")
+    # V-0034: disciplina, ciudad, oficio y respaldo de Corpocarnaval
+    filterset_class = ArtistProfileFilter
 
     def get_permissions(self):
-        if self.action in {"list", "retrieve", "portfolio"}:
+        if self.action in {"list", "retrieve", "portfolio", "filter_options"}:
             return [AllowAny()]
         return super().get_permissions()
 
@@ -60,6 +64,17 @@ class ArtistProfileViewSet(PublicListCacheMixin, viewsets.ModelViewSet):
             qs = qs.annotate(user_follows=Exists(Follow.objects.filter(artist=OuterRef("pk"), follower=user)))
         return qs
 
+    @action(detail=False, methods=["get"], url_path="filter-options")
+    def filter_options(self, request):
+        """Los valores con que se puede filtrar el directorio (V-0034), sacados de los perfiles públicos: las
+        disciplinas, las ciudades y los oficios, sin repetir (sin distinguir mayúsculas) y en orden alfabético."""
+        visibles = ArtistProfile.objects.filter(is_public=True)
+        return Response({
+            "disciplines": valores_unicos(visibles.values_list("discipline", flat=True)),
+            "cities": valores_unicos(visibles.values_list("city", flat=True)),
+            "services": valores_unicos(ArtistService.objects.filter(artist__is_public=True).values_list("name", flat=True)),
+        })
+
     @action(detail=False, methods=["get"], url_path="me")
     def me(self, request):
         """Perfil de artista del usuario autenticado (antes había que buscarlo en la lista)."""
@@ -72,7 +87,7 @@ class ArtistProfileViewSet(PublicListCacheMixin, viewsets.ModelViewSet):
         qs = ArtistProfile.objects.select_related("user").prefetch_related(
             "services", Prefetch("members", queryset=WorkshopMember.objects.select_related("member_artist"))
         )
-        public_actions = {"list", "retrieve", "portfolio"}
+        public_actions = {"list", "retrieve", "portfolio", "filter_options"}
         if self.action in public_actions and not self.request.user.is_authenticated:
             return qs.filter(is_public=True)
         if self.action in public_actions:

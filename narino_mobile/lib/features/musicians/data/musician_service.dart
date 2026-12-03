@@ -7,19 +7,16 @@ import '../../../core/network/paginado.dart';
 class MusicianService {
   Dio get _dio => ApiClient.instance.dio;
 
+  /// `GET musicians/?page=&search=` y los [filtros] del directorio (V-0034): género, ciudad, tipo de agrupación,
+  /// verificado y orden. El servidor pagina de 20 en 20.
   Future<Map<String, dynamic>> getMusicians({
     String? search,
-    String? genre,
-    String? city,
-    String? aggregationType,
+    Map<String, String> filtros = const {},
     int page = 1,
   }) async {
     final params = <String, dynamic>{
       if (search != null && search.isNotEmpty) 'search': search,
-      if (genre != null && genre.isNotEmpty) 'genre': genre,
-      if (city != null && city.isNotEmpty) 'city': city,
-      if (aggregationType != null && aggregationType.isNotEmpty)
-        'aggregation_type': aggregationType,
+      ...filtros,
       'page': page,
     };
     final res = await _dio.get(ApiConstants.musicians, queryParameters: params);
@@ -28,9 +25,16 @@ class MusicianService {
     return {'results': data is List ? data : [], 'count': 0};
   }
 
+  /// Las ciudades de los músicos activos, para el filtro (V-0034).
+  Future<List<String>> getFilterCities() async {
+    final res = await _dio.get(ApiConstants.musicianFilterOptions);
+    final data = res.data;
+    final ciudades = data is Map ? data['cities'] : null;
+    return ciudades is List ? ciudades.whereType<String>().toList() : const [];
+  }
+
   Future<Map<String, dynamic>> getMusicianDetail(String slug) async {
-    final path =
-        ApiConstants.musicianDetail.replaceAll('{slug}', slug);
+    final path = ApiConstants.musicianDetail.replaceAll('{slug}', slug);
     final res = await _dio.get(path);
     return res.data as Map<String, dynamic>;
   }
@@ -106,7 +110,8 @@ class MusicianService {
     final path = ApiConstants.musicianReviews.replaceAll('{slug}', slug);
     final res = await _dio.post(path, data: {
       'rating': rating,
-      if (comment != null && comment.trim().isNotEmpty) 'comment': comment.trim(),
+      if (comment != null && comment.trim().isNotEmpty)
+        'comment': comment.trim(),
     });
     return (res.data as Map).cast<String, dynamic>();
   }

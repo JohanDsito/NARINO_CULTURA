@@ -39,9 +39,11 @@ const _m2 = MusicianModel(
 
 class _Repo extends MusicianRepository {
   @override
-  Future<List<MusicianModel>> getMusicians(
-          {String? search, String? genre, String? city, String? aggregationType, int page = 1}) async =>
-      [_m1, _m2];
+  Future<MusicianPage> getMusicians(
+          {String? search, Map<String, String> filtros = const {}, int page = 1}) async =>
+      (musicians: [_m1, _m2], total: 2, hasMore: false);
+  @override
+  Future<List<String>> getFilterCities() async => const ['Ipiales', 'Pasto'];
   @override
   Future<List<MusicGenreModel>> getGenres() async => const [
         MusicGenreModel(id: 1, name: 'Andina', slug: 'andina'),

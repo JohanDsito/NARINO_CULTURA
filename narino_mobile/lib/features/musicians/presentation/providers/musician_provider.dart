@@ -4,6 +4,7 @@ import '../../data/musician_repository.dart';
 import '../../domain/musician_model.dart';
 import '../../domain/musician_list_state.dart';
 import '../../../../core/providers/sin_estado_tras_desechar.dart';
+import '../../../../shared/directorio/filtros_directorio.dart';
 
 export '../../domain/musician_list_state.dart';
 
@@ -22,6 +23,12 @@ final musicGenresProvider =
   return ref.read(musicianRepositoryProvider).getGenres();
 });
 
+/// Las ciudades para el filtro (V-0034). Si no llegan, el panel solo ofrece «Todas».
+final musicianFilterCitiesProvider =
+    FutureProvider.autoDispose<List<String>>((ref) async {
+  return ref.read(musicianRepositoryProvider).getFilterCities();
+});
+
 final musicianListProvider =
     StateNotifierProvider<MusicianListNotifier, MusicianListState>(
   (ref) => MusicianListNotifier(ref.read(musicianRepositoryProvider)),
@@ -35,17 +42,55 @@ class MusicianListNotifier extends StateNotifier<MusicianListState>
 
   final MusicianRepository _repo;
 
+  /// Cada búsqueda nueva invalida las respuestas que aún no llegaron.
+  int _consulta = 0;
+
+  /// Carga la primera página con la búsqueda y los filtros actuales.
   Future<void> load() async {
-    state = state.copyWith(isLoading: true, clearError: true);
+    final consulta = ++_consulta;
+    state =
+        state.copyWith(isLoading: true, isLoadingMore: false, clearError: true);
     try {
-      final list = await _repo.getMusicians(
+      final p = await _repo.getMusicians(
         search: state.search.isEmpty ? null : state.search,
-        genre: state.genreFilter,
-        city: state.cityFilter,
+        filtros: state.filtros.valores,
       );
-      state = state.copyWith(isLoading: false, musicians: list);
+      if (consulta != _consulta) return;
+      state = state.copyWith(
+        isLoading: false,
+        musicians: p.musicians,
+        page: 1,
+        total: p.total,
+        hasMore: p.hasMore,
+      );
     } catch (e) {
+      if (consulta != _consulta) return;
       state = state.copyWith(isLoading: false, errorMessage: e.toString());
+    }
+  }
+
+  /// Pide la página siguiente y la agrega al final. Un fallo deja lo cargado y muestra el error.
+  Future<void> loadMore() async {
+    if (!state.hasMore || state.isLoading || state.isLoadingMore) return;
+    final consulta = _consulta;
+    state = state.copyWith(isLoadingMore: true, clearError: true);
+    try {
+      final p = await _repo.getMusicians(
+        search: state.search.isEmpty ? null : state.search,
+        filtros: state.filtros.valores,
+        page: state.page + 1,
+      );
+      if (consulta != _consulta) return;
+      state = state.copyWith(
+        isLoadingMore: false,
+        musicians: [...state.musicians, ...p.musicians],
+        page: state.page + 1,
+        total: p.total,
+        hasMore: p.hasMore,
+      );
+    } catch (e) {
+      if (consulta != _consulta) return;
+      state = state.copyWith(isLoadingMore: false, errorMessage: e.toString());
     }
   }
 
@@ -54,22 +99,13 @@ class MusicianListNotifier extends StateNotifier<MusicianListState>
     load();
   }
 
-  void setGenre(String? genre) {
-    state = state.copyWith(
-      genreFilter: genre,
-      clearGenreFilter: genre == null,
-    );
+  void setFiltros(FiltrosDirectorio filtros) {
+    if (filtros == state.filtros) return;
+    state = state.copyWith(filtros: filtros);
     load();
   }
 
-  void setCity(String? city) {
-    state = state.copyWith(
-      cityFilter: city,
-      clearCityFilter: city == null,
-    );
-    load();
-  }
-
+  /// «Ver todos»: sin búsqueda ni filtros.
   void clearFilters() {
     state = const MusicianListState();
     load();

@@ -129,6 +129,8 @@ PUBLICAS = {
     # aleatorio de un solo uso que vence a las 12 horas, y el texto de las preguntas no tiene datos de nadie
     ("pilot/<join_code>/consent/", "post"), ("pilot/<join_code>/answers/", "post"),
     ("pilot/link/<token>/", "post"), ("pilot/questionnaire/", "get"),
+    # Las opciones de los filtros de los directorios (V-0034): solo valores de perfiles públicos o activos
+    ("artists/filter-options/", "get"), ("musicians/filter-options/", "get"),
 }
 
 

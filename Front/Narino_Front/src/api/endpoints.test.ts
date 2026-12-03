@@ -132,6 +132,13 @@ describe('artists.api', () => {
     expect(await artists.listArtistProfiles()).toEqual([])
   })
 
+  it('V-0034: opciones para los filtros del directorio', async () => {
+    const opciones = { disciplines: ['Pintura'], cities: ['Pasto'], services: ['Murales'] }
+    http.get.mockReturnValueOnce(ok(opciones))
+    expect(await artists.getArtistFilterOptions()).toEqual(opciones)
+    expect(http.get).toHaveBeenLastCalledWith('/api/v1/artists/filter-options/')
+  })
+
   it('mi perfil: existe, no existe (404) o falla de otra forma', async () => {
     http.get.mockReturnValueOnce(ok({ slug: 'yo' }))
     expect(await artists.getMyArtistProfile()).toEqual({ slug: 'yo' })
@@ -606,6 +613,12 @@ describe('marketplace.api', () => {
 
 describe('musicians.api', () => {
   const notFound = new AxiosError('x', 'ERR', undefined, undefined, { status: 404 } as AxiosResponse)
+
+  it('V-0034: ciudades para el filtro del directorio', async () => {
+    http.get.mockReturnValueOnce(ok({ cities: ['Ipiales'] }))
+    expect(await musicians.getMusicianFilterOptions()).toEqual({ cities: ['Ipiales'] })
+    expect(http.get).toHaveBeenLastCalledWith('/api/v1/musicians/filter-options/')
+  })
 
   it('listado: arreglo se envuelve, paginado pasa tal cual', async () => {
     http.get.mockReturnValueOnce(ok([{ id: 1 }]))
