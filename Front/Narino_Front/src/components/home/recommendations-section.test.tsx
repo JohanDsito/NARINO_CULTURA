@@ -30,6 +30,7 @@ describe('RecommendationsSection (RF31)', () => {
         { ...makeArtwork({ id: 'a2', title: 'Rara' }), recommendation_reason: 'DESCONOCIDO' as never },
       ],
       events: [evento],
+      music: [],
     })
     renderWithProviders(<RecommendationsSection signedIn />)
     expect(await screen.findByText('Recomendado para ti')).toBeInTheDocument()
@@ -45,6 +46,7 @@ describe('RecommendationsSection (RF31)', () => {
     mocked.mockResolvedValue({
       artworks: [{ ...makeArtwork({ title: 'Popular' }), recommendation_reason: 'POPULAR' }],
       events: [],
+      music: [],
     })
     renderWithProviders(<RecommendationsSection signedIn={false} />)
     expect(await screen.findByText('Populares esta semana')).toBeInTheDocument()
@@ -53,14 +55,14 @@ describe('RecommendationsSection (RF31)', () => {
   })
 
   it('solo eventos: no pinta la grilla de obras', async () => {
-    mocked.mockResolvedValue({ artworks: [], events: [evento] })
+    mocked.mockResolvedValue({ artworks: [], events: [evento], music: [] })
     renderWithProviders(<RecommendationsSection signedIn />)
     expect(await screen.findByText('Concierto andino')).toBeInTheDocument()
     expect(screen.queryByText('Volcán Galeras')).not.toBeInTheDocument()
   })
 
   it('sin recomendaciones o con un error, la sección no aparece', async () => {
-    mocked.mockResolvedValueOnce({ artworks: [], events: [] })
+    mocked.mockResolvedValueOnce({ artworks: [], events: [], music: [] })
     const { unmount } = renderWithProviders(<RecommendationsSection signedIn />)
     await vi.waitFor(() => expect(mocked).toHaveBeenCalled())
     expect(screen.queryByText('Recomendado para ti')).not.toBeInTheDocument()
