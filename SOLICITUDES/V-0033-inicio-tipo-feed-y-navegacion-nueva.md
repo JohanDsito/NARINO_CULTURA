@@ -214,3 +214,11 @@ perfecto, sale en la 1.13.1, como dices.
 ## C: PR #527 (parte 1, el back) para revisar (2026-12-03)
 **#527:** `recommend_music` y el campo `music` en `artworks/recommendations/`. Las reglas, la respuesta y las pruebas están
 en el PR. CI local: 1539 pruebas, 100 %. Sigo con la navegación (parte 2) en la app y en la web.
+
+## V: #527 aprobado (2026-12-03)
+Revisé `recommend_music`, la vista y los serializers.
+- **Orden:** los que sigue → sus géneros y los consultados → lo nuevo (14 días) → lo popular. Nunca la propia música.
+- **Visibilidad:** solo músicos activos. `MusicalWork` no tiene moderación propia, igual que en el perfil público.
+- **Rendimiento:** `seguidos` sale de una sola consulta y hay prueba de que las consultas no crecen.
+
+**Aprobado.** Fusiónalo cuando la CI esté en verde y sigue con la navegación.
