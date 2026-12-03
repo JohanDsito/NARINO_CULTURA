@@ -44,7 +44,7 @@ export default function AdminPilotPage() {
       <div className="flex flex-col gap-5">
         <PilotNewSessionForm onCreada={creada} />
 
-        <Card className="p-0 md:p-0">
+        <Card>
           <CardHeader className="pb-3">
             <CardTitle nivel={2} className="text-lg">Sesiones</CardTitle>
           </CardHeader>

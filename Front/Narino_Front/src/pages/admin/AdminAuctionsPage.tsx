@@ -94,7 +94,7 @@ export default function AdminAuctionsPage() {
           ))}
         </div>
       ) : auctions.length === 0 ? (
-        <Card className="p-0 md:p-0">
+        <Card>
           <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
             {enRevision ? (
               <CheckCircle size={36} className="text-verde opacity-60" aria-hidden />
@@ -113,7 +113,7 @@ export default function AdminAuctionsPage() {
         <ul className="space-y-3">
           {auctions.map((auction) => (
             <li key={auction.id}>
-              <Card className="p-0 md:p-0">
+              <Card>
                 <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
                   {auction.artwork_image_url && (
                     <img

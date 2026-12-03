@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react'
 import type { ReactNode } from 'react'
-import { useParams, Link, useNavigate } from 'react-router-dom'
+import { useParams, Link, useLocation, useNavigate } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Gavel, Clock, ArrowLeft, TrendingUp, Pencil } from 'lucide-react'
 import { formatDistanceToNow, format } from 'date-fns'
@@ -31,6 +31,7 @@ function Notice({ children }: { children: ReactNode }) {
 
 export default function AuctionRoomPage() {
   const { id } = useParams<{ id: string }>()
+  const location = useLocation()
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
   const userId = useAuthStore((s) => s.user?.id)
   const navigate = useNavigate()
@@ -256,9 +257,12 @@ export default function AuctionRoomPage() {
                 <p className="font-body text-text-muted text-sm mb-3">
                   Debes iniciar sesión para hacer una puja.
                 </p>
-                <Link to={ROUTES.LOGIN}>
-                  <Button variant="primary">Iniciar sesión</Button>
-                </Link>
+                {/* Al entrar, el login la devuelve a esta sala */}
+                <Button asChild variant="primary">
+                  <Link to={ROUTES.LOGIN} state={{ from: location.pathname }}>
+                    Iniciar sesión
+                  </Link>
+                </Button>
               </div>
             )}
 

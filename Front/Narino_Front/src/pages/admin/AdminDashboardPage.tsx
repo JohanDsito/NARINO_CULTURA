@@ -44,7 +44,7 @@ function StatCard({
 }) {
   return (
     <Link to={href} className="group block h-full rounded-card focus-visible:outline-2">
-      <Card className="h-full p-0 transition-shadow group-hover:shadow-md md:p-0">
+      <Card className="h-full transition-shadow group-hover:shadow-md">
         <CardContent className="flex h-full flex-col gap-3 p-4">
           <div className="flex items-center justify-between">
             <div className={`flex h-9 w-9 flex-none items-center justify-center rounded-xl ${color}`}>
@@ -81,7 +81,7 @@ function Cola({
   vacio: string
 }) {
   return (
-    <Card className="flex flex-col p-0 md:p-0">
+    <Card className="flex flex-col">
       <CardHeader className="flex flex-row items-center justify-between gap-2 pb-3">
         <CardTitle nivel={3} className="flex items-center gap-2 text-sm">
           <Icon size={16} className="text-oro" aria-hidden />
@@ -254,7 +254,7 @@ export default function AdminDashboardPage() {
         </section>
 
         <section>
-          <Card className="p-0 md:p-0">
+          <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-3">
               <CardTitle nivel={2} className="flex items-center gap-2 text-base">
                 <Receipt size={18} aria-hidden />

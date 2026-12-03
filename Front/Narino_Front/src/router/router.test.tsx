@@ -99,7 +99,7 @@ const ROUTES: [string, string, Access][] = [
   ['/music-discovery', 'MusicDiscoveryPage', 'none'],
   ['/marketplace', 'MarketplacePage', 'none'],
   ['/auctions', 'AuctionsPage', 'none'],
-  ['/auctions/7', 'AuctionRoomPage', 'any'],
+  ['/auctions/7', 'AuctionRoomPage', 'none'],
   ['/auctions/new', 'AuctionFormPage', 'artist'],
   ['/auctions/7/edit', 'AuctionFormPage', 'artist'],
   ['/auctions/history', 'AuctionHistoryPage', 'any'],

@@ -33,7 +33,7 @@ export function PilotNewSessionForm({ onCreada }: { onCreada: (sesion: SesionGui
   }
 
   return (
-    <Card className="p-0 md:p-0">
+    <Card>
       <CardHeader className="pb-3">
         <CardTitle nivel={2} className="text-lg">Nueva sesión</CardTitle>
       </CardHeader>

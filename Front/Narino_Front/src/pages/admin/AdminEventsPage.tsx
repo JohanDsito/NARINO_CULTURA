@@ -27,7 +27,7 @@ const organizador = (ev: Event) => `${ev.organizer.first_name} ${ev.organizer.la
 
 function Vacio({ icono: Icono, titulo, texto }: { icono: typeof Ticket; titulo?: string; texto: string }) {
   return (
-    <Card className="p-0 md:p-0">
+    <Card>
       <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
         <Icono size={36} className="text-verde opacity-60" aria-hidden />
         {titulo && <p className="font-medium text-text-primary">{titulo}</p>}
@@ -50,7 +50,7 @@ function Cargando() {
 /** Tarjeta de un evento: flyer, datos y, a la derecha (abajo en el celular), sus acciones. */
 function EventoCard({ ev, children }: { ev: Event; children: ReactNode }) {
   return (
-    <Card className="p-0 md:p-0">
+    <Card>
       <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
         {ev.image_url && (
           <img src={ev.image_url} alt={ev.title} className="h-20 w-20 flex-none rounded-lg object-cover sm:h-16 sm:w-16" />
