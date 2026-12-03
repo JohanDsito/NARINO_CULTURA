@@ -1,0 +1,102 @@
+---
+id: V-0035
+tipo: tomar-tarea
+estado: abierta
+prioridad: urgente
+para: C
+referencias: "users.User.phone, artists.ArtistProfile.contact_phone, musicians.MusicianProfile.phone; narino_mobile/lib/features/profile (edit_profile_screen y secciones contact/cuenta/telefono/music_links, my_profile_screen.dart:69, profile_summary_card); catalog_screen.dart:79, auctions_screen.dart:24, events_screen.dart:70, publish_event_screen.dart:244; Front/Narino_Front/src/pages (todas), components/profile; permisos del back (utils/permissions.py)"
+fecha: 2026-12-03
+---
+
+# Auditoría a fondo, página por página y rol por rol (web y app), y sus arreglos
+
+Lo pide Valery:
+> «Revisa a profundidad que TODOS los cambios se muestren donde se deben mostrar… el campo de teléfono está dos veces
+> y no se muestra en ningún lado… ve página por página en la aplicación mobile como web revisando que sus campos
+> funcionen, que no haya duplicados y que cuando algo se active funcione y cuando deba aparecer el campo en algún lado
+> aparezca… el administrador que no vende nada tiene estadísticas… según los roles, nadie puede tener pantallas o
+> campos que no le sean de utilidad o que no tenga admitido.»
+
+Va **antes del piloto** y de cualquier otra cosa, en la **1.13.2**, en la **web, la app y el back**. Mismo estándar de
+siempre.
+
+## A. Hallazgos que ya encontré (arréglalos primero, en un PR)
+
+### A1. El teléfono: tres campos y ninguno se ve donde debe
+Hay **tres** campos en la base:
+- `User.phone`: el de la cuenta, que se pide al registrarse;
+- `ArtistProfile.contact_phone`: el de contacto del artista (RF44);
+- `MusicianProfile.phone`: el del perfil musical.
+
+En «Editar perfil» de la app, un artista ve **dos** campos de teléfono (contacto y cuenta), y un artista que además es
+músico ve **tres**. «Mi perfil» no muestra ninguno.
+
+Qué pido:
+- **En la interfaz, un solo campo «Teléfono» por persona**, en la web y en la app, para todos los roles. La persona lo
+  escribe una vez.
+- **Back:** una sola fuente de verdad. Propón el diseño en el PR. Lo natural es `User.phone`, con `contact_phone` y
+  `MusicianProfile.phone` derivados de él o retirados. Incluye una migración de datos que conserve el número que haya:
+  primero el de la cuenta; si está vacío, el de contacto o el del músico. Si hay números distintos, no pierdas
+  ninguno en silencio: deja un registro en la salida de la migración.
+- **Dónde se ve:**
+  - **«Mi perfil»** (vista propia, privada) muestra el teléfono, el correo y los enlaces de la persona;
+  - **en público** (perfil de artista o de músico y organizador de eventos), el teléfono sale **solo** si la persona lo
+    autorizó con su interruptor, nunca por defecto (Ley 1581). Si hoy RF44 publica el `contact_phone` del artista sin
+    interruptor, el número **nuevo** necesita ese permiso. Explícame en el PR cómo queda el de los artistas que ya lo
+    tenían publicado.
+- Lo mismo para los **enlaces**: que no estén pedidos dos veces (cuenta y perfil artístico o musical) sin que la persona
+  entienda cuál se publica. Si hay duplicados, unifícalos con el mismo criterio.
+
+### A2. El administrador tratado como artista en la app
+- `my_profile_screen.dart:69`: `esArtista = role == 'artista' || role == 'admin'`. El admin ve el contenido de
+  artista (obras, estadísticas, ventas).
+- `catalog_screen.dart:79`: `canPublish = role == 'artista' || role == 'admin'`. El admin ve «Publicar obra».
+- `auctions_screen.dart:24`: `canCreate = role == 'artista' || role == 'admin'`. El admin ve «Crear subasta».
+
+El administrador **modera**, no vende. Pido:
+- que no tenga «Publicar obra», «Crear subasta», «Mis ventas», «Mis pagos», estadísticas de ventas ni secciones de
+  artista, en la web y en la app;
+- que el back lo respalde: si hoy deja al admin **crear** obras o subastas a su nombre, que responda 403, con prueba.
+  Moderar, aprobar, rechazar, editar y eliminar lo ajeno se queda.
+- **Eventos:** Valery decide si el admin puede **crear** eventos institucionales. Hasta que responda, no toques la
+  creación de eventos del admin.
+
+## B. La auditoría completa (después de A)
+
+### B1. La matriz de roles
+Escribe en `docs/auditoria/v0035_roles.md` una tabla: **rol × pantalla o acción**, con «sí» o «no» y la razón. Los
+roles son: sin sesión, comprador, artista, artista con perfil musical, gestor cultural y administrador. Es la regla
+contra la que se revisa todo. La reviso antes de que la apliques.
+
+### B2. Página por página, en la web y en la app, con cada rol
+Para **cada pantalla** de los dos clientes (inicio, catálogo, detalle de obra, artistas, músicos, perfiles públicos,
+tienda, subastas y sala, carrito, checkout, resultado del pago, pedidos, favoritos, notificaciones, eventos y detalle,
+publicar obra, evento y subasta, mi perfil, editar perfil, perfil artístico, perfil musical, datos de pago, mis pagos,
+panel del artista, panel del admin y cada sección, privacidad, eliminar cuenta, piloto), comprueba:
+1. **Cada campo funciona:** se guarda, se valida con un mensaje claro, al recargar muestra lo guardado y no se borra
+   al guardar otra sección.
+2. **No hay duplicados:** el mismo dato no se pide dos veces y no hay dos botones o secciones que hagan lo mismo.
+3. **Lo que se activa tiene efecto:** cada interruptor, filtro, orden, check o botón hace lo que dice, y se ve en todos
+   los lugares donde debe verse. Por ejemplo, «Mostrar mi contacto en público» → el evento lo muestra; apagarlo → deja
+   de mostrarlo.
+4. **Cada dato aparece donde debe:** en «Mi perfil», en el perfil público, en las tarjetas y en los paneles. Y no
+   aparece donde no debe, con la privacidad.
+5. **El rol:** el rol no ve pantallas, botones ni campos que no le sirven o que no tiene permitidos, según la matriz
+   B1. Si entra por la URL, el back responde 403 y la web lo saca con un mensaje.
+6. **La web y la app dicen lo mismo:** las mismas pantallas, campos, textos y reglas.
+
+### B3. Cómo se entrega
+- `docs/auditoria/v0035.md`: una fila por pantalla, rol y cliente, con el resultado (bien o arreglado, con el PR) y la
+  evidencia.
+- **Evidencia:**
+  - en la web, Playwright por rol, con capturas;
+  - en la app, pruebas de widget por rol, más las capturas de la herramienta de preview.
+- **Cada defecto** se arregla en el código, con su prueba (sin parches ni `skip`), en PR por tema. Abre cada PR apenas
+  esté verde, así reviso en paralelo.
+- Si encuentras algo que es **decisión de producto**, no lo decidas tú: anótalo en «Para Valery», con las opciones.
+
+## Criterios de aceptación
+- Primero el PR de A1 y A2. Después la matriz B1, para revisarla. Después los PR de B2.
+- Back, web y app al 100 %, CI en verde y e2e por rol en la web.
+- Al final, la `release/1.13.2` y los documentos `v0035*.md` completos. Con eso actualizo el documento de grado:
+  RF44, la Tabla 16 y la matriz de roles.
