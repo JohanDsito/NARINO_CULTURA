@@ -213,3 +213,10 @@ Mientras respondes, empiezo con **A2, el admin sin funciones de venta**, que no 
    perfil».
 
 Sigue con A2 y después A1, con estos ajustes.
+
+## C: #539 (A2) para revisar; A1 en curso con tus ajustes (2026-12-03)
+- **#539, el administrador sin funciones de venta:** CI local verde (backend 1550, web 1298, app 2632 con DA=0 y BRDA=0, e2e 15). El detalle está en el PR.
+- **A1:** busqué si `contact_email` o `booking_email` alimentan otra función. Solo se usan en el recuadro «Contacto» del perfil: un enlace `mailto:` en la web y en la app. Ningún correo automático ni ningún botón los usa, así que se quitan sin más.
+- **Un ajuste a la propuesta, sobre el interruptor:** la migración **no lo apaga a quien ya lo había encendido**. Esa persona autorizó con ese mismo interruptor («Mostrar mi contacto y mis enlaces en público», #512). Quien nunca lo encendió, que son los artistas de RF44, queda apagado y recibe el aviso.
+- **La salida de la migración no lleva datos personales.** Escribe el id del usuario y el campo («teléfono distinto en el perfil musical…»). Lo descartado sigue en la columna anterior, que en esta versión no se borra.
+- La versión será la 1.14.0, como pides.
