@@ -9,6 +9,7 @@ from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated, IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
 
+from apps.musicians.filters import MusicianProfileFilter
 from apps.musicians.models import MusicalWork, MusicGenre, MusicianFollower, MusicianProfile
 from apps.musicians.serializers import (
     MusicalWorkSerializer,
@@ -20,6 +21,7 @@ from apps.musicians.serializers import (
 )
 from apps.users.serializers import PublicUserSummarySerializer
 from services import follow_service
+from utils.opciones_filtro import valores_unicos
 
 
 class MusicGenreViewSet(viewsets.ReadOnlyModelViewSet):
@@ -32,7 +34,7 @@ class MusicGenreViewSet(viewsets.ReadOnlyModelViewSet):
 class MusicianProfileViewSet(viewsets.ModelViewSet):
     lookup_field = "slug"
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ["aggregation_type", "city", "region", "is_verified"]
+    filterset_class = MusicianProfileFilter
     search_fields = ["artistic_name", "bio", "city", "genres__name"]
     ordering_fields = ["popularity_score", "followers_count", "created_at"]
     ordering = ["-popularity_score"]
@@ -44,7 +46,7 @@ class MusicianProfileViewSet(viewsets.ModelViewSet):
 
     def get_permissions(self):
         # Perfil, obras y reseñas se leen sin cuenta; publicar una reseña exige sesión
-        if self.action in {"list", "retrieve", "works"}:
+        if self.action in {"list", "retrieve", "works", "filter_options"}:
             return [AllowAny()]
         if self.action == "reviews":
             return [IsAuthenticatedOrReadOnly()]
@@ -64,6 +66,13 @@ class MusicianProfileViewSet(viewsets.ModelViewSet):
             return qs
         # update / partial_update / destroy / me — own profile only
         return qs.filter(user=self.request.user)
+
+    @action(detail=False, methods=["get"], url_path="filter-options")
+    def filter_options(self, request):
+        """Las ciudades de los músicos activos (V-0034), sin repetir y en orden alfabético. Los géneros salen de
+        `musicians/genres/` y el tipo de agrupación, de sus opciones fijas."""
+        ciudades = MusicianProfile.objects.filter(is_active=True).values_list("city", flat=True)
+        return Response({"cities": valores_unicos(ciudades)})
 
     def _with_social_stats(self, qs):
         # Calificación, número de reseñas y si el usuario lo sigue, en la misma consulta del listado
