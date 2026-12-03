@@ -18,6 +18,7 @@ import 'home_screen/hero_section.dart';
 import 'home_screen/home_connection_banner.dart';
 import 'home_screen/home_header_actions.dart';
 import 'home_screen/recommended_strip.dart';
+import 'home_screen/recommended_music_strip.dart';
 
 // ─── Providers ────────────────────────────────────────────────────────────────
 
@@ -110,6 +111,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             const DisciplinesCarousel(),
             const SizedBox(height: 44),
             const RecommendedStrip(),
+            const RecommendedMusicStrip(),
             const FeaturedStrip(),
             KeyedSubtree(key: _agendaKey, child: const AgendaSection()),
           ],

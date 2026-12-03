@@ -73,9 +73,12 @@ class MusicianModel {
       name: json['artistic_name']?.toString() ?? json['name']?.toString() ?? '',
       bio: json['bio']?.toString() ?? json['biography']?.toString(),
       city: json['city']?.toString() ?? json['ciudad']?.toString(),
+      // `avatar_url` viene en la versión compacta (p. ej. el músico de un tema recomendado)
       photoUrl: json['profile_image_url']?.toString().isNotEmpty == true
           ? json['profile_image_url']?.toString()
-          : null,
+          : json['avatar_url']?.toString().isNotEmpty == true
+              ? json['avatar_url']?.toString()
+              : null,
       coverUrl: json['cover_url']?.toString() ??
           json['coverUrl']?.toString() ??
           json['banner_url']?.toString(),
