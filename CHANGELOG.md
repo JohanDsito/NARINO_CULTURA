@@ -5,6 +5,15 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+### Nuevo
+
+- **Música recomendada (#526).** `GET /api/v1/artworks/recommendations/` trae también `music`, con temas de músicos activos:
+  - primero los de los músicos que la persona sigue;
+  - después los de sus géneros de interés (los de esos músicos y los que consultó hace poco, `?genres=`);
+  - y, para completar, lo nuevo y lo de los músicos más seguidos.
+
+  Cada tema trae su músico, con los géneros y si ya lo sigue. Nunca la música propia ni repetida. Sin sesión, lo nuevo y lo más seguido.
+
 ## [1.12.0] — 2026-12-03
 
 La prueba piloto completa dentro de la plataforma: el QR de un solo uso, el consentimiento con la firma en la pantalla,
