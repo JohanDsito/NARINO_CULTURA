@@ -7,6 +7,8 @@ import '../../../../core/theme/nc_theme.dart';
 import '../../../../shared/widgets/design/design.dart';
 import '../../domain/auth_state.dart';
 import '../../domain/email_no_verificado.dart';
+import '../../../pilot/presentation/providers/pilot_provider.dart';
+import '../../../pilot/presentation/widgets/pilot_join_dialog.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/auth_fields.dart';
 import '../widgets/auth_scaffold.dart';
@@ -168,6 +170,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 loading: loading,
                 onPressed: _submit,
               ),
+              if (!ref.watch(pilotControllerProvider.select((s) => s.activo)))
+                TextButton(
+                  onPressed: loading ? null : () => PilotJoinDialog.abrir(context),
+                  child: const Text('Vengo a la prueba piloto'),
+                ),
             ],
           ),
         ),

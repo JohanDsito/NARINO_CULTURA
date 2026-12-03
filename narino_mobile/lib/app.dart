@@ -16,6 +16,8 @@ import 'features/marketplace/presentation/providers/favorites_provider.dart';
 import 'features/notifications/domain/notification_model.dart';
 import 'features/notifications/presentation/providers/notifications_provider.dart';
 import 'features/notifications/presentation/providers/push_provider.dart';
+import 'features/pilot/presentation/providers/pilot_provider.dart';
+import 'features/pilot/presentation/widgets/pilot_frame.dart';
 
 class NarinoCulturaApp extends ConsumerStatefulWidget {
   const NarinoCulturaApp({super.key});
@@ -86,6 +88,8 @@ class _NarinoCulturaAppState extends ConsumerState<NarinoCulturaApp> {
       if (ahora && antes != true) {
         refreshUserData(ref.invalidate);
         push.alEntrar();
+        // En la prueba piloto guiada, la prueba queda a nombre de quien entró
+        ref.read(pilotControllerProvider.notifier).enlazar();
       }
       // Cerrar sesión ya lo quita; esto cubre la sesión que expira o la cuenta que se borra
       if (!ahora && antes == true) push.alSalir();
@@ -124,6 +128,7 @@ class _NarinoCulturaAppState extends ConsumerState<NarinoCulturaApp> {
       routerConfig: router,
       scaffoldMessengerKey: _messenger,
       debugShowCheckedModeBanner: false,
+      builder: (context, child) => PilotFrame(child: child!),
     );
   }
 }

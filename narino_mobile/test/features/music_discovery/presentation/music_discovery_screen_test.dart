@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
@@ -9,7 +11,9 @@ import 'package:narino_cultura/features/music_discovery/presentation/screens/mus
 import 'package:narino_cultura/features/musicians/data/musician_repository.dart';
 import 'package:narino_cultura/features/musicians/domain/musician_model.dart';
 import 'package:narino_cultura/features/musicians/presentation/providers/musician_provider.dart';
+import 'package:narino_cultura/features/pilot/presentation/providers/pilot_provider.dart';
 
+import '../../../support/pilot_falso.dart';
 import '../../../support/profile_pump.dart';
 
 class _MockDiscovery extends Mock implements MusicDiscoveryRepository {}
@@ -29,7 +33,7 @@ void main() {
     repo = _MockDiscovery();
   });
 
-  Future<GoRouter> pump(WidgetTester tester) async {
+  Future<GoRouter> pump(WidgetTester tester, {List<Override> extra = const []}) async {
     final musicians = _MockMusicians();
     when(() => musicians.getFollowingSlugs()).thenAnswer((_) async => <String>{});
     final router = await pumpProfileRouted(
@@ -38,6 +42,7 @@ void main() {
       overrides: [
         musicDiscoveryRepositoryProvider.overrideWithValue(repo),
         musicianRepositoryProvider.overrideWithValue(musicians),
+        ...extra,
       ],
     );
     await tester.pumpAndSettle();
@@ -245,5 +250,29 @@ void main() {
 
     expect(find.text('INICIO'), findsOneWidget);
     expect(find.text('Descubre tu sonido'), findsNothing);
+  });
+
+  // Prueba piloto guiada: la T4 se cumple al buscar músicos en lenguaje natural, cosa que el backend no ve
+  testWidgets('en la prueba piloto, una búsqueda con resultados marca la de la T4', (tester) async {
+    FlutterSecureStorage.setMockInitialValues({'piloto_codigo': 'ABC234'});
+    final piloto = PilotServiceFalso(sesionPilotoJson(actual: 'T4', estados: {'T1': 'terminada', 'T4': 'en_curso'}));
+    when(() => repo.getRecommendations(any())).thenAnswer((_) async => [_m('a')]);
+    await pump(tester, extra: [pilotServiceProvider.overrideWithValue(piloto)]);
+    // En la app la franja ya lo tiene cargado desde el arranque
+    ProviderScope.containerOf(tester.element(find.byType(MusicDiscoveryScreen))).read(pilotControllerProvider);
+    await tester.pump();
+    await tester.pump();
+    expect(piloto.llamadas, ['ver ABC234']);
+
+    await tester.tap(find.text('Cumbia nariñense'));
+    await tester.pump();
+    await tester.pump();
+    expect(piloto.llamadas, ['ver ABC234', 'search ABC234']);
+
+    // Al borrar, los resultados se van y no se vuelve a marcar
+    await tester.tap(find.byTooltip('Borrar'));
+    await tester.pump();
+    await tester.pump();
+    expect(piloto.llamadas, ['ver ABC234', 'search ABC234']);
   });
 }

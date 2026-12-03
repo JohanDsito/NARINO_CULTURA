@@ -7,6 +7,7 @@ import '../../../../core/theme/nc_theme.dart';
 import '../../../../shared/widgets/design/design.dart';
 import '../../../musicians/presentation/widgets/musica_ui.dart';
 import '../providers/music_discovery_provider.dart';
+import '../../../pilot/presentation/providers/pilot_provider.dart';
 
 const _sugerencias = [
   'Música andina de Nariño',
@@ -47,6 +48,10 @@ class _MusicDiscoveryScreenState extends ConsumerState<MusicDiscoveryScreen> {
   Widget build(BuildContext context) {
     final nc = context.nc;
     final state = ref.watch(musicDiscoveryProvider);
+    // Prueba piloto guiada (T4): la búsqueda de músicos en lenguaje natural mostró resultados
+    ref.listen<bool>(musicDiscoveryProvider.select((s) => s.results.isNotEmpty), (_, hay) {
+      if (hay) ref.read(pilotControllerProvider.notifier).marcarBusqueda();
+    });
     final pill = OutlineInputBorder(
       borderRadius: BorderRadius.circular(22),
       borderSide: BorderSide(color: nc.border),

@@ -27,8 +27,10 @@ import 'package:narino_cultura/features/marketplace/presentation/providers/favor
 import 'package:narino_cultura/features/notifications/data/notifications_service.dart';
 import 'package:narino_cultura/features/notifications/presentation/providers/notifications_provider.dart';
 import 'package:narino_cultura/features/notifications/presentation/providers/push_provider.dart';
+import 'package:narino_cultura/features/pilot/presentation/providers/pilot_provider.dart';
 
 import 'support/mensajeria_falsa.dart';
+import 'support/pilot_falso.dart';
 import 'support/profile_fake_secure_storage.dart';
 import 'support/test_helpers.dart';
 
@@ -68,6 +70,7 @@ void main() {
   late _CatalogoRepo catalogo;
   late StreamController<bool> red;
   late Map<String, String> almacen;
+  late PilotServiceFalso piloto;
   late ProviderContainer container;
   late _MockAuthRepo auth;
   late MensajeriaFalsa mensajeria;
@@ -97,6 +100,7 @@ void main() {
   /// quedan en el tiempo simulado de testWidgets (creados en setUp, sus futuros solo terminan al acabar la prueba).
   Future<void> montar(WidgetTester tester, {AvisoPush? inicial}) async {
     mensajeria = MensajeriaFalsa(inicial: inicial);
+    piloto = PilotServiceFalso();
     final router = GoRouter(routes: [
       GoRoute(
         path: '/',
@@ -113,6 +117,7 @@ void main() {
       authRepositoryProvider.overrideWithValue(auth),
       mensajeriaProvider.overrideWithValue(mensajeria),
       notificationsServiceProvider.overrideWithValue(avisos),
+      pilotServiceProvider.overrideWithValue(piloto),
     ]);
     addTearDown(container.dispose);
     await tester.pumpWidget(UncontrolledProviderScope(
@@ -348,6 +353,33 @@ void main() {
 
       verify(() => avisos.quitarCelular('fid-1')).called(1);
       expect(mensajeria.desregistrados, 1);
+    });
+  });
+
+  group('prueba piloto guiada', () {
+    testWidgets('fuera de una prueba no hay franja', (tester) async {
+      await montar(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('PANTALLA DE PRUEBA'), findsOneWidget);
+      expect(find.textContaining('Prueba piloto'), findsNothing);
+    });
+
+    testWidgets('la franja va sobre todas las pantallas y al entrar la prueba queda a nombre de la cuenta',
+        (tester) async {
+      almacen['piloto_codigo'] = 'ABC234';
+      await montar(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('Prueba piloto · Tarea 1 de 2'), findsOneWidget);
+      expect(find.text('PANTALLA DE PRUEBA'), findsOneWidget);
+      expect(piloto.llamadas, ['ver ABC234']);
+
+      when(() => auth.login(email: any(named: 'email'), password: any(named: 'password'))).thenAnswer((_) async {
+        almacen['jwt_access_token'] = _jwt('comprador', '7');
+        return const UserModel(id: '7', email: 'c@x.co', nombre: 'Carlos', rol: 'comprador', isVerified: true);
+      });
+      await container.read(authProvider.notifier).login(email: 'c@x.co', password: 'clave');
+      await tester.pumpAndSettle();
+      expect(piloto.llamadas, ['ver ABC234', 'link ABC234']);
     });
   });
 }
