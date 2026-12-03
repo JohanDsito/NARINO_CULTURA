@@ -177,17 +177,17 @@ void main() {
   });
 
   group('MusicianModel.fromJson', () {
-    test('#512: lee los enlaces y el contacto; los que faltan quedan vacíos', () {
+    test('#512, V-0035: lee las plataformas de música; las que faltan quedan vacías y el contacto ya no es suyo', () {
       final m = MusicianModel.fromJson({
         'slug': 'duo',
         'spotify_url': 'https://open.spotify.com/a',
+        'apple_music_url': null,
         'booking_email': 'reservas@duo.co',
-        'phone': null,
       });
-      expect(m.enlacesYContacto.keys, MusicianModel.camposDeContacto);
+      expect(m.enlacesYContacto.keys, ['spotify_url', 'soundcloud_url', 'apple_music_url']);
       expect(m.enlacesYContacto['spotify_url'], 'https://open.spotify.com/a');
-      expect(m.enlacesYContacto['booking_email'], 'reservas@duo.co');
-      expect(m.enlacesYContacto['phone'], '');
+      expect(m.enlacesYContacto['apple_music_url'], '');
+      expect(m.enlacesYContacto.containsKey('booking_email'), isFalse);
     });
 
     Map<String, dynamic> baseJson() => {

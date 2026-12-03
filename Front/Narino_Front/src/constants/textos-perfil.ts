@@ -18,9 +18,5 @@ export const TEXTOS_PERFIL = {
   contactoGuardado: 'Contacto y redes guardados.',
   perfilMusical: 'Perfil musical',
   enlacesMusica: 'Plataformas de música',
-  contactoMusica: 'Contacto para presentaciones',
-  correoContacto: 'Correo de contacto',
-  correoReservas: 'Correo para reservas',
-  revisaElCorreo: 'Revisa el correo',
   organiza: 'Organiza',
 } as const

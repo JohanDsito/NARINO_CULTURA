@@ -29,8 +29,7 @@ class ProfileModel {
   /// Tipo de perfil (RF41): `INDIVIDUAL` o `TALLER`, como lo manda el backend.
   final String tipoPerfil;
 
-  /// Contacto público (RF42); vacíos si no hay.
-  final String correoContacto;
+  /// Teléfono público (RF44): el de la cuenta, solo si la persona lo publicó (V-0035); vacío si no.
   final String telefonoContacto;
 
   /// Oficios y servicios, en su orden (RF41).
@@ -64,7 +63,6 @@ class ProfileModel {
     this.esMusico = false,
     this.ciudad,
     this.tipoPerfil = 'INDIVIDUAL',
-    this.correoContacto = '',
     this.telefonoContacto = '',
     this.servicios = const [],
     this.colaboradores = const [],
@@ -77,14 +75,13 @@ class ProfileModel {
     if (json['redes_sociales'] is Map) {
       redes.addAll(Map<String, String>.from(json['redes_sociales'] as Map));
     }
-    final websiteUrl = json['website_url']?.toString();
-    final instagramUrl = json['instagram_url']?.toString();
-    final facebookUrl = json['facebook_url']?.toString();
-    final tiktokUrl = json['tiktok_url']?.toString();
-    if (websiteUrl != null) redes['website'] = websiteUrl;
-    if (instagramUrl != null) redes['instagram'] = instagramUrl;
-    if (facebookUrl != null) redes['facebook'] = facebookUrl;
-    if (tiktokUrl != null) redes['tiktok'] = tiktokUrl;
+    // V-0035: el perfil artístico trae `contact`, lo que la persona publicó de su cuenta (null si no publicó). La cuenta
+    // (`users/me`) trae sus enlaces arriba, con los mismos nombres
+    final contacto = json['contact'] is Map ? (json['contact'] as Map).cast<String, dynamic>() : json;
+    for (final c in ContactoCuenta.campos.entries) {
+      final valor = contacto[c.value]?.toString();
+      if (valor != null && valor.isNotEmpty) redes[c.key] = valor;
+    }
 
     return ProfileModel(
       id: json['slug']?.toString() ?? json['id']?.toString() ?? '',
@@ -118,8 +115,7 @@ class ProfileModel {
           parseJsonInt(json['available_artworks'] ?? json['obras_disponibles']),
       esMusico: json['_tipo'] == 'musico',
       tipoPerfil: json['profile_type']?.toString().toUpperCase() ?? 'INDIVIDUAL',
-      correoContacto: json['contact_email']?.toString() ?? '',
-      telefonoContacto: json['contact_phone']?.toString() ?? '',
+      telefonoContacto: json['contact'] is Map ? json['contact']['phone']?.toString() ?? '' : '',
       servicios: [
         for (final s in (json['services'] is List ? json['services'] as List : const []))
           if (s.toString().trim().isNotEmpty) s.toString().trim(),

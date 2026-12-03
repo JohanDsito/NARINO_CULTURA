@@ -33,8 +33,12 @@ void main() {
       final p = ProfileModel.fromJson({
         'slug': 'taller-andino',
         'profile_type': 'taller',
-        'contact_email': 'taller@narino.co',
-        'contact_phone': '+57 300 123 4567',
+        // V-0035: lo que publicó de su cuenta; ningún correo
+        'contact': {
+          'phone': '+57 300 123 4567',
+          'instagram_url': 'https://www.instagram.com/taller',
+          'website_url': '',
+        },
         'services': ['Barniz de Pasto', '  ', 'Talla'],
         'members': [
           {'name': 'Rosa', 'trade': 'Tejedora', 'artist': null},
@@ -44,7 +48,8 @@ void main() {
       });
       expect(p.tipoPerfil, 'TALLER');
       expect(p.esTaller, isTrue);
-      expect((p.correoContacto, p.telefonoContacto), ('taller@narino.co', '+57 300 123 4567'));
+      expect(p.telefonoContacto, '+57 300 123 4567');
+      expect(p.redesSociales, {'instagram': 'https://www.instagram.com/taller'});
       expect(p.servicios, ['Barniz de Pasto', 'Talla']);
       expect(p.colaboradores.single.nombre, 'Rosa');
       expect(p.respaldado, isTrue);
@@ -54,10 +59,29 @@ void main() {
       final p = ProfileModel.fromJson({'slug': 'ana', 'services': 'no es lista', 'members': 3});
       expect(p.tipoPerfil, 'INDIVIDUAL');
       expect(p.esTaller, isFalse);
-      expect((p.correoContacto, p.telefonoContacto), ('', ''));
+      expect(p.telefonoContacto, '');
+      expect(p.redesSociales, isEmpty);
       expect(p.servicios, isEmpty);
       expect(p.colaboradores, isEmpty);
       expect(p.respaldado, isFalse);
+    });
+
+    test('V-0035: sin contacto publicado (null) no hay redes ni teléfono', () {
+      final p = ProfileModel.fromJson({'slug': 'ana', 'contact': null});
+      expect(p.redesSociales, isEmpty);
+      expect(p.telefonoContacto, '');
+    });
+
+    test('V-0035: la cuenta (users/me) trae sus enlaces arriba y se leen igual', () {
+      final p = ProfileModel.fromJson({
+        'id': 'u1',
+        'website_url': 'https://gestora.co',
+        'youtube_url': '',
+        'phone': '3001112233',
+      });
+      expect(p.redesSociales, {'website': 'https://gestora.co'});
+      // El teléfono público solo sale de `contact`
+      expect(p.telefonoContacto, '');
     });
   });
 }

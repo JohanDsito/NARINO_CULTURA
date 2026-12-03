@@ -23,4 +23,10 @@ void main() {
     expect(TipoAvisoUi.de('bids_blocked').icono, Icons.do_not_disturb_on_outlined);
     expect(TipoAvisoUi.de('bids_blocked').acento(nc), nc.tomateA);
   });
+
+  test('V-0035: el aviso del contacto público tiene su ícono y el acento del catálogo', () {
+    final ui = TipoAvisoUi.de('CONTACTO_PUBLICO');
+    expect(ui.icono, Icons.privacy_tip_outlined);
+    expect(ui.acento(NcColors.light), NcColors.light.catalogo);
+  });
 }

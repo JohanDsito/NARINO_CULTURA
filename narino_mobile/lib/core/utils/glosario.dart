@@ -146,15 +146,13 @@ abstract final class TextosPerfil {
   static const telefonoOpcional = 'Teléfono (opcional)';
   static const mostrarContactoPublico = 'Mostrar mi contacto y mis enlaces en público';
   static const ayudaContactoPublico =
-      'Encendido, se ven junto a los eventos que organizas, con tu teléfono si lo diste. Apagado, nadie los ve.';
+      'Encendido, se ven en tu perfil público y junto a los eventos que organizas, con tu teléfono si lo diste. Apagado, nadie los ve.';
+  static const contactoEnLaCuenta =
+      'Tu teléfono y tus enlaces se escriben una sola vez, en «Contacto y redes». Se ven en tu perfil público solo si lo activas.';
   static const revisaElEnlace = 'Revisa el enlace';
   static const contactoGuardado = 'Contacto y redes guardados.';
   static const perfilMusical = 'Perfil musical';
-  static const enlacesMusica = 'Música y redes';
-  static const contactoMusica = 'Contacto para presentaciones';
-  static const correoContacto = 'Correo de contacto';
-  static const correoReservas = 'Correo para reservas';
-  static const revisaElCorreo = 'Revisa el correo';
+  static const enlacesMusica = 'Plataformas de música';
   static const organiza = 'Organiza';
 
   /// Todos, con la clave del glosario, para compararlos con el documento.
@@ -166,14 +164,11 @@ abstract final class TextosPerfil {
     'telefonoOpcional': telefonoOpcional,
     'mostrarContactoPublico': mostrarContactoPublico,
     'ayudaContactoPublico': ayudaContactoPublico,
+    'contactoEnLaCuenta': contactoEnLaCuenta,
     'revisaElEnlace': revisaElEnlace,
     'contactoGuardado': contactoGuardado,
     'perfilMusical': perfilMusical,
     'enlacesMusica': enlacesMusica,
-    'contactoMusica': contactoMusica,
-    'correoContacto': correoContacto,
-    'correoReservas': correoReservas,
-    'revisaElCorreo': revisaElCorreo,
     'organiza': organiza,
   };
 }

@@ -36,6 +36,8 @@ class TipoAvisoUi {
     'EVENT_REGISTRATION': TipoAvisoUi(Icons.event_available_rounded, (nc) => nc.eventos),
     // RF40: «Mantén tu perfil al día»
     'PROFILE_REMINDER': TipoAvisoUi(Icons.manage_accounts_outlined, (nc) => nc.catalogo),
+    // V-0035: el contacto del perfil ahora se publica solo con el interruptor
+    'CONTACTO_PUBLICO': TipoAvisoUi(Icons.privacy_tip_outlined, (nc) => nc.catalogo),
   };
 
   /// Los demás tipos toman el estilo de su familia, según el prefijo.

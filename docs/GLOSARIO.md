@@ -118,10 +118,6 @@ caracteres (tabla de límites).
 - `contactoGuardado`: «Contacto y redes guardados.»
 - `perfilMusical`: «Perfil musical»
 - `enlacesMusica`: «Plataformas de música»
-- `contactoMusica`: «Contacto para presentaciones»
-- `correoContacto`: «Correo de contacto»
-- `correoReservas`: «Correo para reservas»
-- `revisaElCorreo`: «Revisa el correo»
 - `organiza`: «Organiza»
 
 ## Textos de la cuenta

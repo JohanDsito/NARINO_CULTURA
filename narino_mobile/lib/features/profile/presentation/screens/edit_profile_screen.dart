@@ -26,7 +26,6 @@ import '../../../../shared/widgets/dialogs/confirmar_accion.dart';
 import '../../../../shared/widgets/dialogs/elegir_origen_foto.dart';
 import 'edit_profile_screen/edit_profile_about_section.dart';
 import 'edit_profile_screen/edit_profile_discipline_section.dart';
-import 'edit_profile_screen/edit_profile_links_section.dart';
 import 'edit_profile_screen/edit_profile_music_section.dart';
 import 'edit_profile_screen/enlaces.dart';
 
@@ -52,12 +51,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   final _nombreCtrl = TextEditingController();
   final _bioCtrl = TextEditingController();
   final _ciudadCtrl = TextEditingController();
-  final _links = {
-    'website': TextEditingController(),
-    'instagram': TextEditingController(),
-    'facebook': TextEditingController(),
-    'tiktok': TextEditingController(),
-  };
   final _picker = ImagePicker();
 
   String? _disciplina;
@@ -74,10 +67,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   bool _cargandoGeneros = false;
   String? _musicianSlug;
 
-  // Taller, contacto y oficios (RF41 y RF42)
+  // Taller y oficios (RF41 y RF42)
   String _tipoPerfil = 'INDIVIDUAL';
-  final _correoCtrl = TextEditingController();
-  final _telefonoCtrl = TextEditingController();
   final List<String> _servicios = [];
   final List<ColaboradorEditable> _colaboradores = [];
   String? _errorColaboradores;
@@ -112,13 +103,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     _nombreCtrl.text = p.nombreArtistico;
     _bioCtrl.text = p.biografia ?? '';
     _ciudadCtrl.text = p.ciudad ?? '';
-    for (final e in _links.entries) {
-      e.value.text = p.redesSociales[e.key] ?? '';
-    }
     _disciplina = p.disciplina.trim().isEmpty ? null : p.disciplina;
     _tipoPerfil = p.tipoPerfil;
-    _correoCtrl.text = p.correoContacto;
-    _telefonoCtrl.text = p.telefonoContacto;
     _servicios.addAll(p.servicios);
     _colaboradores.addAll(p.colaboradores.map(ColaboradorEditable.desde));
     _apellidoCtrl.text = p.cuenta.apellido;
@@ -167,11 +153,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     _nombreCtrl.dispose();
     _bioCtrl.dispose();
     _ciudadCtrl.dispose();
-    for (final c in _links.values) {
-      c.dispose();
-    }
-    _correoCtrl.dispose();
-    _telefonoCtrl.dispose();
     _apellidoCtrl.dispose();
     _telefonoCuentaCtrl.dispose();
     for (final c in [..._redesCuenta.values, ..._musica.values]) {
@@ -232,14 +213,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           biografia: _bioCtrl.text.trim(),
           ciudad: _ciudadCtrl.text.trim(),
           foto: _nuevaFoto,
-          redesSociales: {
-            for (final e in _links.entries)
-              e.key: normalizarEnlace(e.key, e.value.text),
-          },
           artistId: profile?.id,
           tipoPerfil: _tipoPerfil,
-          correoContacto: _correoCtrl.text,
-          telefonoContacto: _telefonoCtrl.text,
           servicios: List.of(_servicios),
           // Un individual no manda colaboradores: el backend los rechaza y los borra al pasar a individual
           colaboradores: esTaller ? [for (final c in _colaboradores) c.aColaborador()] : null,
@@ -277,16 +252,16 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     _salir();
   }
 
-  /// Lo que se guarda de la cuenta (#512). El teléfono solo si cambió; el apellido, si no es artista; los enlaces de la
-  /// cuenta, solo del gestor (los del artista están en «Tus redes» y «Música y redes», y el comprador y el
-  /// administrador no los tienen: #518); el interruptor, solo para quien organiza eventos.
+  /// Lo que se guarda de la cuenta (#512). El teléfono solo si cambió; el apellido, si no es artista; los enlaces y el
+  /// interruptor, del gestor y del artista, los únicos que publican (#518). Desde V-0035 son el único lugar del teléfono
+  /// y los enlaces: los perfiles artístico y musical ya no los repiten.
   Map<String, dynamic> _cambiosCuenta(String? role) {
     final telefono = _telefonoCuentaCtrl.text.trim();
     final publica = publicaSuContacto(role ?? 'artista');
     return {
       if (!_esArtista(role)) 'last_name': _apellidoCtrl.text.trim(),
       if (telefono != _telefonoGuardado) 'phone': telefono,
-      if (publica && !_esArtista(role))
+      if (publica)
         for (final e in _redesCuenta.entries)
           ContactoCuenta.campos[e.key]!: normalizarEnlace(e.key, e.value.text),
       if (publica) 'show_public_contact': _publico,
@@ -458,8 +433,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     _tipoPerfil = t;
                     _dirty = true;
                   }),
-                  correo: _correoCtrl,
-                  telefono: _telefonoCtrl,
                 ),
                 const SizedBox(height: 16),
                 EditProfileServicesSection(
@@ -480,16 +453,12 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   onQuitar: _quitarColaborador,
                 ),
               ],
-              if (esArtista) ...[
-                const SizedBox(height: 16),
-                EditProfileLinksSection(links: _links),
-              ],
               if (publica) ...[
                 const SizedBox(height: 16),
                 EditProfileCuentaSection(
                   telefono: _telefonoCuentaCtrl,
                   telefonoGuardado: _telefonoGuardado,
-                  redes: esArtista ? const {} : _redesCuenta,
+                  redes: _redesCuenta,
                   publico: _publico,
                   onPublico: (v) => setState(() {
                     _publico = v;
