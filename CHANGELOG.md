@@ -5,6 +5,30 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+### Cambia
+
+- **El teléfono y los enlaces se escriben una sola vez, y se publican solo si la persona lo autoriza (V-0035).**
+  - **Dónde se escriben:**
+    - El teléfono y los enlaces (sitio web, Instagram, Facebook, TikTok y YouTube) se escriben solo en «Contacto y
+      redes» de la cuenta, en la web y en la app.
+    - Antes, un artista los veía pedidos dos o tres veces: en la cuenta, en el perfil artístico y en el perfil
+      musical.
+    - El perfil musical conserva solo las plataformas de música: Spotify, SoundCloud y Apple Music.
+  - **Dónde se ven:**
+    - El perfil de artista, el de músico y el organizador de un evento los muestran solo con «Mostrar mi contacto y
+      mis enlaces en público» encendido. Ese interruptor viene apagado.
+    - «Mi perfil» siempre muestra los propios: el correo, el teléfono y los enlaces.
+  - **Ya no se publica ningún correo.** Desaparecen el correo de contacto del artista y el correo de contacto y de
+    reservas del músico.
+  - **Lo que ya había:**
+    - Una migración pasa a la cuenta lo que estaba en los perfiles, sin perder nada.
+    - Quien tenía teléfono, enlaces o un correo visibles en su perfil recibe un aviso en la bandeja para decidir si
+      lo publica.
+  - **Cambio de contrato de la API:**
+    - Los perfiles de artista y de músico ya no devuelven `contact_phone`, `contact_email`, `booking_email`, `phone`,
+      los enlaces (`website_url`, `instagram_url`, `facebook_url`, `tiktok_url`, `youtube_url`) ni los `*_handle`.
+    - En su lugar traen `contact`, que viene en `null` si la persona no publicó nada.
+    - Un cliente viejo que todavía mande esos campos recibe 200, y los campos se ignoran.
 ### Correcciones
 
 - **El administrador ya no aparece como vendedor (V-0035).** En la app ya no ve «Publicar obra» ni «Abrir subasta», y en «Mi perfil» desaparecen las obras, las ventas y las estadísticas de artista. Modera igual que antes (aprobar, rechazar, editar y eliminar lo ajeno) y sigue creando eventos.
