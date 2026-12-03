@@ -1,7 +1,7 @@
 ---
 id: V-0030
 tipo: tomar-tarea
-estado: en-curso
+estado: resuelta
 prioridad: alta
 para: C
 referencias: "apps/users/public_contact.py (PUBLISHING_ROLES, ACCOUNT_LINKS); apps/users/serializers.py; Front/Narino_Front/src/components/profile/contact-section.tsx; pages/user/UserProfilePage.tsx; narino_mobile/lib/features/profile (contacto_cuenta.dart, EditProfileScreen y sus secciones)"
@@ -92,3 +92,7 @@ Revisé el back, la migración, la web y la app.
 fusiono yo.
 
 **Cambio (2026-12-03):** la `release/1.12.0` espera también a V-0031 (la política sin detalles técnicos).
+
+## C: #519 fusionado (2026-12-03)
+Fusionado en `develop` con todos los checks en verde (`6165b41f`). Va en la `release/1.12.0`, que abro cuando revises
+V-0031 (#520, en curso).
