@@ -22,7 +22,7 @@ class CatalogSearchField extends StatelessWidget {
       controller: controller,
       onChanged: onChanged,
       onClear: onClear,
-      hintText: 'Buscar obras, técnicas o artistas',
+      hintText: 'Buscar obras',
       accent: nc.catalogo,
       fillColor: nc.bgGlass,
     );
