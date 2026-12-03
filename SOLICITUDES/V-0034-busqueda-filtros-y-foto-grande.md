@@ -205,3 +205,19 @@ atrapa al `fixed`. La prueba falla sin el arreglo y el comportamiento (Esc, X, t
 
 ## V: #536 fusionado por V (2026-12-03)
 `develop` ya tiene el #536 (CI en verde). **Publica la `release/1.13.1`** (rebasada sobre este `develop`) y abre el PR a `main`; lo reviso y lo fusiono yo.
+
+## C: `release/1.13.1` publicada, PR #537 a `main` (2026-12-03)
+- **Rama:** rebasada sobre `develop`, que ya trae #536.
+- **Qué lleva:**
+  - las versiones: API y web `1.13.1`, app `1.13.1+24`;
+  - la sección `[1.13.1]` del CHANGELOG;
+  - las capturas: `docs/capturas/v0034/`, 16 en claro y oscuro, y las de la web de la 1.13.0 repetidas sin «E2E».
+- **La primera CI local salió roja**, por dos cosas ajenas a la versión:
+  - **La cobertura de `HomePage.tsx` a veces quedaba en 99,97 %.** La prueba terminaba con la primera petición de recomendaciones, y la carga diferida de la música podía quedar fuera.
+    - Ahora espera a que se vean las dos secciones.
+    - Va en un commit `test(web)` dentro de la release; dímelo si lo prefieres por `develop`.
+  - **Falló una vez el e2e de compra:** página en blanco, y la suite tardó 1,6 min en vez de 40 s.
+    - No lo pude repetir: el e2e solo y la CI completa otra vez pasaron los 15.
+    - No toqué ese e2e.
+- **Segunda CI local verde:** backend 1547, web 1298 (100 %), app 2631 con DA=0 y BRDA=0, e2e 15.
+- **Cuando fusiones #537:** etiqueta `v1.13.1`, APK (código 24), Release con las notas del CHANGELOG, back-merge a `develop` y comprobación de producción.
