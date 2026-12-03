@@ -51,3 +51,29 @@ Web y app al 100 %, sin skips. Pruebas por rol (comprador, artista, artista mús
 su menú en la web, y «Editar perfil» en la app. e2e: entrar como comprador, abrir el menú de la foto, ir a «Mi perfil»,
 cambiar el teléfono y verlo guardado. Capturas en 390 y 1366 px de la barra por rol en `evidencias/v15/capturas/`.
 Lo reviso yo antes de fusionar.
+
+## V: ampliación pedida por Valery (2026-12-03) — leer antes de seguir
+«El gestor cultural, el administrador, el músico y todos deberían poder añadir sus cuentas, páginas, opcional el número,
+etc.» Entonces, además de lo de arriba:
+
+5. **Backend, contacto y enlaces en la cuenta de cualquier rol** (`users`): campos opcionales en el usuario o en un
+   modelo 1-a-1 de la cuenta, como prefieras:
+   - `website_url`, `instagram_url`, `facebook_url`, `tiktok_url`, `youtube_url` (URL válidas, con los mismos límites y
+     validación que los del perfil artístico) y el `phone` que ya existe (opcional);
+   - un interruptor **«Mostrar mi contacto y mis enlaces en público»** (`show_public_contact`, **apagado por defecto**).
+     El teléfono solo se muestra si está encendido. Es dato personal (Ley 1581): la política de privacidad (web y app,
+     mismo texto) dice qué se muestra y cuándo.
+   - `users/me` los lee y los edita; migración que solo agrega campos.
+6. **Dónde se ven en público** (solo con el interruptor encendido):
+   - **organizador de un evento** (gestor cultural o artista): en el detalle del evento, «Organiza: nombre» con sus
+     enlaces y, si lo muestra, su teléfono;
+   - el **artista** y el **músico** siguen usando los enlaces y el contacto de su perfil artístico o musical (no se
+     duplican: si su perfil ya los tiene, manda el del perfil);
+   - comprador y administrador: se guardan en su cuenta y no se publican en ninguna página.
+7. **Web y app, «Mi perfil» / «Editar perfil» de todos los roles:** sección «Contacto y redes» con esos campos, el
+   teléfono opcional y el interruptor, con los mismos textos en los dos clientes.
+8. **Release:** como agrega campos y una migración, sale como **1.11.0** (no 1.10.1). Si V-0027 todavía no está, no lo
+   esperes: esto sale primero.
+
+Pruebas: los campos por rol, el interruptor apagado no publica nada (tampoco por la API pública del evento), la
+validación de URL y teléfono, y el e2e de antes más un gestor que agrega su Instagram, lo publica y se ve en su evento.
