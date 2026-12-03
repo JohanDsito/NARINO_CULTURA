@@ -45,31 +45,38 @@ class ProfileSummaryCard extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       child: Column(
         children: [
-          Container(
-            padding: const EdgeInsets.all(3),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: SweepGradient(colors: [
-                ...nc.carnavalGradient.colors,
-                nc.carnavalGradient.colors.first,
-              ]),
-            ),
-            child: CircleAvatar(
-              key: ValueKey('avatar-$photoVersion'),
-              radius: 44,
-              backgroundColor: nc.bgCard,
-              backgroundImage: (foto != null && foto.isNotEmpty)
-                  // La key fuerza a redibujar tras cambiar la foto; no se
-                  // altera la URL (podría ser firmada).
-                  ? CachedNetworkImageProvider(foto)
-                  : null,
-              child: (foto == null || foto.isEmpty)
-                  ? Text(
-                      nombre.characters.first.toUpperCase(),
-                      style: AppTypography.displayBold(color: rolAccent.ink)
-                          .copyWith(fontSize: 34),
-                    )
-                  : null,
+          // Tocarla la abre en grande (V-0034)
+          NcFotoAmpliable(
+            imagen: (foto != null && foto.isNotEmpty)
+                ? CachedNetworkImageProvider(foto)
+                : null,
+            nombre: nombre,
+            child: Container(
+              padding: const EdgeInsets.all(3),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: SweepGradient(colors: [
+                  ...nc.carnavalGradient.colors,
+                  nc.carnavalGradient.colors.first,
+                ]),
+              ),
+              child: CircleAvatar(
+                key: ValueKey('avatar-$photoVersion'),
+                radius: 44,
+                backgroundColor: nc.bgCard,
+                backgroundImage: (foto != null && foto.isNotEmpty)
+                    // La key fuerza a redibujar tras cambiar la foto; no se
+                    // altera la URL (podría ser firmada).
+                    ? CachedNetworkImageProvider(foto)
+                    : null,
+                child: (foto == null || foto.isEmpty)
+                    ? Text(
+                        nombre.characters.first.toUpperCase(),
+                        style: AppTypography.displayBold(color: rolAccent.ink)
+                            .copyWith(fontSize: 34),
+                      )
+                    : null,
+              ),
             ),
           ),
           const SizedBox(height: 14),

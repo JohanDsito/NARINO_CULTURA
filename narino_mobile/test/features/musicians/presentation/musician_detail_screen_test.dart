@@ -12,6 +12,7 @@ import '../../../support/cobd_canales.dart';
 import '../../../support/cobd_harness.dart';
 import '../../../support/cobd_musicos.dart';
 import 'package:narino_cultura/core/constants/limites.dart';
+import 'package:narino_cultura/shared/widgets/design/design.dart';
 import '../../../support/largo_campo.dart';
 
 void main() {
@@ -94,6 +95,21 @@ void main() {
   });
 
   group('cabecera', () {
+    testWidgets('V-0034: la foto del músico se abre en grande; sin foto no', (tester) async {
+      repo.detalle = cobdMusico(photoUrl: 'https://cdn.example.com/andinos.jpg');
+      await abrir(tester);
+      await tester.tap(find.bySemanticsLabel('Ver foto de perfil de Los Andinos'));
+      await tester.pumpAndSettle();
+      expect(find.byType(NcVisorFoto), findsOneWidget);
+      await tester.tap(find.byTooltip('Cerrar'));
+      await tester.pumpAndSettle();
+      expect(find.byType(NcVisorFoto), findsNothing);
+
+      repo.detalle = cobdMusico();
+      await abrir(tester);
+      expect(find.bySemanticsLabel('Ver foto de perfil de Los Andinos'), findsNothing);
+    });
+
     testWidgets('muestra nombre, verificado, detalle, cifras, bio y géneros',
         (tester) async {
       await abrir(tester);
