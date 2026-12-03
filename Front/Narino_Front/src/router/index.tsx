@@ -136,10 +136,10 @@ export const routes: RouteObject[] = [
             )),
           },
           {
+            // Pública, como la API y el WebSocket de la sala: cualquiera ve el precio y las pujas; para pujar, la sala
+            // misma pide iniciar sesión y vuelve aquí después
             path: 'auctions/:id',
-            lazy: ruta(() => import('@/pages/auctions/AuctionRoomPage'), (pagina) => (
-              <ProtectedRoute allowedRoles={ANY_AUTH}>{pagina}</ProtectedRoute>
-            )),
+            lazy: ruta(() => import('@/pages/auctions/AuctionRoomPage')),
           },
 
           // ── Eventos ───────────────────────────────────────────────────────

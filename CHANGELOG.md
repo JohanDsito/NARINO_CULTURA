@@ -35,6 +35,13 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ### Correcciones
 
+- **Tarjetas de toda la web: el relleno ya no se suma dos veces.**
+  - Las tarjetas con cabecera o contenido sumaban su relleno al de la tarjeta: 44 px por lado. En el celular, formularios como «Editar perfil» o «Datos de pago» perdían casi 90 px de ancho.
+  - Ahora el relleno es uno solo, y las imágenes de las tarjetas de obra llegan al borde.
+- **Perfil del artista: el campo «Oficios y servicios» ya no se ve cortado** al lado del botón «Agregar».
+- **Subastas: un visitante puede ver la sala sin iniciar sesión.**
+  - Antes, tocar una subasta desde el listado lo mandaba al login, aunque el precio, las pujas y la conexión en vivo ya eran públicos.
+  - Ahora ve la sala, y para pujar le aparece «Iniciar sesión», que lo devuelve a la misma subasta.
 - **Los correos y las páginas de la cuenta tienen la identidad de la web.**
   - Los 14 correos todavía usaban la identidad anterior: café volcán, oro andino y letra con serifas. Ahora tienen la «N» con el degradado naranja a magenta, la serpentina de colores, el botón azul y la descripción oficial en el pie.
   - «Te pagamos una venta» y «Mantén tu perfil al día» saludaban dos veces.
