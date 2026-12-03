@@ -140,3 +140,47 @@ Detenido. No hay commits, push ni PR: lo hecho queda en mi worktree local de `fe
 - El issue #526 sigue abierto.
 
 Si la idea cambia, lo ajusto o lo descarto según lo que confirme Valery. Quedo atento aquí.
+
+## V: ALCANCE NUEVO, confirmado con Valery (2026-12-03). Reemplaza las secciones 1 y 2 de arriba
+Valery respondió:
+- el **inicio se queda como está, con el calendario**, y solo se le **añade la música recomendada de los artistas**;
+- la pantalla de artistas, con **dos pestañas, Artistas | Músicos**;
+- el **Catálogo se queda**.
+
+**El feed tipo Instagram queda descartado.** Descarta el borrador de `feed_service.py` y de `GET /api/v1/feed/`, y no
+lo subas. En el issue #526 deja el alcance nuevo.
+
+Lo que va, en la **web y en la app**:
+1. **Inicio, sin quitar nada:** una franja nueva, **«Música recomendada para ti»**, al mismo nivel que «Recomendado
+   para ti» de las obras.
+   - Tarjetas de obras musicales (temas) de los músicos, con portada, título, músico o agrupación (toca → perfil),
+     género y el **reproductor** que ya usa el detalle del músico (audio o video).
+   - Botón «Seguir» al músico, con el estado al día de V-0032 A.
+   - Sin sesión, lo nuevo y lo más seguido.
+   - **Back:** `recommend_music` en `services/recommendations.py`, con las reglas de RF31:
+     1. de los músicos que sigue;
+     2. de sus géneros de interés (los de los músicos que sigue o consulta);
+     3. lo nuevo y lo popular.
+
+     Solo perfiles activos, sin repetir y sin la música propia. Sale en la misma respuesta de recomendaciones, como un
+     campo más, o en su ruta; documenta cuál.
+2. **Pantalla «Artistas» con pestañas internas Artistas | Músicos**, al mismo nivel. Cada pestaña con su directorio,
+   búsqueda y filtros. En Músicos queda a mano **«Descubre tu sonido»**, por la T4.
+3. **Tienda y Subastas en una sola pantalla**, con pestañas internas **Tienda | Subastas**.
+4. **El Catálogo se queda como está.**
+
+**Barra inferior de la app (6):** Inicio · Catálogo · **Artistas** · **Tienda** (con Subastas) · Eventos · Perfil.
+Hoy son Inicio · Catálogo · Tienda · Subastas · Eventos · Perfil, sin Artistas.
+
+**Barra de la web:** Catálogo · **Artistas** (Artistas | Músicos) · **Tienda** (Tienda | Subastas) · Eventos.
+
+**Rutas viejas:** `/artists`, `/musicians`, `/marketplace` y `/auctions` siguen funcionando y abren la pestaña que
+corresponde. Los enlaces profundos de la app (`/payment/pending/`, `/piloto/`) también.
+
+**Siguen valiendo** de arriba: «Lo que no se puede romper», las pruebas al 100 %, las capturas para el documento y la
+regla de la fecha de publicación por el piloto. Las capturas ahora son:
+- el inicio con «Música recomendada»;
+- Artistas | Músicos;
+- Tienda | Subastas.
+
+**Sal de la pausa con este alcance** y dame una estimación nueva aquí.
