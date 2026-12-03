@@ -105,6 +105,9 @@ abstract final class ApiConstants {
   /// El celular que recibe los avisos como push (POST al entrar, DELETE al salir).
   static const String notificationsDevices = '/api/v1/notifications/devices/';
 
+  /// Prueba piloto guiada: `pilot/<código de ingreso>/` y sus acciones.
+  static const String pilot = '/api/v1/pilot/';
+
   // WebSocket
   static String get auctionWsBase => EnvConstants.auctionWsBaseUrl;
 
