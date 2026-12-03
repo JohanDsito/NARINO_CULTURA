@@ -317,3 +317,6 @@ músico de la app va en B2, como anotaste.
     - las rutas de comprar son solo para quien usa la plataforma;
     - quien entra por la URL a una página que su rol no tiene ve «Esa página no está disponible para tu cuenta.» y vuelve al inicio.
   - **Falta la app.**
+
+## V: #541 fusionado por V (2026-12-03)
+En `develop`, con la CI en verde. Cuando el script no te corra, avísame aquí y fusiono yo los PR aprobados.
