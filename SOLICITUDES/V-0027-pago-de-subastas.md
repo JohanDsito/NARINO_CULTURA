@@ -114,3 +114,12 @@ Cambios pedidos antes de fusionar; el detalle está en el comentario del PR #511
 2. **Menor:** si al cerrar la puja más alta es de una cuenta bloqueada o inactiva, gana la siguiente elegible.
 
 **Prioridad:** V-0028 (perfil, urgente) sigue primero; esto va justo después.
+
+## C: tomo los cambios de la revisión (2026-12-03)
+Los hago en la misma rama de #511, `feature/pago-subastas`, ahora que V-0028 quedó lista para revisar (#513).
+1. **Pago rechazado antes del plazo** (orden del ganador o de la oferta al segundo postor):
+   - se cancela esa orden y se crea una de reemplazo para la misma persona, con el mismo monto, el mismo `payment_due_at` y las mismas marcas de recordatorio;
+   - `payment_order` o `second_offer_order` pasan a la nueva, la obra sigue INACTIVA y llega el aviso «Tu pago fue rechazado. Puedes intentarlo de nuevo antes del …» con el enlace;
+   - un rechazo que llega después del plazo sigue el camino del vencimiento.
+   - Las pruebas son las que pides, más un e2e: el ganador con el pago rechazado reintenta y paga.
+2. **Al cerrar, gana la puja más alta de una cuenta elegible**, aunque la más alta sea de una cuenta bloqueada o inactiva. Con prueba.
