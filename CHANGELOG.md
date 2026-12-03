@@ -5,6 +5,13 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+## [1.13.0] — 2026-12-03
+
+La música gana su lugar: «Música recomendada para ti» en el inicio, al mismo nivel que las obras, y una pestaña
+Artistas en la barra con Artistas | Músicos. Tienda y Subastas comparten pantalla con sus pestañas, y el Catálogo y el
+calendario del inicio se quedan. Es versión menor: la respuesta de recomendaciones agrega `music` sin romper la API,
+las rutas de siempre siguen funcionando y no hay migraciones.
+
 ### Nuevo
 
 - **Música recomendada (#526).** `GET /api/v1/artworks/recommendations/` trae también `music`, con temas de músicos activos:
