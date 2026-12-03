@@ -5,14 +5,21 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+## [1.10.0] — 2026-12-03
+
+La prueba piloto guiada: los tiempos, las ayudas y los errores salen de la sesión del participante, en la app o en la
+web. También trae las notificaciones push en el celular, el panel de administración ordenado y usable en el celular, y los correos con la identidad de la web. Es versión menor:
+agrega funcionalidades y endpoints sin romper la API. Las dos migraciones solo agregan tablas (los celulares
+registrados para push y las sesiones del piloto guiado).
+
 ### Nuevo
 
-- **Notificaciones push en el celular.**
+- **Notificaciones push en el celular (#493).**
   - Cada aviso de la bandeja (pagos, ventas, subastas, eventos…) llega también como notificación al celular de la persona.
   - Al tocarla, la app abre lo mismo que el aviso de la bandeja y lo marca como leído. Con la app abierta, el aviso aparece abajo con «Ver».
   - El celular se registra al iniciar sesión, si la persona da permiso, y se quita al cerrarla. Si la sesión expira o se borra la cuenta, también deja de recibir.
   - Se usa Firebase Cloud Messaging. Sin su configuración el push queda apagado y todo sigue igual que antes (ver `narino_mobile/docs/PUBLICACION.md`).
-- **Prueba piloto guiada en la app: los tiempos, las ayudas y los errores salen de la sesión del participante.**
+- **Prueba piloto guiada: los tiempos, las ayudas y los errores salen de la sesión del participante (#496, #498, #499, #501).**
   - El participante toca «Vengo a la prueba piloto» en el login, en la app o en la web, y pone el código que le da el observador. En todas las pantallas aparece una franja con la tarea, su instrucción y el tiempo: arriba en la app, abajo en la web.
   - Con «Empezar» corre el tiempo. La plataforma detecta sola cuándo terminó la tarea, con los mismos criterios de la evidencia del piloto, y pasa a la siguiente.
   - «Necesito ayuda» cuenta una ayuda. Con más de dos, o con «No pude», la tarea queda como N. Cada dato que la plataforma rechaza durante una tarea cuenta como error. El resultado S/A/N se calcula solo.
@@ -21,7 +28,7 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ### Cambiado
 
-- **Panel de administración: menú siempre a la vista y secciones ordenadas.**
+- **Panel de administración: menú siempre a la vista y secciones ordenadas (#504).**
   - Todas las secciones comparten un marco con el menú: una columna a la izquierda en el computador y una franja deslizable bajo la barra en el celular. Antes, para cambiar de sección había que volver al resumen.
   - El menú agrupa las secciones (General, Moderación, Dinero, Seguimiento). Obras, Eventos y Subastas muestran cuántas esperan revisión.
   - Cada sección usa el mismo encabezado y el mismo ancho. Antes, el título quedaba muy abajo, con un espacio vacío arriba, y no se alineaba con el contenido.
@@ -35,29 +42,30 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ### Correcciones
 
-- **Tarjetas de toda la web: el relleno ya no se suma dos veces.**
+- **Tarjetas de toda la web: el relleno ya no se suma dos veces (#505).**
   - Las tarjetas con cabecera o contenido sumaban su relleno al de la tarjeta: 44 px por lado. En el celular, formularios como «Editar perfil» o «Datos de pago» perdían casi 90 px de ancho.
   - Ahora el relleno es uno solo, y las imágenes de las tarjetas de obra llegan al borde.
-- **Perfil del artista: el campo «Oficios y servicios» ya no se ve cortado** al lado del botón «Agregar».
-- **Subastas: un visitante puede ver la sala sin iniciar sesión.**
+- **Perfil del artista: el campo «Oficios y servicios» ya no se ve cortado (#505)** al lado del botón «Agregar».
+- **Subastas: un visitante puede ver la sala sin iniciar sesión (#505).**
   - Antes, tocar una subasta desde el listado lo mandaba al login, aunque el precio, las pujas y la conexión en vivo ya eran públicos.
   - Ahora ve la sala, y para pujar le aparece «Iniciar sesión», que lo devuelve a la misma subasta.
-- **Los correos y las páginas de la cuenta tienen la identidad de la web.**
+
+- **Los correos y las páginas de la cuenta tienen la identidad de la web (#503).**
   - Los 14 correos todavía usaban la identidad anterior: café volcán, oro andino y letra con serifas. Ahora tienen la «N» con el degradado naranja a magenta, la serpentina de colores, el botón azul y la descripción oficial en el pie.
   - «Te pagamos una venta» y «Mantén tu perfil al día» saludaban dos veces.
   - Las páginas de respaldo del backend también tienen ahora la marca, en tema claro u oscuro. Antes, el enlace «Verifica directamente aquí» abría un título suelto sin estilo, y la página para restablecer la contraseña usaba otros colores.
   - En la web, «Recuperar contraseña», «Define tu nueva contraseña» y la verificación del correo usan la misma tarjeta del login. Antes, el título quedaba pegado al menú y se repetía dentro de la tarjeta.
   - La contraseña nueva muestra la regla de 8 a 128 caracteres antes de escribirla.
-- **Pagos a artistas: la fecha de pago propuesta es la de hoy en Colombia.**
+- **Pagos a artistas: la fecha de pago propuesta es la de hoy en Colombia (#500).**
   - El formulario «Marcar pagada» proponía la fecha del navegador. Desde las 7 p. m. de Colombia, un navegador en UTC o en una zona más al este ya proponía mañana, y el backend respondía «La fecha de pago no puede ser posterior a hoy.».
   - Ahora la fecha propuesta y la máxima salen del mismo «hoy» que usa el backend (America/Bogota).
-- **Detalle de un evento: el afiche se ve entero.**
+- **Detalle de un evento: el afiche se ve entero (#492).**
   - Antes se recortaba para llenar la cabecera, y en un afiche vertical se perdían la fecha y el lugar.
   - Ahora se ve completo sobre una copia desenfocada de sí mismo. Al tocarlo, en la app se abre a pantalla completa con zoom, y en la web se abre la imagen completa.
-- **App: la inscripción a un evento se mantiene al salir y volver a entrar.**
+- **App: la inscripción a un evento se mantiene al salir y volver a entrar (#492).**
   - El botón cambiaba, pero el evento quedaba guardado en memoria con el estado de antes. Al volver a entrar decía otra vez «Inscribirme».
   - Ahora, al inscribirse o cancelar, se vuelve a pedir el evento al servidor. Al cerrar sesión también se borra esa copia, para que otra cuenta no vea la inscripción de la anterior.
-- **App: un enlace abierto sin sesión se conserva al iniciar sesión.**
+- **App: un enlace abierto sin sesión se conserva al iniciar sesión (#495).**
   - Un App Link, como el regreso de un pago de Wompi, abierto con la sesión cerrada llevaba al login y, al entrar, al inicio: se perdía adónde iba.
   - Ahora el login vuelve a ese enlace. Solo se siguen rutas de la propia app.
 
