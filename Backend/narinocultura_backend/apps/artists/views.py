@@ -1,5 +1,5 @@
 from django.db import transaction
-from django.db.models import Count, Exists, F, Max, OuterRef, Prefetch, Q
+from django.db.models import Count, Exists, Max, OuterRef, Prefetch, Q
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import NotFound, ValidationError
@@ -18,6 +18,7 @@ from apps.artists.serializers import (
 )
 from apps.artworks.models import PUBLIC_ARTWORK_STATUSES
 from apps.users.serializers import PublicUserSummarySerializer
+from services import follow_service
 from utils.list_cache import PublicListCacheMixin
 
 
@@ -111,18 +112,10 @@ class ArtistProfileViewSet(PublicListCacheMixin, viewsets.ModelViewSet):
         profile = self.get_object()
         if profile.user_id == request.user.id:
             return Response({"detail": "No puedes seguir tu propio perfil."}, status=400)
-        follow, created = Follow.objects.get_or_create(follower=request.user, artist=profile)
-        if not created:
-            # Solo baja si esta solicitud borró el seguimiento: con dos solicitudes a la vez, la segunda no borra nada
-            borrados, _ = follow.delete()
-            if borrados:
-                # followers_count__gt=0: un contador desincronizado nunca baja de 0 (evita un error 500)
-                ArtistProfile.objects.filter(id=profile.id, followers_count__gt=0).update(
-                    followers_count=F("followers_count") - 1
-                )
-            return Response({"detail": "Dejaste de seguir al artista."})
-        ArtistProfile.objects.filter(id=profile.id).update(followers_count=F("followers_count") + 1)
-        return Response({"detail": "Ahora sigues al artista."}, status=status.HTTP_201_CREATED)
+        # También su perfil de músico, si lo tiene: es la misma persona (V-0032)
+        if not follow_service.toggle_artist(request.user, profile):
+            return Response({"detail": "Dejaste de seguir al artista.", "following": False})
+        return Response({"detail": "Ahora sigues al artista.", "following": True}, status=status.HTTP_201_CREATED)
 
 
 class MyPortfolioViewSet(viewsets.ModelViewSet):

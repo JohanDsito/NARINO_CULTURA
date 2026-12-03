@@ -176,7 +176,8 @@ class FollowMusicianTests(TestCase):
         MusicianFollower.objects.filter(pk=vieja.pk).delete()
         MusicianProfile.objects.filter(pk=self.profile.pk).update(followers_count=1)
         self.client.force_authenticate(user=self.user)
-        with patch.object(MusicianFollower.objects, "get_or_create", return_value=(vieja, False)):
+        # La segunda vio que lo seguía (antes del borrado)
+        with patch("django.db.models.query.QuerySet.exists", return_value=True):
             response = self.client.post(self.url)
         self.assertEqual(response.status_code, 200)
         self.profile.refresh_from_db()
