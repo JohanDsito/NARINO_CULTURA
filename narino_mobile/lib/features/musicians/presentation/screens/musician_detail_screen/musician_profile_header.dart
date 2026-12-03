@@ -8,6 +8,8 @@ import '../../../../../shared/widgets/design/design.dart';
 import '../../../domain/musician_model.dart';
 import '../../providers/musician_provider.dart';
 import '../../widgets/musica_ui.dart';
+import '../../../../profile/presentation/screens/artist_public_profile_screen/artist_contacto.dart';
+import '../../../../profile/presentation/screens/artist_public_profile_screen/artist_links_wrap.dart';
 import 'musician_reviews_tab.dart';
 import 'musician_stat.dart';
 import 'musician_tabs_delegate.dart';
@@ -27,6 +29,15 @@ class MusicianProfileHeader extends ConsumerWidget {
     final miSlug = ref.watch(myMusicianSlugProvider).valueOrNull;
     final esMio = miSlug != null && miSlug == m.slug;
     final logueado = ref.watch(currentUserRoleProvider).valueOrNull != null;
+    final enlaces = [
+      for (final (campo, red) in const [
+        ('spotify_url', 'spotify'),
+        ('soundcloud_url', 'soundcloud'),
+        ('apple_music_url', 'apple_music'),
+      ])
+        if ((m.enlacesYContacto[campo] ?? '').trim().isNotEmpty) MapEntry(red, m.enlacesYContacto[campo]!.trim()),
+      ...m.redesPublicas.entries,
+    ];
     final detalle = [
       if (formatoAgrupacion(m.aggregationType).isNotEmpty)
         formatoAgrupacion(m.aggregationType),
@@ -168,6 +179,15 @@ class MusicianProfileHeader extends ConsumerWidget {
                             NcStatusPill(label: g, accent: nc.musica),
                         ],
                       ),
+                    ],
+                    // Las plataformas de música y lo que publicó de su cuenta, como en la web (V-0035)
+                    if (enlaces.isNotEmpty) ...[
+                      const SizedBox(height: 14),
+                      ArtistLinksWrap(links: enlaces),
+                    ],
+                    if (m.telefonoPublico.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      ArtistContacto(telefono: m.telefonoPublico),
                     ],
                   ],
                 ),

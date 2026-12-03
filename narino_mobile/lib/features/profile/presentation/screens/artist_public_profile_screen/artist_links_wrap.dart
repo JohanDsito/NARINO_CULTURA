@@ -6,7 +6,8 @@ import '../../../../../core/theme/nc_theme.dart';
 import '../../../../../core/utils/glosario.dart';
 import '../../../../../shared/widgets/design/design.dart';
 
-/// Redes y sitio web del artista (o del organizador de un evento) como pastillas que abren el navegador.
+/// Redes y sitio web del artista, del músico (con sus plataformas de música) o del organizador de un evento, como
+/// pastillas que abren el navegador.
 class ArtistLinksWrap extends StatelessWidget {
   const ArtistLinksWrap({super.key, required this.links});
 
@@ -53,6 +54,9 @@ class ArtistLinksWrap extends StatelessWidget {
         'facebook' => Icons.facebook_rounded,
         'tiktok' => Icons.music_video_outlined,
         'youtube' => Icons.smart_display_outlined,
+        'spotify' => Icons.graphic_eq_rounded,
+        'soundcloud' => Icons.cloud_outlined,
+        'apple_music' => Icons.music_note_rounded,
         _ => Icons.language_rounded,
       };
 
@@ -61,6 +65,9 @@ class ArtistLinksWrap extends StatelessWidget {
         'facebook' => 'Facebook',
         'tiktok' => 'TikTok',
         'youtube' => 'YouTube',
+        'spotify' => 'Spotify',
+        'soundcloud' => 'SoundCloud',
+        'apple_music' => 'Apple Music',
         'website' => TextosPerfil.sitioWeb,
         _ => red,
       };
