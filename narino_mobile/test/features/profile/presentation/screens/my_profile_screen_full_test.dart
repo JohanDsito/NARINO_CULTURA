@@ -332,6 +332,16 @@ void main() {
       expect(find.text('Mis estadísticas'), findsNothing);
     });
 
+    testWidgets(
+        'V-0035: el administrador no ve la sección de artista (obras, ventas, '
+        'estadísticas)', (tester) async {
+      await abrir(tester, perfil: _perfil(), rol: 'admin');
+
+      expect(find.text('Mis obras'), findsNothing);
+      expect(find.text('Mis ventas'), findsNothing);
+      expect(find.text('Mis estadísticas'), findsNothing);
+    });
+
     testWidgets('el portafolio ya no se ofrece en el menú', (tester) async {
       await abrir(tester, perfil: _perfil());
 

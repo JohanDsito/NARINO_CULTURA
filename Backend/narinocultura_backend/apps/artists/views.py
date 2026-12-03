@@ -22,6 +22,7 @@ from apps.users.serializers import PublicUserSummarySerializer
 from services import follow_service
 from utils.list_cache import PublicListCacheMixin
 from utils.opciones_filtro import valores_unicos
+from utils.permissions import IsArtist
 
 
 class ArtistProfileViewSet(PublicListCacheMixin, viewsets.ModelViewSet):
@@ -182,9 +183,9 @@ class MyPortfolioViewSet(viewsets.ModelViewSet):
 
 class MyPayoutAccountAPIView(APIView):
     """Datos de pago del artista autenticado (#480). Solo él los ve y los cambia aquí; completos, también un
-    administrador en «Pagos a artistas». Un artista sin datos todavía recibe 404."""
+    administrador en «Pagos a artistas». Un artista sin datos todavía recibe 404; otro rol, 403 (V-0035)."""
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsArtist]
 
     def _artist(self, request):
         artist = ArtistProfile.objects.filter(user=request.user).first()

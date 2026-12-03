@@ -66,10 +66,13 @@ class CreateAuctionApiTests(AuctionApiTestCase):
         self.assertIn("propias obras", r.data["detail"])
         self.assertFalse(Auction.objects.exists())
 
-    def test_buyer_cannot_create_auction(self):
+    def test_solo_el_artista_crea_subastas(self):
+        # V-0035: el comprador y el administrador (que modera, no vende) reciben 403, no un 400 del servicio
         artwork = ArtworkFactory(artist=self.profile)
-        r = self.as_user(self.buyer).post(URL, self.payload(artwork), format="json")
-        self.assertEqual(r.status_code, 400)
+        for quien in (self.buyer, self.admin):
+            with self.subTest(rol=quien.role):
+                r = self.as_user(quien).post(URL, self.payload(artwork), format="json")
+                self.assertEqual(r.status_code, 403)
         self.assertFalse(Auction.objects.exists())
 
     def test_anonymous_cannot_create_auction(self):

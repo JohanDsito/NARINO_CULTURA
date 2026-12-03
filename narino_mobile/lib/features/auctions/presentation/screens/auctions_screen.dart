@@ -21,7 +21,8 @@ class AuctionsScreen extends ConsumerWidget {
     final async = ref.watch(auctionsProvider);
     final role = ref.watch(currentUserRoleProvider).valueOrNull;
     final myId = ref.watch(currentUserIdProvider).valueOrNull;
-    final canCreate = role == 'artista' || role == 'admin';
+    // V-0035: subasta quien vende; el administrador modera, no vende
+    final canCreate = role == 'artista';
     final cabecera =
         MediaQuery.paddingOf(context).top + NcGlassHeader.contentHeight;
     final now = DateTime.now();

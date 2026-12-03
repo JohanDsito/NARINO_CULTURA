@@ -22,6 +22,7 @@ from apps.musicians.serializers import (
 from apps.users.serializers import PublicUserSummarySerializer
 from services import follow_service
 from utils.opciones_filtro import valores_unicos
+from utils.permissions import IsArtist
 
 
 class MusicGenreViewSet(viewsets.ReadOnlyModelViewSet):
@@ -50,6 +51,9 @@ class MusicianProfileViewSet(viewsets.ModelViewSet):
             return [AllowAny()]
         if self.action == "reviews":
             return [IsAuthenticatedOrReadOnly()]
+        if self.action == "create":
+            # V-0035: el perfil musical es de un artista; antes cualquier cuenta podía crearlo
+            return [IsArtist()]
         return [IsAuthenticated()]
 
     # Actions where any user can look up the profile by slug (active only)
