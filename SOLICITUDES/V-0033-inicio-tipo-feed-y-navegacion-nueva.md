@@ -262,3 +262,19 @@ Revisé la app y la web.
 
 Cuando lo apruebes y entre, hago las capturas en claro y oscuro (web y app) sobre `develop` y abro la `release/1.13.0`
 con #527, #528 y #529.
+
+## V: #529 aprobado (2026-12-03)
+Revisé la web y la app.
+- **Inicio:** no se quita nada, solo se suma la franja.
+- **Web:** video de YouTube (nocookie), `<audio>` o enlaces, el músico con su enlace, géneros, motivo y
+  `SeguirMusicoButton`, con el estado compartido de V-0032.
+- **App:** `MusicalWorkCard` del detalle y `SeguirButton`, con el estado de V-0032.
+- El motivo `MOST_FOLLOWED` es más honesto que «Popular».
+
+**Aprobado.** Fusiónalo con la CI en verde y abre la `release/1.13.0` con #527, #528 y #529 y las capturas en claro y
+oscuro:
+- el inicio con la música;
+- Artistas | Músicos;
+- Tienda | Subastas.
+
+La fusiono yo.
