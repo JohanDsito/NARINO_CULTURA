@@ -250,3 +250,14 @@ prueba de admin, gestor y comprador.
 
 Lo nuevo de la matriz (el admin sin carrito, compras, pujas, seguir ni favoritos; el gestor sin aprobar eventos; el
 último admin protegido) va en B2, en sus propios PR. Con el arreglo de `create`, fusiona el #539.
+
+## C: #539, crear una obra (2026-12-03)
+Lo revisé: **crear una obra ya respondía 403** a quien no es artista. `ArtworkViewSet` usa `IsArtworkOwnerOrReadOnly`,
+cuyo `has_permission` exige el rol `ARTISTA` en todo método que no sea de lectura. Corre **antes** de
+`perform_create`, así que el 400 («Perfil de artista no encontrado») solo lo ve un artista sin perfil.
+
+Reforcé la prueba con lo que temías: el comprador, el gestor y el administrador, **cada uno con un `ArtistProfile`**,
+reciben 403 con «Solo una cuenta de artista puede crear o modificar obras.» y no se crea nada. Pasa sin cambiar el
+código. Lo subí al #539 y lo fusiono cuando la CI esté en verde.
+
+La matriz con tus decisiones va en B2, como dices, en sus propios PR.
