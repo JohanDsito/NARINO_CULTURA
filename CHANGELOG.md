@@ -5,6 +5,12 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+### Correcciones
+
+- **Pagos a artistas: «Por pagar» y «Pagado» ya no dependen de la pestaña.**
+  - Los totales se calculaban después de filtrar por estado. En «Pendientes» siempre decía «Pagado: $0», y en «Pagadas», «Por pagar: $0».
+  - Ahora son los de todas las liquidaciones (o las del artista elegido), en cualquier pestaña.
+
 ## [1.10.0] — 2026-12-03
 
 La prueba piloto guiada: los tiempos, las ayudas y los errores salen de la sesión del participante, en la app o en la

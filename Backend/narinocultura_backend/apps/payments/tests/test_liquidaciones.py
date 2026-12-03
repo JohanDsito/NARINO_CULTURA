@@ -215,6 +215,17 @@ class PagosAArtistasTests(LiquidacionBase):
         por_artista = self.client.get(ADMIN, {"artist": str(self.luis.user.id)}).data["results"]
         self.assertEqual([p["artist"]["name"] for p in por_artista], ["Luis Botina"])
 
+    def test_los_totales_no_dependen_de_la_pestana_de_estado_pero_si_del_artista(self):
+        self._marcar()
+        payout_luis = Payout.objects.get(order=self.order, artist=self.luis.user)
+        global_ = (str(payout_luis.net_amount), str(self.payout_ana.net_amount))
+        for estado in ("PENDIENTE", "PAGADA", "ANULADA", ""):
+            r = self.client.get(ADMIN, {"status": estado} if estado else {})
+            self.assertEqual((r.data["pending_total"], r.data["paid_total"]), global_, estado)
+        self.assertEqual([p["id"] for p in self.client.get(ADMIN, {"status": "PENDIENTE"}).data["results"]], [str(payout_luis.id)])
+        de_luis = self.client.get(ADMIN, {"artist": str(self.luis.user.id), "status": "PAGADA"}).data
+        self.assertEqual((de_luis["pending_total"], de_luis["paid_total"], de_luis["results"]), (str(payout_luis.net_amount), "0.00", []))
+
     def test_filtros_invalidos_400(self):
         self.assertEqual(self.client.get(ADMIN, {"status": "OTRO"}).data["status"], "Usa PENDIENTE, PAGADA o ANULADA.")
         self.assertEqual(self.client.get(ADMIN, {"artist": "no-es-id"}).status_code, 400)
