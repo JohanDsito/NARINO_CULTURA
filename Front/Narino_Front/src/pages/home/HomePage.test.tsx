@@ -83,6 +83,31 @@ describe('HomePage', () => {
     afterEach(() => vi.unstubAllGlobals())
 
     it('no se piden a la API hasta que la sección se acerca a la pantalla (no compiten con el LCP)', async () => {
+      // Con algo que mostrar en las dos secciones, la prueba espera a que las dos carguen: antes terminaba con la
+      // primera petición y la carga diferida de la música a veces quedaba fuera de la cobertura
+      vi.mocked(getRecommendations).mockResolvedValueOnce({
+        artworks: [],
+        events: [{ id: 'ev1', title: 'Concierto andino', start_date: '2026-12-05T19:00:00Z', recommendation_reason: 'EVENT_TYPE' }],
+        music: [
+          {
+            id: 't1',
+            title: 'Cumbre del Galeras',
+            work_type: 'STUDIO',
+            youtube_url: '',
+            soundcloud_embed: '',
+            spotify_track_url: '',
+            audio_file: '',
+            thumbnail: '',
+            description: '',
+            views_count: 0,
+            is_featured: false,
+            created_at: '',
+            updated_at: '',
+            recommendation_reason: 'NEW',
+            musician: { id: 'm1', slug: 'tierra', artistic_name: 'Tierra de Volcanes', avatar_url: '', genres: [], followers_count: 0, is_following: false },
+          },
+        ],
+      } as never)
       renderWithProviders(<HomePage />)
       expect(screen.getByAltText(/Carnaval de Negros y Blancos/)).toBeInTheDocument()
       expect(getRecommendations).not.toHaveBeenCalled()
@@ -91,6 +116,8 @@ describe('HomePage', () => {
       act(() => avisar([{ isIntersecting: true }]))
 
       await waitFor(() => expect(getRecommendations).toHaveBeenCalledTimes(1))
+      expect(await screen.findByText('Populares esta semana')).toBeInTheDocument()
+      expect(await screen.findByText('Cumbre del Galeras')).toBeInTheDocument()
     })
   })
 })

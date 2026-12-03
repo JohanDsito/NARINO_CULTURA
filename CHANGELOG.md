@@ -5,6 +5,13 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+## [1.13.1] — 2026-12-03
+
+Encontrar a alguien en los directorios es más fácil. Artistas y Músicos traen filtros: disciplina, ciudad, oficio y
+respaldo, o género, ciudad, tipo y verificados, cada uno con su orden. En la web los filtros quedan en la URL. La foto
+de perfil se abre en grande, y los buscadores ya no se cortan en un celular. Es versión de parche, como se pidió en
+V-0034: la API solo agrega parámetros y dos rutas de consulta, sin romper nada, y no hay migraciones.
+
 ### Nuevo
 
 - **Filtros del directorio de artistas en la API (V-0034).** `GET /api/v1/artists/` filtra por `discipline`, `city`, `service` (oficio) y `endorsed` (respaldo de Corpocarnaval).
