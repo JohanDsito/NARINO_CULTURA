@@ -19,6 +19,13 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
   - La política de privacidad (versión 1.5) explica el teléfono y las redes.
 - **«Editar perfil» de la app para todos los roles (#512):** nombre, apellido, teléfono y foto para quien compra, el gestor y el administrador.
 - **Perfil musical con los mismos enlaces y contacto en la web y la app (#512):** Spotify, YouTube, SoundCloud, Apple Music, sitio web, Instagram, TikTok, los correos de contacto y de reservas y el teléfono, con los mismos textos, límites y validación.
+- **Pago de subastas: recordatorios, oferta al segundo postor y pujas bloqueadas (#508).**
+  - Quien gana tiene 48 horas para pagar. Le llega un recordatorio 24 horas y 2 horas antes del plazo, una sola vez cada uno.
+  - Si el plazo vence sin pago, la obra se le ofrece a quien hizo la segunda mejor puja, por el monto de su puja y con otras 48 horas. Puede pagarla o tocar «No me interesa»; se ofrece una sola vez. Si tampoco la paga, o no hubo segunda puja, la obra vuelve al catálogo.
+  - A la artista le llega un aviso cuando el ganador (o el segundo postor) no paga, con lo que pasó con su obra.
+  - Quien no paga dos subastas ganadas queda con las pujas bloqueadas: se le avisa, el servidor rechaza sus pujas y la web y la app no dejan pujar. En «Usuarios», el administrador las filtra con «Pujas bloqueadas» y las habilita con «Habilitar pujas».
+  - La sala de la subasta y el aviso de ganador dicen la regla: «Si ganas, tienes 48 horas para pagar. Si no pagas dos subastas ganadas, se bloquean tus pujas.»
+  - Las tres migraciones solo agregan campos: el conteo de subastas sin pagar del usuario, los recordatorios de la orden y la oferta al segundo postor de la subasta.
 
 ### Correcciones
 
