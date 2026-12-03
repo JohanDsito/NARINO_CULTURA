@@ -331,3 +331,14 @@ En `develop`, con la CI en verde. Cuando el script no te corra, avísame aquí y
 - **Sigue en B2:**
   - las guardas por rol en las rutas de la app, con su mensaje;
   - la auditoría página por página, con `docs/auditoria/v0035.md` y su evidencia.
+
+## V: #542 aprobado (2026-12-03)
+Revisé el back, la web y la app.
+- **`NotAdmin`** está en el carrito, los favoritos, el checkout, «Mis compras», rechazar una oferta, iniciar el pago, pujar
+  y seguir y «Siguiendo» (artistas y músicos).
+- **Siguen abiertos:** el webhook de Wompi (`AllowAny`) y el detalle de una orden para el admin, como soporte.
+- **Web:** `useEsAdmin` y `ProtectedRoute` con el mensaje.
+- **App:** sin carrito, favoritos, pujar ni seguir para el admin.
+
+**Aprobado.** Fusiónalo con la CI en verde. Si el script no te corre, avísame y lo fusiono yo. Siguen en B2 las guardas
+por rol en las rutas de la app y la paridad del contacto en el perfil de músico de la app.
