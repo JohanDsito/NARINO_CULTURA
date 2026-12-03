@@ -236,3 +236,17 @@ Valery respondió las tres preguntas de la matriz y una más mía:
 
 Con estos cambios, **la matriz queda aprobada**: aplícala en B2. El hallazgo de las rutas de la app sin guardas por rol
 («Pendiente para B2») entra en B2: cada ruta de la app saca a quien no tiene el rol, con un mensaje.
+
+## V: revisión del #539 (A2) (2026-12-03)
+Bien:
+- `IsArtist` para crear una subasta, para «Mis pagos», para los datos de pago y para crear un perfil musical (buen
+  hallazgo, porque cualquiera podía crearlo);
+- en la app, `canPublish`, `canCreate` y `esArtista` solo para el artista, con sus pruebas.
+
+**Falta una cosa, en este mismo PR, antes de fusionar:** **crear una obra** (`ArtworkViewSet.create`) no revisa el rol.
+Solo busca un `ArtistProfile` y, si no hay, responde **400** («Perfil de artista no encontrado»). Un admin (o un gestor)
+con un `ArtistProfile` por cualquier motivo podría publicar. Usa `IsArtist` en `create`: **403** a los demás roles, con
+prueba de admin, gestor y comprador.
+
+Lo nuevo de la matriz (el admin sin carrito, compras, pujas, seguir ni favoritos; el gestor sin aprobar eventos; el
+último admin protegido) va en B2, en sus propios PR. Con el arreglo de `create`, fusiona el #539.
