@@ -5,6 +5,7 @@ from rest_framework import serializers
 
 from apps.artists.models import ArtistProfile, ArtistService, Follow, PayoutAccount, PortfolioItem, WorkshopMember
 from apps.artworks.models import PUBLIC_ARTWORK_STATUSES
+from apps.users.contacto_publico import PublicContactMixin
 from utils.media import (
     IMAGE_UPLOAD,
     PORTFOLIO_WRONG_TYPE,
@@ -13,7 +14,6 @@ from utils.media import (
     check_upload,
     stored_file_url,
 )
-from utils.phone import validate_optional_phone
 
 PORTFOLIO_MAX_ITEMS = 30
 SERVICES_MAX = 10
@@ -48,7 +48,7 @@ class WorkshopMemberSerializer(serializers.ModelSerializer):
         return linked
 
 
-class ArtistProfileSerializer(serializers.ModelSerializer):
+class ArtistProfileSerializer(PublicContactMixin, serializers.ModelSerializer):
     user_id = serializers.UUIDField(source="user.id", read_only=True)
     # RF42: se escriben como lista de nombres y se leen igual (ver to_representation)
     services = serializers.ListField(
@@ -72,13 +72,8 @@ class ArtistProfileSerializer(serializers.ModelSerializer):
             "trajectory",
             "discipline",
             "city",
-            "website_url",
-            "instagram_url",
-            "facebook_url",
-            "tiktok_url",
             "profile_type",
-            "contact_email",
-            "contact_phone",
+            "contact",
             "services",
             "members",
             "is_endorsed",
@@ -101,9 +96,6 @@ class ArtistProfileSerializer(serializers.ModelSerializer):
         data = super().to_representation(instance)
         data["services"] = [service.name for service in instance.services.all()]
         return data
-
-    def validate_contact_phone(self, value):
-        return validate_optional_phone(value)
 
     def validate_services(self, value):
         # Sin repetidos (sin distinguir mayúsculas), en el orden en que se escribieron
