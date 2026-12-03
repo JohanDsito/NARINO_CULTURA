@@ -274,6 +274,9 @@ class MePasswordAPIView(APIView):
     post = patch
 
 
+UNICO_ADMINISTRADOR = "Eres el único administrador: crea otro antes de eliminar tu cuenta."
+
+
 class DeleteAccountAPIView(APIView):
     """
     Endpoint para eliminar la cuenta del usuario autenticado.
@@ -281,6 +284,20 @@ class DeleteAccountAPIView(APIView):
     """
 
     permission_classes = [IsAuthenticated]
+
+    @staticmethod
+    def _es_el_unico_administrador(user) -> bool:
+        """V-0035: la plataforma no se queda sin quien modere. Bloquea a los administradores activos (en orden de pk,
+        como el panel) para que dos que se eliminan a la vez no se salten la regla."""
+        if user.role != User.Role.ADMINISTRADOR:
+            return False
+        activos = list(
+            User.objects.select_for_update()
+            .filter(role=User.Role.ADMINISTRADOR, is_active=True)
+            .order_by("pk")
+            .values_list("pk", flat=True)
+        )
+        return activos == [user.pk]
 
     def delete(self, request):
         """
@@ -311,6 +328,8 @@ class DeleteAccountAPIView(APIView):
 
         try:
             with transaction.atomic():
+                if self._es_el_unico_administrador(request.user):
+                    return Response({"detail": UNICO_ADMINISTRADOR, "code": "last_admin"}, status=status.HTTP_409_CONFLICT)
                 # El registro de notificaciones se conserva, pero sin el correo ni el nombre de esta persona
                 NotificationService.scrub_person(user_email)
                 # Eliminar el usuario (CASCADE se encarga de los datos relacionados)

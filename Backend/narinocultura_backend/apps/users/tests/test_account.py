@@ -14,7 +14,7 @@ from rest_framework_simplejwt.tokens import AccessToken, RefreshToken
 from apps.marketplace.models import Order, OrderItem
 from apps.users.models import EmailVerification, PasswordReset, User
 from services.email_service import EmailResult
-from tests.factories import ArtworkFactory, UserFactory
+from tests.factories import AdminUserFactory, ArtworkFactory, UserFactory
 
 PASSWORD = "Test1234!"
 
@@ -633,3 +633,31 @@ class ProductPasswordRuleTests(APITestCase):
         payload = {"email": "frase@test.com", "first_name": "Ana", "last_name": "Mora", "role": "COMPRADOR",
                    "accept_privacy_policy": True, "password": "frase larga de prueba"}
         self.assertEqual(self.client.post("/api/v1/auth/register/", payload, format="json").status_code, 201)
+
+
+class DeleteLastAdminTests(APITestCase):
+    """V-0035: el único administrador activo no puede eliminar su cuenta; con otro administrador, sí."""
+
+    URL = "/api/v1/auth/delete-account/"
+
+    def test_el_unico_administrador_recibe_409_y_su_cuenta_sigue(self):
+        admin = AdminUserFactory()
+        # Un administrador suspendido no cuenta como quien modera
+        AdminUserFactory(is_active=False)
+        self.client.force_authenticate(user=admin)
+        r = self.client.delete(self.URL, {"password": PASSWORD}, format="json")
+        self.assertEqual(r.status_code, 409)
+        self.assertEqual(
+            (r.data["detail"], r.data["code"]),
+            ("Eres el único administrador: crea otro antes de eliminar tu cuenta.", "last_admin"),
+        )
+        self.assertTrue(User.objects.filter(id=admin.id).exists())
+
+    def test_con_otro_administrador_activo_si_puede(self):
+        admin = AdminUserFactory()
+        AdminUserFactory()
+        self.client.force_authenticate(user=admin)
+        with self.assertLogs("apps.users.views", level="INFO"):
+            r = self.client.delete(self.URL, {"password": PASSWORD}, format="json")
+        self.assertEqual(r.status_code, 204)
+        self.assertFalse(User.objects.filter(id=admin.id).exists())

@@ -149,6 +149,21 @@ describe('DeleteAccountSection', () => {
     expect(useAuthStore.getState().isAuthenticated).toBe(true)
   })
 
+  it('V-0035: el único administrador ve el aviso del servidor y mantiene la sesión', async () => {
+    mockedDelete.mockRejectedValueOnce(
+      apiError(409, { detail: 'Eres el único administrador: crea otro antes de eliminar tu cuenta.', code: 'last_admin' }),
+    )
+    renderSection()
+    openDialog()
+    fireEvent.change(screen.getByLabelText('Confirma con tu contraseña'), { target: { value: 'Secreta123' } })
+    fireEvent.click(getButton('Eliminar definitivamente'))
+
+    await waitFor(() =>
+      expect(screen.getByRole('alert')).toHaveTextContent('Eres el único administrador: crea otro antes de eliminar tu cuenta.'),
+    )
+    expect(useAuthStore.getState().isAuthenticated).toBe(true)
+  })
+
   it('muestra cualquier error del servidor y mantiene la sesión', async () => {
     mockedDelete.mockRejectedValueOnce(apiError(500, { detail: 'Ocurrió un error al eliminar tu cuenta.' }))
     renderSection()

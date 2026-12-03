@@ -52,6 +52,14 @@ void main() {
       );
     });
 
+    test('V-0035: el único administrador (409) ve el aviso del servidor', () async {
+      const aviso = 'Eres el único administrador: crea otro antes de eliminar tu cuenta.';
+      when(() => service.deleteAccount(password: any(named: 'password')))
+          .thenThrow(_httpError(409, data: {'detail': aviso, 'code': 'last_admin'}));
+
+      await expectLater(repo.deleteAccount(password: '1234'), throwsA(aviso));
+    });
+
     test('con un pago en curso (409) muestra el aviso temporal del servidor', () async {
       const aviso = 'Hay un pago en curso por una de las obras: no se puede '
           'eliminar todavía. Intenta de nuevo en unas horas.';
