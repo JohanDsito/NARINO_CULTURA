@@ -141,6 +141,14 @@ class EventModerationTests(EventTestCase):
     def test_approving_published_event_fails(self):
         self.assertEqual(self.as_user(self.admin).post(f"{URL}{self.published.id}/approve/").status_code, 400)
 
+    def test_el_gestor_no_publica_el_evento_pendiente_de_otro(self):
+        # V-0035: aprobar lo que proponen los artistas es solo del administrador; editarlo tampoco sirve de atajo
+        r = self.as_user(self.manager).patch(f"{URL}{self.pending.id}/", {"is_published": True}, format="json")
+        # Solo su organizador o el administrador lo cambian
+        self.assertEqual(r.status_code, 403)
+        self.pending.refresh_from_db()
+        self.assertFalse(self.pending.is_published)
+
     def test_non_admin_cannot_approve_or_reject(self):
         for user in (self.artist, self.manager):
             self.assertEqual(self.as_user(user).post(f"{URL}{self.pending.id}/approve/").status_code, 403)
