@@ -52,6 +52,8 @@ La tinta es el color para texto; el relleno es para botones, chips activos e ins
 
 **Regla:** el relleno magenta `#E50050` nunca va como texto sobre fondo oscuro (3,96:1). Para texto se usa la tinta `#FF3377`.
 
+**Regla:** el texto de color sobre su tinte va sobre una base opaca `--bg-card`, porque el tinte es translúcido. Sobre el gris `--bg-subtle` de un día del calendario, el tomate bajaba a 4,44:1 (axe, web 1.10.0). Sobre la tarjeta da 4,99:1 en claro.
+
 ## Contraste de los valores que cambiaron
 
 | Uso | Valor anterior de la web | Contraste | Valor actual | Contraste |

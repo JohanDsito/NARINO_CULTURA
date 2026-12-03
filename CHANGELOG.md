@@ -10,6 +10,9 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 - **Pagos a artistas: «Por pagar» y «Pagado» ya no dependen de la pestaña.**
   - Los totales se calculaban después de filtrar por estado. En «Pendientes» siempre decía «Pagado: $0», y en «Pagadas», «Por pagar: $0».
   - Ahora son los de todas las liquidaciones (o las del artista elegido), en cualquier pestaña.
+- **Calendario de eventos: el nombre del evento se lee bien en tema claro.**
+  - El texto tomate sobre el fondo gris del día tenía un contraste de 4,44:1, por debajo del 4,5:1 de WCAG AA (axe, en la portada y en `/events`).
+  - Ahora el chip va sobre el fondo de tarjeta: 4,99:1 en claro, y en oscuro sigue pasando.
 
 ## [1.10.0] — 2026-12-03
 
