@@ -46,6 +46,16 @@ describe('admin.api', () => {
     expect(http.delete).toHaveBeenCalledWith('/api/v1/admin/users/u1/')
   })
 
+  it('habilitar pujas (#508) normaliza el rol de la cuenta y el listado filtra las bloqueadas', async () => {
+    http.post.mockReturnValueOnce(ok({ id: 'u1', role: 'COMPRADOR', bids_blocked: false, unpaid_auction_wins: 0 }))
+    expect(await admin.enableUserBids('u1')).toMatchObject({ id: 'u1', role: 'buyer', bids_blocked: false })
+    expect(http.post).toHaveBeenLastCalledWith('/api/v1/admin/users/u1/enable-bids/')
+
+    http.get.mockReturnValueOnce(ok({ count: 0, next: null, previous: null, results: [] }))
+    await admin.listAdminUsers({ bids_blocked: true })
+    expect(http.get).toHaveBeenLastCalledWith('/api/v1/admin/users/', { params: { bids_blocked: 'true' } })
+  })
+
   it('updateAdminUser sin rol ni estado envía un cuerpo vacío', async () => {
     http.patch.mockReturnValueOnce(ok({ id: 'u1', role: 'COMPRADOR' }))
     await admin.updateAdminUser('u1', {})
@@ -579,6 +589,11 @@ describe('marketplace.api', () => {
     await expect(market.getOrder('o1')).rejects.toBeInstanceOf(AxiosError)
     http.get.mockRejectedValueOnce(new Error('red'))
     await expect(market.getOrder('o1')).rejects.toThrow('red')
+
+    // «No me interesa» (#508)
+    http.post.mockReturnValueOnce(ok({ id: 'o1', status: 'CANCELADO' }))
+    expect(await market.declineAuctionOffer('o1')).toEqual({ id: 'o1', status: 'CANCELADO' })
+    expect(http.post).toHaveBeenLastCalledWith('/api/v1/marketplace/orders/o1/decline-offer/')
 
     http.get.mockReturnValueOnce(ok([{ id: 3 }]))
     expect(await market.getSales()).toEqual([{ id: 3 }])

@@ -68,6 +68,9 @@ class Order(TimeStampedUUIDModel):
     order_type = models.CharField(max_length=20, choices=Type.choices, default=Type.COMPRA_DIRECTA)
     # Solo para órdenes de subasta: después de esta fecha la orden se cancela y la obra se libera
     payment_due_at = models.DateTimeField(null=True, blank=True)
+    # Recordatorios de pago de una orden de subasta (#508): cada uno se manda una sola vez
+    reminder_24h_sent_at = models.DateTimeField(null=True, blank=True)
+    reminder_2h_sent_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["-created_at"]

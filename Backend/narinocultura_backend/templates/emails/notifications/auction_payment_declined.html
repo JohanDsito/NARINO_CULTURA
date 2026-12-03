@@ -1,0 +1,10 @@
+{% extends "emails/layout.html" %}
+{% block title %}Tu pago fue rechazado{% endblock %}
+{% block preheader %}Puedes intentarlo de nuevo antes del {{ due }}.{% endblock %}
+{% block heading %}Tu pago fue rechazado{% endblock %}
+{% block content %}
+<p style="margin:0 0 16px;">Hola{% if name %} {{ name }}{% endif %}, tu pago fue rechazado. Puedes intentarlo de nuevo antes del {{ due }}: la obra sigue reservada para ti.</p>
+{% include "emails/partials/details.html" with rows=details %}
+{% include "emails/partials/note.html" with text="Si el plazo vence sin pago, la orden se cancela. Si no pagas dos subastas ganadas, se bloquean tus pujas." %}
+{% include "emails/partials/button.html" with url=orders_url label="Pagar mi obra" %}
+{% endblock %}

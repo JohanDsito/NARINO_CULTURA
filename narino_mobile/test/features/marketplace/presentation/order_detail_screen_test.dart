@@ -1,9 +1,13 @@
 // Las pantallas se construyen sin `const` a propósito: así la línea del
 // constructor queda ejecutada (cobertura) y no solo evaluada en compilación.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:narino_cultura/core/utils/glosario.dart';
 import 'package:narino_cultura/features/marketplace/data/marketplace_repository.dart';
 import 'package:narino_cultura/features/marketplace/domain/order_item_model.dart';
 import 'package:narino_cultura/features/marketplace/presentation/providers/cart_provider.dart';
@@ -82,6 +86,23 @@ void main() {
     expect(find.text('ruta:/marketplace/checkout?orderId=o1'), findsOneWidget);
   });
 
+  testWidgets('#511: una orden pendiente con plazo dice hasta cuándo pagar; cancelada, no',
+      (tester) async {
+    final plazo = DateTime(2026, 12, 4, 9, 5);
+    when(() => repo.getOrderDetail('o1')).thenAnswer(
+        (_) async => mktOrder(subasta: true, pagarAntesDe: plazo));
+    await abrir(tester);
+    expect(find.text('Paga antes del 4 dic 2026, 09:05.'), findsOneWidget);
+  });
+
+  testWidgets('#511: la orden rechazada (cancelada) ya no muestra el plazo',
+      (tester) async {
+    when(() => repo.getOrderDetail('o1')).thenAnswer((_) async => mktOrder(
+        estado: 'fallido', subasta: true, pagarAntesDe: DateTime(2026, 12, 4)));
+    await abrir(tester);
+    expect(find.textContaining('Paga antes del'), findsNothing);
+  });
+
   for (final c in {
     'fallido': 'Cancelado',
     'reembolsado': 'Reembolsado',
@@ -145,6 +166,101 @@ void main() {
     await mktSettle(tester);
 
     expect(find.text('Pagado'), findsOneWidget);
+  });
+
+  group('#508: oferta al segundo postor', () {
+    testWidgets('una orden normal no la menciona ni ofrece rechazarla', (tester) async {
+      when(() => repo.getOrderDetail('o1')).thenAnswer((_) async => mktOrder());
+      await abrir(tester);
+      expect(find.text(Glosario.ofertaPorTuPuja), findsNothing);
+      expect(find.text(Glosario.noMeInteresa), findsNothing);
+    });
+
+    testWidgets('ya pagada o cancelada, deja de mostrarse como oferta', (tester) async {
+      when(() => repo.getOrderDetail('o1'))
+          .thenAnswer((_) async => mktOrder(estado: 'fallido', segundaOferta: true));
+      await abrir(tester);
+      expect(find.text('Cancelado'), findsOneWidget);
+      expect(find.text(Glosario.ofertaPorTuPuja), findsNothing);
+      expect(find.text(Glosario.noMeInteresa), findsNothing);
+    });
+
+    testWidgets('pendiente: insignia, «Completar pago» y «No me interesa»; cancelar no rechaza',
+        (tester) async {
+      when(() => repo.getOrderDetail('o1'))
+          .thenAnswer((_) async => mktOrder(segundaOferta: true));
+      await abrir(tester);
+
+      expect(find.text(Glosario.ofertaPorTuPuja), findsOneWidget);
+      expect(find.text('Completar pago'), findsOneWidget);
+      await tester.tap(find.text(Glosario.noMeInteresa));
+      await mktSettle(tester);
+      expect(find.text(Glosario.rechazarOfertaTitulo), findsOneWidget);
+      expect(find.text(Glosario.rechazarOfertaTexto), findsOneWidget);
+
+      await tester.tap(find.text('Cancelar'));
+      await mktSettle(tester);
+      verifyNever(() => repo.declineOffer(any()));
+    });
+
+    testWidgets('confirmar rechaza la oferta, avisa y recarga la orden', (tester) async {
+      var cancelada = false;
+      when(() => repo.getOrderDetail('o1')).thenAnswer((_) async =>
+          mktOrder(estado: cancelada ? 'fallido' : 'pendiente', segundaOferta: true));
+      when(() => repo.declineOffer('o1')).thenAnswer((_) async => cancelada = true);
+      await abrir(tester);
+
+      await tester.tap(find.text(Glosario.noMeInteresa));
+      await mktSettle(tester);
+      await tester.tap(find.widgetWithText(FilledButton, Glosario.noMeInteresa));
+      await mktSettle(tester);
+
+      verify(() => repo.declineOffer('o1')).called(1);
+      expect(find.text(Glosario.ofertaRechazada), findsOneWidget);
+      expect(find.text('Cancelado'), findsOneWidget);
+      expect(find.text(Glosario.noMeInteresa), findsNothing);
+    });
+
+    testWidgets('si el servidor no deja rechazarla, muestra su mensaje y se puede reintentar',
+        (tester) async {
+      when(() => repo.getOrderDetail('o1'))
+          .thenAnswer((_) async => mktOrder(segundaOferta: true));
+      when(() => repo.declineOffer('o1')).thenThrow('Esta oferta ya no está vigente.');
+      await abrir(tester);
+
+      await tester.tap(find.text(Glosario.noMeInteresa));
+      await mktSettle(tester);
+      await tester.tap(find.widgetWithText(FilledButton, Glosario.noMeInteresa));
+      await mktSettle(tester);
+
+      expect(find.text('Esta oferta ya no está vigente.'), findsOneWidget);
+      await tester.tap(find.text(Glosario.noMeInteresa));
+      await mktSettle(tester);
+      expect(find.text(Glosario.rechazarOfertaTitulo), findsOneWidget);
+    });
+
+    testWidgets('si sale de la pantalla mientras se rechaza, el aviso del error igual llega',
+        (tester) async {
+      final respuesta = Completer<void>();
+      when(() => repo.getOrderDetail('o1'))
+          .thenAnswer((_) async => mktOrder(segundaOferta: true));
+      when(() => repo.declineOffer('o1')).thenAnswer((_) => respuesta.future);
+      await mktPumpApp(tester, const OrderDetailScreen(orderId: 'o1'),
+          pushed: true, overrides: [marketplaceRepositoryProvider.overrideWithValue(repo)]);
+
+      await tester.tap(find.text(Glosario.noMeInteresa));
+      await mktSettle(tester);
+      await tester.tap(find.widgetWithText(FilledButton, Glosario.noMeInteresa));
+      await tester.pump();
+      GoRouter.of(tester.element(find.byType(OrderDetailScreen))).pop();
+      await mktSettle(tester);
+      respuesta.completeError('Sin conexión');
+      await mktSettle(tester);
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('inicio'), findsOneWidget);
+      expect(find.text('Sin conexión'), findsOneWidget);
+    });
   });
 
   testWidgets('mientras carga muestra un indicador', (tester) async {

@@ -1,0 +1,10 @@
+{% extends "emails/layout.html" %}
+{% block title %}Te ofrecemos una obra{% endblock %}
+{% block preheader %}Te ofrecemos «{{ artwork_title }}» por tu puja de {{ amount }}.{% endblock %}
+{% block heading %}Te ofrecemos una obra{% endblock %}
+{% block content %}
+<p style="margin:0 0 16px;">Quien ganó la subasta no pagó a tiempo. Te ofrecemos la obra <strong style="color:#1D1D1F;">{{ artwork_title }}</strong> por tu puja de {{ amount }}. Tienes {{ hours }} horas para pagar.</p>
+{% include "emails/partials/details.html" with rows=details %}
+{% include "emails/partials/note.html" with text="Si no te interesa, puedes rechazarla desde Mis órdenes con «No me interesa». Rechazarla o no pagarla no te trae ninguna consecuencia." %}
+{% include "emails/partials/button.html" with url=orders_url label="Ver la oferta" %}
+{% endblock %}

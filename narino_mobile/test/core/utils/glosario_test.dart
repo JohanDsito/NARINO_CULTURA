@@ -107,6 +107,38 @@ void main() {
     expect(textos, TextosPerfil.todos);
   });
 
+  test('los textos del pago de subastas son los del documento', () {
+    final seccion = leerDoc('GLOSARIO.md')
+        .split('## Textos del pago de subastas')
+        .last
+        .split('\n## ')
+        .first;
+    final textos = {
+      for (final m in RegExp(r'^- `(\w+)`: «(.+)»$', multiLine: true).allMatches(seccion)) m[1]!: m[2]!,
+    };
+    // La app no administra cuentas: no usa «Pujas bloqueadas», «Habilitar pujas» ni «Pujas habilitadas».
+    expect({
+      'reglaDePago': Glosario.reglaDePago,
+      'pujasBloqueadas': Glosario.pujasBloqueadas,
+      'ofertaPorTuPuja': Glosario.ofertaPorTuPuja,
+      'noMeInteresa': Glosario.noMeInteresa,
+      'rechazarOfertaTitulo': Glosario.rechazarOfertaTitulo,
+      'rechazarOfertaTexto': Glosario.rechazarOfertaTexto,
+      'ofertaRechazada': Glosario.ofertaRechazada,
+    }, {
+      for (final clave in [
+        'reglaDePago',
+        'pujasBloqueadas',
+        'ofertaPorTuPuja',
+        'noMeInteresa',
+        'rechazarOfertaTitulo',
+        'rechazarOfertaTexto',
+        'ofertaRechazada',
+      ])
+        clave: textos[clave],
+    });
+  });
+
   test('una liquidación con un estado desconocido se muestra como pendiente', () {
     expect(Glosario.liquidacionEtiqueta('PAGADA'), 'Pagada');
     expect(Glosario.liquidacionEtiqueta('OTRO'), 'Pendiente');

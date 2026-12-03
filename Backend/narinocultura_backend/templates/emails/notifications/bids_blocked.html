@@ -1,0 +1,8 @@
+{% extends "emails/layout.html" %}
+{% block title %}Tus pujas están bloqueadas{% endblock %}
+{% block preheader %}No pagaste dos subastas ganadas.{% endblock %}
+{% block heading %}Tus pujas están bloqueadas{% endblock %}
+{% block content %}
+<p style="margin:0 0 16px;">Hola{% if name %} {{ name }}{% endif %}. No pagaste dos subastas ganadas, así que no puedes pujar.</p>
+<p style="margin:0 0 16px;">Escribe al equipo de Nariño Cultura para habilitarte: responde este correo y lo revisamos.</p>
+{% endblock %}

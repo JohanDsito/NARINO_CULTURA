@@ -8,7 +8,7 @@ import OrdersPage from '@/pages/user/OrdersPage'
 import type { Order } from '@/types'
 import { getButton, getLink } from '@/test/queries'
 
-vi.mock('@/api/marketplace.api', () => ({ getOrders: vi.fn() }))
+vi.mock('@/api/marketplace.api', () => ({ getOrders: vi.fn(), declineAuctionOffer: vi.fn() }))
 vi.mock('@/hooks/useStartPayment', () => ({
   useStartPayment: () => ({ mutate: vi.fn(), isPending: false, variables: undefined }),
 }))
@@ -72,6 +72,38 @@ describe('OrdersPage', () => {
     renderPage()
     expect(await screen.findByText(/el plazo para pagar venció/i)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /pagar ahora/i })).not.toBeInTheDocument()
+  })
+
+  it('una subasta pendiente dice hasta cuándo pagar, sin prometer que la obra vuelve al catálogo (#508)', async () => {
+    mockedGetOrders.mockResolvedValue([
+      order({ order_type: 'SUBASTA', payment_due_at: new Date(Date.now() + HOUR).toISOString() }),
+    ])
+    renderPage()
+    expect(await screen.findByText(/^paga antes del .*\.$/i)).toBeInTheDocument()
+    expect(screen.queryByText(/volverán al catálogo/i)).not.toBeInTheDocument()
+    expect(screen.queryByText('Oferta por tu puja')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'No me interesa' })).not.toBeInTheDocument()
+  })
+
+  it('una subasta vencida solo dice que el plazo venció (#508)', async () => {
+    mockedGetOrders.mockResolvedValue([
+      order({ order_type: 'SUBASTA', payment_due_at: new Date(Date.now() - HOUR).toISOString() }),
+    ])
+    renderPage()
+    expect(await screen.findByText('El plazo para pagar venció.')).toBeInTheDocument()
+  })
+
+  it('la oferta al segundo postor se marca y trae «No me interesa» junto a «Pagar ahora» (#508)', async () => {
+    mockedGetOrders.mockResolvedValue([
+      order({ order_type: 'SUBASTA', is_second_offer: true, payment_due_at: new Date(Date.now() + HOUR).toISOString() }),
+      order({ id: 'b2', order_type: 'SUBASTA', is_second_offer: true, status: 'CANCELADO' }),
+    ])
+    renderPage()
+    expect(await screen.findByText('Oferta por tu puja')).toBeInTheDocument()
+    // Solo la pendiente: la que ya se rechazó no lleva marca ni botón
+    expect(screen.getAllByText('Oferta por tu puja')).toHaveLength(1)
+    expect(getButton('No me interesa')).toBeEnabled()
+    expect(getButton(/pagar ahora/i)).toBeInTheDocument()
   })
 
   it('una compra pagada muestra el medio de pago y el comprobante de Wompi', async () => {

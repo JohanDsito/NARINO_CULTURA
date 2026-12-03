@@ -2,22 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/theme/nc_theme.dart';
+import '../../../../../core/utils/glosario.dart';
 import '../../../../../shared/widgets/design/design.dart';
 import '../../widgets/subasta_ui.dart';
 
-/// Barra fija para pujar con montos sugeridos (+5 %, +10 %, +20 %).
+/// Barra fija para pujar con montos sugeridos (+5 %, +10 %, +20 %), con la regla de pago a la vista (#508).
 class BarraPuja extends StatelessWidget {
   const BarraPuja({
     super.key,
     required this.controller,
     required this.precioActual,
     required this.loading,
+    required this.bloqueada,
     required this.onPujar,
   });
 
   final TextEditingController controller;
   final double precioActual;
   final bool loading;
+
+  /// Pujas bloqueadas por dos subastas ganadas sin pagar: avisa y no deja escribir ni pujar.
+  final bool bloqueada;
   final VoidCallback onPujar;
 
   @override
@@ -33,12 +38,33 @@ class BarraPuja extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              Text(Glosario.reglaDePago,
+                  textAlign: TextAlign.center,
+                  style: AppTypography.bodySmall(color: nc.textSecondary)),
+              const SizedBox(height: 8),
+              if (bloqueada) ...[
+                Semantics(
+                  liveRegion: true,
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: nc.tomateA.tint,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: nc.tomateA.fill.withValues(alpha: 0.45)),
+                    ),
+                    child: Text(Glosario.pujasBloqueadas,
+                        style: AppTypography.labelMedium(color: nc.tomateA.ink)),
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ],
               Row(
                 children: [
                   for (final s in sugeridos) ...[
                     Expanded(
                       child: NcPressable(
-                        onTap: () => controller.text = s.toStringAsFixed(0),
+                        onTap: bloqueada ? null : () => controller.text = s.toStringAsFixed(0),
                         semanticLabel: 'Pujar ${formatCOP(s)}',
                         // RNF09: al menos 48 de alto, y TalkBack lee «Pujar $X» una sola vez
                         child: ExcludeSemantics(
@@ -73,7 +99,7 @@ class BarraPuja extends StatelessWidget {
                       controller: controller,
                       keyboardType: TextInputType.number,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      enabled: !loading,
+                      enabled: !loading && !bloqueada,
                       onSubmitted: (_) => onPujar(),
                       decoration: InputDecoration(
                         hintText: 'Más de ${formatCOP(precioActual)}',
@@ -102,7 +128,7 @@ class BarraPuja extends StatelessWidget {
                     icon: Icons.gavel_rounded,
                     expand: false,
                     loading: loading,
-                    onPressed: onPujar,
+                    onPressed: bloqueada ? null : onPujar,
                   ),
                 ],
               ),

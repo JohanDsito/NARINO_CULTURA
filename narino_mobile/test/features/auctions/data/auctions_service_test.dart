@@ -264,4 +264,11 @@ void main() {
       expect((adapter.requests.single.data as Map)['amount'], 500000);
     });
   });
+  test('#508: pujasBloqueadas lee bids_blocked de la propia cuenta', () async {
+    adapter.reply('GET', '/api/v1/users/me/', 200, {'id': 'u', 'bids_blocked': true});
+    expect(await service.pujasBloqueadas(), isTrue);
+    // Un backend sin el campo no bloquea
+    adapter.reply('GET', '/api/v1/users/me/', 200, {'id': 'u'});
+    expect(await service.pujasBloqueadas(), isFalse);
+  });
 }

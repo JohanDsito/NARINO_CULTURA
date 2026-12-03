@@ -316,6 +316,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.auctions.tasks.expire_unpaid_auction_orders",
         "schedule": 900.0,
     },
+    "send-auction-payment-reminders": {
+        "task": "apps.auctions.tasks.send_auction_payment_reminders",
+        "schedule": 900.0,
+    },
     "expire-unpaid-direct-orders": {
         "task": "apps.marketplace.tasks.expire_unpaid_direct_orders",
         "schedule": 300.0,

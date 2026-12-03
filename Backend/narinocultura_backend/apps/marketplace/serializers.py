@@ -1,6 +1,7 @@
 
 from decimal import Decimal
 
+from django.core.exceptions import ObjectDoesNotExist
 from rest_framework import serializers
 
 from apps.marketplace.models import Cart, CartItem, Favorite, Order, OrderItem
@@ -88,13 +89,22 @@ class OrderItemSerializer(serializers.ModelSerializer):
 class OrderSerializer(serializers.ModelSerializer):
     items = OrderItemSerializer(many=True, read_only=True)
     payment = serializers.SerializerMethodField()
+    is_second_offer = serializers.SerializerMethodField()
 
     class Meta:
         model = Order
         fields = (
-            "id", "buyer", "total_amount", "status", "order_type", "payment_due_at", "items", "payment", "created_at",
+            "id", "buyer", "total_amount", "status", "order_type", "payment_due_at", "items", "payment",
+            "is_second_offer", "created_at",
         )
         read_only_fields = fields
+
+    def get_is_second_offer(self, obj) -> bool:
+        """La orden es la obra de una subasta ofrecida al segundo postor (#508): lleva «No me interesa»."""
+        try:
+            return obj.auction_second_offer is not None
+        except ObjectDoesNotExist:
+            return False
 
     def get_payment(self, obj) -> dict | None:
         """Último intento de pago de la orden con su comprobante de Wompi (si ya lo hay).

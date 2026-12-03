@@ -2,8 +2,11 @@ import { CreditCard, FileText } from 'lucide-react'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
 
+import { DeclineOfferButton } from '@/components/orders/decline-offer-button'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { PAYMENT_METHOD_LABELS } from '@/constants/labels'
+import { TEXTOS_SUBASTA } from '@/constants/textos-subasta'
 import type { useStartPayment } from '@/hooks/useStartPayment'
 import type { Order } from '@/types'
 import { isHttpUrl } from '@/utils/safeUrl'
@@ -20,6 +23,9 @@ interface OrderPaymentSectionProps {
 export function OrderPaymentSection({ order, now, startPayment }: OrderPaymentSectionProps) {
   const dueAt = order.payment_due_at ? new Date(order.payment_due_at) : null
   const isPending = order.status === 'PENDIENTE'
+  // Subasta (#508): si no se paga, la obra puede ofrecerse al segundo postor, no siempre vuelve al catálogo
+  const isAuction = order.order_type === 'SUBASTA'
+  const offer = isPending && Boolean(order.is_second_offer)
   // La tarea del servidor cancela la orden unos minutos después; mientras tanto no se puede pagar
   const dueExpired = isPending && dueAt !== null && dueAt.getTime() <= now
   const method = order.payment?.payment_method
@@ -29,11 +35,21 @@ export function OrderPaymentSection({ order, now, startPayment }: OrderPaymentSe
 
   return (
     <>
+      {offer && (
+        <p className="mt-3">
+          <Badge variant="oro">{TEXTOS_SUBASTA.ofertaPorTuPuja}</Badge>
+        </p>
+      )}
+
       {isPending && dueAt && (
         <p className="mt-3 font-body text-[12px] text-text-muted">
           {dueExpired
-            ? 'El plazo para pagar venció: las obras volvieron al catálogo.'
-            : `Paga antes del ${format(dueAt, "d 'de' MMMM, h:mm a", { locale: es })} o las obras volverán al catálogo.`}
+            ? isAuction
+              ? 'El plazo para pagar venció.'
+              : 'El plazo para pagar venció: las obras volvieron al catálogo.'
+            : isAuction
+              ? `Paga antes del ${format(dueAt, "d 'de' MMMM, h:mm a", { locale: es })}.`
+              : `Paga antes del ${format(dueAt, "d 'de' MMMM, h:mm a", { locale: es })} o las obras volverán al catálogo.`}
         </p>
       )}
 
@@ -59,7 +75,8 @@ export function OrderPaymentSection({ order, now, startPayment }: OrderPaymentSe
       )}
 
       {isPending && !dueExpired && (
-        <div className="mt-4 flex justify-end">
+        <div className="mt-4 flex flex-wrap justify-end gap-2">
+          {offer && <DeclineOfferButton orderId={order.id} disabled={startPayment.isPending} />}
           <Button
             size="sm"
             className="gap-1.5"

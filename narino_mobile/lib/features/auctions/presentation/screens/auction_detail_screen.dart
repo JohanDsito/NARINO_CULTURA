@@ -11,6 +11,7 @@ import '../../../../shared/widgets/dialogs/confirmar_accion.dart';
 import '../../data/auction_ws_client.dart';
 import '../../domain/auction_bid_model.dart';
 import '../../domain/auction_model.dart';
+import '../../domain/pujas_bloqueadas.dart';
 import '../providers/auctions_provider.dart';
 import '../widgets/subasta_ui.dart';
 import 'auction_detail_screen/acciones_pendiente.dart';
@@ -50,6 +51,9 @@ class _AuctionDetailScreenState extends ConsumerState<AuctionDetailScreen> {
   /// Pujas recibidas en vivo desde que se abrió la pantalla (resalta la última).
   int _pujasEnVivo = 0;
 
+  /// Dos subastas ganadas sin pagar (#508): se sabe al abrir una subasta en curso o por el rechazo de una puja.
+  bool _pujasBloqueadas = false;
+
   @override
   void initState() {
     super.initState();
@@ -72,13 +76,21 @@ class _AuctionDetailScreenState extends ConsumerState<AuctionDetailScreen> {
       _error = null;
     });
     try {
-      final a = await ref
-          .read(auctionsRepositoryProvider)
-          .getDetail(widget.auctionId);
+      final repo = ref.read(auctionsRepositoryProvider);
+      // Se pide antes de esperar: si se sale de la pantalla mientras carga, `ref` ya no se puede leer
+      final miId = ref.read(currentUserIdProvider.future);
+      final a = await repo.getDetail(widget.auctionId);
+      final myId = await miId;
+      // Solo importa en una subasta en la que se puede pujar
+      final bloqueadas = myId != null &&
+          myId != a.artistaId &&
+          faseDe(a) == FaseSubasta.enVivo &&
+          await repo.pujasBloqueadas();
       if (!mounted) return;
       setState(() {
         _auction = a;
         _isLoading = false;
+        _pujasBloqueadas = bloqueadas;
       });
       await _connectWs();
     } catch (e) {
@@ -191,7 +203,10 @@ class _AuctionDetailScreenState extends ConsumerState<AuctionDetailScreen> {
       HapticFeedback.mediumImpact();
       _snack('¡Puja enviada por ${formatCOP(monto)}!');
     } catch (e) {
-      if (mounted) _snack(e.toString());
+      if (mounted) {
+        if (e is PujasBloqueadas) setState(() => _pujasBloqueadas = true);
+        _snack(e.toString());
+      }
     } finally {
       if (mounted) setState(() => _isBidding = false);
     }
@@ -311,6 +326,7 @@ class _AuctionDetailScreenState extends ConsumerState<AuctionDetailScreen> {
               controller: _bidCtrl,
               precioActual: a.precioActual,
               loading: _isBidding,
+              bloqueada: _pujasBloqueadas,
               onPujar: _placeBid,
             )
           : (soyVendedor && fase == FaseSubasta.pendiente

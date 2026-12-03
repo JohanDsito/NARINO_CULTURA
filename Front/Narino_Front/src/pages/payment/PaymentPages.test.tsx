@@ -16,6 +16,12 @@ describe('Páginas de resultado de pago', () => {
     expect(screen.getByRole('link', { name: 'Volver al catálogo' })).toHaveAttribute('href', ROUTES.ARTWORKS)
   })
 
+  it('rechazado en una subasta (#511): la obra sigue reservada y se reintenta desde los pedidos', () => {
+    renderWithProviders(<PaymentDeclinedPage />)
+    expect(screen.getByText(/la obra sigue reservada para ti/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Ver mis pedidos' })).toHaveAttribute('href', ROUTES.ORDERS)
+  })
+
   it('pendiente: enlaza a pedidos e inicio', () => {
     renderWithProviders(<PaymentPendingPage />)
     expect(screen.getByRole('heading', { name: 'Pago en proceso' })).toBeInTheDocument()

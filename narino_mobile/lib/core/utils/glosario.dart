@@ -20,6 +20,17 @@ abstract final class Glosario {
   static const campoCodigo = 'Código del correo';
   static const codigoObligatorio = 'Escribe el código que te llegó al correo.';
 
+  // Pago de subastas (#508): «Textos del pago de subastas» de `docs/GLOSARIO.md`, los mismos de la web.
+  static const reglaDePago =
+      'Si ganas, tienes 48 horas para pagar. Si no pagas dos subastas ganadas, se bloquean tus pujas.';
+  static const pujasBloqueadas =
+      'No puedes pujar: tienes dos subastas ganadas sin pagar. Escribe al equipo de Nariño Cultura para habilitarte.';
+  static const ofertaPorTuPuja = 'Oferta por tu puja';
+  static const noMeInteresa = 'No me interesa';
+  static const rechazarOfertaTitulo = '¿Rechazar la oferta?';
+  static const rechazarOfertaTexto = 'La obra vuelve al catálogo y no se te volverá a ofrecer.';
+  static const ofertaRechazada = 'Rechazaste la oferta.';
+
   static const Map<String, EtiquetaGlosario> obra = {
     'DISPONIBLE': EtiquetaGlosario('Disponible', 'Disponibles'),
     'EN_SUBASTA': EtiquetaGlosario('En subasta', 'En subasta'),

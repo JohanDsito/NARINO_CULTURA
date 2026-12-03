@@ -1,0 +1,8 @@
+{% extends "emails/layout.html" %}
+{% block title %}Tu subasta no se pagó{% endblock %}
+{% block preheader %}{{ text }}{% endblock %}
+{% block heading %}Tu subasta no se pagó{% endblock %}
+{% block content %}
+<p style="margin:0 0 16px;">Hola{% if name %} {{ name }}{% endif %}. {{ text }}</p>
+{% include "emails/partials/button.html" with url=auction_url label="Ver la subasta" %}
+{% endblock %}

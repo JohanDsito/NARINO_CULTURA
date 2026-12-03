@@ -218,7 +218,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             builder: (_, state) {
               final orderId = state.uri.queryParameters['orderId']!;
               final success = state.uri.queryParameters['success'] == 'true';
-              return PaymentResultScreen(orderId: orderId, success: success);
+              // Subasta (#511): con el plazo, un rechazo lleva a reintentar con la orden nueva
+              final antes = DateTime.tryParse(state.uri.queryParameters['antes'] ?? '');
+              return PaymentResultScreen(orderId: orderId, success: success, pagarAntesDe: antes);
             },
           ),
           GoRoute(

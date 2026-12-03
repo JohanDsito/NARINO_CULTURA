@@ -4,6 +4,8 @@ import 'package:mocktail/mocktail.dart';
 import 'package:narino_cultura/core/network/api_error.dart';
 import 'package:narino_cultura/features/auctions/data/auctions_repository.dart';
 import 'package:narino_cultura/features/auctions/data/auctions_service.dart';
+import 'package:narino_cultura/features/auctions/domain/pujas_bloqueadas.dart';
+import 'package:narino_cultura/core/utils/glosario.dart';
 
 class _MockAuctionsService extends Mock implements AuctionsService {}
 
@@ -261,6 +263,45 @@ void main() {
         repo.bid(auctionId: 'auction-1', monto: 2000),
         throwsA(ApiError.sinConexion),
       );
+    });
+
+    test('#508: el 403 con code bids_blocked se lanza como PujasBloqueadas, con el texto del glosario', () async {
+      when(() => service.bid(
+            auctionId: any(named: 'auctionId'),
+            monto: any(named: 'monto'),
+          )).thenThrow(_httpError(403, data: {'detail': 'x', 'code': 'bids_blocked'}));
+
+      await expectLater(
+        repo.bid(auctionId: 'auction-1', monto: 2000),
+        throwsA(isA<PujasBloqueadas>()
+            .having((e) => e.toString(), 'mensaje', Glosario.pujasBloqueadas)),
+      );
+    });
+
+    test('#508: el mismo code con otro estado es un error de siempre', () async {
+      when(() => service.bid(
+            auctionId: any(named: 'auctionId'),
+            monto: any(named: 'monto'),
+          )).thenThrow(_httpError(400, data: {'detail': 'Monto inválido.', 'code': 'bids_blocked'}));
+
+      await expectLater(
+        repo.bid(auctionId: 'auction-1', monto: 2000),
+        throwsA('Monto inválido.'),
+      );
+    });
+  });
+
+  group('pujasBloqueadas (#508)', () {
+    test('responde lo que dice el servidor', () async {
+      when(() => service.pujasBloqueadas()).thenAnswer((_) async => true);
+      expect(await repo.pujasBloqueadas(), isTrue);
+      when(() => service.pujasBloqueadas()).thenAnswer((_) async => false);
+      expect(await repo.pujasBloqueadas(), isFalse);
+    });
+
+    test('si no se puede saber, deja pujar: el servidor igual rechaza la puja', () async {
+      when(() => service.pujasBloqueadas()).thenThrow(_connectionError());
+      expect(await repo.pujasBloqueadas(), isFalse);
     });
   });
 }

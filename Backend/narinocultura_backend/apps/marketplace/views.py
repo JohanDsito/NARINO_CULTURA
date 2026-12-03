@@ -13,6 +13,7 @@ from apps.marketplace.serializers import (
     OrderSerializer,
     SaleSerializer,
 )
+from services.auction_service import AuctionService
 from services.marketplace_service import MarketplaceService
 
 
@@ -88,7 +89,7 @@ class OrdersAPIView(generics.ListAPIView):
 
     def get_queryset(self):
         return (
-            Order.objects.select_related("buyer")
+            Order.objects.select_related("buyer", "auction_second_offer")
             .prefetch_related("items", "items__artwork", "items__artwork__artist", "transactions")
             .filter(buyer=self.request.user)
         )
@@ -100,10 +101,23 @@ class OrderDetailAPIView(generics.RetrieveAPIView):
     serializer_class = OrderSerializer
 
     def get_queryset(self):
-        qs = Order.objects.select_related("buyer").prefetch_related("items", "items__artwork", "items__artwork__artist", "transactions")
+        qs = Order.objects.select_related("buyer", "auction_second_offer").prefetch_related("items", "items__artwork", "items__artwork__artist", "transactions")
         if getattr(self.request.user, "role", None) == "ADMINISTRADOR":
             return qs
         return qs.filter(buyer=self.request.user)
+
+
+class DeclineAuctionOfferAPIView(APIView):
+    """POST: «No me interesa» (#508). El segundo postor rechaza la obra que se le ofreció; vuelve al catálogo."""
+
+    def post(self, request, pk):
+        try:
+            order = AuctionService.decline_second_offer(order_id=pk, user=request.user)
+        except LookupError as e:
+            return Response({"detail": str(e)}, status=status.HTTP_404_NOT_FOUND)
+        except ValueError as e:
+            return Response({"detail": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(OrderSerializer(order, context={"request": request}).data)
 
 
 class SalesAPIView(generics.ListAPIView):
