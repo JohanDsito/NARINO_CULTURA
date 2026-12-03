@@ -9,6 +9,7 @@ from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.http import require_http_methods
 
 from apps.users.password_reset import InvalidResetTokenError, confirm_password_reset
+from utils.public_urls import public_web_url
 
 
 class PasswordMismatchError(Exception):
@@ -21,7 +22,7 @@ class PasswordMismatchError(Exception):
 def reset_password_page(request):
     data = request.POST if request.method == "POST" else request.GET
     token = data.get("token", "").strip()
-    context = {"token": token, "errors": [], "done": False}
+    context = {"token": token, "errors": [], "done": False, "web_url": public_web_url()}
     status = 200
     if request.method == "POST":
         new_password = data.get("new_password", "")

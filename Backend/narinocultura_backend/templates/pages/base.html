@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{% block title %}{% endblock %} · Nariño Cultura</title>
+{% comment %}Páginas del backend que se abren desde un correo. Usan los tokens de docs/TOKENS_VISUALES.md, el signo "N" y
+la serpentina de la web, con tema claro u oscuro según el sistema. Sin JavaScript.{% endcomment %}
+<style>
+:root{--bg:#F5F5F7;--card:#FFFFFF;--subtle:#EBEBED;--text:#1D1D1F;--secondary:#4E4E53;--muted:#6A6A6F;--border:rgba(0,0,0,.06);--shadow:0 10px 30px rgba(0,0,0,.08);--azul:#0055FF;--azul-fill:#0055FF;--on-azul:#FFFFFF;--error:#C82800;--error-tint:rgba(255,51,0,.08)}
+@media (prefers-color-scheme:dark){:root{--bg:#050505;--card:#121214;--subtle:#1C1C1F;--text:#F5F5F7;--secondary:#9A9AA0;--muted:#84848A;--border:rgba(255,255,255,.08);--shadow:0 18px 40px rgba(0,0,0,.55);--azul:#00E5FF;--azul-fill:#00E5FF;--on-azul:#000000;--error:#FF4D26;--error-tint:rgba(255,77,38,.14)}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+.card{width:100%;max-width:440px;background:var(--card);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+.serpentina{height:5px;background:linear-gradient(90deg,#FF3300,#FF6600,#D4AF37,#E50050,#0055FF)}
+.body{padding:28px}
+.brand{display:flex;align-items:center;gap:10px;margin:0 0 24px;color:var(--text);text-decoration:none;font-weight:800;font-size:18px;letter-spacing:-.02em}
+.mark{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#FF6600,#E50050);color:#FFFFFF;font-size:18px;font-weight:800}
+h1{margin:0 0 8px;font-size:26px;line-height:1.2;font-weight:800;letter-spacing:-.04em}
+p{margin:0 0 16px;color:var(--secondary)}
+label{display:block;margin:0 0 6px;font-size:14px;font-weight:600}
+.hint{margin:-10px 0 16px;font-size:13px;color:var(--muted)}
+input[type=text],input[type=password]{width:100%;margin:0 0 16px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--subtle);color:var(--text);font-size:16px;font-family:inherit}
+input:focus-visible,.btn:focus-visible,button:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
+button,.btn{display:block;width:100%;padding:12px 16px;border:0;border-radius:999px;background:var(--azul-fill);color:var(--on-azul);font-size:16px;font-weight:700;font-family:inherit;text-align:center;text-decoration:none;cursor:pointer}
+.errors{margin:0 0 16px;padding:12px 12px 12px 30px;border-radius:12px;background:var(--error-tint);color:var(--error)}
+</style>
+</head>
+<body>
+<main class="card">
+<div class="serpentina" aria-hidden="true"></div>
+<div class="body">
+{% if web_url %}<a class="brand" href="{{ web_url }}"><span class="mark" aria-hidden="true">N</span>Nariño Cultura</a>{% else %}<p class="brand"><span class="mark" aria-hidden="true">N</span>Nariño Cultura</p>{% endif %}
+{% block content %}{% endblock %}
+</div>
+</main>
+</body>
+</html>

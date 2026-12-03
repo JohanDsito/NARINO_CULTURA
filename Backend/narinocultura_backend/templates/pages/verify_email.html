@@ -1,0 +1,7 @@
+{% extends "pages/base.html" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<h1>{{ heading }}</h1>
+<p>{{ message }}</p>
+{% if web_url %}<a class="btn" href="{{ web_url }}/login">Ir a iniciar sesión</a>{% endif %}
+{% endblock %}

@@ -2,7 +2,7 @@ import logging
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
-from django.http import HttpResponse
+from django.shortcuts import render
 from rest_framework import generics, status
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -29,6 +29,7 @@ from apps.users.token_serializers import ActiveUserTokenRefreshSerializer, Custo
 from services.email_service import EmailService
 from services.notification_service import NotificationService
 from utils.exceptions import AuctionInProgressError, PaymentInProgressError
+from utils.public_urls import public_web_url
 from utils.throttling import (
     AuthAnonThrottle,
     PasswordResetConfirmThrottle,
@@ -89,22 +90,22 @@ class VerifyEmailAPIView(APIView):
     def get(self, request):
         token = request.query_params.get("token", "").strip()
         if not token:
-            return HttpResponse(
-                "<h1>Enlace inválido</h1><p>Al enlace de verificación le falta su código. Ábrelo de nuevo desde el correo.</p>",
-                status=400,
+            return self._page(
+                request, False, "Enlace inválido",
+                "Al enlace de verificación le falta su código. Ábrelo de nuevo desde el correo.",
             )
-
         ok, message = self._verify_token(token)
         if not ok:
-            return HttpResponse(
-                f"<h1>No se pudo verificar</h1><p>{message}</p>",
-                status=400,
-            )
-
-        return HttpResponse(
-            "<h1>Correo verificado</h1><p>Tu cuenta fue activada correctamente. Ya puedes iniciar sesión.</p>",
-            status=200,
+            return self._page(request, False, "No se pudo verificar", message)
+        return self._page(
+            request, True, "Correo verificado", "Tu cuenta fue activada correctamente. Ya puedes iniciar sesión."
         )
+
+    @staticmethod
+    def _page(request, ok, heading, message):
+        """La página que abre el enlace directo del correo, con la marca de la web (no JSON ni HTML suelto)."""
+        context = {"heading": heading, "message": message, "web_url": public_web_url()}
+        return render(request._request, "pages/verify_email.html", context, status=200 if ok else 400)
 
     def post(self, request):
         serializer = EmailVerificationSerializer(data=request.data)
