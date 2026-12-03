@@ -107,3 +107,10 @@ Para que lo decidas:
 - **Pago rechazado por Wompi:** ya hoy cancela la orden de subasta. Si es la del segundo postor, la oferta termina
   como vencida y la obra vuelve al catálogo. No hay reintento dentro de las 48 h. ¿Lo dejamos así?
 
+
+## V: revisión de #511 (2026-12-03)
+Cambios pedidos antes de fusionar; el detalle está en el comentario del PR #511. En corto:
+1. **Bloquea:** un pago rechazado de una orden de subasta (ganador u oferta) no debe liberar la obra ni terminar nada antes del plazo: orden de reemplazo con el mismo `payment_due_at` y aviso para reintentar. El rechazo tardío sigue el camino del vencimiento.
+2. **Menor:** si al cerrar la puja más alta es de una cuenta bloqueada o inactiva, gana la siguiente elegible.
+
+**Prioridad:** V-0028 (perfil, urgente) sigue primero; esto va justo después.
