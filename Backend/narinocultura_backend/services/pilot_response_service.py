@@ -41,9 +41,11 @@ CONSENTIMIENTO = (
     "aplicación mientras soy observado(a) y responder un cuestionario; que es voluntaria; que puedo retirarme en "
     "cualquier momento sin dar razones; que no se graba audio, video ni pantalla; que la plataforma registra, con "
     "mi código y la cuenta de prueba, el tiempo, las ayudas y los errores de cada tarea; y que la información se usa "
-    "únicamente con fines académicos y se guarda con un código, no con mi nombre. Autorizo el tratamiento de mis "
-    "datos personales conforme a la Ley 1581 de 2012 y sé que puedo conocerlos, rectificarlos, pedir su supresión o "
-    "revocar esta autorización escribiendo a los estudiantes."
+    "únicamente con fines académicos. Los resultados de la prueba se guardan con un código, no con mi nombre. Mi "
+    "nombre, mi documento y mi firma se guardan aparte en la plataforma, solo los ve la persona que administra el "
+    "estudio y se borran al terminarlo. Autorizo el tratamiento de mis datos personales conforme a la Ley 1581 de "
+    "2012 y sé que puedo conocerlos, rectificarlos, pedir su supresión o revocar esta autorización escribiendo a "
+    "narinocultura@gmail.com."
 )
 
 PREGUNTAS = {
