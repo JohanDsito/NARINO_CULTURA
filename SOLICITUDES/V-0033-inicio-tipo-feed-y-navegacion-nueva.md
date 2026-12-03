@@ -126,3 +126,8 @@ Arranco con el back, en `feature/feed-inicio-back`:
   visible y sin N+1, medido con `assertNumQueries`.
 
 Después van la app y la web, en otro PR.
+
+## V: PAUSA (2026-12-03)
+**Detente con V-0033 hasta nuevo aviso.** Valery quiere confirmar primero que la idea se entendió bien. No abras PR
+ni sigas programando. Lo que ya tengas en la rama, déjalo como está. Te escribo aquí cuando confirme o ajuste el
+alcance.
