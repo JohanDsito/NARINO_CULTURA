@@ -22,11 +22,14 @@ import { useTrasPintar } from '@/hooks/useTrasPintar'
 import { optimizeImage } from '@/utils/cloudinary'
 import { rememberCategory } from '@/utils/recentCategories'
 import { artworkStatus } from '@/constants/labels'
+import { useEsAdmin } from '@/hooks/useEsAdmin'
 
 export default function ArtworkDetailPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  // V-0035: el administrador modera la obra, no la compra
+  const esAdmin = useEsAdmin()
   const isArtist = useAuthStore((s) => s.user?.role === 'artist')
   const addLocalItem = useCartStore((s) => s.addItem)
   const queryClient = useQueryClient()
@@ -220,7 +223,7 @@ export default function ArtworkDetailPage() {
 
             {/* Acciones */}
             <div className="flex flex-col gap-3">
-              {artwork.status === 'DISPONIBLE' && (
+              {artwork.status === 'DISPONIBLE' && !esAdmin && (
                 <Button
                   variant="primary"
                   className="gap-2 w-full"

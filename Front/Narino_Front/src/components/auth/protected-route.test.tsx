@@ -3,6 +3,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 
+import { toast } from 'sonner'
+
 import { me } from '@/api/auth.api'
 import { ProtectedRoute } from '@/components/auth/protected-route'
 import { useAuthStore } from '@/store/authStore'
@@ -10,6 +12,8 @@ import { useAuthStore } from '@/store/authStore'
 vi.mock('@/api/auth.api', () => ({
   me: vi.fn(),
 }))
+
+vi.mock('sonner', () => ({ toast: { error: vi.fn() } }))
 
 const mockedMe = vi.mocked(me)
 
@@ -122,6 +126,8 @@ describe('ProtectedRoute', () => {
     expect(
       screen.getByText('Home page'),
     ).toBeInTheDocument()
+    // V-0035: no lo saca en silencio
+    expect(toast.error).toHaveBeenCalledWith('Esa página no está disponible para tu cuenta.')
   })
 
   it('loads /me when there is a token but no user', async () => {

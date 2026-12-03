@@ -24,10 +24,13 @@ import { ProfileStat, SocialLinks } from '@/components/profile/public-profile'
 import { conSeguimiento, refrescarSeguimientos } from '@/utils/seguimientos'
 import type { ArtistProfile } from '@/types/artist'
 import { FotoAmpliable } from '@/components/ui/foto-ampliable'
+import { useEsAdmin } from '@/hooks/useEsAdmin'
 
 export default function ArtistProfilePage() {
   const { slug } = useParams<{ slug: string }>()
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  // V-0035: el administrador no sigue a nadie
+  const esAdmin = useEsAdmin()
   const isAdmin = useAuthStore((s) => s.user?.role === ROLE.admin)
   const queryClient = useQueryClient()
 
@@ -176,7 +179,7 @@ export default function ArtistProfilePage() {
             <SocialLinks links={socialLinks} />
 
             {/* Botón seguir */}
-            {isAuthenticated && (
+            {isAuthenticated && !esAdmin && (
               <Button
                 variant={isFollowing ? 'secondary' : 'primary'}
                 onClick={() => followMutation.mutate(slug!)}

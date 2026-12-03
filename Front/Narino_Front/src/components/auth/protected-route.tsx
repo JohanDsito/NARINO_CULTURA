@@ -6,6 +6,18 @@ import { me } from '@/api/auth.api'
 import type { Role } from '@/types'
 import { useAuthStore } from '@/store/authStore'
 import { PageLoader } from '@/components/layout/page-loader'
+import { toast } from 'sonner'
+
+/** Lo que se le dice a quien llega por la URL a una página que su rol no tiene (V-0035). */
+export const SIN_PERMISO = 'Esa página no está disponible para tu cuenta.'
+
+/** Avisa y lleva al inicio. */
+function SinPermiso() {
+  useEffect(() => {
+    toast.error(SIN_PERMISO)
+  }, [])
+  return <Navigate to="/" replace />
+}
 
 export function ProtectedRoute({
   allowedRoles,
@@ -55,7 +67,7 @@ export function ProtectedRoute({
   }
 
   if (allowedRoles && !allowedRoles.includes(resolvedUser.role)) {
-    return <Navigate to="/" replace />
+    return <SinPermiso />
   }
 
   return <>{children}</>

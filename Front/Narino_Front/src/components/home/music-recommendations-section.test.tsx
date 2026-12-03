@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { followMusician } from '@/api/musicians.api'
 import { getRecommendations, type RecommendedMusic } from '@/api/recommendations.api'
 import { MusicRecommendationsSection } from '@/components/home/music-recommendations-section'
+import { useAuthStore } from '@/store/authStore'
 import { renderWithProviders } from '@/test/render'
 import { youtubeId } from '@/utils/youtube'
 
@@ -88,6 +89,15 @@ describe('MusicRecommendationsSection (V-0033)', () => {
     renderWithProviders(<MusicRecommendationsSection signedIn={false} />)
     expect(await screen.findByRole('heading', { name: 'Música nueva y lo más seguido' })).toBeInTheDocument()
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('V-0035: el administrador ve la música pero no «Seguir»', async () => {
+    useAuthStore.setState({ user: { id: 'a', role: 'admin' } as never })
+    mocked.mockResolvedValue(datos([tema('a')]))
+    renderWithProviders(<MusicRecommendationsSection signedIn />)
+    expect(await screen.findByText('Tema a')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Seguir a/ })).not.toBeInTheDocument()
+    useAuthStore.setState({ user: null })
   })
 
   it('sin música, o con un error, la sección no aparece', async () => {

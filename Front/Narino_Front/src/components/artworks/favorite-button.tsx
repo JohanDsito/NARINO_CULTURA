@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { ROUTES } from '@/constants/routes'
 import { useFavorites } from '@/hooks/useFavorites'
+import { useEsAdmin } from '@/hooks/useEsAdmin'
 import { useAuthStore } from '@/store/authStore'
 import { cn } from '@/utils'
 
@@ -18,6 +19,7 @@ export function FavoriteButton({ artworkId, className }: FavoriteButtonProps) {
   const navigate = useNavigate()
   const location = useLocation()
   const { isFavorite, toggle, pendingId } = useFavorites()
+  const esAdmin = useEsAdmin()
   const active = isAuthenticated && isFavorite(artworkId)
 
   const handleClick = () => {
@@ -27,6 +29,9 @@ export function FavoriteButton({ artworkId, className }: FavoriteButtonProps) {
     }
     toggle(artworkId)
   }
+
+  // V-0035: el administrador no guarda favoritos
+  if (esAdmin) return null
 
   return (
     <Button

@@ -48,6 +48,14 @@ describe('FavoriteButton', () => {
     mockedRemove.mockResolvedValue({ detail: 'ok' })
   })
 
+  it('V-0035: el administrador no guarda favoritos: no ve el botón ni se piden sus favoritos', () => {
+    useAuthStore.setState({ user: { id: 'a', role: 'admin' } as never })
+    const { container } = renderButton()
+    expect(container).toBeEmptyDOMElement()
+    expect(mockedGet).not.toHaveBeenCalled()
+    useAuthStore.setState({ user: null })
+  })
+
   it('sin sesión lleva al login y recuerda la obra para volver', async () => {
     useAuthStore.setState({ isAuthenticated: false, accessToken: null, refreshToken: null })
     renderButton()

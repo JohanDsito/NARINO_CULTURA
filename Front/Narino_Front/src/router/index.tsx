@@ -6,7 +6,7 @@ import { ErrorRuta } from '@/components/layout/error-ruta'
 import { ProtectedRoute } from '@/components/auth/protected-route'
 import { PageLoader } from '@/components/layout/page-loader'
 import HomePage from '@/pages/home/HomePage'
-import { ANY_AUTH, ROLE } from '@/constants/roles'
+import { ANY_AUTH, QUIEN_USA, ROLE } from '@/constants/roles'
 import { registrarRutas } from '@/router/precarga'
 
 /**
@@ -140,7 +140,7 @@ export const routes: RouteObject[] = [
           {
             path: 'auctions/history',
             lazy: ruta(() => import('@/pages/auctions/AuctionHistoryPage'), (pagina) => (
-              <ProtectedRoute allowedRoles={ANY_AUTH}>{pagina}</ProtectedRoute>
+              <ProtectedRoute allowedRoles={QUIEN_USA}>{pagina}</ProtectedRoute>
             )),
           },
           {
@@ -170,25 +170,25 @@ export const routes: RouteObject[] = [
           {
             path: 'checkout',
             lazy: ruta(() => import('@/pages/checkout/CheckoutPage'), (pagina) => (
-              <ProtectedRoute allowedRoles={ANY_AUTH}>{pagina}</ProtectedRoute>
+              <ProtectedRoute allowedRoles={QUIEN_USA}>{pagina}</ProtectedRoute>
             )),
           },
           {
             path: 'orders',
             lazy: ruta(() => import('@/pages/user/OrdersPage'), (pagina) => (
-              <ProtectedRoute allowedRoles={ANY_AUTH}>{pagina}</ProtectedRoute>
+              <ProtectedRoute allowedRoles={QUIEN_USA}>{pagina}</ProtectedRoute>
             )),
           },
           {
             path: 'orders/:id',
             lazy: ruta(() => import('@/pages/user/OrderDetailPage'), (pagina) => (
-              <ProtectedRoute allowedRoles={ANY_AUTH}>{pagina}</ProtectedRoute>
+              <ProtectedRoute allowedRoles={QUIEN_USA}>{pagina}</ProtectedRoute>
             )),
           },
           {
             path: 'favorites',
             lazy: ruta(() => import('@/pages/user/FavoritesPage'), (pagina) => (
-              <ProtectedRoute allowedRoles={ANY_AUTH}>{pagina}</ProtectedRoute>
+              <ProtectedRoute allowedRoles={QUIEN_USA}>{pagina}</ProtectedRoute>
             )),
           },
           {
@@ -208,13 +208,13 @@ export const routes: RouteObject[] = [
           {
             path: 'payment/success',
             lazy: ruta(() => import('@/pages/payment/PaymentSuccessPage'), (pagina) => (
-              <ProtectedRoute allowedRoles={ANY_AUTH}>{pagina}</ProtectedRoute>
+              <ProtectedRoute allowedRoles={QUIEN_USA}>{pagina}</ProtectedRoute>
             )),
           },
           {
             path: 'payment/pending',
             lazy: ruta(() => import('@/pages/payment/PaymentPendingPage'), (pagina) => (
-              <ProtectedRoute allowedRoles={ANY_AUTH}>{pagina}</ProtectedRoute>
+              <ProtectedRoute allowedRoles={QUIEN_USA}>{pagina}</ProtectedRoute>
             )),
           },
           {
@@ -222,13 +222,13 @@ export const routes: RouteObject[] = [
             // Android abre la app (App Link, `public/.well-known/assetlinks.json`); si no, la web muestra lo mismo.
             path: 'payment/pending/:orderId',
             lazy: ruta(() => import('@/pages/payment/PaymentPendingPage'), (pagina) => (
-              <ProtectedRoute allowedRoles={ANY_AUTH}>{pagina}</ProtectedRoute>
+              <ProtectedRoute allowedRoles={QUIEN_USA}>{pagina}</ProtectedRoute>
             )),
           },
           {
             path: 'payment/declined',
             lazy: ruta(() => import('@/pages/payment/PaymentDeclinedPage'), (pagina) => (
-              <ProtectedRoute allowedRoles={ANY_AUTH}>{pagina}</ProtectedRoute>
+              <ProtectedRoute allowedRoles={QUIEN_USA}>{pagina}</ProtectedRoute>
             )),
           },
 

@@ -1,4 +1,5 @@
 import { addCartItem } from '@/api/marketplace.api'
+import { useAuthStore } from '@/store/authStore'
 import { useCartStore } from '@/store/cartStore'
 
 // Syncs the local (guest) cart to the backend server cart on login.
@@ -6,6 +7,11 @@ import { useCartStore } from '@/store/cartStore'
 export async function syncCartToServer(): Promise<void> {
   const items = useCartStore.getState().items
   if (items.length === 0) return
+  // V-0035: el administrador no compra; lo que tuviera como invitado se descarta en vez de mandarlo al servidor
+  if (useAuthStore.getState().user?.role === 'admin') {
+    useCartStore.getState().clearCart()
+    return
+  }
 
   const results = await Promise.allSettled(
     items.map((item) => addCartItem(item.artwork_id)),
