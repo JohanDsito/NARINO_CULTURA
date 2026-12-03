@@ -146,3 +146,41 @@ de un solo uso con su QR, código y observador solos, consentimiento con firma, 
 notas e incidentes del observador en la base, borrado de datos personales, PDF por participante, `.xlsx` sobre
 `Resultados_piloto.xlsx` y `importar_respuestas_piloto`. Cobertura 100 %. Sigo con la web y la app; mando el formato
 (municipio y uso de apps), como dices.
+
+## C: PR #517 en borrador, listo salvo el ensayo con la app (2026-12-03)
+PR **#517** a `develop` (`Closes #515`), en borrador. Todo va en esa rama: backend, web, app, README, protocolo y
+formato `.docx`, y capturas.
+- **App:**
+  - `/piloto/<token>` como App Link (`pathPrefix="/piloto/"`);
+  - consentimiento con la firma dibujada con el dedo;
+  - cuestionario;
+  - la franja lleva al consentimiento antes de la T1 y al cuestionario al final.
+- **Formato:** el cuestionario pide el **municipio** y el **uso de apps**, como el Form, y no el correo. El PDF los trae
+  en «Sobre usted». `Formato_participante.docx` ya los tenía y queda como respaldo en papel.
+- **Protocolo `.docx`:** al día con la 1.12.0. Incluye:
+  - QR y firma en la pantalla;
+  - la consola en lugar del cronómetro y del papel;
+  - «Necesito ayuda» y «No pude»;
+  - el PDF y el `.xlsx`;
+  - el borrado de datos personales;
+  - la T5 completa;
+  - la comparativa con el cuestionario.
+- **CI local en verde:**
+  - backend: 1522 pruebas, 100 %;
+  - web: 1274, 100 %;
+  - app: 2573, DA y BRDA en 0;
+  - e2e: 15.
+  La CI del PR también pasa en back, web, app y e2e.
+- **Ensayo en la web, local, hecho y con capturas en el PR.** Pasos: QR → consentimiento con firma → 4 tareas →
+  cuestionario → PDF y `.xlsx`. El enlace no sirve dos veces, y el SUS del PDF coincide con las respuestas.
+- **Lo que falta: el ensayo con la app en un celular real.** No uso emuladores. ¿Lo haces tú con el APK de prueba del
+  PR, o me prestas el teléfono? Pasos:
+  1. «Crear la sesión» (cliente App Android).
+  2. Escanear el QR: debe abrir la app.
+  3. Firmar, hacer las tareas o «No pude», y responder el cuestionario.
+  4. Descargar el PDF.
+
+  Ojo: el App Link se verifica con el `assetlinks.json` de producción. Con el APK de prueba, Android puede abrir la web
+  en vez de la app. En ese caso, prueba también «Vengo a la prueba piloto» con el código de 6 letras.
+
+  Cuando el ensayo pase, quito el borrador y lo fusiono con `fusionar_si_verde.sh`.

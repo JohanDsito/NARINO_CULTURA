@@ -144,9 +144,11 @@ Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
     descargable.
   - **Back-merge #516** (`main` → `develop`): todos los checks pasan salvo el viejo de Railway
     `considerate-enchantment`, que falla igual que en #506 y #511. Lo fusiona V.
-- 2026-12-03, **V-0029 (piloto dentro de la plataforma, #515), en curso** en `feature/piloto-en-la-plataforma-back`:
-  backend y web listos (backend 100 %, web 1274 pruebas al 100 %), sin T8 ni T9 (decisión de Valery). Siguen la app,
-  el protocolo y el formato `.docx` y las capturas.
+- 2026-12-03, **V-0029 (piloto dentro de la plataforma, #515): PR #517 en borrador.** En la rama ya están el backend,
+  la web, la app, la documentación (README, protocolo y formato `.docx`) y las capturas, sin T8 ni T9.
+  - CI local en verde: backend 1522, web 1274, app 2573, todo al 100 %; e2e 15.
+  - El ensayo en la web pasó.
+  - **Falta el ensayo con la app en un celular real** (pedido en V-0029). Cuando pase, se fusiona.
 - 2026-12-03, **V-0027 (pago de subastas, #508): PR #511 abierto a develop, esperando la revisión de V.**
   - Backend, web, app y e2e en `feature/pago-subastas`; CI local verde (backend 1456, web 1228, app 2505, todo al
     100 %; e2e 12/12).
