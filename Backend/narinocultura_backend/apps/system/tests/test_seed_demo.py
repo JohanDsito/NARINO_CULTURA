@@ -16,6 +16,8 @@ from apps.system.management.commands.seed_demo import (
     ARTIST_EMAIL,
     BUYER_EMAIL,
     DEMO_PASSWORD,
+    EVENTO_GESTORA,
+    GESTOR_EMAIL,
 )
 from apps.users.models import User
 
@@ -77,12 +79,16 @@ class SeedDemoTests(TestCase):
         self.assertTrue(admin.check_password(DEMO_PASSWORD))
         self.assertEqual(User.objects.get(email=ARTIST_EMAIL).role, "ARTISTA")
         self.assertEqual(User.objects.get(email=BUYER_EMAIL).role, "COMPRADOR")
+        gestora = User.objects.get(email=GESTOR_EMAIL)
+        self.assertEqual(gestora.role, "GESTOR_CULTURAL")
+        self.assertFalse(gestora.show_public_contact)
+        self.assertTrue(Event.objects.get(title=EVENTO_GESTORA, organizer=gestora).is_published)
 
         self.assertEqual(Artwork.objects.filter(status="DISPONIBLE").count(), 4)
         subasta = Auction.objects.get()
         self.assertEqual(subasta.status, "ACTIVA")
         self.assertLess(subasta.starts_at, subasta.ends_at)
-        self.assertTrue(Event.objects.get().is_published)
+        self.assertTrue(Event.objects.get(organizer=admin).is_published)
 
     def test_es_idempotente_y_reabre_la_subasta(self):
         sembrar()
@@ -92,10 +98,10 @@ class SeedDemoTests(TestCase):
 
         sembrar()
 
-        self.assertEqual(User.objects.count(), 3)
+        self.assertEqual(User.objects.count(), 4)
         self.assertEqual(Artwork.objects.count(), 5)
         self.assertEqual(Auction.objects.count(), 1)
-        self.assertEqual(Event.objects.count(), 1)
+        self.assertEqual(Event.objects.count(), 2)
         self.assertGreater(Auction.objects.get().ends_at, subasta.starts_at)
         self.assertTrue(User.objects.get(email=BUYER_EMAIL).is_verified)
 

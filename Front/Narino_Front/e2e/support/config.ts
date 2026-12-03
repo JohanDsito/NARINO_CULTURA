@@ -9,6 +9,9 @@ export const DEMO_PASSWORD = 'Demo1234!'
 export const ADMIN = { email: 'admin@demo.test', password: DEMO_PASSWORD }
 export const ARTIST = { email: 'artista@demo.test', password: DEMO_PASSWORD }
 export const BUYER = { email: 'comprador@demo.test', password: DEMO_PASSWORD }
+export const GESTORA = { email: 'gestora@demo.test', password: DEMO_PASSWORD }
+/** Evento que siembra seed_demo organizado por la gestora. */
+export const EVENTO_GESTORA = 'Feria de artesanos E2E'
 
 /** Texto único por ejecución: evita choques entre pruebas y entre corridas sobre la misma base. */
 export function unico(prefijo: string): string {

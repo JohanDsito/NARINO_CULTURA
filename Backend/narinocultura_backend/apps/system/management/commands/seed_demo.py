@@ -1,7 +1,7 @@
 """
 Siembra datos de demostración para las pruebas end-to-end y el desarrollo local.
 
-Crea usuarios @demo.test (administrador, artista y comprador), una categoría, obras disponibles,
+Crea usuarios @demo.test (administrador, artista, comprador y gestora cultural), una categoría, obras disponibles,
 una subasta activa y un evento publicado. Es idempotente: se puede correr varias veces.
 
 Por seguridad NUNCA debe correr en producción: solo se ejecuta con config.settings.e2e o
@@ -32,6 +32,7 @@ DEMO_PASSWORD = "Demo1234!"
 ADMIN_EMAIL = "admin@demo.test"
 ARTIST_EMAIL = "artista@demo.test"
 BUYER_EMAIL = "comprador@demo.test"
+GESTOR_EMAIL = "gestora@demo.test"
 
 OBRAS_DISPONIBLES = (
     ("Volcán Galeras E2E", "450000"),
@@ -41,6 +42,7 @@ OBRAS_DISPONIBLES = (
 )
 OBRA_SUBASTA = "Santuario de Las Lajas E2E"
 EVENTO = "Concierto andino E2E"
+EVENTO_GESTORA = "Feria de artesanos E2E"
 
 
 class Command(BaseCommand):
@@ -71,6 +73,7 @@ class Command(BaseCommand):
         admin = self._usuario(ADMIN_EMAIL, "Laura", "Admin", User.Role.ADMINISTRADOR, is_staff=True)
         artista_user = self._usuario(ARTIST_EMAIL, "Ana", "Benavides", User.Role.ARTISTA)
         self._usuario(BUYER_EMAIL, "Carlos", "Díaz", User.Role.COMPRADOR)
+        gestora = self._usuario(GESTOR_EMAIL, "Lucía", "Paz", User.Role.GESTOR_CULTURAL)
 
         perfil, _ = ArtistProfile.objects.get_or_create(
             user=artista_user,
@@ -138,8 +141,23 @@ class Command(BaseCommand):
             },
         )
 
+        # Evento de la gestora: su contacto se ve en él solo si lo publica (#512)
+        Event.objects.get_or_create(
+            title=EVENTO_GESTORA,
+            organizer=gestora,
+            defaults={
+                "description": "Feria de demostración en Pasto.",
+                "event_type": Event.Type.FERIA,
+                "start_date": ahora + timedelta(days=12),
+                "end_date": ahora + timedelta(days=12, hours=5),
+                "location": "Plaza del Carnaval, Pasto",
+                "is_published": True,
+            },
+        )
+
         self.stdout.write(self.style.SUCCESS(
-            f"Datos de demostración listos: {ADMIN_EMAIL}, {ARTIST_EMAIL}, {BUYER_EMAIL} (clave {DEMO_PASSWORD})"
+            f"Datos de demostración listos: {ADMIN_EMAIL}, {ARTIST_EMAIL}, {BUYER_EMAIL}, {GESTOR_EMAIL} "
+            f"(clave {DEMO_PASSWORD})"
         ))
 
     @staticmethod

@@ -88,3 +88,9 @@ export async function eventosPublicos(busqueda: string): Promise<{ id: string; t
   )
   return Array.isArray(datos) ? datos : (datos.results ?? [])
 }
+
+/** Cambia la cuenta propia por la API (`users/me`): deja el contacto como lo necesita la prueba aunque se repita. */
+export async function actualizarMiCuenta(credenciales: Credenciales, datos: Record<string, unknown>): Promise<void> {
+  const token = await tokenDe(credenciales)
+  await pedir('/api/v1/users/me/', { metodo: 'PATCH', token, cuerpo: datos })
+}
