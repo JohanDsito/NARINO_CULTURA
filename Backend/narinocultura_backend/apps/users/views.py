@@ -13,6 +13,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.users.models import EmailVerification, PasswordReset, User
 from apps.users.password_reset import INVALID_RESET_TOKEN_MESSAGE, InvalidResetTokenError, confirm_password_reset
+from apps.users.public_contact import ORGANIZER_FIELDS
 from apps.users.serializers import (
     EmailVerificationSerializer,
     LoginSerializer,
@@ -29,6 +30,7 @@ from apps.users.token_serializers import ActiveUserTokenRefreshSerializer, Custo
 from services.email_service import EmailService
 from services.notification_service import NotificationService
 from utils.exceptions import AuctionInProgressError, PaymentInProgressError
+from utils.list_cache import invalidate_list_cache
 from utils.public_urls import public_web_url
 from utils.throttling import (
     AuthAnonThrottle,
@@ -235,6 +237,12 @@ class MeAPIView(generics.RetrieveUpdateAPIView):
 
     def get_object(self):
         return self.request.user
+
+    def perform_update(self, serializer):
+        serializer.save()
+        # La agenda pública muestra el nombre y el contacto del organizador (#512)
+        if ORGANIZER_FIELDS & serializer.validated_data.keys():
+            invalidate_list_cache("events")
 
 
 class MePasswordAPIView(APIView):

@@ -166,7 +166,11 @@ class UserMeSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ("id", "email", "first_name", "last_name", "role", "phone", "avatar_url", "avatar", "is_verified")
+        fields = (
+            "id", "email", "first_name", "last_name", "role", "phone", "avatar_url", "avatar", "is_verified",
+            # Contacto y redes de la cuenta (#512): opcionales, solo se publican con show_public_contact
+            "website_url", "instagram_url", "facebook_url", "tiktok_url", "youtube_url", "show_public_contact",
+        )
         read_only_fields = ("id", "email", "role", "is_verified")
 
     def validate_phone(self, value):
