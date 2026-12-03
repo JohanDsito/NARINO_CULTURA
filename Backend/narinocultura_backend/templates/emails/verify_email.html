@@ -3,12 +3,12 @@
 {% block preheader %}Confirma tu correo para empezar a usar Nariño Cultura.{% endblock %}
 {% block heading %}Verifica tu correo{% endblock %}
 {% block content %}
-<p style="margin:0 0 16px;">Gracias por unirte a <strong style="color:#1A1208;">Nariño Cultura</strong>. Solo falta un paso: confirma que este correo es tuyo para activar tu cuenta.</p>
+<p style="margin:0 0 16px;">Gracias por unirte a <strong style="color:#1D1D1F;">Nariño Cultura</strong>. Solo falta un paso: confirma que este correo es tuyo para activar tu cuenta.</p>
 {% include "emails/partials/button.html" with url=verification_url label="Verificar mi correo" %}
 <p style="margin:0 0 8px; font-size:14px; line-height:21px;">Si el botón no funciona, copia y pega este enlace en tu navegador:</p>
-<p style="margin:0 0 16px; font-size:13px; line-height:20px; word-break:break-all;"><a href="{{ verification_url }}" style="color:#3B3580;">{{ verification_url }}</a></p>
-{% if verification_api_url %}<p style="margin:0 0 16px; font-size:13px; line-height:20px;">¿La página muestra un error? <a href="{{ verification_api_url }}" style="color:#3B3580;">Verifica directamente aquí</a>.</p>{% endif %}
+<p style="margin:0 0 16px; font-size:13px; line-height:20px; word-break:break-all;"><a href="{{ verification_url }}" style="color:#0055FF;">{{ verification_url }}</a></p>
+{% if verification_api_url %}<p style="margin:0 0 16px; font-size:13px; line-height:20px;">¿La página muestra un error? <a href="{{ verification_api_url }}" style="color:#0055FF;">Verifica directamente aquí</a>.</p>{% endif %}
 {% include "emails/partials/note.html" with text="El enlace es válido por 24 horas. Si vence, puedes solicitar uno nuevo desde la pantalla de inicio de sesión." %}
-<p style="margin:24px 0 0; font-size:13px; line-height:20px; color:#9C8E78;">Si no creaste esta cuenta, ignora este correo: no se activará.</p>
+<p style="margin:24px 0 0; font-size:13px; line-height:20px; color:#6A6A6F;">Si no creaste esta cuenta, ignora este correo: no se activará.</p>
 {% endblock %}
 {% block footer_reason %}Recibes este correo porque alguien se registró en Nariño Cultura con esta dirección.{% endblock %}

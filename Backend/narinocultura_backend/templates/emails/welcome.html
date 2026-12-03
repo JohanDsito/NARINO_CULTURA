@@ -6,10 +6,10 @@
 <p style="margin:0 0 16px;">Tu cuenta está activa. Nariño Cultura reúne en un solo lugar el arte, la música y la agenda cultural de nuestra región.</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 8px;">
   {% for item in features %}<tr>
-    <td width="28" valign="top" style="padding:6px 0; font-family:Arial, Helvetica, sans-serif; font-size:16px; line-height:24px; color:#C9921A; font-weight:700;">✦</td>
-    <td valign="top" style="padding:6px 0; font-family:Arial, Helvetica, sans-serif; font-size:15px; line-height:24px; color:#5C4F3A;">{{ item }}</td>
+    <td width="28" valign="top" style="padding:6px 0; font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:16px; line-height:24px; color:#C8004A; font-weight:700;">✦</td>
+    <td valign="top" style="padding:6px 0; font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:15px; line-height:24px; color:#4E4E53;">{{ item }}</td>
   </tr>{% endfor %}
 </table>
 {% include "emails/partials/button.html" with url=frontend_url label="Explorar la plataforma" %}
-<p style="margin:24px 0 0; font-size:13px; line-height:20px; color:#9C8E78;">¿Tienes preguntas? Responde este correo y te ayudaremos.</p>
+<p style="margin:24px 0 0; font-size:13px; line-height:20px; color:#6A6A6F;">¿Tienes preguntas? Responde este correo y te ayudaremos.</p>
 {% endblock %}

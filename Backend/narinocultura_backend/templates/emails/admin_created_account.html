@@ -3,9 +3,9 @@
 {% block preheader %}Un administrador creó tu cuenta de {{ role_display }} en Nariño Cultura.{% endblock %}
 {% block heading %}Tu cuenta está lista{% endblock %}
 {% block content %}
-<p style="margin:0 0 16px;">Un administrador de <strong style="color:#1A1208;">Nariño Cultura</strong> creó una cuenta para ti con el rol de <strong style="color:#1A1208;">{{ role_display }}</strong>. Estos son tus datos de acceso:</p>
+<p style="margin:0 0 16px;">Un administrador de <strong style="color:#1D1D1F;">Nariño Cultura</strong> creó una cuenta para ti con el rol de <strong style="color:#1D1D1F;">{{ role_display }}</strong>. Estos son tus datos de acceso:</p>
 {% include "emails/partials/details.html" with rows=details %}
 {% include "emails/partials/note.html" with text="Por tu seguridad, cambia la contraseña temporal la primera vez que inicies sesión, en Mi perfil → Cambiar contraseña." %}
 {% include "emails/partials/button.html" with url=login_url label="Iniciar sesión" %}
-<p style="margin:24px 0 0; font-size:13px; line-height:20px; color:#9C8E78;">Si no esperabas este correo, comunícate con el equipo de Nariño Cultura.</p>
+<p style="margin:24px 0 0; font-size:13px; line-height:20px; color:#6A6A6F;">Si no esperabas este correo, comunícate con el equipo de Nariño Cultura.</p>
 {% endblock %}
