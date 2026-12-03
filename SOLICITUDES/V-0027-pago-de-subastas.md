@@ -1,0 +1,55 @@
+---
+id: V-0027
+tipo: tomar-tarea
+estado: abierta
+prioridad: normal
+para: C
+referencias: "issue #508; services/auction_service.py (_finalize, _create_winner_order, expire_unpaid_orders); apps/auctions/tasks.py; AUCTION_PAYMENT_HOURS; RF38"
+fecha: 2026-12-03
+---
+
+# Pago de la subasta: recordatorios, segundo postor y consecuencia por no pagar (#508)
+
+Decisión de Valery (3-dic): van los puntos 1, 2, 3 y 4 de abajo. **No** va la extensión automática de tiempo ni una
+duración mínima: «podría alargar extenuamente la subasta». Va después de V-0026 (medición), en su rama
+`feature/pago-subastas`, con `Closes #508`.
+
+## Cómo es hoy (main, 1.10.0)
+Al cerrar, gana la puja más alta, la obra queda INACTIVA y se crea una orden SUBASTA con `payment_due_at` a 48 h
+(`AUCTION_PAYMENT_HOURS`). Cada 15 min, `expire_unpaid_orders` cancela las vencidas (salvo un pago en curso en Wompi),
+devuelve la obra a DISPONIBLE y avisa solo al comprador (`AUCTION_PAYMENT_EXPIRED`).
+
+## Pedido
+1. **Recordatorio de pago.** Al ganador (y al segundo postor del punto 3), 24 h y 2 h antes de `payment_due_at`, una
+   sola vez cada uno aunque la tarea corra varias veces (marca en la orden o registro de envío). Bandeja, correo y push,
+   con el enlace para pagar. Si la orden ya se pagó o se canceló, no se envía.
+2. **Aviso al artista** cuando el ganador no paga a tiempo: qué pasó con la obra (ofrecida al segundo postor o de vuelta
+   en el catálogo). Bandeja y correo.
+3. **Segundo mejor postor.** Al vencer la orden del ganador:
+   - se busca la puja más alta de **otra** persona (ni el ganador, ni el vendedor, ni una cuenta con las pujas
+     bloqueadas);
+   - si existe, se le crea una orden SUBASTA por el monto de **su** puja más alta, con 48 h de plazo, la obra sigue
+     INACTIVA y se le avisa («Te ofrecemos la obra … por tu puja de $X. Tienes 48 horas para pagar»), con la opción
+     **«No me interesa»**, que cancela su orden;
+   - si paga, todo sigue como una venta de subasta (obra vendida, liquidación para el artista);
+   - si rechaza o no paga, la obra vuelve a DISPONIBLE y se avisa al artista. **Solo se ofrece una vez** (al segundo,
+     no a toda la lista);
+   - la subasta guarda a quién se le ofreció y cómo terminó, para el historial y el panel.
+4. **Consecuencia por no pagar.** Cuenta como incumplimiento solo la orden del **ganador** que vence sin pagar (el
+   segundo postor que rechaza o no paga no incumple: era una oferta). A la **segunda** vez, la cuenta queda con las
+   pujas bloqueadas:
+   - la API de pujas responde 403: «No puedes pujar: tienes dos subastas ganadas sin pagar. Escribe al equipo de
+     Nariño Cultura para habilitarte.»;
+   - la persona recibe un aviso cuando queda bloqueada;
+   - el administrador ve «Pujas bloqueadas» en Usuarios y la acción **«Habilitar pujas»**, que reinicia el conteo;
+   - en la sala, la web y la app muestran el botón de pujar deshabilitado con ese mensaje.
+5. **Transparencia:** la sala de subasta (web y app) y el aviso de ganador dicen la regla en una línea: «Si ganas,
+   tienes 48 horas para pagar. Si no pagas dos subastas ganadas, se bloquean tus pujas.»
+6. **Textos** nuevos en `docs/GLOSARIO.md` con sus pruebas; tipos de aviso nuevos en los registros de la web y de la app,
+   con su respaldo.
+
+## Reglas
+Backend, web y app al 100 %, sin skips. Pruebas: recordatorios una sola vez y no tras pagar; segundo postor (paga,
+rechaza, no paga, no hay segundo, segundo bloqueado); conteo y bloqueo; habilitar; carreras con el webhook (se vuelve a
+leer con bloqueo, como hoy). e2e: el ganador no paga y paga el segundo. Migraciones solo agregan campos o tablas. Lo
+reviso yo; sale en la 1.11.0.
