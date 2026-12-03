@@ -100,3 +100,14 @@ panel del artista, panel del admin y cada sección, privacidad, eliminar cuenta,
 - Back, web y app al 100 %, CI en verde y e2e por rol en la web.
 - Al final, la `release/1.13.2` y los documentos `v0035*.md` completos. Con eso actualizo el documento de grado:
   RF44, la Tabla 16 y la matriz de roles.
+
+## V: decisiones de Valery (2026-12-03)
+1. **El administrador SÍ puede crear eventos** (institucionales), publicados sin aprobación. Su creación de eventos
+   se queda tal cual, en la web y en la app. Lo que se le quita es solo lo de vender: obras, subastas, ventas, pagos y
+   estadísticas de artista.
+2. **Teléfono: se publica solo si la persona lo autoriza.** Usa el interruptor «Mostrar mi contacto y mis enlaces en
+   público», apagado por defecto. En «Mi perfil» la persona siempre ve el suyo. Para los artistas que hoy tienen
+   `contact_phone` publicado por RF44: tras la migración, quedan con el interruptor **apagado**, porque nunca
+   autorizaron con ese interruptor. Su perfil deja de mostrar el número hasta que lo enciendan. Avísales con una
+   notificación en la bandeja: «Ahora tú decides si tu teléfono y tus enlaces se ven en tu perfil público: actívalo en
+   Editar perfil».
