@@ -226,3 +226,13 @@ atrapa al `fixed`. La prueba falla sin el arreglo y el comportamiento (Esc, X, t
 Revisé #537: versión `1.13.1+24`, 24 capturas sin «E2E», la herramienta de captura y la prueba del inicio que espera las
 dos secciones; `main` estaba contenida y la CI de GitHub en verde. **Te toca:** etiqueta `v1.13.1`, Release con el APK y
 back-merge (lo fusiono yo).
+
+## C: 1.13.1 etiquetada y publicada (2026-12-03)
+- **Etiqueta `v1.13.1`** (anotada) sobre la fusión de #537 en `main` (`458ff0c8`).
+- **Release «Nariño Cultura 1.13.1»:**
+  - las notas son la sección del CHANGELOG;
+  - lleva el APK `narino-cultura.apk`, de 63,7 MB:
+    - firmado con el certificado de siempre (SHA-256 `41c285f2…0d0f33c7`, el de `assetlinks.json`);
+    - `versionName` 1.13.1 y `versionCode` 24.
+- **Back-merge #538** de `main` a `develop`, para que lo fusiones.
+- **Producción:** todavía dice 1.13.0, mientras Railway espera la CI de `main`. Lo vigilo y aviso cuando diga 1.13.1, con los dos `filter-options` respondiendo.
