@@ -42,6 +42,22 @@ describe('FotoAmpliable (V-0034)', () => {
     expect(boton).toHaveFocus()
   })
 
+  it('el visor va directo en el body: un contenedor con transform no lo deja debajo de la barra', () => {
+    // Las tarjetas animadas tienen transform, y un fixed dentro de ellas queda atrapado en su capa: la barra
+    // superior (z-50) lo tapaba, con la X incluida
+    const { container } = render(
+      <div style={{ transform: 'translateY(0)' }}>
+        <FotoAmpliable src="https://cdn.example.com/ana.jpg" nombre="Ana">
+          {foto}
+        </FotoAmpliable>
+      </div>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Ver foto de perfil de Ana' }))
+    const visor = screen.getByRole('dialog', { name: 'Foto de perfil de Ana' })
+    expect(visor.parentElement).toBe(document.body)
+    expect(container.contains(visor)).toBe(false)
+  })
+
   it('se cierra con la X o tocando fuera, pero no tocando la foto', () => {
     render(
       <FotoAmpliable src="https://cdn.example.com/ana.jpg" nombre="Ana">
