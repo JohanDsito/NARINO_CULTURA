@@ -137,6 +137,27 @@ abre o fusiona un PR. Las decisiones, `main` y el material que no está en el re
 Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
 
 ### Registro de C
+- 2026-12-02 (tarde), **corte para pasar a otro chat de C.**
+  - **Fusionados en `develop`:** #493 (push con Firebase), #494 (guía del piloto a 1.9.0 y narinocultura.uk), #495
+    (la app vuelve al destino tras el login), #496 (backend del piloto guiado, V-0025) y #497 (caché de Gradle en la CI).
+  - **Piloto guiado, V-0025.**
+    - **App:** rama `feature/piloto-guiado-app` (`20772442`, sobre develop), subida **sin PR**. El suite completo
+      pasó con un hueco de cobertura que ya se cerró; la CI local completa estaba corriendo al cortar
+      (log `wt/.medicion/logs/ci_piloto_app.log`). Sigue: revisar ese log, abrir el PR a develop y fusionarlo con el
+      script.
+    - **Web, PR 3, sin empezar:**
+      - la consola nueva, que crea la sesión, muestra el código de ingreso y la tabla en vivo, deja notas e incidentes y manda
+        a la hoja con el mismo `paraLaHoja`;
+      - **la misma franja guiada para quien hace la prueba en la web**, porque si no, ese perfil queda sin modo guiado;
+      - ajustar `docs/piloto/README.md`, `apps-script/README.md` y el consentimiento, porque el backend ahora guarda el
+        código, las horas y los conteos.
+  - **Pendiente con Valery:**
+    - **Recuperación de contraseña:** ella dice que no le llega. Falta que diga con qué correo lo pidió, o que dé el
+      OK para revisar con la cuenta de administración si ese correo tiene cuenta.
+    - **Push de punta a punta:** cuando diga «listo», con `google-services.json` en ~/Downloads y
+      `FIREBASE_CREDENTIALS_JSON` en Railway (web y worker). Se compila el APK firmado con JDK 17, se instala en su
+      celular y se manda un aviso de prueba.
+  - **Después:** sacar la release de esta tanda, con release a main, etiqueta, APK y back-merge.
 - 2026-12-02, **tanda siguiente a la 1.9.0 (sin publicar todavía).**
   - **#492 fusionado** (`ccbe2bd2`), a pedido de Valery con una captura del celular:
     - el afiche del evento se ve entero (y a pantalla completa con zoom en la app);

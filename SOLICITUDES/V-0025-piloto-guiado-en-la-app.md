@@ -51,3 +51,22 @@ La consola de monitoreo (#486) está mal planteada: el observador cronometra y a
 
 ## C: la tomo (2026-12-02)
 - Después de fusionar #493 (push) y la corrección del destino tras el login.
+
+## Avance (C, 2026-12-02, tarde)
+- **Backend:** #496 fusionado.
+- **App:** `feature/piloto-guiado-app` (`20772442`), subida y sin PR, porque la CI local estaba corriendo al cortar.
+  - **Franja en todas las pantallas:** «Empezar», «Ver la instrucción», el reloj con la hora del servidor, «Necesito
+    ayuda (n)» y «No pude» con confirmación. Al terminar, «Salir del modo piloto».
+  - **Login:** el botón «Vengo a la prueba piloto», con el código de 6 caracteres.
+  - **Comprobación automática:** cada 5 s mientras corre una tarea. Los 400, 403, 409 y 422 de la API cuentan como
+    error. La búsqueda de músicos marca la T4.
+  - **Al iniciar sesión** se enlaza la cuenta.
+  - **Corregido en la autorrevisión, cada uno con su prueba:**
+    - la pantalla perdía lo escrito al entrar o salir del modo piloto;
+    - dos toques contaban dos ayudas;
+    - una respuesta que llegaba tarde volvía a meter al celular en la prueba.
+- **Falta, PR 3 (web):**
+  - la consola nueva;
+  - la franja guiada para quien hace la prueba en la web;
+  - la guía y el consentimiento.
+
