@@ -79,3 +79,8 @@ El del **sistema** en los dos clientes, respetando la preferencia que la persona
 - Signo: la letra "N" blanca, en negrita, sobre degradado naranja a magenta (`nc-brand`), con esquinas redondeadas (radio = 10/34 del lado).
 - Se usa igual en la barra superior, el favicon y el pie de la web, y en el encabezado de la app.
 - Descripción del producto: «Plataforma cultural de Nariño: obras, subastas, eventos y música de artistas nariñenses.»
+- **Correos y páginas del backend que se abren desde un correo:** los mismos valores, el signo y la serpentina.
+  - Los correos van en `templates/emails/layout.html` y sus partes. Los estilos van en línea y el tema es solo claro,
+    porque los clientes de correo no leen variables.
+  - Las páginas de restablecer la contraseña y verificar el correo usan `templates/pages/base.html`, con tema claro u
+    oscuro según el sistema.
