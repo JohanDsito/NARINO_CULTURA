@@ -140,7 +140,9 @@ describe('AuctionRoomPage', () => {
 
   it('el botón Pujar se habilita solo con un monto mayor al actual y registra la puja', async () => {
     mockedBid.mockResolvedValue({ detail: 'ok', bid_id: 'b' })
-    renderRoom()
+    const { queryClient } = renderRoom()
+    // La lista de subastas ya estaba en caché, con el precio de antes
+    queryClient.setQueryData(['auctions', 'ACTIVA'], [])
     const input = await screen.findByRole('spinbutton')
     const button = getButton(/Pujar/)
     expect(button).toBeDisabled()
@@ -152,6 +154,9 @@ describe('AuctionRoomPage', () => {
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Puja registrada exitosamente'))
     expect(mockedBid).toHaveBeenCalledWith('9', 250000)
     expect(input).toHaveValue(null)
+    // V-0032: el precio de la sala se vuelve a pedir (sin depender del socket) y la lista queda por recargar
+    await waitFor(() => expect(mockedGet).toHaveBeenCalledTimes(2))
+    expect(queryClient.getQueryState(['auctions', 'ACTIVA'])?.isInvalidated).toBe(true)
   })
 
   it('MO-EXP-02: una puja de 10.000.000.000 no se envía y avisa con el texto de la app; 9.999.999.999 sí', async () => {
@@ -239,7 +244,8 @@ describe('AuctionRoomPage', () => {
   })
 
   it('eventos en tiempo real: conectado, snapshot, puja nueva (recarga el historial del servidor) y cierre', async () => {
-    renderRoom()
+    const { queryClient } = renderRoom()
+    queryClient.setQueryData(['auctions', 'ACTIVA'], [])
     await screen.findByText(/200\.000/)
     expect(screen.queryByText('En tiempo real')).not.toBeInTheDocument()
     expect(mockedBids).toHaveBeenCalledTimes(1)
@@ -255,6 +261,8 @@ describe('AuctionRoomPage', () => {
       emit({ type: 'bid_placed', current_price: '241000', highest_bidder_id: 'u', amount: '241000', bidder_name: 'Ana' }),
     )
     expect(toast.success).toHaveBeenCalledWith(expect.stringContaining('Nueva puja'))
+    // La lista de subastas muestra el precio: queda por recargar (V-0032)
+    expect(queryClient.getQueryState(['auctions', 'ACTIVA'])?.isInvalidated).toBe(true)
     expect(screen.getByText('Mínimo: $241.001')).toBeInTheDocument()
     expect(await screen.findByText('Ana')).toBeInTheDocument()
     expect(mockedBids).toHaveBeenCalledTimes(2)

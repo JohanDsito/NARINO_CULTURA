@@ -1,8 +1,10 @@
 /**
- * Texto de la política de privacidad (v1.5). Debe coincidir con el de la app móvil, con PRIVACY_POLICY_VERSION del
+ * Texto de la política de privacidad (v1.6). Debe coincidir con el de la app móvil, con PRIVACY_POLICY_VERSION del
  * backend (la versión que se guarda al registrarse) y con PUBLICACION_PLAY/politica_privacidad.html.
  *
  * Historial:
+ * - 1.6 (3 dic 2026): solo el gestor cultural y el artista agregan contacto y redes; los demás roles no (#518).
+ *   Las medidas de seguridad y los terceros, sin detalles técnicos de la configuración (#520).
  * - 1.5 (3 dic 2026): contacto y redes de la cuenta de cualquier rol, y cuándo se muestran en público (#512).
  * - 1.4 (1 dic 2026): aclara el envío de contenido a proveedores de IA y el tratamiento según el plan del
  *   proveedor; datos de pago y liquidaciones de los artistas (#480); correo de contacto definitivo.
@@ -10,7 +12,7 @@
  *   ventas se pueden eliminar, constancia de aceptación al registrarse, YouTube, OpenStreetMap y Google Fonts.
  * - 1.2 (28 nov 2026): primera versión publicada con los terceros, la eliminación de cuenta y el contacto.
  */
-export const PRIVACY_VERSION = '1.5'
+export const PRIVACY_VERSION = '1.6'
 export const PRIVACY_DATE = '3 de diciembre de 2026'
 // El mismo de la app (`kCorreoPrivacidad`)
 export const PRIVACY_EMAIL = 'narinocultura@gmail.com'
@@ -89,9 +91,9 @@ export const PRIVACY_SECTIONS: PolicySectionContent[] = [
         bullets: [
           'Nombre completo y nombre artístico: identificación dentro de la Plataforma.',
           'Correo electrónico: gestión de cuenta y notificaciones.',
-          'Contraseña almacenada como hash con Argon2: autenticación segura; no se guarda en texto plano.',
-          'Teléfono (opcional): contacto en transacciones. Solo se muestra en público si enciendes «Mostrar mi contacto y mis enlaces en público».',
-          'Contacto y redes (opcional): sitio web, Instagram, Facebook, TikTok y YouTube. Se guardan en tu cuenta y solo se muestran en público si enciendes «Mostrar mi contacto y mis enlaces en público», que está apagado por defecto. Si eres gestor cultural o artista, se ven junto a los eventos que organizas, con tu teléfono si lo diste. Si eres comprador o administrador, no se publican en ninguna página. Los artistas y músicos muestran además los enlaces y el contacto de su perfil artístico o musical, que ya son públicos.',
+          'Contraseña: para que solo tú entres a tu cuenta. Se guarda protegida y nadie puede verla.',
+          'Teléfono (opcional): contacto en transacciones. Si eres gestor cultural o artista, solo se muestra en público si enciendes «Mostrar mi contacto y mis enlaces en público»; si eres comprador o administrador, no se muestra en público.',
+          'Contacto y redes (opcional): sitio web, Instagram, Facebook, TikTok y YouTube. Solo los agregan el gestor cultural y el artista, que son quienes los publican: se guardan en tu cuenta y solo se muestran en público si enciendes «Mostrar mi contacto y mis enlaces en público», que está apagado por defecto, junto a los eventos que organizas y con tu teléfono si lo diste. El comprador y el administrador no los agregan, y si tu cuenta pasa a uno de esos roles, se borran. Los artistas y músicos muestran además los enlaces y el contacto de su perfil artístico o musical, que ya son públicos.',
         ],
       },
       {
@@ -184,12 +186,12 @@ export const PRIVACY_SECTIONS: PolicySectionContent[] = [
     blocks: [
       {
         bullets: [
-          'Autenticación con tokens JWT firmados (HS256): el acceso dura 30 minutos y la sesión se renueva hasta por 7 días.',
-          'Contraseñas almacenadas con Argon2 (nunca en texto plano).',
-          'Comunicaciones cifradas mediante HTTPS/TLS.',
-          'Control de acceso por roles (artista, comprador, gestor, administrador).',
-          'Protección contra inyección SQL mediante ORM de Django.',
-          'Límite de 5 intentos por minuto para iniciar sesión o registrarse, y de 3 solicitudes por hora para recuperar la contraseña.',
+          'Tu contraseña se guarda protegida de forma irreversible: nadie, ni siquiera el equipo de la Plataforma, puede verla.',
+          'La información viaja cifrada entre tu dispositivo y la Plataforma.',
+          'Tu sesión vence sola después de un tiempo y hay que volver a iniciarla.',
+          'Cada persona solo puede ver y hacer lo que le corresponde a su rol (artista, comprador, gestor cultural o administrador).',
+          'Limitamos los intentos de inicio de sesión, de registro y de recuperación de contraseña para impedir que alguien adivine tu contraseña.',
+          'Los datos de pago de los artistas solo los ven completos el propio artista y la administración; en los demás lugares aparecen ocultos en parte.',
         ],
       },
     ],
@@ -202,13 +204,13 @@ export const PRIVACY_SECTIONS: PolicySectionContent[] = [
         bullets: [
           'Pasarela de pagos (Wompi): para procesar transacciones.',
           'Entidad financiera de la transferencia (banco o Nequi): para pagarte lo que te corresponde de tus ventas, recibe el titular, el documento y la cuenta o el celular de destino.',
-          'Proveedor de correo (Resend, con respaldo por SMTP): envío de verificación, recuperación de contraseña y notificaciones. Recibe tu correo y tu nombre.',
-          'Infraestructura cloud (Railway): alojamiento con garantías de seguridad.',
+          'Proveedor de correo (Resend): envío de verificación, recuperación de contraseña y notificaciones. Recibe tu correo y tu nombre.',
+          'Infraestructura en la nube (Railway): alojamiento con garantías de seguridad.',
           'Almacenamiento de archivos (Cloudinary): fotos de perfil, imágenes de obras, afiches de eventos y archivos de músicos (foto, audio y miniaturas). Se borran de allí cuando se borra lo que los contiene.',
-          'En la web, los videos de músicos se muestran incrustados desde YouTube (youtube-nocookie.com); al cargarse, Google recibe la IP de tu dispositivo.',
+          'En la web, los videos de músicos se muestran incrustados desde YouTube, en su modo de privacidad mejorada; al cargarse, Google recibe la IP de tu dispositivo.',
           'Tipografía de la app (Google Fonts): la primera vez que se usa, la app descarga la fuente Inter de los servidores de Google Fonts, que reciben la dirección IP de tu dispositivo. No se les envía tu nombre ni tu correo.',
           'Mapa de eventos en la app (OpenStreetMap): al abrir el mapa de un evento, los mosaicos se piden a los servidores de OpenStreetMap, que reciben la dirección IP de tu dispositivo. No se les envía tu nombre ni tu correo.',
-          'Proveedores de IA (Groq y Google Gemini; el orden depende de la configuración del servicio): reciben, según la función, el texto que escribes al asistente y el contexto necesario para responder, los datos de la obra (título, técnica, materiales, dimensiones y descripción) al pedir una mejora, la búsqueda de músicos y el texto o la imagen de un afiche de evento. Las solicitudes se envían desde el servidor por HTTPS. La Plataforma no adjunta deliberadamente tu nombre, correo ni teléfono como campos de identificación para estas solicitudes; si los escribes en el texto o aparecen en un archivo enviado, también podrían transmitirse.',
+          'Proveedores de IA (Groq y Google Gemini): reciben, según la función, el texto que escribes al asistente y el contexto necesario para responder, los datos de la obra (título, técnica, materiales, dimensiones y descripción) al pedir una mejora, la búsqueda de músicos y el texto o la imagen de un afiche de evento. La Plataforma no adjunta deliberadamente tu nombre, correo ni teléfono como campos de identificación para estas solicitudes; si los escribes en el texto o aparecen en un archivo enviado, también podrían transmitirse.',
           'El contenido enviado se procesa bajo las condiciones del proveedor de IA y del plan configurado. Google informa que el contenido de la capa gratuita de Gemini API puede utilizarse para mejorar sus productos, mientras que en la capa pagada indica que no se utiliza con ese fin. La Plataforma no garantiza qué plan está activo en cada entorno. Evita incluir datos sensibles o información personal de terceros en las consultas y archivos enviados a funciones de IA.',
         ],
       },

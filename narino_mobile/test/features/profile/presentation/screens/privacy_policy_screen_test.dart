@@ -46,7 +46,9 @@ void main() {
   });
 
   Future<void> abrir(WidgetTester tester) async {
-    await pumpProfileRouted(tester, const PrivacyPolicyScreen(),
+    // Construida al correr la prueba, no como constante: así el constructor se ejecuta siempre (con `const` lo evalúa
+    // el compilador, y la suite completa a veces no lo registra en la cobertura)
+    await pumpProfileRouted(tester, PrivacyPolicyScreen(key: UniqueKey()),
         size: const Size(800, 6000));
     await tester.pumpAndSettle();
   }
@@ -69,15 +71,15 @@ void main() {
         findsOneWidget);
   });
 
-  testWidgets('muestra la versión 1.5 con su fecha, sin rastro de las anteriores',
+  testWidgets('muestra la versión 1.6 con su fecha, sin rastro de las anteriores',
       (tester) async {
     await abrir(tester);
 
-    expect(find.textContaining('Versión 1.5 · 3 de diciembre de 2026'),
+    expect(find.textContaining('Versión 1.6 · 3 de diciembre de 2026'),
         findsOneWidget);
     expect(
-        find.textContaining('Versión 1.5 · San Juan de Pasto'), findsOneWidget);
-    for (final vieja in ['Versión 1.1', 'Versión 1.2', 'Versión 1.3', 'Versión 1.4']) {
+        find.textContaining('Versión 1.6 · San Juan de Pasto'), findsOneWidget);
+    for (final vieja in ['Versión 1.1', 'Versión 1.2', 'Versión 1.3', 'Versión 1.4', 'Versión 1.5']) {
       expect(find.textContaining(vieja), findsNothing);
     }
   });
@@ -120,6 +122,21 @@ void main() {
     }
   });
 
+  test('#520: no expone detalles técnicos de la configuración (algoritmos, framework, protocolos ni cifras de límites)',
+      () {
+    const carpeta = 'lib/features/profile/presentation/screens';
+    final fuentes = [
+      File('$carpeta/privacy_policy_screen.dart'),
+      ...Directory('$carpeta/privacy_policy_screen').listSync().whereType<File>(),
+    ];
+    final texto = fuentes.map((f) => f.readAsStringSync()).join('\n');
+    for (final termino in ['JWT', 'HS256', 'Argon2', 'ORM', 'Django', 'SMTP', 'HTTPS', 'TLS', 'SQL']) {
+      expect(RegExp('\\b$termino\\b').hasMatch(texto), isFalse, reason: termino);
+    }
+    expect(RegExp('intentos por (minuto|hora)|solicitudes por hora|el acceso dura').hasMatch(texto), isFalse);
+    expect(texto, contains('Tu contraseña se guarda protegida de forma irreversible'));
+  });
+
   testWidgets('derechos y canales vienen abiertos', (tester) async {
     await abrir(tester);
 
@@ -156,14 +173,22 @@ void main() {
       'Autorización para el Tratamiento': 'casilla obligatoria',
       'Datos Recolectados y Finalidades': 'Datos de Navegación',
       'Tiempo de Conservación': 'Datos de cuenta activa',
-      'Medidas de Seguridad': 'Argon2',
+      'Medidas de Seguridad': 'nadie, ni siquiera el equipo de la Plataforma',
       'Transferencia a Terceros': 'Google Gemini',
       'Eliminación de la Cuenta': 'Zona de peligro',
       'Contacto': 'Correo de privacidad',
     };
+    final lista = find.byType(Scrollable).first;
     for (final e in secciones.entries) {
+      // La lista se construye a medida: con las secciones anteriores abiertas, se baja hasta cada una
+      await tester.ensureVisible(find.text(e.key));
+      await tester.pumpAndSettle();
       await tester.tap(find.text(e.key));
       await tester.pumpAndSettle();
+      for (var i = 0; i < 40 && find.textContaining(e.value).evaluate().isEmpty; i++) {
+        await tester.drag(lista, const Offset(0, -200));
+        await tester.pump();
+      }
       expect(find.textContaining(e.value), findsWidgets, reason: e.key);
     }
     // El correo aparece en el responsable (sección 1) y en el contacto (11).
@@ -199,7 +224,7 @@ void main() {
     expect(find.textContaining('Cloudinary'), findsOneWidget);
     expect(find.textContaining('Mapa de eventos en la app (OpenStreetMap)'),
         findsOneWidget);
-    expect(find.textContaining('youtube-nocookie.com'), findsOneWidget);
+    expect(find.textContaining('en su modo de privacidad mejorada'), findsOneWidget);
     expect(find.textContaining('Tipografía de la app (Google Fonts)'),
         findsOneWidget);
     expect(find.textContaining('afiches de eventos'), findsOneWidget);
@@ -295,7 +320,7 @@ void main() {
       expect(tester.takeException(), isNull, reason: titulo);
     }
     await tester.scrollUntilVisible(
-        find.textContaining('Versión 1.5 · San'), 300,
+        find.textContaining('Versión 1.6 · San'), 300,
         scrollable: find.byType(Scrollable).first);
     expect(tester.takeException(), isNull);
   });

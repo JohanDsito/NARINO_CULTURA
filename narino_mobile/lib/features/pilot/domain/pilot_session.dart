@@ -4,16 +4,22 @@ import 'pilot_task.dart';
 class PilotSession {
   const PilotSession({
     required this.codigo,
+    this.perfil = '',
     required this.enlazada,
     required this.tareas,
     required this.ahora,
     this.actual,
     this.terminada = false,
+    this.consentida = false,
+    this.respondida = false,
     this.maxAyudas = 2,
   });
 
   /// El código del participante (P01…), no el de ingreso.
   final String codigo;
+
+  /// Creador, Comprador, Gestor o Más de uno: decide qué preguntas de «Su forma de trabajar hoy» le tocan.
+  final String perfil;
 
   /// Si ya está a nombre de la cuenta con que entró.
   final bool enlazada;
@@ -25,6 +31,12 @@ class PilotSession {
   /// El id de la tarea que sigue (`null` al terminar).
   final String? actual;
   final bool terminada;
+
+  /// Firmó el consentimiento: sin él no empieza la T1 (#515).
+  final bool consentida;
+
+  /// Respondió el cuestionario del final.
+  final bool respondida;
   final int maxAyudas;
 
   PilotTask? get tareaActual {
@@ -39,6 +51,7 @@ class PilotSession {
 
   factory PilotSession.fromJson(Map<String, dynamic> json) => PilotSession(
         codigo: (json['code'] ?? '').toString(),
+        perfil: (json['profile'] ?? '').toString(),
         enlazada: json['linked'] == true,
         tareas: [
           for (final t in (json['tasks'] as List? ?? const [])) PilotTask.fromJson(Map<String, dynamic>.from(t as Map)),
@@ -46,6 +59,8 @@ class PilotSession {
         ahora: DateTime.tryParse(json['now']?.toString() ?? '') ?? DateTime.now(),
         actual: json['current']?.toString(),
         terminada: json['finished_at'] != null,
+        consentida: json['consented'] == true,
+        respondida: json['answered'] == true,
         maxAyudas: (json['max_helps'] as num?)?.toInt() ?? 2,
       );
 }

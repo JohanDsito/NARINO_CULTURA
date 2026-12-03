@@ -178,7 +178,7 @@ SPECTACULAR_SETTINGS = {
         "Permite a artistas exhibir y subastar obras, gestores culturales organizar eventos "
         "y compradores adquirir arte de forma segura."
     ),
-    "VERSION": "1.11.0",
+    "VERSION": "1.12.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
     "TAGS": [
@@ -347,7 +347,7 @@ CELERY_BEAT_SCHEDULE = {
 }
 
 # Versión vigente de la política de privacidad: se guarda en la cuenta cuando la persona la acepta al registrarse
-PRIVACY_POLICY_VERSION = "1.5"
+PRIVACY_POLICY_VERSION = "1.6"
 
 # Plazos de conservación de la política de privacidad: registros de seguridad y de notificaciones, 1 año;
 # órdenes de compra con sus pagos, 10 años (art. 60 del Código de Comercio y art. 28 de la Ley 962 de 2005)

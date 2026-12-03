@@ -3,7 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/pilot_provider.dart';
 
-/// Desde el login: el participante escribe el código de ingreso que le dicta quien lo acompaña.
+/// Desde el login: el participante escribe el código de ingreso que le dicta quien lo acompaña (si el QR no funciona).
+/// Si todavía no firmó el consentimiento, lo lleva a firmarlo.
 class PilotJoinDialog extends ConsumerStatefulWidget {
   const PilotJoinDialog({super.key});
 
@@ -26,7 +27,11 @@ class _PilotJoinDialogState extends ConsumerState<PilotJoinDialog> {
   Future<void> _entrar() async {
     if (_codigo.text.trim().isEmpty) return;
     final dentro = await ref.read(pilotControllerProvider.notifier).unirse(_codigo.text);
-    if (dentro && mounted) Navigator.of(context).pop();
+    if (!dentro || !mounted) return;
+    Navigator.of(context).pop();
+    if (ref.read(pilotControllerProvider).sesion?.consentida == false) {
+      ref.read(pilotNavegarProvider)('/piloto/consentimiento');
+    }
   }
 
   @override

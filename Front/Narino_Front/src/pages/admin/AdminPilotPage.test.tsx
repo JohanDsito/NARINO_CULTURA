@@ -3,22 +3,45 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { AxiosError, AxiosHeaders } from 'axios'
 import { toast } from 'sonner'
 
-import { createPilotSession, deletePilotSession, enviarALaHoja, getPilotSessions } from '@/api/pilot.api'
+import {
+  addPilotIncident,
+  createPilotSession,
+  deletePilotIncident,
+  deletePilotSession,
+  downloadPilotPdf,
+  downloadPilotResults,
+  erasePilotPersonalData,
+  getPilotSession,
+  getPilotSessions,
+  savePilotNote,
+} from '@/api/pilot.api'
 import AdminPilotPage from '@/pages/admin/AdminPilotPage'
-import { makeSesionGuiada, makeTareaGuiada } from '@/test/fixtures'
+import { makeRespuestaGuiada, makeSesionGuiada, makeTareaGuiada } from '@/test/fixtures'
 import { renderWithProviders } from '@/test/render'
 
 vi.mock('@/api/pilot.api', () => ({
   getPilotSessions: vi.fn(),
+  getPilotSession: vi.fn(),
   createPilotSession: vi.fn(),
   deletePilotSession: vi.fn(),
-  enviarALaHoja: vi.fn(),
+  savePilotNote: vi.fn(),
+  addPilotIncident: vi.fn(),
+  deletePilotIncident: vi.fn(),
+  downloadPilotPdf: vi.fn(),
+  downloadPilotResults: vi.fn(),
+  erasePilotPersonalData: vi.fn(),
 }))
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 const mockedList = vi.mocked(getPilotSessions)
+const mockedDetail = vi.mocked(getPilotSession)
 const mockedCreate = vi.mocked(createPilotSession)
 const mockedDelete = vi.mocked(deletePilotSession)
-const mockedEnviar = vi.mocked(enviarALaHoja)
+const mockedNote = vi.mocked(savePilotNote)
+const mockedAddIncident = vi.mocked(addPilotIncident)
+const mockedDeleteIncident = vi.mocked(deletePilotIncident)
+const mockedPdf = vi.mocked(downloadPilotPdf)
+const mockedResults = vi.mocked(downloadPilotResults)
+const mockedErase = vi.mocked(erasePilotPersonalData)
 
 /** Un error de DRF con su cuerpo, como lo devuelve axios. */
 function errorApi(status: number, data: unknown) {
@@ -26,14 +49,21 @@ function errorApi(status: number, data: unknown) {
   return new AxiosError('error', String(status), config, null, { status, statusText: '', headers: {}, config, data })
 }
 
+const QR = 'data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%3E%3C%2Fsvg%3E'
+const conEnlace = (s = makeSesionGuiada()) => ({ ...s, link_url: `https://narinocultura.uk/piloto/${s.link_token}`, qr_data_uri: QR })
+
 const terminada = makeSesionGuiada({
   participant_email: 'p01@test.com',
   linked: true,
+  link_used: true,
   started_at: '2026-12-02T14:55:00Z',
   finished_at: '2026-12-02T15:20:00Z',
   current: null,
+  answered: true,
+  response: makeRespuestaGuiada(),
+  incidents: [{ id: 'inc-1', task: 'T4', module: 'Búsqueda y música', what: 'no encontró la búsqueda', severity: 2 }],
   tasks: [
-    makeTareaGuiada({ status: 'terminada', seconds: 95, result: 'A', helps: 1, errors: 2, detail: 'Cuenta verificada y sesión iniciada.' }),
+    makeTareaGuiada({ status: 'terminada', seconds: 95, result: 'A', helps: 1, errors: 2, detail: 'Cuenta verificada y sesión iniciada.', note: 'dudó' }),
     makeTareaGuiada({ id: 'T4', status: 'no_pudo', seconds: 180, result: 'N', helps: 3 }),
     makeTareaGuiada({ id: 'T7', status: 'terminada', seconds: 61, result: 'S' }),
   ],
@@ -47,8 +77,8 @@ const tarea = (id: string) => screen.getByRole('listitem', { name: new RegExp(`^
 
 describe('AdminPilotPage («Monitoreo del piloto», prueba guiada)', () => {
   beforeEach(() => {
-    localStorage.clear()
     vi.clearAllMocks()
+    mockedDetail.mockImplementation(async (id) => conEnlace(makeSesionGuiada({ id })))
   })
   afterEach(() => vi.restoreAllMocks())
 
@@ -65,55 +95,73 @@ describe('AdminPilotPage («Monitoreo del piloto», prueba guiada)', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('No tienes permiso para realizar esta acción.')
   })
 
-  it('crea la sesión, la abre y muestra el código de ingreso para dictarlo', async () => {
+  it('crea la sesión solo con el perfil y el cliente, y la abre con el QR, el enlace y el código de respaldo', async () => {
     mockedList.mockResolvedValue([])
-    const nueva = makeSesionGuiada({ id: 'ses-9', code: 'P02', profile: 'Comprador', client: 'Web', join_code: 'XK7M2P' })
-    mockedCreate.mockResolvedValue(nueva)
+    const nueva = makeSesionGuiada({ id: 'ses-9', code: 'P02', profile: 'Comprador', client: 'Web', join_code: 'XK7M2P', consented: false })
+    mockedCreate.mockResolvedValue(conEnlace(nueva))
+    mockedDetail.mockResolvedValue(conEnlace(nueva))
     renderWithProviders(<AdminPilotPage />)
     await screen.findByText('Aún no hay sesiones.')
+    // Ya no se escriben el código ni el observador
+    expect(screen.queryByLabelText('Código del participante')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Observador')).not.toBeInTheDocument()
 
-    fireEvent.change(screen.getByLabelText('Código del participante'), { target: { value: 'p02 ' } })
-    fireEvent.change(screen.getByLabelText('Observador'), { target: { value: ' Johan ' } })
     fireEvent.change(screen.getByLabelText('Perfil'), { target: { value: 'Comprador' } })
     fireEvent.change(screen.getByLabelText('Cliente que usará'), { target: { value: 'Web' } })
     mockedList.mockResolvedValue([nueva])
     fireEvent.click(screen.getByRole('button', { name: 'Crear la sesión' }))
 
-    await waitFor(() => expect(mockedCreate).toHaveBeenCalledWith({ code: 'P02', observer: 'Johan', profile: 'Comprador', client: 'Web' }))
-    expect(await screen.findByLabelText('Código de ingreso')).toHaveTextContent('XK7M2P')
-    expect(screen.getByText(/Díctaselo al participante/)).toBeInTheDocument()
+    await waitFor(() => expect(mockedCreate).toHaveBeenCalledWith({ profile: 'Comprador', client: 'Web' }))
+    expect(await screen.findByRole('img', { name: 'QR para entrar a la sesión P02' })).toHaveAttribute('src', QR)
+    expect(screen.getByText('https://narinocultura.uk/piloto/tok-1')).toBeInTheDocument()
+    expect(screen.getByLabelText('Código de ingreso')).toHaveTextContent('XK7M2P')
+    expect(screen.getByText('¿No funciona el QR?')).toBeInTheDocument()
+    expect(screen.getByText('Esperando el consentimiento · Observa Valery Rosero')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /^P02 ·/ })).toHaveAttribute('aria-pressed', 'true')
-    // El formulario queda listo para el siguiente participante
-    expect(screen.getByLabelText('Código del participante')).toHaveValue('')
   })
 
-  it('mientras crea lo dice, y una sesión creada antes de que cargue la lista igual se abre', async () => {
+  it('mientras crea lo dice; el QR tarda un momento en llegar', async () => {
     mockedList.mockReturnValue(new Promise(() => {}))
     let responder!: (s: ReturnType<typeof makeSesionGuiada>) => void
     mockedCreate.mockReturnValue(new Promise((r) => (responder = r)))
+    mockedDetail.mockReturnValue(new Promise(() => {}))
     renderWithProviders(<AdminPilotPage />)
-    fireEvent.change(screen.getByLabelText('Código del participante'), { target: { value: 'P03' } })
     fireEvent.click(screen.getByRole('button', { name: 'Crear la sesión' }))
     expect(await screen.findByRole('button', { name: 'Creando…' })).toBeDisabled()
     await act(async () => responder(makeSesionGuiada({ id: 'ses-3', code: 'P03', join_code: 'QWE789' })))
-    expect(await screen.findByLabelText('Código de ingreso')).toHaveTextContent('QWE789')
+    expect(await screen.findByText('Cargando el QR…')).toBeInTheDocument()
+    expect(screen.getByLabelText('Código de ingreso')).toHaveTextContent('QWE789')
   })
 
-  it('muestra cada error de campo del backend, y un error general si no es de un campo', async () => {
+  it('muestra el error del perfil en su campo, y si no quedan códigos o no hay red, un error general', async () => {
     mockedList.mockResolvedValue([])
-    mockedCreate.mockRejectedValueOnce(
-      errorApi(400, { code: 'Usa el código del participante: P01, P02…', profile: 'Elige el perfil del participante.' }),
-    )
+    mockedCreate.mockRejectedValueOnce(errorApi(400, { profile: 'Elige el perfil del participante.' }))
     renderWithProviders(<AdminPilotPage />)
     await screen.findByText('Aún no hay sesiones.')
     fireEvent.click(screen.getByRole('button', { name: 'Crear la sesión' }))
-    expect(await screen.findByText('Usa el código del participante: P01, P02…')).toBeInTheDocument()
-    expect(screen.getByText('Elige el perfil del participante.')).toBeInTheDocument()
+    expect(await screen.findByText('Elige el perfil del participante.')).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+
+    mockedCreate.mockRejectedValueOnce(errorApi(400, { code: 'Ya se usaron los 99 códigos de participante.' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Crear la sesión' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ya se usaron los 99 códigos de participante.')
 
     mockedCreate.mockRejectedValueOnce(new Error('Network Error'))
     fireEvent.click(screen.getByRole('button', { name: 'Crear la sesión' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Network Error')
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Network Error'))
+  })
+
+  it('copia el enlace para mandarlo por WhatsApp, y si el navegador no deja, lo dice', async () => {
+    mockedList.mockResolvedValue([makeSesionGuiada()])
+    const escribir = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('sin permiso'))
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: escribir }, configurable: true })
+    renderWithProviders(<AdminPilotPage />)
+    await abrirSesion()
+    fireEvent.click(await screen.findByRole('button', { name: 'Copiar enlace' }))
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Copiamos el enlace. Mándaselo al participante: sirve una sola vez.'))
+    expect(escribir).toHaveBeenCalledWith('https://narinocultura.uk/piloto/tok-1')
+    fireEvent.click(screen.getByRole('button', { name: 'Copiar enlace' }))
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('No se pudo copiar. Selecciona el enlace y cópialo a mano.'))
   })
 
   it('en vivo: el tiempo de la tarea en curso avanza y se ven ayudas, errores y resultados', async () => {
@@ -154,125 +202,156 @@ describe('AdminPilotPage («Monitoreo del piloto», prueba guiada)', () => {
     }
   })
 
-  it('las notas y los incidentes del observador se guardan con la sesión', async () => {
+  it('la nota de cada tarea se guarda en la base al salir del campo, solo si cambió', async () => {
     mockedList.mockResolvedValue([terminada])
-    const { unmount } = renderWithProviders(<AdminPilotPage />)
+    mockedNote.mockResolvedValueOnce(undefined).mockRejectedValueOnce(errorApi(400, { note: 'Usa máximo 1000 caracteres.' }))
+    renderWithProviders(<AdminPilotPage />)
     await abrirSesion()
+    expect(screen.getByText('El participante ya entró con el enlace.')).toBeInTheDocument()
     expect(screen.getByText('Cuenta: p01@test.com')).toBeInTheDocument()
     expect(within(tarea('T1')).getByText('Cuenta verificada y sesión iniciada.')).toBeInTheDocument()
-    expect(within(tarea('T4')).getByText('No pudo')).toBeInTheDocument()
     expect(within(tarea('T4')).getByLabelText('Resultado de T4')).toHaveTextContent('Resultado: N')
-    fireEvent.change(within(tarea('T1')).getByLabelText('Qué pasó en T1'), { target: { value: 'buscó el botón' } })
 
-    // Los incidentes solo se anotan en las tareas de su perfil
-    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(expect.arrayContaining(['T1', 'T4', 'T7']))
-    expect(screen.queryByRole('option', { name: 'T2' })).not.toBeInTheDocument()
+    const nota = within(tarea('T1')).getByLabelText('Qué pasó en T1')
+    expect(nota).toHaveValue('dudó')
+    fireEvent.blur(nota)
+    expect(mockedNote).not.toHaveBeenCalled()
+    fireEvent.change(nota, { target: { value: ' buscó el botón ' } })
+    fireEvent.blur(nota)
+    await waitFor(() => expect(mockedNote).toHaveBeenCalledWith('ses-1', 'T1', 'buscó el botón'))
+
+    const otra = within(tarea('T4')).getByLabelText('Qué pasó en T4')
+    expect(otra).toHaveValue('')
+    fireEvent.change(otra, { target: { value: 'x' } })
+    fireEvent.blur(otra)
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Usa máximo 1000 caracteres.'))
+  })
+
+  it('los incidentes se anotan y se quitan en la base; pueden no ser de una tarea', async () => {
+    mockedList.mockResolvedValue([terminada])
+    mockedAddIncident.mockResolvedValueOnce(undefined).mockRejectedValueOnce(errorApi(400, { what: 'Escribe qué pasó.' }))
+    mockedDeleteIncident.mockRejectedValueOnce(errorApi(404, { detail: 'No encontrado.' })).mockResolvedValueOnce(undefined)
+    renderWithProviders(<AdminPilotPage />)
+    await abrirSesion()
+    const anotados = screen.getByRole('list', { name: 'Incidentes anotados' })
+    expect(within(anotados).getByText('T4 · Búsqueda y música · severidad 2: no encontró la búsqueda')).toBeInTheDocument()
+
+    // Solo las tareas de su perfil, o ninguna
+    const tareas = within(screen.getByLabelText('Tarea')).getAllByRole('option').map((o) => o.textContent)
+    expect(tareas).toEqual(['T1', 'T4', 'T7', 'Ninguna'])
     expect(screen.getByRole('button', { name: 'Anotar' })).toBeDisabled()
-    fireEvent.change(screen.getByLabelText('Tarea'), { target: { value: 'T4' } })
-    fireEvent.change(screen.getByLabelText('Módulo'), { target: { value: 'Búsqueda y música' } })
-    fireEvent.change(screen.getByLabelText('Severidad'), { target: { value: '2' } })
-    fireEvent.change(screen.getByLabelText('Qué pasó'), { target: { value: 'no encontró la búsqueda' } })
+    fireEvent.change(screen.getByLabelText('Tarea'), { target: { value: '' } })
+    fireEvent.change(screen.getByLabelText('Módulo'), { target: { value: 'Otro' } })
+    fireEvent.change(screen.getByLabelText('Severidad'), { target: { value: '3' } })
+    fireEvent.change(screen.getByLabelText('Qué pasó'), { target: { value: ' se cayó el wifi ' } })
     fireEvent.click(screen.getByRole('button', { name: 'Anotar' }))
+    await waitFor(() => expect(mockedAddIncident).toHaveBeenCalledWith('ses-1', { task: '', module: 'Otro', what: 'se cayó el wifi', severity: 3 }))
+    await waitFor(() => expect(screen.getByLabelText('Qué pasó')).toHaveValue(''))
+
     fireEvent.change(screen.getByLabelText('Qué pasó'), { target: { value: 'otro' } })
     fireEvent.click(screen.getByRole('button', { name: 'Anotar' }))
-    const anotados = screen.getByRole('list', { name: 'Incidentes anotados' })
-    expect(within(anotados).getAllByRole('listitem')).toHaveLength(2)
-    fireEvent.click(within(anotados).getAllByRole('button', { name: 'Quitar' })[1])
-    expect(within(anotados).getByText('T4 · Búsqueda y música · severidad 2: no encontró la búsqueda')).toBeInTheDocument()
-    expect(screen.getByLabelText('Qué pasó')).toHaveValue('')
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Escribe qué pasó.'))
+    expect(screen.getByLabelText('Qué pasó')).toHaveValue('otro')
 
-    // Al volver a la consola siguen ahí
-    unmount()
-    renderWithProviders(<AdminPilotPage />)
-    await abrirSesion()
-    expect(within(tarea('T1')).getByLabelText('Qué pasó en T1')).toHaveValue('buscó el botón')
-    expect(screen.getByText('T4 · Búsqueda y música · severidad 2: no encontró la búsqueda')).toBeInTheDocument()
+    fireEvent.click(within(anotados).getByRole('button', { name: 'Quitar' }))
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('No encontrado.'))
+    fireEvent.click(within(anotados).getByRole('button', { name: 'Quitar' }))
+    await waitFor(() => expect(mockedDeleteIncident).toHaveBeenLastCalledWith('ses-1', 'inc-1'))
   })
 
-  it('envía a la hoja solo con la prueba terminada y la conexión configurada', async () => {
-    const enMarcha = makeSesionGuiada({ id: 'ses-2', code: 'P02' })
-    mockedList.mockResolvedValue([enMarcha, terminada])
+  it('un incidente sin tarea ni módulo lo dice', async () => {
+    mockedList.mockResolvedValue([makeSesionGuiada({ incidents: [{ id: 'i', task: '', module: '', what: 'wifi', severity: 1 }] })])
     renderWithProviders(<AdminPilotPage />)
+    await abrirSesion()
+    expect(screen.getByText('Sin tarea · Sin módulo · severidad 1: wifi')).toBeInTheDocument()
+  })
 
-    await abrirSesion('P02')
-    expect(screen.getByRole('list', { name: 'Lo que falta' })).toHaveTextContent('El participante aún no termina: T1, T4, T7.')
-    expect(screen.getByRole('button', { name: 'Enviar a la hoja' })).toBeDisabled()
+  it('muestra el consentimiento y el puntaje SUS, sin la firma ni los datos ya borrados', async () => {
+    const sesiones = [
+      makeSesionGuiada({ id: 'a', code: 'P01', consented: false }),
+      makeSesionGuiada({ id: 'b', code: 'P02', response: makeRespuestaGuiada({ answered_at: null, has_signature: false }) }),
+      makeSesionGuiada({ id: 'c', code: 'P03', response: makeRespuestaGuiada({ personal_data_erased: true, full_name: '', document: '' }) }),
+      makeSesionGuiada({ id: 'd', code: 'P04', response: makeRespuestaGuiada({ sus_score: null, sus_interpretation: '' }) }),
+      terminada,
+    ].map((s) => ({ ...s, id: s.id === 'ses-1' ? 'e' : s.id, code: s.id === 'ses-1' ? 'P05' : s.code }))
+    mockedList.mockResolvedValue(sesiones)
+    renderWithProviders(<AdminPilotPage />)
 
     await abrirSesion('P01')
-    expect(screen.queryByRole('list', { name: 'Lo que falta' })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Enviar a la hoja' })).toBeDisabled()
-    fireEvent.change(screen.getByLabelText('URL de la aplicación web (Apps Script)'), { target: { value: ' https://script.test/exec ' } })
-    fireEvent.change(screen.getByLabelText('Clave de envío'), { target: { value: ' clave ' } })
-    expect(localStorage.getItem('piloto.urlHoja')).toBe(' https://script.test/exec ')
-
-    let terminar!: () => void
-    mockedEnviar.mockReturnValueOnce(new Promise<void>((r) => (terminar = r)))
-    fireEvent.click(screen.getByRole('button', { name: 'Enviar a la hoja' }))
-    expect(await screen.findByRole('button', { name: 'Enviando…' })).toBeDisabled()
-    await act(async () => terminar())
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Enviamos la sesión P01 a la hoja.'))
-    const [url, clave, fila] = mockedEnviar.mock.calls[0]
-    expect([url, clave]).toEqual(['https://script.test/exec', 'clave'])
-    expect(fila).toMatchObject({ codigo: 'P01', correo: 'p01@test.com', fin: '2026-12-02T15:20:00Z' })
-
-    mockedEnviar.mockRejectedValueOnce(new Error('Clave incorrecta.')).mockRejectedValueOnce('raro')
-    fireEvent.click(screen.getByRole('button', { name: 'Enviar a la hoja' }))
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Clave incorrecta.'))
-    fireEvent.click(screen.getByRole('button', { name: 'Enviar a la hoja' }))
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('No se pudo enviar.'))
+    expect(screen.getByText('Todavía no firma el consentimiento.')).toBeInTheDocument()
+    expect(screen.getByText('El cuestionario se responde al terminar las tareas.')).toBeInTheDocument()
+    await abrirSesion('P02')
+    expect(screen.getByText('Firmó el consentimiento: Ana Pérez, documento 1085123456.')).toBeInTheDocument()
+    await abrirSesion('P03')
+    expect(screen.getByText('Firmó el consentimiento. Su nombre, documento y firma ya se borraron.')).toBeInTheDocument()
+    await abrirSesion('P04')
+    expect(screen.getByText('Respondió el cuestionario. Puntaje SUS: –.')).toBeInTheDocument()
+    await abrirSesion('P05')
+    expect(screen.getByText('Firmó el consentimiento: Ana Pérez, documento 1085123456, con su firma.')).toBeInTheDocument()
+    expect(screen.getByText('Respondió el cuestionario. Puntaje SUS: 85 (Aceptable).')).toBeInTheDocument()
   })
 
-  it('la conexión con la hoja se recuerda, y sin almacenamiento la consola igual funciona', async () => {
-    localStorage.setItem('piloto.urlHoja', 'https://script.test/exec')
-    localStorage.setItem('piloto.claveHoja', 'clave')
+  it('descarga el PDF del participante, y si falla lo dice', async () => {
     mockedList.mockResolvedValue([terminada])
-    const { unmount } = renderWithProviders(<AdminPilotPage />)
-    await abrirSesion()
-    expect(screen.getByRole('button', { name: 'Enviar a la hoja' })).toBeEnabled()
-    unmount()
-
-    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
-      throw new Error('bloqueado')
-    })
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new Error('bloqueado')
-    })
+    let terminar!: () => void
+    mockedPdf.mockReturnValueOnce(new Promise<void>((r) => (terminar = r))).mockRejectedValueOnce(errorApi(500, { detail: 'Error del servidor.' }))
     renderWithProviders(<AdminPilotPage />)
     await abrirSesion()
-    fireEvent.change(screen.getByLabelText('Clave de envío'), { target: { value: 'otra' } })
-    expect(screen.getByLabelText('Clave de envío')).toHaveValue('otra')
-    expect(screen.getByLabelText('URL de la aplicación web (Apps Script)')).toHaveValue('')
+    fireEvent.click(screen.getByRole('button', { name: 'Descargar el PDF' }))
+    expect(await screen.findByRole('button', { name: 'Preparando…' })).toBeDisabled()
+    expect(mockedPdf).toHaveBeenCalledWith(expect.objectContaining({ id: 'ses-1', code: 'P01' }))
+    await act(async () => terminar())
+    fireEvent.click(await screen.findByRole('button', { name: 'Descargar el PDF' }))
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Error del servidor.'))
   })
 
-  it('descarga la fila en JSON', async () => {
-    mockedList.mockResolvedValue([terminada])
-    const crearUrl = vi.fn(() => 'blob:fila')
-    const revocar = vi.fn()
-    vi.stubGlobal('URL', { ...URL, createObjectURL: crearUrl, revokeObjectURL: revocar })
-    const clic = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
-    try {
-      renderWithProviders(<AdminPilotPage />)
-      await abrirSesion()
-      fireEvent.click(screen.getByRole('button', { name: 'Descargar la sesión (JSON)' }))
-      expect(clic).toHaveBeenCalled()
-      expect(revocar).toHaveBeenCalledWith('blob:fila')
-      const blob = (crearUrl.mock.calls[0] as unknown as [Blob])[0]
-      expect(JSON.parse(await blob.text())).toMatchObject({ codigo: 'P01', perfil: 'Gestor' })
-    } finally {
-      vi.unstubAllGlobals()
-    }
+  it('descarga los resultados (.xlsx) de todas las sesiones', async () => {
+    mockedList.mockResolvedValue([])
+    let terminar!: () => void
+    mockedResults.mockReturnValueOnce(new Promise<void>((r) => (terminar = r))).mockRejectedValueOnce(errorApi(403, { detail: 'Sin permiso.' }))
+    renderWithProviders(<AdminPilotPage />)
+    fireEvent.click(screen.getByRole('button', { name: 'Descargar resultados (.xlsx)' }))
+    expect(await screen.findByRole('button', { name: 'Preparando…' })).toBeDisabled()
+    await act(async () => terminar())
+    fireEvent.click(await screen.findByRole('button', { name: 'Descargar resultados (.xlsx)' }))
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Sin permiso.'))
   })
 
-  it('borrar pide confirmar, borra la sesión con sus notas y si falla lo dice', async () => {
+  it('«Borrar datos personales del piloto» pide confirmar y dice cuántos borró', async () => {
+    mockedList.mockResolvedValue([])
+    mockedErase.mockResolvedValueOnce(3).mockResolvedValueOnce(0).mockRejectedValueOnce(errorApi(403, { detail: 'Sin permiso.' }))
+    renderWithProviders(<AdminPilotPage />)
+    const abrir = () => fireEvent.click(screen.getByRole('button', { name: 'Borrar datos personales del piloto' }))
+
+    abrir()
+    expect(screen.getByRole('alertdialog')).toHaveTextContent('Se borran el nombre, el documento y la firma de todos los participantes.')
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(mockedErase).not.toHaveBeenCalled()
+
+    abrir()
+    fireEvent.click(screen.getByRole('button', { name: 'Borrar' }))
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Borramos los datos personales de 3 participante(s).'))
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+
+    abrir()
+    fireEvent.click(screen.getByRole('button', { name: 'Borrar' }))
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('No había datos personales por borrar.'))
+
+    abrir()
+    fireEvent.click(screen.getByRole('button', { name: 'Borrar' }))
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Sin permiso.'))
+  })
+
+  it('borrar la sesión pide confirmar, y si falla lo dice', async () => {
     mockedList.mockResolvedValue([terminada])
-    localStorage.setItem('piloto.anotaciones.ses-1', JSON.stringify({ notas: { T1: 'x' }, incidentes: [] }))
     const confirmar = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValue(true)
     mockedDelete.mockRejectedValueOnce(errorApi(404, { detail: 'No encontrado.' })).mockResolvedValueOnce(undefined)
     renderWithProviders(<AdminPilotPage />)
     await abrirSesion()
 
     fireEvent.click(screen.getByRole('button', { name: 'Borrar la sesión' }))
-    expect(confirmar).toHaveBeenCalledWith('¿Borrar la sesión P01? Se pierden sus tiempos y sus notas.')
+    expect(confirmar).toHaveBeenCalledWith('¿Borrar la sesión P01? Se pierden sus tiempos, notas, incidentes y respuestas.')
     expect(mockedDelete).not.toHaveBeenCalled()
 
     fireEvent.click(screen.getByRole('button', { name: 'Borrar la sesión' }))
@@ -282,7 +361,6 @@ describe('AdminPilotPage («Monitoreo del piloto», prueba guiada)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Borrar la sesión' }))
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Borramos la sesión P01.'))
     expect(mockedDelete).toHaveBeenLastCalledWith('ses-1')
-    expect(localStorage.getItem('piloto.anotaciones.ses-1')).toBeNull()
     expect(await screen.findByText('Aún no hay sesiones.')).toBeInTheDocument()
     expect(screen.queryByLabelText('Código de ingreso')).not.toBeInTheDocument()
   })

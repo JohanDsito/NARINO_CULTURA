@@ -18,6 +18,7 @@ import 'package:narino_cultura/features/profile/domain/profile_model.dart';
 import 'package:narino_cultura/features/profile/presentation/providers/profile_provider.dart';
 import 'package:narino_cultura/features/profile/presentation/screens/edit_profile_screen.dart';
 import 'package:narino_cultura/features/profile/presentation/screens/edit_profile_screen/edit_profile_chip.dart';
+import 'package:narino_cultura/features/profile/presentation/screens/edit_profile_screen/edit_profile_about_section.dart';
 
 import '../../../../support/firmas_archivo.dart';
 import '../../../../support/profile_fake_image_picker.dart';
@@ -1121,33 +1122,26 @@ void main() {
       await tester.enterText(campo(etiqueta), texto);
     }
 
-    testWidgets('comprador: guarda apellido, teléfono y enlaces normalizados, sin interruptor', (tester) async {
+    testWidgets('#518 comprador: apellido y teléfono en «Sobre ti», sin enlaces ni interruptor', (tester) async {
       await abrir(tester,
           rol: 'comprador',
           perfil: _perfil(disciplina: '', cuenta: const ContactoCuenta(apellido: 'Díaz', telefono: '3001234567')));
 
       expect(tester.widget<TextFormField>(campo('Apellido')).controller!.text, 'Díaz');
-      expect(find.text('Contacto y redes'), findsOneWidget);
-      expect(find.text(TextosPerfil.ayudaContactoPrivado), findsOneWidget);
+      expect(find.text(TextosPerfil.contactoYRedes), findsNothing);
+      expect(campo('Instagram'), findsNothing);
       expect(find.byType(Switch), findsNothing);
-      expect(largoDelCampo(tester, 'YouTube'), Limites.enlace);
+      // El teléfono queda en «Sobre ti», con el nombre y el apellido
+      expect(find.descendant(of: find.byType(EditProfileAboutSection), matching: campo('Teléfono (opcional)')),
+          findsOneWidget);
       expect(largoDelCampo(tester, 'Apellido'), Limites.apellidos);
 
       await escribir(tester, 'Apellido', ' Paz ');
       await escribir(tester, 'Teléfono (opcional)', ' 312 000 0000 ');
-      await escribir(tester, 'Instagram', '@ana');
-      await escribir(tester, 'YouTube', '@canal');
       await guardar(tester);
 
-      expect(cuentaEnviada(), {
-        'last_name': 'Paz',
-        'phone': '312 000 0000',
-        'website_url': '',
-        'instagram_url': 'https://instagram.com/ana',
-        'facebook_url': '',
-        'tiktok_url': '',
-        'youtube_url': 'https://www.youtube.com/@canal',
-      });
+      // Ni enlaces ni interruptor: el backend los rechaza para este rol
+      expect(cuentaEnviada(), {'last_name': 'Paz', 'phone': '312 000 0000'});
     });
 
     testWidgets('administrador: sin interruptor; un teléfono viejo sin cambiar no se valida ni se manda',
@@ -1155,6 +1149,7 @@ void main() {
       await abrir(tester,
           rol: 'admin', perfil: _perfil(disciplina: '', cuenta: const ContactoCuenta(telefono: '123')));
       expect(find.byType(Switch), findsNothing);
+      expect(find.text(TextosPerfil.contactoYRedes), findsNothing);
 
       await guardar(tester);
       expect(cuentaEnviada().containsKey('phone'), isFalse);

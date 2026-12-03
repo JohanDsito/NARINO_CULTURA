@@ -29,6 +29,13 @@ cloudinary==1.41.0
 django-cloudinary-storage==0.3.0
 Pillow==11.3.0
 
+# Prueba piloto en la plataforma (#515): el PDF del participante, el .xlsx de resultados y el QR de ingreso
+fpdf2==2.9.0
+fonttools==4.69.1
+openpyxl==3.1.5
+et-xmlfile==2.0.0
+segno==1.6.6
+
 # Seguridad, configuración y utilidades
 argon2-cffi==23.1.0
 python-decouple==3.8

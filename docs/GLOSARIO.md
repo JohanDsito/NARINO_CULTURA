@@ -85,7 +85,7 @@ Tipos de aviso nuevos: `AUCTION_PAYMENT_REMINDER` «Recordatorio de pago», `AUC
 
 ## Textos del perfil y el contacto
 
-El perfil de todos los roles (#512): el menú de la cuenta en la web, «Contacto y redes» en «Mi perfil» (web) y en
+El perfil de todos los roles (#512): el menú de la cuenta en la web, «Contacto y redes» (solo del gestor cultural y del artista, #518) en «Mi perfil» (web) y en
 «Editar perfil» (app), los enlaces y el contacto del perfil musical, y el organizador de un evento. La web los compara
 con `src/constants/textos-perfil.ts` y la app con `Glosario`. Los enlaces aceptan la dirección completa o `@usuario` (en
 Instagram, Facebook, TikTok y YouTube) y se guardan con `https://`; no pasan de `enlace` caracteres (tabla de límites).
@@ -97,7 +97,6 @@ Instagram, Facebook, TikTok y YouTube) y se guardan con `https://`; no pasan de 
 - `telefonoOpcional`: «Teléfono (opcional)»
 - `mostrarContactoPublico`: «Mostrar mi contacto y mis enlaces en público»
 - `ayudaContactoPublico`: «Encendido, se ven junto a los eventos que organizas, con tu teléfono si lo diste. Apagado, nadie los ve.»
-- `ayudaContactoPrivado`: «Se guardan en tu cuenta y no se publican en ninguna página.»
 - `revisaElEnlace`: «Revisa el enlace»
 - `contactoGuardado`: «Contacto y redes guardados.»
 - `perfilMusical`: «Perfil musical»

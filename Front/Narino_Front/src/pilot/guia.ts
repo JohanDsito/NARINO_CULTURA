@@ -1,9 +1,10 @@
 /**
- * Prueba piloto guiada (V-0025): el participante sigue las tareas en su propia sesión y la plataforma mide los
- * tiempos, las ayudas, los errores y el resultado. La consola solo los muestra; el observador agrega las notas y los
- * incidentes, que viven en su navegador hasta que envía la fila a la hoja de Google.
+ * Prueba piloto guiada (V-0025, #515): el participante firma el consentimiento, sigue las tareas en su propia sesión y
+ * responde el cuestionario; la plataforma mide los tiempos, las ayudas, los errores y el resultado. La consola los
+ * muestra en vivo, guarda las notas y los incidentes del observador y descarga el PDF y los resultados.
  */
-import { TAREAS, paraLaHoja, sesionNueva, type Cliente, type IdTarea, type Incidente, type Perfil, type Resultado, type Sesion } from './sesion'
+import type { ClaveMinutos } from './cuestionario'
+import type { Cliente, IdTarea, Incidente, Perfil, Resultado } from './sesion'
 
 export type EstadoTarea = 'pendiente' | 'en_curso' | 'terminada' | 'no_pudo'
 
@@ -24,6 +25,8 @@ export interface TareaGuiada {
   errors: number
   searched: boolean
   detail: string
+  /** La nota del observador: solo en la consola. */
+  note?: string
 }
 
 /** La prueba como la ve el participante con su código de ingreso. */
@@ -35,19 +38,56 @@ export interface SesionParticipante {
   started_at: string | null
   finished_at: string | null
   current: IdTarea | null
+  /** Firmó el consentimiento: sin él no empieza la T1. */
+  consented: boolean
+  /** Respondió el cuestionario del final. */
+  answered: boolean
   max_helps: number
   /** Hora del servidor al responder: el tiempo en curso se mide con ella, no con el reloj de este equipo. */
   now: string
   tasks: TareaGuiada[]
 }
 
+/** Lo que respondió el participante, como lo ve la consola. La firma nunca viene: solo si la hay. */
+export interface RespuestaGuiada {
+  consented_at: string | null
+  full_name: string
+  document: string
+  has_signature: boolean
+  personal_data_erased: boolean
+  name_in_document: boolean | null
+  photos: string
+  answered_at: string | null
+  municipality: string
+  app_usage: string
+  minutes: Record<ClaveMinutos, number | null>
+  sus: (number | null)[]
+  sus_score: number | null
+  sus_interpretation: string
+  useful: string
+  useful_why: string
+  would_use: string
+  would_use_why: string
+  most_useful: string
+  hardest: string
+  comments: string
+}
+
 /** Una sesión guiada vista desde la consola de administración. */
 export interface SesionGuiada extends SesionParticipante {
   id: string
   join_code: string
+  link_token: string
+  link_used: boolean
+  /** Quien creó la sesión, con su nombre completo. */
   observer: string
   participant_email: string | null
   created_at: string
+  incidents: Incidente[]
+  response: RespuestaGuiada | null
+  /** Solo en el detalle: el enlace de un solo uso y su QR (imagen SVG como data URI). */
+  link_url?: string
+  qr_data_uri?: string
 }
 
 /** La tarea que sigue (o la que está en curso); null si ya terminó todas. */
@@ -64,11 +104,12 @@ export const NOMBRE_ESTADO: Record<EstadoTarea, string> = {
 
 /** Cómo va la sesión, en pocas palabras, para la lista de la consola. */
 export function resumen(s: SesionParticipante): string {
-  if (s.finished_at) return 'Terminó la prueba'
+  if (s.finished_at) return s.answered ? 'Terminó la prueba y el cuestionario' : 'Terminó las tareas; falta el cuestionario'
+  if (!s.consented) return 'Esperando el consentimiento'
   const actual = tareaActual(s)
   if (actual?.status === 'en_curso') return `Haciendo ${actual.id}`
   if (s.tasks.some((t) => t.started_at)) return `Va a empezar ${s.current}`
-  return s.linked ? 'Entró con su cuenta; aún no empieza' : 'Esperando al participante'
+  return 'Firmó el consentimiento; aún no empieza'
 }
 
 /**
@@ -84,81 +125,4 @@ export function segundosDeTarea(t: TareaGuiada, s: Pick<SesionParticipante, 'now
 export function segundosDesde(inicio: string, s: Pick<SesionParticipante, 'now'>, recibida: number, ahora: number): number {
   const horaServidor = Date.parse(s.now) + (ahora - recibida)
   return Math.max(0, Math.round((horaServidor - Date.parse(inicio)) / 1000))
-}
-
-/** Lo que falta para poder enviar la sesión a la hoja. */
-export function faltaParaEnviar(s: SesionParticipante): string[] {
-  const pendientes = s.tasks.filter((t) => !t.result).map((t) => t.id)
-  return pendientes.length ? [`El participante aún no termina: ${pendientes.join(', ')}.`] : []
-}
-
-/** Notas por tarea e incidentes que agrega el observador. */
-export interface Anotaciones {
-  notas: Partial<Record<IdTarea, string>>
-  incidentes: Incidente[]
-}
-
-const sinAnotaciones = (): Anotaciones => ({ notas: {}, incidentes: [] })
-const clave = (id: string) => `piloto.anotaciones.${id}`
-
-export function leerAnotaciones(id: string): Anotaciones {
-  try {
-    const guardadas = localStorage.getItem(clave(id))
-    return guardadas ? { ...sinAnotaciones(), ...(JSON.parse(guardadas) as Partial<Anotaciones>) } : sinAnotaciones()
-  } catch {
-    // Algo dañado o un navegador sin almacenamiento: se empieza sin notas
-    return sinAnotaciones()
-  }
-}
-
-export function guardarAnotaciones(id: string, anotaciones: Anotaciones) {
-  try {
-    localStorage.setItem(clave(id), JSON.stringify(anotaciones))
-  } catch {
-    // Sin almacenamiento las notas quedan solo en la pantalla hasta enviarlas
-  }
-}
-
-export function borrarAnotaciones(id: string) {
-  try {
-    localStorage.removeItem(clave(id))
-  } catch {
-    // Nada que borrar
-  }
-}
-
-/**
- * La fila para la hoja «Monitoreo», con el mismo formato de siempre (el Apps Script no cambia): los tiempos, las
- * ayudas, los errores y el resultado salen del backend; las notas y los incidentes, del observador.
- */
-export function filaDeLaGuia(s: SesionGuiada, anotaciones: Anotaciones) {
-  const base = sesionNueva(s.profile)
-  const tareas = { ...base.tareas }
-  for (const def of TAREAS) {
-    const t = s.tasks.find((x) => x.id === def.id)
-    tareas[def.id] = t
-      ? {
-          aplica: true,
-          // Un cronómetro de 0 a los segundos del backend: la hoja recibe exactamente esos segundos
-          inicio: t.seconds === null ? null : 0,
-          fin: t.seconds === null ? null : t.seconds * 1000,
-          resultado: t.result,
-          errores: t.errors,
-          ayudas: t.helps,
-          nota: anotaciones.notas[def.id] ?? '',
-        }
-      : { ...tareas[def.id], aplica: false }
-  }
-  const sesion: Sesion = {
-    ...base,
-    codigo: s.code,
-    observador: s.observer,
-    correo: s.participant_email ?? '',
-    cliente: s.client,
-    inicio: s.started_at,
-    tareas,
-    incidentes: anotaciones.incidentes,
-  }
-  const evidencia = Object.fromEntries(s.tasks.map((t) => [t.id, { ok: t.status === 'terminada', detail: t.detail }]))
-  return paraLaHoja(sesion, evidencia, s.finished_at)
 }

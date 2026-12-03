@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
 
 import { pilotAction, type AccionPiloto } from '@/api/pilot.api'
 import { Button } from '@/components/ui/button'
@@ -12,9 +13,10 @@ import { usePilotStore } from '@/store/pilotStore'
 import { getServerDetail } from '@/utils/apiError'
 
 /**
- * La franja de la prueba piloto guiada, abajo en todas las páginas mientras el navegador está en el modo piloto: la
- * tarea que sigue con su instrucción, el tiempo y los botones del participante. La plataforma detecta sola cuándo
- * termina cada tarea. Es la misma franja de la app.
+ * La franja de la prueba piloto guiada, abajo en todas las páginas mientras el navegador está en el modo piloto. Primero
+ * lleva al consentimiento; luego muestra la tarea que sigue con su instrucción, el tiempo y los botones del
+ * participante (la plataforma detecta sola cuándo termina cada tarea), y al final lleva al cuestionario. Es la misma
+ * franja de la app.
  */
 export function PilotBanner() {
   const { codigo, sesion, recibida } = usePilotSession()
@@ -72,9 +74,18 @@ function Franja({ codigo, sesion, recibida }: { codigo: string; sesion: SesionPa
       {/* A la derecha queda espacio para el botón del asistente */}
       <div className="mx-auto flex max-w-5xl flex-col gap-2 py-3 pl-4 pr-20 md:pr-28">
         <p className="text-xs font-medium text-text-secondary">
-          {tarea ? `Prueba piloto · Tarea ${numero} de ${total}` : `Prueba piloto ${sesion.code}`}
+          {tarea && sesion.consented ? `Prueba piloto · Tarea ${numero} de ${total}` : `Prueba piloto ${sesion.code}`}
         </p>
-        {tarea ? (
+        {!sesion.consented ? (
+          <>
+            <p className="text-sm text-text-primary">Antes de empezar, lea y firme el consentimiento informado.</p>
+            <div>
+              <Button asChild size="sm">
+                <Link to="/piloto/consentimiento">Leer y firmar</Link>
+              </Button>
+            </div>
+          </>
+        ) : tarea ? (
           <Tarea
             key={tarea.id}
             tarea={tarea}
@@ -83,9 +94,18 @@ function Franja({ codigo, sesion, recibida }: { codigo: string; sesion: SesionPa
             ocupado={boton.isPending}
             accion={(a) => boton.mutate(a)}
           />
+        ) : !sesion.answered ? (
+          <>
+            <p className="text-sm text-text-primary">Terminaste las tareas. Ahora responde el cuestionario: son unos minutos.</p>
+            <div>
+              <Button asChild size="sm">
+                <Link to="/piloto/cuestionario">Responder el cuestionario</Link>
+              </Button>
+            </div>
+          </>
         ) : (
           <>
-            <p className="text-sm text-text-primary">Terminaste la prueba. ¡Gracias! Ahora responde el cuestionario que te indiquen.</p>
+            <p className="text-sm text-text-primary">Terminaste la prueba. ¡Gracias por participar!</p>
             <div>
               <Button type="button" variant="outline" size="sm" onClick={salir}>
                 Salir del modo piloto

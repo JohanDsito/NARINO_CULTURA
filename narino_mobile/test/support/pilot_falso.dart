@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:narino_cultura/features/pilot/data/pilot_service.dart';
+import 'package:narino_cultura/features/pilot/domain/pilot_questionnaire.dart';
 import 'package:narino_cultura/features/pilot/domain/pilot_session.dart';
 
 /// Una prueba guiada en JSON, como la manda el backend: [estados] por tarea (por defecto todas pendientes).
@@ -8,13 +9,19 @@ Map<String, dynamic> sesionPilotoJson({
   Map<String, String> estados = const {},
   bool enlazada = false,
   bool terminada = false,
+  bool consentida = true,
+  bool respondida = false,
+  String perfil = 'Creador',
   String ahora = '2026-12-02T15:00:00Z',
   String? inicio,
   int ayudas = 0,
 }) =>
     {
       'code': 'P01',
+      'profile': perfil,
       'linked': enlazada,
+      'consented': consentida,
+      'answered': respondida,
       'current': actual,
       'finished_at': terminada ? ahora : null,
       'max_helps': 2,
@@ -32,6 +39,46 @@ Map<String, dynamic> sesionPilotoJson({
             'helps': id == actual ? ayudas : 0,
           },
       ],
+    };
+
+/// Los textos del consentimiento y del cuestionario, como los manda `GET pilot/questionnaire/`.
+Map<String, dynamic> cuestionarioPilotoJson() => {
+      'consent_text': 'Declaro que estudiantes de Ingeniería de Software…',
+      'questions': {
+        'autorizo': 'Leí el consentimiento y autorizo el tratamiento de mis datos personales',
+        'nombre': 'Nombre completo',
+        'documento': 'Número de documento',
+        'nombreEnDocumento': '¿Autoriza que su nombre y cargo aparezcan en el documento?',
+        'fotos': 'Fotos de la sesión',
+        'firma': 'Firma',
+        'sobreUsted': 'Sobre usted',
+        'municipio': 'Municipio donde vive',
+        'usoApps': '¿Cuánto usa aplicaciones en el celular?',
+        'formaDeTrabajar': 'Su forma de trabajar hoy',
+        'ayudaMinutos': 'En minutos. Deje vacío lo que no hace.',
+        'minObra': 'Minutos para publicar una obra',
+        'minEvento': 'Minutos para publicar un evento',
+        'minMusico': 'Minutos para encontrar un músico',
+        'minVenta': 'Minutos para vender una obra',
+        'sus': 'Cuestionario SUS',
+        'ayudaSus': '1 = totalmente en desacuerdo … 5 = totalmente de acuerdo.',
+        'utilidad': 'Utilidad de la plataforma',
+        'util': '¿La plataforma le sería útil?',
+        'utilPorque': '¿Por qué le sería útil o no?',
+        'usaria': '¿La usaría?',
+        'usariaPorque': '¿Por qué la usaría o no?',
+        'masUtil': '¿Qué fue lo más útil?',
+        'masDificil': '¿Qué fue lo más difícil?',
+        'comentarios': 'Comentarios y sugerencias',
+      },
+      'sus_items': [for (var n = 1; n <= 10; n++) 'Afirmación $n.'],
+      'photos': ['Autorizo fotos sin mi cara', 'No autorizo fotos'],
+      'app_usage': ['Poco', 'Medio', 'Mucho'],
+      'yes_maybe_no': ['Sí', 'Tal vez', 'No'],
+      'comparison': {
+        'Creador': ['minObra', 'minEvento', 'minMusico', 'minVenta'],
+        'Comprador': ['minMusico'],
+      },
     };
 
 /// [PilotService] en memoria: responde [siguiente] (o lanza [falla]) y anota cada llamada.
@@ -60,6 +107,29 @@ class PilotServiceFalso extends PilotService {
   @override
   Future<PilotSession> accion(String codigo, String accion) => _responder('$accion $codigo');
 
+  /// Lo último que se mandó con [enviar].
+  Map<String, dynamic>? enviado;
+
+  /// Si está puesta, [cuestionario] falla con ella.
+  DioException? fallaCuestionario;
+
+  @override
+  Future<({String codigo, PilotSession sesion})> canjear(String token) async =>
+      (codigo: 'ABC234', sesion: await _responder('canjear $token'));
+
+  @override
+  Future<PilotQuestionnaire> cuestionario() async {
+    llamadas.add('cuestionario');
+    if (fallaCuestionario != null) throw fallaCuestionario!;
+    return PilotQuestionnaire.fromJson(cuestionarioPilotoJson());
+  }
+
+  @override
+  Future<PilotSession> enviar(String codigo, String paso, Map<String, dynamic> datos) {
+    enviado = datos;
+    return _responder('$paso $codigo');
+  }
+
   @override
   void Function() escucharRechazos(void Function() alRechazo) {
     this.alRechazo = alRechazo;
@@ -68,15 +138,19 @@ class PilotServiceFalso extends PilotService {
   }
 }
 
-/// Un error HTTP del backend con su `detail`.
-DioException errorPiloto(int codigo, [String? detalle]) {
+/// Un error HTTP del backend con su `detail` (o con [datos], p. ej. los errores por campo de un 400).
+DioException errorPiloto(int codigo, [String? detalle, Object? datos]) {
   final opciones = RequestOptions(path: '/api/v1/pilot/X/');
   return DioException(
     requestOptions: opciones,
     response: Response(
       requestOptions: opciones,
       statusCode: codigo,
-      data: detalle == null ? null : {'detail': detalle},
+      data: datos ?? (detalle == null ? null : {'detail': detalle}),
     ),
   );
 }
+
+/// Un error sin respuesta del servidor: sin conexión.
+DioException sinConexionPiloto() =>
+    DioException(requestOptions: RequestOptions(path: '/api/v1/pilot/X/'), type: DioExceptionType.connectionError);

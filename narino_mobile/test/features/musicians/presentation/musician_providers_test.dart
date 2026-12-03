@@ -83,49 +83,6 @@ void main() {
       expect(estado().search, '');
       expect(repo.consultas.last['search'], isNull);
     });
-
-    test('toggleFollow es optimista y suma o resta seguidores', () async {
-      container.read(musicianListProvider);
-      await _esperar();
-
-      final f = lista().toggleFollow('a');
-      expect(estado().musicians.first.isFollowing, isTrue);
-      expect(estado().musicians.first.followersCount, 6);
-      await f;
-      expect(repo.seguidos, ['a']);
-
-      await lista().toggleFollow('b'); // dejaba de seguir; no baja de 0
-      expect(estado().musicians.last.isFollowing, isFalse);
-      expect(estado().musicians.last.followersCount, 0);
-    });
-
-    test('toggleFollow de un slug desconocido no hace nada', () async {
-      container.read(musicianListProvider);
-      await _esperar();
-      await lista().toggleFollow('zzz');
-      expect(repo.seguidos, isEmpty);
-    });
-
-    test('si falla el servidor revierte el cambio', () async {
-      container.read(musicianListProvider);
-      await _esperar();
-      repo.errorSeguir = 'falló';
-      await lista().toggleFollow('a');
-      expect(estado().musicians.first.isFollowing, isFalse);
-      expect(estado().musicians.first.followersCount, 5);
-    });
-
-    test('si falla y la lista cambió, no revienta con el slug ausente',
-        () async {
-      container.read(musicianListProvider);
-      await _esperar();
-      repo.errorSeguir = 'falló';
-      final f = lista().toggleFollow('a');
-      repo.musicos = [];
-      await lista().load();
-      await f;
-      expect(estado().musicians, isEmpty);
-    });
   });
 
   group('providers de detalle', () {
@@ -159,42 +116,59 @@ void main() {
   });
 
   group('SeguidosNotifier', () {
-    test('carga los slugs que sigue', () async {
-      repo.siguiendo = {'a'};
-      container.read(seguidosProvider);
-      await _esperar();
-      final s = container.read(seguidosProvider);
-      expect(s.sigue('a'), isTrue);
-      expect(s.inicial, {'a'});
+    SeguidosState seguidos() => container.read(seguidosProvider);
+    final a = cobdMusico(slug: 'a', followers: 5);
+    final b = cobdMusico(slug: 'b', isFollowing: true, followers: 1);
+
+    test('no pide nada al crearse: el estado sale de cada músico', () {
+      expect(seguidos().cambios, isEmpty);
+      expect((seguidos().sigue(a), seguidos().sigue(b)), (false, true));
+      expect(repo.seguidos, isEmpty);
     });
 
-    test('sin sesión o sin red queda vacío', () async {
-      repo.error = 'x';
-      container.read(seguidosProvider);
-      await _esperar();
-      expect(container.read(seguidosProvider).actual, isEmpty);
-    });
-
-    test('alternar sigue y deja de seguir, conservando lo inicial', () async {
-      repo.siguiendo = {'a'};
+    test('alternar es optimista y queda con lo que responde el servidor', () async {
       final n = container.read(seguidosProvider.notifier);
-      await _esperar();
+      final f = n.alternar(a);
+      expect(seguidos().sigue(a), isTrue);
+      expect(seguidos().delta(a), 1);
+      expect(await f, isTrue);
+      expect(seguidos().cambios, {'a': true});
 
-      expect(await n.alternar('b'), isTrue);
-      expect(container.read(seguidosProvider).actual, {'a', 'b'});
+      expect(await n.alternar(b), isTrue);
+      expect(seguidos().sigue(b), isFalse);
+      expect(seguidos().delta(b), -1);
+      expect(repo.seguidos, ['a', 'b']);
+    });
 
-      expect(await n.alternar('a'), isTrue);
-      expect(container.read(seguidosProvider).actual, {'b'});
-      expect(container.read(seguidosProvider).inicial, {'a'});
-      expect(repo.seguidos, ['b', 'a']);
+    test('si el servidor responde otra cosa, manda el servidor', () async {
+      // Ya lo seguía desde otro dispositivo: el músico en pantalla decía que no
+      repo.siguiendo = {'a'};
+      await container.read(seguidosProvider.notifier).alternar(a);
+      expect(seguidos().sigue(a), isFalse);
     });
 
     test('si falla vuelve al estado anterior y devuelve false', () async {
-      final n = container.read(seguidosProvider.notifier);
-      await _esperar();
       repo.errorSeguir = 'falló';
-      expect(await n.alternar('b'), isFalse);
-      expect(container.read(seguidosProvider).actual, isEmpty);
+      expect(await container.read(seguidosProvider.notifier).alternar(a), isFalse);
+      expect(seguidos().cambios, isEmpty);
+    });
+
+    test('olvidar deja que vuelva a mandar el servidor', () async {
+      final n = container.read(seguidosProvider.notifier);
+      await n.alternar(a);
+      n.olvidar();
+      expect(seguidos().cambios, isEmpty);
+      expect(seguidos().sigue(a), isFalse);
+    });
+
+    test('avisa cada cambio que guardó el servidor, no los que fallaron', () async {
+      var avisos = 0;
+      final n = SeguidosNotifier(repo, alCambiar: () => avisos++);
+      addTearDown(n.dispose);
+      await n.alternar(a);
+      repo.errorSeguir = 'falló';
+      await n.alternar(b);
+      expect(avisos, 1);
     });
   });
 }

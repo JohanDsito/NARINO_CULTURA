@@ -1,20 +1,24 @@
 import { useState } from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { toast } from 'sonner'
 
-import { getPilotSessions } from '@/api/pilot.api'
+import { downloadPilotResults, erasePilotPersonalData, getPilotSessions } from '@/api/pilot.api'
 import { PilotNewSessionForm } from '@/components/admin/pilot/pilot-new-session-form'
 import { PilotSessionDetail } from '@/components/admin/pilot/pilot-session-detail'
 import { AdminPageHeader } from '@/components/admin/admin-page-header'
+import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { resumen, type SesionGuiada } from '@/pilot/guia'
 import { getApiErrorMessage } from '@/utils/apiError'
 
 const CLAVE = ['admin', 'pilot', 'sessions'] as const
 
 /**
- * Consola de la prueba piloto guiada (Apéndice C, V-0025): el observador crea la sesión de cada participante y le
- * dicta el código de ingreso; el participante sigue las tareas en su propia sesión y la plataforma mide tiempos,
- * ayudas, errores y resultados, que aquí se ven en vivo. El observador agrega notas e incidentes y envía a la hoja.
+ * Consola de la prueba piloto guiada (Apéndice C, V-0025, #515): el observador crea la sesión de cada participante,
+ * que entra con el QR; firma el consentimiento, sigue las tareas en su propia sesión y responde el cuestionario. La
+ * plataforma mide tiempos, ayudas, errores y resultados, que aquí se ven en vivo, con las notas y los incidentes del
+ * observador. Al final salen el PDF de cada participante y el `.xlsx` de resultados, sin Google.
  */
 export default function AdminPilotPage() {
   const queryClient = useQueryClient()
@@ -26,6 +30,22 @@ export default function AdminPilotPage() {
     refetchInterval: 5_000,
   })
   const actual = sesiones?.find((s) => s.id === elegida)
+  const [borrarDatos, setBorrarDatos] = useState(false)
+
+  const resultados = useMutation({
+    mutationFn: downloadPilotResults,
+    onError: (e) => toast.error(getApiErrorMessage(e)),
+  })
+  const borrar = useMutation({
+    mutationFn: erasePilotPersonalData,
+    onSuccess: (n) => {
+      setBorrarDatos(false)
+      toast.success(n ? `Borramos los datos personales de ${n} participante(s).` : 'No había datos personales por borrar.')
+      void queryClient.invalidateQueries({ queryKey: CLAVE })
+    },
+    onError: (e) => toast.error(getApiErrorMessage(e)),
+  })
+  const recargar = () => void queryClient.invalidateQueries({ queryKey: CLAVE })
 
   const creada = (sesion: SesionGuiada) => {
     queryClient.setQueryData<SesionGuiada[]>(CLAVE, (antes) => [sesion, ...(antes ?? [])])
@@ -40,7 +60,30 @@ export default function AdminPilotPage() {
 
   return (
     <>
-      <AdminPageHeader title="Monitoreo del piloto" subtitle="Cada participante sigue las tareas en su sesión; la plataforma mide tiempos, ayudas y errores" />
+      <AdminPageHeader
+        title="Monitoreo del piloto"
+        subtitle="Cada participante sigue las tareas en su sesión; la plataforma mide tiempos, ayudas y errores"
+        actions={
+          <>
+            <Button type="button" variant="outline" size="sm" disabled={resultados.isPending} onClick={() => resultados.mutate()}>
+              {resultados.isPending ? 'Preparando…' : 'Descargar resultados (.xlsx)'}
+            </Button>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setBorrarDatos(true)}>
+              Borrar datos personales del piloto
+            </Button>
+          </>
+        }
+      />
+      <ConfirmDialog
+        open={borrarDatos}
+        title="Borrar datos personales del piloto"
+        description="Se borran el nombre, el documento y la firma de todos los participantes. Las cifras por código (P01…) se quedan. Hazlo al terminar el estudio: no se puede deshacer."
+        confirmLabel="Borrar"
+        tone="danger"
+        isPending={borrar.isPending}
+        onConfirm={() => borrar.mutate()}
+        onCancel={() => setBorrarDatos(false)}
+      />
       <div className="flex flex-col gap-5">
         <PilotNewSessionForm onCreada={creada} />
 
@@ -80,7 +123,7 @@ export default function AdminPilotPage() {
           </CardContent>
         </Card>
 
-        {actual && <PilotSessionDetail key={actual.id} sesion={actual} recibida={dataUpdatedAt} onBorrada={borrada} />}
+        {actual && <PilotSessionDetail key={actual.id} sesion={actual} recibida={dataUpdatedAt} onCambio={recargar} onBorrada={borrada} />}
       </div>
     </>
   )

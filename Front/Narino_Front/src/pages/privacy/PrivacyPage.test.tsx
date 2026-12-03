@@ -5,7 +5,7 @@ import { MemoryRouter, RouterProvider, createMemoryRouter } from 'react-router-d
 import { router } from '@/router'
 import { useAuthStore } from '@/store/authStore'
 import PrivacyPage from '@/pages/privacy/PrivacyPage'
-import { PRIVACY_EMAIL } from '@/pages/privacy/privacy-policy-content'
+import { PRIVACY_EMAIL, PRIVACY_HIGHLIGHTS, PRIVACY_SECTIONS } from '@/pages/privacy/privacy-policy-content'
 
 // Solo se aísla el marco de la aplicación (barra, pie): la página y la tabla de rutas son las reales.
 vi.mock('@/components/layout/app-layout', async () => {
@@ -66,11 +66,21 @@ describe('PrivacyPage', () => {
     expect(texto).toHaveTextContent('no lo tienen')
   })
 
-  it('muestra la versión 1.5 y su fecha', () => {
+  it('#520: no expone detalles técnicos de la configuración (algoritmos, framework, protocolos ni cifras de límites)', () => {
+    const texto = JSON.stringify([PRIVACY_HIGHLIGHTS, PRIVACY_SECTIONS])
+    for (const termino of ['JWT', 'HS256', 'Argon2', 'ORM', 'Django', 'SMTP', 'HTTPS', 'TLS', 'SQL']) {
+      expect(texto, termino).not.toMatch(new RegExp(`\\b${termino}\\b`))
+    }
+    expect(texto).not.toMatch(/intentos por (minuto|hora)|solicitudes por hora|el acceso dura/)
+    renderPage()
+    expect(screen.getByText(/^Tu contraseña se guarda protegida de forma irreversible/)).toBeInTheDocument()
+  })
+
+  it('muestra la versión 1.6 y su fecha', () => {
     renderPage()
 
-    expect(screen.getByText(/Versión 1\.5 · 3 de diciembre de 2026/)).toBeInTheDocument()
-    expect(screen.queryByText(/Versión 1\.[1234]/)).not.toBeInTheDocument()
+    expect(screen.getByText(/Versión 1\.6 · 3 de diciembre de 2026/)).toBeInTheDocument()
+    expect(screen.queryByText(/Versión 1\.[12345]/)).not.toBeInTheDocument()
   })
 
   it('#512: dice qué contacto y qué redes se muestran en público, dónde y cuándo', () => {
@@ -79,8 +89,12 @@ describe('PrivacyPage', () => {
     const redes = screen.getByText(/^Contacto y redes \(opcional\)/)
     expect(redes).toHaveTextContent('apagado por defecto')
     expect(redes).toHaveTextContent('junto a los eventos que organizas')
-    expect(redes).toHaveTextContent('no se publican en ninguna página')
-    expect(screen.getByText(/^Teléfono \(opcional\)/)).toHaveTextContent('Mostrar mi contacto y mis enlaces en público')
+    // #518: solo los agregan quienes los publican
+    expect(redes).toHaveTextContent('Solo los agregan el gestor cultural y el artista')
+    expect(redes).toHaveTextContent('si tu cuenta pasa a uno de esos roles, se borran')
+    const telefono = screen.getByText(/^Teléfono \(opcional\)/)
+    expect(telefono).toHaveTextContent('Mostrar mi contacto y mis enlaces en público')
+    expect(telefono).toHaveTextContent('si eres comprador o administrador, no se muestra en público')
   })
 
   it('explica los datos de pago de los artistas: para qué, quién los ve, cuánto se conservan y qué se borra', () => {
@@ -165,7 +179,7 @@ describe('PrivacyPage', () => {
     expect(screen.getByText(/Proveedor de correo \(Resend/)).toBeInTheDocument()
     expect(screen.getByText(/Pasarela de pagos \(Wompi\)/)).toBeInTheDocument()
     expect(screen.getByText(/Mapa de eventos en la app \(OpenStreetMap\)/)).toHaveTextContent('dirección IP')
-    expect(screen.getByText(/los videos de músicos se muestran incrustados desde YouTube/)).toHaveTextContent('youtube-nocookie.com')
+    expect(screen.getByText(/los videos de músicos se muestran incrustados desde YouTube/)).toHaveTextContent('en su modo de privacidad mejorada')
     expect(screen.getByText(/Tipografía de la app \(Google Fonts\)/)).toHaveTextContent('dirección IP')
     expect(screen.getByText(/Almacenamiento de archivos \(Cloudinary\)/)).toHaveTextContent('afiches de eventos')
     expect(screen.getByText(/El contenido enviado se procesa bajo las condiciones del proveedor de IA/)).toHaveTextContent('capa gratuita de Gemini API')

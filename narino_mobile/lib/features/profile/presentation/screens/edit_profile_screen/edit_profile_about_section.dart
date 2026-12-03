@@ -5,7 +5,8 @@ import 'edit_profile_section.dart';
 import '../../../../../core/constants/limites.dart';
 import '../../../../../core/utils/limite_sin_recortar.dart';
 
-/// "Sobre ti": nombre y, para artistas, municipio y biografía; los demás roles, nombre y apellido (#512).
+/// "Sobre ti": nombre y, para artistas, municipio y biografía; los demás roles, nombre y apellido (#512), y el
+/// comprador y el administrador, también su teléfono (#518).
 class EditProfileAboutSection extends StatelessWidget {
   const EditProfileAboutSection({
     super.key,
@@ -15,6 +16,7 @@ class EditProfileAboutSection extends StatelessWidget {
     required this.esArtista,
     required this.onNombreChanged,
     this.apellido,
+    this.extra = const [],
   });
 
   final TextEditingController nombre;
@@ -27,6 +29,9 @@ class EditProfileAboutSection extends StatelessWidget {
 
   /// Para refrescar la vista previa de la cabecera.
   final VoidCallback onNombreChanged;
+
+  /// Lo que va al final: el teléfono del comprador y del administrador (#518).
+  final List<Widget> extra;
 
   @override
   Widget build(BuildContext context) {
@@ -90,6 +95,7 @@ class EditProfileAboutSection extends StatelessWidget {
             ),
           ),
         ],
+        ...extra,
       ],
     );
   }

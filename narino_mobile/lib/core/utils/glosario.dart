@@ -142,7 +142,6 @@ abstract final class TextosPerfil {
   static const mostrarContactoPublico = 'Mostrar mi contacto y mis enlaces en público';
   static const ayudaContactoPublico =
       'Encendido, se ven junto a los eventos que organizas, con tu teléfono si lo diste. Apagado, nadie los ve.';
-  static const ayudaContactoPrivado = 'Se guardan en tu cuenta y no se publican en ninguna página.';
   static const revisaElEnlace = 'Revisa el enlace';
   static const contactoGuardado = 'Contacto y redes guardados.';
   static const perfilMusical = 'Perfil musical';
@@ -162,7 +161,6 @@ abstract final class TextosPerfil {
     'telefonoOpcional': telefonoOpcional,
     'mostrarContactoPublico': mostrarContactoPublico,
     'ayudaContactoPublico': ayudaContactoPublico,
-    'ayudaContactoPrivado': ayudaContactoPrivado,
     'revisaElEnlace': revisaElEnlace,
     'contactoGuardado': contactoGuardado,
     'perfilMusical': perfilMusical,

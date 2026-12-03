@@ -225,6 +225,42 @@ void main() {
       expect(await c.read(unreadNotificationsCountProvider.future), 5);
     });
 
+    test('V-0032: al marcar como leída, el contador se vuelve a pedir cuando el servidor ya la guardó', () async {
+      // El servidor: 1 sin leer hasta que confirma la lectura
+      var sinLeer = 1;
+      final confirma = Completer<void>();
+      when(() => service.list()).thenAnswer((_) async => [_n('1')]);
+      when(() => service.unreadCount()).thenAnswer((_) async => sinLeer);
+      when(() => service.markRead('1')).thenAnswer((_) async {
+        await confirma.future;
+        sinLeer = 0;
+      });
+      final c = build();
+      final n = await loaded(c);
+      c.listen(unreadNotificationsCountProvider, (_, __) {});
+      expect(await c.read(unreadNotificationsCountProvider.future), 1);
+
+      final marcar = n.markRead('1');
+      // El cambio optimista vuelve a pedir el contador antes de que el servidor confirme: todavía dice 1
+      expect(await c.read(unreadNotificationsCountProvider.future), 1);
+      confirma.complete();
+      await marcar;
+      expect(await c.read(unreadNotificationsCountProvider.future), 0);
+    });
+
+    test('V-0032: «marcar todas» también vuelve a pedir el contador al confirmar', () async {
+      var sinLeer = 2;
+      when(() => service.list()).thenAnswer((_) async => [_n('1'), _n('2')]);
+      when(() => service.unreadCount()).thenAnswer((_) async => sinLeer);
+      when(() => service.readAll()).thenAnswer((_) async => sinLeer = 0);
+      final c = build();
+      final n = await loaded(c);
+      c.listen(unreadNotificationsCountProvider, (_, __) {});
+      expect(await c.read(unreadNotificationsCountProvider.future), 2);
+      await n.readAll();
+      expect(await c.read(unreadNotificationsCountProvider.future), 0);
+    });
+
     test('devuelve 0 si el servidor falla', () async {
       when(() => service.list()).thenAnswer((_) async => []);
       when(() => service.unreadCount()).thenThrow(StateError('x'));

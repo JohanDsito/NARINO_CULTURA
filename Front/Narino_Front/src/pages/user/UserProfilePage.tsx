@@ -17,6 +17,7 @@ import { ROLE_LABELS } from '@/constants/labels'
 import { LARGO } from '@/constants/limites'
 import { TEXTOS_PERFIL } from '@/constants/textos-perfil'
 import { useAuthStore } from '@/store/authStore'
+import { publicaContacto } from '@/types/auth'
 import { getApiErrorMessage } from '@/utils/apiError'
 import { PHONE_MESSAGE, isValidPhone } from '@/utils/phone'
 
@@ -144,7 +145,7 @@ export default function UserProfilePage() {
             </Button>
           </form>
 
-          <ContactSection user={user} />
+          {publicaContacto(user.role) && <ContactSection user={user} />}
 
           <ChangePasswordSection />
 

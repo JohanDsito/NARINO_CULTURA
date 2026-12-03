@@ -20,6 +20,7 @@ import 'artist_links_wrap.dart';
 import 'artist_profile_app_bar.dart';
 import 'artist_stat.dart';
 import 'follow_artist_button.dart';
+import '../../../../musicians/presentation/providers/musician_provider.dart';
 
 /// Perfil público de un artista: datos, seguir, redes y sus obras.
 class ArtistProfileView extends ConsumerStatefulWidget {
@@ -55,6 +56,11 @@ class _ArtistProfileViewState extends ConsumerState<ArtistProfileView> {
       await ref.read(profileRepositoryProvider).followArtist(widget.profile.id);
       ref.invalidate(myFollowingProvider);
       ref.invalidate(artistProfileProvider(widget.profile.id));
+      // También cambió su perfil de músico, si lo tiene (V-0032): las pantallas de músicos lo vuelven a pedir
+      ref.read(seguidosProvider.notifier).olvidar();
+      ref
+        ..invalidate(musicianListProvider)
+        ..invalidate(musicianDetailProvider);
     } catch (_) {
       if (mounted) {
         setState(() => _override = null);

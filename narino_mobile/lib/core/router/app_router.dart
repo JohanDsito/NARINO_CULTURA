@@ -51,6 +51,9 @@ import '../../features/musicians/presentation/screens/musician_detail_screen.dar
 import '../../features/musicians/presentation/screens/publish_musical_work_screen.dart';
 import '../../features/music_discovery/presentation/screens/music_discovery_screen.dart';
 import '../../features/notifications/presentation/screens/notifications_screen.dart';
+import '../../features/pilot/presentation/screens/pilot_consent_screen.dart';
+import '../../features/pilot/presentation/screens/pilot_link_screen.dart';
+import '../../features/pilot/presentation/screens/pilot_questionnaire_screen.dart';
 import 'main_shell.dart';
 import 'rutas_abiertas.dart';
 
@@ -83,7 +86,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     refreshListenable: SessionExpiry.notifier,
     redirect: (context, state) async {
       try {
-        if (kRutasAbiertas.contains(state.matchedLocation)) return null;
+        if (esRutaAbierta(state.matchedLocation)) return null;
         final isAuth = await StorageUtils.hasToken();
         final isPublic = kPublicRoutes.contains(state.matchedLocation);
 
@@ -153,6 +156,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/payment/pending/:orderId',
         redirect: (_, state) =>
             '/marketplace/checkout?orderId=${state.pathParameters['orderId']}&esperando=1',
+      ),
+      // La prueba piloto (#515): el consentimiento, el cuestionario y el enlace del QR del observador (App Link a la web)
+      GoRoute(path: '/piloto/consentimiento', builder: (_, __) => const PilotConsentScreen()),
+      GoRoute(path: '/piloto/cuestionario', builder: (_, __) => const PilotQuestionnaireScreen()),
+      GoRoute(
+        path: '/piloto/:token',
+        builder: (_, state) => PilotLinkScreen(token: state.pathParameters['token']!),
       ),
       GoRoute(
         path: '/verify-email-pending',

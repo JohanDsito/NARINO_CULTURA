@@ -13,7 +13,7 @@ import '../../../domain/agrupaciones.dart';
 
 /// Seguidores con el ajuste optimista de [seguidosProvider].
 int seguidoresVisibles(MusicianModel m, SeguidosState s) =>
-    (m.followersCount + s.delta(m.slug, servidorDiceQueSigue: m.isFollowing))
+    (m.followersCount + s.delta(m))
         .clamp(0, 1 << 30);
 
 /// Tarjeta de músico para listas (directorio y descubrimiento).

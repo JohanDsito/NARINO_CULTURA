@@ -53,6 +53,33 @@ void main() {
     ]);
   });
 
+  test('canjea el token con un POST y devuelve el código de ingreso con la prueba', () async {
+    adaptador.cuerpo = {...sesionPilotoJson(), 'join_code': 'ABC234'};
+    final r = await servicio.canjear('tok/1');
+    expect('${adaptador.peticiones.single.method} ${adaptador.peticiones.single.path}', 'POST /api/v1/pilot/link/tok%2F1/');
+    expect((r.codigo, r.sesion.codigo), ('ABC234', 'P01'));
+  });
+
+  test('una respuesta sin código de ingreso da un código vacío', () async {
+    expect((await servicio.canjear('t')).codigo, '');
+  });
+
+  test('pide los textos del cuestionario', () async {
+    adaptador.cuerpo = cuestionarioPilotoJson();
+    final q = await servicio.cuestionario();
+    expect('${adaptador.peticiones.single.method} ${adaptador.peticiones.single.path}', 'GET /api/v1/pilot/questionnaire/');
+    expect(q.itemsSus, hasLength(10));
+  });
+
+  test('el consentimiento y las respuestas van a su paso con los datos', () async {
+    await servicio.enviar('ABC234', 'consent', {'nombre': 'Ana'});
+    await servicio.enviar('ABC234', 'answers', {'municipio': 'Pasto'});
+    expect([for (final p in adaptador.peticiones) '${p.method} ${p.path} ${p.data}'], [
+      'POST /api/v1/pilot/ABC234/consent/ {nombre: Ana}',
+      'POST /api/v1/pilot/ABC234/answers/ {municipio: Pasto}',
+    ]);
+  });
+
   test('un código raro no se sale de la ruta', () async {
     await servicio.ver('A/B?C');
     expect(adaptador.peticiones.single.path, '/api/v1/pilot/A%2FB%3FC/');

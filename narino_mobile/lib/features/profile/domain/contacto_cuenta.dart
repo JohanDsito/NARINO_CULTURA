@@ -1,5 +1,5 @@
-/// Contacto y redes de la cuenta de cualquier rol (#512), como los manda `users/me`. Solo el gestor cultural y el
-/// artista pueden publicarlos (con [publico] encendido); los de quien compra y del administrador nunca se publican.
+/// Contacto y redes de la cuenta (#512), como los manda `users/me`. Solo el gestor cultural y el artista los tienen y
+/// los publican (con [publico] encendido); el comprador y el administrador solo tienen el teléfono (#518).
 class ContactoCuenta {
   const ContactoCuenta({
     this.apellido = '',

@@ -5,6 +5,52 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+## [1.12.0] — 2026-12-03
+
+La prueba piloto completa dentro de la plataforma: el QR de un solo uso, el consentimiento con la firma en la pantalla,
+las tareas, el cuestionario, el PDF de cada participante y los resultados en .xlsx, sin Google Form ni hoja de Google.
+También trae el contacto y las redes solo para quien los publica, la política de privacidad 1.6 sin detalles técnicos
+y el estado de los botones al día en todas las pantallas. Es versión menor: agrega modelos, campos y endpoints sin
+romper la API; `PATCH /users/me/` ahora rechaza los enlaces del comprador y del administrador, que esta versión de la
+web y de la app ya no manda. Tres migraciones: `pilot.0002` agrega el enlace de un solo uso, las notas, los
+incidentes y las respuestas del piloto; `users.0008` borra los enlaces del comprador y del administrador; y
+`musicians.0004` completa los seguimientos a medias entre el perfil de artista y el de músico. Dependencias nuevas del
+backend: `fpdf2`, `openpyxl` y `segno`.
+
+### Nuevo
+
+- **La prueba piloto dentro de la plataforma (#515).**
+  - La consola «Monitoreo del piloto» crea la sesión solo con el perfil y el cliente: el código del participante (P01, P02…) y el observador salen solos.
+  - Cada sesión muestra un QR y un enlace de un solo uso, que vence a las 12 horas, con «Copiar enlace». El código de 6 letras queda de respaldo en «¿No funciona el QR?».
+  - En la app, el QR abre la app (App Link en `/piloto/`); sin la app, abre la web.
+  - El participante firma el consentimiento informado en la pantalla, con el dedo o el mouse, antes de la T1. Al terminar las tareas responde el cuestionario: sobre usted, su forma de trabajar hoy (solo lo de su perfil), el SUS y la utilidad. El puntaje SUS lo calcula el servidor.
+  - Las notas por tarea y los incidentes del observador quedan en la plataforma.
+  - «Descargar el PDF» de cada participante, con la firma, y «Descargar resultados (.xlsx)» sobre la plantilla `Resultados_piloto.xlsx`, solo con códigos. Lo que escribe el participante va como texto en el .xlsx.
+  - «Borrar datos personales del piloto» borra el nombre, el documento y la firma al terminar el estudio.
+  - `importar_respuestas_piloto` carga por código las respuestas que ya estaban en la hoja de Google. Sale el Apps Script.
+  - El protocolo y el formato `.docx` y la guía del piloto, al día.
+
+### Cambia
+
+- **Contacto y redes solo para quien los publica (#518).** El comprador y el administrador ya no ven el sitio web, Instagram, Facebook, TikTok, YouTube ni el interruptor «Mostrar mi contacto y mis enlaces en público», porque nunca se publican (Ley 1581, principio de finalidad).
+  - Conservan el nombre, el apellido, el teléfono y la foto. En la app, su teléfono queda en «Sobre ti».
+  - El gestor cultural y el artista siguen igual.
+  - `PATCH /users/me/` responde 400 si esos roles mandan un enlace con valor o el interruptor encendido. Lo vacío se acepta.
+  - Una migración de datos borra los enlaces y apaga el interruptor de las cuentas de comprador y administrador. Pasar una cuenta a uno de esos roles también los borra.
+  - La política de privacidad pasa a la versión 1.6.
+- **La política de privacidad, sin detalles técnicos de la configuración (#520).** «Medidas de Seguridad» lo dice en lenguaje llano: la contraseña protegida, la información cifrada, la sesión que vence, el acceso por rol, el límite de intentos y los datos de pago ocultos en parte. Ya no nombra algoritmos, duraciones, el framework ni cifras de límites, que no le dicen nada a quien la lee y le ahorran trabajo a un atacante. Los proveedores siguen nombrados (Ley 1581), sin detalles técnicos. Va dentro de la versión 1.6. Una prueba en la web y otra en la app fallan si vuelven esos términos.
+
+### Correcciones
+
+- **Seguir a alguien queda al día en todas las pantallas (#522).**
+  - En la app, «Seguir» / «Siguiendo» sale de lo que trae cada músico del servidor, con lo que la persona cambió en la sesión encima. Antes dependía de una lista que se pedía una sola vez y, si fallaba o llegaba antes de iniciar sesión, mostraba «Seguir» a todos.
+  - Seguir en el detalle y volver a la lista ya dice «Siguiendo», sin recargar.
+  - El perfil de artista y el de músico de una persona se siguen juntos: seguir o dejar de seguir uno hace lo mismo con el otro, en el servidor y con los dos contadores. Una migración de datos completa los que estaban a medias.
+  - `artists/{slug}/follow/` responde también `following`, como el de músicos.
+  - En la web, el perfil guarda lo que respondió el servidor y vuelve a pedir el otro perfil, los directorios y las listas de seguidores y seguidos. El artista ya no arrastra el estado de otro artista al cambiar de página.
+- **Pujar deja al día la sala y la lista de subastas, en la web y en la app (#522).** El precio de la sala no depende de que el socket esté conectado, y al volver, la lista y «Mis subastas» muestran el precio nuevo.
+- **La campana de la app ya no se queda con una notificación de más (#522).** El contador se vuelve a pedir cuando el servidor confirma la lectura, no antes.
+
 ## [1.11.0] — 2026-12-03
 
 Perfil, contacto y redes para todos los roles: el menú de la cuenta con la foto en la web, «Editar perfil» en la app

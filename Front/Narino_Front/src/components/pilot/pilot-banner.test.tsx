@@ -37,6 +37,8 @@ function prueba(cambios: Partial<SesionParticipante> = {}): SesionParticipante {
     started_at: s.started_at,
     finished_at: s.finished_at,
     current: s.current,
+    consented: s.consented,
+    answered: s.answered,
     max_helps: s.max_helps,
     now: s.now,
     tasks: s.tasks,
@@ -190,12 +192,32 @@ describe('franja de la prueba piloto guiada (web)', () => {
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
   })
 
-  it('al terminar agradece y deja salir del modo piloto', async () => {
+  it('sin el consentimiento firmado, lleva a leerlo y firmarlo antes de la T1', async () => {
+    entrarAlPiloto()
+    mockedVer.mockResolvedValue(prueba({ consented: false }))
+    renderWithProviders(<PilotBanner />)
+    expect(await screen.findByText('Antes de empezar, lea y firme el consentimiento informado.')).toBeInTheDocument()
+    expect(screen.getByText('Prueba piloto P01')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Empezar' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('link', { name: 'Leer y firmar' }))
+    expect(screen.getByTestId('location')).toHaveTextContent('/piloto/consentimiento')
+  })
+
+  it('al terminar las tareas lleva al cuestionario', async () => {
     entrarAlPiloto()
     mockedVer.mockResolvedValue(prueba({ current: null, finished_at: new Date().toISOString() }))
     renderWithProviders(<PilotBanner />)
+    expect(await screen.findByText('Terminaste las tareas. Ahora responde el cuestionario: son unos minutos.')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('link', { name: 'Responder el cuestionario' }))
+    expect(screen.getByTestId('location')).toHaveTextContent('/piloto/cuestionario')
+  })
+
+  it('con el cuestionario respondido agradece y deja salir del modo piloto', async () => {
+    entrarAlPiloto()
+    mockedVer.mockResolvedValue(prueba({ current: null, finished_at: new Date().toISOString(), answered: true }))
+    renderWithProviders(<PilotBanner />)
     expect(await screen.findByText('Prueba piloto P01')).toBeInTheDocument()
-    expect(screen.getByText('Terminaste la prueba. ¡Gracias! Ahora responde el cuestionario que te indiquen.')).toBeInTheDocument()
+    expect(screen.getByText('Terminaste la prueba. ¡Gracias por participar!')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Salir del modo piloto' }))
     expect(usePilotStore.getState().codigo).toBeNull()
     expect(screen.queryByRole('region', { name: 'Prueba piloto' })).not.toBeInTheDocument()
@@ -287,8 +309,19 @@ describe('«Vengo a la prueba piloto» (web)', () => {
     fireEvent.change(screen.getByLabelText('Código de la prueba'), { target: { value: 'abc234' } })
     fireEvent.click(screen.getByRole('button', { name: 'Entrar' }))
     await waitFor(() => expect(usePilotStore.getState().codigo).toBe('ABC234'))
-    // Ya dentro de la prueba, el botón se va
+    // Ya dentro de la prueba, el botón se va; con el consentimiento ya firmado se queda en la página
     expect(screen.queryByRole('button', { name: 'Vengo a la prueba piloto' })).not.toBeInTheDocument()
+    expect(screen.getByTestId('location')).toHaveTextContent('/')
+    expect(screen.getByTestId('location')).not.toHaveTextContent('piloto')
+  })
+
+  it('con el código, si falta el consentimiento, lleva a firmarlo', async () => {
+    renderWithProviders(<PilotJoin />)
+    fireEvent.click(screen.getByRole('button', { name: 'Vengo a la prueba piloto' }))
+    mockedVer.mockResolvedValueOnce(prueba({ consented: false }))
+    fireEvent.change(screen.getByLabelText('Código de la prueba'), { target: { value: 'ABC234' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Entrar' }))
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/piloto/consentimiento'))
   })
 
   it('Cancelar cierra el diálogo y olvida el error', async () => {

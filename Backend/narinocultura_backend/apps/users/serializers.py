@@ -160,6 +160,10 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
     new_password = serializers.CharField(write_only=True)
 
 
+SOLO_QUIEN_PUBLICA_ENLACES = "Solo el gestor cultural y el artista publican enlaces: deja este campo vacío."
+SOLO_QUIEN_PUBLICA_CONTACTO = "Solo el gestor cultural y el artista muestran su contacto en público."
+
+
 class UserMeSerializer(serializers.ModelSerializer):
     avatar_url = serializers.SerializerMethodField(read_only=True)
     # Subastas ganadas sin pagar (#508): la sala deshabilita el botón de pujar con el mensaje de la API
@@ -178,6 +182,17 @@ class UserMeSerializer(serializers.ModelSerializer):
 
     def validate_phone(self, value):
         return validate_optional_phone(value)
+
+    def validate(self, attrs):
+        # #518: el comprador y el administrador no publican enlaces; se rechazan con su campo (lo vacío no cambia nada)
+        user = self.instance
+        if user is not None and not user.publishes_contact:
+            errores = {campo: SOLO_QUIEN_PUBLICA_ENLACES for campo in User.ACCOUNT_LINKS if attrs.get(campo)}
+            if attrs.get("show_public_contact"):
+                errores["show_public_contact"] = SOLO_QUIEN_PUBLICA_CONTACTO
+            if errores:
+                raise serializers.ValidationError(errores)
+        return attrs
 
     def get_avatar_url(self, obj):
         if not obj.avatar:
