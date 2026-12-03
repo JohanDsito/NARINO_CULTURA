@@ -81,7 +81,7 @@ bloqueada y la regla del aviso de ganador.
 - `pujasHabilitadas`: «Pujas habilitadas.»
 
 Tipos de aviso nuevos: `AUCTION_PAYMENT_REMINDER` «Recordatorio de pago», `AUCTION_SECOND_OFFER` «Oferta de subasta»,
-`AUCTION_NOT_PAID` «Subasta sin pagar» y `BIDS_BLOCKED` «Pujas bloqueadas».
+`AUCTION_NOT_PAID` «Subasta sin pagar», `AUCTION_PAYMENT_DECLINED` «Pago rechazado» y `BIDS_BLOCKED` «Pujas bloqueadas».
 
 ## Textos del perfil y el contacto
 
