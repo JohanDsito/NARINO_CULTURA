@@ -57,13 +57,23 @@ void main() {
     repo = MusicianRepository(service: service);
   });
 
+  group('getFilterCities', () {
+    test('da las ciudades del servicio', () async {
+      when(() => service.getFilterCities()).thenAnswer((_) async => ['Pasto']);
+      expect(await repo.getFilterCities(), ['Pasto']);
+    });
+
+    test('traduce un error de conexión', () async {
+      when(() => service.getFilterCities()).thenThrow(_connectionError());
+      await expectLater(repo.getFilterCities(), throwsA(ApiError.sinConexion));
+    });
+  });
+
   group('getMusicians', () {
     test('mapea la lista de resultados', () async {
       when(() => service.getMusicians(
             search: any(named: 'search'),
-            genre: any(named: 'genre'),
-            city: any(named: 'city'),
-            aggregationType: any(named: 'aggregationType'),
+            filtros: any(named: 'filtros'),
             page: any(named: 'page'),
           )).thenAnswer((_) async => {
             'results': [
@@ -75,31 +85,51 @@ void main() {
 
       final result = await repo.getMusicians();
 
-      expect(result, hasLength(2));
-      expect(result.first.slug, 'a');
-      expect(result.first.name, 'Los Andinos');
+      expect(result.musicians, hasLength(2));
+      expect(result.musicians.first.slug, 'a');
+      expect(result.musicians.first.name, 'Los Andinos');
+      expect(result.total, 2);
+      expect(result.hasMore, isFalse);
+    });
+
+    test('pasa la búsqueda, los filtros y la página; con next hay más (V-0034)',
+        () async {
+      when(() => service.getMusicians(
+            search: any(named: 'search'),
+            filtros: any(named: 'filtros'),
+            page: any(named: 'page'),
+          )).thenAnswer((_) async => {
+            'results': [_musicianJson(slug: 'a')],
+            'count': 45,
+            'next': 'https://x/api/v1/musicians/?page=3',
+          });
+
+      final result = await repo.getMusicians(
+          search: 'ana', filtros: const {'city': 'Pasto'}, page: 2);
+
+      expect(result.total, 45);
+      expect(result.hasMore, isTrue);
+      verify(() => service.getMusicians(
+          search: 'ana', filtros: const {'city': 'Pasto'}, page: 2)).called(1);
     });
 
     test('devuelve lista vacía si "results" no es una lista', () async {
       when(() => service.getMusicians(
             search: any(named: 'search'),
-            genre: any(named: 'genre'),
-            city: any(named: 'city'),
-            aggregationType: any(named: 'aggregationType'),
+            filtros: any(named: 'filtros'),
             page: any(named: 'page'),
           )).thenAnswer((_) async => {'count': 0});
 
       final result = await repo.getMusicians();
 
-      expect(result, isEmpty);
+      expect(result.musicians, isEmpty);
+      expect(result.total, 0);
     });
 
     test('traduce un error de conexión a un mensaje entendible', () async {
       when(() => service.getMusicians(
             search: any(named: 'search'),
-            genre: any(named: 'genre'),
-            city: any(named: 'city'),
-            aggregationType: any(named: 'aggregationType'),
+            filtros: any(named: 'filtros'),
             page: any(named: 'page'),
           )).thenThrow(_connectionError());
 
@@ -113,13 +143,11 @@ void main() {
         () async {
       when(() => service.getMusicians(
             search: any(named: 'search'),
-            genre: any(named: 'genre'),
-            city: any(named: 'city'),
-            aggregationType: any(named: 'aggregationType'),
+            filtros: any(named: 'filtros'),
             page: any(named: 'page'),
           )).thenThrow(_httpError(400, data: {
-            'city': ['Este campo es requerido.'],
-          }));
+        'city': ['Este campo es requerido.'],
+      }));
 
       await expectLater(
         repo.getMusicians(),
@@ -250,8 +278,7 @@ void main() {
       expect(musician.slug, 'los-andinos');
     });
 
-    test('llama al servicio sin existingSlug cuando se está creando',
-        () async {
+    test('llama al servicio sin existingSlug cuando se está creando', () async {
       when(() => service.saveMyProfile(
             artisticName: any(named: 'artisticName'),
             aggregationType: any(named: 'aggregationType'),
@@ -283,8 +310,8 @@ void main() {
             genreIds: any(named: 'genreIds'),
             existingSlug: any(named: 'existingSlug'),
           )).thenThrow(_httpError(400, data: {
-            'artistic_name': ['Este campo es requerido.'],
-          }));
+        'artistic_name': ['Este campo es requerido.'],
+      }));
 
       await expectLater(
         repo.saveMyProfile(artisticName: ''),

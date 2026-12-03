@@ -6,17 +6,25 @@ import 'package:narino_cultura/features/artists/data/artist_directory_repository
 import 'package:narino_cultura/features/artists/presentation/providers/artist_directory_provider.dart';
 import 'package:narino_cultura/features/profile/domain/profile_model.dart';
 
-ProfileModel perfil(String slug) => ProfileModel.fromJson(
-    {'slug': slug, 'artistic_name': slug.toUpperCase(), 'discipline': 'Pintura'});
+ProfileModel perfil(String slug) => ProfileModel.fromJson({
+      'slug': slug,
+      'artistic_name': slug.toUpperCase(),
+      'discipline': 'Pintura'
+    });
 
 /// Repositorio controlado por la prueba: cada llamada espera su puerta.
 class FakeDirectorio extends ArtistDirectoryRepository {
   final List<({String? search, int page})> llamadas = [];
+
+  /// Los filtros de cada llamada, en el mismo orden.
+  final List<Map<String, String>> filtrosPedidos = [];
   final List<Completer<ArtistPage>> puertas = [];
 
   @override
-  Future<ArtistPage> getArtists({String? search, int page = 1}) {
+  Future<ArtistPage> getArtists(
+      {String? search, int page = 1, Map<String, String> filtros = const {}}) {
     llamadas.add((search: search, page: page));
+    filtrosPedidos.add(filtros);
     final c = Completer<ArtistPage>();
     puertas.add(c);
     return c.future;
@@ -24,7 +32,11 @@ class FakeDirectorio extends ArtistDirectoryRepository {
 
   static ArtistPage pagina(List<String> slugs,
           {int total = 99, bool hasMore = true}) =>
-      (artists: [for (final s in slugs) perfil(s)], total: total, hasMore: hasMore);
+      (
+        artists: [for (final s in slugs) perfil(s)],
+        total: total,
+        hasMore: hasMore
+      );
 }
 
 void main() {
@@ -32,7 +44,8 @@ void main() {
   late ProviderContainer c;
 
   ArtistDirectoryState estado() => c.read(artistDirectoryProvider);
-  ArtistDirectoryNotifier notifier() => c.read(artistDirectoryProvider.notifier);
+  ArtistDirectoryNotifier notifier() =>
+      c.read(artistDirectoryProvider.notifier);
 
   setUp(() {
     repo = FakeDirectorio();
@@ -94,8 +107,7 @@ void main() {
     await notifier().loadMore(); // todavía cargando la primera
     expect(repo.llamadas, hasLength(1));
 
-    repo.puertas.last
-        .complete(FakeDirectorio.pagina(['a'], hasMore: false));
+    repo.puertas.last.complete(FakeDirectorio.pagina(['a'], hasMore: false));
     await Future<void>.delayed(Duration.zero);
     await notifier().loadMore(); // no hay más páginas
     expect(repo.llamadas, hasLength(1));
@@ -110,7 +122,8 @@ void main() {
     await f;
   });
 
-  test('un fallo en la página siguiente conserva lo cargado y permite reintentar',
+  test(
+      'un fallo en la página siguiente conserva lo cargado y permite reintentar',
       () async {
     await cargarPrimera();
     final f = notifier().loadMore();
@@ -134,7 +147,8 @@ void main() {
     notifier().setSearch('ana');
     expect(estado().search, 'ana');
     expect(repo.llamadas.last, (search: 'ana', page: 1));
-    repo.puertas.last.complete(FakeDirectorio.pagina(['ana'], total: 1, hasMore: false));
+    repo.puertas.last
+        .complete(FakeDirectorio.pagina(['ana'], total: 1, hasMore: false));
     await Future<void>.delayed(Duration.zero);
 
     expect(estado().artists.map((a) => a.id), ['ana']);
@@ -184,7 +198,8 @@ void main() {
     expect(estado().artists.map((a) => a.id), ['luis']);
   });
 
-  test('un fallo de página siguiente que llega tras una búsqueda nueva se descarta',
+  test(
+      'un fallo de página siguiente que llega tras una búsqueda nueva se descarta',
       () async {
     await cargarPrimera();
     final f = notifier().loadMore();
@@ -222,4 +237,19 @@ void main() {
     expect(solo.read(artistDirectoryRepositoryProvider),
         isA<ArtistDirectoryRepository>());
   });
+
+  test('V-0034: las opciones de los filtros vienen del repositorio', () async {
+    final local = ProviderContainer(overrides: [
+      artistDirectoryRepositoryProvider.overrideWithValue(_ConOpciones())
+    ]);
+    addTearDown(local.dispose);
+    final o = await local.read(artistFilterOptionsProvider.future);
+    expect(o.ciudades, ['Pasto']);
+  });
+}
+
+class _ConOpciones extends ArtistDirectoryRepository {
+  @override
+  Future<OpcionesFiltroArtistas> getFilterOptions() async =>
+      const OpcionesFiltroArtistas(ciudades: ['Pasto']);
 }

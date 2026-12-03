@@ -2,7 +2,9 @@ import { useMemo, useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { Search, Users } from 'lucide-react'
-import { listArtistProfiles } from '@/api/artists.api'
+import { getArtistFilterOptions, listArtistProfiles } from '@/api/artists.api'
+import { FiltrosDirectorio } from '@/components/directorio/filtros-directorio'
+import { useFiltrosUrl } from '@/hooks/useFiltrosUrl'
 import { listMusicians } from '@/api/musicians.api'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -18,16 +20,46 @@ import { FotoAmpliable } from '@/components/ui/foto-ampliable'
 /** Máximo que acepta el backend por página (`max_page_size`). */
 const ARTISTS_PAGE_SIZE = 100
 
+/** Filtros del directorio en la URL (V-0034). */
+const FILTROS = ['disciplina', 'ciudad', 'oficio', 'respaldo', 'orden'] as const
+
+const ORDEN_ARTISTAS = [
+  { valor: '', texto: 'Más recientes' },
+  { valor: 'artistic_name', texto: 'Nombre (A–Z)' },
+  { valor: '-followers_count', texto: 'Más seguidos' },
+]
+
+const opciones = (valores: string[] = []) => valores.map((v) => ({ valor: v, texto: v }))
+
 export default function ArtistsPage() {
   const [search, setSearch] = useState('')
   const term = useDebouncedValue(search.trim(), 300)
+  const filtros = useFiltrosUrl(FILTROS)
+  const { disciplina, ciudad, oficio, respaldo, orden } = filtros.valores
+  // El orden no deja a nadie por fuera: no cuenta como filtro para el aviso de «sin resultados»
+  const filtrando = Boolean(disciplina || ciudad || oficio || respaldo)
+
+  const { data: opcionesFiltro } = useQuery({
+    queryKey: ['artists', 'filter-options'],
+    queryFn: getArtistFilterOptions,
+    staleTime: 10 * 60 * 1000,
+  })
 
   // La búsqueda la hace el servidor (?search= en nombre artístico, nombre real, disciplina, ciudad y
   // biografía): encuentra artistas que no están en la primera página. Se espera a que la persona deje de
   // escribir y se mantiene la lista anterior mientras llega la nueva.
   const { data: artists = [], isLoading } = useQuery({
-    queryKey: ['artists', term],
-    queryFn: () => listArtistProfiles({ search: term || undefined, page_size: ARTISTS_PAGE_SIZE }),
+    queryKey: ['artists', term, disciplina, ciudad, oficio, respaldo, orden],
+    queryFn: () =>
+      listArtistProfiles({
+        search: term || undefined,
+        page_size: ARTISTS_PAGE_SIZE,
+        discipline: disciplina || undefined,
+        city: ciudad || undefined,
+        service: oficio || undefined,
+        endorsed: respaldo === 'si' ? true : undefined,
+        ordering: orden || undefined,
+      }),
     placeholderData: keepPreviousData,
     staleTime: 2 * 60 * 1000,
   })
@@ -77,6 +109,22 @@ export default function ArtistsPage() {
           />
         </div>
 
+        <FiltrosDirectorio
+          etiqueta="Filtros de artistas"
+          desplegables={[
+            { clave: 'disciplina', etiqueta: 'Disciplina', todos: 'Todas', opciones: opciones(opcionesFiltro?.disciplines) },
+            { clave: 'ciudad', etiqueta: 'Ciudad', todos: 'Todas', opciones: opciones(opcionesFiltro?.cities) },
+            { clave: 'oficio', etiqueta: 'Oficio', todos: 'Todos', opciones: opciones(opcionesFiltro?.services) },
+          ]}
+          interruptor={{ clave: 'respaldo', etiqueta: 'Con respaldo de Corpocarnaval' }}
+          orden={ORDEN_ARTISTAS}
+          valores={filtros.valores}
+          poner={(clave, valor) => filtros.poner(clave as (typeof FILTROS)[number], valor)}
+          limpiar={filtros.limpiar}
+          hayFiltros={filtros.hayFiltros}
+          conteo={isLoading ? '' : `${visualArtists.length} ${visualArtists.length === 1 ? 'artista' : 'artistas'}`}
+        />
+
         {/* Grid */}
         {isLoading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -94,7 +142,11 @@ export default function ArtistsPage() {
           <div className="flex flex-col items-center gap-3 py-24 text-text-muted">
             <Users size={40} className="opacity-30" />
             <p className="font-body text-sm">
-              {search ? 'Sin resultados para tu búsqueda.' : 'No hay artistas disponibles.'}
+              {search
+                ? 'Sin resultados para tu búsqueda.'
+                : filtrando
+                  ? 'Ningún artista coincide con los filtros.'
+                  : 'No hay artistas disponibles.'}
             </p>
           </div>
         ) : (

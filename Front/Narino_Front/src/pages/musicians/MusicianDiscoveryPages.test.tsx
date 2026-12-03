@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 
-import { listMusicians, musicDiscovery } from '@/api/musicians.api'
+import { getMusicGenres, getMusicianFilterOptions, listMusicians, musicDiscovery } from '@/api/musicians.api'
 import MusicDiscoveryPage from '@/pages/musicians/MusicDiscoveryPage'
 import MusicianDirectoryPage from '@/pages/musicians/MusicianDirectoryPage'
 import { paginated } from '@/test/fixtures'
@@ -9,10 +9,17 @@ import { renderWithProviders } from '@/test/render'
 import { usePilotStore } from '@/store/pilotStore'
 import type { MusicianProfile } from '@/types'
 
-vi.mock('@/api/musicians.api', () => ({ listMusicians: vi.fn(), musicDiscovery: vi.fn() }))
+vi.mock('@/api/musicians.api', () => ({
+  listMusicians: vi.fn(),
+  musicDiscovery: vi.fn(),
+  getMusicGenres: vi.fn(),
+  getMusicianFilterOptions: vi.fn(),
+}))
 
 const mockedList = vi.mocked(listMusicians)
 const mockedDiscovery = vi.mocked(musicDiscovery)
+const mockedGeneros = vi.mocked(getMusicGenres)
+const mockedOpciones = vi.mocked(getMusicianFilterOptions)
 
 function musician(id: string, overrides: Partial<MusicianProfile> = {}): MusicianProfile {
   return {
@@ -36,7 +43,14 @@ function musician(id: string, overrides: Partial<MusicianProfile> = {}): Musicia
 }
 
 describe('MusicianDirectoryPage', () => {
-  beforeEach(() => vi.clearAllMocks())
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockedGeneros.mockResolvedValue([
+      { id: 6, name: 'Bambuco', slug: 'bambuco', description: '', icon: '' },
+      { id: 5, name: 'Música andina', slug: 'andina', description: '', icon: '' },
+    ])
+    mockedOpciones.mockResolvedValue({ cities: ['Ipiales', 'Pasto'] })
+  })
 
   it('lista músicos con tipo, verificado, ciudad, tres géneros y redes', async () => {
     mockedList.mockResolvedValue(paginated([musician('1')]))
@@ -66,15 +80,53 @@ describe('MusicianDirectoryPage', () => {
     expect(screen.queryByText(/📍/)).not.toBeInTheDocument()
   })
 
-  it('busca por texto y filtra por tipo de agrupación', async () => {
+  it('busca por texto y filtra por tipo de agrupación desde la URL', async () => {
     mockedList.mockResolvedValue(paginated([musician('1')]))
-    renderWithProviders(<MusicianDirectoryPage />)
+    renderWithProviders(<MusicianDirectoryPage />, { route: '/musicians' })
     await screen.findByText('Músico 1')
-    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'andino' } })
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Buscar músicos' }), { target: { value: 'andino' } })
     await waitFor(() => expect(mockedList).toHaveBeenLastCalledWith({ search: 'andino', aggregation_type: undefined, page_size: 18 }))
-    fireEvent.click(screen.getByRole('button', { name: 'Dúos' }))
+    fireEvent.change(screen.getByLabelText('Tipo de agrupación'), { target: { value: 'DUO' } })
     await waitFor(() => expect(mockedList).toHaveBeenLastCalledWith({ search: 'andino', aggregation_type: 'DUO', page_size: 18 }))
+    expect(screen.getByTestId('location')).toHaveTextContent('/musicians?tipo=DUO')
     expect(screen.getByRole('link', { name: 'Probar →' })).toHaveAttribute('href', '/music-discovery')
+  })
+
+  it('V-0034: los filtros de la URL llegan al servidor, se ven elegidos y se limpian', async () => {
+    mockedList.mockResolvedValue(paginated([musician('1'), musician('2')], { count: 2 }))
+    renderWithProviders(<MusicianDirectoryPage />, {
+      route: '/musicians?genero=andina&ciudad=Pasto&tipo=BANDA&verificado=si&orden=-followers_count',
+    })
+    await screen.findByText('Músico 1')
+    expect(mockedList).toHaveBeenLastCalledWith({
+      search: undefined,
+      genre: 'andina',
+      city: 'Pasto',
+      aggregation_type: 'BANDA',
+      is_verified: true,
+      ordering: '-followers_count',
+      page_size: 18,
+    })
+    expect(await screen.findByRole('option', { name: 'Música andina' })).toBeInTheDocument()
+    expect(await screen.findByRole('option', { name: 'Ipiales' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Género')).toHaveValue('andina')
+    expect(screen.getByLabelText('Ciudad')).toHaveValue('Pasto')
+    expect(screen.getByLabelText('Ordenar por')).toHaveValue('-followers_count')
+    expect(screen.getByRole('checkbox', { name: 'Solo verificados' })).toBeChecked()
+    expect(screen.getByText('2 músicos')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Limpiar filtros' }))
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/musicians$/))
+    expect(screen.getByRole('checkbox', { name: 'Solo verificados' })).not.toBeChecked()
+  })
+
+  it('V-0034: un solo músico se cuenta en singular; sin datos, cero', async () => {
+    mockedList.mockResolvedValueOnce(paginated([musician('1')]))
+    mockedList.mockResolvedValueOnce(undefined as never)
+    renderWithProviders(<MusicianDirectoryPage />, { route: '/musicians' })
+    expect(await screen.findByText('1 músico')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Solo verificados' }))
+    expect(await screen.findByText('0 músicos')).toBeInTheDocument()
   })
 
   it('sin resultados muestra el vacío', async () => {
