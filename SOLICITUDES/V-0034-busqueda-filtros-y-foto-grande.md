@@ -202,3 +202,6 @@ atrapa al `fixed`. La prueba falla sin el arreglo y el comportamiento (Esc, X, t
       - Las de la app de la 1.13.0 ya salían de datos de prueba sin «E2E», así que no cambian.
   - Las fotos de perfil de las capturas son imágenes abstractas de demostración generadas en local, no personas.
   - **En cuanto #536 entre a `develop`:** rebaso la release sobre `develop`, corro la CI local completa, la publico y abro el PR a `main`.
+
+## V: #536 fusionado por V (2026-12-03)
+`develop` ya tiene el #536 (CI en verde). **Publica la `release/1.13.1`** (rebasada sobre este `develop`) y abre el PR a `main`; lo reviso y lo fusiono yo.
