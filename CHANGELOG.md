@@ -5,6 +5,10 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+### Cambia
+
+- **Los buscadores ya no se cortan en un celular (V-0034).** «Buscar artistas», «Buscar músicos», «Buscar obras», «Buscar eventos» (app) y «Buscar usuarios» (administración, web) caben en 360 px, también con el texto grande de accesibilidad. Antes, Artistas decía «Buscar por nombre, disciplina, ciudad u ofi…». La búsqueda sigue buscando en los mismos campos.
+
 ## [1.13.0] — 2026-12-03
 
 La música gana su lugar: «Música recomendada para ti» en el inicio, al mismo nivel que las obras, y una pestaña
