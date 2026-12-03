@@ -13,7 +13,7 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
   - El celular se registra al iniciar sesión, si la persona da permiso, y se quita al cerrarla. Si la sesión expira o se borra la cuenta, también deja de recibir.
   - Se usa Firebase Cloud Messaging. Sin su configuración el push queda apagado y todo sigue igual que antes (ver `narino_mobile/docs/PUBLICACION.md`).
 - **Prueba piloto guiada en la app: los tiempos, las ayudas y los errores salen de la sesión del participante.**
-  - El participante toca «Vengo a la prueba piloto» en el login y pone el código que le da el observador. Arriba de todas las pantallas aparece una franja con la tarea, su instrucción y el tiempo.
+  - El participante toca «Vengo a la prueba piloto» en el login, en la app o en la web, y pone el código que le da el observador. En todas las pantallas aparece una franja con la tarea, su instrucción y el tiempo: arriba en la app, abajo en la web.
   - Con «Empezar» corre el tiempo. La plataforma detecta sola cuándo terminó la tarea, con los mismos criterios de la evidencia del piloto, y pasa a la siguiente.
   - «Necesito ayuda» cuenta una ayuda. Con más de dos, o con «No pude», la tarea queda como N. Cada dato que la plataforma rechaza durante una tarea cuenta como error. El resultado S/A/N se calcula solo.
   - La consola «Monitoreo del piloto» de la web crea la sesión de cada participante y da el código de ingreso. Muestra en vivo el estado, el tiempo, las ayudas, los errores y el resultado de cada tarea. El observador solo agrega notas e incidentes y envía a la hoja de Google con el mismo formato de siempre.

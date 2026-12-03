@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 
 import { AuthPageLayout } from '@/components/auth/auth-page-layout'
 import { LoginForm } from '@/components/auth/login-form'
+import { PilotJoin } from '@/components/pilot/pilot-join'
 
 export default function LoginPage() {
   return (
@@ -20,6 +21,9 @@ export default function LoginPage() {
           <Link to="/forgot-password" className="inline-block text-sm text-azul hover:underline font-medium">
             ¿Olvidaste tu contraseña?
           </Link>
+          <div>
+            <PilotJoin />
+          </div>
         </>
       }
     >

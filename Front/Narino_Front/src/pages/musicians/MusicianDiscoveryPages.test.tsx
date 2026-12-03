@@ -6,6 +6,7 @@ import MusicDiscoveryPage from '@/pages/musicians/MusicDiscoveryPage'
 import MusicianDirectoryPage from '@/pages/musicians/MusicianDirectoryPage'
 import { paginated } from '@/test/fixtures'
 import { renderWithProviders } from '@/test/render'
+import { usePilotStore } from '@/store/pilotStore'
 import type { MusicianProfile } from '@/types'
 
 vi.mock('@/api/musicians.api', () => ({ listMusicians: vi.fn(), musicDiscovery: vi.fn() }))
@@ -84,6 +85,7 @@ describe('MusicianDirectoryPage', () => {
 })
 
 describe('MusicDiscoveryPage', () => {
+  beforeEach(() => usePilotStore.setState({ busquedas: 0 }))
   beforeEach(() => vi.clearAllMocks())
 
   const RESULT = {
@@ -115,6 +117,8 @@ describe('MusicDiscoveryPage', () => {
     expect(screen.queryByText(/genre:/)).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Músico 1/ })).toHaveAttribute('href', '/musicians/musico-1')
     expect(screen.getByText('OTRO')).toBeInTheDocument()
+    // Prueba piloto guiada: una búsqueda con resultados avisa a la franja (cuenta para la T4 si está en curso)
+    expect(usePilotStore.getState().busquedas).toBe(1)
   })
 
   it('la tecla Enter también busca; otras teclas no; una búsqueda en blanco se ignora', async () => {
@@ -137,6 +141,8 @@ describe('MusicDiscoveryPage', () => {
     fireEvent.change(screen.getByPlaceholderText(/Banda de cumbia/), { target: { value: 'x' } })
     fireEvent.click(screen.getByRole('button', { name: /Buscar/ }))
     expect(await screen.findByText('No se encontraron músicos para esa búsqueda.')).toBeInTheDocument()
+    // Sin resultados no cuenta para la T4
+    expect(usePilotStore.getState().busquedas).toBe(0)
   })
 
   it('al elegir un ejemplo rellena el campo y busca', async () => {

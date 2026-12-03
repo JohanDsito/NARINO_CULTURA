@@ -26,7 +26,7 @@ Cuando las dos tienen el mismo código (P01, P02…), el script:
    - **Implementar**, y copia la **URL** que termina en `/exec`.
 6. En la web, con la cuenta de administración, abre **Panel → Monitoreo del piloto → Conexión con la hoja de Google**. Pega la URL y la clave de envío. Quedan guardadas en ese navegador.
 7. **Ensayo general:**
-   - haz una sesión de prueba con el código P99: créala en la consola, entra con su código de ingreso en la app, haz las tareas y luego «Enviar a la hoja»;
+   - haz una sesión de prueba con el código P99: créala en la consola, entra con su código de ingreso en la app o en la web, haz las tareas y luego «Enviar a la hoja»;
    - responde el cuestionario con el mismo código y un correo tuyo;
    - en uno o dos minutos te llega el formato en PDF;
    - borra después las filas de P99 de todas las hojas.
@@ -37,8 +37,8 @@ Por participante:
 1. **En la consola:**
    - escribe el código (P01, P02…), el observador, el perfil y el cliente, y pulsa **Crear la sesión**;
    - díctale al participante el **código de ingreso** que aparece. Sirve por 12 horas.
-2. **El participante, en la app:** en el inicio de sesión toca **Vengo a la prueba piloto** y pone el código. Arriba de
-   todas las pantallas le queda una franja con la tarea y su instrucción:
+2. **El participante, en la app o en la web:** en el inicio de sesión toca **Vengo a la prueba piloto** y pone el
+   código. En todas las pantallas le queda una franja con la tarea y su instrucción (arriba en la app, abajo en la web):
    - **Empezar** arranca el tiempo. La plataforma detecta sola cuándo cumplió el criterio de la Tabla 38 y pasa a la
      siguiente;
    - **Necesito ayuda** cuenta una ayuda. Con más de dos, la tarea queda N;

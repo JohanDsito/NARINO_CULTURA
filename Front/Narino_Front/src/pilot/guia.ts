@@ -26,15 +26,11 @@ export interface TareaGuiada {
   detail: string
 }
 
-/** Una sesión guiada vista desde la consola de administración. */
-export interface SesionGuiada {
-  id: string
+/** La prueba como la ve el participante con su código de ingreso. */
+export interface SesionParticipante {
   code: string
-  join_code: string
   profile: Perfil
   client: Cliente
-  observer: string
-  participant_email: string | null
   linked: boolean
   started_at: string | null
   finished_at: string | null
@@ -42,8 +38,21 @@ export interface SesionGuiada {
   max_helps: number
   /** Hora del servidor al responder: el tiempo en curso se mide con ella, no con el reloj de este equipo. */
   now: string
-  created_at: string
   tasks: TareaGuiada[]
+}
+
+/** Una sesión guiada vista desde la consola de administración. */
+export interface SesionGuiada extends SesionParticipante {
+  id: string
+  join_code: string
+  observer: string
+  participant_email: string | null
+  created_at: string
+}
+
+/** La tarea que sigue (o la que está en curso); null si ya terminó todas. */
+export function tareaActual(s: SesionParticipante): TareaGuiada | null {
+  return s.tasks.find((t) => t.id === s.current) ?? null
 }
 
 export const NOMBRE_ESTADO: Record<EstadoTarea, string> = {
@@ -54,9 +63,9 @@ export const NOMBRE_ESTADO: Record<EstadoTarea, string> = {
 }
 
 /** Cómo va la sesión, en pocas palabras, para la lista de la consola. */
-export function resumen(s: SesionGuiada): string {
+export function resumen(s: SesionParticipante): string {
   if (s.finished_at) return 'Terminó la prueba'
-  const actual = s.tasks.find((t) => t.id === s.current)
+  const actual = tareaActual(s)
   if (actual?.status === 'en_curso') return `Haciendo ${actual.id}`
   if (s.tasks.some((t) => t.started_at)) return `Va a empezar ${s.current}`
   return s.linked ? 'Entró con su cuenta; aún no empieza' : 'Esperando al participante'
@@ -66,14 +75,19 @@ export function resumen(s: SesionGuiada): string {
  * Segundos de la tarea: los del backend, o, si sigue en curso, los que lleva según la hora del servidor de la última
  * respuesta (`recibida` es la hora de este equipo al recibirla).
  */
-export function segundosDeTarea(t: TareaGuiada, s: SesionGuiada, recibida: number, ahora: number): number | null {
+export function segundosDeTarea(t: TareaGuiada, s: Pick<SesionParticipante, 'now'>, recibida: number, ahora: number): number | null {
   if (t.status !== 'en_curso' || t.started_at === null) return t.seconds
+  return segundosDesde(t.started_at, s, recibida, ahora)
+}
+
+/** Segundos desde `inicio` hasta `ahora`, medidos con la hora del servidor de la última respuesta. Nunca negativos. */
+export function segundosDesde(inicio: string, s: Pick<SesionParticipante, 'now'>, recibida: number, ahora: number): number {
   const horaServidor = Date.parse(s.now) + (ahora - recibida)
-  return Math.max(0, Math.round((horaServidor - Date.parse(t.started_at)) / 1000))
+  return Math.max(0, Math.round((horaServidor - Date.parse(inicio)) / 1000))
 }
 
 /** Lo que falta para poder enviar la sesión a la hoja. */
-export function faltaParaEnviar(s: SesionGuiada): string[] {
+export function faltaParaEnviar(s: SesionParticipante): string[] {
   const pendientes = s.tasks.filter((t) => !t.result).map((t) => t.id)
   return pendientes.length ? [`El participante aún no termina: ${pendientes.join(', ')}.`] : []
 }
