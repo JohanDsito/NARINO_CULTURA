@@ -18,6 +18,8 @@ void main() {
     expect(TipoAvisoUi.de('AUCTION_SECOND_OFFER').acento(nc), nc.oroA);
     expect(TipoAvisoUi.de('AUCTION_NOT_PAID').icono, Icons.money_off_rounded);
     expect(TipoAvisoUi.de('AUCTION_NOT_PAID').acento(nc), nc.tomateA);
+    expect(TipoAvisoUi.de('AUCTION_PAYMENT_DECLINED').icono, Icons.credit_card_off_outlined);
+    expect(TipoAvisoUi.de('AUCTION_PAYMENT_DECLINED').acento(nc), nc.tomateA);
     expect(TipoAvisoUi.de('bids_blocked').icono, Icons.do_not_disturb_on_outlined);
     expect(TipoAvisoUi.de('bids_blocked').acento(nc), nc.tomateA);
   });

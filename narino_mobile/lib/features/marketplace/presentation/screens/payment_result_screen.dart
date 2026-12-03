@@ -12,10 +12,33 @@ class PaymentResultScreen extends StatelessWidget {
     super.key,
     required this.orderId,
     required this.success,
+    this.pagarAntesDe,
+    this.ahora = DateTime.now,
   });
 
   final String orderId;
   final bool success;
+
+  /// Plazo de una orden de subasta. Si el pago se rechaza antes de él, la obra sigue reservada y en «Mis compras»
+  /// hay una orden nueva para intentarlo otra vez (revisión de #511); si ya pasó, la subasta siguió su curso.
+  final DateTime? pagarAntesDe;
+  final DateTime Function() ahora;
+
+  String get _mensajeFallido {
+    final plazo = pagarAntesDe;
+    if (plazo == null) {
+      return 'No pudimos confirmar el pago de la orden ${codigoOrden(orderId)}. '
+          'No se hizo ningún cobro. Las obras que siguen disponibles volvieron '
+          'a tu carrito: puedes intentarlo de nuevo.';
+    }
+    if (plazo.isAfter(ahora())) {
+      return 'Tu pago fue rechazado y no se hizo ningún cobro. La obra sigue '
+          'reservada para ti: puedes intentarlo de nuevo antes del '
+          '${fechaYHora(plazo.toLocal())} desde «Mis compras».';
+    }
+    return 'Tu pago fue rechazado y el plazo para pagar esta subasta ya venció. '
+        'No se hizo ningún cobro.';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -66,11 +89,7 @@ class PaymentResultScreen extends StatelessWidget {
                               ? 'Tu orden ${codigoOrden(orderId)} quedó pagada. '
                                   'Te enviamos el comprobante al correo y el '
                                   'artista ya fue notificado.'
-                              : 'No pudimos confirmar el pago de la orden '
-                                  '${codigoOrden(orderId)}. No se hizo ningún '
-                                  'cobro. Las obras que siguen disponibles '
-                                  'volvieron a tu carrito: puedes intentarlo de '
-                                  'nuevo.',
+                              : _mensajeFallido,
                           textAlign: TextAlign.center,
                           style:
                               AppTypography.bodyMedium(color: nc.textSecondary),
@@ -86,6 +105,21 @@ class PaymentResultScreen extends StatelessWidget {
                           const SizedBox(height: 10),
                           NcSecondaryButton(
                             label: 'Seguir explorando',
+                            onPressed: () => context.go('/marketplace'),
+                          ),
+                        ] else if (pagarAntesDe != null) ...[
+                          NcPrimaryButton(
+                            label: pagarAntesDe!.isAfter(ahora())
+                                ? 'Intentar de nuevo'
+                                : 'Ver mis compras',
+                            icon: Icons.receipt_long_outlined,
+                            // La orden rechazada quedó cancelada; la nueva está en «Mis compras»
+                            onPressed: () =>
+                                context.go('/marketplace/purchases'),
+                          ),
+                          const SizedBox(height: 10),
+                          NcSecondaryButton(
+                            label: 'Volver a la tienda',
                             onPressed: () => context.go('/marketplace'),
                           ),
                         ] else ...[

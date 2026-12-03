@@ -46,9 +46,13 @@ OrderModel mktOrder({
   String? comprobante,
   double? montoVendedor,
   bool segundaOferta = false,
+  bool subasta = false,
+  DateTime? pagarAntesDe,
 }) =>
     OrderModel(
       esSegundaOferta: segundaOferta,
+      esSubasta: subasta,
+      pagarAntesDe: pagarAntesDe,
       id: id,
       estado: estado,
       total: total,

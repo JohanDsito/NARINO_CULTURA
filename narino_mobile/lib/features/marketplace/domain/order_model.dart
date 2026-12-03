@@ -15,6 +15,8 @@ class OrderModel {
     this.wompiPaymentUrl,
     this.montoVendedor,
     this.esSegundaOferta = false,
+    this.esSubasta = false,
+    this.pagarAntesDe,
   });
 
   final String id;
@@ -31,6 +33,13 @@ class OrderModel {
 
   /// Orden ofrecida al segundo mejor postor porque el ganador no pagó (#508): se paga o se rechaza.
   final bool esSegundaOferta;
+
+  /// Orden de una subasta ganada (`order_type` SUBASTA): si el pago se rechaza antes del plazo, la obra sigue
+  /// reservada y la orden se reemplaza por otra para reintentar (revisión de #511).
+  final bool esSubasta;
+
+  /// Plazo para pagar (`payment_due_at`), si la orden lo tiene.
+  final DateTime? pagarAntesDe;
 
   /// Monto a mostrar en una venta.
   double get montoVenta => montoVendedor ?? total;
@@ -62,6 +71,10 @@ class OrderModel {
             ? null
             : double.tryParse(json['seller_amount'].toString()),
         esSegundaOferta: json['is_second_offer'] == true,
+        esSubasta: json['order_type'] == 'SUBASTA',
+        pagarAntesDe:
+            DateTime.tryParse(json['payment_due_at']?.toString() ?? '')
+                ?.toLocal(),
       );
 
   bool get isPendiente => estado == 'pendiente';

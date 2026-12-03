@@ -61,6 +61,14 @@ class OrderDetailScreen extends ConsumerWidget {
                           Text('Creada el ${fechaCorta(order.creadoEn)}',
                               style: AppTypography.bodySmall(
                                   color: nc.textSecondary)),
+                          if (order.isPendiente &&
+                              order.pagarAntesDe != null) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                                'Paga antes del ${fechaYHora(order.pagarAntesDe!)}.',
+                                style: AppTypography.bodySmall(
+                                    color: nc.textSecondary)),
+                          ],
                           // El ganador no pagó y la obra se le ofrece a quien hizo la segunda mejor puja (#508)
                           if (order.isPendiente && order.esSegundaOferta) ...[
                             const SizedBox(height: 8),

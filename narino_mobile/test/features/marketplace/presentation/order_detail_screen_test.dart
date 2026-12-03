@@ -86,6 +86,23 @@ void main() {
     expect(find.text('ruta:/marketplace/checkout?orderId=o1'), findsOneWidget);
   });
 
+  testWidgets('#511: una orden pendiente con plazo dice hasta cuándo pagar; cancelada, no',
+      (tester) async {
+    final plazo = DateTime(2026, 12, 4, 9, 5);
+    when(() => repo.getOrderDetail('o1')).thenAnswer(
+        (_) async => mktOrder(subasta: true, pagarAntesDe: plazo));
+    await abrir(tester);
+    expect(find.text('Paga antes del 4 dic 2026, 09:05.'), findsOneWidget);
+  });
+
+  testWidgets('#511: la orden rechazada (cancelada) ya no muestra el plazo',
+      (tester) async {
+    when(() => repo.getOrderDetail('o1')).thenAnswer((_) async => mktOrder(
+        estado: 'fallido', subasta: true, pagarAntesDe: DateTime(2026, 12, 4)));
+    await abrir(tester);
+    expect(find.textContaining('Paga antes del'), findsNothing);
+  });
+
   for (final c in {
     'fallido': 'Cancelado',
     'reembolsado': 'Reembolsado',

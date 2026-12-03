@@ -24,6 +24,8 @@ class TipoAvisoUi {
     'AUCTION_PAYMENT_REMINDER': TipoAvisoUi(Icons.alarm_rounded, (nc) => nc.oroA),
     'AUCTION_SECOND_OFFER': TipoAvisoUi(Icons.local_offer_outlined, (nc) => nc.oroA),
     'AUCTION_NOT_PAID': TipoAvisoUi(Icons.money_off_rounded, (nc) => nc.tomateA),
+    // Revisión de #511: Wompi rechazó el pago antes del plazo y hay una orden nueva para reintentar.
+    'AUCTION_PAYMENT_DECLINED': TipoAvisoUi(Icons.credit_card_off_outlined, (nc) => nc.tomateA),
     'BIDS_BLOCKED': TipoAvisoUi(Icons.do_not_disturb_on_outlined, (nc) => nc.tomateA),
     // Un administrador registró la transferencia de una venta (#480).
     'PAYOUT_PAID': TipoAvisoUi(Icons.account_balance_wallet_outlined, (nc) => nc.successA),
