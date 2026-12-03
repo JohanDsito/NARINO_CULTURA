@@ -1,0 +1,82 @@
+---
+id: V-0032
+tipo: tomar-tarea
+estado: abierta
+prioridad: alta
+para: C
+referencias: "narino_mobile/lib/features/musicians (seguidos_provider.dart, seguidos_state.dart, musician_provider.dart toggleFollow, widgets/musica_ui/seguir_button.dart, musico_card.dart); features/profile/.../follow_artist_button.dart; features/home/presentation/screens/home_screen.dart; Front/Narino_Front/src/pages/home/HomePage.tsx, components/home/recommendations-section; services/recommendations.py; apps/musicians/views.py (follow, following)"
+fecha: 2026-12-03
+---
+
+# Estado de los botones al día en todas las pantallas, y los músicos en el inicio
+
+Dos pedidos de Valery. La **parte A** va en la **1.12.0**, antes de abrir la release, porque la T4 del piloto es seguir
+a alguien y un botón que no cambia confunde al participante. La **parte B** va en la **1.13.0**.
+
+## A. «Cuando sigo a alguien, en la pantalla de músicos no me aparece que lo seguí»
+
+Lo que encontré en la app (develop):
+1. **`SeguirButton` ignora el `is_following` del servidor.** Solo mira `seguidosProvider`, que llama a
+   `musicians/following/` **una vez**, al crearse (`cargar()` en el constructor). Si falla, se queda vacío: «sin sesión
+   o sin red: nadie seguido». Pasa si el provider nace antes de iniciar sesión, si la petición falla o si el token se
+   está renovando. Desde ahí todos salen «Seguir» hasta un pull-to-refresh. En cambio, el `MusicianModel` de la lista y
+   del detalle sí trae `is_following` (el serializer lo incluye).
+2. **Hay dos caminos para seguir a un músico:** `seguidosProvider.alternar` y `MusicianListNotifier.toggleFollow`, que
+   cambia `isFollowing` en su propia copia. Si una pantalla usa uno y otra el otro, se desincronizan.
+3. **Seguir a un artista (`artists/{slug}/follow/`, `Follow`) y seguir a su perfil de músico (`musicians/{slug}/follow/`,
+   `MusicianFollower`) son dos cosas distintas.** Si la persona es artista y músico, seguirla en un lado no la marca en
+   el otro. Para el usuario es la misma persona.
+
+Qué pido:
+- **Una sola fuente de verdad por tipo de acción, en la web y en la app.** El estado visible combina lo que dijo el
+  servidor (`is_following` de cada objeto) con los cambios optimistas de la sesión. Nunca depende de una carga previa que
+  pudo fallar.
+- `seguidosProvider` (o lo que lo reemplace) se recarga al **iniciar sesión**, al cambiar de cuenta y al volver a la
+  pantalla. Quita `MusicianListNotifier.toggleFollow` si ya no se usa, o haz que pase por el mismo estado.
+- **Artista y músico, la misma persona:** decide la opción más simple de las dos y explícala en el PR:
+  - seguir a uno sigue a los dos, en el back y en una transacción;
+  - o los botones muestran «Siguiendo» si sigues cualquiera de los dos perfiles de esa persona.
+- **Auditoría en todas las pantallas de la web y de la app:** después de cada acción, todo lo que muestra ese estado
+  queda al día sin recargar. Revisa:
+  - seguir a un artista y a un músico: lista, detalle, perfil, «Siguiendo», contadores de seguidores;
+  - favoritos: catálogo, detalle, «Favoritos» y el corazón de las tarjetas del inicio;
+  - carrito: el botón «Agregar» y el contador del encabezado;
+  - inscripción a eventos: agenda, detalle y «Mis eventos»;
+  - la puja en la sala y en la lista de subastas;
+  - las reseñas de músicos;
+  - las notificaciones leídas y su contador.
+
+  En la web, revisa que cada `mutation` invalide o actualice **todas** las `queryKey` que muestran ese dato, no solo la
+  de la página.
+- Una prueba por caso que lo cubra: seguir en el detalle → volver a la lista → aparece «Siguiendo», y lo mismo con el
+  resto. Una tabla en el PR con cada acción, las pantallas que la muestran y cómo quedó.
+
+## B. Los músicos en el inicio («se ha dejado a los músicos de lado»)
+
+Hoy el inicio, en la web y en la app, tiene la portada, las disciplinas, las obras destacadas, «Recomendado para ti»
+(obras y eventos, RF31) y la agenda. **Ningún músico.** El rol de músico no tiene un lugar a la mano para ver a otros
+músicos.
+
+Qué pido:
+- **Sección «Músicos» en el inicio, en la web y en la app,** con la misma importancia que las obras. Un carrusel de
+  tarjetas con foto, nombre o agrupación, géneros, ciudad, su botón «Seguir» (con el estado de la parte A) y «Ver todos»
+  hacia la pantalla de músicos.
+- **Recomendación por reglas** en `services/recommendations.py`, como las de obras y eventos (`recommend_musicians`):
+  - primero los de los géneros y la ciudad que sigue o consulta la persona;
+  - después los nuevos y los más seguidos;
+  - sin repetir;
+  - solo perfiles activos;
+  - sin el propio perfil.
+
+  Un endpoint o un campo más en el de recomendaciones, con su razón («Porque sigues rock», «Nuevo en Pasto»).
+- **Para el rol de músico, más arriba:** si quien entra tiene perfil musical, la sección va antes de las obras y se
+  titula «Músicos como tú». Lleva los de su mismo género o ciudad, para conectarse con ellos.
+- Sin sesión, la sección muestra los más seguidos y los nuevos.
+- Pruebas de back (las reglas, el orden, las exclusiones y que sin sesión no falle), de web y de app. Capturas en claro y
+  oscuro, en la web y en la app, con seed_demo.
+
+## Criterios de aceptación
+- **A:** PR aparte, con su issue, CI en verde y la tabla de la auditoría. Va antes de la `release/1.12.0`. Si alarga
+  mucho la release, avísame y lo sacamos en una 1.12.1.
+- **B:** PR aparte, con su issue, para la 1.13.0.
+- CHANGELOG en cada uno. Los reviso antes de fusionar.
