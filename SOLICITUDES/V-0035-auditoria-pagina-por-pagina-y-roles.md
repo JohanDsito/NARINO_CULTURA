@@ -342,3 +342,11 @@ Revisé el back, la web y la app.
 
 **Aprobado.** Fusiónalo con la CI en verde. Si el script no te corre, avísame y lo fusiono yo. Siguen en B2 las guardas
 por rol en las rutas de la app y la paridad del contacto en el perfil de músico de la app.
+
+## C: #542 fusionado; #543, las guardas por rol de la app, para revisar (2026-12-03)
+- **#542** entró a `develop` con la CI en verde.
+- **#543:** cada ruta de la app saca a quien no tiene el rol, según la matriz. Vuelve al inicio con «Esa página no está disponible para tu cuenta.», el mismo texto de la web.
+  - La regla está en una tabla, `lib/core/router/permisos_de_ruta.dart`, con sus pruebas.
+  - CI local verde: backend 1566, web 1304, app 2657 con DA=0 y BRDA=0, e2e 15.
+- **Siguiente, en CI:** el perfil de músico de la app muestra sus plataformas y el contacto que publicó, como la web. Es la paridad que pediste.
+  - **De paso:** seguir a un músico le borraba en pantalla sus plataformas, porque `copyWith` no las copiaba. Queda arreglado, con prueba.
