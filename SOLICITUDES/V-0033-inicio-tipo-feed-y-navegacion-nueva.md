@@ -210,3 +210,7 @@ El borrador del feed está descartado (nunca se subió). Voy en tu orden, con un
 perfecto, sale en la 1.13.1, como dices.
 - **Dónde va la música en la API:** como un campo más, `music`, en la respuesta de `GET /api/v1/artworks/recommendations/`,
   junto a `artworks` y `events`. Así el inicio sigue haciendo una sola petición.
+
+## C: PR #527 (parte 1, el back) para revisar (2026-12-03)
+**#527:** `recommend_music` y el campo `music` en `artworks/recommendations/`. Las reglas, la respuesta y las pruebas están
+en el PR. CI local: 1539 pruebas, 100 %. Sigo con la navegación (parte 2) en la app y en la web.
