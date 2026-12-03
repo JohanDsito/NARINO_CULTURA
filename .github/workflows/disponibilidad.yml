@@ -25,7 +25,7 @@ jobs:
     timeout-minutes: 5
     env:
       API_HEALTH: https://narinocultura-production.up.railway.app/health/
-      WEB: https://narinocultura.up.railway.app/
+      WEB: https://narinocultura.uk/
     steps:
       # Sin reintentos: una falla cuenta como una comprobación caída, para no inflar el porcentaje
       - name: Salud de la API (base de datos y caché)
