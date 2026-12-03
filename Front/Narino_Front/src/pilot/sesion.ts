@@ -1,6 +1,6 @@
 /**
- * Sesión de la prueba piloto (Apéndice C, Tabla 38): lo que anota el observador por participante. Vive solo en el
- * navegador del observador (localStorage) hasta que la envía a la hoja de Google del equipo; nunca va al backend.
+ * Sesión de la prueba piloto (Apéndice C, Tabla 38) con el formato de la hoja de Google del equipo. Con la prueba
+ * guiada (`guia.ts`) los tiempos y conteos vienen del backend; aquí queda el formato común y la fila para la hoja.
  */
 
 export type Perfil = 'Creador' | 'Comprador' | 'Gestor' | 'Más de uno'
@@ -87,13 +87,6 @@ export function sesionNueva(perfil: Perfil = 'Creador'): Sesion {
   }
 }
 
-/** Al cambiar el perfil, cada tarea pasa a aplicar o no según la Tabla 38; lo ya anotado se conserva. */
-export function cambiarPerfil(sesion: Sesion, perfil: Perfil): Sesion {
-  const tareas = { ...sesion.tareas }
-  for (const t of TAREAS) tareas[t.id] = { ...tareas[t.id], aplica: aplicaA(perfil, t) }
-  return { ...sesion, perfil, tareas }
-}
-
 /** Segundos del cronómetro de una tarea: hasta `ahora` si sigue corriendo. */
 export function segundos(tarea: RegistroTarea, ahora: number): number | null {
   if (tarea.inicio === null) return null
@@ -111,20 +104,6 @@ export function formatoReloj(total: number | null) {
   const m = Math.floor(total / 60)
   const s = total % 60
   return `${m}:${String(s).padStart(2, '0')}`
-}
-
-/** Lo que falta para poder enviar la sesión, en el orden en que se ve en la pantalla. */
-export function faltantes(sesion: Sesion): string[] {
-  const falta: string[] = []
-  if (!/^P\d{2}$/.test(sesion.codigo)) falta.push('El código del participante (P01, P02…).')
-  if (!sesion.correo.trim()) falta.push('El correo de la cuenta que usó el participante.')
-  for (const t of TAREAS) {
-    const r = sesion.tareas[t.id]
-    if (!r.aplica) continue
-    if (!r.resultado) falta.push(`El resultado de ${t.id}.`)
-    else if (r.resultado !== 'N' && r.fin === null) falta.push(`El tiempo de ${t.id}: detén el cronómetro.`)
-  }
-  return falta
 }
 
 /**
@@ -160,24 +139,4 @@ export function paraLaHoja(
     }),
     incidentes: sesion.incidentes.map((i) => ({ ...i, quepaso: i.quepaso.trim() })),
   }
-}
-
-const CLAVE = 'piloto.sesion'
-
-export function guardar(sesion: Sesion) {
-  localStorage.setItem(CLAVE, JSON.stringify(sesion))
-}
-
-export function recuperar(): Sesion {
-  const guardada = localStorage.getItem(CLAVE)
-  if (!guardada) return sesionNueva()
-  try {
-    return JSON.parse(guardada) as Sesion
-  } catch {
-    return sesionNueva()
-  }
-}
-
-export function borrar() {
-  localStorage.removeItem(CLAVE)
 }
