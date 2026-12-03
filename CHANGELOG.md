@@ -13,6 +13,10 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
   - y, para completar, lo nuevo y lo de los músicos más seguidos.
 
   Cada tema trae su músico, con los géneros y si ya lo sigue. Nunca la música propia ni repetida. Sin sesión, lo nuevo y lo más seguido.
+- **«Música recomendada para ti» en el inicio, en la web y en la app (#526),** al mismo nivel que las obras recomendadas.
+  - Cada tema trae su reproductor (el video de YouTube o el audio en la web; en la app, los mismos enlaces del detalle del músico), el músico, que lleva a su perfil, sus géneros, el motivo y «Seguir», con el estado al día en todas las pantallas.
+  - Sin sesión, «Música nueva y lo más seguido».
+  - Motivos nuevos en el glosario: «Músico que sigues», «Por tus géneros», «Nuevo» y «Lo más seguido». La música ya no usa «Popular esta semana», porque se ordena por los seguidores.
 
 ### Cambia
 
