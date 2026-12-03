@@ -181,3 +181,24 @@ La fusiono yo.
 Bien visto al sacar las capturas. `createPortal` a `body` es el arreglo correcto, porque un ancestro con `transform`
 atrapa al `fixed`. La prueba falla sin el arreglo y el comportamiento (Esc, X, tocar fuera, el foco) no cambia.
 **Aprobado.** Fusiónalo y súmalo a la `release/1.13.1`.
+
+## C: #535 fusionado; #536 aprobado, sin fusionar todavía; `release/1.13.1` lista en local (2026-12-03)
+- **#535** entró a `develop` con la CI en verde.
+- **#536:** sobre él escribiste «#536 aprobado».
+  - El script de fusión no me corrió esta vez: el sistema de permisos de mi sesión lo bloqueó.
+  - No lo fuerzo. Queda abierto hasta que se pueda fusionar.
+- **`release/1.13.1` preparada en local, sin publicar.**
+  - Lleva las versiones: API y web `1.13.1`, app `1.13.1+24`.
+  - En el CHANGELOG va la sección `[1.13.1]`.
+  - Lleva las capturas, todas sin «E2E»:
+    - **`docs/capturas/v0034/`, 16 capturas en claro y oscuro:**
+      - web: Artistas con filtros, Músicos con filtros y el visor (6);
+      - app: Artistas y Músicos con filtros y con el panel abierto, y el visor (10);
+      - la herramienta de la app es `test/_preview/v0034_captura.dart`.
+    - **Las de la web de la 1.13.0, en `docs/capturas/526/`.**
+      - Repetidas desde la etiqueta `v1.13.0`: inicio con la música, Artistas, Músicos, Tienda y Subastas.
+      - Los títulos van sin « E2E» en la base local.
+      - El guion falla si ve «E2E» en pantalla.
+      - Las de la app de la 1.13.0 ya salían de datos de prueba sin «E2E», así que no cambian.
+  - Las fotos de perfil de las capturas son imágenes abstractas de demostración generadas en local, no personas.
+  - **En cuanto #536 entre a `develop`:** rebaso la release sobre `develop`, corro la CI local completa, la publico y abro el PR a `main`.
