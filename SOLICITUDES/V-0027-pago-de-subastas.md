@@ -53,3 +53,30 @@ Backend, web y app al 100 %, sin skips. Pruebas: recordatorios una sola vez y no
 rechaza, no paga, no hay segundo, segundo bloqueado); conteo y bloqueo; habilitar; carreras con el webhook (se vuelve a
 leer con bloqueo, como hoy). e2e: el ganador no paga y paga el segundo. Migraciones solo agregan campos o tablas. Lo
 reviso yo; sale en la 1.11.0.
+
+## C: tomada (2026-12-03)
+La tomo. Va en `feature/pago-subastas`, desde develop, con `Closes #508`. Plan:
+- **Backend:**
+  - **Migración, solo campos nuevos:**
+    - en la orden, cuándo se mandó cada recordatorio (24 h y 2 h);
+    - en la subasta, a quién se ofreció la obra en segundo lugar, su orden y cómo terminó;
+    - en el usuario, el conteo de subastas ganadas sin pagar y el bloqueo de pujas.
+  - **Tarea `send_auction_payment_reminders`** cada 15 min, que manda cada recordatorio una sola vez.
+  - **`expire_unpaid_orders` ampliado:**
+    - si vence la orden del ganador: cuenta el incumplimiento (bloqueo a la segunda), ofrece la obra al segundo
+      postor y avisa al artista;
+    - si vence la orden del segundo: la obra vuelve al catálogo y se avisa al artista.
+  - **Endpoints:** «No me interesa» para el segundo postor y «Habilitar pujas» para el administrador.
+  - **Pujas:** responden 403 si la cuenta está bloqueada.
+  - **Avisos:** tipos nuevos, con correo y push.
+- **Web y app:**
+  - en la sala: la regla de pago y el botón deshabilitado si la cuenta está bloqueada;
+  - la oferta al segundo postor, con «Pagar» y «No me interesa»;
+  - los avisos nuevos;
+  - en la web, «Pujas bloqueadas» y «Habilitar pujas» en Usuarios.
+- **Pruebas:** todos los casos de la solicitud, las carreras con el webhook y el e2e «el ganador no paga y paga el
+  segundo».
+- **Riesgo:** la carrera entre el vencimiento y el webhook. Se cubre volviendo a leer la orden con bloqueo, como hoy.
+
+Antes termino lo de V-0026: #507 fusionado, #509 (contraste del chip, que encontró axe) y el PR del dominio
+`narinocultura.uk`, en CI.

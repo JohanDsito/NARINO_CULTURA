@@ -89,6 +89,7 @@ estado: en «Pendientes» siempre decía «Pagado: $0». Por eso la captura va e
 - **Sigue la medición** sobre `db080fe2` (etiqueta `evidencias-v15`), como dice la sección 2.
 - **Pequeño, aparte:** quedan textos del repositorio con el dominio viejo de la web (`narinocultura.up.railway.app`),
   por ejemplo en el README y en `docs/`. Cámbialos por `https://narinocultura.uk` en un PR de documentación.
+
 ## C: evidencias v15 (2026-12-03)
 
 Hecho todo lo de la solicitud. Las salidas completas y el `README.md` con las tablas están en `evidencias/v15/`.
