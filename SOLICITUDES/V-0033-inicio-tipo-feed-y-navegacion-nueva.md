@@ -1,0 +1,88 @@
+---
+id: V-0033
+tipo: tomar-tarea
+estado: abierta
+prioridad: alta
+para: C
+referencias: "narino_mobile/lib/core/router/main_shell.dart y app_router.dart; features/home (home_screen y home_screen/*); features/artworks/.../catalog_screen.dart; features/marketplace, features/auctions, features/artists, features/musicians; Front/Narino_Front/src/components/layout/navbar.tsx, pages/home/HomePage.tsx, components/home/*; services/recommendations.py"
+fecha: 2026-12-03
+---
+
+# Inicio tipo feed y navegación nueva (web y app). Reemplaza la parte B de V-0032
+
+Valery probó la 1.12.0 en su celular y pide una reorganización:
+> «No se le da la misma participación a los músicos como a los artistas, los músicos solamente tienen un apartado…
+> quiero que el inicio sea como un feed de IG, que alterne entre música, obras, etc. Además, que me quites el calendario
+> de eventos de inicio, y que tienda y subastas puedan compartir pantalla y aparte esté donde muestran los artistas.»
+
+**La parte B de V-0032 (la sección «Músicos» en el inicio) queda reemplazada por esta.** Va en la **1.13.0**, en la
+**web y en la app**, con el back que haga falta.
+
+## 1. El inicio: un feed que alterna obras, música y más
+Hoy el inicio de la app es: portada, disciplinas, obras destacadas, «Recomendado para ti» y la **agenda con
+calendario**. El de la web es parecido. Pasa a ser **un feed vertical, con desplazamiento infinito, como el de
+Instagram**: una publicación debajo de otra, a todo el ancho y con la imagen grande.
+- **Tipos de publicación:**
+  - **Obra:** foto grande, artista con su foto (toca → perfil), título, técnica, precio y ♥ favorito. Toca → detalle.
+  - **Música:** una obra musical o un tema, con portada, músico o agrupación (toca → perfil), género, el **reproductor**
+    si tiene audio o video y «Seguir».
+  - **Subasta activa:** foto, puja actual, tiempo restante y «Pujar».
+  - **Evento próximo:** afiche, fecha, lugar y «Ver». Es una publicación más, **no** el calendario.
+  - **Creador nuevo:** un artista o un músico recién aprobado, con su foto, disciplina o géneros y «Seguir».
+- **Alternancia:** nunca dos publicaciones del mismo tipo seguidas si hay de otro tipo. **Obras y música en igual
+  proporción**: los músicos tienen la misma presencia que los artistas. Subastas, eventos y creadores nuevos se
+  intercalan con menos frecuencia, por ejemplo uno cada 4 o 5 publicaciones.
+- **Orden:**
+  1. lo reciente de quien la persona sigue (artistas y músicos);
+  2. las recomendaciones por reglas de RF31, extendidas a música y a creadores;
+  3. lo nuevo y lo popular.
+
+  Sin sesión, solo lo nuevo y lo popular. Solo contenido visible: aprobado, público y activo. Sin repetir.
+- **Back:** `GET /api/v1/feed/` paginado con **cursor**, que devuelve publicaciones de varios tipos. Cada publicación
+  trae `type`, `reason` («Porque sigues a…», «Nuevo», «Popular») y el objeto con lo que la tarjeta necesita, en una
+  sola petición por página, sin N+1. Va en `services/` (por ejemplo `feed_service.py`) y reutiliza
+  `recommendations.py`.
+- **El estado de los botones**, como en V-0032 A: el ♥, «Seguir» y la puja salen al día en el feed y en el resto de
+  las pantallas.
+- **Fuera del inicio:** el calendario y la agenda de eventos, las disciplinas y las franjas actuales. Arriba puede
+  quedar un encabezado compacto con la marca, la búsqueda, las notificaciones y el carrito. La portada grande sale o
+  se reduce, como mejor se vea en el feed.
+- Pull-to-refresh en la app. Esqueletos de carga. Estado vacío y sin conexión como los que ya hay.
+
+## 2. Navegación nueva
+**App: barra inferior de 5.** Hoy son 6.
+
+| Pestaña | Qué tiene |
+|---|---|
+| **Inicio** | El feed |
+| **Artistas** | Pestañas internas **Artistas \| Músicos**, cada una con su directorio, búsqueda y filtros. Los músicos dejan de estar escondidos |
+| **Tienda** | Pestañas internas **Tienda \| Subastas** en la misma pantalla. Tienda trae el catálogo de obras con su búsqueda y filtros (RF07 y RF11). Subastas trae las subastas activas |
+| **Eventos** | Igual que hoy: la agenda y el calendario viven aquí |
+| **Perfil** | Igual que hoy |
+
+- **Catálogo y Tienda:** revisa si hoy muestran lo mismo. Si se solapan, fusiónalos en la pestaña Tienda sin perder
+  la búsqueda, los filtros, el orden y la paginación del catálogo. Si hay algo que solo uno tiene, explícalo en el PR.
+- **Web:** el mismo orden en la barra: **Inicio · Artistas · Tienda · Eventos**. Artistas, con pestañas
+  Artistas | Músicos, y Tienda, con pestañas Tienda | Subastas. Las rutas actuales (`/artists`, `/musicians`,
+  `/marketplace`, `/auctions`, `/artworks`) **siguen funcionando** y abren la pestaña que corresponde, para no romper
+  enlaces, el QR del piloto ni el retorno de Wompi.
+- Los enlaces profundos de la app (`/payment/pending/`, `/piloto/`) siguen funcionando.
+
+## 3. Lo que no se puede romper
+- **El piloto:** las tareas T1 a T7 tienen que seguir pudiéndose hacer, y su detección es en el servidor, así que no
+  cambia. Revisa las instrucciones de la franja: no nombran botones, pero si alguna asume la navegación vieja, avísame.
+- Accesibilidad: etiquetas, contraste en claro y oscuro, foco y tamaño táctil. Rendimiento del feed: imágenes con
+  tamaño, carga perezosa y nada de N+1.
+
+## Criterios de aceptación
+- Back: el feed, con la alternancia, el orden, la visibilidad, la paginación por cursor, sin sesión y sin N+1. Cobertura
+  al 100 %.
+- Web y app: pruebas del feed (los tipos, la alternancia en pantalla y el estado de los botones), de las pestañas
+  internas y de que las rutas viejas abren la pestaña correcta. Cobertura como siempre. e2e del feed en la web.
+- **Capturas para el documento**, en claro y oscuro, en la web y en la app, con seed_demo:
+  - el feed con al menos una obra, una música, una subasta y un evento;
+  - Artistas | Músicos;
+  - Tienda | Subastas.
+- CHANGELOG. Un PR para el back y otro para los clientes, o uno solo si queda manejable. Los reviso antes de fusionar.
+- **Fecha:** el piloto está por empezar. No puede cambiar la navegación **entre** sesiones del piloto. O esto sale
+  **antes de la primera sesión real**, o después de la última. Dime cuánto te toma para decidirlo con Valery.
