@@ -7,6 +7,7 @@ import { ChatbotWidget } from '@/components/ai/chatbot-widget'
 import { BarraProgreso } from '@/components/layout/barra-progreso'
 import { TransicionRuta } from '@/components/layout/transicion-ruta'
 import { usePrecargaAlIntentar } from '@/components/layout/precarga-al-intentar'
+import { PilotBanner } from '@/components/pilot/pilot-banner'
 
 export function AppLayout() {
   usePrecargaAlIntentar()
@@ -27,6 +28,8 @@ export function AppLayout() {
         </ErrorBoundary>
       </main>
       <Footer />
+      {/* Prueba piloto guiada: la franja queda pegada abajo en todas las páginas */}
+      <PilotBanner />
       <ChatbotWidget />
     </div>
   )

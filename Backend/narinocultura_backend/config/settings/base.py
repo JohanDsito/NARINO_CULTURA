@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     "apps.notifications.apps.NotificationsConfig",
     "apps.administration.apps.AdministrationConfig",
     "apps.system.apps.SystemConfig",
+    "apps.pilot.apps.PilotConfig",
     "apps.musicians.apps.MusiciansConfig",
     "apps.music_discovery.apps.MusicDiscoveryConfig",
 ]
@@ -165,6 +166,8 @@ REST_FRAMEWORK = {
         "resend_verification": "3/hour",
         "chat": "10/minute",
         "ai": "20/minute",
+        # Prueba piloto guiada: cada celular consulta su tarea cada 5 s y el grupo comparte una Wi-Fi
+        "pilot": "300/minute",
     },
 }
 
@@ -175,7 +178,7 @@ SPECTACULAR_SETTINGS = {
         "Permite a artistas exhibir y subastar obras, gestores culturales organizar eventos "
         "y compradores adquirir arte de forma segura."
     ),
-    "VERSION": "1.9.0",
+    "VERSION": "1.10.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
     "TAGS": [
@@ -253,6 +256,10 @@ RESEND_FROM_EMAIL = config("RESEND_FROM_EMAIL", default="noreply@narinocultura.u
 # Optional Brevo Configuration (no usado por defecto)
 BREVO_API_KEY = config("BREVO_API_KEY", default="")
 BREVO_FROM_EMAIL = config("BREVO_FROM_EMAIL", default="noreply@narinocultura.uk")
+
+# Notificaciones push al celular (services/push_service.py): el contenido del .json de la cuenta de servicio de
+# Firebase. Vacío = push apagado; los avisos siguen en la bandeja y por correo.
+FIREBASE_CREDENTIALS_JSON = config("FIREBASE_CREDENTIALS_JSON", default="")
 
 # Inteligencia artificial (services/llm.py). Ambas llaves son de capa gratuita: sin facturación
 # activada no generan cobros, al agotar la cuota responden 429 y se usa el siguiente proveedor

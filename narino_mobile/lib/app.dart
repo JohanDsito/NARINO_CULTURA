@@ -6,12 +6,18 @@ import 'core/network/connectivity_provider.dart';
 import 'core/network/reconnect_refresh.dart';
 import 'core/network/session_expiry.dart';
 import 'core/providers/theme_provider.dart';
+import 'core/push/aviso_push.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/domain/auth_state.dart';
 import 'features/auth/presentation/providers/auth_provider.dart';
 import 'features/auth/presentation/providers/session_reset.dart';
 import 'features/marketplace/presentation/providers/favorites_provider.dart';
+import 'features/notifications/domain/notification_model.dart';
+import 'features/notifications/presentation/providers/notifications_provider.dart';
+import 'features/notifications/presentation/providers/push_provider.dart';
+import 'features/pilot/presentation/providers/pilot_provider.dart';
+import 'features/pilot/presentation/widgets/pilot_frame.dart';
 
 class NarinoCulturaApp extends ConsumerStatefulWidget {
   const NarinoCulturaApp({super.key});
@@ -26,6 +32,7 @@ class _NarinoCulturaAppState extends ConsumerState<NarinoCulturaApp> {
   void initState() {
     super.initState();
     SessionExpiry.notifier.addListener(_onSessionExpired);
+    ref.read(pushControllerProvider).escuchar(alTocar: _abrirAviso, enPantalla: _avisoEnPantalla);
   }
 
   @override
@@ -37,6 +44,39 @@ class _NarinoCulturaAppState extends ConsumerState<NarinoCulturaApp> {
   /// La sesión expiró: que no queden en pantalla datos de esa persona.
   void _onSessionExpired() => resetUserSession(ref.invalidate);
 
+  /// Tocar un aviso push lleva a lo mismo que tocarlo en la bandeja, y lo marca como leído.
+  Future<void> _abrirAviso(AvisoPush aviso) async {
+    final n = NotificationModel.fromJson({
+      'id': aviso.datos['notification_id'],
+      'title': aviso.titulo,
+      'body': aviso.texto,
+      'data': aviso.datos,
+    });
+    ref.read(appRouterProvider).push(n.ruta ?? '/notifications');
+    if (n.id.isNotEmpty) {
+      try {
+        await ref.read(notificationsServiceProvider).markRead(n.id);
+      } catch (_) {
+        // Sigue sin leer en la bandeja: la persona lo ve ahí
+      }
+    }
+    await _recargarBandeja();
+  }
+
+  /// Con la app abierta Android no muestra el aviso: se avisa aquí y se actualizan la bandeja y la campana.
+  void _avisoEnPantalla(AvisoPush aviso) {
+    final texto = [aviso.titulo, aviso.texto].whereType<String>().where((t) => t.isNotEmpty).join('\n');
+    _messenger.currentState
+      ?..clearSnackBars()
+      ..showSnackBar(SnackBar(
+        content: Text(texto.isEmpty ? 'Tienes un aviso nuevo.' : texto),
+        action: SnackBarAction(label: 'Ver', onPressed: () => _abrirAviso(aviso)),
+      ));
+    _recargarBandeja();
+  }
+
+  Future<void> _recargarBandeja() => ref.read(notificationsProvider.notifier).load();
+
   @override
   Widget build(BuildContext context) {
     final router = ref.watch(appRouterProvider);
@@ -44,7 +84,15 @@ class _NarinoCulturaAppState extends ConsumerState<NarinoCulturaApp> {
 
     // Quien entra ve sus datos, no lo que quedó calculado sin sesión
     ref.listen<bool>(authProvider.select((s) => s.status == AuthStatus.authenticated), (antes, ahora) {
-      if (ahora && antes != true) refreshUserData(ref.invalidate);
+      final push = ref.read(pushControllerProvider);
+      if (ahora && antes != true) {
+        refreshUserData(ref.invalidate);
+        push.alEntrar();
+        // En la prueba piloto guiada, la prueba queda a nombre de quien entró
+        ref.read(pilotControllerProvider.notifier).enlazar();
+      }
+      // Cerrar sesión ya lo quita; esto cubre la sesión que expira o la cuenta que se borra
+      if (!ahora && antes == true) push.alSalir();
     });
 
     // Un corazón que falla (en el catálogo, el detalle o Favoritos) se avisa
@@ -80,6 +128,7 @@ class _NarinoCulturaAppState extends ConsumerState<NarinoCulturaApp> {
       routerConfig: router,
       scaffoldMessengerKey: _messenger,
       debugShowCheckedModeBanner: false,
+      builder: (context, child) => PilotFrame(child: child!),
     );
   }
 }

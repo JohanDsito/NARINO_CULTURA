@@ -11,9 +11,11 @@ import 'package:narino_cultura/features/auth/domain/user_model.dart';
 import 'package:narino_cultura/features/auth/domain/email_no_verificado.dart';
 import 'package:narino_cultura/features/auth/presentation/providers/auth_provider.dart';
 import 'package:narino_cultura/features/auth/presentation/screens/login_screen.dart';
+import 'package:narino_cultura/features/pilot/presentation/providers/pilot_provider.dart';
 
 import '../../../../support/cobd_auth.dart';
 import '../../../../support/cobd_harness.dart';
+import '../../../../support/pilot_falso.dart';
 
 void main() {
   late CobdRepoAuth repo;
@@ -25,13 +27,16 @@ void main() {
     repo = CobdRepoAuth();
   });
 
-  Future<void> abrir(WidgetTester tester) async {
+  Future<void> abrir(WidgetTester tester, {String? destino, PilotServiceFalso? piloto}) async {
     cobdPantalla(tester, alto: 1400);
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(cobdApp(
-      const LoginScreen(),
-      destinos: ['/home', '/artistic-profile', '/register', '/forgot-password'],
-      overrides: [authRepositoryProvider.overrideWithValue(repo)],
+      LoginScreen(destino: destino),
+      destinos: ['/home', '/artistic-profile', '/register', '/forgot-password', '/events/5'],
+      overrides: [
+        authRepositoryProvider.overrideWithValue(repo),
+        if (piloto != null) pilotServiceProvider.overrideWithValue(piloto),
+      ],
     ));
     await cobdAsentar(tester);
   }
@@ -84,6 +89,16 @@ void main() {
     await tester.tap(find.text('Iniciar sesión').last);
     await cobdAsentar(tester);
     expect(find.text('DESTINO /artistic-profile'), findsOneWidget);
+  });
+
+  // Visto en el celular: el App Link del retorno de un pago, abierto sin sesión, llevaba al login y de ahí al inicio
+  testWidgets('quien llegó al login desde un enlace vuelve a él al entrar, aunque sea artista', (tester) async {
+    repo.usuario = const UserModel(id: '1', email: 'a@a.co', nombre: 'Ana', rol: 'ARTISTA');
+    await abrir(tester, destino: '/events/5');
+    await escribir(tester, 'a@a.co', 'Clave123');
+    await tester.tap(find.text('Iniciar sesión').last);
+    await cobdAsentar(tester);
+    expect(find.text('DESTINO /events/5'), findsOneWidget);
   });
 
   testWidgets('enviar con "listo" del teclado también inicia sesión',
@@ -238,5 +253,32 @@ void main() {
     await cobdAsentar(tester);
     expect(find.text('Correo o contraseña incorrectos.'), findsOneWidget);
     expect(find.text('Reenviar verificación'), findsNothing);
+  });
+
+  group('prueba piloto', () {
+    testWidgets('«Vengo a la prueba piloto» pide el código y, ya dentro, el botón se va', (tester) async {
+      final piloto = PilotServiceFalso();
+      await abrir(tester, piloto: piloto);
+      await tester.tap(find.text('Vengo a la prueba piloto'));
+      await cobdAsentar(tester);
+      await tester.enterText(find.widgetWithText(TextField, 'Código de la prueba'), 'abc234');
+      await tester.tap(find.text('Entrar'));
+      await cobdAsentar(tester);
+      expect(piloto.llamadas, ['ver ABC234']);
+      expect(find.text('Vengo a la prueba piloto'), findsNothing);
+    });
+
+    testWidgets('mientras entra no se puede abrir', (tester) async {
+      final puerta = Completer<void>();
+      repo.puerta = puerta.future;
+      await abrir(tester);
+      await escribir(tester, 'a@a.co', 'Clave123');
+      await tester.tap(find.text('Iniciar sesión').last);
+      await tester.pump();
+      await tester.pump();
+      expect(tester.widget<TextButton>(find.widgetWithText(TextButton, 'Vengo a la prueba piloto')).onPressed, isNull);
+      puerta.complete();
+      await cobdAsentar(tester);
+    });
   });
 }

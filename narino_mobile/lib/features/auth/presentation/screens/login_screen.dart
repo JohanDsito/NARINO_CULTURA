@@ -7,12 +7,17 @@ import '../../../../core/theme/nc_theme.dart';
 import '../../../../shared/widgets/design/design.dart';
 import '../../domain/auth_state.dart';
 import '../../domain/email_no_verificado.dart';
+import '../../../pilot/presentation/providers/pilot_provider.dart';
+import '../../../pilot/presentation/widgets/pilot_join_dialog.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/auth_fields.dart';
 import '../widgets/auth_scaffold.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, this.destino});
+
+  /// La ruta que se abrió sin sesión (p. ej. un App Link): al entrar se va ahí en vez del inicio.
+  final String? destino;
 
   @override
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
@@ -35,7 +40,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     // La suscripción se cierra en dispose: el aviso solo llega con la pantalla viva.
     _authSub = ref.listenManual<AuthState>(authProvider, (prev, next) {
       if (next.status == AuthStatus.authenticated) {
-        context.go(next.isArtista ? '/artistic-profile' : '/home');
+        context.go(widget.destino ?? (next.isArtista ? '/artistic-profile' : '/home'));
       }
     });
   }
@@ -165,6 +170,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 loading: loading,
                 onPressed: _submit,
               ),
+              if (!ref.watch(pilotControllerProvider.select((s) => s.activo)))
+                TextButton(
+                  onPressed: loading ? null : () => PilotJoinDialog.abrir(context),
+                  child: const Text('Vengo a la prueba piloto'),
+                ),
             ],
           ),
         ),

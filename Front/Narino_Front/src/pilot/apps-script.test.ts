@@ -32,6 +32,8 @@ describe('script de Google del piloto (Logica.gs)', () => {
     expect(gs.TAREAS_PILOTO.map((t: { id: string; maximo: number }) => [t.id, t.maximo])).toEqual(TAREAS.map((t) => [t.id, t.maximo]))
     expect(gs.ITEMS_SUS).toHaveLength(10)
     expect(gs.CONSENTIMIENTO).toContain('Ley 1581 de 2012')
+    // Con la prueba guiada, la plataforma mide cada tarea: el consentimiento lo dice
+    expect(gs.CONSENTIMIENTO).toContain('la plataforma registra, con mi código y la cuenta de prueba, el tiempo, las ayudas y los errores de cada tarea')
   })
 
   it('lee la encuesta por el título de cada pregunta', () => {

@@ -46,6 +46,7 @@ void _installFakeSecureStorage() {
 
 class _FakeHttpClientAdapter implements HttpClientAdapter {
   final Map<String, _Stub> _stubs = {};
+  RequestOptions? ultima;
 
   void stub(String path, {required int statusCode, Object? data}) {
     _stubs[path] = _Stub(statusCode: statusCode, data: data);
@@ -60,6 +61,7 @@ class _FakeHttpClientAdapter implements HttpClientAdapter {
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) async {
+    ultima = options;
     final stub = _stubs[options.uri.path];
     if (stub == null) {
       throw StateError(
@@ -213,6 +215,33 @@ void main() {
       adapter.stub(ApiConstants.notificationsReadAll, statusCode: 500);
 
       await expectLater(service.readAll(), throwsA(isA<DioException>()));
+    });
+  });
+
+  group('celular para el push', () {
+    test('lo registra con su FID como Android', () async {
+      adapter.stub(ApiConstants.notificationsDevices, statusCode: 201);
+
+      await service.registrarCelular('fid-1');
+
+      expect(adapter.ultima!.method, 'POST');
+      expect(adapter.ultima!.data, {'fid': 'fid-1', 'platform': 'android'});
+    });
+
+    test('lo quita con su FID', () async {
+      adapter.stub(ApiConstants.notificationsDevices, statusCode: 204);
+
+      await service.quitarCelular('fid-1');
+
+      expect(adapter.ultima!.method, 'DELETE');
+      expect(adapter.ultima!.data, {'fid': 'fid-1'});
+    });
+
+    test('un error del backend se propaga', () async {
+      adapter.stub(ApiConstants.notificationsDevices, statusCode: 500);
+
+      await expectLater(service.registrarCelular('fid-1'), throwsA(isA<DioException>()));
+      await expectLater(service.quitarCelular('fid-1'), throwsA(isA<DioException>()));
     });
   });
 }

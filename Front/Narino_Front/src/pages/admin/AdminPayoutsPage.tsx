@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { format } from 'date-fns'
 import { Banknote } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -12,15 +11,17 @@ import {
   type PayoutStatus,
 } from '@/api/payouts.api'
 import { FormField } from '@/components/forms'
-import { PageShell } from '@/components/layout/page-shell'
+import { AdminPageHeader } from '@/components/admin/admin-page-header'
+import { FiltroSegmentado, type OpcionFiltro } from '@/components/admin/filtro-segmentado'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { PAYOUT_STATUS } from '@/constants/labels'
 import { formatCurrency } from '@/utils'
 import { getApiErrorMessage } from '@/utils/apiError'
+import { hoyEnColombia } from '@/utils/datetime'
 
-const FILTROS: { valor: PayoutStatus | ''; etiqueta: string }[] = [
+const FILTROS: OpcionFiltro<PayoutStatus | ''>[] = [
   { valor: 'PENDIENTE', etiqueta: PAYOUT_STATUS.PENDIENTE.plural },
   { valor: 'PAGADA', etiqueta: PAYOUT_STATUS.PAGADA.plural },
   { valor: 'ANULADA', etiqueta: PAYOUT_STATUS.ANULADA.plural },
@@ -45,7 +46,8 @@ function DatosDePago({ cuenta }: { cuenta: PayoutAccount | null }) {
 
 function MarcarPagada({ payout, alTerminar }: { payout: AdminPayout; alTerminar: () => void }) {
   const queryClient = useQueryClient()
-  const [fecha, setFecha] = useState(() => format(new Date(), 'yyyy-MM-dd'))
+  // El backend no acepta una fecha posterior a hoy en Colombia: la propuesta y el máximo salen de ese mismo «hoy»
+  const [fecha, setFecha] = useState(hoyEnColombia)
   const [referencia, setReferencia] = useState('')
   const [error, setError] = useState<string>()
   const marcar = useMutation({
@@ -70,7 +72,7 @@ function MarcarPagada({ payout, alTerminar }: { payout: AdminPayout; alTerminar:
   return (
     <form onSubmit={enviar} noValidate aria-label={`Registrar el pago a ${payout.artist.name}`} className="grid gap-3 sm:grid-cols-[auto_1fr_auto] sm:items-end">
       <FormField id={`fecha-${payout.id}`} label="Fecha de pago">
-        <Input id={`fecha-${payout.id}`} type="date" value={fecha} max={format(new Date(), 'yyyy-MM-dd')} onChange={(e) => setFecha(e.target.value)} />
+        <Input id={`fecha-${payout.id}`} type="date" value={fecha} max={hoyEnColombia()} onChange={(e) => setFecha(e.target.value)} />
       </FormField>
       <FormField id={`referencia-${payout.id}`} label="Referencia de la transferencia" error={error}>
         <Input id={`referencia-${payout.id}`} value={referencia} maxLength={120} onChange={(e) => setReferencia(e.target.value)} />
@@ -131,16 +133,10 @@ export default function AdminPayoutsPage() {
   })
 
   return (
-    <div className="min-h-screen pt-16">
-      <PageShell title="Pagos a artistas" subtitle="Lo que se le debe a cada artista por sus ventas y el registro de cada transferencia" />
-      <div className="mx-auto flex max-w-5xl flex-col gap-5 px-6 py-8">
-        <div role="group" aria-label="Estado" className="flex flex-wrap gap-2">
-          {FILTROS.map(({ valor, etiqueta }) => (
-            <Button key={etiqueta} size="sm" variant={filtro === valor ? 'primary' : 'outline'} aria-pressed={filtro === valor} onClick={() => setFiltro(valor)}>
-              {etiqueta}
-            </Button>
-          ))}
-        </div>
+    <>
+      <AdminPageHeader title="Pagos a artistas" subtitle="Lo que se le debe a cada artista por sus ventas y el registro de cada transferencia" />
+      <div className="flex flex-col gap-5">
+        <FiltroSegmentado etiqueta="Estado" opciones={FILTROS} valor={filtro} onChange={setFiltro} />
         {isLoading || !data ? (
           <Skeleton className="h-40 w-full" />
         ) : (
@@ -164,6 +160,6 @@ export default function AdminPayoutsPage() {
           </>
         )}
       </div>
-    </div>
+    </>
   )
 }

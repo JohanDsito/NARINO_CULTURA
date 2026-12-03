@@ -122,6 +122,9 @@ PUBLICAS = {
     ("musicians/<slug>/reviews/", "get"), ("musicians/genres/", "get"), ("musicians/genres/<pk>/", "get"),
     # Asistente y búsqueda de músicos con IA: también para visitantes, con límite de tasa (RNF04)
     ("chat/", "post"), ("music-discovery/recommendations/", "post"),
+    # Prueba piloto guiada: el participante empieza la T1 antes de tener cuenta. Exige el código de ingreso aleatorio
+    # que da el observador (vence a las 12 horas), con límite de tasa por IP, y no muestra datos personales
+    ("pilot/<join_code>/", "get"), ("pilot/<join_code>/<action>/", "post"),
 }
 
 

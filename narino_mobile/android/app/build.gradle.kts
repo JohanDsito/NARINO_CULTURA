@@ -8,6 +8,13 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Push (Firebase Cloud Messaging): la configuración del proyecto de Firebase es android/app/google-services.json, que
+// no se sube al repositorio (ver docs/PUBLICACION.md). Sin ese archivo (p. ej. en el CI) la app compila igual y el
+// push queda apagado.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 // Firma de publicación: android/key.properties (nunca se sube al repositorio; ver docs/PUBLICACION.md).
 // Sin ese archivo (p. ej. en el CI) la versión release se firma con la llave de depuración: sirve para probar,
 // no para Google Play.

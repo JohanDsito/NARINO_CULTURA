@@ -27,12 +27,14 @@ export function ServicesEditor({ value, onChange }: { value: string[]; onChange:
     <div className="space-y-2 md:col-span-2">
       <Label htmlFor="newService">Oficios y servicios</Label>
       <div className="flex gap-2">
+        {/* El campo toma el ancho que deja el botón, y el ejemplo es corto para caber entero en un celular */}
         <Input
           id="newService"
+          className="min-w-0 flex-1"
           value={draft}
           maxLength={LARGO.servicio}
           disabled={full}
-          placeholder={full ? `Máximo ${SERVICES_MAX}` : 'Talla en madera, costura de trajes…'}
+          placeholder={full ? `Máximo ${SERVICES_MAX}` : 'Ej.: talla en madera'}
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === 'Enter') {
@@ -41,7 +43,7 @@ export function ServicesEditor({ value, onChange }: { value: string[]; onChange:
             }
           }}
         />
-        <Button type="button" variant="outline" className="gap-1" onClick={add} disabled={full || !draft.trim()}>
+        <Button type="button" variant="outline" className="flex-none gap-1" onClick={add} disabled={full || !draft.trim()}>
           <Plus size={16} /> Agregar
         </Button>
       </div>

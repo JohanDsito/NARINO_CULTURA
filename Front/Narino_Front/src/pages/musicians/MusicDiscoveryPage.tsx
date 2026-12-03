@@ -9,6 +9,7 @@ import { Card } from '@/components/ui/card'
 import { ROUTES } from '@/constants/routes'
 import { AGGREGATION_TYPE_LABELS } from '@/constants/labels'
 import type { MusicDiscoveryResult } from '@/types'
+import { usePilotStore } from '@/store/pilotStore'
 
 const EXAMPLES = [
   'Banda de rock alternativo en Pasto',
@@ -21,9 +22,14 @@ export default function MusicDiscoveryPage() {
   const [query, setQuery] = useState('')
   const [result, setResult] = useState<MusicDiscoveryResult | null>(null)
 
+  const marcarBusquedaPiloto = usePilotStore((s) => s.marcarBusqueda)
   const discoveryMutation = useMutation({
     mutationFn: (searchQuery: string) => musicDiscovery(searchQuery),
-    onSuccess: (data) => setResult(data),
+    onSuccess: (data) => {
+      setResult(data)
+      // Prueba piloto guiada (T4): la búsqueda en lenguaje natural mostró músicos
+      if (data.results.length > 0) marcarBusquedaPiloto()
+    },
   })
 
   const handleSearch = (q?: string) => {

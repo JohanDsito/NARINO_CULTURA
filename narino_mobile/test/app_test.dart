@@ -12,6 +12,7 @@ import 'package:narino_cultura/core/network/api_error.dart';
 import 'package:narino_cultura/core/network/connectivity_provider.dart';
 import 'package:narino_cultura/core/network/session_expiry.dart';
 import 'package:narino_cultura/core/providers/theme_provider.dart';
+import 'package:narino_cultura/core/push/aviso_push.dart';
 import 'package:narino_cultura/core/router/app_router.dart';
 import 'package:narino_cultura/core/theme/app_theme.dart';
 import 'package:narino_cultura/core/providers/user_role_provider.dart';
@@ -23,13 +24,21 @@ import 'package:narino_cultura/features/auth/presentation/providers/auth_provide
 import 'package:narino_cultura/features/marketplace/data/marketplace_repository.dart';
 import 'package:narino_cultura/features/marketplace/presentation/providers/cart_provider.dart';
 import 'package:narino_cultura/features/marketplace/presentation/providers/favorites_provider.dart';
+import 'package:narino_cultura/features/notifications/data/notifications_service.dart';
+import 'package:narino_cultura/features/notifications/presentation/providers/notifications_provider.dart';
+import 'package:narino_cultura/features/notifications/presentation/providers/push_provider.dart';
+import 'package:narino_cultura/features/pilot/presentation/providers/pilot_provider.dart';
 
+import 'support/mensajeria_falsa.dart';
+import 'support/pilot_falso.dart';
 import 'support/profile_fake_secure_storage.dart';
 import 'support/test_helpers.dart';
 
 class _MockMarketplaceRepo extends Mock implements MarketplaceRepository {}
 
 class _MockAuthRepo extends Mock implements AuthRepository {}
+
+class _MockAvisos extends Mock implements NotificationsService {}
 
 /// Un JWT con el rol y el id (la firma no se revisa en la app).
 String _jwt(String rol, String id) =>
@@ -61,10 +70,19 @@ void main() {
   late _CatalogoRepo catalogo;
   late StreamController<bool> red;
   late Map<String, String> almacen;
+  late PilotServiceFalso piloto;
   late ProviderContainer container;
   late _MockAuthRepo auth;
+  late MensajeriaFalsa mensajeria;
+  late _MockAvisos avisos;
 
   setUp(() {
+    avisos = _MockAvisos();
+    when(() => avisos.list()).thenAnswer((_) async => []);
+    when(() => avisos.unreadCount()).thenAnswer((_) async => 0);
+    when(() => avisos.markRead(any())).thenAnswer((_) async {});
+    when(() => avisos.registrarCelular(any())).thenAnswer((_) async {});
+    when(() => avisos.quitarCelular(any())).thenAnswer((_) async {});
     almacen = installProfileFakeSecureStorage();
     mercado = _MockMarketplaceRepo();
     catalogo = _CatalogoRepo();
@@ -75,14 +93,21 @@ void main() {
 
   tearDown(() {
     red.close(); // no se espera: el future termina cuando se cierra el último oyente
+    mensajeria.cerrar();
   });
 
-  Future<void> montar(WidgetTester tester) async {
+  /// [inicial] es el aviso que abrió la app. La mensajería falsa se crea aquí, dentro de la prueba: sus streams
+  /// quedan en el tiempo simulado de testWidgets (creados en setUp, sus futuros solo terminan al acabar la prueba).
+  Future<void> montar(WidgetTester tester, {AvisoPush? inicial}) async {
+    mensajeria = MensajeriaFalsa(inicial: inicial);
+    piloto = PilotServiceFalso();
     final router = GoRouter(routes: [
       GoRoute(
         path: '/',
         builder: (_, __) => const Scaffold(body: Text('PANTALLA DE PRUEBA')),
       ),
+      GoRoute(path: '/events/:id', builder: (_, s) => Text('EVENTO ${s.pathParameters['id']}')),
+      GoRoute(path: '/notifications', builder: (_, __) => const Text('BANDEJA')),
     ]);
     container = ProviderContainer(overrides: [
       appRouterProvider.overrideWithValue(router),
@@ -90,11 +115,15 @@ void main() {
       artworkRepositoryProvider.overrideWithValue(catalogo),
       connectivityProvider.overrideWith((ref) => red.stream),
       authRepositoryProvider.overrideWithValue(auth),
+      mensajeriaProvider.overrideWithValue(mensajeria),
+      notificationsServiceProvider.overrideWithValue(avisos),
+      pilotServiceProvider.overrideWithValue(piloto),
     ]);
     addTearDown(container.dispose);
     await tester.pumpWidget(UncontrolledProviderScope(
       container: container,
-      child: const NarinoCulturaApp(),
+      // Con llave nueva la app se construye en la prueba (una `const` se arma al compilar) y su estado empieza limpio
+      child: NarinoCulturaApp(key: UniqueKey()),
     ));
     await tester.pump();
   }
@@ -230,5 +259,127 @@ void main() {
     await tester.pump();
 
     expect(container.read(favoritesProvider.notifier), same(antes));
+  });
+
+  group('notificaciones push', () {
+    const evento = AvisoPush(
+      titulo: 'Nuevo evento',
+      texto: 'Noche andina',
+      datos: {'event_id': 'e1', 'notification_id': 'n1', 'type': 'EVENT_PUBLISHED'},
+    );
+
+    testWidgets('tocar un aviso abre su destino, lo marca leído y recarga la bandeja', (tester) async {
+      await montar(tester);
+
+      mensajeria.tocados.add(evento);
+      await tester.pumpAndSettle();
+
+      expect(find.text('EVENTO e1'), findsOneWidget);
+      verify(() => avisos.markRead('n1')).called(1);
+      verify(() => avisos.list()).called(1);
+    });
+
+    testWidgets('un aviso sin destino ni id abre la bandeja y no marca nada', (tester) async {
+      await montar(tester);
+
+      mensajeria.tocados.add(const AvisoPush(titulo: 'Aviso'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('BANDEJA'), findsOneWidget);
+      verifyNever(() => avisos.markRead(any()));
+    });
+
+    testWidgets('si no se puede marcar leído igual abre el destino', (tester) async {
+      when(() => avisos.markRead(any())).thenThrow(Exception('sin red'));
+      await montar(tester);
+
+      mensajeria.tocados.add(evento);
+      await tester.pumpAndSettle();
+
+      expect(find.text('EVENTO e1'), findsOneWidget);
+      verify(() => avisos.list()).called(1);
+    });
+
+    testWidgets('el aviso que abrió la app cerrada lleva a su destino', (tester) async {
+      await montar(tester, inicial: evento);
+      await tester.pumpAndSettle();
+
+      expect(find.text('EVENTO e1'), findsOneWidget);
+    });
+
+    testWidgets('con la app abierta lo muestra abajo, recarga la bandeja y «Ver» lo abre', (tester) async {
+      await montar(tester);
+
+      mensajeria.enPantalla.add(evento);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Nuevo evento\nNoche andina'), findsOneWidget);
+      verify(() => avisos.list()).called(1);
+
+      await tester.tap(find.text('Ver'));
+      await tester.pumpAndSettle();
+      expect(find.text('EVENTO e1'), findsOneWidget);
+    });
+
+    testWidgets('un aviso con la app abierta sin título ni texto se anuncia igual', (tester) async {
+      await montar(tester);
+
+      mensajeria.enPantalla.add(const AvisoPush(titulo: 'Solo título'));
+      await tester.pumpAndSettle();
+      expect(find.text('Solo título'), findsOneWidget);
+
+      mensajeria.enPantalla.add(const AvisoPush(texto: ''));
+      await tester.pumpAndSettle();
+      expect(find.text('Tienes un aviso nuevo.'), findsOneWidget);
+    });
+
+    testWidgets('al entrar registra el celular, y si la sesión se cae lo quita', (tester) async {
+      await montar(tester);
+      when(() => auth.login(email: any(named: 'email'), password: any(named: 'password'))).thenAnswer((_) async {
+        almacen['jwt_access_token'] = _jwt('comprador', '7');
+        return const UserModel(id: '7', email: 'c@x.co', nombre: 'Carlos', rol: 'comprador', isVerified: true);
+      });
+
+      await container.read(authProvider.notifier).login(email: 'c@x.co', password: 'clave');
+      await tester.pumpAndSettle();
+      mensajeria.fids.add('fid-1');
+      await tester.pumpAndSettle();
+
+      expect(mensajeria.registrados, 1);
+      verify(() => avisos.registrarCelular('fid-1')).called(1);
+
+      container.read(authProvider.notifier).forceSignOut();
+      await tester.pumpAndSettle();
+
+      verify(() => avisos.quitarCelular('fid-1')).called(1);
+      expect(mensajeria.desregistrados, 1);
+    });
+  });
+
+  group('prueba piloto guiada', () {
+    testWidgets('fuera de una prueba no hay franja', (tester) async {
+      await montar(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('PANTALLA DE PRUEBA'), findsOneWidget);
+      expect(find.textContaining('Prueba piloto'), findsNothing);
+    });
+
+    testWidgets('la franja va sobre todas las pantallas y al entrar la prueba queda a nombre de la cuenta',
+        (tester) async {
+      almacen['piloto_codigo'] = 'ABC234';
+      await montar(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('Prueba piloto · Tarea 1 de 2'), findsOneWidget);
+      expect(find.text('PANTALLA DE PRUEBA'), findsOneWidget);
+      expect(piloto.llamadas, ['ver ABC234']);
+
+      when(() => auth.login(email: any(named: 'email'), password: any(named: 'password'))).thenAnswer((_) async {
+        almacen['jwt_access_token'] = _jwt('comprador', '7');
+        return const UserModel(id: '7', email: 'c@x.co', nombre: 'Carlos', rol: 'comprador', isVerified: true);
+      });
+      await container.read(authProvider.notifier).login(email: 'c@x.co', password: 'clave');
+      await tester.pumpAndSettle();
+      expect(piloto.llamadas, ['ver ABC234', 'link ABC234']);
+    });
   });
 }

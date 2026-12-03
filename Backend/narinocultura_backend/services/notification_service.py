@@ -25,7 +25,8 @@ class NotificationService:
 
         Nunca hace llamadas HTTP dentro de la transacción del llamador (pujas, pagos): si la
         operación se revierte, el registro también se revierte y no se envía nada."""
-        from apps.notifications.tasks import deliver_notification
+        from apps.notifications.tasks import deliver_notification, send_push
+        from services.push_service import PushService
 
         log = NotificationLog.objects.create(
             user=user if getattr(user, "is_authenticated", False) else None,
@@ -34,7 +35,7 @@ class NotificationService:
             status=NotificationLog.Status.PENDIENTE,
         )
         # La bandeja se escribe en la misma transacción: si la operación se revierte, desaparece
-        Notification.objects.bulk_create(
+        bandeja = Notification.objects.bulk_create(
             [
                 Notification(
                     recipient_id=item.recipient_id,
@@ -49,6 +50,9 @@ class NotificationService:
         )
         log_id = str(log.id)
         transaction.on_commit(lambda: NotificationService._enqueue(deliver_notification, log_id))
+        if bandeja and PushService.enabled():
+            ids = [str(n.id) for n in bandeja]
+            transaction.on_commit(lambda: NotificationService._enqueue(send_push, ids))
         return log
 
     # Roles de la persona dentro de la carga de un registro: cada uno guarda `<rol>_email` y `<rol>_name`
@@ -73,7 +77,7 @@ class NotificationService:
         return scrubbed
 
     @staticmethod
-    def _enqueue(task, log_id: str) -> None:
+    def _enqueue(task, log_id) -> None:
         # Corre después del commit: un fallo al encolar (p. ej. Redis caído) no puede convertir
         # en error una operación que ya se guardó. El registro queda PENDIENTE para revisarlo.
         try:

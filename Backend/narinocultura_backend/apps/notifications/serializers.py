@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from apps.notifications.models import Notification
+from apps.notifications.models import Notification, PushDevice
 
 
 class NotificationSerializer(serializers.ModelSerializer):
@@ -14,3 +14,8 @@ class NotificationSerializer(serializers.ModelSerializer):
 
     def get_read(self, obj) -> bool:
         return obj.read_at is not None
+
+
+class PushDeviceSerializer(serializers.Serializer):
+    fid = serializers.CharField(max_length=255)
+    platform = serializers.ChoiceField(choices=PushDevice.Platform.choices, default=PushDevice.Platform.ANDROID)

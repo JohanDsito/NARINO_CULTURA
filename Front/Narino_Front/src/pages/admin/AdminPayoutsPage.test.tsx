@@ -113,6 +113,21 @@ describe('AdminPayoutsPage («Pagos a artistas»)', () => {
     await waitFor(() => expect(screen.queryByLabelText('Fecha de pago')).not.toBeInTheDocument())
   })
 
+  // En GitHub (navegador en UTC) a las 03:36 UTC ya era el 3; en Colombia, el 2: el backend rechazaba la fecha propuesta
+  it('propone como fecha de pago el día de hoy en Colombia, que es también el máximo', async () => {
+    vi.useFakeTimers({ now: new Date('2026-12-03T03:36:00Z'), shouldAdvanceTime: true })
+    try {
+      mockedGet.mockResolvedValue(lista([liquidacion()]))
+      renderWithProviders(<AdminPayoutsPage />)
+      fireEvent.click(await screen.findByRole('button', { name: 'Marcar pagada' }))
+      const fecha = screen.getByLabelText('Fecha de pago')
+      expect(fecha).toHaveValue('2026-12-02')
+      expect(fecha).toHaveAttribute('max', '2026-12-02')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('si el servidor rechaza, lo avisa; cancelar cierra el formulario', async () => {
     mockedGet.mockResolvedValue(lista([liquidacion()]))
     mockedMark.mockRejectedValue(new Error('Esta liquidación ya está marcada como pagada.'))

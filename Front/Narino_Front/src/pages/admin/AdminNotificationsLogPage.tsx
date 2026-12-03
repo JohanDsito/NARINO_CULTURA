@@ -5,7 +5,7 @@ import { es } from 'date-fns/locale'
 import { Bell } from 'lucide-react'
 
 import { getAdminNotificationsLog } from '@/api/admin.api'
-import { PageShell } from '@/components/layout/page-shell'
+import { AdminPageHeader } from '@/components/admin/admin-page-header'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { NOTIFICATION_LOG_STATUS } from '@/constants/labels'
@@ -58,10 +58,10 @@ export default function AdminNotificationsLogPage() {
   }
 
   return (
-    <div className="min-h-screen pt-16">
-      <PageShell title="Registro de avisos" subtitle="Cada aviso del sistema y si su correo salió" />
+    <>
+      <AdminPageHeader title="Registro de avisos" subtitle="Cada aviso del sistema y si su correo salió" />
 
-      <div className="mx-auto max-w-6xl px-6 py-8">
+      <div>
         {isLoading ? (
           <div className="space-y-3">
             {Array.from({ length: 5 }).map((_, i) => (
@@ -113,32 +113,33 @@ export default function AdminNotificationsLogPage() {
             {filtered.length === 0 ? (
               <p className="py-16 text-center font-body text-sm text-text-muted">Ningún aviso coincide con los filtros.</p>
             ) : (
-              <div className="overflow-x-auto rounded-card border border-border">
-                <table className="w-full text-left">
-                  <thead className="border-b border-border bg-bg-card">
+              <div className="overflow-hidden rounded-card border border-border">
+                {/* En el celular cada fila es una tarjeta de dos columnas; desde md vuelve a ser la tabla */}
+                <table className="block w-full text-left md:table">
+                  <thead className="hidden border-b border-border bg-bg-card md:table-header-group">
                     <tr>
                       <TableHeaderCells columns={['Fecha', 'Tipo', 'Destinatario', 'Estado']} />
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-border">
+                  <tbody className="block divide-y divide-border md:table-row-group">
                     {shown.map((n) => {
                       const statusInfo = NOTIFICATION_LOG_STATUS[n.status] ?? {
                         label: n.status,
                         color: 'bg-bg-subtle text-text-muted',
                       }
                       return (
-                        <tr key={n.id} className="hover:bg-bg-card/50 transition-colors">
-                          <td className="px-4 py-3 font-body text-text-muted text-sm whitespace-nowrap">
+                        <tr key={n.id} className="grid grid-cols-2 items-center gap-x-3 gap-y-1 px-4 py-3 transition-colors hover:bg-bg-card/50 md:table-row md:p-0">
+                          <td className="md:table-cell md:px-4 md:py-3 min-w-0 font-body text-text-muted text-sm whitespace-nowrap">
                             {format(new Date(n.sent_at), "d MMM yyyy, HH:mm", { locale: es })}
                           </td>
-                          <td className="px-4 py-3">
+                          <td className="md:table-cell md:px-4 md:py-3 min-w-0 break-words text-right md:text-left">
                             <p className="font-body text-text-primary text-sm">{typeLabel(n.notification_type)}</p>
                             <p className="font-mono text-text-muted text-[11px]">{n.notification_type}</p>
                           </td>
-                          <td className="px-4 py-3 font-body text-text-secondary text-sm">
+                          <td className="md:table-cell md:px-4 md:py-3 min-w-0 font-body text-text-secondary text-sm">
                             {n.user_email ?? 'Sin destinatario'}
                           </td>
-                          <td className="px-4 py-3">
+                          <td className="md:table-cell md:px-4 md:py-3 min-w-0 break-words text-right md:text-left">
                             <span className={`rounded-tag px-2.5 py-0.5 font-body text-[11px] font-medium ${statusInfo.color}`}>
                               {statusInfo.label}
                             </span>
@@ -161,6 +162,6 @@ export default function AdminNotificationsLogPage() {
           </>
         )}
       </div>
-    </div>
+    </>
   )
 }

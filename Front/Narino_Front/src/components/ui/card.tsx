@@ -5,7 +5,9 @@ export function Card({ className, children, ...props }: HTMLAttributes<HTMLDivEl
   return (
     <div
       className={cn(
-        'nc-card bg-bg-card border border-border rounded-card p-5 md:p-6',
+        // Con CardHeader o CardContent dentro, el relleno lo ponen ellos: sumado al de la tarjeta quedaban 44 px por
+        // lado, y en el celular el contenido se angostaba casi 90 px
+        'nc-card bg-bg-card border border-border rounded-card p-5 md:p-6 has-[>.nc-card-seccion]:p-0',
         // Se eleva al pasar el cursor; solo transform y sombra (V-0011)
         'transition-interactiva duration-base ease-smooth',
         'hover:-translate-y-1 hover:shadow-card motion-reduce:hover:translate-y-0',
@@ -20,7 +22,7 @@ export function Card({ className, children, ...props }: HTMLAttributes<HTMLDivEl
 
 export function CardHeader({ className, children, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn('flex flex-col space-y-1.5 p-6', className)} {...props}>
+    <div className={cn('nc-card-seccion flex flex-col space-y-1.5 p-6', className)} {...props}>
       {children}
     </div>
   )
@@ -46,7 +48,7 @@ export function CardTitle({
 
 export function CardContent({ className, children, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn('p-6 pt-0', className)} {...props}>
+    <div className={cn('nc-card-seccion p-6 pt-0', className)} {...props}>
       {children}
     </div>
   )

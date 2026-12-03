@@ -116,6 +116,72 @@ class ResetPasswordPageTests(TestCase):
         self.assertEqual(self.client.put(PAGE).status_code, 405)
 
 
+class BackendPagesLookTests(TestCase):
+    """Las páginas del backend que abre un correo tienen la marca de la web, no un HTML suelto."""
+
+    def setUp(self):
+        self.user = UserFactory()
+        self.reset = PasswordReset.issue_for_user(self.user)
+
+    def test_reset_page_has_the_brand_and_shows_the_password_rule_before_typing(self):
+        html = self.client.get(PAGE, {"token": self.reset.token}).content.decode()
+        self.assertIn('<span class="mark" aria-hidden="true">N</span>Nariño Cultura', html)
+        self.assertIn("--azul-fill:#0055FF", html)
+        self.assertIn('aria-describedby="regla"', html)
+        self.assertIn('<p class="hint" id="regla">La contraseña debe tener entre 8 y 128 caracteres.</p>', html)
+        self.assertNotIn("{%", html)
+
+    @override_settings(FRONTEND_URL="https://narinocultura.uk")
+    def test_with_a_public_web_the_brand_and_the_done_page_link_to_it(self):
+        r = self.client.post(PAGE, {"token": self.reset.token, "new_password": "frase larga de prueba", "confirm_password": "frase larga de prueba"})
+        html = r.content.decode()
+        self.assertIn('<a class="brand" href="https://narinocultura.uk">', html)
+        self.assertIn('<a class="btn" href="https://narinocultura.uk/login">Iniciar sesión</a>', html)
+
+    @override_settings(FRONTEND_URL="http://localhost:5173")
+    def test_without_a_public_web_there_are_no_links_to_it(self):
+        r = self.client.post(PAGE, {"token": self.reset.token, "new_password": "frase larga de prueba", "confirm_password": "frase larga de prueba"})
+        html = r.content.decode()
+        self.assertIn("Contraseña actualizada", html)
+        self.assertIn('<p class="brand">', html)
+        self.assertNotIn("localhost", html)
+        self.assertNotIn('class="btn"', html)
+
+
+class VerifyEmailPageTests(TestCase):
+    """El enlace directo del correo de verificación abre una página con la marca."""
+
+    URL = "/api/v1/auth/verify-email/"
+
+    @override_settings(FRONTEND_URL="https://narinocultura.uk")
+    def test_a_valid_link_activates_the_account_and_offers_the_login(self):
+        from apps.users.models import EmailVerification
+
+        user = UserFactory(is_verified=False)
+        verification = EmailVerification.issue_for_user(user)
+        r = self.client.get(self.URL, {"token": verification.token})
+        html = r.content.decode()
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("<title>Correo verificado · Nariño Cultura</title>", html)
+        self.assertIn("<h1>Correo verificado</h1>", html)
+        self.assertIn("Tu cuenta fue activada correctamente. Ya puedes iniciar sesión.", html)
+        self.assertIn('<a class="btn" href="https://narinocultura.uk/login">Ir a iniciar sesión</a>', html)
+        user.refresh_from_db()
+        self.assertTrue(user.is_verified)
+
+    def test_a_used_or_unknown_link_says_so_with_the_glossary_message(self):
+        r = self.client.get(self.URL, {"token": "no-existe"})
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("<h1>No se pudo verificar</h1>", r.content.decode())
+        self.assertIn("El enlace o el código no es válido o ya venció. Pide uno nuevo.", r.content.decode())
+
+    def test_a_link_without_its_code_is_invalid(self):
+        r = self.client.get(self.URL)
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("<h1>Enlace inválido</h1>", r.content.decode())
+        self.assertIn('<span class="mark" aria-hidden="true">N</span>', r.content.decode())
+
+
 class ResetEmailLinkTests(TestCase):
     def send(self):
         with patch.object(EmailService, "_send_auth_email") as send:

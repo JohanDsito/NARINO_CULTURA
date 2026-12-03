@@ -1,23 +1,40 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import axiosInstance from './axiosInstance'
-import { enviarALaHoja, getPilotEvidence } from './pilot.api'
+import { createPilotSession, deletePilotSession, enviarALaHoja, getPilotParticipant, getPilotSessions, pilotAction } from './pilot.api'
 
-vi.mock('@/api/axiosInstance', () => ({ default: { get: vi.fn() } }))
+vi.mock('@/api/axiosInstance', () => ({ default: { get: vi.fn(), post: vi.fn(), delete: vi.fn() } }))
 const mockedAxios = vi.mocked(axiosInstance)
 
 describe('pilot.api', () => {
   beforeEach(() => vi.clearAllMocks())
   afterEach(() => vi.unstubAllGlobals())
 
-  it('pide la evidencia con el correo y, si hay, el inicio de la sesión', async () => {
-    mockedAxios.get.mockResolvedValue({ data: { found: true, tasks: {} } })
-    await getPilotEvidence('a@b.co', '2026-12-02T14:00:00Z')
-    expect(mockedAxios.get).toHaveBeenLastCalledWith('/api/v1/admin/pilot/evidence/', {
-      params: { email: 'a@b.co', since: '2026-12-02T14:00:00Z' },
-    })
-    expect(await getPilotEvidence('a@b.co', null)).toEqual({ found: true, tasks: {} })
-    expect(mockedAxios.get).toHaveBeenLastCalledWith('/api/v1/admin/pilot/evidence/', { params: { email: 'a@b.co' } })
+  it('lista, crea y borra las sesiones guiadas de la consola', async () => {
+    mockedAxios.get.mockResolvedValue({ data: [{ code: 'P01' }] })
+    expect(await getPilotSessions()).toEqual([{ code: 'P01' }])
+    expect(mockedAxios.get).toHaveBeenCalledWith('/api/v1/admin/pilot/sessions/')
+
+    const nueva = { code: 'P02', profile: 'Comprador' as const, client: 'Web' as const, observer: 'Johan' }
+    mockedAxios.post.mockResolvedValue({ data: { code: 'P02', join_code: 'ABC234' } })
+    expect(await createPilotSession(nueva)).toEqual({ code: 'P02', join_code: 'ABC234' })
+    expect(mockedAxios.post).toHaveBeenCalledWith('/api/v1/admin/pilot/sessions/', nueva)
+
+    mockedAxios.delete.mockResolvedValue({ data: null })
+    await deletePilotSession('9f1c')
+    expect(mockedAxios.delete).toHaveBeenCalledWith('/api/v1/admin/pilot/sessions/9f1c/')
+  })
+
+  it('el participante ve su prueba y manda sus acciones con el código de ingreso', async () => {
+    mockedAxios.get.mockResolvedValue({ data: { code: 'P01' } })
+    expect(await getPilotParticipant('ABC234')).toEqual({ code: 'P01' })
+    expect(mockedAxios.get).toHaveBeenCalledWith('/api/v1/pilot/ABC234/')
+    mockedAxios.post.mockResolvedValue({ data: { code: 'P01', linked: true } })
+    expect(await pilotAction('ABC234', 'link')).toEqual({ code: 'P01', linked: true })
+    expect(mockedAxios.post).toHaveBeenCalledWith('/api/v1/pilot/ABC234/link/')
+    // Un código raro no arma otra ruta
+    await getPilotParticipant('A/B?')
+    expect(mockedAxios.get).toHaveBeenLastCalledWith('/api/v1/pilot/A%2FB%3F/')
   })
 
   it('envía la sesión a la hoja como texto plano, con la clave', async () => {

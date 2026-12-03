@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { AxiosError, type AxiosResponse } from 'axios'
 import { toast } from 'sonner'
 
@@ -8,7 +8,7 @@ import { getAuctions } from '@/api/auctions.api'
 import AdminAuctionsPage from '@/pages/admin/AdminAuctionsPage'
 import { renderWithProviders } from '@/test/render'
 import type { Auction } from '@/types'
-import { findButton, getButton } from '@/test/queries'
+import { findButton } from '@/test/queries'
 
 vi.mock('@/api/admin.api', () => ({ approveAuction: vi.fn(), rejectAuction: vi.fn() }))
 vi.mock('@/api/auctions.api', () => ({ getAuctions: vi.fn() }))
@@ -101,24 +101,78 @@ describe('AdminAuctionsPage', () => {
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('La subasta ya no está pendiente.'))
   })
 
-  it('rechazar pide confirmación; cancelado no hace nada, aceptado rechaza y avisa', async () => {
+  it('rechazar pide confirmación en el diálogo; cancelado no hace nada, aceptado rechaza y avisa', async () => {
     mockedReject.mockResolvedValue({ detail: 'ok' })
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
     renderWithProviders(<AdminAuctionsPage />)
     fireEvent.click(await findButton(/Rechazar/))
-    expect(confirm).toHaveBeenCalledWith('¿Rechazar la subasta de "Obra p1"? Se cancelará y se avisará al vendedor.')
+    const dialogo = await screen.findByRole('alertdialog', { name: 'Rechazar subasta' })
+    expect(dialogo).toHaveTextContent('¿Rechazar la subasta de Obra p1? Se cancelará y se avisará al vendedor.')
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Cancelar' }))
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
     expect(mockedReject).not.toHaveBeenCalled()
-    confirm.mockReturnValue(true)
-    fireEvent.click(getButton(/Rechazar/))
+
+    fireEvent.click(await findButton(/Rechazar/))
+    fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Rechazar' }))
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Subasta rechazada; se avisó al vendedor.'))
     expect(mockedReject.mock.calls[0][0]).toBe('p1')
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
   })
 
   it('si rechazar falla muestra el mensaje del servidor', async () => {
     mockedReject.mockRejectedValue(apiError({ detail: 'No se puede rechazar.' }))
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
     renderWithProviders(<AdminAuctionsPage />)
     fireEvent.click(await findButton(/Rechazar/))
+    fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Rechazar' }))
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('No se puede rechazar.'))
+  })
+
+  it('las otras pestañas muestran las subastas en curso, finalizadas y canceladas, con su sala', async () => {
+    mockedList.mockImplementation(async (params) => {
+      if (params?.status === 'ACTIVA') return [auction('a1', { status: 'ACTIVA', current_price: '310000', bids_count: 4 })]
+      if (params?.status === 'CERRADA') {
+        return { count: 1, next: null, previous: null, results: [auction('c1', { status: 'CERRADA', current_price: '500000', bids_count: 1 })] }
+      }
+      if (params?.status === 'CANCELADA') return []
+      return [auction('p1')]
+    })
+    renderWithProviders(<AdminAuctionsPage />)
+    expect(await screen.findByText('Obra p1')).toBeInTheDocument()
+    // La pestaña de revisión lleva el contador de pendientes
+    expect(screen.getByRole('button', { name: /En revisión\s*1/ })).toHaveAttribute('aria-pressed', 'true')
+
+    fireEvent.click(screen.getByRole('button', { name: 'En curso' }))
+    expect(await screen.findByText('Obra a1')).toBeInTheDocument()
+    expect(screen.getByText(/Va en:.*310\.000/)).toBeInTheDocument()
+    expect(screen.getByText('4 pujas')).toBeInTheDocument()
+    expect(screen.getByText('Ver sala').closest('a')).toHaveAttribute('href', '/auctions/a1')
+    expect(screen.queryByText('Aprobar')).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Finalizadas' }))
+    expect(await screen.findByText('Obra c1')).toBeInTheDocument()
+    expect(screen.getByText(/Cerró en:.*500\.000/)).toBeInTheDocument()
+    expect(screen.getByText('1 puja')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Canceladas' }))
+    expect(await screen.findByText('No hay subastas canceladas.')).toBeInTheDocument()
+    expect(screen.queryByText('Todo al día')).not.toBeInTheDocument()
+    expect(mockedList).toHaveBeenCalledWith({ status: 'CANCELADA' })
+  })
+
+  it('una subasta en curso sin conteo de pujas muestra cero', async () => {
+    mockedList.mockImplementation(async (params) =>
+      params?.status === 'ACTIVA' ? [auction('a2', { status: 'ACTIVA', bids_count: undefined })] : [],
+    )
+    renderWithProviders(<AdminAuctionsPage />)
+    await screen.findByText('Todo al día')
+    fireEvent.click(screen.getByRole('button', { name: 'En curso' }))
+    expect(await screen.findByText('0 pujas')).toBeInTheDocument()
+  })
+
+  it('mientras rechaza, el diálogo dice "Guardando…"', async () => {
+    mockedReject.mockReturnValue(new Promise(() => {}))
+    renderWithProviders(<AdminAuctionsPage />)
+    fireEvent.click(await findButton(/Rechazar/))
+    fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Rechazar' }))
+    expect(await within(screen.getByRole('alertdialog')).findByRole('button', { name: 'Guardando…' })).toBeDisabled()
   })
 })

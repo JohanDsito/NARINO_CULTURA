@@ -3,7 +3,7 @@
 {% block preheader %}Te transferimos {{ amount }}.{% endblock %}
 {% block heading %}Te pagamos una venta{% endblock %}
 {% block content %}
-<p style="margin:0 0 16px;">Hola, {{ name }}. Te transferimos <strong style="color:#1A1208;">{{ amount }}</strong> por tu venta en Nariño Cultura.</p>
+<p style="margin:0 0 16px;">Te transferimos <strong style="color:#1D1D1F;">{{ amount }}</strong> por tu venta en Nariño Cultura.</p>
 {% include "emails/partials/details.html" with rows=details %}
 {% include "emails/partials/button.html" with url=payouts_url label="Ver mis pagos" %}
 {% endblock %}

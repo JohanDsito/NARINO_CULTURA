@@ -1,22 +1,45 @@
 import axiosInstance from './axiosInstance'
-import type { IdTarea } from '@/pilot/sesion'
+import type { SesionGuiada, SesionParticipante } from '@/pilot/guia'
+import type { Cliente, Perfil } from '@/pilot/sesion'
 
-export interface EvidenciaTarea {
-  ok: boolean
-  at: string | null
-  detail: string
+export interface NuevaSesionGuiada {
+  code: string
+  profile: Perfil
+  client: Cliente
+  observer: string
 }
 
-export interface EvidenciaPiloto {
-  found: boolean
-  tasks: Record<IdTarea, EvidenciaTarea>
+const SESIONES = '/api/v1/admin/pilot/sessions/'
+
+/** Las sesiones guiadas de la consola, con sus tareas y la hora del servidor. */
+export async function getPilotSessions(): Promise<SesionGuiada[]> {
+  const { data } = await axiosInstance.get<SesionGuiada[]>(SESIONES)
+  return data
 }
 
-/** Si la cuenta del participante cumplió el criterio de cada tarea desde `since` (el inicio de la sesión). */
-export async function getPilotEvidence(email: string, since: string | null): Promise<EvidenciaPiloto> {
-  const { data } = await axiosInstance.get<EvidenciaPiloto>('/api/v1/admin/pilot/evidence/', {
-    params: since ? { email, since } : { email },
-  })
+/** Crea la sesión de un participante; la respuesta trae el código de ingreso que se le dicta. */
+export async function createPilotSession(nueva: NuevaSesionGuiada): Promise<SesionGuiada> {
+  const { data } = await axiosInstance.post<SesionGuiada>(SESIONES, nueva)
+  return data
+}
+
+export async function deletePilotSession(id: string): Promise<void> {
+  await axiosInstance.delete(`${SESIONES}${id}/`)
+}
+
+export type AccionPiloto = 'start' | 'help' | 'give-up' | 'error' | 'search' | 'link'
+
+const participante = (codigo: string) => `/api/v1/pilot/${encodeURIComponent(codigo)}/`
+
+/** La prueba del participante con su código de ingreso (sin sesión iniciada). */
+export async function getPilotParticipant(codigo: string): Promise<SesionParticipante> {
+  const { data } = await axiosInstance.get<SesionParticipante>(participante(codigo))
+  return data
+}
+
+/** «Empezar», «Necesito ayuda», «No pude», un error, la búsqueda de la T4 o enlazar la cuenta: devuelve la prueba. */
+export async function pilotAction(codigo: string, accion: AccionPiloto): Promise<SesionParticipante> {
+  const { data } = await axiosInstance.post<SesionParticipante>(`${participante(codigo)}${accion}/`)
   return data
 }
 

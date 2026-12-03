@@ -1,0 +1,8 @@
+from django.apps import AppConfig
+
+
+class PilotConfig(AppConfig):
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "apps.pilot"
+    label = "pilot"
+    verbose_name = "Prueba piloto"

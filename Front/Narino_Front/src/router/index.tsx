@@ -136,10 +136,10 @@ export const routes: RouteObject[] = [
             )),
           },
           {
+            // Pública, como la API y el WebSocket de la sala: cualquiera ve el precio y las pujas; para pujar, la sala
+            // misma pide iniciar sesión y vuelve aquí después
             path: 'auctions/:id',
-            lazy: ruta(() => import('@/pages/auctions/AuctionRoomPage'), (pagina) => (
-              <ProtectedRoute allowedRoles={ANY_AUTH}>{pagina}</ProtectedRoute>
-            )),
+            lazy: ruta(() => import('@/pages/auctions/AuctionRoomPage')),
           },
 
           // ── Eventos ───────────────────────────────────────────────────────
@@ -316,63 +316,24 @@ export const routes: RouteObject[] = [
           },
 
           // ── Admin ─────────────────────────────────────────────────────────
+          // Todas las secciones comparten el marco con el menú del panel; el permiso se revisa una vez, en el marco
           {
             path: 'admin',
-            element: <Navigate to="/admin/dashboard" replace />,
-          },
-          {
-            path: 'admin/dashboard',
-            lazy: ruta(() => import('@/pages/admin/AdminDashboardPage'), (pagina) => (
-              <ProtectedRoute allowedRoles={[ROLE.admin]}>{pagina}</ProtectedRoute>
+            lazy: ruta(() => import('@/pages/admin/AdminLayout'), (marco) => (
+              <ProtectedRoute allowedRoles={[ROLE.admin]}>{marco}</ProtectedRoute>
             )),
-          },
-          {
-            path: 'admin/users',
-            lazy: ruta(() => import('@/pages/admin/AdminUsersPage'), (pagina) => (
-              <ProtectedRoute allowedRoles={[ROLE.admin]}>{pagina}</ProtectedRoute>
-            )),
-          },
-          {
-            path: 'admin/artworks',
-            lazy: ruta(() => import('@/pages/admin/AdminArtworksPage'), (pagina) => (
-              <ProtectedRoute allowedRoles={[ROLE.admin]}>{pagina}</ProtectedRoute>
-            )),
-          },
-          {
-            path: 'admin/notifications',
-            lazy: ruta(() => import('@/pages/admin/AdminNotificationsLogPage'), (pagina) => (
-              <ProtectedRoute allowedRoles={[ROLE.admin]}>{pagina}</ProtectedRoute>
-            )),
-          },
-          {
-            path: 'admin/events',
-            lazy: ruta(() => import('@/pages/admin/AdminEventsPage'), (pagina) => (
-              <ProtectedRoute allowedRoles={[ROLE.admin]}>{pagina}</ProtectedRoute>
-            )),
-          },
-          {
-            path: 'admin/auctions',
-            lazy: ruta(() => import('@/pages/admin/AdminAuctionsPage'), (pagina) => (
-              <ProtectedRoute allowedRoles={[ROLE.admin]}>{pagina}</ProtectedRoute>
-            )),
-          },
-          {
-            path: 'admin/transactions',
-            lazy: ruta(() => import('@/pages/admin/AdminTransactionsPage'), (pagina) => (
-              <ProtectedRoute allowedRoles={[ROLE.admin]}>{pagina}</ProtectedRoute>
-            )),
-          },
-          {
-            path: 'admin/payouts',
-            lazy: ruta(() => import('@/pages/admin/AdminPayoutsPage'), (pagina) => (
-              <ProtectedRoute allowedRoles={[ROLE.admin]}>{pagina}</ProtectedRoute>
-            )),
-          },
-          {
-            path: 'admin/pilot',
-            lazy: ruta(() => import('@/pages/admin/AdminPilotPage'), (pagina) => (
-              <ProtectedRoute allowedRoles={[ROLE.admin]}>{pagina}</ProtectedRoute>
-            )),
+            children: [
+              { index: true, element: <Navigate to="/admin/dashboard" replace /> },
+              { path: 'dashboard', lazy: ruta(() => import('@/pages/admin/AdminDashboardPage')) },
+              { path: 'users', lazy: ruta(() => import('@/pages/admin/AdminUsersPage')) },
+              { path: 'artworks', lazy: ruta(() => import('@/pages/admin/AdminArtworksPage')) },
+              { path: 'notifications', lazy: ruta(() => import('@/pages/admin/AdminNotificationsLogPage')) },
+              { path: 'events', lazy: ruta(() => import('@/pages/admin/AdminEventsPage')) },
+              { path: 'auctions', lazy: ruta(() => import('@/pages/admin/AdminAuctionsPage')) },
+              { path: 'transactions', lazy: ruta(() => import('@/pages/admin/AdminTransactionsPage')) },
+              { path: 'payouts', lazy: ruta(() => import('@/pages/admin/AdminPayoutsPage')) },
+              { path: 'pilot', lazy: ruta(() => import('@/pages/admin/AdminPilotPage')) },
+            ],
           },
 
           // ── 404 ───────────────────────────────────────────────────────────
