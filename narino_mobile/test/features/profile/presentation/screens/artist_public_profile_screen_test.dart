@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:narino_cultura/features/musicians/presentation/providers/musician_provider.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:narino_cultura/core/providers/user_role_provider.dart';
 import 'package:narino_cultura/features/artworks/domain/artwork_model.dart';
@@ -16,6 +18,7 @@ import '../../../../support/profile_fake_notifier.dart';
 import '../../../../support/profile_mock_repository.dart';
 import '../../../../support/profile_pump.dart';
 import '../../../../support/test_helpers.dart';
+import '../../../../support/cobd_musicos.dart';
 
 ProfileModel _perfil({
   String slug = 'ana',
@@ -90,6 +93,7 @@ void main() {
     bool obrasFallan = false,
     bool settle = true,
     List<ProfileModel> seguidos = const [],
+    List<Override> masOverrides = const [],
   }) async {
     when(() => repo.getMyFollowing()).thenAnswer((_) async => seguidos);
     if (error != null) {
@@ -111,6 +115,7 @@ void main() {
           if (obrasFallan) throw 'boom';
           return obrasFuture != null ? await obrasFuture : obras;
         }),
+        ...masOverrides,
       ],
       settle: settle,
     );
@@ -274,6 +279,21 @@ void main() {
       verify(() => repo.followArtist('ana')).called(1);
       expect(find.text('Siguiendo'), findsOneWidget);
       expect(find.text('11'), findsOneWidget);
+    });
+
+    testWidgets('V-0032: seguir al artista hace que las pantallas de músicos vuelvan a lo que dice el servidor',
+        (tester) async {
+      // Seguir al artista también sigue su perfil de músico en el servidor: lo cambiado antes en la sesión se olvida
+      when(() => repo.followArtist(any())).thenAnswer((_) async => _perfil());
+      final musicos = CobdRepoMusicos(musicos: [cobdMusico(slug: 'ana')]);
+      await abrir(tester, masOverrides: [musicianRepositoryProvider.overrideWithValue(musicos)]);
+      final contenedor = ProviderScope.containerOf(tester.element(find.byType(ArtistPublicProfileScreen)));
+      await contenedor.read(seguidosProvider.notifier).alternar(cobdMusico(slug: 'ana'));
+      expect(contenedor.read(seguidosProvider).cambios, {'ana': true});
+
+      await tester.tap(find.text('Seguir'));
+      await tester.pumpAndSettle();
+      expect(contenedor.read(seguidosProvider).cambios, isEmpty);
     });
 
     testWidgets('si ya lo sigue (lista de seguidos) muestra "Siguiendo"',

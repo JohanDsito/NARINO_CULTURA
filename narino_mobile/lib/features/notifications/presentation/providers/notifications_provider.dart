@@ -11,12 +11,16 @@ final notificationsServiceProvider = Provider<NotificationsService>((ref) {
 
 final notificationsProvider = StateNotifierProvider<NotificationsNotifier,
     AsyncValue<List<NotificationModel>>>((ref) {
-  return NotificationsNotifier(ref.read(notificationsServiceProvider));
+  return NotificationsNotifier(
+    ref.read(notificationsServiceProvider),
+    // El contador se pide otra vez cuando el servidor tiene algo nuevo: la bandeja cargada o una lectura ya guardada.
+    // Si se pidiera con el cambio optimista, llegaría antes que la lectura y la campana quedaría con una de más (V-0032)
+    alCambiarEnServidor: () => ref.invalidate(unreadNotificationsCountProvider),
+  );
 });
 
 final unreadNotificationsCountProvider = FutureProvider<int>((ref) async {
-  // Se recalcula cada vez que cambia la bandeja cargada.
-  ref.watch(notificationsProvider);
+  // Lo vuelve a pedir la bandeja (`alCambiarEnServidor`) cada vez que el servidor tiene algo nuevo
   final service = ref.read(notificationsServiceProvider);
   try {
     return await service.unreadCount();
@@ -31,9 +35,12 @@ class NotificationsNotifier
   /// No carga al crearse: la pantalla pide la bandeja al abrirse. Al cerrar sesión el proveedor se reinicia y el
   /// contador lo vuelve a crear en el acto; si cargara aquí, lo haría sin sesión y guardaría ese error para la
   /// siguiente persona que entre (visto en el celular: «Tu sesión expiró» recién iniciada la sesión).
-  NotificationsNotifier(this._service) : super(const AsyncValue.loading());
+  NotificationsNotifier(this._service, {this.alCambiarEnServidor}) : super(const AsyncValue.loading());
 
   final NotificationsService _service;
+
+  /// Cuando el servidor tiene algo nuevo: se cargó la bandeja o confirmó una lectura.
+  final void Function()? alCambiarEnServidor;
 
   Future<void> load() async {
     state = const AsyncValue.loading();
@@ -44,6 +51,7 @@ class NotificationsNotifier
           .map((e) => NotificationModel.fromJson(Map<String, dynamic>.from(e)))
           .toList();
       state = AsyncValue.data(items);
+      alCambiarEnServidor?.call();
     } on DioException catch (e, st) {
       state = AsyncValue.error(_parseDioError(e), st);
     } catch (e, st) {
@@ -64,7 +72,9 @@ class NotificationsNotifier
       await _service.markRead(id);
     } catch (_) {
       await load();
+      return;
     }
+    alCambiarEnServidor?.call();
   }
 
   Future<void> readAll() async {
@@ -74,7 +84,9 @@ class NotificationsNotifier
       await _service.readAll();
     } catch (_) {
       await load();
+      return;
     }
+    alCambiarEnServidor?.call();
   }
 
   String _parseDioError(DioException e) {

@@ -15,6 +15,17 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
   - La política de privacidad pasa a la versión 1.6.
 - **La política de privacidad, sin detalles técnicos de la configuración (#520).** «Medidas de Seguridad» lo dice en lenguaje llano: la contraseña protegida, la información cifrada, la sesión que vence, el acceso por rol, el límite de intentos y los datos de pago ocultos en parte. Ya no nombra algoritmos, duraciones, el framework ni cifras de límites, que no le dicen nada a quien la lee y le ahorran trabajo a un atacante. Los proveedores siguen nombrados (Ley 1581), sin detalles técnicos. Va dentro de la versión 1.6. Una prueba en la web y otra en la app fallan si vuelven esos términos.
 
+### Correcciones
+
+- **Seguir a alguien queda al día en todas las pantallas (V-0032).**
+  - En la app, «Seguir» / «Siguiendo» sale de lo que trae cada músico del servidor, con lo que la persona cambió en la sesión encima. Antes dependía de una lista que se pedía una sola vez y, si fallaba o llegaba antes de iniciar sesión, mostraba «Seguir» a todos.
+  - Seguir en el detalle y volver a la lista ya dice «Siguiendo», sin recargar.
+  - El perfil de artista y el de músico de una persona se siguen juntos: seguir o dejar de seguir uno hace lo mismo con el otro, en el servidor y con los dos contadores. Una migración de datos completa los que estaban a medias.
+  - `artists/{slug}/follow/` responde también `following`, como el de músicos.
+  - En la web, el perfil guarda lo que respondió el servidor y vuelve a pedir el otro perfil, los directorios y las listas de seguidores y seguidos. El artista ya no arrastra el estado de otro artista al cambiar de página.
+- **Pujar deja al día la sala y la lista de subastas, en la web y en la app (V-0032).** El precio de la sala no depende de que el socket esté conectado, y al volver, la lista y «Mis subastas» muestran el precio nuevo.
+- **La campana de la app ya no se queda con una notificación de más (V-0032).** El contador se vuelve a pedir cuando el servidor confirma la lectura, no antes.
+
 ## [1.11.0] — 2026-12-03
 
 Perfil, contacto y redes para todos los roles: el menú de la cuenta con la foto en la web, «Editar perfil» en la app

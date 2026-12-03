@@ -171,15 +171,21 @@ describe('ArtistProfilePage', () => {
 
   it('con sesión: sigue y deja de seguir al artista con cambio inmediato del botón', async () => {
     useAuthStore.setState({ isAuthenticated: true })
-    mockedFollow.mockResolvedValue({ detail: 'Ahora sigues a Ana' })
+    // Como el servidor: el perfil que se vuelve a pedir trae el estado que dejó el último «seguir»
+    let sigue = false
+    mockedArtist.mockImplementation(async () => ({ ...ARTIST, is_following: sigue }))
+    mockedFollow.mockImplementation(async () => {
+      sigue = !sigue
+      return { detail: sigue ? 'Ahora sigues a Ana' : 'Dejaste de seguir', following: sigue }
+    })
     renderPage()
     fireEvent.click(await findButton(/Seguir artista/))
     expect(await findButton(/Siguiendo/)).toBeInTheDocument()
     expect(toast.success).toHaveBeenCalledWith('Ahora sigues a Ana')
     expect(mockedFollow).toHaveBeenCalledWith('ana-barniz')
-    mockedFollow.mockResolvedValue({ detail: 'Dejaste de seguir' })
     fireEvent.click(getButton(/Siguiendo/))
     expect(await findButton(/Seguir artista/)).toBeInTheDocument()
+    expect(toast.success).toHaveBeenCalledWith('Dejaste de seguir')
   })
 
   it('si el artista ya es seguido arranca como "Siguiendo"; si falla el cambio avisa', async () => {

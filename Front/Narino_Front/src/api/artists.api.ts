@@ -78,8 +78,8 @@ export async function uploadArtistProfileImage(slug: string, file: File): Promis
   return data
 }
 
-export async function followArtist(slug: string): Promise<{ detail: string }> {
-  const { data } = await axiosInstance.post<{ detail: string }>(
+export async function followArtist(slug: string): Promise<{ detail: string; following: boolean }> {
+  const { data } = await axiosInstance.post<{ detail: string; following: boolean }>(
     `/api/v1/artists/${slug}/follow/`,
   )
   return data

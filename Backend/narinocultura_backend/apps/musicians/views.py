@@ -19,6 +19,7 @@ from apps.musicians.serializers import (
     MusicianReviewSerializer,
 )
 from apps.users.serializers import PublicUserSummarySerializer
+from services import follow_service
 
 
 class MusicGenreViewSet(viewsets.ReadOnlyModelViewSet):
@@ -82,21 +83,9 @@ class MusicianProfileViewSet(viewsets.ModelViewSet):
             return Response(
                 {"detail": "No puedes seguirte a ti mismo."}, status=status.HTTP_400_BAD_REQUEST
             )
-        follower, created = MusicianFollower.objects.get_or_create(
-            user=request.user, musician=profile
-        )
-        if not created:
-            # Solo baja si esta solicitud borró el seguimiento: con dos solicitudes a la vez, la segunda no borra nada
-            borrados, _ = follower.delete()
-            if borrados:
-                # followers_count__gt=0: un contador desincronizado nunca baja de 0 (evita un error 500)
-                MusicianProfile.objects.filter(pk=profile.pk, followers_count__gt=0).update(
-                    followers_count=F("followers_count") - 1
-                )
+        # También su perfil de artista, si lo tiene: es la misma persona (V-0032)
+        if not follow_service.toggle_musician(request.user, profile):
             return Response({"detail": "Dejaste de seguir al músico.", "following": False})
-        MusicianProfile.objects.filter(pk=profile.pk).update(
-            followers_count=F("followers_count") + 1
-        )
         return Response(
             {"detail": "Ahora sigues a este músico.", "following": True},
             status=status.HTTP_201_CREATED,

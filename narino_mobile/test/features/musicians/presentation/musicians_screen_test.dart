@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:narino_cultura/core/providers/user_role_provider.dart';
 import 'package:narino_cultura/features/musicians/domain/musician_model.dart';
 import 'package:narino_cultura/features/musicians/presentation/providers/musician_provider.dart';
+import 'package:narino_cultura/features/musicians/presentation/screens/musician_detail_screen.dart';
 import 'package:narino_cultura/features/musicians/presentation/screens/musicians_screen.dart';
 
 import '../../../support/cobd_harness.dart';
@@ -158,6 +159,41 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
     expect(repo.consultas.length, greaterThan(antes));
+  });
+
+  testWidgets('V-0032: seguir en el detalle y volver: la lista ya dice «Siguiendo», sin recargar', (tester) async {
+    cobdPantalla(tester, alto: 2000);
+    await tester.pumpWidget(cobdApp(
+      const MusiciansScreen(),
+      rutas: [GoRoute(path: '/musicians/:slug', builder: (_, s) => MusicianDetailScreen(slug: s.pathParameters['slug']!))],
+      overrides: [
+        musicianRepositoryProvider.overrideWithValue(repo),
+        currentUserRoleProvider.overrideWith((ref) async => 'comprador'),
+      ],
+    ));
+    await tester.pumpAndSettle();
+    final consultas = repo.consultas.length;
+
+    await tester.tap(find.text('Los Andinos'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Seguir'));
+    await tester.pumpAndSettle();
+    expect(find.text('Siguiendo'), findsOneWidget);
+    GoRouter.of(tester.element(find.byType(MusicianDetailScreen))).pop();
+    await tester.pumpAndSettle();
+
+    // La tarjeta de Los Andinos ya dice «Siguiendo»; la otra, «Seguir». La lista no se volvió a pedir
+    expect(find.text('Siguiendo'), findsOneWidget);
+    expect(find.text('Seguir'), findsOneWidget);
+    expect(repo.consultas.length, consultas);
+  });
+
+  testWidgets('V-0032: el estado sale de cada músico, sin depender de la lista aparte de seguidos', (tester) async {
+    // El servidor dice en el músico que lo sigue; la lista de seguidos (vacía aquí) ya no se consulta
+    repo.musicos = [cobdMusico(slug: 'a', name: 'Los Andinos', isFollowing: true), cobdMusico(slug: 'b', name: 'Marimba Viva')];
+    await abrir(tester);
+    expect(find.text('Siguiendo'), findsOneWidget);
+    expect(find.text('Seguir'), findsOneWidget);
   });
 
   testWidgets('atrás sin historial lleva al inicio', (tester) async {

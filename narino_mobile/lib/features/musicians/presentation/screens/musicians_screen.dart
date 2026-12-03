@@ -75,7 +75,8 @@ class _MusiciansScreenState extends ConsumerState<MusiciansScreen> {
         body: RefreshIndicator(
           onRefresh: () async {
             await ref.read(musicianListProvider.notifier).load();
-            await ref.read(seguidosProvider.notifier).cargar();
+            // La lista nueva trae lo que dice el servidor: manda sobre los cambios de la sesión
+            ref.read(seguidosProvider.notifier).olvidar();
           },
           child: ListView(
             padding: const EdgeInsets.only(top: 14, bottom: 24),

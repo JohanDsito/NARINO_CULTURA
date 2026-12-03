@@ -1,19 +1,18 @@
+import 'musician_model.dart';
+
 // ─── A quién sigo ─────────────────────────────────────────────────────────────
 
-/// Estado de "seguir" como única fuente de verdad para lista y detalle.
-/// [inicial] es lo que dijo el servidor al cargar; [actual] incluye los
-/// cambios optimistas. La diferencia sirve para ajustar el contador.
+/// Estado de «seguir» de lista, detalle y tarjetas (V-0032). Lo que dice el servidor viene en cada músico
+/// ([MusicianModel.isFollowing]); [cambios] guarda lo que la persona hizo en esta sesión y manda sobre eso. Así el botón
+/// nunca depende de una carga aparte que pudo fallar.
 class SeguidosState {
-  const SeguidosState({this.inicial = const {}, this.actual = const {}});
-  final Set<String> inicial;
-  final Set<String> actual;
+  const SeguidosState({this.cambios = const {}});
 
-  bool sigue(String slug) => actual.contains(slug);
+  /// slug → si quedó siguiéndolo, según lo último que hizo en esta sesión.
+  final Map<String, bool> cambios;
 
-  /// +1 / −1 / 0 respecto al conteo que trajo el backend.
-  int delta(String slug, {required bool servidorDiceQueSigue}) {
-    final antes = servidorDiceQueSigue || inicial.contains(slug);
-    final ahora = actual.contains(slug);
-    return (ahora ? 1 : 0) - (antes ? 1 : 0);
-  }
+  bool sigue(MusicianModel m) => cambios[m.slug] ?? m.isFollowing;
+
+  /// +1 / −1 / 0 respecto al conteo que trajo el servidor con ese mismo músico.
+  int delta(MusicianModel m) => (sigue(m) ? 1 : 0) - (m.isFollowing ? 1 : 0);
 }

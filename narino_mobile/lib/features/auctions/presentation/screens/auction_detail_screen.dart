@@ -202,6 +202,7 @@ class _AuctionDetailScreenState extends ConsumerState<AuctionDetailScreen> {
       _bidCtrl.clear();
       HapticFeedback.mediumImpact();
       _snack('¡Puja enviada por ${formatCOP(monto)}!');
+      _alDiaTrasPujar(a.id);
     } catch (e) {
       if (mounted) {
         if (e is PujasBloqueadas) setState(() => _pujasBloqueadas = true);
@@ -209,6 +210,21 @@ class _AuctionDetailScreenState extends ConsumerState<AuctionDetailScreen> {
       }
     } finally {
       if (mounted) setState(() => _isBidding = false);
+    }
+  }
+
+  /// Después de una puja (V-0032): la lista de subastas y «Mis subastas» muestran el precio, y el de la sala no
+  /// depende de que el socket esté conectado. Si esta recarga falla, la puja igual quedó: el socket o la próxima carga
+  /// traen el precio.
+  Future<void> _alDiaTrasPujar(String id) async {
+    ProviderScope.containerOf(context, listen: false)
+      ..invalidate(auctionsProvider)
+      ..invalidate(auctionHistoryProvider);
+    try {
+      final fresca = await ref.read(auctionsRepositoryProvider).getDetail(id);
+      if (mounted) setState(() => _auction = fresca);
+    } catch (_) {
+      // Sin red en este momento: se queda el precio que ya mostraba
     }
   }
 

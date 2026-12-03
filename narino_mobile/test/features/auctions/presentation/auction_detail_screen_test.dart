@@ -412,6 +412,53 @@ void main() {
           isEmpty);
     });
 
+    testWidgets('V-0032: tras pujar, el precio de la sala se vuelve a pedir aunque el socket no avise',
+        (tester) async {
+      when(() => repo.bid(auctionId: 'a1', monto: 450000)).thenAnswer((_) async {});
+      await abrir(tester, aucModel(id: 'a1', actual: 400000));
+      // Lo que responde el servidor después de la puja (el socket no manda bid_placed en esta prueba)
+      when(() => repo.getDetail('a1')).thenAnswer((_) async => aucModel(id: 'a1', actual: 450000));
+
+      await tester.enterText(find.byType(TextField), '450000');
+      await tester.tap(find.text('Pujar'));
+      await aucSettle(tester);
+
+      verify(() => repo.getDetail('a1')).called(2);
+      // El mínimo para la próxima puja ya parte del precio nuevo
+      await tester.enterText(find.byType(TextField), '420000');
+      await tester.tap(find.text('Pujar'));
+      await aucSettle(tester);
+      expect(find.textContaining(r'Tu puja debe ser mayor a $450.000'), findsOneWidget);
+    });
+
+    testWidgets('V-0032: si se sale de la sala mientras llega el precio nuevo, no pasa nada', (tester) async {
+      when(() => repo.bid(auctionId: 'a1', monto: 450000)).thenAnswer((_) async {});
+      await abrir(tester, aucModel(id: 'a1', actual: 400000));
+      final llega = Completer<AuctionModel>();
+      when(() => repo.getDetail('a1')).thenAnswer((_) => llega.future);
+
+      await tester.enterText(find.byType(TextField), '450000');
+      await tester.tap(find.text('Pujar'));
+      await tester.pump();
+      await tester.pumpWidget(const SizedBox());
+      llega.complete(aucModel(id: 'a1', actual: 450000));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('V-0032: si falla esa recarga, la puja igual se confirma y no sale un error', (tester) async {
+      when(() => repo.bid(auctionId: 'a1', monto: 450000)).thenAnswer((_) async {});
+      await abrir(tester, aucModel(id: 'a1', actual: 400000));
+      when(() => repo.getDetail('a1')).thenThrow('Sin red');
+
+      await tester.enterText(find.byType(TextField), '450000');
+      await tester.tap(find.text('Pujar'));
+      await aucSettle(tester);
+
+      expect(find.text(r'¡Puja enviada por $450.000!'), findsOneWidget);
+      expect(find.text('Sin red'), findsNothing);
+    });
+
     testWidgets('si el servidor rechaza la puja muestra su mensaje',
         (tester) async {
       when(() => repo.bid(auctionId: 'a1', monto: 450000))
