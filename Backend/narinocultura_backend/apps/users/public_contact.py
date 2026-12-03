@@ -5,13 +5,13 @@ Contacto público de quien organiza un evento (#512).
   enlaces en público» (`show_public_contact`, apagado por defecto: Ley 1581 de 2012).
 - El artista usa los de su perfil artístico (público) y, si es músico, los de su perfil musical (activo): ya se ven
   en esas páginas. Lo que su perfil no tenga lo completa la cuenta, también solo con el interruptor encendido.
-- El comprador y el administrador no se publican nunca.
+- El comprador y el administrador no se publican nunca, ni guardan enlaces (#518).
 """
 from apps.users.models import User
 
-ACCOUNT_LINKS = ("website_url", "instagram_url", "facebook_url", "tiktok_url", "youtube_url")
+ACCOUNT_LINKS = User.ACCOUNT_LINKS
 PUBLIC_FIELDS = (*ACCOUNT_LINKS, "phone")
-PUBLISHING_ROLES = (User.Role.GESTOR_CULTURAL, User.Role.ARTISTA)
+PUBLISHING_ROLES = User.PUBLISHING_ROLES
 # Lo que la agenda pública muestra del organizador: si cambia, se invalida (MeAPIView)
 ORGANIZER_FIELDS = frozenset({"first_name", "last_name", *PUBLIC_FIELDS, "show_public_contact"})
 
@@ -25,7 +25,7 @@ def _related(user: User, name: str):
 
 def public_contact(user: User) -> dict | None:
     """Enlaces y teléfono que se pueden mostrar del organizador; None si no hay nada que publicar."""
-    if user.role not in PUBLISHING_ROLES:
+    if not user.publishes_contact:
         return None
     contact = {field: "" for field in PUBLIC_FIELDS}
     if user.show_public_contact:

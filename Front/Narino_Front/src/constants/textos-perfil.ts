@@ -12,7 +12,6 @@ export const TEXTOS_PERFIL = {
   mostrarContactoPublico: 'Mostrar mi contacto y mis enlaces en público',
   ayudaContactoPublico:
     'Encendido, se ven junto a los eventos que organizas, con tu teléfono si lo diste. Apagado, nadie los ve.',
-  ayudaContactoPrivado: 'Se guardan en tu cuenta y no se publican en ninguna página.',
   revisaElEnlace: 'Revisa el enlace',
   contactoGuardado: 'Contacto y redes guardados.',
   perfilMusical: 'Perfil musical',

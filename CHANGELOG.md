@@ -5,6 +5,15 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+### Cambia
+
+- **Contacto y redes solo para quien los publica (#518).** El comprador y el administrador ya no ven el sitio web, Instagram, Facebook, TikTok, YouTube ni el interruptor «Mostrar mi contacto y mis enlaces en público», porque nunca se publican (Ley 1581, principio de finalidad).
+  - Conservan el nombre, el apellido, el teléfono y la foto. En la app, su teléfono queda en «Sobre ti».
+  - El gestor cultural y el artista siguen igual.
+  - `PATCH /users/me/` responde 400 si esos roles mandan un enlace con valor o el interruptor encendido. Lo vacío se acepta.
+  - Una migración de datos borra los enlaces y apaga el interruptor de las cuentas de comprador y administrador. Pasar a una cuenta a uno de esos roles también los borra.
+  - La política de privacidad pasa a la versión 1.6.
+
 ## [1.11.0] — 2026-12-03
 
 Perfil, contacto y redes para todos los roles: el menú de la cuenta con la foto en la web, «Editar perfil» en la app

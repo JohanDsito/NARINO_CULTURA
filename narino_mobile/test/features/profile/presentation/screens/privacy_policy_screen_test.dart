@@ -69,15 +69,15 @@ void main() {
         findsOneWidget);
   });
 
-  testWidgets('muestra la versión 1.5 con su fecha, sin rastro de las anteriores',
+  testWidgets('muestra la versión 1.6 con su fecha, sin rastro de las anteriores',
       (tester) async {
     await abrir(tester);
 
-    expect(find.textContaining('Versión 1.5 · 3 de diciembre de 2026'),
+    expect(find.textContaining('Versión 1.6 · 3 de diciembre de 2026'),
         findsOneWidget);
     expect(
-        find.textContaining('Versión 1.5 · San Juan de Pasto'), findsOneWidget);
-    for (final vieja in ['Versión 1.1', 'Versión 1.2', 'Versión 1.3', 'Versión 1.4']) {
+        find.textContaining('Versión 1.6 · San Juan de Pasto'), findsOneWidget);
+    for (final vieja in ['Versión 1.1', 'Versión 1.2', 'Versión 1.3', 'Versión 1.4', 'Versión 1.5']) {
       expect(find.textContaining(vieja), findsNothing);
     }
   });
@@ -161,9 +161,17 @@ void main() {
       'Eliminación de la Cuenta': 'Zona de peligro',
       'Contacto': 'Correo de privacidad',
     };
+    final lista = find.byType(Scrollable).first;
     for (final e in secciones.entries) {
+      // La lista se construye a medida: con las secciones anteriores abiertas, se baja hasta cada una
+      await tester.ensureVisible(find.text(e.key));
+      await tester.pumpAndSettle();
       await tester.tap(find.text(e.key));
       await tester.pumpAndSettle();
+      for (var i = 0; i < 40 && find.textContaining(e.value).evaluate().isEmpty; i++) {
+        await tester.drag(lista, const Offset(0, -200));
+        await tester.pump();
+      }
       expect(find.textContaining(e.value), findsWidgets, reason: e.key);
     }
     // El correo aparece en el responsable (sección 1) y en el contacto (11).
@@ -295,7 +303,7 @@ void main() {
       expect(tester.takeException(), isNull, reason: titulo);
     }
     await tester.scrollUntilVisible(
-        find.textContaining('Versión 1.5 · San'), 300,
+        find.textContaining('Versión 1.6 · San'), 300,
         scrollable: find.byType(Scrollable).first);
     expect(tester.takeException(), isNull);
   });

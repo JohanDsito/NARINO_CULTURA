@@ -63,6 +63,18 @@ describe('UserProfilePage', () => {
     expect(screen.getByLabelText('Teléfono (opcional)')).toHaveValue('')
   })
 
+  it('#518: «Contacto y redes» solo para el gestor y el artista; el comprador y el administrador conservan el teléfono', () => {
+    for (const [role, ve] of [['artist', true], ['cultural_manager', true], ['buyer', false], ['admin', false]] as const) {
+      useAuthStore.setState({ user: { ...USER, role } })
+      const { unmount } = renderWithProviders(<UserProfilePage />)
+      expect(screen.queryByRole('heading', { name: 'Contacto y redes' }) !== null).toBe(ve)
+      expect(screen.queryByLabelText('Instagram') !== null).toBe(ve)
+      expect(screen.queryByRole('switch') !== null).toBe(ve)
+      expect(screen.getByLabelText('Teléfono (opcional)')).toBeInTheDocument()
+      unmount()
+    }
+  })
+
   it('guarda los cambios, actualiza la sesión y avisa', async () => {
     mockedUpdate.mockResolvedValue({ ...USER, first_name: 'Anita', phone: undefined })
     renderWithProviders(<UserProfilePage />)
