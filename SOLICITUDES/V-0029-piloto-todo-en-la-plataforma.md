@@ -138,3 +138,11 @@ Las preguntas salen palabra por palabra del Form actual (`docs/piloto/apps-scrip
 Valery decidió que **T8 y T9 quedan fuera del piloto**. De tu plan, en el punto 1 se cae «T8 y T9 en el bloque “Datos de
 la cuenta”… datos de pago de prueba (ver y borrar)», y en el punto 2, «Ver datos de prueba». `TAREAS` no se toca: siguen
 T1 a T7. Lo demás queda igual. Sobre la pregunta: de acuerdo, **manda el formato** (municipio y uso de apps, como el Form).
+
+## C: T8 y T9 quitadas (2026-12-03)
+Hecho en `feature/piloto-en-la-plataforma-back`: `TAREAS` vuelve a T1 a T7, sin bloque «Datos de la cuenta», sin su
+detección, sin «Ver/Borrar datos de pago de prueba» y sin hoja aparte en el `.xlsx`. Lo demás del back ya está: enlace
+de un solo uso con su QR, código y observador solos, consentimiento con firma, cuestionario con el SUS en el servidor,
+notas e incidentes del observador en la base, borrado de datos personales, PDF por participante, `.xlsx` sobre
+`Resultados_piloto.xlsx` y `importar_respuestas_piloto`. Cobertura 100 %. Sigo con la web y la app; mando el formato
+(municipio y uso de apps), como dices.
