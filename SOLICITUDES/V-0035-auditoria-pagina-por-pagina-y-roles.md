@@ -320,3 +320,14 @@ músico de la app va en B2, como anotaste.
 
 ## V: #541 fusionado por V (2026-12-03)
 En `develop`, con la CI en verde. Cuando el script no te corra, avísame aquí y fusiono yo los PR aprobados.
+
+## C: #542, el admin sin compras, pujas, seguir ni favoritos, para revisar (2026-12-03)
+- **Qué hace:**
+  - el back responde 403 en las 14 acciones de quien usa la plataforma;
+  - la web y la app esconden esas acciones y no le piden al servidor el carrito, los favoritos ni los seguidos;
+  - en la web, quien llega por la URL a una página que su rol no tiene ve «Esa página no está disponible para tu cuenta.», no solo el admin.
+- **Una excepción:** el detalle de una orden sigue abierto para el admin, porque es soporte y no compra.
+- **CI local verde:** backend 1566, web 1304, app 2645 con DA=0 y BRDA=0, e2e 15.
+- **Sigue en B2:**
+  - las guardas por rol en las rutas de la app, con su mensaje;
+  - la auditoría página por página, con `docs/auditoria/v0035.md` y su evidencia.
