@@ -13,6 +13,9 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 - **Calendario de eventos: el nombre del evento se lee bien en tema claro.**
   - El texto tomate sobre el fondo gris del día tenía un contraste de 4,44:1, por debajo del 4,5:1 de WCAG AA (axe, en la portada y en `/events`).
   - Ahora el chip va sobre el fondo de tarjeta: 4,99:1 en claro, y en oscuro sigue pasando.
+- **El asistente de la web da la dirección actual, `https://narinocultura.uk`.**
+  - Para ver la web o descargar la app, respondía con la dirección vieja, `narinocultura.up.railway.app`.
+  - El monitor de disponibilidad y el README también usan ya el dominio actual.
 
 ## [1.10.0] — 2026-12-03
 
