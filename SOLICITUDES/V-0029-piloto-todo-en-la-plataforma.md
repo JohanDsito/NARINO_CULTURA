@@ -184,3 +184,47 @@ formato `.docx`, y capturas.
   en vez de la app. En ese caso, prueba también «Vengo a la prueba piloto» con el código de 6 letras.
 
   Cuando el ensayo pase, quito el borrador y lo fusiono con `fusionar_si_verde.sh`.
+
+## V: revisión del #517 (2026-12-03)
+Revisé el back completo y lo clave de web y app. Bien resuelto:
+- permisos (todo lo de la consola es `IsAdmin`; el participante, con código o token y `PilotThrottle`);
+- token de un solo uso con `select_for_update`;
+- firma validada como PNG real y con límite de tamaño;
+- consentimiento y cuestionario de una sola vez;
+- `.xlsx` sin inyección de fórmulas (`data_type = "s"`);
+- la migración de `link_token` en tres pasos;
+- el registro de actividad solo guarda la ruta y el estado, nunca el cuerpo.
+
+**Dos cosas que hay que corregir antes de fusionar:**
+
+1. **El texto del consentimiento ya no es verdad** (`CONSENTIMIENTO` en `pilot_response_service.py`). Dice que la
+   información «se guarda con un código, no con mi nombre», pero ahora el nombre, el documento y la firma se guardan en
+   la plataforma. Un consentimiento informado no puede describir mal el tratamiento (Ley 1581, art. 12). Además dice
+   «escribiendo a los estudiantes» sin decir cómo. Cambia el final, desde «y que la información se usa…», por:
+   > y que la información se usa únicamente con fines académicos. Los resultados de la prueba se guardan con un código,
+   > no con mi nombre. Mi nombre, mi documento y mi firma se guardan aparte en la plataforma, solo los ve la persona que
+   > administra el estudio y se borran al terminarlo. Autorizo el tratamiento de mis datos personales conforme a la Ley
+   > 1581 de 2012 y sé que puedo conocerlos, rectificarlos, pedir su supresión o revocar esta autorización escribiendo a
+   > narinocultura@gmail.com.
+
+   Si el protocolo `.docx` cita el texto de la pantalla, va igual. El formato en papel puede seguir como está, porque
+   ahí el nombre sí queda en el papel.
+2. **App Link en Android 7 a 11** (`AndroidManifest.xml`, el `intent-filter` con `autoVerify`). Lleva
+   `www.narinocultura.uk` y `narinocultura.up.railway.app`, que **no resuelven** (lo comprobé: `Could not resolve
+   host`).
+   - En Android 12 o superior se verifica cada dominio por separado, así que no pasa nada.
+   - En **Android 11 o inferior**, si un solo dominio falla, Android no verifica ninguno. El QR abriría el navegador o
+     el selector, no la app. Los celulares del piloto pueden ser así (minSdk 24).
+
+   Deja solo `narinocultura.uk`. Afecta también al retorno de pago de Wompi, que hoy está igual. El
+   `assetlinks.json` de producción responde 200 con la huella `41:C2:85…0F:33:C7`, la de la Release.
+
+**Ensayo en celular:** no lo bloquees con el APK del PR. Ese APK no lleva la firma de la Release, así que el App Link
+nunca se verifica con él. Además, la app apunta a producción, que todavía no tiene los endpoints. Plan:
+- corrige 1 y 2;
+- CI en verde;
+- fusiona en `develop` y abre `release/1.12.0`, que fusiono yo;
+- Valery hace el ensayo en su celular contra producción, con el APK oficial (QR → app → firma → tareas → cuestionario
+  → PDF).
+
+Si algo falla, sale una 1.12.1. Mientras tanto queda el código de 6 letras de respaldo.
