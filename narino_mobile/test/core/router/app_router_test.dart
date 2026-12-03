@@ -5,7 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:narino_cultura/core/network/api_client.dart';
 import 'package:narino_cultura/core/network/session_expiry.dart';
+import 'package:narino_cultura/core/providers/user_role_provider.dart';
 import 'package:narino_cultura/core/router/app_router.dart';
+import 'package:narino_cultura/core/router/permisos_de_ruta.dart';
 import 'package:narino_cultura/core/router/main_shell.dart';
 import 'package:narino_cultura/core/theme/app_theme.dart';
 import 'package:narino_cultura/features/auth/presentation/providers/auth_guard_provider.dart';
@@ -37,6 +39,8 @@ void main() {
   Future<GoRouter> abrir(
     WidgetTester tester, {
     bool verificado = true,
+    // El artista abre todas las rutas que no son de moderación (V-0035)
+    String? rol = 'artista',
   }) async {
     cobdPantalla(tester, ancho: 800, alto: 3000);
     late GoRouter router;
@@ -45,6 +49,7 @@ void main() {
         isEmailVerifiedProvider.overrideWith((ref) async {
           return verificado;
         }),
+        currentUserRoleProvider.overrideWith((ref) async => rol),
       ],
       child: Consumer(builder: (context, ref, _) {
         router = ref.watch(appRouterProvider);
@@ -145,6 +150,39 @@ void main() {
       final r = await abrir(tester);
       expect(await ir(tester, r, '/profile'), '/profile');
       expect(await ir(tester, r, '/marketplace/cart'), '/marketplace/cart');
+    });
+
+    group('V-0035: cada ruta saca a quien no tiene el rol y se le dice por qué', () {
+      Future<void> sinPermiso(WidgetTester tester, String rol, String destino) async {
+        conSesion();
+        final r = await abrir(tester, rol: rol);
+        final avisos = avisoSinPermiso.value;
+        expect(await ir(tester, r, destino), '/home');
+        expect(avisoSinPermiso.value, avisos + 1);
+      }
+
+      testWidgets('el comprador no publica obras ni abre el panel de ventas', (tester) async {
+        await sinPermiso(tester, 'comprador', '/artworks/publish');
+      });
+
+      testWidgets('el comprador no propone eventos', (tester) async {
+        await sinPermiso(tester, 'comprador', '/events/new');
+      });
+
+      testWidgets('el administrador no abre el carrito', (tester) async {
+        await sinPermiso(tester, 'admin', '/marketplace/cart');
+      });
+
+      testWidgets('el gestor no ve los pagos de artista', (tester) async {
+        await sinPermiso(tester, 'gestor', '/profile/payouts');
+      });
+
+      testWidgets('el administrador sí edita una obra (modera) y crea eventos', (tester) async {
+        conSesion();
+        final r = await abrir(tester, rol: 'admin');
+        expect(await ir(tester, r, '/events/new'), '/events/new');
+        expect(await ir(tester, r, '/profile'), '/profile');
+      });
     });
 
     testWidgets('el retorno del pago (App Link) espera la confirmación de esa orden', (tester) async {

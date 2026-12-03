@@ -8,6 +8,7 @@ import 'core/network/session_expiry.dart';
 import 'core/providers/theme_provider.dart';
 import 'core/push/aviso_push.dart';
 import 'core/router/app_router.dart';
+import 'core/router/permisos_de_ruta.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/domain/auth_state.dart';
 import 'features/auth/presentation/providers/auth_provider.dart';
@@ -32,13 +33,22 @@ class _NarinoCulturaAppState extends ConsumerState<NarinoCulturaApp> {
   void initState() {
     super.initState();
     SessionExpiry.notifier.addListener(_onSessionExpired);
+    avisoSinPermiso.addListener(_onSinPermiso);
     ref.read(pushControllerProvider).escuchar(alTocar: _abrirAviso, enPantalla: _avisoEnPantalla);
   }
 
   @override
   void dispose() {
     SessionExpiry.notifier.removeListener(_onSessionExpired);
+    avisoSinPermiso.removeListener(_onSinPermiso);
     super.dispose();
+  }
+
+  /// V-0035: el router sacó a la persona de una ruta que su rol no tiene; se le dice por qué.
+  void _onSinPermiso() {
+    _messenger.currentState
+      ?..clearSnackBars()
+      ..showSnackBar(const SnackBar(content: Text(sinPermisoDeRuta)));
   }
 
   /// La sesión expiró: que no queden en pantalla datos de esa persona.
