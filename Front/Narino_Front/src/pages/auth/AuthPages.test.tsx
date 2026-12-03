@@ -20,6 +20,8 @@ vi.mock('@/components/auth/reset-password-form', () => ({
 describe('Páginas de autenticación', () => {
   it('login: muestra el formulario y los enlaces a registro y recuperación', () => {
     renderWithProviders(<LoginPage />)
+    // El título de la tarjeta es el h1 de la página: la bienvenida de la izquierda se oculta en el celular
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Iniciar sesión')
     expect(screen.getByText('formulario-login')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Crear una aquí' })).toHaveAttribute('href', '/register')
     expect(screen.getByRole('link', { name: '¿Olvidaste tu contraseña?' })).toHaveAttribute('href', '/forgot-password')
@@ -34,10 +36,14 @@ describe('Páginas de autenticación', () => {
     expect(screen.getByRole('link', { name: 'Conocer artistas' })).toHaveAttribute('href', '/artists')
   })
 
-  it('olvidé mi contraseña: formulario y botón volver', () => {
+  it('olvidé mi contraseña: la misma tarjeta del login, con un solo título y el enlace para volver', () => {
     renderWithProviders(<ForgotPasswordPage />)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Recuperar contraseña')
+    expect(screen.getAllByRole('heading', { name: 'Recuperar contraseña' })).toHaveLength(1)
+    expect(screen.getByText('Solicita un enlace de recuperación si olvidaste tu contraseña.')).toBeInTheDocument()
     expect(screen.getByText('formulario-olvido')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Volver a login' })).toHaveAttribute('href', '/login')
+    expect(screen.getByRole('link', { name: 'Volver a iniciar sesión' })).toHaveAttribute('href', '/login')
+    expect(screen.getByRole('link', { name: 'Explorar obras' })).toHaveAttribute('href', '/artworks')
   })
 
   it('restablecer con el enlace del correo: guarda el código, lo quita de la dirección y pide solo la contraseña', () => {
@@ -46,7 +52,8 @@ describe('Páginas de autenticación', () => {
     expect(screen.getByText('formulario-reset:abc123')).toBeInTheDocument()
     // La dirección queda sin el código, y el formulario lo conserva
     expect(screen.getByTestId('location')).toHaveTextContent(/^\/reset-password$/)
-    expect(screen.getByRole('link', { name: 'Volver a login' })).toHaveAttribute('href', '/login')
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(screen.getByRole('link', { name: 'Volver a iniciar sesión' })).toHaveAttribute('href', '/login')
   })
 
   it('restablecer sin enlace: la persona escribe el código del correo', () => {

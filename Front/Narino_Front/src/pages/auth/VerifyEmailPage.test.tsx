@@ -34,6 +34,11 @@ describe('VerifyEmailPage', () => {
   it('shows an error when token is missing', () => {
     renderVerifyEmailPage('/verify-email')
 
+    // Un solo título: el h1 de la tarjeta, como en el login
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('No fue posible verificar el correo')
+    expect(screen.getByRole('link', { name: 'Ir a iniciar sesión' })).toHaveAttribute('href', '/login')
+    expect(screen.getByRole('link', { name: 'Volver al inicio' })).toHaveAttribute('href', '/')
+
     expect(
       screen.getAllByText(
         'No fue posible verificar el correo',

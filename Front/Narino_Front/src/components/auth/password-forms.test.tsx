@@ -61,6 +61,8 @@ describe('ResetPasswordForm', () => {
     renderForm('abcdefghijk')
     expect(screen.queryByLabelText('Código del correo')).not.toBeInTheDocument()
     expect(document.body.textContent).not.toMatch(/token/i)
+    // La regla de la contraseña se ve antes de escribir, con el mismo texto del servidor
+    expect(screen.getByText('La contraseña debe tener entre 8 y 128 caracteres.')).toBeInTheDocument()
     fireEvent.change(screen.getByLabelText('Nueva contraseña'), { target: { value: 'password1' } })
     fireEvent.change(screen.getByLabelText('Confirmar contraseña'), { target: { value: 'password1' } })
     fireEvent.click(screen.getByLabelText('Actualizar contraseña'))
