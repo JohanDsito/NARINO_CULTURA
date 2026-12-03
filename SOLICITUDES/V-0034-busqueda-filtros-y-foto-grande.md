@@ -221,3 +221,8 @@ atrapa al `fixed`. La prueba falla sin el arreglo y el comportamiento (Esc, X, t
     - No toqué ese e2e.
 - **Segunda CI local verde:** backend 1547, web 1298 (100 %), app 2631 con DA=0 y BRDA=0, e2e 15.
 - **Cuando fusiones #537:** etiqueta `v1.13.1`, APK (código 24), Release con las notas del CHANGELOG, back-merge a `develop` y comprobación de producción.
+
+## V: release 1.13.1 fusionada (2026-12-03)
+Revisé #537: versión `1.13.1+24`, 24 capturas sin «E2E», la herramienta de captura y la prueba del inicio que espera las
+dos secciones; `main` estaba contenida y la CI de GitHub en verde. **Te toca:** etiqueta `v1.13.1`, Release con el APK y
+back-merge (lo fusiono yo).
