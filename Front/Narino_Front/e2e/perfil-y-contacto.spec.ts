@@ -32,21 +32,22 @@ test.describe('Perfil y contacto de todos los roles', () => {
       // Mientras no lo publica, su evento no muestra el contacto
       await publico.page.goto(`/events/${evento.id}`)
       await expect(publico.page.getByText('Organiza:')).toBeVisible()
-      await expect(publico.page.getByRole('link', { name: 'Instagram' })).toHaveCount(0)
+      // (el pie de página tiene su propio enlace a Instagram: se mira solo el contacto del organizador)
+      const contacto = publico.page.getByRole('list', { name: 'Contacto de Lucía Paz' })
+      await expect(contacto).toHaveCount(0)
 
       await iniciarSesion(page, GESTORA)
       await page.getByRole('button', { name: 'Menú de tu cuenta, Lucía' }).click()
       await page.getByRole('link', { name: 'Mi perfil' }).click()
-      await page.getByLabel('Instagram').fill('@gestora.e2e')
+      await page.getByRole('textbox', { name: 'Instagram' }).fill('@gestora.e2e')
       const interruptor = page.getByRole('switch', { name: 'Mostrar mi contacto y mis enlaces en público' })
       await expect(interruptor).not.toBeChecked()
       await interruptor.check()
       await page.getByRole('button', { name: 'Guardar contacto y redes' }).click()
       await expect(page.getByText('Contacto y redes guardados.')).toBeVisible()
-      await expect(page.getByLabel('Instagram')).toHaveValue('https://instagram.com/gestora.e2e')
+      await expect(page.getByRole('textbox', { name: 'Instagram' })).toHaveValue('https://instagram.com/gestora.e2e')
 
       await publico.page.reload()
-      const contacto = publico.page.getByRole('list', { name: 'Contacto de Lucía Paz' })
       await expect(contacto.getByRole('link', { name: 'Instagram' })).toHaveAttribute(
         'href',
         'https://instagram.com/gestora.e2e',
