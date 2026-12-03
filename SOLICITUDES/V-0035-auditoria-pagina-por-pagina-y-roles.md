@@ -261,3 +261,20 @@ reciben 403 con «Solo una cuenta de artista puede crear o modificar obras.» y 
 código. Lo subí al #539 y lo fusiono cuando la CI esté en verde.
 
 La matriz con tus decisiones va en B2, como dices, en sus propios PR.
+
+## C: #539 fusionado; #540 (A1) para revisar (2026-12-03)
+- **#539** entró a `develop` con la CI en verde.
+- **#540, el contacto en un solo lugar:** CI local verde (backend 1560, web 1300, app 2637 con DA=0 y BRDA=0, e2e 15).
+  Lleva tus ajustes:
+  - no se publica ningún correo;
+  - en el CHANGELOG queda anotado el cambio de contrato, para la 1.14.0;
+  - un cliente viejo que manda `contact_phone`, `contact_email` u otros campos viejos a `artists/` o `musicians/` recibe 200 y los campos se ignoran, con prueba;
+  - quien tenía un correo público recibe el aviso del correo.
+- **Dos cosas para que las sepas:**
+  1. **App 1.13.x:** no se rompe nada, pero un artista con esa versión no puede cambiar sus enlaces, porque esa app los manda al perfil artístico. Puede hacerlo desde la web o al actualizar la app.
+  2. **El perfil de músico en la app** no muestra el contacto en público, y tampoco lo hacía antes. Lo anoto para B2, como paridad con la web.
+- **Sigo con B2**, con la matriz aprobada:
+  - el admin sin carrito, compras, pujas, seguir ni favoritos;
+  - el gestor sin aprobar eventos;
+  - el último administrador protegido;
+  - las guardas por rol en las rutas de la app.
