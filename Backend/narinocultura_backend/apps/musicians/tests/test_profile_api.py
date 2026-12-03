@@ -10,6 +10,8 @@ from apps.musicians.serializers import (
     MusicianReviewSerializer,
 )
 from tests.factories import (
+    AdminUserFactory,
+    CulturalManagerFactory,
     MusicalWorkFactory,
     MusicGenreFactory,
     MusicianProfileFactory,
@@ -72,6 +74,15 @@ class ProfileGenresTests(APITestCase):
         self.assertEqual(response.status_code, 201, response.data)
         self.assertEqual(response.data["genres"], [])
         self.assertEqual(response.data["works_count"], 0)
+
+    def test_solo_un_artista_crea_perfil_musical(self):
+        # V-0035: antes cualquier cuenta podía crearlo; el comprador, el gestor y el administrador reciben 403
+        for quien in (UserFactory(), CulturalManagerFactory(), AdminUserFactory()):
+            with self.subTest(rol=quien.role):
+                self.client.force_authenticate(user=quien)
+                r = self.client.post(BASE, {"artistic_name": "Voz", "city": "Pasto"}, format="json")
+                self.assertEqual(r.status_code, 403)
+        self.assertFalse(MusicianProfile.objects.filter(artistic_name="Voz").exists())
 
     def test_update_replaces_genres_and_keeps_them_when_omitted(self):
         profile = MusicianProfileFactory(user=self.user)

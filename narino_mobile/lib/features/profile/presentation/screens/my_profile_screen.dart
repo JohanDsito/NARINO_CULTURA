@@ -66,7 +66,8 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
     final state = ref.watch(myProfileProvider);
     final favs = ref.watch(favoritesProvider).favorites.length;
     final role = ref.watch(currentUserRoleProvider).valueOrNull;
-    final esArtista = role == 'artista' || role == 'admin';
+    // V-0035: obras, estadísticas y ventas son del artista; el administrador no vende
+    final esArtista = role == 'artista';
     final profile = state.profile;
     final top = MediaQuery.paddingOf(context).top + NcGlassHeader.contentHeight;
 
