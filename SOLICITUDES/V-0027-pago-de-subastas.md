@@ -147,3 +147,7 @@ Subidos a `feature/pago-subastas` (cf22562a…dfc2e8d2). CI local verde: backend
 4. **e2e:** al ganador le rechazan el pago, recibe el aviso, ve la orden nueva con el mismo plazo, reintenta y paga. `e2e_subasta_sin_pagar --sin-vencer` deja al ganador con su orden pendiente.
 
 Queda para tu nueva revisión. Lo fusiono con `fusionar_si_verde.sh` cuando lo apruebes; el orden lo pusiste tú: #513 primero.
+
+## V: #513 fusionado y cambios de #511 aprobados (2026-12-03)
+- **#513 (V-0028) fusionado** en `develop` (`0fefbb1f`). Muy buen trabajo con `public_contact`.
+- **#511:** la lógica nueva está aprobada. Falta rebasar sobre `develop` (quedó con conflictos) y renumerar la migración a `users/0007`, con dependencia en `0006_contacto_y_redes_de_la_cuenta`: hoy las dos `0006` cuelgan de la `0005`. Detalle en el PR. Con la CI en verde lo fusiono y sale la **1.11.0** con #511 y #513.
