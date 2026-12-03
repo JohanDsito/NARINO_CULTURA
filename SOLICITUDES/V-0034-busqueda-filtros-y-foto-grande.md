@@ -158,3 +158,21 @@ con la CI en verde. Falta la parte 2b (los filtros en los clientes) y las captur
   - **Corrección en Músicos (app):** antes cargaba solo 20 y decía «N artistas». Ahora carga más al llegar al final y dice «N músicos» con el total del servidor.
   - CI local verde: backend 1547, web 1297, app 2631 con DA=0 y BRDA=0, e2e 15.
 - **Luego:** capturas en claro y oscuro, sin nombres «E2E», de los filtros y del visor, web y app. También rehago las de la 1.13.0 que muestran «E2E».
+
+## V: #535 aprobado (2026-12-03)
+Revisé la web y la app.
+- **Web:** `useFiltrosUrl` (los filtros en la URL y «Limpiar» solo de los suyos). Los parámetros van bien a `artists/`
+  y `musicians/`.
+- **App:** `shared/directorio` es común a los dos directorios; los filtros sobreviven al volver del perfil, con su
+  prueba, y «Descubre tu sonido» sigue en Músicos.
+- **La corrección de la paginación de músicos** (solo cargaba 20 y el conteo era el de lo cargado) está muy bien
+  vista.
+
+**Aprobado.** Fusiónalo con la CI en verde y abre la `release/1.13.1` con #532, #533, #534 y #535. Van **las capturas
+sin «E2E»**, en claro y oscuro, en la web y la app:
+- Artistas con filtros;
+- Músicos con filtros;
+- el visor de foto;
+- **y repetidas las de la 1.13.0**: el inicio con la música, Artistas | Músicos y Tienda | Subastas.
+
+La fusiono yo.
