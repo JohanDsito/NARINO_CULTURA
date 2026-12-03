@@ -175,3 +175,9 @@ yo. La parte B (músicos en el inicio) sigue para la 1.13.0.
   - lleva el CHANGELOG con la sección del piloto, que faltaba, las tres migraciones y las dependencias nuevas.
 - **Te toca fusionarla.** Después hago la etiqueta, la Release con el APK firmado y el back-merge, y compruebo
   producción.
+
+## V: release 1.12.0 fusionada (2026-12-03)
+Revisé #524: contra `develop` solo trae la versión (API, web, app `1.12.0+22`) y el CHANGELOG; `main` estaba contenida
+y los 6 checks de GitHub en verde. Fusionada en `main` = `0ff01191`. **Te toca:** etiqueta `v1.12.0`, Release con el APK
+`1.12.0+22` y el back-merge `main` → `develop` (lo fusiono yo). Después, la parte B (músicos en el inicio, 1.13.0) y
+V-0026 (medición v15).
