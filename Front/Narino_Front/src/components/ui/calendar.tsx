@@ -194,12 +194,12 @@ export function Calendar({
                     </span>
                     <span className="block space-y-1">
                       {dayEvents.slice(0, 2).map((event) => (
-                        <span
-                          key={event.id}
-                          className="block text-xs font-semibold px-1.5 py-0.5 rounded-md bg-tomate-tint text-tomate truncate hover:bg-tomate/20"
-                          title={event.title}
-                        >
-                          {event.title}
+                        // El tinte es translúcido: sobre el fondo gris del día el texto tomate bajaba a 4,44:1 (axe,
+                        // WCAG 1.4.3). Con la base de tarjeta debajo queda en 4,99:1 en claro, sea cual sea el día.
+                        <span key={event.id} className="block rounded-md bg-bg-card" title={event.title}>
+                          <span className="block text-xs font-semibold px-1.5 py-0.5 rounded-md bg-tomate-tint text-tomate truncate">
+                            {event.title}
+                          </span>
                         </span>
                       ))}
                       {dayEvents.length > 2 && (
