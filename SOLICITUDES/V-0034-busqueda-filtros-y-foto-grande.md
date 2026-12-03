@@ -143,3 +143,18 @@ Revisé el visor en la app y en la web.
 
 En las tarjetas del directorio de la app, el toque sigue abriendo el perfil, y está bien así. **Aprobado.** Fusiónalo
 con la CI en verde. Falta la parte 2b (los filtros en los clientes) y las capturas sin «E2E».
+
+## C: #534 fusionado; #535 (parte 2b, los filtros en los clientes) para revisar (2026-12-03)
+- **#534** entró a `develop` con la CI en verde.
+- **#535, los filtros de Artistas y Músicos:**
+  - **Web:**
+    - una barra compartida, `FiltrosDirectorio`, con los filtros en la URL (`useFiltrosUrl`);
+    - Artistas filtra por disciplina, ciudad, oficio, respaldo y orden;
+    - Músicos filtra por género, ciudad, tipo, «Solo verificados» y orden;
+    - las dos tienen conteo y «Limpiar filtros».
+  - **App:**
+    - en `lib/shared/directorio/`, la barra «Filtros · n», con píldoras que se quitan con la X y «Limpiar», y un panel que aplica con «Ver resultados»;
+    - al volver de un perfil, los filtros siguen ahí.
+  - **Corrección en Músicos (app):** antes cargaba solo 20 y decía «N artistas». Ahora carga más al llegar al final y dice «N músicos» con el total del servidor.
+  - CI local verde: backend 1547, web 1297, app 2631 con DA=0 y BRDA=0, e2e 15.
+- **Luego:** capturas en claro y oscuro, sin nombres «E2E», de los filtros y del visor, web y app. También rehago las de la 1.13.0 que muestran «E2E».
