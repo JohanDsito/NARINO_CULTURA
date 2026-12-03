@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import axiosInstance from './axiosInstance'
-import { createPilotSession, deletePilotSession, enviarALaHoja, getPilotSessions } from './pilot.api'
+import { createPilotSession, deletePilotSession, enviarALaHoja, getPilotParticipant, getPilotSessions, pilotAction } from './pilot.api'
 
 vi.mock('@/api/axiosInstance', () => ({ default: { get: vi.fn(), post: vi.fn(), delete: vi.fn() } }))
 const mockedAxios = vi.mocked(axiosInstance)
@@ -23,6 +23,18 @@ describe('pilot.api', () => {
     mockedAxios.delete.mockResolvedValue({ data: null })
     await deletePilotSession('9f1c')
     expect(mockedAxios.delete).toHaveBeenCalledWith('/api/v1/admin/pilot/sessions/9f1c/')
+  })
+
+  it('el participante ve su prueba y manda sus acciones con el código de ingreso', async () => {
+    mockedAxios.get.mockResolvedValue({ data: { code: 'P01' } })
+    expect(await getPilotParticipant('ABC234')).toEqual({ code: 'P01' })
+    expect(mockedAxios.get).toHaveBeenCalledWith('/api/v1/pilot/ABC234/')
+    mockedAxios.post.mockResolvedValue({ data: { code: 'P01', linked: true } })
+    expect(await pilotAction('ABC234', 'link')).toEqual({ code: 'P01', linked: true })
+    expect(mockedAxios.post).toHaveBeenCalledWith('/api/v1/pilot/ABC234/link/')
+    // Un código raro no arma otra ruta
+    await getPilotParticipant('A/B?')
+    expect(mockedAxios.get).toHaveBeenLastCalledWith('/api/v1/pilot/A%2FB%3F/')
   })
 
   it('envía la sesión a la hoja como texto plano, con la clave', async () => {
