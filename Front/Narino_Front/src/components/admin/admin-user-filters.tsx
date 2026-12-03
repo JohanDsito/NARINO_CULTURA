@@ -3,9 +3,10 @@ import { Search } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import { ROLE_LABELS } from '@/constants/labels'
+import { TEXTOS_SUBASTA } from '@/constants/textos-subasta'
 import type { UserRole } from '@/types'
 
-export type StatusFilter = 'all' | 'active' | 'suspended'
+export type StatusFilter = 'all' | 'active' | 'suspended' | 'bids_blocked'
 
 interface AdminUserFiltersProps {
   search: string
@@ -59,6 +60,7 @@ export function AdminUserFilters({
         <option value="all">Todos los estados</option>
         <option value="active">Activas</option>
         <option value="suspended">Suspendidas</option>
+        <option value="bids_blocked">{TEXTOS_SUBASTA.etiquetaPujasBloqueadas}</option>
       </Select>
     </div>
   )

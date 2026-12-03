@@ -11,7 +11,7 @@ import { findButton, getButton } from '@/test/queries'
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }))
 vi.mock('sonner', () => ({ toast }))
-vi.mock('@/api/admin.api', () => ({ createAdminUser: vi.fn(), listAdminUsers: vi.fn(), updateAdminUser: vi.fn(), deleteAdminUser: vi.fn() }))
+vi.mock('@/api/admin.api', () => ({ createAdminUser: vi.fn(), listAdminUsers: vi.fn(), updateAdminUser: vi.fn(), deleteAdminUser: vi.fn(), enableUserBids: vi.fn() }))
 
 const mockedList = vi.mocked(listAdminUsers)
 const mockedUpdate = vi.mocked(updateAdminUser)

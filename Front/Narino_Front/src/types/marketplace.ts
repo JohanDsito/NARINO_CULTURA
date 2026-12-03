@@ -31,6 +31,8 @@ export interface Order {
   payment_due_at?: string | null          // plazo para pagar (compra directa: la reserva vence; subasta: 48 h)
   items: OrderItem[]
   payment?: OrderPayment | null
+  /** La obra de una subasta ofrecida al segundo postor (#508): lleva «No me interesa» */
+  is_second_offer?: boolean
   created_at: string
 }
 

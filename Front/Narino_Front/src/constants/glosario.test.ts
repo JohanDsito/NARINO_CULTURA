@@ -16,6 +16,7 @@ import {
 } from '@/constants/labels'
 import { TEXTOS_CUENTA } from '@/constants/textos-cuenta'
 import { TEXTOS_PERFIL } from '@/constants/textos-perfil'
+import { TEXTOS_SUBASTA } from '@/constants/textos-subasta'
 import { normalizeUserRole } from '@/types'
 
 // docs/GLOSARIO.md es la fuente de las etiquetas: la web y la app tienen una prueba que lo verifica.
@@ -89,6 +90,12 @@ describe('glosario de estados (docs/GLOSARIO.md)', () => {
     for (const [, valor, etiqueta] of filasRol) {
       expect(ROLE_LABELS[normalizeUserRole(valor)]).toBe(etiqueta)
     }
+  })
+
+  it('los textos del pago de subastas son los de su sección (#508)', () => {
+    const seccion = doc.slice(doc.indexOf('## Textos del pago de subastas'), doc.indexOf('## Textos de la cuenta'))
+    const textos = Object.fromEntries([...seccion.matchAll(/^- `(\w+)`: «(.+)»$/gm)].map(([, clave, texto]) => [clave, texto]))
+    expect(textos).toEqual(TEXTOS_SUBASTA)
   })
 
   it('los textos de la cuenta son los de la sección «Textos de la cuenta»', () => {

@@ -25,3 +25,12 @@ describe('notificationType', () => {
     expect(notificationType('INVENTADO')).toEqual({ label: 'Aviso', icon: Bell })
   })
 })
+
+describe('avisos del pago de subastas (#508)', () => {
+  it('se llaman como en docs/GLOSARIO.md', () => {
+    const glosario = readFileSync(resolve(__dirname, '../../../../docs/GLOSARIO.md'), 'utf-8')
+    for (const tipo of ['AUCTION_PAYMENT_REMINDER', 'AUCTION_SECOND_OFFER', 'AUCTION_NOT_PAID', 'BIDS_BLOCKED'] as const) {
+      expect(glosario).toContain(`\`${tipo}\` «${NOTIFICATION_TYPES[tipo].label}»`)
+    }
+  })
+})
