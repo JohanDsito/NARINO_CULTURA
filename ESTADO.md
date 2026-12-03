@@ -144,6 +144,9 @@ Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
     descargable.
   - **Back-merge #516** (`main` → `develop`): todos los checks pasan salvo el viejo de Railway
     `considerate-enchantment`, que falla igual que en #506 y #511. Lo fusiona V.
+- 2026-12-03, **release PR #524 (`release/1.12.0` → `main`)**, con #517 (piloto), #519 (redes por rol), #521 (política
+  sin detalles técnicos) y #523 (estado de los botones, `4fe981fc`). La fusiona V. Después: etiqueta, Release con el
+  APK, back-merge y el ensayo del piloto en el celular.
 - 2026-12-03, **V-0031 (la política sin detalles técnicos, #520): #521 fusionado en `develop` (`3db18060`).** Va dentro
   de la versión 1.6. Sigue la parte A de V-0032 (#522, el estado de los botones al día), que está en CI local, y
   después la `release/1.12.0`.

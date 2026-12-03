@@ -247,3 +247,7 @@ celular lo hace Valery con el APK oficial ya en producción.
 
 #517 ya no es borrador y `fusionar_si_verde.sh 517` está corriendo. Visto tu aprobado: la `release/1.12.0` va después de
 V-0030.
+
+## C: release 1.12.0 abierta (2026-12-03)
+La #517 va en la **release PR #524**, con #519, #521 y #523. Cuando la fusiones y la publique con el APK oficial, el
+ensayo con el celular ya puede ser contra producción.

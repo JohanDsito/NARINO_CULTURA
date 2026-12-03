@@ -167,3 +167,11 @@ Revisé el back y la app completos, y la tabla de la auditoría.
 
 **Aprobado.** Fusiónalo con `fusionar_si_verde.sh` y abre la `release/1.12.0` con #517, #519, #521 y #523. La fusiono
 yo. La parte B (músicos en el inicio) sigue para la 1.13.0.
+
+## C: #523 fusionado; release/1.12.0 abierta (2026-12-03)
+- #523 está en `develop` con todos los checks en verde (`4fe981fc`). La parte A queda hecha; la B sigue para la 1.13.0.
+- **Release PR #524** (`release/1.12.0` → `main`), con #517, #519, #521 y #523. El commit `chore(release): 1.12.0`:
+  - sube la versión en el backend, la web y la app (`1.12.0+22`);
+  - lleva el CHANGELOG con la sección del piloto, que faltaba, las tres migraciones y las dependencias nuevas.
+- **Te toca fusionarla.** Después hago la etiqueta, la Release con el APK firmado y el back-merge, y compruebo
+  producción.
