@@ -14,15 +14,20 @@ import '../../support/pilot_falso.dart';
 
 void main() {
   late PilotServiceFalso servicio;
+  late List<String> rutas;
 
   setUp(() {
     FlutterSecureStorage.setMockInitialValues({});
     servicio = PilotServiceFalso();
+    rutas = [];
   });
 
   Future<void> montar(WidgetTester tester) async {
     await tester.pumpWidget(ProviderScope(
-      overrides: [pilotServiceProvider.overrideWithValue(servicio)],
+      overrides: [
+        pilotServiceProvider.overrideWithValue(servicio),
+        pilotNavegarProvider.overrideWithValue(rutas.add),
+      ],
       child: MaterialApp(
         theme: AppTheme.light,
         builder: (context, child) => PilotFrame(child: child!),
@@ -54,7 +59,7 @@ void main() {
   }
 
   testWidgets('al entrar y salir del modo piloto la pantalla abierta conserva lo escrito', (tester) async {
-    servicio.siguiente = sesionPilotoJson(actual: null, terminada: true);
+    servicio.siguiente = sesionPilotoJson(actual: null, terminada: true, respondida: true);
     await montar(tester);
     await tester.enterText(find.byKey(const ValueKey('nota')), 'lo que iba escribiendo');
     await entrar(tester);
@@ -102,6 +107,15 @@ void main() {
       expect(find.text('Prueba piloto · Tarea 1 de 2'), findsOneWidget);
       expect(find.text('Registrarse y verificar la cuenta'), findsOneWidget);
       expect(find.text('Instrucción de T1.'), findsOneWidget);
+      expect(rutas, isEmpty);
+    });
+
+    testWidgets('sin el consentimiento firmado lleva a firmarlo', (tester) async {
+      servicio.siguiente = sesionPilotoJson(consentida: false);
+      await montar(tester);
+      await entrar(tester);
+      await tester.pumpAndSettle();
+      expect(rutas, ['/piloto/consentimiento']);
     });
 
     testWidgets('enviar con el teclado también entra', (tester) async {
@@ -217,13 +231,36 @@ void main() {
       expect(find.text('No hay una tarea en curso.'), findsOneWidget);
     });
 
-    testWidgets('al terminar agradece y deja salir del modo piloto', (tester) async {
-      servicio.siguiente = sesionPilotoJson(actual: null, terminada: true);
+    testWidgets('antes de la T1 pide firmar el consentimiento', (tester) async {
+      servicio.siguiente = sesionPilotoJson(consentida: false);
       await montar(tester);
       await entrar(tester);
       await tester.pumpAndSettle();
       expect(find.text('Prueba piloto P01'), findsOneWidget);
-      expect(find.text('Terminaste la prueba. ¡Gracias! Ahora responde el cuestionario que te indiquen.'), findsOneWidget);
+      expect(find.text('Empezar'), findsNothing);
+      expect(find.text('Antes de empezar, lea y firme el consentimiento informado.'), findsOneWidget);
+      rutas.clear();
+      await tester.tap(find.text('Leer y firmar'));
+      expect(rutas, ['/piloto/consentimiento']);
+    });
+
+    testWidgets('al terminar las tareas lleva al cuestionario', (tester) async {
+      servicio.siguiente = sesionPilotoJson(actual: null, terminada: true);
+      await montar(tester);
+      await entrar(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('Terminaste las tareas. Ahora responde el cuestionario: son unos minutos.'), findsOneWidget);
+      await tester.tap(find.text('Responder el cuestionario'));
+      expect(rutas, ['/piloto/cuestionario']);
+    });
+
+    testWidgets('con el cuestionario respondido agradece y deja salir del modo piloto', (tester) async {
+      servicio.siguiente = sesionPilotoJson(actual: null, terminada: true, respondida: true);
+      await montar(tester);
+      await entrar(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('Prueba piloto P01'), findsOneWidget);
+      expect(find.text('Terminaste la prueba. ¡Gracias por participar!'), findsOneWidget);
       await tester.tap(find.text('Salir del modo piloto'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Prueba piloto'), findsNothing);

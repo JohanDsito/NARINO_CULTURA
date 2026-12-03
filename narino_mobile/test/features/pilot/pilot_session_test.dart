@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:narino_cultura/features/pilot/domain/pilot_questionnaire.dart';
 import 'package:narino_cultura/features/pilot/domain/pilot_session.dart';
 import 'package:narino_cultura/features/pilot/domain/pilot_task.dart';
 import 'package:narino_cultura/features/pilot/presentation/providers/pilot_ui_state.dart';
@@ -14,6 +15,7 @@ void main() {
     expect(s.tareaActual!.inicio, DateTime.utc(2026, 12, 2, 14, 59));
     expect(s.numeroActual, 2);
     expect(s.ahora, DateTime.utc(2026, 12, 2, 15));
+    expect((s.perfil, s.consentida, s.respondida), ('Creador', true, false));
   });
 
   test('al terminar no hay tarea actual', () {
@@ -26,6 +28,7 @@ void main() {
     final s = PilotSession.fromJson({'tasks': [{'id': 'T1'}]});
     final t = s.tareas.single;
     expect((s.codigo, s.actual, s.maxAyudas, s.tareas.length), ('', null, 2, 1));
+    expect((s.perfil, s.consentida, s.respondida), ('', false, false));
     expect((t.nombre, t.instruccion, t.maximo, t.estado, t.inicio, t.resultado, t.ayudas), ('', '', 0, 'pendiente', null, '', 0));
     expect(PilotSession.fromJson(const {}).tareas, isEmpty);
   });
@@ -58,5 +61,25 @@ void main() {
   test('una tarea sabe si está en curso', () {
     const t = PilotTask(id: 'T1', nombre: 'n', instruccion: 'i', maximo: 1, estado: 'terminada');
     expect(t.enCurso, isFalse);
+  });
+
+  group('los textos del cuestionario', () {
+    test('se leen del backend', () {
+      final q = PilotQuestionnaire.fromJson(cuestionarioPilotoJson());
+      expect(q.consentimiento, startsWith('Declaro'));
+      expect(q.p('nombre'), 'Nombre completo');
+      expect((q.itemsSus.length, q.fotos.length), (10, 2));
+      expect(q.usoApps, ['Poco', 'Medio', 'Mucho']);
+      expect(q.siTalVezNo, ['Sí', 'Tal vez', 'No']);
+      expect(q.comparativa['Comprador'], ['minMusico']);
+    });
+
+    test('sin datos no rompen la pantalla: una pregunta que falta se ve con su clave', () {
+      final q = PilotQuestionnaire.fromJson(const {});
+      expect(q.consentimiento, '');
+      expect(q.itemsSus, isEmpty);
+      expect(q.comparativa, isEmpty);
+      expect(q.p('municipio'), 'municipio');
+    });
   });
 }
