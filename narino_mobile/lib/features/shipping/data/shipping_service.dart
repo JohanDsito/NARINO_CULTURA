@@ -34,4 +34,23 @@ class ShippingService {
 
   Future<Map<String, dynamic>> confirmReceived(String shipmentId) async =>
       (await _dio.post(_con(ApiConstants.shipmentReceived, shipmentId))).data as Map<String, dynamic>;
+
+  /// «Marcar como enviada»; con la foto del comprobante va en multipart.
+  Future<Map<String, dynamic>> markShipped(String shipmentId, Map<String, dynamic> datos, {MultipartFile? foto}) async =>
+      (await _dio.post(_con(ApiConstants.shipmentShip, shipmentId),
+              data: foto == null ? datos : FormData.fromMap({...datos, 'proof_image': foto})))
+          .data as Map<String, dynamic>;
+
+  Future<Map<String, dynamic>> markReady(String shipmentId) async =>
+      (await _dio.post(_con(ApiConstants.shipmentReady, shipmentId))).data as Map<String, dynamic>;
+
+  Future<Map<String, dynamic>> confirmWithCode(String shipmentId, String code) async =>
+      (await _dio.post(_con(ApiConstants.shipmentDeliver, shipmentId), data: {'code': code})).data
+          as Map<String, dynamic>;
+
+  Future<Map<String, dynamic>> getMyShipping() async =>
+      (await _dio.get(ApiConstants.myShipping)).data as Map<String, dynamic>;
+
+  Future<Map<String, dynamic>> saveMyShipping(Map<String, dynamic> datos) async =>
+      (await _dio.put(ApiConstants.myShipping, data: datos)).data as Map<String, dynamic>;
 }

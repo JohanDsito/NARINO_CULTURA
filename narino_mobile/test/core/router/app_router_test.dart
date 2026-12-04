@@ -282,6 +282,7 @@ void main() {
       '/profile/portfolio',
       '/profile/payouts',
       '/profile/payout-account',
+      '/profile/shipping',
       '/profile/addresses',
       '/profile/addresses/form',
       '/profile/stats',

@@ -24,6 +24,7 @@ const permisosDeRuta = <String, Set<String>>{
   '/profile/portfolio': _artista,
   '/profile/payouts': _artista,
   '/profile/payout-account': _artista,
+  '/profile/shipping': _artista,
   '/profile/stats': _artista,
   // Editar una obra: su artista, o el administrador que la modera
   '/artworks/:id/edit': {'artista', 'admin'},
