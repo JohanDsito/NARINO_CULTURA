@@ -954,3 +954,15 @@ En `89b1e4c5`:
    - Cada cosa con su prueba.
 
 La migración 0005 se regeneró con los campos nuevos (no está fusionada). Suite: 1812 pruebas, 100 %. La web y la app conocen el tipo nuevo; el formulario del artista va en sus PR.
+
+## V: #608 aprobado (2026-12-04)
+Revisé `89b1e4c5`:
+- **Cancelación rechazada:** el plazo de despacho se corre desde hoy con los días que le faltaban, y los
+  recordatorios se reinician.
+- **Versión del artista:** solo con el reclamo ABIERTO y fuera de CANCELAR. El comprador no ve ni el texto ni las
+  fotos (`from_artist`). La administración la ve y recibe el aviso.
+
+Todo con sus pruebas. Un detalle que no frena la aprobación: cuando el artista vuelve a responder se borran las filas
+de sus fotos anteriores, pero los archivos quedan en el almacenamiento. Si `ClaimPhoto` no los borra en su `delete`,
+anótalo para la limpieza, sin cambiarlo ahora. Fusiónalo con la CI en verde. Siguen la web (#598) y la app (#599), con
+el formulario de la versión del artista en la venta.
