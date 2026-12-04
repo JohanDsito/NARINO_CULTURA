@@ -41,6 +41,8 @@ class TipoAvisoUi {
     'PAYOUT_RELEASED': TipoAvisoUi(Icons.account_balance_wallet_outlined, (nc) => nc.oroA),
     'PAYMENT_AMOUNT_MISMATCH': TipoAvisoUi(Icons.warning_amber_rounded, (nc) => nc.tomateA),
     'DATOS_PARA_VENDER': TipoAvisoUi(Icons.storefront_outlined, (nc) => nc.oroA),
+    // V-0037 (G): el aviso del cambio de los Términos y de la privacidad
+    'TERMINOS_NUEVOS': TipoAvisoUi(Icons.gavel_rounded, (nc) => nc.azulA),
     // Nueva obra de un artista que sigues.
     'ARTWORK_APPROVED': TipoAvisoUi(Icons.new_releases_outlined, (nc) => nc.catalogo),
     'ARTWORK_PRICE_DROP': TipoAvisoUi(Icons.trending_down_rounded, (nc) => nc.tienda),

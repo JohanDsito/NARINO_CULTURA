@@ -62,8 +62,38 @@ describe('PrivacyPage', () => {
     renderPage()
 
     const texto = screen.getByText(/el servidor no crea la cuenta si no recibe esa aceptación/)
-    expect(texto).toHaveTextContent('la versión de la política que aceptaste y la fecha y hora de la aceptación')
-    expect(texto).toHaveTextContent('no lo tienen')
+    expect(texto).toHaveTextContent('aparte de la de los Términos y condiciones')
+    expect(texto).toHaveTextContent('la versión de cada documento que aceptaste y la fecha y hora de la aceptación')
+    expect(texto).toHaveTextContent('Al pagar, la orden guarda la versión de los Términos que aceptaste.')
+    // V-0037 (G): una versión nueva se acepta al entrar; sin aceptarla se navega, pero no se compra ni se vende
+    expect(screen.getByText(/^Si publicamos una versión nueva, al entrar te pedimos aceptarla/)).toHaveTextContent(
+      'no comprar, pujar, publicar obras ni entregar tus ventas hasta hacerlo',
+    )
+  })
+
+  it('1.7: los datos de entrega, quién los ve, los reclamos y las devoluciones', () => {
+    renderPage()
+
+    const seccion = screen.getByRole('region', { name: /Datos Recolectados y Finalidades/ })
+    expect(within(seccion).getByText('Datos de Entrega')).toBeInTheDocument()
+    expect(within(seccion).getByText(/^Compradores: «Mis direcciones» guarda/)).toHaveTextContent(
+      'Al pagar, la orden guarda una copia de la dirección elegida.',
+    )
+    expect(within(seccion).getByText(/^Artistas: «Envíos» guarda/)).toHaveTextContent(
+      'El punto de entrega lo ve solo quien ya pagó una obra tuya para recogerla.',
+    )
+    expect(within(seccion).getByText(/^Quién ve tu dirección de entrega/)).toHaveTextContent(
+      'solo mientras prepara y entrega tu pedido',
+    )
+    expect(within(seccion).getByText(/^Reclamos: si usas «Tengo un problema»/)).toHaveTextContent(
+      'Los ven tú, el artista de esa venta y la administración, y se conservan con la orden.',
+    )
+    expect(within(seccion).getByText(/^Devoluciones: en un retracto/)).toBeInTheDocument()
+    const terceros = screen.getByRole('region', { name: /Transferencia a Terceros/ })
+    expect(within(terceros).getByText(/^Transportadoras/)).toHaveTextContent('La Plataforma no se los envía directamente.')
+    expect(within(terceros).getByText(/^Comprador que presenta una queja/)).toHaveTextContent('art. 53 de la Ley 1480')
+    const conservacion = screen.getByRole('region', { name: /Tiempo de Conservación/ })
+    expect(within(conservacion).getByText(/^La copia de la dirección, el envío y los reclamos/)).toBeInTheDocument()
   })
 
   it('#520: no expone detalles técnicos de la configuración (algoritmos, framework, protocolos ni cifras de límites)', () => {
@@ -76,11 +106,11 @@ describe('PrivacyPage', () => {
     expect(screen.getByText(/^Tu contraseña se guarda protegida de forma irreversible/)).toBeInTheDocument()
   })
 
-  it('muestra la versión 1.6 y su fecha', () => {
+  it('muestra la versión 1.7 y su fecha', () => {
     renderPage()
 
-    expect(screen.getByText(/Versión 1\.6 · 3 de diciembre de 2026/)).toBeInTheDocument()
-    expect(screen.queryByText(/Versión 1\.[12345]/)).not.toBeInTheDocument()
+    expect(screen.getByText(/Versión 1\.7 · 4 de diciembre de 2026/)).toBeInTheDocument()
+    expect(screen.queryByText(/Versión 1\.[123456]/)).not.toBeInTheDocument()
   })
 
   it('#512: dice qué contacto y qué redes se muestran en público, dónde y cuándo', () => {
@@ -133,7 +163,10 @@ describe('PrivacyPage', () => {
     expect(within(seccion).getByText(/Plazo de respuesta: 15 días hábiles/)).toHaveTextContent(PRIVACY_EMAIL)
     expect(within(seccion).getByText(/Puedes eliminar tu cuenta aunque tengas obras vendidas/)).toBeInTheDocument()
     expect(within(seccion).queryByText(/desactivaremos/)).not.toBeInTheDocument()
-    expect(within(seccion).getByText(/Si alguien está pagando ahora una de tus obras, la eliminación se rechaza/)).toBeInTheDocument()
+    expect(within(seccion).getByText(/La eliminación se rechaza mientras tengas ventas o compras sin entregar/)).toHaveTextContent(
+      'un pago en curso, un reclamo abierto, una subasta activa o que vas ganando, o una subasta ganada sin pagar',
+    )
+    expect(within(seccion).getByText('«Mis direcciones» y tus «Envíos».')).toBeInTheDocument()
   })
 
   it('lista todo lo que se borra en cascada y los archivos', () => {

@@ -71,6 +71,10 @@ export const routes: RouteObject[] = [
             path: 'privacidad',
             lazy: ruta(() => import('@/pages/privacy/PrivacyPage')),
           },
+          {
+            path: 'terminos',
+            lazy: ruta(() => import('@/pages/terms/TermsPage')),
+          },
 
           // ── Prueba piloto (#515): sin cuenta; el participante entra con el QR o el código ──
           {

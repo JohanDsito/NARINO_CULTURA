@@ -456,6 +456,8 @@ void main() {
   group('configuración', () {
     final destinos = <String, String>{
       'Privacidad': '/profile/privacy',
+      // V-0037 (G)
+      'Términos y condiciones': '/terminos',
       'Cambiar contraseña': '/profile/password',
       'Eliminar cuenta': '/profile/delete-account',
     };

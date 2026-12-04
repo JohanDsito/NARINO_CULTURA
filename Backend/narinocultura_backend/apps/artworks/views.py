@@ -27,7 +27,7 @@ from apps.musicians.models import MusicianFollower
 from apps.musicians.serializers import RecommendedMusicSerializer
 from apps.notifications.models import NotificationLog
 from apps.users.models import User
-from services import datos_para_vender, pilot_purchase
+from services import aceptacion_legal, datos_para_vender, pilot_purchase
 from services.ai_service import AIService
 from services.notification_service import NotificationService
 from services.recommendations import parse_recent_categories, recommend_artworks, recommend_events, recommend_music
@@ -97,6 +97,8 @@ class ArtworkViewSet(PublicListCacheMixin, viewsets.ModelViewSet):
         profile = ArtistProfile.objects.filter(user=self.request.user).first()
         if not profile:
             raise ValidationError({"detail": "Perfil de artista no encontrado."})
+        # V-0037 (G): sin las versiones vigentes de los Términos y la privacidad no se publica, tampoco en el piloto
+        aceptacion_legal.exigir(self.request.user)
         # V-0037: toda obra se sube para venderla; sin datos de pago y envíos no se podría comprar. En una sesión del
         # piloto (la T3) no se exige nada: la obra nace de prueba, no se compra y no llega al catálogo real. Si después
         # se publica o se subasta, aplican las reglas de las obras de prueba (sin datos de pago, con envíos)

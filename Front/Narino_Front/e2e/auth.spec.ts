@@ -11,7 +11,8 @@ test.describe('Registro e inicio de sesión', () => {
     await page.getByLabel('Correo electrónico').fill(email)
     await page.getByLabel('Contraseña', { exact: true }).fill(DEMO_PASSWORD)
     await page.getByLabel('Confirmar contraseña').fill(DEMO_PASSWORD)
-    await page.getByRole('checkbox').check()
+    await page.getByRole('checkbox', { name: /Autorizo el tratamiento de mis datos/ }).check()
+    await page.getByRole('checkbox', { name: /Acepto los Términos y condiciones/ }).check()
     await page.getByRole('button', { name: 'Crear cuenta' }).click()
 
     // Con la cuenta creada, la pantalla pide revisar el correo y ofrece reenviar el enlace de verificación

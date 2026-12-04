@@ -356,6 +356,57 @@ def _datos_para_vender(payload, log):
     )
 
 
+CORREO_DEL_EQUIPO = "narinocultura@gmail.com"
+
+
+def _cuenta_suspendida(payload, log):
+    """V-0037 (G): la administración suspendió la cuenta. Va solo por correo: la persona ya no puede entrar a ver la
+    bandeja. Dice la razón que escribió el administrador y a dónde escribir."""
+    return NotificationEmail(
+        to=payload.get("user_email", ""),
+        subject="Suspendimos tu cuenta de Nariño Cultura",
+        template="emails/notifications/shipment_update.html",
+        context={
+            "name": first_name(payload.get("user_name")),
+            "title": "Suspendimos tu cuenta",
+            "body": (
+                "La administración de Nariño Cultura suspendió tu cuenta, así que por ahora no puedes entrar. Abajo "
+                f"está la razón. Si quieres aclararlo o crees que es un error, escríbenos a {CORREO_DEL_EQUIPO}."
+            ),
+            "details": [("Razón", payload.get("reason", ""))],
+            "url": f"mailto:{CORREO_DEL_EQUIPO}",
+            "label": "Escribir al equipo",
+        },
+    )
+
+
+def _terminos_nuevos(payload, log):
+    """V-0037 (G): el aviso del cambio de los Términos y de la privacidad a las cuentas que ya existían
+    (`manage.py avisar_terminos_nuevos`, Decreto 1377 de 2013, art. 5)."""
+    return NotificationEmail(
+        to=payload.get("user_email", ""),
+        subject="Actualizamos los Términos y la Política de privacidad — Nariño Cultura",
+        template="emails/notifications/shipment_update.html",
+        context={
+            "name": first_name(payload.get("user_name")),
+            "title": "Actualizamos los Términos y la Política de privacidad",
+            "body": (
+                "Nariño Cultura ahora trae la entrega de las compras (por transportadora o para recoger en persona) y "
+                "los reclamos con «Tengo un problema». Por eso hay unos Términos y condiciones nuevos, que explican "
+                "cómo funciona comprar y vender, y la Política de privacidad pasa a la versión 1.7, con los datos de "
+                "entrega, los envíos y los reclamos. La próxima vez que entres te pediremos aceptarlos antes de "
+                "comprar, pujar o vender. Puedes leerlos antes en estos enlaces."
+            ),
+            "details": [
+                ("Términos y condiciones", _frontend("/terminos")),
+                ("Política de privacidad", _frontend("/privacidad")),
+            ],
+            "url": _frontend("/terminos"),
+            "label": "Leer los Términos",
+        },
+    )
+
+
 BUILDERS = {
     "AUCTION_OPENED": _auction_opened,
     "AUCTION_REJECTED": _auction_rejected,
@@ -374,6 +425,8 @@ BUILDERS = {
     "PAYOUT_PAID": _payout_paid,
     **{tipo: _envio(tipo) for tipo in TIPOS_DE_ENVIO},
     "DATOS_PARA_VENDER": _datos_para_vender,
+    "CUENTA_SUSPENDIDA": _cuenta_suspendida,
+    "TERMINOS_NUEVOS": _terminos_nuevos,
 }
 
 

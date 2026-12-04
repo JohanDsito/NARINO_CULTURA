@@ -19,7 +19,7 @@ from apps.shipping.serializers import (
     ShipmentSerializer,
     ShippingSettingsSerializer,
 )
-from services import shipment_service
+from services import aceptacion_legal, shipment_service
 from utils.permissions import IsArtist, NotAdmin
 
 
@@ -146,6 +146,9 @@ class MarkShippedAPIView(_ShipmentActionAPIView):
     permission_classes = [IsArtist]
 
     def post(self, request, pk):
+        # V-0037 (G): el artista acepta las versiones vigentes de los Términos y la privacidad antes de dar un paso del
+        # envío. Quien compra confirma que recibió su obra sin ese paso: no se le frena la entrega
+        aceptacion_legal.exigir(request.user)
         serializer = MarkShippedSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         return self._responder(
@@ -160,6 +163,7 @@ class MarkReadyAPIView(_ShipmentActionAPIView):
     permission_classes = [IsArtist]
 
     def post(self, request, pk):
+        aceptacion_legal.exigir(request.user)
         return self._responder(shipment_service.marcar_listo, SellerShipmentSerializer, shipment_id=pk, user=request.user)
 
 
@@ -171,6 +175,7 @@ class ConfirmWithCodeAPIView(_ShipmentActionAPIView):
     throttle_scope = "delivery_code"
 
     def post(self, request, pk):
+        aceptacion_legal.exigir(request.user)
         serializer = DeliveryCodeSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         return self._responder(

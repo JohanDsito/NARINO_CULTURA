@@ -110,6 +110,25 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 - **Pruebas e2e:** la compra elige su entrega; la liquidación pasa por retenida, «Lista para recoger», el código de
   entrega y «Por pagar» (`manage.py e2e_vence_la_retencion`); el pago de subastas elige su entrega antes de pagar.
   `seed_demo` deja a la artista lista para vender y al comprador con una dirección en Pasto.
+- **Términos y condiciones 1.0 y Política de privacidad 1.7 (V-0037),** en la web (`/terminos`) y en la app, con el
+  mismo texto; se leen con o sin sesión. La comisión que dicen es la que usa el cobro a los artistas
+  (`GET /legal/`, pública).
+  - **El registro pide dos casillas aparte:** la autorización de datos y los Términos. La cuenta guarda la versión de
+    cada uno y la fecha; la orden, la versión de los Términos con la que se pagó.
+  - **Con una versión anterior, la cuenta navega pero no compra, puja, publica obras, abre subastas ni da un paso del
+    envío como artista:** la API responde 400 (`code: legal_pending`) y la web y la app abren «Actualizamos los
+    términos y la política» (`POST /users/me/legal/`). Nunca se frena «Recibí mi obra», ver o cambiar la cuenta,
+    cerrar sesión, eliminarla ni aceptar. «Ahora no» deja seguir navegando hasta la próxima acción que lo necesite.
+  - **La privacidad 1.7** suma los datos de entrega, los envíos, los reclamos y las devoluciones, las transportadoras,
+    y que a quien presenta una queja solo se le da la identificación del artista que exige la ley.
+  - **La web y la app no repiten el texto para las apps anteriores:** con `legal_pending`, la pantalla que hizo la
+    acción dice «Acepta los términos y la política para continuar.»
+  - **Suspender una cuenta pide la razón** (`suspension_reason`) en el panel de la web, y la persona la recibe por
+    correo con a dónde escribir, como prometen los Términos. Ya no puede entrar, así que no va a la bandeja.
+  - **`manage.py avisar_terminos_nuevos`,** para correrlo una vez en el despliegue de la 1.15.0: avisa del cambio por
+    correo y en la bandeja a cada cuenta activa que no tiene aceptadas las versiones vigentes (Decreto 1377 de 2013,
+    art. 5). Quien ya lo recibió no lo vuelve a recibir; un correo fallido se reintenta sin repetir el aviso de la
+    bandeja. `--dry-run` dice a cuántos les llegaría.
 
 ### Cambia
 - **«Pagos a artistas» no deja pagar una liquidación retenida.** «Mis pagos» dice por qué está retenida y cuándo se
@@ -119,6 +138,9 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 - **«Mis direcciones» guarda hasta 10.**
 - **Una app 1.14.x no puede hacer el checkout:** recibe «Elige cómo recibir tus obras antes de pagar. Si usas la app,
   actualízala.»
+- **Una app anterior a la 1.15.0 que intenta comprar o vender sin las versiones vigentes aceptadas** recibe «Actualizamos
+  los Términos y condiciones y la Política de privacidad. Acéptalos para continuar: si no ves cómo, entra en la web o
+  actualiza la app.»
 - **Los pull requests a `feature/logistica` corren la CI** (backend, web, e2e y app), como los de `develop`.
 - **La cuenta no se elimina con algo por cerrar (V-0037).** Antes de borrar nada, la eliminación responde 409
   (`code: pending_items`) con la lista de lo que falta, en frases para la persona, y la web y la app la muestran

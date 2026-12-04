@@ -70,7 +70,8 @@ class MarketplaceService:
 
     @staticmethod
     @transaction.atomic
-    def checkout(*, user, order_type: str, address_id=None, deliveries=None, expected_total=None) -> Order:
+    def checkout(*, user, order_type: str, address_id=None, deliveries=None, expected_total=None,
+                 terms_version: str = "") -> Order:
         # Las órdenes de subasta las crea el cierre de la subasta; desde el carrito una SUBASTA reservaría
         # las obras sin plazo de pago (nada las vencería)
         if order_type != Order.Type.COMPRA_DIRECTA:
@@ -104,6 +105,8 @@ class MarketplaceService:
             order_type=order_type,
             payment_due_at=due,
             is_pilot_test=de_prueba,
+            # V-0037 (G): la versión de los Términos que el comprador aceptó al pagar
+            terms_version=terms_version,
         )
         for artwork in artworks:
             OrderItem.objects.create(order=order, artwork=artwork, price=artwork.price)
@@ -152,7 +155,7 @@ class MarketplaceService:
 
     @staticmethod
     @transaction.atomic
-    def set_order_delivery(*, user, order_id, address_id, deliveries, expected_total) -> Order:
+    def set_order_delivery(*, user, order_id, address_id, deliveries, expected_total, terms_version: str = "") -> Order:
         """Fija la entrega de una orden por pagar y suma el envío al total. No se cambia con un pago en curso en Wompi
         ni hasta ENTREGA_FIJA_TRAS_ABRIR_EL_PAGO después de abrirlo: ese pago se cobraría por el total anterior."""
         order = MarketplaceService._orden_por_entregar(user=user, order_id=order_id, lock=True)
@@ -174,7 +177,9 @@ class MarketplaceService:
         order.shipments.all().delete()
         shipping_service.crear_envios(order, grupos, address)
         order.total_amount = total
-        order.save(update_fields=["total_amount", "updated_at"])
+        # La subasta ganada (o la compra de antes de la 1.15.0) acepta los Términos al elegir su entrega
+        order.terms_version = terms_version or order.terms_version
+        order.save(update_fields=["total_amount", "terms_version", "updated_at"])
         return order
 
     @staticmethod

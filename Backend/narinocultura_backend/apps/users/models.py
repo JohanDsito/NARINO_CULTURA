@@ -47,6 +47,9 @@ class User(TimeStampedUUIDModel, AbstractBaseUser, PermissionsMixin):
     # default + db_default: los INSERT del contenedor anterior (que no conoce este campo) no fallan en un despliegue
     privacy_policy_version = models.CharField(max_length=20, blank=True, default="", db_default="")
     privacy_accepted_at = models.DateTimeField(null=True, blank=True)
+    # V-0037 (G): la versión de los Términos y condiciones que aceptó y cuándo; en blanco si aún no los acepta
+    terms_version = models.CharField(max_length=20, blank=True, default="", db_default="")
+    terms_accepted_at = models.DateTimeField(null=True, blank=True)
     # Subastas ganadas que vencieron sin pagar (#508). A la segunda, la cuenta no puede pujar hasta que un
     # administrador la habilite, lo que reinicia el conteo.
     unpaid_auction_wins = models.PositiveSmallIntegerField(default=0, db_default=0)

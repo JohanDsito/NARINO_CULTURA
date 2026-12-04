@@ -262,4 +262,22 @@ describe('axiosInstance', () => {
     await expect(handler(error)).rejects.toBe(error)
     expect(mockRedirectToLogin).toHaveBeenCalledTimes(1)
   })
+
+  it('V-0037 (G): un 400 legal_pending abre «Actualizamos los términos y la política» y se rechaza igual', async () => {
+    await import('./axiosInstance')
+    const { useLegalStore } = await import('@/store/legalStore')
+    const handler = mockResponseUse.mock.calls[0][1] as (e: unknown) => Promise<unknown>
+    useLegalStore.setState({ pedida: false })
+    const otro = { config: { headers: {} }, response: { status: 400, data: { code: 'bids_blocked' } } }
+    await expect(handler(otro)).rejects.toBe(otro)
+    const sinCuerpo = { config: { headers: {} }, response: { status: 400 } }
+    await expect(handler(sinCuerpo)).rejects.toBe(sinCuerpo)
+    const conflicto = { config: { headers: {} }, response: { status: 409, data: { code: 'legal_pending' } } }
+    await expect(handler(conflicto)).rejects.toBe(conflicto)
+    expect(useLegalStore.getState().pedida).toBe(false)
+    const pendiente = { config: { headers: {} }, response: { status: 400, data: { code: 'legal_pending' } } }
+    await expect(handler(pendiente)).rejects.toBe(pendiente)
+    expect(useLegalStore.getState().pedida).toBe(true)
+    expect(mockAxiosPost).not.toHaveBeenCalled()
+  })
 })

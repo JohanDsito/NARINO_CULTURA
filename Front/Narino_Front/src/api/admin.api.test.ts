@@ -87,8 +87,11 @@ describe('admin.api usuarios', () => {
 
   it('suspende y restaura con is_active', async () => {
     mockedAxios.patch.mockResolvedValue({ data: { id: 'u1', role: 'COMPRADOR', is_active: false } })
-    await updateAdminUser('u1', { is_active: false })
-    expect(mockedAxios.patch).toHaveBeenLastCalledWith('/api/v1/admin/users/u1/', { is_active: false })
+    await updateAdminUser('u1', { is_active: false, suspension_reason: 'Suplantó a otra persona.' })
+    expect(mockedAxios.patch).toHaveBeenLastCalledWith('/api/v1/admin/users/u1/', {
+      is_active: false,
+      suspension_reason: 'Suplantó a otra persona.',
+    })
     await updateAdminUser('u1', { is_active: true })
     expect(mockedAxios.patch).toHaveBeenLastCalledWith('/api/v1/admin/users/u1/', { is_active: true })
   })

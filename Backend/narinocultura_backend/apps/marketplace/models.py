@@ -71,6 +71,8 @@ class Order(TimeStampedUUIDModel):
     # La compra de una obra de prueba del piloto (V-0036). Se fija al crear la orden, así sigue marcada aunque la obra
     # se borre: no genera liquidación ni aviso de venta y no cuenta en las cifras
     is_pilot_test = models.BooleanField(default=False)
+    # V-0037 (G): la versión de los Términos y condiciones que el comprador aceptó al pagar; en blanco en las de antes
+    terms_version = models.CharField(max_length=20, blank=True, default="", db_default="")
     # Recordatorios de pago de una orden de subasta (#508): cada uno se manda una sola vez
     reminder_24h_sent_at = models.DateTimeField(null=True, blank=True)
     reminder_2h_sent_at = models.DateTimeField(null=True, blank=True)

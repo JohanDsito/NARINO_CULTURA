@@ -359,8 +359,10 @@ CELERY_BEAT_SCHEDULE = {
     },
 }
 
-# Versión vigente de la política de privacidad: se guarda en la cuenta cuando la persona la acepta al registrarse
-PRIVACY_POLICY_VERSION = "1.6"
+# Versiones vigentes de la política de privacidad y de los Términos y condiciones (V-0037): la cuenta guarda las que
+# aceptó; si no son estas, no puede comprar, pujar ni vender hasta aceptarlas (services/aceptacion_legal.py)
+PRIVACY_POLICY_VERSION = "1.7"
+TERMS_VERSION = "1.0"
 
 # Plazos de conservación de la política de privacidad: registros de seguridad y de notificaciones, 1 año;
 # órdenes de compra con sus pagos, 10 años (art. 60 del Código de Comercio y art. 28 de la Ley 962 de 2005)

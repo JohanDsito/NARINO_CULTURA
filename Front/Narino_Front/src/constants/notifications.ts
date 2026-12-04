@@ -16,6 +16,7 @@ import {
   ImagePlus,
   PackageCheck,
   PenLine,
+  ScrollText,
   ShieldCheck,
   Store,
   Truck,
@@ -71,6 +72,8 @@ export const NOTIFICATION_TYPES = {
   SHIPMENT_PICKUP_STALE: { label: 'Pedido sin recoger', icon: Clock },
   PAYOUT_RELEASED: { label: 'Pago por recibir', icon: Banknote },
   DATOS_PARA_VENDER: { label: 'Datos para vender', icon: Store },
+  // V-0037 (G): el aviso del cambio de los Términos y de la privacidad
+  TERMINOS_NUEVOS: { label: 'Términos nuevos', icon: ScrollText },
 } as const satisfies Record<string, NotificationTypeInfo>
 
 export type NotificationType = keyof typeof NOTIFICATION_TYPES

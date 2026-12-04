@@ -151,7 +151,8 @@ describe('RegisterForm: validaciones y perfil de artista', () => {
     fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'ana@test.com' } })
     fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: 'Clave1234' } })
     fireEvent.change(screen.getByLabelText('Confirmar contraseña'), { target: { value: 'Clave1234' } })
-    fireEvent.click(screen.getByRole('checkbox'))
+    fireEvent.click(screen.getByRole('checkbox', { name: /Autorizo el tratamiento de mis datos/ }))
+    fireEvent.click(screen.getByRole('checkbox', { name: /Acepto los Términos y condiciones/ }))
   }
 
   it('muestra los errores de cada campo obligatorio', async () => {
@@ -161,7 +162,8 @@ describe('RegisterForm: validaciones y perfil de artista', () => {
     expect(await screen.findByText('El nombre debe tener al menos 2 caracteres.')).toBeInTheDocument()
     expect(screen.getByText('El apellido debe tener al menos 2 caracteres.')).toBeInTheDocument()
     expect(screen.getByText('Ingresa un email válido.')).toBeInTheDocument()
-    expect(screen.getByText('Debes aceptar los términos y la política de privacidad.')).toBeInTheDocument()
+    expect(screen.getByText('Marca la casilla de la Política de privacidad para continuar.')).toBeInTheDocument()
+    expect(screen.getByText('Marca la casilla de los Términos y condiciones para continuar.')).toBeInTheDocument()
     expect(mockedRegister).not.toHaveBeenCalled()
   })
 
@@ -242,7 +244,8 @@ describe('RegisterForm: tipo de usuario inválido', () => {
     fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'ana@test.com' } })
     fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: 'Clave1234' } })
     fireEvent.change(screen.getByLabelText('Confirmar contraseña'), { target: { value: 'Clave1234' } })
-    fireEvent.click(screen.getByRole('checkbox'))
+    fireEvent.click(screen.getByRole('checkbox', { name: /Autorizo el tratamiento de mis datos/ }))
+    fireEvent.click(screen.getByRole('checkbox', { name: /Acepto los Términos y condiciones/ }))
     fireEvent.change(screen.getByLabelText('Seleccionar tipo de usuario'), { target: { value: 'artist' } })
     fireEvent.change(screen.getByLabelText('Nombre artístico*'), { target: { value: 'Ana Art' } })
     fireEvent.change(screen.getByLabelText('Ciudad*'), { target: { value: 'Pasto' } })

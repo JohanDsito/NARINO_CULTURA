@@ -8,6 +8,7 @@ from rest_framework.response import Response
 from apps.auctions.models import Auction, Bid
 from apps.auctions.permissions import IsAuctionSellerOrAdmin
 from apps.auctions.serializers import AuctionSerializer, BidCreateSerializer, BidHistorySerializer
+from services import aceptacion_legal
 from services.auction_service import AuctionService, BidsBlockedError
 from utils.exceptions import BusinessLogicError
 from utils.permissions import IsAdmin, IsArtist, NotAdmin
@@ -68,6 +69,8 @@ class AuctionViewSet(viewsets.ModelViewSet):
         return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
 
     def perform_create(self, serializer):
+        # V-0037 (G): sin las versiones vigentes de los Términos y la privacidad no se abre una subasta
+        aceptacion_legal.exigir(self.request.user)
         auction = AuctionService.create_auction(
             seller=self.request.user,
             artwork=serializer.validated_data["artwork"],
@@ -112,6 +115,7 @@ class AuctionViewSet(viewsets.ModelViewSet):
     # V-0035: el administrador modera, no puja
     @action(detail=True, methods=["post"], url_path="bid", permission_classes=[NotAdmin])
     def bid(self, request, pk=None):
+        aceptacion_legal.exigir(request.user)
         auction = self.get_object()
         serializer = BidCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)

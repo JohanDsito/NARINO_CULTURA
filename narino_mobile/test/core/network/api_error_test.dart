@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narino_cultura/core/network/api_error.dart';
 import 'package:narino_cultura/features/auth/data/auth_repository.dart';
+import 'package:narino_cultura/features/legal/domain/textos_legales.dart';
 
 DioException _network(DioExceptionType type) => DioException(
       requestOptions: RequestOptions(path: '/x'),
@@ -133,6 +134,28 @@ void main() {
 
     test('un mensaje desconocido del backend se muestra tal cual', () {
       expect(AuthRepository.friendlyLoginMessage('Otro motivo.'), 'Otro motivo.');
+    });
+  });
+
+  group('V-0037 (G): con legal_pending', () {
+    const porAceptar = {
+      'detail': 'Actualizamos los Términos y condiciones y la Política de privacidad. Acéptalos para continuar: si no '
+          'ves cómo, entra en la web o actualiza la app.',
+      'code': 'legal_pending',
+    };
+
+    test('no repite el texto para las apps anteriores: la app ya abrió su pantalla para aceptar', () {
+      expect(ApiError.message(_http(400, porAceptar)), kAceptaParaContinuar);
+      // Ni con un texto propio para el 400 de esa pantalla
+      expect(ApiError.message(_http(400, porAceptar), byStatus: {400: 'Otro'}), kAceptaParaContinuar);
+      expect(ApiError.extractMessage(porAceptar), kAceptaParaContinuar);
+      expect(kAceptaParaContinuar, 'Acepta los términos y la política para continuar.');
+    });
+
+    test('otro código sigue con el detail del servidor', () {
+      const otro = {'detail': 'Elige cómo recibir tu obra antes de pagar.', 'code': 'delivery_required'};
+      expect(ApiError.message(_http(400, otro)), 'Elige cómo recibir tu obra antes de pagar.');
+      expect(ApiError.extractMessage(otro), 'Elige cómo recibir tu obra antes de pagar.');
     });
   });
 

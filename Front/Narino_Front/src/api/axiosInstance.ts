@@ -1,7 +1,9 @@
 import axios from 'axios'
 
 import { API_BASE_URL } from '@/config/env'
+import { CODIGO_POR_ACEPTAR } from '@/components/legal/textos-legales'
 import { useAuthStore } from '@/store/authStore'
+import { useLegalStore } from '@/store/legalStore'
 import { redirectToLogin } from '@/utils/navigation'
 
 const axiosInstance = axios.create({
@@ -76,6 +78,12 @@ axiosInstance.interceptors.response.use(
         forceLogout()
         return Promise.reject(error)
       }
+    }
+
+    // V-0037 (G): la acción pide aceptar primero los Términos y la privacidad vigentes: se abre la pantalla para
+    // hacerlo. La pantalla que la llamó muestra además el mensaje del backend, como cualquier otro error
+    if (error.response?.status === 400 && error.response.data?.code === CODIGO_POR_ACEPTAR) {
+      useLegalStore.getState().pedir()
     }
 
     return Promise.reject(error)

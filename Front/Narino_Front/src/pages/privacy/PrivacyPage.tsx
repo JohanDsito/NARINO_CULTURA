@@ -1,7 +1,8 @@
-import { Fragment, useLayoutEffect } from 'react'
+import { useLayoutEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 
 import { PageShell } from '@/components/layout/page-shell'
+import { conCorreo } from '@/components/legal/con-correo'
 
 import {
   PRIVACY_DATE,
@@ -10,21 +11,6 @@ import {
   PRIVACY_SECTIONS,
   PRIVACY_VERSION,
 } from './privacy-policy-content'
-
-/** Convierte el correo de privacidad dentro de un texto en un enlace `mailto:`. */
-function withMailto(text: string) {
-  const parts = text.split(PRIVACY_EMAIL)
-  return parts.map((part, index) => (
-    <Fragment key={index}>
-      {index > 0 ? (
-        <a href={`mailto:${PRIVACY_EMAIL}`} className="underline hover:text-text-primary">
-          {PRIVACY_EMAIL}
-        </a>
-      ) : null}
-      {part}
-    </Fragment>
-  ))
-}
 
 export default function PrivacyPage() {
   const { hash } = useLocation()
@@ -71,12 +57,12 @@ export default function PrivacyPage() {
                   <h3 className="font-display text-sm font-bold text-text-primary">{block.subtitle}</h3>
                 ) : null}
                 {block.paragraph ? (
-                  <p className="font-body text-sm text-text-secondary">{withMailto(block.paragraph)}</p>
+                  <p className="font-body text-sm text-text-secondary">{conCorreo(block.paragraph, PRIVACY_EMAIL)}</p>
                 ) : null}
                 {block.bullets ? (
                   <ul className="list-disc space-y-1 pl-5 font-body text-sm text-text-secondary">
                     {block.bullets.map((bullet) => (
-                      <li key={bullet}>{withMailto(bullet)}</li>
+                      <li key={bullet}>{conCorreo(bullet, PRIVACY_EMAIL)}</li>
                     ))}
                   </ul>
                 ) : null}

@@ -1,9 +1,7 @@
-from django.conf import settings
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import update_last_login
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
-from django.utils import timezone
 from rest_framework import serializers
 from rest_framework.exceptions import APIException
 from rest_framework.validators import UniqueValidator
@@ -11,6 +9,7 @@ from rest_framework_simplejwt import settings as jwt_settings
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.users.models import User
+from services import aceptacion_legal
 from utils.media import IMAGE_UPLOAD
 from utils.phone import validate_optional_phone
 
@@ -70,10 +69,14 @@ class RegisterSerializer(serializers.ModelSerializer):
         write_only=True,
         error_messages={"required": PRIVACY_REQUIRED_MESSAGE, "null": PRIVACY_REQUIRED_MESSAGE},
     )
+    # V-0037 (G): la casilla aparte de los Términos. Opcional para no romper el registro de las apps ya publicadas:
+    # sin ella, la cuenta los acepta en la pantalla «Actualizamos los términos y la política» antes de comprar o vender
+    accept_terms = serializers.BooleanField(write_only=True, required=False, default=False)
 
     class Meta:
         model = User
-        fields = ("email", "password", "first_name", "last_name", "role", "phone", "accept_privacy_policy")
+        fields = ("email", "password", "first_name", "last_name", "role", "phone", "accept_privacy_policy",
+                  "accept_terms")
 
     def validate_accept_privacy_policy(self, value):
         if value is not True:
@@ -104,10 +107,10 @@ class RegisterSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         password = validated_data.pop("password")
         validated_data.pop("accept_privacy_policy")
+        terminos = validated_data.pop("accept_terms")
         return User.objects.create_user(
             password=password,
-            privacy_policy_version=settings.PRIVACY_POLICY_VERSION,
-            privacy_accepted_at=timezone.now(),
+            **aceptacion_legal.campos(privacidad=True, terminos=terminos),
             **validated_data,
         )
 
@@ -171,6 +174,8 @@ class UserMeSerializer(serializers.ModelSerializer):
     avatar_url = serializers.SerializerMethodField(read_only=True)
     # Subastas ganadas sin pagar (#508): la sala deshabilita el botón de pujar con el mensaje de la API
     bids_blocked = serializers.BooleanField(read_only=True)
+    # V-0037 (G): si debe aceptar las versiones vigentes de los Términos y la privacidad antes de comprar o vender
+    legal_pending = serializers.SerializerMethodField()
     avatar = serializers.FileField(write_only=True, required=False, allow_null=True, validators=[IMAGE_UPLOAD])
 
     class Meta:
@@ -179,9 +184,10 @@ class UserMeSerializer(serializers.ModelSerializer):
             "id", "email", "first_name", "last_name", "role", "phone", "avatar_url", "avatar", "is_verified",
             # Contacto y redes de la cuenta (#512): opcionales, solo se publican con show_public_contact
             "website_url", "instagram_url", "facebook_url", "tiktok_url", "youtube_url", "show_public_contact",
-            "bids_blocked",
+            "bids_blocked", "privacy_policy_version", "terms_version", "legal_pending",
         )
-        read_only_fields = ("id", "email", "role", "is_verified", "bids_blocked")
+        read_only_fields = ("id", "email", "role", "is_verified", "bids_blocked", "privacy_policy_version",
+                            "terms_version")
 
     def validate_phone(self, value):
         return validate_optional_phone(value)
@@ -204,6 +210,9 @@ class UserMeSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError(errores)
         return attrs
 
+    def get_legal_pending(self, obj):
+        return aceptacion_legal.pendiente(obj)
+
     def get_avatar_url(self, obj):
         if not obj.avatar:
             return ""
@@ -217,6 +226,28 @@ class PublicUserSummarySerializer(UserMeSerializer):
     class Meta(UserMeSerializer.Meta):
         fields = ("id", "first_name", "last_name", "avatar_url")
         read_only_fields = fields
+
+
+ACEPTAR_PRIVACIDAD = "Marca la casilla de la Política de privacidad para continuar."
+ACEPTAR_TERMINOS = "Marca la casilla de los Términos y condiciones para continuar."
+
+
+class LegalAcceptanceSerializer(serializers.Serializer):
+    """V-0037 (G): «Actualizamos los términos y la política». Las dos casillas, aparte y marcadas."""
+
+    accept_privacy_policy = serializers.BooleanField(
+        error_messages={"required": ACEPTAR_PRIVACIDAD, "null": ACEPTAR_PRIVACIDAD})
+    accept_terms = serializers.BooleanField(error_messages={"required": ACEPTAR_TERMINOS, "null": ACEPTAR_TERMINOS})
+
+    def validate_accept_privacy_policy(self, value):
+        if value is not True:
+            raise serializers.ValidationError(ACEPTAR_PRIVACIDAD)
+        return value
+
+    def validate_accept_terms(self, value):
+        if value is not True:
+            raise serializers.ValidationError(ACEPTAR_TERMINOS)
+        return value
 
 
 class PasswordChangeSerializer(serializers.Serializer):
