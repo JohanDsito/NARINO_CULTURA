@@ -116,8 +116,10 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
   completa:
   - ventas por entregar;
   - compras sin entregar;
+  - pagos en curso en Wompi, de una compra suya o de una obra suya;
   - reclamos abiertos;
   - subastas propias activas o que esperan el pago;
+  - subastas de otros que va ganando;
   - subastas ganadas u ofertas por pagar.
 
   La app ya no revisa por su cuenta las subastas activas: lo dice el backend, igual que en la web.
