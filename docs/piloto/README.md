@@ -81,8 +81,8 @@ nadie tiene que decirle nada al participante y todos reciben lo mismo.
 
 La T5 paga de verdad en el sandbox de Wompi y la T6 puja de verdad. Para que eso no venda una obra real ni deje una venta
 o una puja falsa en los datos de un artista, la compra y la puja usan obras **marcadas como de prueba**:
-- **Fuera del piloto no aparecen:** ni en el catálogo, ni en el perfil del artista, ni en recomendaciones, populares o
-  favoritos de otros. No avisan a los seguidores, y sus ventas y vistas no cuentan en las métricas ni en las
+- **Fuera del piloto no aparecen:** ni en el catálogo, ni en el perfil del artista, ni en «Recomendado para ti», las
+  populares o las respuestas del asistente. No avisan a los seguidores, y sus ventas y vistas no cuentan en las métricas ni en las
   estadísticas del artista.
 - **Solo se compran y se pujan dentro de una sesión del piloto.** Y quien está en una sesión solo compra o puja en ellas:
   con otra obra le sale «En la prueba piloto, compra la obra de los datos de la tarea».
