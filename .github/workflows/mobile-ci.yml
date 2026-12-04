@@ -13,6 +13,8 @@ on:
       # Las pruebas del glosario y de los tokens leen estos documentos (fuente común con la web)
       - "docs/GLOSARIO.md"
       - "docs/TOKENS_VISUALES.md"
+      # La prueba de los tipos de aviso lee los del backend (V-0037)
+      - "Backend/narinocultura_backend/services/notification_inbox.py"
       - ".github/workflows/mobile-ci.yml"
   push:
     branches: [main, develop]
@@ -21,6 +23,8 @@ on:
       # Las pruebas del glosario y de los tokens leen estos documentos (fuente común con la web)
       - "docs/GLOSARIO.md"
       - "docs/TOKENS_VISUALES.md"
+      # La prueba de los tipos de aviso lee los del backend (V-0037)
+      - "Backend/narinocultura_backend/services/notification_inbox.py"
       - ".github/workflows/mobile-ci.yml"
   workflow_dispatch:
 

@@ -115,4 +115,16 @@ void main() {
     expect(conUrl('/profile').ruta, '/profile/edit');
     expect(conUrl('/admin/dashboard').ruta, isNull);
   });
+
+  test('V-0037: el aviso de la entrega lleva al comprador a su orden y al artista a «Mis ventas» o «Mis pagos»', () {
+    NotificationModel aviso(String tipo, String url) =>
+        NotificationModel.fromJson({'type': tipo, 'data': {'order_id': 'o1', 'url': url}});
+    expect(aviso('SHIPMENT_SHIPPED', '/orders').ruta, '/marketplace/order/o1');
+    expect(aviso('SHIPMENT_DISPATCH_REMINDER', '/dashboard/sales').ruta, '/marketplace/sales');
+    expect(aviso('PAYOUT_RELEASED', '/dashboard/payouts').ruta, '/profile/payouts');
+    // La administración ve el detalle de cualquier orden, para dar soporte (V-0035)
+    expect(aviso('SHIPMENT_LATE', '/admin/transactions').ruta, '/marketplace/order/o1');
+    expect(NotificationModel.fromJson({'type': 'DATOS_PARA_VENDER', 'data': {'url': '/dashboard/profile'}}).ruta,
+        '/profile');
+  });
 }

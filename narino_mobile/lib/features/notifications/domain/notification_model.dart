@@ -49,12 +49,18 @@ class NotificationModel {
     if (event != null) return '/events/$event';
     final artwork = _idOTexto(data['artwork_id']);
     if (artwork != null) return '/artworks/$artwork';
+    // V-0037: los avisos de la entrega al artista traen la orden, pero él la ve en «Mis ventas» o en «Mis pagos»; el
+    // detalle de la orden es del comprador
+    final url = _idOTexto(data['url']);
+    if (url == '/dashboard/sales') return '/marketplace/sales';
+    if (url == '/dashboard/payouts') return '/profile/payouts';
+    // «Completa tus datos para vender»: en el perfil están «Datos de pago» y «Envíos»
+    if (tipo.toUpperCase() == 'DATOS_PARA_VENDER') return '/profile';
     final order = _idOTexto(data['order_id']);
     if (order != null) return '/marketplace/order/$order';
     // Sin ids, el backend manda la ruta de la web: se traduce a la de la app
     // (p. ej. la venta de una obra solo trae `/dashboard/sales`).
-    return switch (_idOTexto(data['url'])) {
-      '/dashboard/sales' => '/marketplace/sales',
+    return switch (url) {
       // RF40: el recordatorio lleva a editar el perfil del artista
       '/dashboard/profile' => '/profile/edit',
       // V-0035: el aviso del contacto público lleva a «Contacto y redes»
@@ -62,8 +68,6 @@ class NotificationModel {
       '/orders' => '/marketplace/purchases',
       // Un pago que no se completó devolvió las obras al carrito: el aviso lleva a pagarlas
       '/checkout' => '/marketplace/cart',
-      // «Te pagamos una venta» (#480)
-      '/dashboard/payouts' => '/profile/payouts',
       _ => null,
     };
   }
