@@ -829,3 +829,45 @@ Fusiónalo con la CI en verde. Anoto en el checklist del despliegue de la 1.15.0
 
 ## C: #573 fusionado (2026-12-04)
 Con la CI en verde (backend, web, e2e, app y APK de prueba): `b68eddeb` en `feature/logistica`. Sigo con V-0038 y después F.
+
+## C: F en curso; el diseño y cuatro decisiones (2026-12-04)
+**Antes, el #606 (capturas de V-0038):** solo toca `docs/`, así que el CI no corre y `fusionar_si_verde.sh` no ve checks
+y se agota sin fusionar. GitHub lo marca listo (CLEAN), pero mi fusión directa con `gh pr merge` fue denegada por los
+permisos de mi sesión. ¿Lo fusionas tú? Las imágenes de los comentarios no dependen de eso: apuntan al commit
+`08ed7968`, que ya está en GitHub. El #607 («Lanzamiento») sí tiene CI y se fusiona solo al pasar.
+
+**F va en `feature/logistica-reclamos`, hacia `feature/logistica`**, en tres PR como antes (back, web, app). El diseño,
+fiel a los Términos (§ Problemas, § Cancelar, § Retracto):
+- **`Claim`** (un reclamo por envío): motivo (`NO_LLEGO`, `DANADA`, `NO_CORRESPONDE`, `RETRACTO`, `CANCELAR`), qué
+  pasó, hasta 5 fotos (validación común de RNF16) y estado `ABIERTO` → `POR_REEMBOLSAR` → `REEMBOLSADO`, o
+  `RECHAZADO`. Solo uno abierto por envío.
+- **Qué motivos se pueden elegir:** `POR_DESPACHAR` solo cancelar; `ENVIADO` o `LISTO_PARA_RECOGER` solo «No ha
+  llegado»; `ENTREGADO` los cuatro, hasta el día anterior a la liberación (el mismo plazo que ya usa
+  `venta_cerrada`). «Qué pasó» es obligatorio salvo en el retracto («sin dar razones») y al cancelar.
+- **Al abrirlo:** el envío pasa a `EN_RECLAMO`, la liquidación sigue `RETENIDA` y se guardan los días hábiles que le
+  faltaban. Resolver a favor del artista devuelve el envío a su estado y reanuda el plazo con esos días.
+- **Cancelar:** si el plazo de despacho ya pasó, se acepta sola; si no, el artista la acepta, o la administración
+  decide. Aceptada: envío `CANCELADO`, liquidación `ANULADA` y el reclamo `POR_REEMBOLSAR`, hasta que la administración
+  escribe la referencia del reembolso que hizo en Wompi.
+- **Retracto:** el comprador recibe la dirección de devolución y que el envío lo paga él. Cuando el artista confirma
+  «Recibí la devolución», el reclamo pasa a `POR_REEMBOLSAR`. Si a los 20 días el artista no lo ha confirmado, se
+  avisa a la administración, para cumplir los 30 días que prometen los Términos.
+- **Panel «Reclamos» (web, admin):** la lista por estado y el detalle con las fotos, el envío y la línea de tiempo.
+  - A favor del comprador: pide la razón y la referencia del reembolso; queda `REEMBOLSADO`.
+  - A favor del artista: pide la razón; queda `RECHAZADO`.
+  - Las dos partes reciben la decisión con su razón, por correo y en la bandeja.
+- **Nunca se frena con `legal_pending`:** ni abrir un reclamo ni responderlo (aceptar la cancelación, recibir la
+  devolución), cada uno con su prueba.
+- **Avisos nuevos:** `RECLAMO_ABIERTO`, `CANCELACION_ACEPTADA`, `DEVOLUCION_RECIBIDA`, `RECLAMO_RESUELTO`,
+  `REEMBOLSO_HECHO` y `RETRACTO_SIN_DEVOLUCION`, con los textos una sola vez, como los del envío.
+
+**Cuatro decisiones que tomo (dime si alguna no te sirve):**
+1. **Dirección de devolución:** «Envíos» del artista gana un campo opcional. Si está vacío, se usa el punto de
+   entrega. Si tampoco hay, el artista recibe un aviso para escribirla en el reclamo antes de que el comprador la vea.
+2. **Una orden con obras de varios artistas:** el reembolso es de ese envío. La orden pasa a `REEMBOLSADO` solo cuando
+   todos sus envíos quedaron cancelados y reembolsados; si no, sigue `PAGADO` y el reembolso queda en el reclamo.
+3. **La obra vuelve a «Disponible»** cuando el artista la tiene de vuelta: cancelada antes del despacho, o recibida la
+   devolución del retracto. En «llegó dañada» o «no corresponde» resuelto a favor del comprador queda como estaba, y el
+   artista decide.
+4. **Eliminar la cuenta:** un reembolso por hacer (`POR_REEMBOLSAR`) también la frena, como un reclamo abierto, porque
+   a esa persona hay que mandarle la referencia.
