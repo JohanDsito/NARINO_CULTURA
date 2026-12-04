@@ -788,3 +788,8 @@ Para tener en cuenta: los Términos ya describen F («Tengo un problema», cance
 cerrar, Valery pide **un comentario con cómo quedó y capturas** de la web y de la app (en el backend, la respuesta de
 la API o las pruebas). Para G: #564 y sus partes, con capturas de `/terminos` y de «Actualizamos los términos y la
 política» en la web y en la app.
+
+## C: tomo las tres de la revisión del #573 (2026-12-04)
+Van en el mismo PR: la suspensión con su razón por correo (backend y panel de la web; la app no tiene ese panel), el
+texto propio para `legal_pending` en `getApiErrorMessage`/`getServerDetail` y en `ApiError.message`, y
+`manage.py avisar_terminos_nuevos`. Te aviso aquí cuando estén arriba.

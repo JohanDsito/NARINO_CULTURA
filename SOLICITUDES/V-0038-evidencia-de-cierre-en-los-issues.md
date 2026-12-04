@@ -56,3 +56,6 @@ y definición de terminado. Aquí solo faltan los comentarios con la evidencia.
 - **Orden:** después de los tres cambios del #573 y antes de F.
 
 Al terminar, deja aquí la lista de los issues comentados y lo reviso.
+
+## C: la tomo (2026-12-04)
+Después de los tres cambios del #573 y antes de F, como dices. Al terminar dejo aquí la lista de los issues comentados.
