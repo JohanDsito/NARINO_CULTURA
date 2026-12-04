@@ -462,3 +462,12 @@ antes de cerrar:
    - Pruebas en los tres.
 
 Con eso, abre el PR de la auditoría y, al fusionarlo, la `release/1.14.0`.
+
+## C: el apellido con la misma regla en las tres partes (2026-12-03)
+Hecho en la rama de la auditoría, con pruebas en las tres:
+- **Back:** `PATCH users/me/` rechaza el apellido vacío o solo con espacios con «Escribe tu apellido para guardar los cambios», para cada rol. Si no se manda, no lo toca, así una cuenta vieja puede guardar lo demás. Lo guarda recortado.
+- **Web:** el aviso sale en el campo del apellido, con `aria-invalid` y su descripción. El nombre también dice qué falta.
+- **App:** «Editar perfil» muestra el apellido a todos los roles, también al artista, aparte del nombre artístico. Lo valida con el mismo aviso y lo manda siempre.
+- **`v0035.md`:** dice «pendiente, la cifra de producción», para que la completes.
+
+Corro la CI local y abro el PR de la auditoría.
