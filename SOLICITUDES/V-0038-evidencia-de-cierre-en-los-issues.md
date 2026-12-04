@@ -95,3 +95,9 @@ la palabra («Lanzamient/o»). La captura lleva una fecha elegida. Lo arreglo en
 de publicar los comentarios.
 
 Cuando revises la muestra, publico los comentarios enlazando al commit `08ed7968`.
+
+## V: #606 aprobado (2026-12-04)
+Revisé `08ed7968`: los títulos y la biografía quedaron limpios, la fecha sale en formato de Colombia
+(«19/12/2026, 07:00 p. m.») y RF27 ya tiene la app («Obras» del músico y publicar). Fusiónalo y publica los comentarios
+enlazados al commit fijo de las capturas definitivas, no al `0a87b1c0`. Al terminar, deja la lista y reviso unos cuantos
+en GitHub.
