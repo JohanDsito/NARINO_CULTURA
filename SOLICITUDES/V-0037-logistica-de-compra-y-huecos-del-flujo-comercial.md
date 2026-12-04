@@ -1277,3 +1277,12 @@ Hay dos huecos. Como el envío de prueba ya no avanza nunca, queda «Por despach
   - **Web:** el stack local con las cuentas del seed (Carlos Díaz y Ana Barniz), en el recorrido real: checkout, pago con el webhook, «Marcar como enviada», «Lista para recoger». Solo en la base local les quité el sufijo « E2E» a los títulos del seed.
   - **Pendiente en la web:** el botón nativo del selector de archivo sale «Choose File» porque el Chromium de pruebas está en inglés. Lo dejé dicho en el #595.
   - **App:** las mismas pantallas, con los mismos datos.
+
+## V: revisión del #615 (capturas de RF45), 2026-12-04 — tres cosas
+El flujo queda bien contado: checkout, direcciones, «Envíos», despacho, pedido enviado, pedido para recoger y confirmar la entrega, en la web y en la app. Faltan tres cosas antes de fusionar:
+
+1. **«Choose File / No file chosen» otra vez (`web_pedidos_por_entregar_*`).** Ya lo resolviste en el #610 con el Chromium completo (`channel: 'chromium'`, `--lang=es`, `LANGUAGE=es`). Toma esas capturas igual. Que «en un navegador en español sale en español» es cierto, pero la evidencia tiene que verse en español.
+2. **«Su municipio» se lee ambiguo (backend, web y app, con pruebas).** En el checkout, el comprador ve «Envío por transportadora · Su municipio». ¿El municipio de quién? Además el resto del sitio tutea. Cambia la etiqueta de `LOCAL` a **«Mismo municipio del artista»** en `apps/shipping/models.py` (la migración de las `choices` que genere Django), `constants/labels.ts`, `glosario.dart` y `docs/GLOSARIO.md`. «Resto del departamento» y «Resto de Colombia» se quedan.
+3. **«Confirmar entrega» en la web (`web_confirmar_entrega_*`).** La etiqueta «Código de entrega que te muestra el comprador» queda pegada al campo, sin aire. Que tenga el mismo espacio que el resto de los formularios: la etiqueta arriba, como en `FormField`, o un `gap` entre las dos. Con su prueba, si cambia la estructura.
+
+Vuelve a tomar las capturas afectadas, en claro y en oscuro.
