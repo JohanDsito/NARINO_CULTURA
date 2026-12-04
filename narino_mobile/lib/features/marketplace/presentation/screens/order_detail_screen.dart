@@ -10,6 +10,7 @@ import '../../../../shared/widgets/design/design.dart';
 import '../providers/orders_provider.dart';
 import '../widgets/tienda_ui.dart';
 import 'order_detail_screen/rechazar_oferta_boton.dart';
+import '../../../shipping/presentation/widgets/envio_de_prueba.dart';
 import '../../../shipping/presentation/widgets/envio_del_comprador.dart';
 
 class OrderDetailScreen extends ConsumerWidget {
@@ -136,7 +137,9 @@ class OrderDetailScreen extends ConsumerWidget {
                 for (final envio in order.envios)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 10),
-                    child: EnvioDelComprador(envio: envio, orderId: order.id),
+                    child: order.esDePrueba
+                        ? EnvioDePrueba(envio: envio)
+                        : EnvioDelComprador(envio: envio, orderId: order.id),
                   ),
               ],
               const SizedBox(height: 8),

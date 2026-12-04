@@ -105,6 +105,7 @@ Los textos de la entrega de las compras (V-0037), iguales en la web y en la app.
 - `recibiMiObra`: «Recibí mi obra»
 - `codigoDeEntrega`: «Código de entrega»
 - `completarDatosParaVender`: «Completa tus datos para vender»
+- `obraDePrueba`: «Obra de prueba del piloto: no se entrega nada.»
 
 ## Textos de los reclamos
 

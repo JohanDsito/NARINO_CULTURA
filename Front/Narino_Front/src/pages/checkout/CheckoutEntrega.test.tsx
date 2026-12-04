@@ -145,6 +145,10 @@ describe('CheckoutPage: la entrega de cada artista (V-0037)', () => {
     renderWithProviders(<CheckoutPage />)
     expect(await screen.findByText('Las obras de prueba del piloto se recogen en persona.')).toBeInTheDocument()
     expect(screen.queryByLabelText('¿A dónde te la enviamos?')).not.toBeInTheDocument()
+    // Ni plazo ni dónde recogerla: la obra de prueba no se entrega
+    expect(screen.getByText('Obra de prueba del piloto: no se entrega nada.')).toBeInTheDocument()
+    expect(screen.queryByText(/despacha en hasta/)).not.toBeInTheDocument()
+    expect(screen.queryByText('Te decimos dónde y cuándo apenas pagues.')).not.toBeInTheDocument()
     mockedCheckout.mockResolvedValue({ order_id: 'o1', total_amount: '100000.00' })
     fireEvent.click(await pagarHabilitado())
     await waitFor(() =>

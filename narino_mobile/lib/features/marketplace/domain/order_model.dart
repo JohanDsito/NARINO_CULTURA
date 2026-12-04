@@ -16,6 +16,7 @@ class OrderModel {
     this.wompiPaymentUrl,
     this.montoVendedor,
     this.esSegundaOferta = false,
+    this.esDePrueba = false,
     this.esSubasta = false,
     this.pagarAntesDe,
     this.envios = const [],
@@ -36,6 +37,9 @@ class OrderModel {
 
   /// Orden ofrecida al segundo mejor postor porque el ganador no pagó (#508): se paga o se rechaza.
   final bool esSegundaOferta;
+
+  /// Una compra de prueba del piloto (V-0037, I): no se entrega nada.
+  final bool esDePrueba;
 
   /// Orden de una subasta ganada (`order_type` SUBASTA): si el pago se rechaza antes del plazo, la obra sigue
   /// reservada y la orden se reemplaza por otra para reintentar (revisión de #511).
@@ -91,6 +95,7 @@ class OrderModel {
             ? null
             : double.tryParse(json['seller_amount'].toString()),
         esSegundaOferta: json['is_second_offer'] == true,
+        esDePrueba: json['is_pilot_test'] == true,
         esSubasta: json['order_type'] == 'SUBASTA',
         pagarAntesDe:
             DateTime.tryParse(json['payment_due_at']?.toString() ?? '')

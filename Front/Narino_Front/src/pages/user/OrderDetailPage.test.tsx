@@ -134,6 +134,25 @@ describe('OrderDetailPage', () => {
     expect(screen.queryByRole('button', { name: 'Cambiar la entrega' })).not.toBeInTheDocument()
   })
 
+  it('una compra de prueba del piloto solo dice que no se entrega nada (V-0037, I)', async () => {
+    const envio = makeShipment({
+      method: 'RECOGER',
+      cost: '0.00',
+      pickup_address: 'Punto de prueba del piloto (no es una dirección real)',
+      pickup_code: 'K7M2QX',
+      dispatch_due_date: '2026-12-07',
+    })
+    mockedGetOrder.mockResolvedValue(order({ is_pilot_test: true, shipments: [envio] }))
+    renderPage()
+    const entrega = await screen.findByRole('region', { name: 'Entrega' })
+    expect(within(entrega).getByText('Obra de prueba del piloto: no se entrega nada.')).toBeInTheDocument()
+    expect(within(entrega).getByText(envio.artist_name)).toBeInTheDocument()
+    for (const texto of [/Punto de prueba/, /K7M2QX/, /a más tardar/, /Por despachar/, /Código de entrega/]) {
+      expect(within(entrega).queryByText(texto)).not.toBeInTheDocument()
+    }
+    expect(within(entrega).queryByRole('button')).not.toBeInTheDocument()
+  })
+
   it('una subasta ganada sin entrega la pide antes de pagar (V-0037)', async () => {
     mockedGetOrder.mockResolvedValue(order({ status: 'PENDIENTE', order_type: 'SUBASTA', payment: null, shipments: [] }))
     renderPage()

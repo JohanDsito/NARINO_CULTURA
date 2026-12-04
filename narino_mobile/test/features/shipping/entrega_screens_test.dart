@@ -98,6 +98,9 @@ void main() {
       await abrir(tester);
       expect(find.text('¿A dónde te la enviamos?'), findsNothing);
       expect(find.text('Agregar dirección'), findsNothing);
+      // Ni plazo ni dónde recogerla: la obra de prueba no se entrega
+      expect(find.text('Obra de prueba del piloto: no se entrega nada.'), findsOneWidget);
+      expect(find.text('Volcán'), findsOneWidget);
       await tester.tap(find.text('Pagar \$100.000'));
       await asentar(tester);
       expect(tienda.pedidos.single['address_id'], isNull);

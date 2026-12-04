@@ -39,10 +39,15 @@ class EntregaDeArtista extends StatelessWidget {
           Text(
             [
               grupo.obras.map((o) => o.titulo).join(', '),
-              if (grupo.diasDespacho != null) 'despacha en hasta ${grupo.diasDespacho} días hábiles',
+              if (!grupo.dePrueba && grupo.diasDespacho != null) 'despacha en hasta ${grupo.diasDespacho} días hábiles',
             ].join(' · '),
             style: AppTypography.bodySmall(color: nc.textSecondary),
           ),
+          // V-0037 (I): la obra de prueba del piloto no se entrega: ni plazo ni dónde recogerla
+          if (grupo.dePrueba) ...[
+            const SizedBox(height: 4),
+            Text(TextosEntrega.obraDePrueba, style: AppTypography.bodySmall(color: nc.textSecondary)),
+          ],
           const SizedBox(height: 8),
           // Las opciones pintan su toque en un Material propio: el fondo de la tarjeta lo taparía
           Material(
