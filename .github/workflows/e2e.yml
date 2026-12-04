@@ -6,7 +6,8 @@ name: E2E y Lighthouse
 # Git Flow: corre en los PR hacia develop y main, y se puede lanzar a mano.
 on:
   pull_request:
-    branches: [main, develop]
+    # V-0037: la logística se integra en feature/logistica; sus PR corren la CI completa
+    branches: [main, develop, feature/logistica]
     paths:
       - "Backend/**"
       - "Front/**"
