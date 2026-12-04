@@ -47,6 +47,7 @@ test.describe('Compra de prueba del piloto (V-0037, I)', () => {
     console.log(`Paso de entrega de la T5: ${pasoDeEntrega.toFixed(1)} ms, sin ningún toque`)
     await expect(page.getByRole('radio', { name: /Recoger en persona/ })).toBeChecked()
     await expect(page.getByText('Las obras de prueba del piloto se recogen en persona.')).toBeVisible()
+    await expect(page.getByText('Obra de prueba del piloto: no se entrega nada.')).toBeVisible()
     await expect(page.getByLabel('¿A dónde te la enviamos?')).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Agregar dirección' })).toHaveCount(0)
 
@@ -67,12 +68,14 @@ test.describe('Compra de prueba del piloto (V-0037, I)', () => {
     const estado = (await (await fetch(`${API_URL}/api/v1/pilot/${escenario.codigo}/`)).json()) as EstadoDelPiloto
     expect(estado.tasks.find((t) => t.id === 'T5')?.status).toBe('terminada')
 
-    // La franja sigue en la pestaña de la plataforma, que ya está en la vuelta del pago. En el detalle, la entrega se
-    // recoge en el punto de prueba, que no es una dirección real
+    // La franja sigue en la pestaña de la plataforma, que ya está en la vuelta del pago. En el detalle, la entrega solo
+    // dice que no se entrega nada: sin punto de entrega, código ni «Recibí mi obra»
     await expect(page).toHaveURL(new RegExp(`/payment/return/${pago.reference}`))
     await expect(page.getByRole('heading', { name: '¡Pago confirmado!' })).toBeVisible()
     await page.goto(`/orders/${pago.reference}`)
     const entrega = page.getByRole('region', { name: 'Entrega' })
-    await expect(entrega.getByText(/Punto de prueba del piloto \(no es una dirección real\)/)).toBeVisible()
+    await expect(entrega.getByText('Obra de prueba del piloto: no se entrega nada.')).toBeVisible()
+    await expect(entrega.getByText(/Punto de prueba/)).toHaveCount(0)
+    await expect(entrega.getByRole('button')).toHaveCount(0)
   })
 })
