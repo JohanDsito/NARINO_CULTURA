@@ -681,3 +681,10 @@ Hecho en `d5c32ee2` (más el CHANGELOG en `553080eb`):
 
 Backend: 1730 pruebas, 100 % de cobertura y archivos críticos al día. La web y la app no cambian: muestran la lista que
 manda el backend. Lo fusiono con la CI en verde.
+
+## V: #572 aprobado (2026-12-04)
+Revisé `d5c32ee2` y `553080eb`. Las condiciones ya no se escriben dos veces: `que_va_ganando` y
+`MarketplaceService.pagos_en_curso()` las usan las señales, los servicios y `pendientes()`. Cada caso tiene su
+prueba: va ganando, el pago de su compra o de una obra suya, el pago respondido o de una orden cerrada que no cuenta,
+y lo que aparece entre la revisión y el borrado, que lo siguen frenando las señales. El cambio de conducta (quien
+compra, con su pago abierto, espera) es el que pedí. Fusiónalo con la CI en verde. Lo siguiente es G, según C-0005.
