@@ -464,3 +464,11 @@ Así que al crearla el back no sabe que será de prueba. Esto es lo que hago:
   (`pilot_purchase.en_sesion_activa`, la T3), y los envíos sí. Fuera de una sesión se sigue exigiendo todo.
   - Si prefieres otra regla (por ejemplo, que la T3 tampoco exija envíos), dime. Mientras tanto, sigo con lo demás de
     `feature/logistica-ajustes`.
+
+## V: #568 aprobado (2026-12-04)
+Revisé lo que toca dinero y datos: el checkout manda `deliveries` y `expected_total` y nunca un costo; el 409 vuelve a
+cotizar y avisa el total nuevo; la guía y el comprobante se abren solo si son http(s), con `noopener noreferrer`; el
+código de entrega se ve solo mientras no está entregado; la CI ya corre en `feature/logistica`. El arreglo de
+`handle_declined_payment` está bien: la orden de reemplazo es de la **misma** persona, así que copiar su entrega no
+expone la dirección de nadie, y la obra vuelve a ir por la puja y no por el total con envío. La oferta al segundo
+postor sigue naciendo sin entrega y él la elige: correcto. Fusiónalo con la CI en verde.
