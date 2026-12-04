@@ -41,6 +41,10 @@ class MyPayoutsScreen extends ConsumerWidget {
                 padding: const EdgeInsets.all(18),
                 child: Row(
                   children: [
+                    Expanded(
+                      child: VentasStat(
+                          label: 'Retenido hasta la entrega', value: formatCOP(pagos.retenido), accent: nc.azulA),
+                    ),
                     Expanded(child: VentasStat(label: 'Por pagarte', value: formatCOP(pagos.porPagar), accent: nc.oroA)),
                     Expanded(child: VentasStat(label: 'Ya te pagamos', value: formatCOP(pagos.pagado), accent: nc.successA)),
                   ],
