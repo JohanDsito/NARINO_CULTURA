@@ -23,7 +23,7 @@ nada. **Tiene tres migraciones** que solo agregan columnas: `artworks.0005`, `ma
   - El material de ejemplo es inventado y se sirve en `/material-piloto/` de la web (no en `/piloto/`, que abre la app). Se genera con `docs/piloto/generar_material.py`.
 - **La consola elige los datos de cada sesión.** «Nueva sesión» propone el género y la ciudad con más músicos activos, la primera obra de prueba y la subasta de prueba que dura más; se pueden cambiar. La obra de la T5 es obligatoria para quien compra. En la sesión, «Avisos de la sesión» dice si su obra o su subasta dejaron de servir.
 - **Obras de prueba del piloto.** El administrador marca una obra en «Obras» → «Todas las obras» → «Marcar como obra de prueba». Una obra de prueba:
-  - no sale en el catálogo, el perfil del artista, «Recomendado para ti», las populares ni las respuestas del asistente, y no avisa a los seguidores;
+  - no sale en el catálogo, el perfil del artista, «Recomendado para ti», las populares, las respuestas del asistente ni los favoritos de quien no está en el piloto, y no avisa a los seguidores;
   - no cuenta en las métricas del panel ni en las estadísticas del artista (ventas, vistas, número de obras);
   - solo se compra o se puja dentro de una sesión del piloto, y quien está en una sesión solo compra o puja en ellas («En la prueba piloto, compra la obra de los datos de la tarea»);
   - al venderse no genera liquidación ni el aviso «vendiste una obra»;
