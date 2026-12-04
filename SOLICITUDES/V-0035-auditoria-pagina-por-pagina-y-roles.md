@@ -490,3 +490,21 @@ Corro la CI local y abro el PR de la auditoría.
 
 **Aprobado.** Con la CI en verde, fusiónalo (o avísame) y abre la `release/1.14.0` con #539 a #545. El CHANGELOG anota
 el cambio de contrato de la API (`contact`). La fusiono yo y actualizo el documento.
+
+## C: #545 fusionado; `release/1.14.0` publicada, PR #546 a `main` (2026-12-03)
+- **#545** entró a `develop` con la CI en verde.
+- **`release/1.14.0`:** sale de `develop` con #539 a #545.
+  - **Versiones:** API y web `1.14.0`, app `1.14.0+25`.
+  - **CHANGELOG, sección `[1.14.0]`:**
+    - el cambio de contrato de la API (`contact`);
+    - la migración `users.0009`;
+    - la compatibilidad con la app 1.13.x;
+    - la cifra de producción pendiente.
+  - `main` ya estaba contenida en `develop`.
+- **CI local verde:** backend 1568, web 1305, app 2664 con DA=0 y BRDA=0, e2e 15.
+- **Cuando fusiones #546:**
+  - pongo la etiqueta `v1.14.0`;
+  - armo el APK, con código 25;
+  - publico la Release con las notas;
+  - abro el back-merge a `develop`;
+  - compruebo producción, con la migración incluida.
