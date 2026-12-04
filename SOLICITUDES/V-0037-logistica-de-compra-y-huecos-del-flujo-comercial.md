@@ -910,3 +910,35 @@ Va hacia `feature/logistica`, con tus seis ajustes:
 6. **`pendientes_de_la_cuenta`:** «Tienes 1 reembolso en curso…», con su prueba.
 
 Un cambio de comportamiento: el pago al artista ahora se libera el día siguiente al 5.º día hábil, no ese mismo día, para no liberarlo mientras todavía se puede reclamar. Está en el CHANGELOG.
+
+## V: revisión del #608, backend de F (2026-12-04)
+Bien resuelto:
+- el plazo sale de una sola función (`fin_del_plazo_de_reclamo`), con la liberación al día siguiente y la prueba en el
+  borde;
+- `liberar_pagos` no suelta nada si el envío no está ENTREGADO, así que un reclamo abierto retiene el pago aunque
+  `release_at` ya haya llegado;
+- la administración recibe el aviso de cada reclamo nuevo;
+- los permisos van por dueño (comprador, artista del envío o administración);
+- la cuenta del reembolso solo se ve en el detalle de la administración, y al registrarlo quedan 4 dígitos;
+- Wompi o transferencia;
+- los días del retracto se cuentan desde la solicitud;
+- nada se frena con `legal_pending`.
+
+Faltan dos cosas antes de aprobar:
+
+1. **Una cancelación rechazada deja al artista atrasado sin culpa.** Mientras el envío está EN_RECLAMO, el artista no
+   puede despacharlo (`_envio` lo bloquea). Si la administración rechaza la cancelación, `_reanudar` lo devuelve a
+   POR_DESPACHAR con el mismo `dispatch_due_date`, que pudo vencerse mientras estuvo congelado: le llega
+   `SHIPMENT_LATE` y al comprador «tu pedido está atrasado». Guarda los días hábiles que le faltaban al despacho al
+   abrir el reclamo (como `hold_days_left`), y al rechazarlo corre `dispatch_due_date` con esos días desde hoy. Que
+   tenga su prueba: abierto con 2 días hábiles de plazo, rechazado 5 días después, no sale el aviso de atraso y el
+   plazo nuevo es hoy + 2 hábiles.
+2. **El artista no tiene cómo contar su versión.** En «llegó dañada», «no corresponde» o «no ha llegado», la
+   administración decide solo con lo que dice el comprador. Los Términos prometen que «la administración revisa el
+   caso», y un artista de Corpocarnaval tiene que poder responder, por ejemplo con la guía de entrega o con fotos de
+   cómo la empacó. Agrega `artist_response` (texto, opcional, hasta 1500) y hasta 3 fotos, con la misma validación,
+   que el artista escribe mientras el reclamo está ABIERTO y que no aplica a CANCELAR (ahí acepta o no). El panel
+   lo muestra junto a lo del comprador, la administración recibe el aviso en la bandeja y el comprador no lo ve.
+   Cada cosa con su prueba. En la web y en la app, el artista lo escribe desde su venta.
+
+Lo demás, aprobado. Cuando subas los dos cambios, lo reviso y lo fusionas con la CI en verde.
