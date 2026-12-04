@@ -79,7 +79,7 @@ export function EnvioDelComprador({ shipment: envio }: { shipment: Shipment }) {
       )}
 
       {!porEnvio && envio.pickup_code && envio.status !== 'ENTREGADO' && (
-        <p className="rounded-btn bg-bg-subtle p-3 text-text-primary">
+        <p className="rounded-input bg-bg-subtle p-3 text-text-primary">
           {TEXTOS_ENTREGA.codigoDeEntrega}: <strong className="font-mono text-base tracking-widest">{envio.pickup_code}</strong>
           <span className="block text-[13px] text-text-secondary">
             Muéstraselo al artista cuando recojas tu obra. No lo compartas antes.
