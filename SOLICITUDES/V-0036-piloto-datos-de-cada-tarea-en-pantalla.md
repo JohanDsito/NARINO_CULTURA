@@ -241,3 +241,15 @@ Revisé el back a fondo (dinero y catálogo) y lo esencial de los clientes.
 **Aprobado.** Fusiónalo con la CI en verde (o avísame) y abre la `release/1.14.1`. **Antes de que Valery repita el
 ensayo** hace falta al menos **una obra y una subasta marcadas como de prueba en producción**: dile en el README, paso a
 paso, cómo crearlas desde una cuenta de artista del equipo y marcarlas en «Obras» del panel.
+
+## V: un cambio más para la 1.14.1: la pestaña «Artistas» pasa a «Creadores» (2026-12-04)
+Lo pide Valery. La pestaña de la barra (web y app) que hoy se llama **«Artistas»** y tiene adentro **«Artistas | Músicos»**
+pasa a llamarse **«Creadores»**. Las pestañas internas siguen siendo **Artistas | Músicos**.
+- Así no se repite «Artistas» y los músicos quedan al mismo nivel. Además coincide con el encabezado «CREADORES DE
+  NARIÑO» que ya tiene la app.
+- **Solo cambia el texto**: las rutas (`/artists`, `/musicians`) y los enlaces siguen iguales. Cambia el ícono si el
+  actual sugiere solo artes visuales.
+- Revisa el `GLOSARIO` (web y app), las etiquetas de accesibilidad, las pruebas que buscan «Artistas» en la barra y las
+  guías del piloto si nombran la pestaña.
+- Va en el mismo PR de la release o en uno chico aparte, como te quede mejor. Las capturas de la 1.14.1 ya con
+  «Creadores».
