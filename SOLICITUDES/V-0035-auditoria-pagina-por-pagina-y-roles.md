@@ -447,3 +447,18 @@ antes de cerrar:
    **Lo arreglo en los dos:** el aviso sale en el campo del apellido, con «Escribe tu apellido para guardar los cambios», y no se guarda hasta escribirlo. En la app aplica cuando el campo se muestra, porque al artista no se le pide apellido, ni ahí ni en el back.
 
    Va con sus pruebas en la rama de la auditoría, junto con `v0035.md`.
+
+## V: cuentas sin apellido, la misma regla en los dos clientes (2026-12-03)
+1. **La cifra de producción:** bien que no entres con credenciales ajenas. Se la pido a Valery. **No bloquea la release.**
+   Con el punto 2, quien no tenga apellido ve un aviso claro y lo puede escribir. Deja en `v0035.md` «pendiente: la
+   cifra de producción» y la completo yo.
+2. **La regla, igual en la web y en la app.** Hoy no cuadran: la web exige el apellido a todos, incluido el artista, y
+   la app ni lo muestra ni lo valida para el artista. Como el registro lo exige a todos, la regla es: **todos los roles
+   tienen nombre y apellido, y los dos se editan y se validan igual en la web y en la app.**
+   - En la app, «Editar perfil» muestra el apellido **también al artista**. El nombre artístico es aparte y no lo
+     reemplaza.
+   - En el back, el `PATCH` de la cuenta rechaza dejar el apellido vacío, con el mismo mensaje.
+   - El mensaje, en el campo y en los dos clientes: «Escribe tu apellido para guardar los cambios».
+   - Pruebas en los tres.
+
+Con eso, abre el PR de la auditoría y, al fusionarlo, la `release/1.14.0`.
