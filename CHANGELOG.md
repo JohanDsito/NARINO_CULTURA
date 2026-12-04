@@ -48,9 +48,29 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
   - Cerrada la venta (entregada y pasado el plazo del retracto, o cancelada), el artista deja de ver el teléfono y la
     dirección de quien recibió; le quedan el nombre y el municipio (Ley 1581).
 - **El pago al artista se libera con la entrega (V-0037, RF47).** La liquidación nace **retenida**. Cuando la obra se
-  entrega, se fija su fecha de liberación (`release_at`): 5 días hábiles después, con los festivos de Colombia. Si
-  para entonces no hay reclamo, queda **«Por pagar»** y el artista recibe el aviso. El envío que pagó el comprador se
+  entrega, se fija su fecha de liberación (`release_at`): el día siguiente al 5.º día hábil después de la entrega,
+  con los festivos de Colombia, que es el último día para reclamar. Si para entonces no hay reclamo, queda **«Por
+  pagar»** y el artista recibe el aviso. El envío que pagó el comprador se
   suma completo al neto del artista, sin comisión (`shipping_amount`).
+- **«Tengo un problema» (V-0037, RF46), en el backend,** como lo dicen los Términos:
+  - **el comprador reporta un problema** (`POST /shipping/shipments/{id}/claim/`) con el motivo, qué pasó y hasta 5
+    fotos. Antes del despacho solo puede pedir cancelar; en camino o listo para recoger, que no ha llegado; entregado,
+    hasta el 5.º día hábil, que no llegó, llegó dañada, no corresponde a la descripción o que quiere devolverla
+    (retracto, sin dar razones). El envío queda «En reclamo», no avanza y el pago al artista sigue retenido. El pedido
+    trae el último reclamo y los motivos que se pueden elegir hoy (`claim`, `claim_reasons`);
+  - **pedir cancelar** lo acepta el artista en «Mis ventas» (`accept-cancel/`), o se acepta solo si ya pasó su plazo
+    de despacho; la obra vuelve a estar disponible;
+  - **el retracto** le da al comprador la dirección de devolución de «Envíos» del artista (`return_address`; sin ella,
+    la del punto de entrega; sin ninguna, el artista la escribe en el reclamo). Cuando el artista marca «Recibí la
+    devolución», la obra vuelve a estar disponible y falta el reembolso. A los 20 días sin devolución la
+    administración recibe el aviso, con la fecha límite de los 30 días para reembolsar;
+  - **el panel «Reclamos»** (`/admin/claims/`) decide a favor del comprador o del artista, siempre con la razón, que
+    les llega a los dos. A favor del artista, el envío vuelve a como estaba y el plazo del pago sigue con los días
+    hábiles que le faltaban. A favor del comprador, la liquidación del artista se anula y se reembolsa por Wompi, con
+    su referencia, o por transferencia: se le pide al comprador la cuenta, la escribe en su pedido y, hecha la
+    transferencia, quedan solo los últimos 4 dígitos;
+  - **la orden pasa a «Reembolsada»** cuando todos sus envíos se cancelaron y ya no queda ningún reembolso por hacer;
+  - cada paso avisa por correo y en la bandeja a quien corresponde.
 
 - **Para vender hay que tener datos de pago y envíos (V-0037).** Sin ellos no se crea una obra
   (`POST /artworks/`) ni se abre una subasta: la respuesta (400) dice qué falta en `missing` (`payout_account`,
@@ -149,6 +169,7 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
   - compras sin entregar;
   - pagos en curso en Wompi, de una compra suya o de una obra suya;
   - reclamos abiertos;
+  - reembolsos por recibir;
   - subastas propias activas o que esperan el pago;
   - subastas de otros que va ganando;
   - subastas ganadas u ofertas por pagar.

@@ -13,6 +13,7 @@ from django.utils.dateparse import parse_date, parse_datetime
 
 from services.email_service import first_name
 from services.notification_envios import TIPOS as TIPOS_DE_ENVIO
+from services.notification_reclamos import TIPOS as TIPOS_DE_RECLAMO
 from utils.money import format_price
 
 
@@ -300,16 +301,22 @@ def _payout_paid(payload, log):
     )
 
 
-_BOTON_ENVIO = {"/orders": "Ver mi pedido", "/dashboard/sales": "Ver mis ventas", "/dashboard/payouts": "Ver mis pagos"}
+_BOTON_ENVIO = {
+    "/orders": "Ver mi pedido",
+    "/dashboard/sales": "Ver mis ventas",
+    "/dashboard/payouts": "Ver mis pagos",
+    "/admin/claims": "Ver los reclamos",
+}
 
 
-def _envio(tipo):
-    """V-0037: el correo de un paso de la entrega va a la persona principal (el primer aviso de la lista)."""
+def _envio(tipo, modulo="notification_envios"):
+    """V-0037: el correo de un paso de la entrega o de un reclamo va a la persona principal (el primer aviso de la
+    lista de `notification_envios` o `notification_reclamos`)."""
 
     def construir(payload, log):
-        from services.notification_envios import avisos
+        from importlib import import_module
 
-        lista = avisos(tipo, payload)
+        lista = import_module(f"services.{modulo}").avisos(tipo, payload)
         if not lista:
             return None
         aviso = lista[0]
@@ -424,6 +431,7 @@ BUILDERS = {
     "ARTWORK_SOLD": _artwork_sold,
     "PAYOUT_PAID": _payout_paid,
     **{tipo: _envio(tipo) for tipo in TIPOS_DE_ENVIO},
+    **{tipo: _envio(tipo, "notification_reclamos") for tipo in TIPOS_DE_RECLAMO},
     "DATOS_PARA_VENDER": _datos_para_vender,
     "CUENTA_SUSPENDIDA": _cuenta_suspendida,
     "TERMINOS_NUEVOS": _terminos_nuevos,

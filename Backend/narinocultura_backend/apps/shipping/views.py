@@ -10,17 +10,24 @@ from rest_framework.views import APIView
 
 from apps.artists.models import ArtistProfile
 from apps.shipping import divipola
-from apps.shipping.models import Address, ShippingSettings
+from apps.shipping.models import Address, Claim, Shipment, ShippingSettings
 from apps.shipping.serializers import (
     AddressSerializer,
+    AdminClaimDetailSerializer,
+    AdminClaimSerializer,
     DeliveryCodeSerializer,
     MarkShippedSerializer,
+    OpenClaimSerializer,
+    RefundAccountSerializer,
+    RegisterRefundSerializer,
+    ResolveClaimSerializer,
+    ReturnAddressSerializer,
     SellerShipmentSerializer,
     ShipmentSerializer,
     ShippingSettingsSerializer,
 )
-from services import aceptacion_legal, shipment_service
-from utils.permissions import IsArtist, NotAdmin
+from services import aceptacion_legal, reclamo_service, shipment_service
+from utils.permissions import IsAdmin, IsArtist, NotAdmin
 
 
 @method_decorator(cache_control(public=True, max_age=86400), name="get")
@@ -191,3 +198,166 @@ class ConfirmReceivedAPIView(_ShipmentActionAPIView):
 
     def post(self, request, pk):
         return self._responder(shipment_service.confirmar_recibido, ShipmentSerializer, shipment_id=pk, user=request.user)
+
+
+# ---- Reclamos (V-0037, F). Abrir un reclamo o responderlo nunca se frena con `legal_pending` (G): quien no acepta las
+# condiciones nuevas conserva sus derechos sobre lo que ya compró o vendió ----
+
+
+def _envio_con_reclamos(envio_id):
+    return (
+        Shipment.objects.select_related("order", "seller")
+        .prefetch_related("order__items", "claims__photos", "claims__refund_account")
+        .get(id=envio_id)
+    )
+
+
+class OpenClaimAPIView(_ShipmentActionAPIView):
+    """POST /shipping/shipments/{id}/claim/: «Tengo un problema», con el motivo, qué pasó y hasta 5 fotos."""
+
+    permission_classes = [NotAdmin]
+    throttle_classes = [UserRateThrottle]
+
+    def post(self, request, pk):
+        serializer = OpenClaimSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        datos = serializer.validated_data
+
+        def abrir(**kwargs):
+            claim = reclamo_service.abrir(**kwargs)
+            return _envio_con_reclamos(claim.shipment_id)
+
+        return self._responder(
+            abrir, ShipmentSerializer, shipment_id=pk, user=request.user, reason=datos["reason"],
+            description=datos["description"], photos=datos["photos"],
+        )
+
+
+class _ClaimActionAPIView(_ShipmentActionAPIView):
+    """Un paso de un reclamo: responde el envío actualizado, como lo ve quien dio el paso."""
+
+    accion = None
+    serializer_class = SellerShipmentSerializer
+
+    def _paso(self, request, pk, **kwargs):
+        def hacer(**datos):
+            claim = type(self).accion(**datos)
+            return _envio_con_reclamos(claim.shipment_id)
+
+        return self._responder(hacer, self.serializer_class, claim_id=pk, user=request.user, **kwargs)
+
+
+class AcceptCancelAPIView(_ClaimActionAPIView):
+    """POST /shipping/claims/{id}/accept-cancel/: el artista acepta que el comprador cancele."""
+
+    permission_classes = [IsArtist]
+    accion = reclamo_service.aceptar_cancelacion
+
+    def post(self, request, pk):
+        return self._paso(request, pk)
+
+
+class ReturnAddressAPIView(_ClaimActionAPIView):
+    """POST /shipping/claims/{id}/return-address/: el artista escribe a dónde le devuelven la obra."""
+
+    permission_classes = [IsArtist]
+    accion = reclamo_service.escribir_direccion_de_devolucion
+
+    def post(self, request, pk):
+        serializer = ReturnAddressSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return self._paso(request, pk, address=serializer.validated_data["address"])
+
+
+class ReturnReceivedAPIView(_ClaimActionAPIView):
+    """POST /shipping/claims/{id}/return-received/: «Recibí la devolución»."""
+
+    permission_classes = [IsArtist]
+    accion = reclamo_service.confirmar_devolucion
+
+    def post(self, request, pk):
+        return self._paso(request, pk)
+
+
+class RefundAccountAPIView(_ClaimActionAPIView):
+    """POST /shipping/claims/{id}/refund-account/: el comprador escribe la cuenta para su reembolso."""
+
+    permission_classes = [NotAdmin]
+    accion = reclamo_service.escribir_cuenta
+    serializer_class = ShipmentSerializer
+
+    def post(self, request, pk):
+        serializer = RefundAccountSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return self._paso(request, pk, datos=serializer.validated_data)
+
+
+def _reclamos_del_panel():
+    return Claim.objects.select_related("shipment", "shipment__order", "shipment__seller").prefetch_related(
+        "photos", "refund_account", "shipment__order__items"
+    )
+
+
+class AdminClaimListAPIView(generics.ListAPIView):
+    """GET /admin/claims/?status=ABIERTO: el panel «Reclamos», los más recientes primero."""
+
+    permission_classes = [IsAdmin]
+    serializer_class = AdminClaimSerializer
+
+    def get_queryset(self):
+        reclamos = _reclamos_del_panel()
+        estado = self.request.query_params.get("status")
+        if estado in Claim.Status.values:
+            reclamos = reclamos.filter(status=estado)
+        return reclamos
+
+
+class AdminClaimDetailAPIView(generics.RetrieveAPIView):
+    permission_classes = [IsAdmin]
+    serializer_class = AdminClaimDetailSerializer
+
+    def get_queryset(self):
+        return _reclamos_del_panel()
+
+
+class _AdminClaimActionAPIView(APIView):
+    permission_classes = [IsAdmin]
+
+    def _responder(self, accion, **kwargs):
+        try:
+            claim = accion(**kwargs)
+        except reclamo_service.ClaimStateError as e:
+            return Response({"detail": str(e)}, status=400)
+        return Response(AdminClaimDetailSerializer(_reclamos_del_panel().get(id=claim.id)).data)
+
+
+class AdminResolveClaimAPIView(_AdminClaimActionAPIView):
+    """POST /admin/claims/{id}/resolve/: a favor del comprador (con el medio y, por Wompi, la referencia) o del
+    artista, siempre con la razón."""
+
+    def post(self, request, pk):
+        serializer = ResolveClaimSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        datos = serializer.validated_data
+        return self._responder(
+            reclamo_service.resolver, claim_id=pk, admin=request.user,
+            a_favor_del_comprador=datos["decision"] == "COMPRADOR", note=datos["note"],
+            refund_method=datos.get("refund_method", ""), refund_reference=datos["refund_reference"].strip(),
+        )
+
+
+class AdminRequestAccountAPIView(_AdminClaimActionAPIView):
+    """POST /admin/claims/{id}/request-account/: el medio de pago no permite devolverlo; se le pide la cuenta."""
+
+    def post(self, request, pk):
+        return self._responder(reclamo_service.pedir_cuenta, claim_id=pk, admin=request.user)
+
+
+class AdminRegisterRefundAPIView(_AdminClaimActionAPIView):
+    """POST /admin/claims/{id}/refund/: el reembolso de una cancelación, un retracto o una transferencia ya se hizo."""
+
+    def post(self, request, pk):
+        serializer = RegisterRefundSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return self._responder(reclamo_service.registrar_reembolso, claim_id=pk, admin=request.user,
+                               **serializer.validated_data)

@@ -382,6 +382,10 @@ SHIPMENT_AUTO_CONFIRM_DAYS = config("SHIPMENT_AUTO_CONFIRM_DAYS", default=7, cas
 # hábiles se le recuerda al comprador y a los 10 se avisa a la administración para resolverlo
 SHIPMENT_PICKUP_REMINDER_BUSINESS_DAYS = config("SHIPMENT_PICKUP_REMINDER_BUSINESS_DAYS", default=5, cast=int)
 SHIPMENT_PICKUP_STALE_BUSINESS_DAYS = config("SHIPMENT_PICKUP_STALE_BUSINESS_DAYS", default=10, cast=int)
+# V-0037 (F): un retracto se reembolsa a más tardar a los 30 días de pedido (Ley 1480, art. 47); a los 20, si el artista
+# no ha confirmado la devolución, se avisa a la administración
+CLAIM_REFUND_DEADLINE_DAYS = 30
+CLAIM_RETURN_ALERT_DAYS = config("CLAIM_RETURN_ALERT_DAYS", default=20, cast=int)
 # RF40: días sin actividad antes de recordarle al artista que actualice su perfil (y entre dos recordatorios)
 PROFILE_REMINDER_DAYS = config("PROFILE_REMINDER_DAYS", default=30, cast=int)
 

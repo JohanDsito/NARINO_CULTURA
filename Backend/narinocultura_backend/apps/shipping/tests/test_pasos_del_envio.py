@@ -186,7 +186,8 @@ class RecogerTests(EnvioPagadoBase):
         self.assertEqual(r.status_code, 200, r.data)
         self.recoger.refresh_from_db()
         self.assertEqual((self.recoger.status, self.recoger.delivery_confirmed_by), ("ENTREGADO", "ARTISTA"))
-        libera = shipping_service.sumar_dias_habiles(timezone.localdate(self.recoger.delivered_at), 5)
+        # El pago se libera el día siguiente al 5.º día hábil, que es el último para reclamar
+        libera = shipping_service.sumar_dias_habiles(timezone.localdate(self.recoger.delivered_at), 5) + timedelta(days=1)
         self.assertEqual(Payout.objects.get(order=self.order, artist=self.luis.user).release_at, libera)
         al_artista = self._aviso(self.luis.user, "SHIPMENT_DELIVERED")
         self.assertEqual(al_artista.title, "Entregaste una venta")
@@ -264,13 +265,13 @@ class TareasDelEnvioTests(EnvioPagadoBase):
 
         self._plazo(self.envio, shipping_service.sumar_dias_habiles(self.hoy, 1))
         self._plazo(self.recoger, self.hoy)
-        self.assertEqual(send_shipment_reminders(), {"recordatorios": 2, "atrasados": 0, "sin_recoger": 0})
+        self.assertEqual(send_shipment_reminders(), {"recordatorios": 2, "atrasados": 0, "sin_recoger": 0, "retractos": 0})
         manana = self._aviso(self.ana.user, "SHIPMENT_DISPATCH_REMINDER")
         self.assertEqual(manana.title, "Despacha tu venta mañana")
         hoy = self._aviso(self.luis.user, "SHIPMENT_DISPATCH_REMINDER")
         self.assertEqual(hoy.title, "Deja lista para recoger tu venta hoy")
         # Cada recordatorio una sola vez
-        self.assertEqual(send_shipment_reminders(), {"recordatorios": 0, "atrasados": 0, "sin_recoger": 0})
+        self.assertEqual(send_shipment_reminders(), {"recordatorios": 0, "atrasados": 0, "sin_recoger": 0, "retractos": 0})
         # Al día siguiente el de mañana es de hoy: llega el segundo
         self._plazo(self.envio, self.hoy)
         self.assertEqual(send_shipment_reminders()["recordatorios"], 1)

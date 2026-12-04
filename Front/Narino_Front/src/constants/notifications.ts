@@ -14,8 +14,14 @@ import {
   HandCoins,
   ImageOff,
   ImagePlus,
+  Landmark,
+  MapPin,
+  MessageSquareWarning,
+  PackageOpen,
+  PackageX,
   PackageCheck,
   PenLine,
+  Scale,
   ScrollText,
   ShieldCheck,
   Store,
@@ -23,6 +29,7 @@ import {
   TriangleAlert,
   ShoppingBag,
   TrendingDown,
+  Undo2,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -74,6 +81,15 @@ export const NOTIFICATION_TYPES = {
   DATOS_PARA_VENDER: { label: 'Datos para vender', icon: Store },
   // V-0037 (G): el aviso del cambio de los Términos y de la privacidad
   TERMINOS_NUEVOS: { label: 'Términos nuevos', icon: ScrollText },
+  // V-0037 (F): los reclamos, la cancelación, el retracto y el reembolso
+  RECLAMO_ABIERTO: { label: 'Reclamo', icon: MessageSquareWarning },
+  CANCELACION_ACEPTADA: { label: 'Pedido cancelado', icon: PackageX },
+  DIRECCION_DE_DEVOLUCION: { label: 'Devolución', icon: MapPin },
+  DEVOLUCION_RECIBIDA: { label: 'Devolución recibida', icon: PackageOpen },
+  RECLAMO_RESUELTO: { label: 'Reclamo resuelto', icon: Scale },
+  CUENTA_PARA_REEMBOLSO: { label: 'Cuenta para el reembolso', icon: Landmark },
+  REEMBOLSO_HECHO: { label: 'Reembolso', icon: HandCoins },
+  RETRACTO_SIN_DEVOLUCION: { label: 'Retracto sin devolución', icon: Undo2 },
 } as const satisfies Record<string, NotificationTypeInfo>
 
 export type NotificationType = keyof typeof NOTIFICATION_TYPES

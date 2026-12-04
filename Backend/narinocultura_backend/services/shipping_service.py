@@ -54,15 +54,29 @@ def sumar_dias_habiles(inicio: date, dias: int) -> date:
     return dia
 
 
+def fin_del_plazo_de_reclamo(entregado: date) -> date:
+    """El último día para reportar un problema o ejercer el retracto: el 5.º día hábil después de la entrega, completo
+    (Términos, § Problemas con un pedido). Es la única frontera del plazo: la usan los reclamos, la liberación del pago
+    y `venta_cerrada`."""
+    return sumar_dias_habiles(entregado, settings.PAYOUT_HOLD_BUSINESS_DAYS)
+
+
+def fecha_de_liberacion(entregado: date) -> date:
+    """El pago al artista se libera el día siguiente al fin del plazo de reclamo, nunca antes de que se cierre."""
+    return fin_del_plazo_de_reclamo(entregado) + timedelta(days=1)
+
+
+def en_plazo_de_reclamo(envio: Shipment) -> bool:
+    """De un envío entregado: hoy es, a más tardar, el último día para reclamar."""
+    return timezone.localdate() <= fin_del_plazo_de_reclamo(timezone.localdate(envio.delivered_at))
+
+
 def venta_cerrada(envio: Shipment) -> bool:
-    """La venta ya no necesita los datos de quien recibe: el envío se canceló, o se entregó y pasó el plazo del
-    retracto (el mismo en que se libera el pago). Un envío con reclamo no está ENTREGADO."""
+    """La venta ya no necesita los datos de quien recibe: el envío se canceló, o se entregó y terminó el plazo de
+    reclamo. Un envío con reclamo no está ENTREGADO."""
     if envio.status == Shipment.Status.CANCELADO:
         return True
-    if envio.status != Shipment.Status.ENTREGADO or envio.delivered_at is None:
-        return False
-    cierre = sumar_dias_habiles(timezone.localdate(envio.delivered_at), settings.PAYOUT_HOLD_BUSINESS_DAYS)
-    return cierre <= timezone.localdate()
+    return envio.status == Shipment.Status.ENTREGADO and not en_plazo_de_reclamo(envio)
 
 
 def zona(origen: str, destino: str) -> str:

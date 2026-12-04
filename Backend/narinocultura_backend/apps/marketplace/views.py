@@ -26,7 +26,9 @@ from utils.permissions import NotAdmin
 def _ordenes():
     """Las órdenes con lo que muestra su serializer: renglones, pagos y envíos, sin una consulta por orden."""
     return Order.objects.select_related("buyer", "auction_second_offer").prefetch_related(
-        "items", "items__artwork", "items__artwork__artist", "transactions", "shipments"
+        "items", "items__artwork", "items__artwork__artist", "transactions", "shipments",
+        # V-0037 (F): el reclamo de cada envío, con sus fotos y la cuenta del reembolso
+        "shipments__claims__photos", "shipments__claims__refund_account",
     )
 
 
@@ -235,11 +237,13 @@ class SalesAPIView(generics.ListAPIView):
 
     def get_queryset(self):
         own_items = OrderItem.objects.filter(seller=self.request.user).select_related("artwork", "artwork__artist")
-        own_shipments = Shipment.objects.filter(seller=self.request.user)
+        own_shipments = Shipment.objects.filter(seller=self.request.user).prefetch_related("claims__photos")
         return (
             Order.objects.select_related("buyer")
             .prefetch_related(
                 Prefetch("items", queryset=own_items, to_attr="seller_items"),
+                # El monto de un reclamo suma los renglones de la orden que son de este artista
+                "items",
                 Prefetch("shipments", queryset=own_shipments, to_attr="seller_shipments"),
             )
             .filter(items__seller=self.request.user, status=Order.Status.PAGADO, is_pilot_test=False)

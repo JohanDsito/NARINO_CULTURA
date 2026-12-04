@@ -426,12 +426,14 @@ def _payout_paid(payload):
     return [InboxItem(payout.artist_id, "Te pagamos una venta", body, {"url": "/dashboard/payouts"})]
 
 
-def _envio(tipo):
-    """V-0037: los avisos de la entrega salen de `notification_envios`, que comparte los textos con el correo."""
+def _envio(tipo, modulo="notification_envios"):
+    """V-0037: los avisos de la entrega y de los reclamos salen de `notification_envios` y `notification_reclamos`,
+    que comparten los textos con el correo."""
 
     def construir(payload):
-        from services.notification_envios import avisos
+        from importlib import import_module
 
+        avisos = import_module(f"services.{modulo}").avisos
         return [
             InboxItem(a.user_id, a.title, a.body, {"url": a.url, "order_id": payload.get("order_id", "")})
             for a in avisos(tipo, payload)
@@ -472,6 +474,15 @@ BUILDERS = {
     "SHIPMENT_CONFIRM_REMINDER": _envio("SHIPMENT_CONFIRM_REMINDER"),
     "SHIPMENT_PICKUP_REMINDER": _envio("SHIPMENT_PICKUP_REMINDER"),
     "SHIPMENT_PICKUP_STALE": _envio("SHIPMENT_PICKUP_STALE"),
+    # V-0037 (F): los reclamos
+    "RECLAMO_ABIERTO": _envio("RECLAMO_ABIERTO", "notification_reclamos"),
+    "CANCELACION_ACEPTADA": _envio("CANCELACION_ACEPTADA", "notification_reclamos"),
+    "DIRECCION_DE_DEVOLUCION": _envio("DIRECCION_DE_DEVOLUCION", "notification_reclamos"),
+    "DEVOLUCION_RECIBIDA": _envio("DEVOLUCION_RECIBIDA", "notification_reclamos"),
+    "RECLAMO_RESUELTO": _envio("RECLAMO_RESUELTO", "notification_reclamos"),
+    "CUENTA_PARA_REEMBOLSO": _envio("CUENTA_PARA_REEMBOLSO", "notification_reclamos"),
+    "REEMBOLSO_HECHO": _envio("REEMBOLSO_HECHO", "notification_reclamos"),
+    "RETRACTO_SIN_DEVOLUCION": _envio("RETRACTO_SIN_DEVOLUCION", "notification_reclamos"),
     "PAYOUT_RELEASED": _envio("PAYOUT_RELEASED"),
     "TERMINOS_NUEVOS": _terminos_nuevos,
 }
