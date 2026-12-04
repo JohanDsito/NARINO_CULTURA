@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../../../core/network/api_error.dart';
+import '../../../core/network/faltan_datos_para_vender.dart';
 import '../domain/auction_model.dart';
 import '../domain/pujas_bloqueadas.dart';
 import 'auctions_service.dart';
@@ -53,7 +54,8 @@ class AuctionsRepository {
       );
       return AuctionModel.fromJson(data);
     } on DioException catch (e) {
-      throw _err(e);
+      // V-0037: sin datos de pago o envíos no se abre la subasta; la pantalla lleva a completarlos
+      throw FaltanDatosParaVender.de(e) ?? _err(e);
     }
   }
 

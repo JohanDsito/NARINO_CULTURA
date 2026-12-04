@@ -5,15 +5,19 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../../core/archivos/regla_de_archivo.dart';
 import '../../../../core/constants/limites.dart';
+import '../../../../core/network/faltan_datos_para_vender.dart';
 import '../../../../core/providers/leer_bytes_provider.dart';
 import '../../../../core/theme/nc_theme.dart';
 import '../../../../shared/widgets/design/design.dart';
+import '../../../shipping/presentation/widgets/aviso_faltan_datos_para_vender.dart';
 import '../../domain/artwork_model.dart';
+import '../../domain/medidas.dart';
 import '../providers/artwork_provider.dart';
 import '../../../../shared/widgets/dialogs/confirmar_accion.dart';
 import '../../../../shared/widgets/dialogs/elegir_origen_foto.dart';
 import 'publish_artwork_screen/obra_clasificacion_section.dart';
 import 'publish_artwork_screen/obra_datos_section.dart';
+import 'publish_artwork_screen/obra_medidas_section.dart';
 import 'publish_artwork_screen/obra_precio_section.dart';
 import 'publish_artwork_screen/portada_obra.dart';
 
@@ -34,16 +38,24 @@ class _PublishArtworkScreenState extends ConsumerState<PublishArtworkScreen> {
   final _descCtrl = TextEditingController();
   final _dimensionesCtrl = TextEditingController();
   final _precioCtrl = TextEditingController();
+  final _altoCtrl = TextEditingController();
+  final _anchoCtrl = TextEditingController();
+  final _fondoCtrl = TextEditingController();
+  final _pesoCtrl = TextEditingController();
   final _picker = ImagePicker();
 
   int? _categoriaId;
   String? _tecnica;
   XFile? _imagen;
   bool _aLaVenta = true;
+  bool _fragil = false;
   ArtworkModel? _obraOriginal;
   bool _isLoading = false;
   bool _cargandoObra = false;
   bool _intentado = false;
+
+  /// El backend no dejó crear la obra: al artista le faltan datos para vender (V-0037).
+  FaltanDatosParaVender? _faltanDatos;
 
   bool get _modoEdicion => widget.artworkIdToEdit != null;
   bool get _isVendida => _obraOriginal?.estado == 'vendida';
@@ -60,6 +72,10 @@ class _PublishArtworkScreenState extends ConsumerState<PublishArtworkScreen> {
     _descCtrl.dispose();
     _dimensionesCtrl.dispose();
     _precioCtrl.dispose();
+    _altoCtrl.dispose();
+    _anchoCtrl.dispose();
+    _fondoCtrl.dispose();
+    _pesoCtrl.dispose();
     super.dispose();
   }
 
@@ -81,6 +97,11 @@ class _PublishArtworkScreenState extends ConsumerState<PublishArtworkScreen> {
         _precioCtrl.text = obra.precio?.toStringAsFixed(0) ?? '';
         _categoriaId = obra.categoriaId;
         _tecnica = obra.tecnica;
+        _altoCtrl.text = medidaATexto(obra.altoCm);
+        _anchoCtrl.text = medidaATexto(obra.anchoCm);
+        _fondoCtrl.text = medidaATexto(obra.fondoCm);
+        _pesoCtrl.text = medidaATexto(obra.pesoKg);
+        _fragil = obra.esFragil;
       });
     } catch (e) {
       if (mounted) _snack(e.toString());
@@ -109,6 +130,7 @@ class _PublishArtworkScreenState extends ConsumerState<PublishArtworkScreen> {
   }
 
   Future<void> _submit() async {
+    if (_isLoading) return;
     FocusScope.of(context).unfocus();
     setState(() => _intentado = true);
     final formOk = _formKey.currentState!.validate();
@@ -121,7 +143,10 @@ class _PublishArtworkScreenState extends ConsumerState<PublishArtworkScreen> {
       return;
     }
 
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _faltanDatos = null;
+    });
     // El backend exige `price`; 0 = obra solo para exhibición.
     final precio =
         _aLaVenta ? (double.tryParse(_precioCtrl.text.trim()) ?? 0) : 0.0;
@@ -133,16 +158,32 @@ class _PublishArtworkScreenState extends ConsumerState<PublishArtworkScreen> {
       if (_tecnica?.trim().isNotEmpty == true) 'technique': _tecnica!.trim(),
       if (_dimensionesCtrl.text.trim().isNotEmpty)
         'dimensions': _dimensionesCtrl.text.trim(),
+      // Vacía, una medida se borra; con alto y ancho el backend escribe las dimensiones (V-0037)
+      'height_cm': medidaAlBackend(_altoCtrl.text),
+      'width_cm': medidaAlBackend(_anchoCtrl.text),
+      'depth_cm': medidaAlBackend(_fondoCtrl.text),
+      'weight_kg': medidaAlBackend(_pesoCtrl.text),
+      'is_fragile': _fragil,
       if (_imagen != null)
         'main_image': await ref.read(archivoParaSubirProvider)(_imagen!),
     });
 
     final notifier = ref.read(artworkProvider.notifier);
-    final result = _modoEdicion
-        ? await notifier.update(widget.artworkIdToEdit!, formData)
-        : await notifier.publish(formData);
+    ArtworkModel? result;
+    FaltanDatosParaVender? faltan;
+    try {
+      result = _modoEdicion
+          ? await notifier.update(widget.artworkIdToEdit!, formData)
+          : await notifier.publish(formData);
+    } on FaltanDatosParaVender catch (e) {
+      faltan = e;
+    }
     if (!mounted) return;
-    setState(() => _isLoading = false);
+    setState(() {
+      _isLoading = false;
+      _faltanDatos = faltan;
+    });
+    if (faltan != null) return;
 
     if (result != null) {
       final original = _obraOriginal?.precio;
@@ -261,6 +302,16 @@ class _PublishArtworkScreenState extends ConsumerState<PublishArtworkScreen> {
                     onTecnica: (t) => setState(() => _tecnica = t),
                   ),
                   const SizedBox(height: 16),
+                  ObraMedidasSection(
+                    alto: _altoCtrl,
+                    ancho: _anchoCtrl,
+                    fondo: _fondoCtrl,
+                    peso: _pesoCtrl,
+                    fragil: _fragil,
+                    editable: !_isVendida,
+                    onFragil: (v) => setState(() => _fragil = v),
+                  ),
+                  const SizedBox(height: 16),
                   ObraPrecioSection(
                     aLaVenta: _aLaVenta,
                     precio: _precioCtrl,
@@ -273,13 +324,24 @@ class _PublishArtworkScreenState extends ConsumerState<PublishArtworkScreen> {
       bottomNavigationBar: _cargandoObra || _isVendida
           ? null
           : NcGlassBottomBar(
-              child: NcPrimaryButton(
-                label: _modoEdicion ? 'Guardar cambios' : 'Publicar obra',
-                icon: _modoEdicion
-                    ? Icons.check_rounded
-                    : Icons.rocket_launch_outlined,
-                loading: _isLoading,
-                onPressed: _submit,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Junto al botón: se ve sin importar dónde quedó el formulario
+                  if (_faltanDatos != null) ...[
+                    AvisoFaltanDatosParaVender(error: _faltanDatos!),
+                    const SizedBox(height: 8),
+                  ],
+                  NcPrimaryButton(
+                    label: _modoEdicion ? 'Guardar cambios' : 'Publicar obra',
+                    icon: _modoEdicion
+                        ? Icons.check_rounded
+                        : Icons.rocket_launch_outlined,
+                    loading: _isLoading,
+                    onPressed: _submit,
+                  ),
+                ],
               ),
             ),
     );
