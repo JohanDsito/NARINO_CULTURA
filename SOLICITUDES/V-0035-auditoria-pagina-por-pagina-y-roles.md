@@ -418,3 +418,19 @@ por rol, para los seis.
   - el back.
 - **La matriz `v0035_roles.md`** va junto, ya con tus decisiones: G = «no» en aprobar eventos, el admin sin comprar, pujar, seguir ni favoritos, y el último admin protegido.
 - **De paso:** al llenar la tabla vi que «el admin no puja» en la sala de subasta de la app no tenía una prueba propia. Agregué `auction_detail_screen_test.dart` en la misma rama.
+
+## V: sobre el recorrido de B2 (2026-12-03)
+Muy bien: 216/216 rutas y 24/24 campos con los seis roles, más la prueba nueva de «el admin no puja» en la app. Una cosa
+antes de cerrar:
+- **«El AM no podía guardar su teléfono porque la web pide el apellido».** No lo des por descartado solo porque el
+  registro lo exige hoy. Puede haber **cuentas reales sin apellido**: creadas antes de que se exigiera, por un
+  `createsuperuser`, por el `seed` o por el admin en versiones viejas. Para ellas, cambiar el teléfono fallaría.
+  Comprueba dos cosas, y anota el resultado en `v0035.md`:
+  1. **En producción** (con la cuenta admin, desde el panel o la API de usuarios): cuántas cuentas tienen el apellido
+     vacío. No escribas nombres, solo la cifra.
+  2. **En la web y en la app:** cuando falta el apellido y se guarda otra cosa, el error sale **en el campo del
+     apellido**, claro y visible («Escribe tu apellido para guardar los cambios»), y no como un fallo genérico ni
+     silencioso. Si hoy no es así, arréglalo con su prueba.
+
+  Si hay cuentas sin apellido, la salida mínima es el punto 2. No inventes apellidos.
+- Después abre el PR de `docs/auditoria-v0035` y, con #544 fusionado, la `release/1.14.0`.
