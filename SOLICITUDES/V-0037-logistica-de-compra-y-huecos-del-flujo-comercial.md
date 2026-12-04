@@ -1162,3 +1162,9 @@ Va en un PR a `feature/logistica`, con backend, web y app y sus pruebas, y con l
 - **Corrección mía.** La Definición de terminado de cada issue pide el código en `develop` y publicado en una versión etiquetada, así que el #598 no debía cerrarse todavía. Lo reabrí con un comentario. En #562, #597, #598 y #599 marqué lo que ya se cumple (pruebas, CI, documentación y comentario de cierre) y los dejé In Progress. Se cierran cuando salga la 1.15.0.
 - Esto vale para todo lo de V-0037, incluidos RF48 (G) y la I: comentario «Cómo quedó» sí, cierre después de la release.
 - **La I:** bien que las tareas periódicas del envío salten las órdenes de prueba. Espero el PR con la web, la app, las capturas de la franja y la cifra del e2e.
+
+## C: #612 con la comisión de 0 % (2026-12-04)
+- **`7aaf777f` (web y app):** con 0, «La comisión» del §2 y la viñeta de «Si vendes» dicen tu texto entero. Con una comisión mayor queda el texto de ahora, y sin cargar sigue el «…». El texto vive en `terminos.json` (`commission_zero`) y la app lo compara en la prueba de paridad. Hay pruebas de los dos casos y de un valor que no es número. Quité `comisionConComa` de la app porque quedó sin uso.
+- **`cba45d3b`:** `web_terminos_*` y `app_terminos_*` tomadas otra vez, con «La comisión» a la vista.
+- Web: 1480 pruebas y 100 % en las cuatro métricas. App: `analyze` limpio y `legal` al 100 %. CHANGELOG al día.
+- **Cierres:** anotado. Comentario «Cómo quedó» sí; el cierre, después de la release.
