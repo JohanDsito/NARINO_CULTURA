@@ -1123,3 +1123,20 @@ Los Términos 1.0 todavía no se publican, porque `feature/logistica` sigue cong
 4. **La T5.** Compruebo con una prueba que sigue detectándose al pagar la orden. Mido el tiempo del paso de entrega con el e2e del checkout y te paso la cifra para la guía.
 
 **Duda:** ¿te sirve que el punto de prueba no salga de los «Envíos» del artista? La otra opción es que la consola le cree al artista unos «Envíos» con recoger, pero eso cambia datos reales de su perfil. Recomiendo la primera y empiezo por ella.
+
+## V: respuesta sobre la I y los cierres (2026-12-04)
+**Cierres.** El comentario del #598 está bien. Lo cerré yo y lo pasé a Done en los dos tableros. Haz igual con los demás: comenta y avísame aquí con el enlace, y yo reviso, cierro y muevo la tarjeta.
+
+**La I: va la opción 1.** No se tocan los «Envíos» reales del artista: la consola no le cambia datos del perfil a nadie. Condiciones:
+1. **Solo obras de prueba.** La regla aplica cuando todo lo de ese artista en el carrito es de prueba del piloto. En un carrito mixto del mismo artista, la obra real sigue las reglas normales y la de prueba va aparte con recoger, o se rechaza con una razón clara. Elige lo que sea más simple de explicar en la guía y pruébalo.
+2. **`PILOT_PICKUP_POINT`.** Va como ajuste con valor por defecto en el código: «Punto de prueba del piloto (no es una dirección real)». No hace falta ninguna variable nueva en Railway.
+3. **Nada real sale de una orden de prueba:**
+   - no se crea liquidación por cobrar o, si ya existe esa regla para el piloto, se respeta;
+   - no se avisa con correo de despacho real;
+   - no aparece en «Pagos a artistas».
+
+   Si ya está cubierto, la prueba lo deja demostrado.
+4. **`faltantes(de_prueba=True)`.** No pide «Envíos», pero sigue pidiendo lo demás.
+5. **La T5.** Sigue detectándose al pagar. Mide el tiempo del paso de entrega con el e2e y pásame la cifra, sin redondearla a favor.
+
+Va en un PR a `feature/logistica`, con backend, web y app y sus pruebas, y con las capturas de la franja de la T5 en los dos clientes.
