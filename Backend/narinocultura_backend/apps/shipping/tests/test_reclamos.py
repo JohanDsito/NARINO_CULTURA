@@ -6,6 +6,8 @@ from datetime import date, datetime, time, timedelta
 from unittest.mock import patch
 from uuid import uuid4
 
+from django.core.files.base import ContentFile
+from django.core.files.storage import default_storage
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import connection
 from django.test import SimpleTestCase
@@ -16,7 +18,7 @@ from apps.artworks.models import Artwork
 from apps.marketplace.models import Order
 from apps.notifications.models import Notification, NotificationLog
 from apps.payments.models import Payout
-from apps.shipping.models import Claim, ClaimRefundAccount, Shipment, ShippingSettings
+from apps.shipping.models import Claim, ClaimPhoto, ClaimRefundAccount, Shipment, ShippingSettings
 from apps.shipping.tests.test_pasos_del_envio import PNG, EnvioPagadoBase
 from apps.users.tests.test_aceptacion_legal import sin_aceptar
 from services import notification_emails, notification_inbox, reclamo_service, shipment_service, shipping_service
@@ -650,6 +652,24 @@ class RespuestaDelArtistaTests(ReclamoBase):
         self._admin("resolve", {"decision": "ARTISTA", "note": "Bien embalada."})
         r = self._responder({"response": "Tarde"})
         self.assertEqual(r.data["detail"], "Este reclamo ya se resolvió.")
+
+    def test_las_fotos_que_se_reemplazan_o_se_borran_salen_del_almacenamiento(self):
+        with self.captureOnCommitCallbacks(execute=True):
+            self._responder({"response": "Primera", "photos": [foto()]})
+        vieja = ClaimPhoto.objects.get(from_artist=True).image.name
+        self.assertTrue(default_storage.exists(vieja))
+        with self.captureOnCommitCallbacks(execute=True):
+            self._responder({"response": "Segunda"})
+        self.assertFalse(default_storage.exists(vieja))
+        # Un reclamo que desaparece se lleva las fotos del comprador; un envío, también su comprobante
+        del_comprador = ClaimPhoto.objects.get().image.name
+        self.envio.proof_image.save("guia.png", ContentFile(PNG))
+        guia = self.envio.proof_image.name
+        self.assertTrue(default_storage.exists(guia))
+        with self.captureOnCommitCallbacks(execute=True):
+            Shipment.objects.filter(id=self.envio.id).delete()
+        self.assertFalse(default_storage.exists(del_comprador))
+        self.assertFalse(default_storage.exists(guia))
 
     def test_en_una_cancelacion_no_aplica(self):
         self._reclamar(R.CANCELAR, envio=self.recoger)
