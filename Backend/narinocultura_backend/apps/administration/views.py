@@ -3,7 +3,7 @@ import secrets
 from datetime import timedelta
 
 from django.db import transaction
-from django.db.models import Count, Exists, OuterRef, Q, Sum
+from django.db.models import Q, Sum
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
@@ -13,14 +13,13 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.administration.serializers import AdminCreateUserSerializer, AdminUserSerializer, ArtworkModerationSerializer
-from apps.artists.models import ArtistProfile, PayoutAccount
+from apps.artists.models import ArtistProfile
 from apps.artworks.models import Artwork
 from apps.auctions.models import Auction
 from apps.events.models import Event
 from apps.marketplace.models import Order
 from apps.notifications.models import NotificationLog
 from apps.payments.models import Transaction
-from apps.shipping.models import ShippingSettings
 from apps.users.models import UNPAID_AUCTION_WINS_LIMIT, User
 from services import datos_para_vender
 from services.auction_service import AuctionService
@@ -186,19 +185,6 @@ class SellersMissingDataAPIView(APIView):
     permission_classes = [IsAdmin]
 
     def get(self, request):
-        a_la_venta = Q(
-            artworks__status__in=(Artwork.Status.DISPONIBLE, Artwork.Status.EN_SUBASTA), artworks__is_pilot_test=False
-        )
-        perfiles = (
-            ArtistProfile.objects.annotate(
-                for_sale=Count("artworks", filter=a_la_venta, distinct=True),
-                tiene_pago=Exists(PayoutAccount.objects.filter(artist=OuterRef("pk"))),
-                tiene_envios=Exists(ShippingSettings.objects.filter(artist=OuterRef("pk"))),
-            )
-            .filter(Q(tiene_pago=False) | Q(tiene_envios=False), for_sale__gt=0)
-            .select_related("user")
-            .order_by("artistic_name")
-        )
         return Response([
             {
                 "artist_id": str(p.id),
@@ -206,13 +192,9 @@ class SellersMissingDataAPIView(APIView):
                 "artistic_name": p.artistic_name,
                 "email": p.user.email,
                 "for_sale_count": p.for_sale,
-                "missing": [
-                    clave for clave, tiene in
-                    ((datos_para_vender.DATOS_DE_PAGO, p.tiene_pago), (datos_para_vender.ENVIOS, p.tiene_envios))
-                    if not tiene
-                ],
+                "missing": list(p.faltan),
             }
-            for p in perfiles
+            for p in datos_para_vender.vendedores_sin_datos()
         ])
 
 
@@ -287,7 +269,10 @@ class ModerateArtworkAPIView(APIView):
                     status=status.HTTP_400_BAD_REQUEST,
                 )
             # V-0037: una obra a la venta de un artista sin datos de pago o sin envíos no se podría comprar
-            faltan = datos_para_vender.faltantes(artwork.artist) if new_status == Artwork.Status.DISPONIBLE else ()
+            faltan = (
+                datos_para_vender.faltantes(artwork.artist, de_prueba=artwork.is_pilot_test)
+                if new_status == Artwork.Status.DISPONIBLE else ()
+            )
             if faltan:
                 raise datos_para_vender.FaltanDatosParaVender(
                     faltan,

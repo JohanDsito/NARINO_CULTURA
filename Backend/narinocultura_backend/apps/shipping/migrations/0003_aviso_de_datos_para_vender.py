@@ -1,6 +1,7 @@
 """V-0037 (parte E): desde la 1.15.0, para vender hay que tener datos de pago y envíos. A cada artista que ya tiene
 obras a la venta o en subasta y le falta algo le llega un aviso en la bandeja, una sola vez, con lo que le falta. El
-administrador los ve en `GET /admin/sellers/missing-data/`. Las obras de prueba del piloto no cuentan."""
+administrador los ve en `GET /admin/sellers/missing-data/`. Las obras de prueba del piloto no piden datos de pago,
+pero sí envíos (como `services.datos_para_vender.vendedores_sin_datos`)."""
 
 from django.db import migrations
 
@@ -20,11 +21,10 @@ def avisar(apps, schema_editor):
 
     con_pago = set(PayoutAccount.objects.values_list("artist_id", flat=True))
     con_envios = set(ShippingSettings.objects.values_list("artist_id", flat=True))
-    vendedores = ArtistProfile.objects.filter(
-        artworks__status__in=("DISPONIBLE", "EN_SUBASTA"), artworks__is_pilot_test=False
-    ).distinct()
-    for perfil in vendedores.order_by("pk"):
-        clave = (perfil.pk not in con_pago, perfil.pk not in con_envios)
+    a_la_venta = ArtistProfile.objects.filter(artworks__status__in=("DISPONIBLE", "EN_SUBASTA"))
+    con_obras_reales = set(a_la_venta.filter(artworks__is_pilot_test=False).values_list("pk", flat=True))
+    for perfil in a_la_venta.distinct().order_by("pk"):
+        clave = (perfil.pk in con_obras_reales and perfil.pk not in con_pago, perfil.pk not in con_envios)
         if clave in FALTA:
             Notification.objects.create(
                 recipient_id=perfil.user_id,

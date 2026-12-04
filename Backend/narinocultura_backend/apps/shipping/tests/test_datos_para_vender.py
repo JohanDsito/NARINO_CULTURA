@@ -4,16 +4,19 @@ un aviso y el administrador los ve listados."""
 import importlib
 from datetime import timedelta
 from decimal import Decimal
+from io import StringIO
 
 from django.apps import apps as django_apps
+from django.core.management import call_command
 from django.test import TestCase
 from django.utils import timezone
 from rest_framework.test import APITestCase
 
 from apps.artists.models import PayoutAccount
 from apps.artworks.models import Artwork
-from apps.notifications.models import Notification
+from apps.notifications.models import Notification, NotificationLog
 from apps.shipping.models import ShippingSettings
+from services.notification_emails import build_notification_email
 from services.notification_inbox import TIPOS_SIN_BUILDER
 from tests.envios import envios, listo_para_vender
 from tests.factories import AdminUserFactory, ArtistProfileFactory, ArtworkFactory, UserFactory
@@ -66,6 +69,17 @@ class CrearObraYSubastaTests(APITestCase):
         listo_para_vender(self.perfil)
         self.assertEqual(self.client.post(SUBASTAS, datos, format="json").status_code, 201, r.data)
 
+    def test_la_subasta_de_una_obra_de_prueba_del_piloto_no_pide_datos_de_pago_pero_si_envios(self):
+        obra = ArtworkFactory(artist=self.perfil, status=Artwork.Status.DISPONIBLE, is_pilot_test=True)
+        ahora = timezone.now()
+        datos = {"artwork": str(obra.id), "base_price": "50000", "starts_at": (ahora + timedelta(hours=1)).isoformat(),
+                 "ends_at": (ahora + timedelta(days=2)).isoformat()}
+        r = self.client.post(SUBASTAS, datos, format="json")
+        self.assertEqual((r.status_code, r.data["detail"], r.data["missing"]), (400, ENVIOS, ["shipping"]))
+        envios(self.perfil)
+        r = self.client.post(SUBASTAS, datos, format="json")
+        self.assertEqual(r.status_code, 201, r.data)
+
 
 class PublicarObraTests(APITestCase):
     def setUp(self):
@@ -93,6 +107,14 @@ class PublicarObraTests(APITestCase):
         listo_para_vender(self.obra.artist)
         self.assertEqual(self.client.patch(self.url, {"status": "DISPONIBLE"}, format="json").status_code, 200)
 
+    def test_una_obra_de_prueba_del_piloto_se_publica_sin_datos_de_pago_pero_no_sin_envios(self):
+        Artwork.objects.filter(id=self.obra.id).update(is_pilot_test=True)
+        PayoutAccount.objects.all().delete()
+        r = self.client.patch(self.url, {"status": "DISPONIBLE"}, format="json")
+        self.assertEqual((r.status_code, r.data["missing"]), (409, ["shipping"]))
+        envios(self.obra.artist)
+        self.assertEqual(self.client.patch(self.url, {"status": "DISPONIBLE"}, format="json").status_code, 200)
+
     def test_el_mensaje_al_admin_dice_cada_cosa_que_falta(self):
         casos = [((), "sus datos de pago y sus envíos"), (("pago",), "sus envíos")]
         for tiene, falta in casos:
@@ -117,11 +139,15 @@ class ListaParaElAdminTests(APITestCase):
         luis = ArtistProfileFactory(artistic_name="Luis Botina")
         ArtworkFactory(artist=luis, status=Artwork.Status.DISPONIBLE)
         solo_datos_de_pago(luis)
-        # Completo, sin obras a la venta o solo con obras de prueba del piloto: no aparecen
+        # Las obras de prueba del piloto no piden datos de pago, pero sí envíos
+        marta = ArtistProfileFactory(artistic_name="Marta Prueba")
+        ArtworkFactory(artist=marta, status=Artwork.Status.DISPONIBLE, is_pilot_test=True)
+        # Completo, sin obras a la venta o solo con obras de prueba y sus envíos: no aparecen
         listo = listo_para_vender(ArtistProfileFactory())
         ArtworkFactory(artist=listo, status=Artwork.Status.DISPONIBLE)
         ArtworkFactory(artist=ArtistProfileFactory(), status=Artwork.Status.VENDIDA)
-        ArtworkFactory(artist=ArtistProfileFactory(), status=Artwork.Status.DISPONIBLE, is_pilot_test=True)
+        prueba_con_envios = envios(ArtistProfileFactory()).artist
+        ArtworkFactory(artist=prueba_con_envios, status=Artwork.Status.DISPONIBLE, is_pilot_test=True)
         r = self.client.get(FALTAN)
         self.assertEqual(r.status_code, 200)
         self.assertEqual(
@@ -131,6 +157,8 @@ class ListaParaElAdminTests(APITestCase):
                  "for_sale_count": 2, "missing": ["payout_account", "shipping"]},
                 {"artist_id": str(luis.id), "slug": luis.slug, "artistic_name": "Luis Botina", "email": luis.user.email,
                  "for_sale_count": 1, "missing": ["shipping"]},
+                {"artist_id": str(marta.id), "slug": marta.slug, "artistic_name": "Marta Prueba",
+                 "email": marta.user.email, "for_sale_count": 1, "missing": ["shipping"]},
             ],
         )
 
@@ -157,8 +185,11 @@ class AvisoAlActualizarTests(TestCase):
         ArtworkFactory(artist=completo, status=Artwork.Status.DISPONIBLE)
         sin_venta = ArtistProfileFactory()
         ArtworkFactory(artist=sin_venta, status=Artwork.Status.INACTIVA)
+        # Las obras de prueba del piloto no piden datos de pago, pero sí envíos
         piloto = ArtistProfileFactory()
         ArtworkFactory(artist=piloto, status=Artwork.Status.DISPONIBLE, is_pilot_test=True)
+        piloto_con_envios = envios(ArtistProfileFactory()).artist
+        ArtworkFactory(artist=piloto_con_envios, status=Artwork.Status.DISPONIBLE, is_pilot_test=True)
 
         migracion.avisar(django_apps, None)
 
@@ -172,8 +203,63 @@ class AvisoAlActualizarTests(TestCase):
         self.assertEqual(aviso.data, {"url": "/dashboard/profile"})
         self.assertIn("Completa tus envíos en tu perfil", self._aviso(con_pago).body)
         self.assertIn("Completa tus datos de pago en tu perfil", self._aviso(con_envios).body)
-        for perfil in (completo, sin_venta, piloto):
+        self.assertIn("Completa tus envíos en tu perfil", self._aviso(piloto).body)
+        for perfil in (completo, sin_venta, piloto_con_envios):
             self.assertIsNone(self._aviso(perfil))
-        self.assertEqual(Notification.objects.filter(notification_type="DATOS_PARA_VENDER").count(), 3)
+        self.assertEqual(Notification.objects.filter(notification_type="DATOS_PARA_VENDER").count(), 4)
         # La web y la app lo muestran sin un constructor: lo crea la migración
         self.assertIn("DATOS_PARA_VENDER", TIPOS_SIN_BUILDER)
+
+
+class CorreoDeDatosParaVenderTests(TestCase):
+    """Precisión 4 de V: el aviso también por correo, una sola vez, con `--dry-run` para saber a cuántos llegaría."""
+
+    def setUp(self):
+        self.ana = ArtistProfileFactory(artistic_name="Ana Pérez")
+        ArtworkFactory(artist=self.ana, status=Artwork.Status.DISPONIBLE)
+        ArtworkFactory(artist=self.ana, status=Artwork.Status.EN_SUBASTA)
+        self.luis = ArtistProfileFactory(artistic_name="Luis Botina")
+        ArtworkFactory(artist=self.luis, status=Artwork.Status.DISPONIBLE)
+        solo_datos_de_pago(self.luis)
+        completo = listo_para_vender(ArtistProfileFactory())
+        ArtworkFactory(artist=completo, status=Artwork.Status.DISPONIBLE)
+
+    def _correr(self, *args):
+        out = StringIO()
+        call_command("avisar_datos_para_vender", *args, stdout=out)
+        return out.getvalue().strip()
+
+    def _correo(self, perfil):
+        return build_notification_email(NotificationLog.objects.get(notification_type="DATOS_PARA_VENDER", user=perfil.user))
+
+    def test_dry_run_dice_a_cuantos_y_no_envia_nada(self):
+        self.assertEqual(self._correr("--dry-run"), "Le llegaría a 2 artistas. Ya lo recibieron antes: 0. No se envió nada.")
+        self.assertFalse(NotificationLog.objects.exists())
+
+    def test_manda_el_correo_con_lo_que_falta_y_una_sola_vez(self):
+        self.assertEqual(self._correr(), "Correo enviado a 2 artistas. Ya lo habían recibido: 0.")
+        correo = self._correo(self.ana)
+        self.assertEqual((correo.to, correo.subject), (self.ana.user.email, "Completa tus datos para vender — Nariño Cultura"))
+        self.assertEqual(
+            correo.context["body"],
+            "Desde ahora, para vender hay que tener datos de pago y envíos. Completa tus datos de pago y tus envíos en "
+            "tu perfil: mientras tanto, nadie puede pagar tus obras.",
+        )
+        self.assertEqual(correo.context["details"], [("Obras a la venta", 2)])
+        self.assertTrue(correo.context["url"].endswith("/dashboard/profile#datos-de-pago"))
+        self.assertEqual(correo.context["label"], "Completar mis datos")
+        luis = self._correo(self.luis)
+        self.assertIn("Completa tus envíos en tu perfil", luis.context["body"])
+        self.assertTrue(luis.context["url"].endswith("/dashboard/profile#envios"))
+        # La bandeja ya lo trae desde la migración: el correo no repite el aviso allí
+        self.assertFalse(Notification.objects.filter(notification_type="DATOS_PARA_VENDER").exists())
+
+        # Una nueva artista sin datos sí lo recibe; las dos de antes no lo vuelven a recibir
+        nueva = ArtistProfileFactory()
+        ArtworkFactory(artist=nueva, status=Artwork.Status.DISPONIBLE)
+        envios(nueva)
+        self.assertEqual(self._correr("--dry-run"), "Le llegaría a 1 artistas. Ya lo recibieron antes: 2. No se envió nada.")
+        self.assertEqual(self._correr(), "Correo enviado a 1 artistas. Ya lo habían recibido: 2.")
+        self.assertIn("Completa tus datos de pago en tu perfil", self._correo(nueva).context["body"])
+        self.assertEqual(self._correr(), "Correo enviado a 0 artistas. Ya lo habían recibido: 3.")
+        self.assertEqual(NotificationLog.objects.filter(notification_type="DATOS_PARA_VENDER").count(), 3)

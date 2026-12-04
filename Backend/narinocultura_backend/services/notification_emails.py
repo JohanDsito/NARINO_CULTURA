@@ -330,6 +330,32 @@ def _envio(tipo):
     return construir
 
 
+def _datos_para_vender(payload, log):
+    """V-0037: el correo de «Completa tus datos para vender» (`manage.py avisar_datos_para_vender`). La bandeja ya
+    trae el aviso desde la migración, así que este tipo no tiene constructor allí."""
+    from services import datos_para_vender
+
+    faltan = tuple(payload.get("missing", ()))
+    titulo = "Completa tus datos para vender"
+    cuerpo = (
+        "Desde ahora, para vender hay que tener datos de pago y envíos. Completa "
+        f"{datos_para_vender.texto_para_el_artista(faltan)} en tu perfil: mientras tanto, nadie puede pagar tus obras."
+    )
+    return NotificationEmail(
+        to=payload.get("artist_email", ""),
+        subject=f"{titulo} — Nariño Cultura",
+        template="emails/notifications/shipment_update.html",
+        context={
+            "name": first_name(payload.get("artist_name")),
+            "title": titulo,
+            "body": cuerpo,
+            "details": [("Obras a la venta", payload.get("for_sale_count", ""))],
+            "url": _frontend(datos_para_vender.seccion_del_perfil(faltan)),
+            "label": "Completar mis datos",
+        },
+    )
+
+
 BUILDERS = {
     "AUCTION_OPENED": _auction_opened,
     "AUCTION_REJECTED": _auction_rejected,
@@ -347,6 +373,7 @@ BUILDERS = {
     "ARTWORK_SOLD": _artwork_sold,
     "PAYOUT_PAID": _payout_paid,
     **{tipo: _envio(tipo) for tipo in TIPOS_DE_ENVIO},
+    "DATOS_PARA_VENDER": _datos_para_vender,
 }
 
 
