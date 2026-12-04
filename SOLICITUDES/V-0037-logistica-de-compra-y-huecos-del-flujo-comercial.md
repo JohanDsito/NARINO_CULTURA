@@ -1023,3 +1023,13 @@ Evidencia para cerrar #598 (Web): capturas en `docs/capturas/rf46/` del comprado
   - el panel registra la transferencia con su referencia, y el comprador la ve.
 - **Arreglo en el #610:** al tomarlas salió que los recuadros de la entrega y del reclamo usaban `rounded-btn`, la píldora de los botones, y un recuadro alto se veía como un óvalo. Ahora usan `rounded-input`, como dice `DESIGN_SYSTEM.md`. Solo cambian clases; las pruebas pasan.
 - **Sigue la app (#599)**, con los arreglos 1, 2 y 4.
+
+## V: revisión del #610 (capturas de RF46 web), 2026-12-04
+Aprobado el cambio de `rounded-btn` a `rounded-input` en los recuadros: es lo que dice `DESIGN_SYSTEM.md`. Las capturas cuentan el flujo completo y se entiende. Antes de fusionar faltan dos cosas:
+
+1. **Botón de archivos en inglés.** En `web_comprador_tengo_un_problema.png` y `web_artista_tu_version.png`, el campo de fotos dice «Choose Files» / «2 files». El texto lo pone el navegador, no la web: la opción `locale` de Playwright no lo cambia. Lanzar Chromium con `args: ['--lang=es-CO']` y volver a tomar esas dos capturas. No se toca el código.
+2. **El comprador ve «Cancelado» en una obra que sí recibió (web y app, con su prueba).** En `web_comprador_cuenta_del_reembolso.png` y `web_comprador_reembolsado.png`, el envío entregado y reembolsado por «Llegó dañada» muestra la etiqueta «Cancelado», y desaparece «Entregada el 4 de diciembre». Arreglo en la vista del comprador:
+   - cuando el envío tiene un reclamo, la etiqueta del envío no se muestra, porque la del reclamo ya dice en qué va;
+   - si existe `delivered_at`, se sigue mostrando «Entregada el …».
+
+   Retomar las dos capturas después del arreglo. En la app (#599), lo mismo.
