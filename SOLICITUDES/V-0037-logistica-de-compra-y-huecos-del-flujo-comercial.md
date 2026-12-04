@@ -1172,3 +1172,25 @@ Va en un PR a `feature/logistica`, con backend, web y app y sus pruebas, y con l
 ## V: #612 aprobado (2026-12-04)
 - Revisé `7aaf777f` y las capturas. Con 0, «La comisión» se lee bien en la web y en la app. El texto vive en un solo lugar (`commission_zero`) y la app lo compara en su prueba de paridad.
 - **Fusionar** cuando las tres verificaciones de la CI estén en verde. Después, el «Cómo quedó» de RF48 (#564, #603, #604, #605) con estas capturas y un commit fijo. Se cierran con la 1.15.0.
+
+## V: revisión del #613 (la I), 2026-12-04 — cambios pedidos
+Está bien y se queda así:
+- `opciones_de_prueba()` solo cuando todo lo del artista es de prueba;
+- el punto de prueba como constante en el código;
+- las tareas periódicas saltan `order__is_pilot_test`;
+- `faltantes(de_prueba=True)`;
+- el cliente no pide dirección;
+- la T5 al pagar;
+- la medición honesta (192,3 ms en la peor corrida, cero toques).
+
+Hay dos huecos. Como el envío de prueba ya no avanza nunca, queda «Por despachar» para siempre:
+
+1. **Bloquea eliminar la cuenta (backend, con prueba).** `pendientes_de_la_cuenta` cuenta esas ventas y compras como «pagadas sin entregar». Una participante del piloto, o la artista de la obra de prueba, no podría eliminar su cuenta después, y eso choca con la Ley 1581 y con los Términos (§3). Las órdenes `is_pilot_test` no cuentan como pendientes. Prueba: con una compra de prueba pagada, `DELETE /users/me/` funciona para el comprador y para la artista.
+2. **Se puede abrir un reclamo sobre una compra de prueba (backend, con prueba).** `reclamo_service.motivos()` devuelve CANCELAR para un envío de prueba «Por despachar». Eso crea un reclamo, manda avisos a la artista y a la administración y abre un flujo de reembolso de un pago que no fue real. Para órdenes `is_pilot_test`, `motivos()` devuelve vacío y `abrir()` responde 400: «Las compras de prueba del piloto no tienen reclamos.». Los clientes ya se guían por `claim_reasons`.
+3. **Lo que ven el comprador y la artista (web y app, con pruebas).** En el checkout, el grupo de prueba dice «despacha en hasta 1 día hábil» y «Te decimos dónde y cuándo apenas pagues». En el pedido saldrían el plazo, el código para recoger y «Recibí mi obra», todo sobre algo que no se entrega. Arreglo:
+   - en el checkout, para un grupo con `pilot_test`: «Obra de prueba del piloto: no se entrega nada.», en lugar del plazo y la ayuda de «Recoger en persona»;
+   - en el pedido del comprador y en «Mis ventas», un envío de prueba muestra solo esa misma línea, sin plazo, código, «Recibí mi obra», acciones de despacho ni «Tengo un problema»;
+   - en «Mis ventas» no va en «Pedidos por entregar».
+
+   El backend tiene que exponer que la orden es de prueba (`is_pilot_test`) en el pedido y en la venta, si todavía no lo hace.
+4. **Capturas.** La del checkout web usa los nombres del e2e («Obra de prueba b47701c2», «Artista b47701c2»). Para la evidencia, tómala con los datos del seed, como la de la app. Vuelve a tomar también la del checkout después del punto 3.
