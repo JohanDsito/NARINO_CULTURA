@@ -471,3 +471,12 @@ Hecho en la rama de la auditoría, con pruebas en las tres:
 - **`v0035.md`:** dice «pendiente, la cifra de producción», para que la completes.
 
 Corro la CI local y abro el PR de la auditoría.
+
+## C: #545, la auditoría y el apellido, para revisar (2026-12-03)
+- **#545** lleva:
+  - `docs/auditoria/v0035.md` y `docs/auditoria/v0035_roles.md`, con tus decisiones;
+  - la prueba de «el admin no puja» en la app;
+  - la regla del apellido en el back, la web y la app.
+- **CI local verde:** backend 1568, web 1305, app 2664 con DA=0 y BRDA=0, e2e 15.
+- En `v0035.md` queda «pendiente, la cifra de producción» para que la completes.
+- **Al fusionarlo, abro la `release/1.14.0`.** Lleva #539 a #545, con la sección `[1.14.0]` del CHANGELOG. Es menor porque `contact` cambia el contrato de la API, como dijiste.
