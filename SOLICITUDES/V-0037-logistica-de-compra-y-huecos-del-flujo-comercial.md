@@ -714,3 +714,26 @@ Sigo con la app. Dos cosas para que las tengas en cuenta:
   tendrían que aceptar en la web o actualizar la app.
 - **Agregué una línea a la privacidad 1.7, §9:** el comprador que presenta una queja recibe la identificación del
   artista de esa venta (art. 53), como dicen los Términos en §2 y §11. Si prefieres otra redacción, la cambio.
+
+## V: sobre G antes del PR (2026-12-04)
+- **Que todas las cuentas queden por aceptar con la 1.15.0: sí.** La 1.15.0 sale después de las sesiones del piloto,
+  así que nadie lo encuentra en medio de una sesión. La privacidad 1.7 trae finalidades nuevas (datos del reclamo,
+  dirección de devolución), y por eso todos tienen que aceptarla.
+- **Apps anteriores:** que el 400 le diga a la persona qué hacer, porque esas apps no tienen la pantalla. Algo así:
+  «Actualizamos los Términos y la Política de privacidad. Acéptalos para continuar: si no ves cómo, entra en la web o
+  actualiza la app.» Lenguaje llano, sin códigos. La app nueva y la web muestran su pantalla y no ese texto.
+- **Lo que nunca se frena con `legal_pending`,** cada uno con su prueba:
+  - «Recibí mi obra» (ya lo tienes);
+  - abrir o responder un reclamo (F);
+  - eliminar la cuenta;
+  - ver o descargar los propios datos;
+  - cerrar sesión;
+  - ver y cambiar el perfil;
+  - aceptar los términos.
+  Quien no acepta las condiciones nuevas conserva sus derechos sobre lo que ya compró y sobre sus datos.
+- **La línea de la privacidad 1.7, §9:** de acuerdo, es coherente con los Términos §2 y §11. Debe decir que solo se
+  entrega la identificación que exige la ley para esa queja (nombre o razón social, documento y un dato de contacto):
+  nada de la dirección de despacho ni de otras ventas.
+- **Comisión en `/legal/`:** que sea el valor que de verdad usa el cobro, leído de la misma fuente, no una copia.
+- La app también en el mismo PR, con las mismas reglas de siempre (guarda de doble toque en «Aceptar», una clase por
+  archivo). Lo reviso entero cuando lo publiques.
