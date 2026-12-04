@@ -37,6 +37,12 @@ class Artwork(TimeStampedUUIDModel):
     description = models.TextField(blank=True)
     technique = models.CharField(max_length=120, blank=True)
     dimensions = models.CharField(max_length=120, blank=True)
+    # Medidas para el envío (V-0037): opcionales. Si vienen, `dimensions` se arma con ellas («60 × 40 × 3 cm»)
+    height_cm = models.DecimalField(max_digits=6, decimal_places=1, null=True, blank=True)
+    width_cm = models.DecimalField(max_digits=6, decimal_places=1, null=True, blank=True)
+    depth_cm = models.DecimalField(max_digits=6, decimal_places=1, null=True, blank=True)
+    weight_kg = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True)
+    is_fragile = models.BooleanField(default=False, db_default=False)
     material = models.CharField(max_length=120, blank=True)
     price = models.DecimalField(max_digits=12, decimal_places=2)
     category = models.ForeignKey(Category, null=True, blank=True, on_delete=models.SET_NULL)
@@ -66,6 +72,13 @@ class Artwork(TimeStampedUUIDModel):
         ]
         constraints = [
             models.CheckConstraint(check=Q(price__gte=0), name="artwork_price_gte_0"),
+            models.CheckConstraint(
+                check=(Q(height_cm__isnull=True) | Q(height_cm__gt=0))
+                & (Q(width_cm__isnull=True) | Q(width_cm__gt=0))
+                & (Q(depth_cm__isnull=True) | Q(depth_cm__gt=0))
+                & (Q(weight_kg__isnull=True) | Q(weight_kg__gt=0)),
+                name="artwork_medidas_positivas",
+            ),
         ]
 
     def __str__(self):

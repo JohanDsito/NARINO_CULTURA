@@ -15,7 +15,7 @@ from apps.artworks.models import Artwork
 from apps.auctions.models import Auction
 from apps.marketplace.models import Order
 from apps.payments.models import Transaction
-from services import pilot_purchase
+from services import pilot_purchase, shipping_service
 from services.auction_service import AuctionService
 from services.marketplace_service import MarketplaceService
 from services.notification_service import NotificationService
@@ -49,11 +49,17 @@ class PaymentService:
         # V-0036: en el piloto solo se pagan obras de prueba, y una obra de prueba solo se paga en el piloto. Un renglón
         # sin obra (se borró) no cuenta: la orden ya quedó marcada al crearse
         pilot_purchase.revisar_compra(user, [i.artwork for i in order.items.all() if i.artwork is not None])
+        # V-0037: sin la entrega elegida no se sabe cuánto cobrar ni a dónde enviar (la subasta ganada la elige antes)
+        if not order.shipments.exists():
+            raise ValueError("Elige cómo recibir tu obra antes de pagar.")
 
         # Reabrir el pago (recargar la página, volver a pulsar "Pagar") reutiliza el intento pendiente:
         # así no quedan transacciones PENDIENTE huérfanas junto a la aprobada.
+        # Solo si es por el mismo total: la entrega de una subasta pudo cambiarlo (V-0037)
         tx = (
-            Transaction.objects.filter(order=order, status=Transaction.Status.PENDIENTE, wompi_transaction_id="")
+            Transaction.objects.filter(
+                order=order, status=Transaction.Status.PENDIENTE, wompi_transaction_id="", amount=order.total_amount
+            )
             .order_by("-created_at")
             .first()
         )
@@ -61,6 +67,9 @@ class PaymentService:
             tx = Transaction.objects.create(
                 order=order, amount=order.total_amount, currency="COP", status=Transaction.Status.PENDIENTE
             )
+        else:
+            # Marca cuándo se abrió el pago por última vez: la entrega no cambia en un rato (set_order_delivery)
+            tx.save(update_fields=["updated_at"])
         reference = str(order.id)
         amount_in_cents = PaymentService._amount_in_cents(order.total_amount)
         currency = "COP"
@@ -151,6 +160,45 @@ class PaymentService:
             )
 
     @staticmethod
+    def _registrar_monto_distinto(*, order, wompi_id, amount_in_cents, currency, payment_method, receipt_url, payload):
+        """Wompi cobró un monto que no es el total de la orden (V-0037: el comprador cambió la entrega con la ventana
+        de pago abierta). La orden no queda pagada: el cobro se registra con su monto real y la administración recibe
+        el aviso para reembolsarlo. Un evento repetido no avisa dos veces."""
+        amount = Decimal(amount_in_cents) / 100
+        # La orden ya está bloqueada: dos eventos del mismo cobro no se cruzan
+        if Transaction.objects.filter(
+            order=order, wompi_transaction_id=wompi_id, status=Transaction.Status.MONTO_DISTINTO
+        ).exists():
+            return
+        # El intento que abrió esa ventana de pago, si sigue sin id de Wompi; si no, uno nuevo
+        tx = (
+            Transaction.objects.filter(
+                order=order, status=Transaction.Status.PENDIENTE, wompi_transaction_id="", amount=amount
+            )
+            .order_by("-created_at")
+            .first()
+        ) or Transaction(order=order)
+        tx.wompi_transaction_id = wompi_id
+        tx.amount = amount
+        tx.currency = currency[:3]
+        tx.status = Transaction.Status.MONTO_DISTINTO
+        tx.payment_method = payment_method
+        tx.receipt_url = receipt_url
+        tx.wompi_response = payload
+        tx.save()
+        NotificationService.send(
+            "PAYMENT_AMOUNT_MISMATCH",
+            {
+                "order_id": str(order.id),
+                "transaction_id": str(tx.id),
+                "wompi_transaction_id": wompi_id,
+                "amount": str(amount),
+                "currency": tx.currency,
+                "order_total": str(order.total_amount),
+            },
+        )
+
+    @staticmethod
     @transaction.atomic
     def process_wompi_webhook(*, payload: dict) -> bool:
         """Aplica un evento `transaction.updated` ya verificado. Devuelve True si cambió la orden."""
@@ -182,6 +230,12 @@ class PaymentService:
                 "Wompi webhook: monto %s %s no coincide con la orden %s (%s COP)",
                 amount_in_cents, currency, order.id, order.total_amount,
             )
+            if status == "APPROVED" and isinstance(amount_in_cents, int):
+                PaymentService._registrar_monto_distinto(
+                    order=order, wompi_id=wompi_id, amount_in_cents=amount_in_cents, currency=currency,
+                    payment_method=payment_method_type, receipt_url=receipt_url, payload=payload,
+                )
+                return False
             raise ValueError("El monto del pago no coincide con el total de la orden.")
 
         tx = (
@@ -231,6 +285,7 @@ class PaymentService:
             for item in order.items.exclude(artwork=None).select_related("artwork"):
                 item.artwork.status = Artwork.Status.VENDIDA
                 item.artwork.save(update_fields=["status", "updated_at"])
+            shipping_service.al_pagarse(order)
             # Una compra de prueba del piloto (V-0036) no deja dinero por pagar al artista ni le avisa una venta
             if not order.is_pilot_test:
                 payouts = PayoutService.create_for_paid_order(order)

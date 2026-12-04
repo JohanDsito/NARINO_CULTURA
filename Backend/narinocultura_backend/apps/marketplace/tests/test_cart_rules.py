@@ -7,6 +7,7 @@ from apps.artworks.models import Artwork
 from apps.marketplace.models import Cart, CartItem, Favorite, Order, OrderItem
 from apps.marketplace.serializers import CheckoutSerializer
 from services.marketplace_service import MarketplaceService
+from tests.envios import entrega, envios
 from tests.factories import ArtistProfileFactory, ArtworkFactory, UserFactory
 
 CART_ITEMS_URL = "/api/v1/marketplace/cart/items/"
@@ -19,6 +20,7 @@ class MarketplaceTestCase(APITestCase):
         self.buyer = UserFactory()
         self.profile = ArtistProfileFactory()
         self.artwork = ArtworkFactory(artist=self.profile, price="90000.00")
+        envios(self.profile)
         self.client.force_authenticate(user=self.buyer)
 
     def _in_cart(self, *artworks):
@@ -56,7 +58,7 @@ class CheckoutRulesTests(MarketplaceTestCase):
     def test_checkout_reserves_artworks_and_empties_cart(self):
         second = ArtworkFactory(artist=self.profile, price="10000.00")
         self._in_cart(self.artwork, second)
-        r = self.client.post(CHECKOUT_URL, {}, format="json")
+        r = self.client.post(CHECKOUT_URL, entrega([self.profile], total="100000.00"), format="json")
         self.assertEqual(r.status_code, 201)
         self.assertEqual(r.data["total_amount"], "100000.00")
         order = Order.objects.get(id=r.data["order_id"])
@@ -76,7 +78,7 @@ class CheckoutRulesTests(MarketplaceTestCase):
         sold_meanwhile = ArtworkFactory(artist=self.profile)
         self._in_cart(self.artwork, sold_meanwhile)
         Artwork.objects.filter(id=sold_meanwhile.id).update(status=Artwork.Status.VENDIDA)
-        r = self.client.post(CHECKOUT_URL, {}, format="json")
+        r = self.client.post(CHECKOUT_URL, entrega([self.profile], total="90000.00"), format="json")
         self.assertEqual(r.status_code, 400)
         self.assertFalse(Order.objects.exists())
         # Nada se reserva y el carrito queda intacto para que el comprador lo revise
@@ -145,7 +147,9 @@ class CheckoutOrderTypeTests(MarketplaceTestCase):
 
     def test_direct_purchase_always_has_a_payment_deadline(self):
         self._in_cart(self.artwork)
-        r = self.client.post(CHECKOUT_URL, {"order_type": "COMPRA_DIRECTA"}, format="json")
+        r = self.client.post(
+            CHECKOUT_URL, {"order_type": "COMPRA_DIRECTA", **entrega([self.profile], total="90000.00")}, format="json"
+        )
         self.assertEqual(r.status_code, 201)
         order = Order.objects.get()
         self.assertEqual(order.order_type, Order.Type.COMPRA_DIRECTA)

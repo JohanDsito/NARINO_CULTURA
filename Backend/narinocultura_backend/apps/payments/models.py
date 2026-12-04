@@ -11,6 +11,8 @@ class Transaction(TimeStampedUUIDModel):
         APROBADO = "APROBADO", "Aprobado"
         RECHAZADO = "RECHAZADO", "Rechazado"
         REEMBOLSADO = "REEMBOLSADO", "Reembolsado"
+        # Wompi aprobó un monto que no es el total de la orden: la orden no se paga y el cobro se reembolsa (V-0037)
+        MONTO_DISTINTO = "MONTO_DISTINTO", "Monto distinto: por reembolsar"
 
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="transactions")
     wompi_transaction_id = models.CharField(max_length=120, blank=True, db_index=True)

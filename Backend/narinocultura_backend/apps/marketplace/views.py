@@ -10,13 +10,23 @@ from apps.marketplace.serializers import (
     CheckoutSerializer,
     FavoriteSerializer,
     FavoriteToggleSerializer,
+    OrderDeliverySerializer,
     OrderSerializer,
+    QuoteSerializer,
     SaleSerializer,
 )
-from services import pilot_purchase
+from apps.shipping.models import Shipment
+from services import pilot_purchase, shipping_service
 from services.auction_service import AuctionService
 from services.marketplace_service import MarketplaceService
 from utils.permissions import NotAdmin
+
+
+def _ordenes():
+    """Las órdenes con lo que muestra su serializer: renglones, pagos y envíos, sin una consulta por orden."""
+    return Order.objects.select_related("buyer", "auction_second_offer").prefetch_related(
+        "items", "items__artwork", "items__artwork__artist", "transactions", "shipments"
+    )
 
 
 class CartAPIView(APIView):
@@ -90,11 +100,40 @@ class CheckoutAPIView(APIView):
     def post(self, request):
         serializer = CheckoutSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        datos = serializer.validated_data
         try:
-            order = MarketplaceService.checkout(user=request.user, order_type=serializer.validated_data["order_type"])
+            order = MarketplaceService.checkout(
+                user=request.user,
+                order_type=datos["order_type"],
+                address_id=datos.get("address_id"),
+                deliveries=datos.get("deliveries"),
+                expected_total=datos.get("expected_total"),
+            )
+        except shipping_service.TotalChangedError as e:
+            return Response({"detail": str(e), "total": f"{e.total:.2f}"}, status=status.HTTP_409_CONFLICT)
         except ValueError as e:
             return Response({"detail": str(e)}, status=400)
         return Response({"order_id": str(order.id), "total_amount": str(order.total_amount)}, status=status.HTTP_201_CREATED)
+
+
+class QuoteAPIView(APIView):
+    """POST /marketplace/quote/ (V-0037): el carrito por artista con sus formas de entrega y, si se eligió cada una,
+    el envío y el total. El servidor calcula la zona y el costo; no reserva nada."""
+
+    permission_classes = [NotAdmin]
+
+    def post(self, request):
+        serializer = QuoteSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            data = MarketplaceService.quote(
+                user=request.user,
+                address_id=serializer.validated_data.get("address_id"),
+                deliveries=serializer.validated_data.get("deliveries"),
+            )
+        except ValueError as e:
+            return Response({"detail": str(e)}, status=400)
+        return Response(data)
 
 
 class OrdersAPIView(generics.ListAPIView):
@@ -102,11 +141,7 @@ class OrdersAPIView(generics.ListAPIView):
     serializer_class = OrderSerializer
 
     def get_queryset(self):
-        return (
-            Order.objects.select_related("buyer", "auction_second_offer")
-            .prefetch_related("items", "items__artwork", "items__artwork__artist", "transactions")
-            .filter(buyer=self.request.user)
-        )
+        return _ordenes().filter(buyer=self.request.user)
 
 
 class OrderDetailAPIView(generics.RetrieveAPIView):
@@ -116,10 +151,60 @@ class OrderDetailAPIView(generics.RetrieveAPIView):
     serializer_class = OrderSerializer
 
     def get_queryset(self):
-        qs = Order.objects.select_related("buyer", "auction_second_offer").prefetch_related("items", "items__artwork", "items__artwork__artist", "transactions")
+        qs = _ordenes()
         if getattr(self.request.user, "role", None) == "ADMINISTRADOR":
             return qs
         return qs.filter(buyer=self.request.user)
+
+
+class OrderQuoteAPIView(APIView):
+    """POST /marketplace/orders/{id}/quote/ (V-0037): las formas de entrega de una subasta ganada y su total."""
+
+    permission_classes = [NotAdmin]
+
+    def post(self, request, pk):
+        serializer = QuoteSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            data = MarketplaceService.quote_order(
+                user=request.user,
+                order_id=pk,
+                address_id=serializer.validated_data.get("address_id"),
+                deliveries=serializer.validated_data.get("deliveries"),
+            )
+        except LookupError as e:
+            return Response({"detail": str(e)}, status=status.HTTP_404_NOT_FOUND)
+        except ValueError as e:
+            return Response({"detail": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(data)
+
+
+class OrderDeliveryAPIView(APIView):
+    """PUT /marketplace/orders/{id}/delivery/ (V-0037): la entrega de una subasta ganada, antes de pagarla. El envío
+    se suma al total; si cambió desde la cotización, 409 con el total nuevo."""
+
+    permission_classes = [NotAdmin]
+
+    def put(self, request, pk):
+        serializer = OrderDeliverySerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        datos = serializer.validated_data
+        try:
+            order = MarketplaceService.set_order_delivery(
+                user=request.user,
+                order_id=pk,
+                address_id=datos.get("address_id"),
+                deliveries=datos["deliveries"],
+                expected_total=datos["expected_total"],
+            )
+        except LookupError as e:
+            return Response({"detail": str(e)}, status=status.HTTP_404_NOT_FOUND)
+        except shipping_service.TotalChangedError as e:
+            return Response({"detail": str(e), "total": f"{e.total:.2f}"}, status=status.HTTP_409_CONFLICT)
+        except ValueError as e:
+            return Response({"detail": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        order = _ordenes().get(id=order.id)
+        return Response(OrderSerializer(order, context={"request": request}).data)
 
 
 class DeclineAuctionOfferAPIView(APIView):
@@ -144,9 +229,13 @@ class SalesAPIView(generics.ListAPIView):
 
     def get_queryset(self):
         own_items = OrderItem.objects.filter(seller=self.request.user).select_related("artwork", "artwork__artist")
+        own_shipments = Shipment.objects.filter(seller=self.request.user)
         return (
             Order.objects.select_related("buyer")
-            .prefetch_related(Prefetch("items", queryset=own_items, to_attr="seller_items"))
+            .prefetch_related(
+                Prefetch("items", queryset=own_items, to_attr="seller_items"),
+                Prefetch("shipments", queryset=own_shipments, to_attr="seller_shipments"),
+            )
             .filter(items__seller=self.request.user, status=Order.Status.PAGADO, is_pilot_test=False)
             .distinct()
         )

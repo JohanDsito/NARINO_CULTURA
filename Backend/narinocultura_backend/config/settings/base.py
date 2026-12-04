@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     "apps.administration.apps.AdministrationConfig",
     "apps.system.apps.SystemConfig",
     "apps.pilot.apps.PilotConfig",
+    "apps.shipping.apps.ShippingConfig",
     "apps.musicians.apps.MusiciansConfig",
     "apps.music_discovery.apps.MusicDiscoveryConfig",
 ]
