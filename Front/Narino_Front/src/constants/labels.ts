@@ -24,6 +24,9 @@ export const ARTWORK_STATUS: Record<
   INACTIVA: { label: 'Inactiva', plural: 'Inactivas', variant: 'secondary' },
 }
 
+/** La marca de una obra de prueba del piloto (V-0036), la misma en la web y en la app. */
+export const OBRA_DE_PRUEBA = 'Obra de prueba del piloto'
+
 export function artworkStatus(status: string) {
   return (
     ARTWORK_STATUS[status] ?? { label: status, plural: status, variant: 'secondary' as BadgeVariant }

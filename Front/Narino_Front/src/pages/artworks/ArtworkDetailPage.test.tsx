@@ -64,6 +64,13 @@ describe('ArtworkDetailPage', () => {
     expect(screen.getByText('Lienzo')).toBeInTheDocument()
     expect(screen.getByText('12 vistas')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Catálogo/ })).toHaveAttribute('href', '/artworks')
+    expect(screen.queryByText('Obra de prueba del piloto')).not.toBeInTheDocument()
+  })
+
+  it('una obra de prueba del piloto lo dice junto al estado (V-0036)', async () => {
+    mockedGet.mockResolvedValue(makeArtwork({ is_pilot_test: true }))
+    renderPage()
+    expect(await screen.findByText('Obra de prueba del piloto')).toBeInTheDocument()
   })
 
   it('omite lo que la obra no tiene y prefiere la descripción de IA', async () => {

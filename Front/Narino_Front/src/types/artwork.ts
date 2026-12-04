@@ -30,6 +30,8 @@ export interface Artwork {
   ai_tags: Record<string, unknown>
   ai_description: string
   views_count: number
+  /** Obra de prueba del piloto (V-0036): solo se compra dentro de una sesión del piloto y no sale en el catálogo. */
+  is_pilot_test?: boolean
   images: ArtworkImage[]
   artist: string                          // ArtistProfile UUID FK
   artist_slug?: string

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { CheckCircle, XCircle, Eye, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
-import { deleteAdminArtwork, getAllArtworks, moderateArtwork, type PendingArtwork } from '@/api/admin.api'
+import { deleteAdminArtwork, getAllArtworks, markPilotTestArtwork, moderateArtwork, type PendingArtwork } from '@/api/admin.api'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Label } from '@/components/ui/label'
@@ -12,7 +12,7 @@ import { AdminPageHeader } from '@/components/admin/admin-page-header'
 import { FiltroSegmentado } from '@/components/admin/filtro-segmentado'
 import { obrasPendientes } from '@/components/admin/pendientes'
 import type { Artwork } from '@/types'
-import { artworkStatus } from '@/constants/labels'
+import { OBRA_DE_PRUEBA, artworkStatus } from '@/constants/labels'
 import { getServerDetail } from '@/utils/apiError'
 
 // Las pendientes vienen de una vista resumida (sin imagen, categoría ni estado)
@@ -28,12 +28,15 @@ function ArtworkRow({
   onDelete,
   onApprove,
   onReject,
+  onPilotTest,
   isPending,
 }: {
   artwork: Obra
   onDelete: (artwork: Obra) => void
   onApprove?: (artwork: Obra) => void
   onReject?: (artwork: Obra) => void
+  /** Marca o desmarca la obra de prueba del piloto (V-0036): solo en «Todas». */
+  onPilotTest?: (artwork: Artwork) => void
   isPending: boolean
 }) {
   const full = 'status' in artwork ? artwork : null
@@ -49,9 +52,16 @@ function ArtworkRow({
           <p className="truncate text-sm font-semibold text-text-primary">{artwork.title}</p>
           {full?.category_detail && <p className="text-[12px] text-text-muted">{full.category_detail.name}</p>}
           {!full && 'artist_slug' in artwork && <p className="text-[12px] text-text-muted">{artwork.artist_slug}</p>}
-          <Badge variant={artworkStatus(status).variant} className="mt-1 text-[10px]">
-            {artworkStatus(status).label}
-          </Badge>
+          <div className="mt-1 flex flex-wrap gap-1">
+            <Badge variant={artworkStatus(status).variant} className="text-[10px]">
+              {artworkStatus(status).label}
+            </Badge>
+            {full?.is_pilot_test && (
+              <Badge variant="oro" className="text-[10px]">
+                {OBRA_DE_PRUEBA}
+              </Badge>
+            )}
+          </div>
         </div>
       </div>
       <div className="flex flex-none flex-wrap gap-2">
@@ -70,6 +80,11 @@ function ArtworkRow({
           >
             <CheckCircle size={14} aria-hidden />
             Aprobar
+          </Button>
+        )}
+        {onPilotTest && full && (
+          <Button variant="outline" size="sm" disabled={isPending} onClick={() => onPilotTest(full)}>
+            {full.is_pilot_test ? 'Quitar de prueba' : 'Marcar como obra de prueba'}
           </Button>
         )}
         {onReject && (
@@ -143,7 +158,17 @@ export default function AdminArtworksPage() {
     onSettled: () => setAccion(null),
   })
 
-  const isActionPending = moderateMutation.isPending || deleteMutation.isPending
+  const pilotTestMutation = useMutation({
+    mutationFn: (obra: Artwork) => markPilotTestArtwork(obra.id, !obra.is_pilot_test),
+    onSuccess: async ({ is_pilot_test }) => {
+      toast.success(is_pilot_test ? 'La obra quedó como obra de prueba del piloto.' : 'La obra ya no es de prueba del piloto.')
+      await refrescar()
+    },
+    // 409: una orden por pagar la reserva o su subasta ya tiene pujas; el servidor dice cuál
+    onError: (error) => toast.error(getServerDetail(error) ?? 'No se pudo cambiar la obra.'),
+  })
+
+  const isActionPending = moderateMutation.isPending || deleteMutation.isPending || pilotTestMutation.isPending
 
   const artworks: Obra[] = tab === 'pending' ? pendingArtworks : allArtworks
   const isLoading = tab === 'pending' ? isLoadingPending : isLoadingAll
@@ -202,6 +227,7 @@ export default function AdminArtworksPage() {
               onDelete={(obra) => setAccion({ tipo: 'eliminar', obra })}
               onApprove={tab === 'pending' ? (obra) => moderateMutation.mutate({ id: obra.id, status: 'DISPONIBLE' }) : undefined}
               onReject={tab === 'pending' ? pedirRechazo : undefined}
+              onPilotTest={tab === 'all' ? (obra) => pilotTestMutation.mutate(obra) : undefined}
               isPending={isActionPending}
             />
           ))}

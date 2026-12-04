@@ -3,7 +3,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { AxiosError, type AxiosResponse } from 'axios'
 import { toast } from 'sonner'
 
-import { deleteAdminArtwork, getAllArtworks, getPendingArtworks, moderateArtwork } from '@/api/admin.api'
+import { deleteAdminArtwork, getAllArtworks, getPendingArtworks, markPilotTestArtwork, moderateArtwork } from '@/api/admin.api'
 import AdminArtworksPage from '@/pages/admin/AdminArtworksPage'
 import { makeArtwork } from '@/test/fixtures'
 import { renderWithProviders } from '@/test/render'
@@ -13,6 +13,7 @@ vi.mock('@/api/admin.api', () => ({
   getAllArtworks: vi.fn(),
   moderateArtwork: vi.fn(),
   deleteAdminArtwork: vi.fn(),
+  markPilotTestArtwork: vi.fn(),
 }))
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }))
 
@@ -20,6 +21,7 @@ const mockedPending = vi.mocked(getPendingArtworks)
 const mockedAll = vi.mocked(getAllArtworks)
 const mockedModerate = vi.mocked(moderateArtwork)
 const mockedDelete = vi.mocked(deleteAdminArtwork)
+const mockedPilotTest = vi.mocked(markPilotTestArtwork)
 
 const PENDING = { id: 'p1', title: 'Pendiente uno', artist_slug: 'ana', price: '1000', created_at: '' }
 
@@ -171,5 +173,68 @@ describe('AdminArtworksPage', () => {
     renderWithProviders(<AdminArtworksPage />)
     fireEvent.click(await screen.findByRole('button', { name: /Todas las obras/ }))
     expect(await screen.findByText('1 obra en la plataforma')).toBeInTheDocument()
+  })
+
+  it('pendientes: no ofrece marcar obras de prueba del piloto', async () => {
+    renderWithProviders(<AdminArtworksPage />)
+    await screen.findByText('Pendiente uno')
+    expect(screen.queryByRole('button', { name: 'Marcar como obra de prueba' })).not.toBeInTheDocument()
+  })
+
+  describe('obras de prueba del piloto (V-0036)', () => {
+    beforeEach(() => {
+      mockedAll.mockResolvedValue([
+        makeArtwork({ id: 'a1', title: 'Real' }),
+        makeArtwork({ id: 'a2', title: 'De prueba', is_pilot_test: true }),
+      ])
+    })
+
+    const enTodas = async () => {
+      renderWithProviders(<AdminArtworksPage />)
+      fireEvent.click(await screen.findByRole('button', { name: /Todas las obras/ }))
+      await screen.findByText('De prueba')
+    }
+
+    it('marca la de prueba con su insignia y ofrece marcar o quitar', async () => {
+      await enTodas()
+      expect(screen.getAllByText('Obra de prueba del piloto')).toHaveLength(1)
+      expect(screen.getAllByRole('button', { name: 'Marcar como obra de prueba' })).toHaveLength(1)
+      expect(screen.getAllByRole('button', { name: 'Quitar de prueba' })).toHaveLength(1)
+    })
+
+    it('marcar una obra la vuelve de prueba y lo avisa', async () => {
+      mockedPilotTest.mockResolvedValue({ id: 'a1', is_pilot_test: true })
+      await enTodas()
+      fireEvent.click(screen.getByRole('button', { name: 'Marcar como obra de prueba' }))
+      await waitFor(() => expect(toast.success).toHaveBeenCalledWith('La obra quedó como obra de prueba del piloto.'))
+      expect(mockedPilotTest).toHaveBeenCalledWith('a1', true)
+    })
+
+    it('quitar una obra de prueba lo avisa', async () => {
+      mockedPilotTest.mockResolvedValue({ id: 'a2', is_pilot_test: false })
+      await enTodas()
+      fireEvent.click(screen.getByRole('button', { name: 'Quitar de prueba' }))
+      await waitFor(() => expect(toast.success).toHaveBeenCalledWith('La obra ya no es de prueba del piloto.'))
+      expect(mockedPilotTest).toHaveBeenCalledWith('a2', false)
+    })
+
+    it('si una orden por pagar la reserva muestra el mensaje del servidor (409)', async () => {
+      mockedPilotTest.mockRejectedValue(
+        new AxiosError('x', 'ERR', undefined, undefined, {
+          status: 409,
+          data: { detail: 'La obra está reservada en una orden por pagar: espera a que se pague o venza.' },
+        } as AxiosResponse),
+      )
+      await enTodas()
+      fireEvent.click(screen.getByRole('button', { name: 'Marcar como obra de prueba' }))
+      await waitFor(() => expect(toast.error).toHaveBeenCalledWith('La obra está reservada en una orden por pagar: espera a que se pague o venza.'))
+    })
+
+    it('si falla sin mensaje del servidor avisa', async () => {
+      mockedPilotTest.mockRejectedValue(new Error('x'))
+      await enTodas()
+      fireEvent.click(screen.getByRole('button', { name: 'Quitar de prueba' }))
+      await waitFor(() => expect(toast.error).toHaveBeenCalledWith('No se pudo cambiar la obra.'))
+    })
   })
 })

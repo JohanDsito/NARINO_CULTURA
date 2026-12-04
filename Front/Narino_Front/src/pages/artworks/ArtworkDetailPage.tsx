@@ -15,6 +15,7 @@ import { Badge } from '@/components/ui/badge'
 import { ArtworkDetailSkeleton } from '@/components/layout/skeletons/artwork-detail-skeleton'
 import { useAuthStore } from '@/store/authStore'
 import { useCartStore } from '@/store/cartStore'
+import { OBRA_DE_PRUEBA } from '@/constants/labels'
 import { ROUTES } from '@/constants/routes'
 import { formatCurrency } from '@/utils'
 import { getApiErrorMessage } from '@/utils/apiError'
@@ -171,6 +172,7 @@ export default function ArtworkDetailPage() {
             <div>
               <div className="flex items-center gap-2 mb-2">
                 <Badge variant={status.variant}>{status.label}</Badge>
+                {artwork.is_pilot_test && <Badge variant="oro">{OBRA_DE_PRUEBA}</Badge>}
                 {artwork.views_count > 0 && (
                   <span className="flex items-center gap-1 font-body text-[12px] text-text-muted">
                     <Eye size={12} /> {artwork.views_count} vistas
