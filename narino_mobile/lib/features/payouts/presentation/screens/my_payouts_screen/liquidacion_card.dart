@@ -20,6 +20,7 @@ class LiquidacionCard extends StatelessWidget {
     final acento = switch (payout.estado) {
       'PAGADA' => nc.successA,
       'ANULADA' => nc.tomateA,
+      'RETENIDA' => nc.azulA,
       _ => nc.oroA,
     };
     final detalle = [
@@ -27,6 +28,7 @@ class LiquidacionCard extends StatelessWidget {
       if (payout.creadaEl != null) 'vendida el ${fechaDePago(payout.creadaEl!)}',
       if (payout.comision > 0)
         '${formatCOP(payout.bruto)} menos ${payout.comisionPorcentaje.toStringAsFixed(2)} % de comisión',
+      if (payout.envio > 0) 'incluye ${formatCOP(payout.envio)} del envío',
     ].join(' · ');
     return NcCard(
       padding: const EdgeInsets.all(16),
@@ -46,6 +48,10 @@ class LiquidacionCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(detalle, style: AppTypography.bodySmall(color: nc.textSecondary)),
+          if (payout.motivoRetencion.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(payout.motivoRetencion, style: AppTypography.bodySmall(color: nc.textSecondary)),
+          ],
           if (payout.estado == 'PAGADA' && payout.pagadaEl != null) ...[
             const SizedBox(height: 4),
             Text(

@@ -4,6 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:narino_cultura/core/network/faltan_datos_para_vender.dart';
 import 'package:narino_cultura/core/theme/app_theme.dart';
 import 'package:narino_cultura/features/auctions/domain/auction_model.dart';
 import 'package:go_router/go_router.dart';
@@ -276,6 +277,78 @@ void main() {
           findsOneWidget);
       // Sigue en el formulario.
       expect(find.text('Enviar a revisión'), findsOneWidget);
+    });
+
+    // V-0037: sin datos de pago o envíos el backend no abre la subasta; se dice qué falta y se lleva a completarlo
+    testWidgets('sin datos para vender dice qué falta y lleva a completarlo', (tester) async {
+      when(() => repo.createAuction(
+            obraId: any(named: 'obraId'),
+            precioBase: any(named: 'precioBase'),
+            duracionDias: any(named: 'duracionDias'),
+            fechaInicio: any(named: 'fechaInicio'),
+          )).thenThrow(const FaltanDatosParaVender(
+          'Para vender, primero completa tus datos de pago y tus envíos en tu perfil.',
+          ['payout_account', 'shipping']));
+      await abrir(tester);
+
+      await tester.tap(find.text('Cóndor'));
+      await tester.pump();
+      await enviar(tester);
+
+      expect(find.text('Para vender, primero completa tus datos de pago y tus envíos en tu perfil.'),
+          findsOneWidget);
+      await tester.ensureVisible(find.text('Completa tus datos para vender'));
+      await tester.tap(find.text('Completa tus datos para vender'));
+      await aucSettle(tester);
+      expect(find.text('ruta:/profile/payout-account'), findsOneWidget);
+    });
+
+    testWidgets('el aviso de lo que falta se quita al reintentar', (tester) async {
+      var intento = 0;
+      when(() => repo.createAuction(
+            obraId: any(named: 'obraId'),
+            precioBase: any(named: 'precioBase'),
+            duracionDias: any(named: 'duracionDias'),
+            fechaInicio: any(named: 'fechaInicio'),
+          )).thenAnswer((_) async {
+        if (intento++ == 0) {
+          throw const FaltanDatosParaVender('Para vender, primero configura tus envíos.', ['shipping']);
+        }
+        throw 'Ya tienes una subasta con esta obra.';
+      });
+      await abrir(tester);
+      await tester.tap(find.text('Cóndor'));
+      await tester.pump();
+      await enviar(tester);
+      expect(find.text('Completa tus datos para vender'), findsOneWidget);
+
+      await enviar(tester);
+      expect(find.text('Completa tus datos para vender'), findsNothing);
+      expect(find.text('Ya tienes una subasta con esta obra.'), findsOneWidget);
+    });
+
+    testWidgets('dos toques seguidos abren una sola subasta', (tester) async {
+      final gate = Completer<AuctionModel>();
+      when(() => repo.createAuction(
+            obraId: any(named: 'obraId'),
+            precioBase: any(named: 'precioBase'),
+            duracionDias: any(named: 'duracionDias'),
+            fechaInicio: any(named: 'fechaInicio'),
+          )).thenAnswer((_) => gate.future);
+      await abrir(tester);
+      await tester.tap(find.text('Cóndor'));
+      await tester.pump();
+      await tester.ensureVisible(find.text('Enviar a revisión'));
+      await tester.tap(find.text('Enviar a revisión'));
+      await tester.tap(find.text('Enviar a revisión'));
+      gate.complete(aucModel(id: 'nueva'));
+      await aucSettle(tester);
+      verify(() => repo.createAuction(
+            obraId: any(named: 'obraId'),
+            precioBase: any(named: 'precioBase'),
+            duracionDias: any(named: 'duracionDias'),
+            fechaInicio: any(named: 'fechaInicio'),
+          )).called(1);
     });
   });
 

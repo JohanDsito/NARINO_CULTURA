@@ -19,6 +19,9 @@ class CovbArtworkNotifier extends ArtworkNotifier {
   ArtworkModel? resultado;
   String? errorAlGuardar;
 
+  /// Si no es null, `publish` lo lanza (p. ej. FaltanDatosParaVender, que el notifier real deja pasar).
+  Object? lanzarAlPublicar;
+
   /// Último formulario enviado a `publish` o `update`.
   FormData? ultimoForm;
 
@@ -80,6 +83,7 @@ class CovbArtworkNotifier extends ArtworkNotifier {
     llamadas.add('publish');
     if (puerta != null) await puerta;
     ultimoForm = formData;
+    if (lanzarAlPublicar != null) throw lanzarAlPublicar!;
     if (resultado == null && errorAlGuardar != null) {
       state = state.copyWith(errorMessage: errorAlGuardar);
     }

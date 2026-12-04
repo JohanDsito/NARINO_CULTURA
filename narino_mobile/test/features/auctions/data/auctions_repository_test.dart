@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:narino_cultura/core/network/api_error.dart';
+import 'package:narino_cultura/core/network/faltan_datos_para_vender.dart';
 import 'package:narino_cultura/features/auctions/data/auctions_repository.dart';
 import 'package:narino_cultura/features/auctions/data/auctions_service.dart';
 import 'package:narino_cultura/features/auctions/domain/pujas_bloqueadas.dart';
@@ -190,6 +191,30 @@ void main() {
           fechaInicio: DateTime(2025, 2, 1),
         ),
         throwsA('La obra ya tiene una subasta activa.'),
+      );
+    });
+
+    test('sin datos para vender dice qué falta (V-0037)', () async {
+      when(() => service.createAuction(
+            obraId: any(named: 'obraId'),
+            precioBase: any(named: 'precioBase'),
+            duracionDias: any(named: 'duracionDias'),
+            fechaInicio: any(named: 'fechaInicio'),
+          )).thenThrow(_httpError(400, data: {
+            'detail': 'Para vender, primero configura tus envíos en tu perfil.',
+            'missing': ['shipping'],
+          }));
+
+      await expectLater(
+        repo.createAuction(
+          obraId: 'obra-5',
+          precioBase: 0,
+          duracionDias: 7,
+          fechaInicio: DateTime(2025, 2, 1),
+        ),
+        throwsA(isA<FaltanDatosParaVender>()
+            .having((e) => e.faltan, 'faltan', ['shipping'])
+            .having((e) => e.ruta, 'ruta', '/profile/shipping')),
       );
     });
 

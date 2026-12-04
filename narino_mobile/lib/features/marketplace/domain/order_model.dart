@@ -19,6 +19,7 @@ class OrderModel {
     this.esSubasta = false,
     this.pagarAntesDe,
     this.envios = const [],
+    this.envioDeLaVenta,
   });
 
   final String id;
@@ -46,6 +47,14 @@ class OrderModel {
   /// Cómo se entrega lo de cada artista (V-0037). Una orden por pagar sin envíos (una subasta ganada o una compra de
   /// antes de la 1.15.0) todavía no se puede pagar: primero se elige la entrega.
   final List<EnvioModel> envios;
+
+  /// Solo en «Mis ventas»: a quién y a dónde entregar lo de este artista (`shipment`); null en las ventas de antes de
+  /// la 1.15.0.
+  final EnvioModel? envioDeLaVenta;
+
+  /// Una venta pagada cuya entrega sigue en curso: va en «Pedidos por entregar».
+  bool get porEntregar =>
+      isCompletado && const {'POR_DESPACHAR', 'ENVIADO', 'LISTO_PARA_RECOGER'}.contains(envioDeLaVenta?.estado);
 
   /// Lo que se cobra de envío, en pesos.
   double get costoEnvio => envios.fold(0, (s, e) => s + e.costo / 100);
@@ -87,6 +96,8 @@ class OrderModel {
         envios: [
           for (final e in (json['shipments'] as List? ?? []).cast<Map<String, dynamic>>()) EnvioModel.fromJson(e),
         ],
+        envioDeLaVenta:
+            json['shipment'] is Map<String, dynamic> ? EnvioModel.fromJson(json['shipment'] as Map<String, dynamic>) : null,
       );
 
   bool get isPendiente => estado == 'pendiente';

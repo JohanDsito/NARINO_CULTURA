@@ -58,6 +58,19 @@ void main() {
           ('ABCD1234', 150000.0, 10.0, 15000.0, 135000.0));
       expect((p.estado, p.pagadaEl, p.referenciaTransferencia), ('PAGADA', DateTime(2026, 12, 1), 'TRF-9'));
       expect(p.creadaEl!.toUtc(), DateTime.utc(2026, 11, 30, 15));
+      expect((p.envio, p.motivoRetencion), (0.0, ''));
+    });
+
+    test('V-0037: una liquidación retenida dice por qué y cuánto es del envío; los totales, lo retenido', () {
+      final p = PayoutModel.fromJson({
+        ...liquidacionJson,
+        'status': 'RETENIDA',
+        'shipping_amount': '12000.00',
+        'hold_reason': 'Se libera cuando se confirme la entrega.',
+      });
+      expect((p.estado, p.envio, p.motivoRetencion), ('RETENIDA', 12000.0, 'Se libera cuando se confirme la entrega.'));
+      expect(MisPagosModel.fromJson(const {'held_total': '147000.00'}).retenido, 147000.0);
+      expect(MisPagosModel.fromJson(const {}).retenido, 0.0);
     });
 
     test('sin datos, una liquidación queda pendiente y en cero', () {

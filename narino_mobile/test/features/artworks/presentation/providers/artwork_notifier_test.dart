@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:narino_cultura/core/network/faltan_datos_para_vender.dart';
 import 'package:narino_cultura/features/artworks/data/artwork_repository.dart';
 import 'package:narino_cultura/features/artworks/domain/artwork_model.dart';
 import 'package:narino_cultura/features/artworks/domain/artwork_state.dart';
@@ -212,6 +213,14 @@ void main() {
       when(() => repo.publish(any())).thenThrow('Falló');
       expect(await n.publish(FormData()), isNull);
       expect(n.state.errorMessage, 'Falló');
+    });
+
+    // V-0037: lo que falta para vender no es un error del formulario: pasa a la pantalla, que lleva a completarlo
+    test('si faltan datos para vender lo deja pasar, sin guardar error', () async {
+      const faltan = FaltanDatosParaVender('Para vender, primero configura tus envíos.', ['shipping']);
+      when(() => repo.publish(any())).thenThrow(faltan);
+      await expectLater(n.publish(FormData()), throwsA(same(faltan)));
+      expect(n.state.errorMessage, isNull);
     });
   });
 

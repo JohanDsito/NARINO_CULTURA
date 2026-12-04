@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:narino_cultura/core/network/api_error.dart';
+import 'package:narino_cultura/core/network/faltan_datos_para_vender.dart';
 import 'package:narino_cultura/features/artworks/data/artwork_repository.dart';
 import 'package:narino_cultura/features/artworks/data/artwork_service.dart';
 
@@ -106,6 +107,23 @@ void main() {
     test('traduce el error', () async {
       when(() => service.publishArtwork(any())).thenThrow(_http(500));
       await expectLater(repo.publish(form), throwsA(ApiError.errorServidor));
+    });
+
+    test('sin datos para vender dice qué falta (V-0037)', () async {
+      final o = RequestOptions(path: '/x');
+      when(() => service.publishArtwork(any())).thenThrow(DioException(
+        requestOptions: o,
+        type: DioExceptionType.badResponse,
+        response: Response(requestOptions: o, statusCode: 400, data: {
+          'detail': 'Para vender, primero completa tus datos de pago en tu perfil.',
+          'missing': ['payout_account'],
+        }),
+      ));
+      await expectLater(
+          repo.publish(form),
+          throwsA(isA<FaltanDatosParaVender>()
+              .having((e) => e.mensaje, 'mensaje', 'Para vender, primero completa tus datos de pago en tu perfil.')
+              .having((e) => e.faltan, 'faltan', ['payout_account'])));
     });
   });
 

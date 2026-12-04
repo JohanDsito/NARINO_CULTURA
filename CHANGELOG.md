@@ -94,8 +94,17 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
   - **La orden** muestra la entrega de cada artista: el estado, la dirección o el punto de entrega, el plazo, el código
     para recoger, la guía con su seguimiento y «Recibí mi obra». Una subasta ganada, o una compra de antes de la
     1.15.0, elige su entrega en el pago, que no se habilita sin ella. Si ya la tiene, al cambiarla aparece marcada.
-  - Lo del artista en la app (envíos, medidas, pedidos por entregar, datos para vender y retenidas) llega en otra
-    entrega de la 1.15.0.
+- **Lo del artista, en la app (V-0037).**
+  - **«Envíos»** en el perfil: desde dónde despacha, quién lleva la obra, cuánto cobra en su municipio, en su
+    departamento y en el resto del país (o que ahí no envía), si se puede recoger, dónde y cuándo, y en cuántos días
+    despacha.
+  - **«Pedidos por entregar»** en «Mis ventas», el más antiguo primero: a quién y a dónde, el plazo, «Marcar como
+    enviada» (transportadora, guía, seguimiento y una foto opcional), «Lista para recoger» y el código de entrega.
+  - **Medidas para el envío** al publicar o editar una obra: alto, ancho, fondo, peso y si es frágil.
+  - **«Completa tus datos para vender»** al publicar una obra o abrir una subasta sin datos de pago o envíos, con el
+    enlace a lo que falta. Dos toques seguidos publican la obra o abren la subasta una sola vez.
+  - **«Mis pagos»** muestra lo retenido hasta la entrega, lo que se suma del envío y por qué se retiene. Los avisos de
+    la entrega llevan a la venta, a la orden o a «Mis pagos».
 - **El glosario de la app** trae la tabla «Envío» y los estados «Retenida» y «Por pagar» de la liquidación, para
   que coincida con `docs/GLOSARIO.md`.
 - **Pruebas e2e:** la compra elige su entrega; la liquidación pasa por retenida, «Lista para recoger», el código de

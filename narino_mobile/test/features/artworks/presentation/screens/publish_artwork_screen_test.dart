@@ -8,7 +8,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:narino_cultura/core/network/faltan_datos_para_vender.dart';
 import 'package:narino_cultura/core/providers/leer_bytes_provider.dart';
+import 'package:narino_cultura/features/artworks/domain/medidas.dart';
 import 'package:narino_cultura/features/artworks/domain/artwork_model.dart';
 import 'package:narino_cultura/features/artworks/domain/artwork_state.dart';
 import 'package:narino_cultura/features/artworks/presentation/providers/artwork_provider.dart';
@@ -33,6 +35,9 @@ ArtworkModel _obra({
   double? precio = 5000,
   List<String> imagenes = const [],
   String? tecnica = 'Tamo',
+  double? altoCm,
+  double? pesoKg,
+  bool esFragil = false,
 }) =>
     ArtworkModel(
       id: '7',
@@ -50,6 +55,9 @@ ArtworkModel _obra({
       viewsCount: 0,
       esFavorito: false,
       creadoEn: DateTime(2025),
+      altoCm: altoCm,
+      pesoKg: pesoKg,
+      esFragil: esFragil,
     );
 
 void main() {
@@ -101,11 +109,13 @@ void main() {
     List<int> firmaPortada = firmaPng,
     int largoPortada = 64,
     Future<Uint8List> Function(XFile foto)? leerBytes,
+    Object? lanzarAlPublicar,
   }) async {
     notifier = CovbArtworkNotifier(const ArtworkState())
       ..resultado = resultado
       ..errorAlGuardar = errorAlGuardar
       ..borrarOk = borrarOk
+      ..lanzarAlPublicar = lanzarAlPublicar
       ..puerta = puertaNotifier;
     repo = CovbArtworkRepo(
       categorias: categorias
@@ -594,6 +604,113 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('No se pudo eliminar la obra.'), findsOneWidget);
       expect(find.text('Editar obra'), findsOneWidget);
+    });
+  });
+
+  // V-0037: medidas para el envío, lo que falta para vender y los dos toques seguidos
+  group('logística', () {
+    Future<void> llenarObligatorio(WidgetTester tester) async {
+      await elegirImagen(tester);
+      await tester.enterText(campo('Título'), 'Mi obra');
+      await tester.enterText(campo('Precio en pesos'), '2500');
+      await tester.tap(find.text('Pintura'));
+      await tester.pump();
+    }
+
+    Map<String, String> enviados() => {for (final f in notifier.ultimoForm!.fields) f.key: f.value};
+
+    testWidgets('publica con las medidas, con coma o punto, y si es frágil', (tester) async {
+      await abrir(tester, resultado: _obra());
+      await llenarObligatorio(tester);
+      await tester.enterText(campo('Alto (cm)'), '60,5');
+      await tester.enterText(campo('Ancho (cm)'), '40');
+      await tester.enterText(campo('Peso (kg)'), '2.35');
+      await tester.tap(find.text('Es frágil (vidrio, cerámica, piezas que se quiebran)'));
+      await tester.pump();
+      await enviar(tester, 'Publicar obra');
+      expect(notifier.llamadas, ['publish']);
+      final campos = enviados();
+      expect(campos['height_cm'], '60.5');
+      expect(campos['width_cm'], '40');
+      expect(campos['depth_cm'], '', reason: 'vacía: el backend la deja en null');
+      expect(campos['weight_kg'], '2.35');
+      expect(campos['is_fragile'], 'true');
+    });
+
+    testWidgets('sin medidas las manda vacías y no frágil', (tester) async {
+      await abrir(tester, resultado: _obra());
+      await llenarObligatorio(tester);
+      await enviar(tester, 'Publicar obra');
+      final campos = enviados();
+      expect([campos['height_cm'], campos['width_cm'], campos['depth_cm'], campos['weight_kg']], ['', '', '', '']);
+      expect(campos['is_fragile'], 'false');
+    });
+
+    testWidgets('una medida mal escrita o en cero no publica y dice por qué', (tester) async {
+      await abrir(tester, resultado: _obra());
+      await llenarObligatorio(tester);
+      await tester.enterText(campo('Alto (cm)'), '60,55');
+      await tester.enterText(campo('Ancho (cm)'), '0');
+      await tester.enterText(campo('Peso (kg)'), '2,345');
+      await enviar(tester, 'Publicar obra');
+      expect(find.text(mensajeCentimetros), findsOneWidget);
+      expect(find.text(mensajeMayorQueCero), findsOneWidget);
+      expect(find.text(mensajeKilos), findsOneWidget);
+      expect(notifier.llamadas, isEmpty);
+    });
+
+    testWidgets('al editar precarga las medidas y si es frágil', (tester) async {
+      await abrir(tester, editar: '7', obra: _obra(altoCm: 60, pesoKg: 2.35, esFragil: true), resultado: _obra());
+      expect(find.widgetWithText(TextFormField, '60'), findsOneWidget);
+      expect(find.widgetWithText(TextFormField, '2,35'), findsOneWidget);
+      expect(tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value, isTrue);
+      await tester.tap(find.byType(CheckboxListTile));
+      await tester.pump();
+      await enviar(tester, 'Guardar cambios');
+      expect(enviados()['is_fragile'], 'false');
+      expect(enviados()['height_cm'], '60');
+    });
+
+    testWidgets('en una obra vendida las medidas no se editan', (tester) async {
+      await abrir(tester, editar: '7', obra: _obra(estado: 'vendida'));
+      expect(tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).onChanged, isNull);
+      expect(tester.widget<TextFormField>(campo('Alto (cm)')).enabled, isFalse);
+    });
+
+    testWidgets('sin datos para vender muestra qué falta junto al botón y lleva a completarlo', (tester) async {
+      await abrir(tester,
+          lanzarAlPublicar: const FaltanDatosParaVender(
+              'Para vender, primero configura tus envíos en tu perfil.', ['shipping']));
+      await llenarObligatorio(tester);
+      await enviar(tester, 'Publicar obra');
+      expect(find.text('Para vender, primero configura tus envíos en tu perfil.'), findsOneWidget);
+      expect(find.byType(SnackBar), findsNothing, reason: 'no es un error del formulario');
+      expect(find.text('Publicar obra'), findsNWidgets(2), reason: 'sigue en el formulario');
+
+      // Al volver a intentar, el aviso se quita mientras se envía; si vuelve a faltar, vuelve a salir
+      final puerta = Completer<void>();
+      notifier.puerta = puerta.future;
+      await tester.tap(find.text('Publicar obra').last);
+      await tester.pump();
+      expect(find.text('Completa tus datos para vender'), findsNothing);
+      puerta.complete();
+      await tester.pumpAndSettle();
+      notifier.puerta = null;
+
+      await tester.tap(find.text('Completa tus datos para vender'));
+      await tester.pumpAndSettle();
+      expect(find.text('ruta: /profile/shipping'), findsOneWidget);
+    });
+
+    testWidgets('dos toques seguidos publican una sola vez', (tester) async {
+      final puerta = Completer<void>();
+      await abrir(tester, resultado: _obra(), puertaNotifier: puerta.future);
+      await llenarObligatorio(tester);
+      await tester.tap(find.text('Publicar obra').last);
+      await tester.tap(find.text('Publicar obra').last);
+      puerta.complete();
+      await tester.pumpAndSettle();
+      expect(notifier.llamadas, ['publish']);
     });
   });
 }

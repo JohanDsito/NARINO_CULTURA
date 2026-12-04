@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../../../core/network/api_error.dart';
+import '../../../core/network/faltan_datos_para_vender.dart';
 import '../domain/artwork_model.dart';
 import 'artwork_service.dart';
 
@@ -96,7 +97,8 @@ class ArtworkRepository {
       final data = await _service.publishArtwork(formData);
       return ArtworkModel.fromJson(data);
     } on DioException catch (e) {
-      throw _parseDioError(e);
+      // V-0037: sin datos de pago o envíos no se crea la obra; la pantalla lleva a completarlos
+      throw FaltanDatosParaVender.de(e) ?? _parseDioError(e);
     }
   }
 
