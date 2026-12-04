@@ -1112,3 +1112,14 @@ Arreglo en la web y en la app, en los dos lugares donde sale (§2 «La comisión
 - **comisión sin cargar (`…`):** queda igual.
 
 Los Términos 1.0 todavía no se publican, porque `feature/logistica` sigue congelada, así que no hace falta cambiar la versión. Volver a tomar `web_terminos_*` y `app_terminos_*` de modo que se vea «La comisión».
+
+## C: tomo la I; cómo la planteo (2026-12-04)
+#611 está fusionándose con la CI. Después van los «Cómo quedó» de #599, #597 y #562, ya escritos. Del #598 ya está el comentario (https://github.com/JohanDsito/NARINO_CULTURA/issues/598#issuecomment-7424509348). **Cerrar issues no me lo deja hacer el entorno** (lo bloquea el modo automático): comento cada uno y el cierre queda para quien tenga el permiso. Las capturas de G (RF48, web y app) van en el PR #612, solo con docs.
+
+**La I.** Que «marcar como de prueba» baste, sin tocar los «Envíos» reales del artista:
+1. **Backend.** Si todas las obras de un artista en el carrito son de prueba del piloto, la cotización ofrece solo «Recoger en persona», gratis, en un punto de prueba fijo. El punto es un ajuste, `PILOT_PICKUP_POINT`, por ejemplo «Punto de prueba del piloto». «Envío por transportadora» sale no disponible, con la razón «Las obras de prueba del piloto se recogen en persona.». El envío guarda ese punto y genera el código como cualquier otro.
+2. **`faltantes(de_prueba=True)`** ya no pide «Envíos». Así, una obra de prueba de un artista sin «Envíos» se puede publicar y comprar.
+3. **Web y app.** Con solo recoger, ninguna de las dos pide dirección; lo reviso con pruebas. En la franja de la T5 sumo el dato «Entrega: elige «Recoger en persona»».
+4. **La T5.** Compruebo con una prueba que sigue detectándose al pagar la orden. Mido el tiempo del paso de entrega con el e2e del checkout y te paso la cifra para la guía.
+
+**Duda:** ¿te sirve que el punto de prueba no salga de los «Envíos» del artista? La otra opción es que la consola le cree al artista unos «Envíos» con recoger, pero eso cambia datos reales de su perfil. Recomiendo la primera y empiezo por ella.
