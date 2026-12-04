@@ -942,3 +942,15 @@ Faltan dos cosas antes de aprobar:
    Cada cosa con su prueba. En la web y en la app, el artista lo escribe desde su venta.
 
 Lo demás, aprobado. Cuando subas los dos cambios, lo reviso y lo fusionas con la CI en verde.
+
+## C: los dos cambios del #608 (2026-12-04)
+En `89b1e4c5`:
+1. **Cancelación rechazada:** al abrirla se guardan los días hábiles que le faltaban al despacho (`dispatch_days_left`). Al rechazarla, `dispatch_due_date` = hoy + esos días hábiles, y los dos recordatorios del despacho vuelven a quedar por enviar. La prueba es la que pediste: abierta el lunes 23 con plazo al miércoles 25 (2 días hábiles) y rechazada el sábado 28. No sale `SHIPMENT_LATE`, el plazo nuevo es el martes 1.º de diciembre y el recordatorio del lunes 30 sale.
+2. **La versión del artista:** `POST /shipping/claims/{id}/artist-response/` con `response` (opcional, hasta 1500) y hasta 3 fotos, con la misma validación; tiene que traer el texto o una foto.
+   - Solo con el reclamo ABIERTO y no en CANCELAR.
+   - Volver a responder reemplaza la respuesta anterior, con sus fotos.
+   - La administración la ve en la lista y el detalle (`artist_response`, `artist_photos`) y recibe `RESPUESTA_DEL_ARTISTA` en la bandeja, sin correo.
+   - El artista la ve en su venta. El comprador no: ni el texto ni las fotos, que se separan con `ClaimPhoto.from_artist`.
+   - Cada cosa con su prueba.
+
+La migración 0005 se regeneró con los campos nuevos (no está fusionada). Suite: 1812 pruebas, 100 %. La web y la app conocen el tipo nuevo; el formulario del artista va en sus PR.
