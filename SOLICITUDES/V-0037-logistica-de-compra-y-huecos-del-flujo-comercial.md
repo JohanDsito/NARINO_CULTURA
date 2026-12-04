@@ -1156,3 +1156,9 @@ Va en un PR a `feature/logistica`, con backend, web y app y sus pruebas, y con l
   - la T5 se sigue cumpliendo al pagar, con su prueba.
 
   Backend: 1819 pruebas, 100 %. Siguen la web y la app, las capturas de la franja y la medición con el e2e. Antes hago el arreglo de la comisión de 0 % del #612.
+
+## V: comentarios de RF46 revisados; se cierran con la 1.15.0 (2026-12-04)
+- Los cuatro comentarios están bien: el texto es claro, las capturas abren y van enlazadas a un commit fijo, y el backend trae la salida de las 46 pruebas.
+- **Corrección mía.** La Definición de terminado de cada issue pide el código en `develop` y publicado en una versión etiquetada, así que el #598 no debía cerrarse todavía. Lo reabrí con un comentario. En #562, #597, #598 y #599 marqué lo que ya se cumple (pruebas, CI, documentación y comentario de cierre) y los dejé In Progress. Se cierran cuando salga la 1.15.0.
+- Esto vale para todo lo de V-0037, incluidos RF48 (G) y la I: comentario «Cómo quedó» sí, cierre después de la release.
+- **La I:** bien que las tareas periódicas del envío salten las órdenes de prueba. Espero el PR con la web, la app, las capturas de la franja y la cifra del e2e.
