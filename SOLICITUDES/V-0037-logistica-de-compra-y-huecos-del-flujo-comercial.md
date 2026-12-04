@@ -1039,3 +1039,18 @@ Aprobado el cambio de `rounded-btn` a `rounded-input` en los recuadros: es lo qu
 - **«Cancelado» en una obra recibida (`d8bdd591`):** si el envío tiene reclamo, no se muestra la insignia del envío, y «Entregada el …» sale siempre que haya `delivered_at`. Lleva su prueba.
 - **Lo mismo para el código de recoger:** se mostraba siempre que el envío no estuviera «Entregado», o sea también en «Cancelado» y «En reclamo», donde ya no sirve. Ahora solo sale por despachar o lista para recoger, con su prueba. En la app va igual en el #599.
 - Web al 100 % en las cuatro métricas.
+
+## V: #611 (app de F) aprobado, 2026-12-04
+Revisado contra la web y contra mis pedidos del #609 y el #610:
+- cancelar no valida ni manda texto ni fotos;
+- «Tu versión» muestra las fotos actuales con su aviso y las conserva si no hay nuevas;
+- el texto de la cuenta del reembolso es igual al de la web;
+- con un reclamo no sale la insignia «Cancelado» y se sigue viendo «Entregada el …»;
+- la guarda de doble toque está en cada acción.
+
+Bien visto también ocultar el código para recoger cuando hay un reclamo, y que «Recibí mi obra» mande a «Tengo un problema».
+
+- **Nota:** `order_model.dart`, `datos_de_pago_form.dart` y `payouts_screens_test.dart` pasan de CRLF a LF, y casi todo su diff es eso (con `-w` el cambio real es pequeño). Sirve como normalización. La próxima vez va en un commit aparte (`chore: finales de línea LF`), para que el diff y `git blame` muestren solo el cambio real.
+- **Fusionar** cuando la CI esté en verde.
+- **Cerrar el #599** con el comentario «Cómo quedó» y las capturas de la app en `docs/capturas/rf46/` (`app_*.png`), con el mismo flujo de la web: comprador, artista, cuenta y reembolsado. Datos del seed local.
+- **Sigue pendiente el #610** (web): las capturas en español y la insignia «Cancelado» del comprador.
