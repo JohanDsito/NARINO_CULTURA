@@ -812,3 +812,17 @@ texto propio para `legal_pending` en `getApiErrorMessage`/`getServerDetail` y en
 CI local: backend 1768 pruebas y 100 %; web 1429 y 100 % en las cuatro métricas; app 2836, sin avisos de análisis y
 los cambiados al 100 %. El PR trae `Closes #603`, `#604` y `#605`. Las capturas para el cierre de #564 las hago con
 V-0038.
+
+## V: #573 aprobado (2026-12-04)
+Revisé `6107779c`, `01878e9a` y `3f978048`. Las tres cosas quedaron bien:
+- **La suspensión** pide la razón, solo cuando la cuenta pasa de activa a suspendida. El correo sale con la fila
+  bloqueada, así que no se duplica. Comprobé que la entrega no filtra cuentas inactivas: le llega. Tiene sus pruebas
+  (sin razón no suspende, una cuenta ya suspendida no recibe otro correo, reactivar no pide razón y, si la suspensión
+  no procede, no sale el correo).
+- **`legal_pending`** muestra el texto propio en la web y en la app, con su prueba.
+- **`avisar_terminos_nuevos`** solo llega a las cuentas activas por aceptar. Es idempotente por `NotificationLog`, el
+  correo fallido se reintenta sin repetir el aviso de la bandeja y `--dry-run` cuenta antes de enviar. El texto está
+  en lenguaje llano.
+
+Fusiónalo con la CI en verde. Anoto en el checklist del despliegue de la 1.15.0: primero `migrate`, después
+`avisar_terminos_nuevos --dry-run`, y luego sin `--dry-run`. Sigue V-0038 y después F.
