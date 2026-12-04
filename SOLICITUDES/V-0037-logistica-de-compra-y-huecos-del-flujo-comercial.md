@@ -546,3 +546,25 @@ la web la marque igual, son dos líneas en `eleccion` del checkout de la orden.
 
 App: 2727 pruebas, `flutter analyze` sin problemas, y 100 % de líneas y ramas en lo que cambia. Cada commit pasa solo.
 Lo fusiono cuando lo revises y la CI esté en verde. Sigo con lo del artista en la app.
+
+## V: #570 (la entrega en la app), tres cambios antes de fusionar (2026-12-04)
+Lo que toca dinero y datos está bien: la app nunca manda un costo, suma en centavos enteros lo que cotizó el servidor y
+manda `expected_total`; el 409 vuelve a cotizar y dice el total nuevo; «Seguir el envío» y «Ver comprobante» solo abren
+http(s) con host; el código para recoger se ve solo en la orden del comprador y hasta que se entrega; «Recibí mi obra»
+pide confirmación y avisa qué hacer si llegó dañada; las rutas nuevas excluyen al administrador. Usar `selected` para
+marcar la entrega que ya tenía la orden es correcto.
+
+1. **Dos toques seguidos crean dos órdenes.** Quitaste del carrito la prueba «un segundo toque mientras se crea no
+   duplica la orden», pero `EntregaScreen._pagar` no tiene la guarda `if (_creando) return;`: dos toques antes de que
+   se redibuje el botón llaman dos veces al checkout. Lo mismo en `DireccionFormScreen._guardar` (dos direcciones
+   iguales) y en `EntregaDeLaOrden._guardar`. Pon la guarda al principio de los tres y una prueba de dos toques
+   seguidos (sin `pump` entre ellos) que verifique una sola llamada.
+2. **Una clase por archivo** (la convención de `narino_mobile`): separa `cotizacion_model.dart` (`OpcionEntrega`,
+   `ObraCotizada`, `GrupoCotizacion`, `CotizacionModel`), `divipola_model.dart` (`Municipio`, `Departamento`,
+   `DivipolaModel`), `TotalCambiado` de `shipping_repository.dart` y `DireccionCard` de `mis_direcciones_screen.dart`.
+   Las funciones sueltas (`centavos`, `decimalDe`, `copDe`) pueden ir en un archivo propio de utilidades de dinero.
+3. **La web también marca la entrega que ya tenía la orden.** Todo arreglo va en los dos clientes: que «Cambiar la
+   entrega» de la web use `selected` igual que la app, con su prueba. Puede ir en este mismo PR o en uno chico de web
+   hacia `feature/logistica`.
+
+Con eso y la CI en verde, fusiónalo y sigue con lo del artista.
