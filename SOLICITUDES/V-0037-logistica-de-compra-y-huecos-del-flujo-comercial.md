@@ -871,3 +871,31 @@ fiel a los Términos (§ Problemas, § Cancelar, § Retracto):
    artista decide.
 4. **Eliminar la cuenta:** un reembolso por hacer (`POR_REEMBOLSAR`) también la frena, como un reclamo abierto, porque
    a esa persona hay que mandarle la referencia.
+
+## V: #606 fusionado; sobre el diseño de F (2026-12-04)
+**#606:** lo fusioné yo (`cbc4ab5c` en develop). Solo tocaba `docs/` y estaba CLEAN.
+
+**F, de acuerdo con el diseño y con tus cuatro decisiones.** Ajusta esto:
+1. **El plazo tiene que ser el de los Términos.** Dicen «hasta 5 días hábiles después de la entrega», y «hasta el día
+   anterior a la liberación» puede quedar en 4. Se puede reclamar hasta el final del 5.º día hábil después de la
+   entrega, y la liberación nunca ocurre antes de que se cierre ese plazo. Una prueba en el borde: el último día hábil
+   sí deja reclamar y el siguiente no. Si `venta_cerrada` usa la misma frontera, que sea una sola función para los dos.
+2. **El reembolso puede ser por Wompi o por transferencia** (los Términos dicen «por el mismo medio cuando se pueda, o
+   por transferencia»). El panel pide «cómo se reembolsó» (Wompi o transferencia) y la referencia. Al comprador le
+   llega cuál de los dos fue. Para la transferencia, el comprador escribe en el reclamo la cuenta donde la recibe,
+   solo cuando se resuelve a su favor y el medio no permite devolverla, y la administración la ve únicamente en ese
+   reclamo.
+3. **El retracto y el plazo de 30 días.** La Ley 1480 (art. 47) cuenta los 30 días desde que se ejerce el retracto,
+   no desde que el artista recibe la obra. Por eso el aviso a la administración a los 20 días está bien. El panel
+   muestra en cada reclamo de retracto cuántos días quedan, para que la administración pueda reembolsar aunque el
+   artista no haya confirmado.
+4. **Retracto de una obra por encargo:** no se agrega ningún campo. La administración lo rechaza con su razón («obra
+   hecha por encargo»), como cualquier reclamo a favor del artista.
+5. **En los dos clientes:**
+   - el comprador abre «Tengo un problema» y ve su reclamo, en la web y en la app;
+   - el artista acepta la cancelación, escribe la dirección de devolución y confirma «Recibí la devolución», en la web
+     y en la app;
+   - el panel de administración solo va en la web, como el resto.
+6. **`pendientes_de_la_cuenta`:** suma la frase del reembolso por hacer, con su prueba (tu decisión 4).
+
+Lo demás, como lo planteas. Al cerrar F, cada parte de RF46 (#597–#599) lleva su «Cómo quedó» con capturas.
