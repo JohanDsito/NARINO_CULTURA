@@ -6,13 +6,17 @@ import { describe, expect, it } from 'vitest'
 
 import { NOTIFICATION_TYPES, notificationType } from '@/constants/notifications'
 
-// Los tipos que el backend guarda en la bandeja: las llaves de BUILDERS en services/notification_inbox.py
+// Los tipos que el backend guarda en la bandeja: las llaves de BUILDERS y los TIPOS_SIN_BUILDER (los que crea una
+// migración) en services/notification_inbox.py
 const inbox = readFileSync(resolve(__dirname, '../../../../Backend/narinocultura_backend/services/notification_inbox.py'), 'utf-8')
-const tiposDelBackend = [...inbox.slice(inbox.indexOf('BUILDERS = {')).matchAll(/^ {4}"([A-Z_]+)":/gm)].map(([, tipo]) => tipo)
+const tiposDelBackend = [
+  ...inbox.slice(inbox.indexOf('BUILDERS = {'), inbox.indexOf('def build_inbox_items')).matchAll(/^ {4}"([A-Z_]+)"[:,]/gm),
+].map(([, tipo]) => tipo)
 
 describe('notificationType', () => {
   it('cubre exactamente los tipos de la bandeja del backend (ARTWORK_SOLD solo va por correo)', () => {
     expect(tiposDelBackend).toContain('PAYOUT_PAID')
+    expect(tiposDelBackend).toContain('CONTACTO_PUBLICO')
     expect(Object.keys(NOTIFICATION_TYPES).sort()).toEqual(tiposDelBackend.sort())
     expect(notificationType('ARTWORK_SOLD').label).toBe('Aviso')
   })

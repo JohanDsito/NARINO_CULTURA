@@ -35,6 +35,7 @@ void main() {
     WidgetTester tester,
     AuctionModel auction, {
     String? userId,
+    String? rol,
     double height = 2400,
     bool oscuro = false,
   }) async {
@@ -47,6 +48,7 @@ void main() {
       overrides: [
         auctionsRepositoryProvider.overrideWithValue(repo),
         currentUserIdProvider.overrideWith((ref) async => userId),
+        if (rol != null) currentUserRoleProvider.overrideWith((ref) async => rol),
       ],
     );
   }
@@ -355,6 +357,13 @@ void main() {
   });
 
   group('pujar', () {
+    testWidgets('V-0035: el administrador modera la subasta en vivo y no puja', (tester) async {
+      await abrir(tester, aucModel(actual: 400000), rol: 'admin');
+      // Ve la subasta en vivo, pero sin la barra para pujar (quien sí puja la tiene: ver las pruebas siguientes)
+      expect(find.text('Pujar'), findsNothing);
+      expect(find.byType(TextField), findsNothing);
+    });
+
     testWidgets('con monto menor o igual al actual avisa y no llama al API',
         (tester) async {
       await abrir(tester, aucModel(actual: 400000));

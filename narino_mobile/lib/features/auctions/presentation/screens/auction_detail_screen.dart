@@ -300,7 +300,9 @@ class _AuctionDetailScreenState extends ConsumerState<AuctionDetailScreen> {
     final soyVendedor = myId != null && a.artistaId == myId;
     final voyGanando = myId != null && a.pujadorLiderId == myId;
     final gane = myId != null && a.ganadorId == myId;
-    final puedePujar = fase == FaseSubasta.enVivo && !soyVendedor;
+    // V-0035: el administrador modera la subasta, no puja
+    final esAdmin = ref.watch(isAdminProvider).valueOrNull == true;
+    final puedePujar = fase == FaseSubasta.enVivo && !soyVendedor && !esAdmin;
 
     return Scaffold(
       body: RefreshIndicator(

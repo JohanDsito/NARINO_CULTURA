@@ -18,8 +18,9 @@ class SeguirButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final nc = context.nc;
-    final logueado = ref.watch(currentUserRoleProvider).valueOrNull != null;
-    if (!logueado) return const SizedBox.shrink();
+    final rol = ref.watch(currentUserRoleProvider).valueOrNull;
+    // V-0035: sin sesión no hay a quién seguir; el administrador modera y no sigue a nadie
+    if (rol == null || rol == 'admin') return const SizedBox.shrink();
     // Lo que trae el músico del servidor, con lo que la persona cambió en esta sesión encima (V-0032)
     final sigue = ref.watch(seguidosProvider).sigue(musician);
 

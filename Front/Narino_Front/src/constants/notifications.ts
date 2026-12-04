@@ -15,6 +15,7 @@ import {
   ImageOff,
   ImagePlus,
   PenLine,
+  ShieldCheck,
   ShoppingBag,
   TrendingDown,
   type LucideIcon,
@@ -52,6 +53,8 @@ export const NOTIFICATION_TYPES = {
   EVENT_REMINDER: { label: 'Recordatorio de evento', icon: CalendarClock },
   EVENT_PUBLISHED: { label: 'Evento publicado', icon: CalendarPlus },
   PROFILE_REMINDER: { label: 'Recordatorio de perfil', icon: PenLine },
+  // V-0035: el contacto del perfil ahora se publica solo con el interruptor
+  CONTACTO_PUBLICO: { label: 'Contacto público', icon: ShieldCheck },
 } as const satisfies Record<string, NotificationTypeInfo>
 
 export type NotificationType = keyof typeof NOTIFICATION_TYPES

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../../core/providers/user_role_provider.dart';
 import '../../../../../core/theme/nc_theme.dart';
 import '../../../../../shared/widgets/design/design.dart';
 import '../../../../marketplace/presentation/providers/favorites_provider.dart';
@@ -13,6 +14,8 @@ class ArtworkFavoriteButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // V-0035: el administrador no guarda favoritos
+    if (ref.watch(isAdminProvider).valueOrNull == true) return const SizedBox.shrink();
     final nc = context.nc;
     final isFav = ref.watch(favoritesProvider).isFavorite(artwork.id);
     void toggle() => ref

@@ -66,7 +66,8 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
     final state = ref.watch(myProfileProvider);
     final favs = ref.watch(favoritesProvider).favorites.length;
     final role = ref.watch(currentUserRoleProvider).valueOrNull;
-    final esArtista = role == 'artista' || role == 'admin';
+    // V-0035: obras, estadísticas y ventas son del artista; el administrador no vende
+    final esArtista = role == 'artista';
     final profile = state.profile;
     final top = MediaQuery.paddingOf(context).top + NcGlassHeader.contentHeight;
 
@@ -77,7 +78,9 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
       );
     }
 
-    final links = profile?.redesSociales.entries
+    // V-0035: lo de la cuenta, que la persona siempre ve aunque no lo haya publicado
+    final cuenta = profile?.cuenta;
+    final links = cuenta?.enlaces.entries
             .where((e) => e.value.trim().isNotEmpty)
             .toList() ??
         const <MapEntry<String, String>>[];
@@ -107,13 +110,22 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                     'para tener acceso completo.',
               ),
             ],
-            if (links.isNotEmpty) ProfileWebLinksSection(links: links),
+            if (cuenta != null &&
+                (links.isNotEmpty ||
+                    cuenta.correo.isNotEmpty ||
+                    cuenta.telefono.isNotEmpty))
+              ProfileWebLinksSection(
+                links: links,
+                correo: cuenta.correo,
+                telefono: cuenta.telefono,
+              ),
             if (esArtista)
               ProfileContentSection(
                 profile: profile,
                 esMusico: esDisciplinaMusical(profile?.disciplina),
               ),
-            ProfileActivitySection(favoritos: favs),
+            // V-0035: el administrador no compra, no guarda favoritos ni sigue a nadie
+            if (role != 'admin') ProfileActivitySection(favoritos: favs),
             const ProfileSettingsSection(),
             ProfileLogoutFooter(onLogout: _logout),
           ],

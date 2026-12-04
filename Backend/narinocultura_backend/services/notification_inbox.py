@@ -411,6 +411,12 @@ BUILDERS = {
     "PAYOUT_PAID": _payout_paid,
 }
 
+# Tipos que llegan a la bandeja sin un builder: los crea una migración, una sola vez. Las bandejas de la web y de la
+# app también los conocen (V-0035: el aviso de que el contacto ahora se publica solo con el interruptor)
+TIPOS_SIN_BUILDER = (
+    "CONTACTO_PUBLICO",
+)
+
 
 def build_inbox_items(notification_type: str, payload: dict) -> list[InboxItem]:
     builder = BUILDERS.get(notification_type)

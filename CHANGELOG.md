@@ -5,6 +5,59 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+## [1.14.0] — 2026-12-03
+
+Cada rol ve lo suyo, y cada dato se pide una vez y aparece solo donde debe. Lo deja así la auditoría de V-0035, página
+por página y rol por rol, en la web y en la app (`docs/auditoria/v0035.md`):
+- el administrador modera y no vende ni compra;
+- las rutas de la app revisan el rol, como las de la web;
+- el teléfono y los enlaces se escriben una sola vez, en la cuenta, y se publican solo si la persona lo autoriza.
+
+**Es versión menor** porque cambia el contrato de la API: los perfiles de artista y de músico devuelven `contact` en
+lugar del teléfono, los correos y los enlaces de antes.
+
+**Tiene una migración de datos** (`users.0009`) que pasa el contacto de los perfiles a la cuenta sin perder nada, y
+avisa en la bandeja a quien lo tenía público. Las columnas viejas se conservan en esta versión.
+
+### Cambia
+
+- **Las rutas de la app ahora revisan el rol (V-0035).** Quien llega por un enlace o un aviso a una pantalla que su rol no tiene (publicar una obra, el carrito del administrador, los pagos de artista del gestor…) vuelve al inicio con «Esa página no está disponible para tu cuenta.», igual que en la web. Sigue la matriz de roles de V-0035.
+- **El perfil de músico en la app muestra sus plataformas y su contacto, como la web (V-0035).** Spotify, SoundCloud y Apple Music, y el teléfono y los enlaces que el músico publicó. Antes la app no mostraba nada de eso. De paso, seguir o dejar de seguir a un músico ya no le borra esos datos en pantalla.
+- **El teléfono y los enlaces se escriben una sola vez, y se publican solo si la persona lo autoriza (V-0035).**
+  - **Dónde se escriben:**
+    - El teléfono y los enlaces (sitio web, Instagram, Facebook, TikTok y YouTube) se escriben solo en «Contacto y
+      redes» de la cuenta, en la web y en la app.
+    - Antes, un artista los veía pedidos dos o tres veces: en la cuenta, en el perfil artístico y en el perfil
+      musical.
+    - El perfil musical conserva solo las plataformas de música: Spotify, SoundCloud y Apple Music.
+  - **Dónde se ven:**
+    - El perfil de artista, el de músico y el organizador de un evento los muestran solo con «Mostrar mi contacto y
+      mis enlaces en público» encendido. Ese interruptor viene apagado.
+    - «Mi perfil» siempre muestra los propios: el correo, el teléfono y los enlaces.
+  - **Ya no se publica ningún correo.** Desaparecen el correo de contacto del artista y el correo de contacto y de
+    reservas del músico.
+  - **Lo que ya había:**
+    - Una migración pasa a la cuenta lo que estaba en los perfiles, sin perder nada.
+    - Quien tenía teléfono, enlaces o un correo visibles en su perfil recibe un aviso en la bandeja para decidir si
+      lo publica.
+  - **Cambio de contrato de la API:**
+    - Los perfiles de artista y de músico ya no devuelven `contact_phone`, `contact_email`, `booking_email`, `phone`,
+      los enlaces (`website_url`, `instagram_url`, `facebook_url`, `tiktok_url`, `youtube_url`) ni los `*_handle`.
+    - En su lugar traen `contact`, que viene en `null` si la persona no publicó nada.
+    - Un cliente viejo que todavía mande esos campos recibe 200, y los campos se ignoran.
+- **El administrador modera y no usa la tienda (V-0035).**
+  - **Lo que ya no ve:** ni el carrito, ni los favoritos, ni «Mis compras», «Agregar al carrito», «Pujar» o «Seguir», en la web y en la app. Sigue moderando: obras, subastas, eventos, pagos a artistas y el detalle de cualquier orden para dar soporte.
+  - **El back lo respalda:** el carrito, los favoritos, el checkout, «Mis compras», rechazar una oferta, iniciar un pago, pujar y seguir le responden 403 con «El administrador modera la plataforma: no compra, no puja, no sigue ni guarda favoritos.»
+  - **Por la URL:** en la web, quien entra a una página que su rol no tiene recibe «Esa página no está disponible para tu cuenta.» y vuelve al inicio. Antes lo llevaba al inicio sin decirle nada.
+
+### Correcciones
+
+- **El apellido, con la misma regla en la web, la app y el back (V-0035).** Todos los roles tienen nombre y apellido, como pide el registro. Al guardar el perfil sin apellido, el aviso sale en ese campo con «Escribe tu apellido para guardar los cambios», y el back también lo rechaza.
+  - **Antes:** la web decía solo «Requerido», la app no lo validaba y al artista ni siquiera le mostraba el apellido.
+- **El único administrador ya no puede eliminar su cuenta (V-0035).** «Eliminar cuenta» responde 409 con «Eres el único administrador: crea otro antes de eliminar tu cuenta.», en la web y en la app, para que la plataforma no se quede sin quien modere. Quitarle el rol o suspenderlo desde el panel ya estaba impedido (#210).
+- **El administrador ya no aparece como vendedor (V-0035).** En la app ya no ve «Publicar obra» ni «Abrir subasta», y en «Mi perfil» desaparecen las obras, las ventas y las estadísticas de artista. Modera igual que antes (aprobar, rechazar, editar y eliminar lo ajeno) y sigue creando eventos.
+  - **El back lo respalda:** si quien no es artista intenta crear una subasta, abrir «Mis pagos», ver o cambiar los datos de pago o crear un perfil musical, recibe 403. Antes, crear la subasta daba un 400, los datos de pago un 404, «Mis pagos» respondía vacío y cualquier cuenta podía crear un perfil musical.
+
 ## [1.13.1] — 2026-12-03
 
 Encontrar a alguien en los directorios es más fácil. Artistas y Músicos traen filtros: disciplina, ciudad, oficio y

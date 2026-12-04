@@ -4,12 +4,11 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/theme/nc_theme.dart';
 
-/// Contacto público del artista (RF42): el correo abre el correo del teléfono (`mailto:`) y el teléfono, la llamada
-/// (`tel:`, solo con dígitos y +).
+/// Teléfono público del artista (RF44): abre la llamada (`tel:`, solo con dígitos y +). Es el de su cuenta y solo
+/// aparece si lo publicó (V-0035); nunca un correo.
 class ArtistContacto extends StatelessWidget {
-  const ArtistContacto({super.key, required this.correo, required this.telefono});
+  const ArtistContacto({super.key, required this.telefono});
 
-  final String correo;
   final String telefono;
 
   Future<void> _abrir(BuildContext context, Uri uri, String error) async {
@@ -29,14 +28,6 @@ class ArtistContacto extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('Contacto', style: AppTypography.displaySemiBold(color: nc.textPrimary)),
-        if (correo.isNotEmpty)
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.mail_outline_rounded, color: nc.azul),
-            title: Text(correo),
-            onTap: () => _abrir(context, Uri(scheme: 'mailto', path: correo),
-                'No se pudo abrir el correo.'),
-          ),
         if (digitos.isNotEmpty)
           ListTile(
             contentPadding: EdgeInsets.zero,

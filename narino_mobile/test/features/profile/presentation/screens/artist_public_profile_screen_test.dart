@@ -33,7 +33,6 @@ ProfileModel _perfil({
   int disponibles = 2,
   String tipo = 'INDIVIDUAL',
   bool respaldado = false,
-  String correo = '',
   String telefono = '',
   List<String> servicios = const [],
   List<ColaboradorTaller> colaboradores = const [],
@@ -54,7 +53,6 @@ ProfileModel _perfil({
       ciudad: ciudad,
       tipoPerfil: tipo,
       respaldado: respaldado,
-      correoContacto: correo,
       telefonoContacto: telefono,
       servicios: servicios,
       colaboradores: colaboradores,
@@ -267,6 +265,14 @@ void main() {
       expect(find.text('Editar perfil'), findsNothing);
     });
 
+    testWidgets('V-0035: el administrador no sigue a nadie: sin botón y sin pedir su lista de seguidos',
+        (tester) async {
+      await abrir(tester, rol: 'admin');
+
+      expect(find.text('Seguir'), findsNothing);
+      verifyNever(() => repo.getMyFollowing());
+    });
+
     testWidgets('con sesión toca seguir: llama al servidor y suma un seguidor',
         (tester) async {
       when(() => repo.followArtist(any())).thenAnswer((_) async => _perfil());
@@ -368,7 +374,6 @@ void main() {
     final taller = _perfil(
       tipo: 'TALLER',
       respaldado: true,
-      correo: 'taller@narino.co',
       telefono: '+57 (300) 123-4567',
       servicios: const ['Barniz de Pasto', 'Talla'],
       colaboradores: const [
@@ -377,14 +382,13 @@ void main() {
       ],
     );
 
-    testWidgets('un taller respaldado muestra sus insignias, oficios y contacto', (tester) async {
+    testWidgets('un taller respaldado muestra sus insignias, oficios y el teléfono publicado, sin correo (V-0035)',
+        (tester) async {
       await abrir(tester, perfil: taller);
       expect(find.text('Taller o agrupación'), findsOneWidget);
       expect(find.text('Respaldo de Corpocarnaval'), findsOneWidget);
       expect(find.text('Barniz de Pasto'), findsOneWidget);
-
-      await verYTocar(tester, find.text('taller@narino.co'));
-      expect(lanzados.last.arguments['url'], 'mailto:taller@narino.co');
+      expect(find.byIcon(Icons.mail_outline_rounded), findsNothing);
 
       await verYTocar(tester, find.text('+57 (300) 123-4567'));
       // Solo dígitos y +
@@ -402,12 +406,10 @@ void main() {
       expect(find.text('RUTA /artistas/rosa-tejidos'), findsOneWidget);
     });
 
-    testWidgets('si no se pueden abrir el correo o la llamada, lo dice', (tester) async {
+    testWidgets('si no se puede abrir la llamada, lo dice', (tester) async {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
           const MethodChannel('plugins.flutter.io/url_launcher'), (call) async => false);
       await abrir(tester, perfil: taller);
-      await verYTocar(tester, find.text('taller@narino.co'));
-      expect(find.text('No se pudo abrir el correo.'), findsOneWidget);
       await verYTocar(tester, find.text('+57 (300) 123-4567'));
       expect(find.text('No se pudo abrir la llamada.'), findsOneWidget);
     });
@@ -418,7 +420,7 @@ void main() {
       expect(find.byIcon(Icons.mail_outline_rounded), findsNothing);
       expect(find.text('3001234567'), findsOneWidget);
 
-      await abrir(tester, perfil: _perfil(correo: 'ana@narino.co', telefono: 'sin número'));
+      await abrir(tester, perfil: _perfil(telefono: 'sin número'));
       await tester.scrollUntilVisible(find.text('Contacto'), 200, scrollable: find.byType(Scrollable).first);
       expect(find.text('sin número'), findsNothing);
     });

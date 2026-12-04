@@ -76,7 +76,8 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
     final nc = context.nc;
     final state = ref.watch(artworkProvider);
     final role = ref.watch(currentUserRoleProvider).valueOrNull;
-    final canPublish = role == 'artista' || role == 'admin';
+    // V-0035: publica obras quien vende; el administrador modera, no vende
+    final canPublish = role == 'artista';
     final top = MediaQuery.paddingOf(context).top + NcGlassHeader.contentHeight;
 
     return Scaffold(

@@ -155,7 +155,7 @@ void main() {
       expect(find.byTooltip('Abrir subasta'), findsNothing);
     });
 
-    for (final rol in ['artista', 'admin']) {
+    for (final rol in ['artista']) {
       testWidgets('$rol puede abrir una subasta desde el estado vacío',
           (tester) async {
         stubList(<AuctionModel>[]);
@@ -171,7 +171,18 @@ void main() {
       });
     }
 
-    testWidgets('el botón "+" del encabezado solo lo ve artista/admin',
+    testWidgets(
+        'V-0035: el administrador modera, no vende: sin «Abrir subasta» ni en '
+        'el encabezado ni en el estado vacío', (tester) async {
+      stubList(<AuctionModel>[]);
+      await aucPumpApp(tester, const AuctionsScreen(),
+          overrides: overrides(role: 'admin'));
+
+      expect(find.text('Abrir una subasta'), findsNothing);
+      expect(find.byTooltip('Abrir subasta'), findsNothing);
+    });
+
+    testWidgets('el botón "+" del encabezado solo lo ve el artista',
         (tester) async {
       stubList([aucModel()]);
       await aucPumpApp(tester, const AuctionsScreen(),

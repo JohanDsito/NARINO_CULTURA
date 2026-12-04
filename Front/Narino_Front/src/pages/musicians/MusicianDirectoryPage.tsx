@@ -197,7 +197,7 @@ export default function MusicianDirectoryPage() {
                     {musician.spotify_url && (
                       <FaSpotify size={16} className="text-text-muted hover:text-selva transition-colors" />
                     )}
-                    {musician.youtube_url && (
+                    {musician.contact?.youtube_url && (
                       <FaYoutube size={16} className="text-text-muted hover:text-tierra transition-colors" />
                     )}
                   </div>

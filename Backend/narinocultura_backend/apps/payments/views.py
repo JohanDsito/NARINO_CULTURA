@@ -5,7 +5,7 @@ from decimal import Decimal
 from django.db.models import Q, Sum
 from rest_framework import generics, status
 from rest_framework.exceptions import ValidationError
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -20,12 +20,14 @@ from apps.payments.serializers import (
 )
 from services.payment_service import PaymentService
 from services.payout_service import PayoutService
-from utils.permissions import IsAdmin
+from utils.permissions import IsAdmin, IsArtist, NotAdmin
 
 logger = logging.getLogger("apps.payments")
 
 
 class InitiatePaymentAPIView(APIView):
+    permission_classes = [NotAdmin]
+
     def post(self, request):
         serializer = PaymentInitiateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -106,9 +108,10 @@ def _payouts():
 
 
 class MyPayoutsAPIView(APIView):
-    """«Mis pagos» del artista (#480): sus liquidaciones, con lo que falta por pagarle y lo ya pagado."""
+    """«Mis pagos» del artista (#480): sus liquidaciones, con lo que falta por pagarle y lo ya pagado. Solo para el rol
+    artista (V-0035): los demás no venden."""
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsArtist]
 
     def get(self, request):
         payouts = _payouts().filter(artist=request.user)

@@ -53,12 +53,22 @@ void main() {
           MapEntry('tiktok', 'https://t'),
           MapEntry('website', 'https://w'),
           MapEntry('youtube', 'https://y'),
+          MapEntry('spotify', 'https://s'),
+          MapEntry('soundcloud', 'https://sc'),
+          MapEntry('apple_music', 'https://a'),
           MapEntry('otra', 'https://o'),
         ]),
       )));
 
       expect(find.text('YouTube'), findsOneWidget);
       expect(find.byIcon(Icons.smart_display_outlined), findsOneWidget);
+      // V-0035: las plataformas de música del perfil de músico
+      expect(find.text('Spotify'), findsOneWidget);
+      expect(find.byIcon(Icons.graphic_eq_rounded), findsOneWidget);
+      expect(find.text('SoundCloud'), findsOneWidget);
+      expect(find.byIcon(Icons.cloud_outlined), findsOneWidget);
+      expect(find.text('Apple Music'), findsOneWidget);
+      expect(find.byIcon(Icons.music_note_rounded), findsOneWidget);
 
       expect(find.text('Instagram'), findsOneWidget);
       expect(find.text('Facebook'), findsOneWidget);

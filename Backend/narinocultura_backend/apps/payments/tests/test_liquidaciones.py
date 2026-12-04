@@ -185,6 +185,13 @@ class MisPagosTests(LiquidacionBase):
     def test_sin_sesion_401(self):
         self.assertEqual(self.client.get(MIS_PAGOS).status_code, 401)
 
+    def test_quien_no_vende_no_tiene_mis_pagos(self):
+        # V-0035: el comprador y el administrador no venden: 403
+        for quien in (UserFactory(), AdminUserFactory()):
+            with self.subTest(rol=quien.role):
+                self.client.force_authenticate(user=quien)
+                self.assertEqual(self.client.get(MIS_PAGOS).status_code, 403)
+
 
 class PagosAArtistasTests(LiquidacionBase):
     def setUp(self):

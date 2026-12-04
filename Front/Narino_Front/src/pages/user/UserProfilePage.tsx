@@ -22,8 +22,9 @@ import { getApiErrorMessage } from '@/utils/apiError'
 import { PHONE_MESSAGE, isValidPhone } from '@/utils/phone'
 
 const schema = z.object({
-  first_name: z.string().trim().min(1, 'Requerido'),
-  last_name: z.string().trim().min(1, 'Requerido'),
+  first_name: z.string().trim().min(1, 'Escribe tu nombre para guardar los cambios'),
+  // V-0035: una cuenta vieja puede no tener apellido; el aviso dice qué falta, en su campo
+  last_name: z.string().trim().min(1, 'Escribe tu apellido para guardar los cambios'),
   phone: z.string().trim(),
 })
 
@@ -122,9 +123,17 @@ export default function UserProfilePage() {
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="last_name">Apellido</Label>
-                <Input id="last_name" maxLength={LARGO.apellidos} {...register('last_name')} />
+                <Input
+                  id="last_name"
+                  maxLength={LARGO.apellidos}
+                  aria-invalid={errors.last_name ? true : undefined}
+                  aria-describedby={errors.last_name ? 'last_name-error' : undefined}
+                  {...register('last_name')}
+                />
                 {errors.last_name && (
-                  <p className="font-body text-[12px] text-error">{errors.last_name.message}</p>
+                  <p id="last_name-error" role="alert" className="font-body text-[12px] text-error">
+                    {errors.last_name.message}
+                  </p>
                 )}
               </div>
             </div>

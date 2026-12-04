@@ -33,6 +33,8 @@ ProfileModel _perfil({
   String disciplina = 'Pintura',
   bool verificado = true,
   Map<String, String> redes = const {},
+  String correo = '',
+  String telefono = '',
   String? foto,
 }) =>
     ProfileModel(
@@ -45,7 +47,9 @@ ProfileModel _perfil({
       siguiendo: 0,
       esSeguido: false,
       esVerificado: verificado,
-      redesSociales: redes,
+      // V-0035: «Mi perfil» muestra lo de la cuenta, publicado o no
+      redesSociales: const {},
+      cuenta: ContactoCuenta(enlaces: redes, correo: correo, telefono: telefono),
       totalObras: 7,
       obrasDisponibles: 3,
     );
@@ -249,40 +253,62 @@ void main() {
     expect(find.textContaining('aún no está verificado'), findsNothing);
   });
 
-  group('mi espacio web', () {
-    testWidgets('lista las redes y abre el enlace en el navegador',
+  group('mi contacto (V-0035)', () {
+    testWidgets('muestra el correo, el teléfono y los enlaces de la cuenta; los enlaces abren el navegador',
         (tester) async {
       await abrir(
         tester,
-        perfil: _perfil(redes: {
-          'instagram': 'https://instagram.com/ana',
-          'website': 'http://ana.art',
-          'tiktok': 'https://tiktok.com/@ana',
-          'facebook': 'https://fb.com/ana',
-          'otra': 'x.com/ana',
-          'vacia': '  ',
-        }),
+        perfil: _perfil(
+          correo: 'ana@narino.co',
+          telefono: '3001234567',
+          redes: {
+            'instagram': 'https://instagram.com/ana',
+            'website': 'http://ana.art',
+            'tiktok': 'https://tiktok.com/@ana',
+            'facebook': 'https://fb.com/ana',
+            'youtube': 'https://youtube.com/@ana',
+            'vacia': '  ',
+          },
+        ),
       );
 
-      expect(find.text('Mi espacio web'.toUpperCase()), findsOneWidget);
+      expect(find.text('MI CONTACTO'), findsOneWidget);
+      expect(find.text('ana@narino.co'), findsOneWidget);
+      expect(find.text('3001234567'), findsOneWidget);
       expect(find.text('instagram.com/ana'), findsOneWidget);
       expect(find.text('ana.art'), findsOneWidget);
       expect(find.text('Sitio web'), findsOneWidget);
       expect(find.text('TikTok'), findsOneWidget);
       expect(find.text('Facebook'), findsOneWidget);
-      expect(find.text('otra'), findsOneWidget);
-      expect(find.text('vacia'), findsNothing);
+      expect(find.text('YouTube'), findsOneWidget);
+      expect(find.byIcon(Icons.smart_display_outlined), findsOneWidget);
 
+      await tester.ensureVisible(find.text('Instagram'));
       await tester.tap(find.text('Instagram'));
       await tester.pump();
-
       expect(lanzados.single.arguments['url'], 'https://instagram.com/ana');
     });
 
-    testWidgets('sin redes no aparece la sección', (tester) async {
+    testWidgets('el correo y el teléfono llevan a editar el perfil', (tester) async {
+      await abrir(tester, perfil: _perfil(correo: 'ana@narino.co', telefono: '3001234567'));
+      await tester.ensureVisible(find.text('ana@narino.co'));
+      await tester.tap(find.text('ana@narino.co'));
+      await tester.pumpAndSettle();
+      expect(find.text('RUTA /profile/edit'), findsOneWidget);
+    });
+
+    testWidgets('el teléfono también lleva a editar el perfil', (tester) async {
+      await abrir(tester, perfil: _perfil(telefono: '3001234567'));
+      await tester.ensureVisible(find.text('3001234567'));
+      await tester.tap(find.text('3001234567'));
+      await tester.pumpAndSettle();
+      expect(find.text('RUTA /profile/edit'), findsOneWidget);
+    });
+
+    testWidgets('sin correo, teléfono ni enlaces no aparece la sección', (tester) async {
       await abrir(tester, perfil: _perfil());
 
-      expect(find.text('MI ESPACIO WEB'), findsNothing);
+      expect(find.text('MI CONTACTO'), findsNothing);
     });
   });
 
@@ -329,6 +355,16 @@ void main() {
     testWidgets('sin disciplina no hay estadísticas', (tester) async {
       await abrir(tester, perfil: _perfil(disciplina: ''));
 
+      expect(find.text('Mis estadísticas'), findsNothing);
+    });
+
+    testWidgets(
+        'V-0035: el administrador no ve la sección de artista (obras, ventas, '
+        'estadísticas)', (tester) async {
+      await abrir(tester, perfil: _perfil(), rol: 'admin');
+
+      expect(find.text('Mis obras'), findsNothing);
+      expect(find.text('Mis ventas'), findsNothing);
       expect(find.text('Mis estadísticas'), findsNothing);
     });
 

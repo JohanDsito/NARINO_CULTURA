@@ -21,6 +21,7 @@ import { ROUTES } from '@/constants/routes'
 import { TEXTOS_SUBASTA } from '@/constants/textos-subasta'
 import { formatCurrency } from '@/utils'
 import { getApiErrorMessage } from '@/utils/apiError'
+import { useEsAdmin } from '@/hooks/useEsAdmin'
 
 /** Aviso de una línea sobre el estado de la subasta. */
 function Notice({ children }: { children: ReactNode }) {
@@ -35,6 +36,8 @@ export default function AuctionRoomPage() {
   const { id } = useParams<{ id: string }>()
   const location = useLocation()
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  // V-0035: el administrador modera la subasta, no puja
+  const esAdmin = useEsAdmin()
   const userId = useAuthStore((s) => s.user?.id)
   // Pujas bloqueadas por dos subastas ganadas sin pagar (#508): lo dice /users/me o, si llegó después, el 403 de la API
   const blockedAtLogin = useAuthStore((s) => Boolean(s.user?.bids_blocked))
@@ -232,7 +235,7 @@ export default function AuctionRoomPage() {
             )}
 
             {/* Formulario de puja */}
-            {canBid && isAuthenticated && (
+            {canBid && isAuthenticated && !esAdmin && (
               <div className="rounded-card border border-border bg-bg-card p-6 space-y-4">
                 <h3 className="font-display font-bold text-text-primary text-[18px]">
                   Hacer una puja

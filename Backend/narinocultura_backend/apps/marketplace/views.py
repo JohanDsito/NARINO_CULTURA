@@ -15,9 +15,12 @@ from apps.marketplace.serializers import (
 )
 from services.auction_service import AuctionService
 from services.marketplace_service import MarketplaceService
+from utils.permissions import NotAdmin
 
 
 class CartAPIView(APIView):
+    permission_classes = [NotAdmin]
+
     def get(self, request):
         cart = MarketplaceService.get_or_create_cart(user=request.user)
         cart = (
@@ -31,6 +34,8 @@ class CartAPIView(APIView):
 
 
 class CartItemsAPIView(APIView):
+    permission_classes = [NotAdmin]
+
     def post(self, request):
         serializer = CartItemAddSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -51,6 +56,8 @@ class CartItemsAPIView(APIView):
 
 
 class FavoritesAPIView(APIView):
+    permission_classes = [NotAdmin]
+
     def get(self, request):
         qs = Favorite.objects.select_related("artwork", "artwork__artist").filter(user=request.user)
         return Response(FavoriteSerializer(qs, many=True, context={"request": request}).data)
@@ -74,6 +81,8 @@ class FavoritesAPIView(APIView):
 
 
 class CheckoutAPIView(APIView):
+    permission_classes = [NotAdmin]
+
     def post(self, request):
         serializer = CheckoutSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -85,6 +94,7 @@ class CheckoutAPIView(APIView):
 
 
 class OrdersAPIView(generics.ListAPIView):
+    permission_classes = [NotAdmin]
     serializer_class = OrderSerializer
 
     def get_queryset(self):
@@ -96,7 +106,8 @@ class OrdersAPIView(generics.ListAPIView):
 
 
 class OrderDetailAPIView(generics.RetrieveAPIView):
-    """GET /marketplace/orders/{id}/: una orden del comprador autenticado (el administrador ve cualquiera)."""
+    """GET /marketplace/orders/{id}/: una orden del comprador autenticado. El administrador ve cualquiera: es soporte y
+    moderación, no compra (V-0035)."""
 
     serializer_class = OrderSerializer
 
@@ -109,6 +120,8 @@ class OrderDetailAPIView(generics.RetrieveAPIView):
 
 class DeclineAuctionOfferAPIView(APIView):
     """POST: «No me interesa» (#508). El segundo postor rechaza la obra que se le ofreció; vuelve al catálogo."""
+
+    permission_classes = [NotAdmin]
 
     def post(self, request, pk):
         try:

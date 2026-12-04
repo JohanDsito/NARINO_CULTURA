@@ -153,46 +153,26 @@ class ContactoPublicoTests(TestCase):
     def test_encendido_pero_sin_datos_no_publica_nada(self):
         self.assertIsNone(public_contact(CulturalManagerFactory(show_public_contact=True)))
 
-    def test_el_artista_usa_su_perfil_y_la_cuenta_solo_completa_con_el_interruptor(self):
+    def test_el_artista_publica_solo_lo_de_su_cuenta_y_con_el_interruptor(self):
+        # V-0035: lo que quedó en las columnas viejas del perfil ya no se publica
         perfil = ArtistProfileFactory(
             instagram_url="https://www.instagram.com/perfil", contact_phone="3110000000",
-            user__instagram_url=IG, user__facebook_url="https://www.facebook.com/cuenta",
+            user__instagram_url=IG, user__phone="3001112233",
         )
         artista = perfil.user
-        # El perfil artístico ya es público: se usa aunque el interruptor esté apagado; la cuenta no
-        self.assertEqual(
-            public_contact(artista),
-            {**VACIO, "instagram_url": "https://www.instagram.com/perfil", "phone": "3110000000"},
-        )
+        self.assertIsNone(public_contact(artista))
         artista.show_public_contact = True
-        self.assertEqual(public_contact(artista), {
-            **VACIO,
-            "instagram_url": "https://www.instagram.com/perfil",  # manda el del perfil, no se duplica
-            "facebook_url": "https://www.facebook.com/cuenta",
-            "phone": "3110000000",
-        })
+        self.assertEqual(public_contact(artista), {**VACIO, "instagram_url": IG, "phone": "3001112233"})
 
-    def test_un_perfil_artistico_oculto_no_se_publica(self):
-        perfil = ArtistProfileFactory(instagram_url="https://www.instagram.com/perfil", is_public=False)
-        self.assertIsNone(public_contact(perfil.user))
-
-    def test_el_musico_usa_su_perfil_musical_activo_y_el_artistico_manda(self):
-        musico = MusicianProfileFactory(
-            website_url="https://musico.example.com", youtube_url="https://www.youtube.com/@musico", phone="3120000000",
-        )
-        self.assertEqual(public_contact(musico.user), {
-            **VACIO, "website_url": "https://musico.example.com", "youtube_url": "https://www.youtube.com/@musico",
-            "phone": "3120000000",
-        })
-        ArtistProfileFactory(user=musico.user, website_url="https://artista.example.com")
-        musico.user.refresh_from_db()
-        self.assertEqual(public_contact(musico.user)["website_url"], "https://artista.example.com")
-
-        musico.is_active = False
-        musico.save()
-        musico.user.artistprofile.delete()
-        musico.user.refresh_from_db()
-        self.assertIsNone(public_contact(musico.user))
+    def test_el_musico_tambien(self):
+        musico = MusicianProfileFactory(website_url="https://musico.example.com", phone="3120000000")
+        user = musico.user
+        self.assertIsNone(public_contact(user))
+        user.show_public_contact = True
+        # Sin nada en la cuenta no hay qué publicar, aunque el perfil musical tenga sus columnas viejas
+        self.assertIsNone(public_contact(user))
+        user.youtube_url = "https://www.youtube.com/@musico"
+        self.assertEqual(public_contact(user), {**VACIO, "youtube_url": "https://www.youtube.com/@musico"})
 
 
 class OrganizadorDelEventoTests(APITestCase):
@@ -256,3 +236,28 @@ class AgendaCacheadaTests(APITestCase):
         perfil.instagram_url = IG
         perfil.save()
         self.assertGreater(list_cache_version("events"), antes)
+
+
+class ApellidoTests(APITestCase):
+    """V-0035: todos los roles tienen apellido, y la cuenta no lo deja vacío al guardarse."""
+
+    def test_el_apellido_vacio_se_rechaza_con_su_mensaje_en_cada_rol(self):
+        for factory in (UserFactory, ArtistUserFactory, CulturalManagerFactory, AdminUserFactory):
+            with self.subTest(rol=factory.__name__):
+                user = factory()
+                self.client.force_authenticate(user)
+                r = self.client.patch(ME, {"last_name": "   ", "phone": "3001234567"}, format="json")
+                self.assertEqual(r.status_code, 400)
+                self.assertEqual(r.data["last_name"], ["Escribe tu apellido para guardar los cambios"])
+                user.refresh_from_db()
+                self.assertEqual(user.phone, "")
+
+    def test_se_guarda_recortado_y_no_mandarlo_no_lo_toca(self):
+        user = UserFactory(last_name="Paz")
+        self.client.force_authenticate(user)
+        self.assertEqual(self.client.patch(ME, {"last_name": "  Mora "}, format="json").data["last_name"], "Mora")
+        # Una cuenta vieja sin apellido puede guardar lo demás mientras no mande el apellido vacío
+        sin_apellido = UserFactory(last_name="")
+        self.client.force_authenticate(sin_apellido)
+        r = self.client.patch(ME, {"phone": "3001234567"}, format="json")
+        self.assertEqual(r.status_code, 200)

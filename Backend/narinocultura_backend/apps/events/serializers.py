@@ -4,6 +4,7 @@ from rest_framework import serializers
 
 from apps.events.models import Event, EventRegistration
 from apps.events.signals import release_legacy_flyer
+from apps.users.contacto_publico import PublicContactSerializer
 from apps.users.public_contact import public_contact
 from services import llm
 from services.event_service import EventService
@@ -16,24 +17,15 @@ def read_flyer_upload(upload) -> llm.Image:
     return llm.Image(mime_type=mime_type, data=upload.read())
 
 
-class OrganizerContactSerializer(serializers.Serializer):
-    website_url = serializers.CharField()
-    instagram_url = serializers.CharField()
-    facebook_url = serializers.CharField()
-    tiktok_url = serializers.CharField()
-    youtube_url = serializers.CharField()
-    phone = serializers.CharField()
-
-
 class UserBasicSerializer(serializers.Serializer):
     """Datos públicos del organizador. Sin correo: la agenda es pública (Ley 1581 de 2012)."""
     id = serializers.UUIDField()
     first_name = serializers.CharField()
     last_name = serializers.CharField()
-    # #512: enlaces y teléfono que el organizador decidió publicar (o los de su perfil artístico); null si no hay
+    # #512, V-0035: el teléfono y los enlaces de su cuenta que el organizador autorizó publicar; null si no
     contact = serializers.SerializerMethodField()
 
-    @extend_schema_field(OrganizerContactSerializer(allow_null=True))
+    @extend_schema_field(PublicContactSerializer(allow_null=True))
     def get_contact(self, user):
         return public_contact(user)
 

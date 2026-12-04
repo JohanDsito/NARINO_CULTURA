@@ -177,17 +177,17 @@ void main() {
   });
 
   group('MusicianModel.fromJson', () {
-    test('#512: lee los enlaces y el contacto; los que faltan quedan vacíos', () {
+    test('#512, V-0035: lee las plataformas de música; las que faltan quedan vacías y el contacto ya no es suyo', () {
       final m = MusicianModel.fromJson({
         'slug': 'duo',
         'spotify_url': 'https://open.spotify.com/a',
+        'apple_music_url': null,
         'booking_email': 'reservas@duo.co',
-        'phone': null,
       });
-      expect(m.enlacesYContacto.keys, MusicianModel.camposDeContacto);
+      expect(m.enlacesYContacto.keys, ['spotify_url', 'soundcloud_url', 'apple_music_url']);
       expect(m.enlacesYContacto['spotify_url'], 'https://open.spotify.com/a');
-      expect(m.enlacesYContacto['booking_email'], 'reservas@duo.co');
-      expect(m.enlacesYContacto['phone'], '');
+      expect(m.enlacesYContacto['apple_music_url'], '');
+      expect(m.enlacesYContacto.containsKey('booking_email'), isFalse);
     });
 
     Map<String, dynamic> baseJson() => {
@@ -286,6 +286,28 @@ void main() {
     });
   });
 
+  group('MusicianModel.fromJson: contacto publicado (V-0035)', () {
+    test('lee el teléfono y las redes de `contact`, sin las vacías', () {
+      final m = MusicianModel.fromJson({
+        'slug': 'duo',
+        'contact': {
+          'phone': ' 3120000000 ',
+          'instagram_url': 'https://www.instagram.com/duo',
+          'website_url': '',
+          'youtube_url': null,
+        },
+      });
+      expect(m.telefonoPublico, '3120000000');
+      expect(m.redesPublicas, {'instagram': 'https://www.instagram.com/duo'});
+    });
+
+    test('sin `contact` (no publicó) no hay teléfono ni redes', () {
+      final m = MusicianModel.fromJson({'slug': 'duo', 'contact': null});
+      expect(m.telefonoPublico, '');
+      expect(m.redesPublicas, isEmpty);
+    });
+  });
+
   group('MusicianModel.copyWith', () {
     test('solo cambia isFollowing y followersCount y preserva el resto', () {
       const original = MusicianModel(
@@ -302,9 +324,16 @@ void main() {
         averageRating: 4.0,
         reviewsCount: 2,
         isVerified: true,
+        enlacesYContacto: {'spotify_url': 'https://open.spotify.com/a'},
+        telefonoPublico: '3120000000',
+        redesPublicas: {'instagram': 'https://www.instagram.com/a'},
       );
 
       final updated = original.copyWith(isFollowing: true, followersCount: 11);
+      // V-0035: seguir ya no borra las plataformas ni el contacto publicado
+      expect(updated.enlacesYContacto, {'spotify_url': 'https://open.spotify.com/a'});
+      expect(updated.telefonoPublico, '3120000000');
+      expect(updated.redesPublicas, {'instagram': 'https://www.instagram.com/a'});
 
       expect(updated.isFollowing, isTrue);
       expect(updated.followersCount, 11);

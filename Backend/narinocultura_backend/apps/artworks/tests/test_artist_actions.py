@@ -10,7 +10,14 @@ from apps.artworks.models import Artwork
 from apps.marketplace.models import Order, OrderItem
 from apps.users.models import User
 from tests import llm_fakes
-from tests.factories import AdminUserFactory, ArtistProfileFactory, ArtistUserFactory, ArtworkFactory, UserFactory
+from tests.factories import (
+    AdminUserFactory,
+    ArtistProfileFactory,
+    ArtistUserFactory,
+    ArtworkFactory,
+    CulturalManagerFactory,
+    UserFactory,
+)
 
 URL = "/api/v1/artworks/"
 
@@ -63,10 +70,15 @@ class ArtistCatalogTests(APITestCase):
         self.assertEqual(r.status_code, 404)
 
     def test_an_account_that_is_not_an_artist_cannot_create(self):
-        self.client.force_authenticate(user=UserFactory())  # comprador
-        r = self.client.post(URL, {"title": "Sin rol", "price": "1000"}, format="json")
-        self.assertEqual(r.status_code, 403)
-        self.assertEqual(r.data["detail"], "Solo una cuenta de artista puede crear o modificar obras.")
+        # V-0035: el comprador, el gestor y el administrador reciben 403, aunque tengan un perfil de artista
+        for user in (UserFactory(), CulturalManagerFactory(), AdminUserFactory()):
+            with self.subTest(rol=user.role):
+                ArtistProfileFactory(user=user)
+                self.client.force_authenticate(user=user)
+                r = self.client.post(URL, {"title": "Sin rol", "price": "1000"}, format="json")
+                self.assertEqual(r.status_code, 403)
+                self.assertEqual(r.data["detail"], "Solo una cuenta de artista puede crear o modificar obras.")
+        self.assertFalse(Artwork.objects.filter(title="Sin rol").exists())
 
     def test_an_artist_without_profile_cannot_create(self):
         self.client.force_authenticate(user=ArtistUserFactory())

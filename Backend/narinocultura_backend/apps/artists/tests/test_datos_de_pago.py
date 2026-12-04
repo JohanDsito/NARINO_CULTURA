@@ -2,7 +2,13 @@
 from rest_framework.test import APITestCase
 
 from apps.artists.models import PayoutAccount
-from tests.factories import ArtistProfileFactory, UserFactory
+from tests.factories import (
+    AdminUserFactory,
+    ArtistProfileFactory,
+    ArtistUserFactory,
+    CulturalManagerFactory,
+    UserFactory,
+)
 
 URL = "/api/v1/artists/me/payout-account/"
 BANCO = {
@@ -82,7 +88,15 @@ class DatosDePagoTests(APITestCase):
         self.assertIn("sin espacios ni puntos", r.data["document_number"][0])
 
     def test_quien_no_es_artista_no_tiene_datos_de_pago(self):
-        self.client.force_authenticate(user=UserFactory())
+        # V-0035: el comprador, el gestor y el administrador no venden: 403
+        for quien in (UserFactory(), CulturalManagerFactory(), AdminUserFactory()):
+            with self.subTest(rol=quien.role):
+                self.client.force_authenticate(user=quien)
+                self.assertEqual(self.client.get(URL).status_code, 403)
+                self.assertEqual(self.client.put(URL, NEQUI, format="json").status_code, 403)
+
+    def test_artista_sin_perfil_404(self):
+        self.client.force_authenticate(user=ArtistUserFactory())
         self.assertEqual(self.client.get(URL).status_code, 404)
         r = self.client.put(URL, NEQUI, format="json")
         self.assertEqual((r.status_code, r.data["detail"]), (404, "No tienes perfil de artista."))

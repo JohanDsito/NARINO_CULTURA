@@ -5,6 +5,7 @@ import { Bell, Heart, Menu, Moon, ShoppingCart, Sun, X } from 'lucide-react'
 import { AccountMenu, AccountMenuMovil } from '@/components/layout/account-menu'
 import { BrandMark } from '@/components/layout/brand-mark'
 import { useAuthStore } from '@/store/authStore'
+import { useEsAdmin } from '@/hooks/useEsAdmin'
 import { useCartCount } from '@/hooks/useCartCount'
 import { useUnreadNotifications } from '@/hooks/useUnreadNotifications'
 import { useThemeStore } from '@/store/themeStore'
@@ -25,6 +26,8 @@ export function Navbar() {
   const unreadCount = useUnreadNotifications()
   const user = useAuthStore((s) => s.user)
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  // V-0035: el administrador no compra ni guarda favoritos
+  const esAdmin = useEsAdmin()
   // Con sesión, la foto y el nombre abren el menú de la cuenta (#512)
   const cuenta = isAuthenticated ? user : null
 
@@ -63,7 +66,7 @@ export function Navbar() {
         <div className="hidden items-center gap-7 md:flex">{renderLinks('')}</div>
 
         <div className="flex items-center gap-2 md:gap-4">
-          {isAuthenticated && (
+          {isAuthenticated && !esAdmin && (
             <Link
               to="/favorites"
               aria-label="Mis favoritos"
@@ -73,6 +76,7 @@ export function Navbar() {
             </Link>
           )}
 
+          {!esAdmin && (
           <Link
             to="/checkout"
             aria-label={`Carrito de compras${cartCount > 0 ? `, ${cartCount} productos` : ''}`}
@@ -89,6 +93,7 @@ export function Navbar() {
               </span>
             )}
           </Link>
+          )}
 
           <Link
             to="/notifications"

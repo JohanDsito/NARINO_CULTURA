@@ -89,7 +89,6 @@ void main() {
             disciplina: any(named: 'disciplina'),
             biografia: any(named: 'biografia'),
             foto: any(named: 'foto'),
-            redesSociales: any(named: 'redesSociales'),
             artistId: any(named: 'artistId'),
           )).thenAnswer((_) async => _profileJson(id: '2'));
 
@@ -104,7 +103,6 @@ void main() {
             disciplina: any(named: 'disciplina'),
             biografia: any(named: 'biografia'),
             foto: any(named: 'foto'),
-            redesSociales: any(named: 'redesSociales'),
             artistId: any(named: 'artistId'),
           )).thenThrow(_httpError(400, data: {
             'discipline': ['Este campo es requerido.'],

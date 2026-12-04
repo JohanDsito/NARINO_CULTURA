@@ -10,13 +10,7 @@ export interface CreateArtistProfilePayload {
   trajectory?: string
   discipline?: string
   city?: string
-  website_url?: string
-  instagram_url?: string
-  facebook_url?: string
-  tiktok_url?: string
   profile_type?: string
-  contact_email?: string
-  contact_phone?: string
   services?: string[]
   /** El colaborador se enlaza con el slug de su perfil; vacío si no tiene. */
   members?: { name: string; trade: string; artist_slug: string }[]

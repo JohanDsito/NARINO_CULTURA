@@ -32,11 +32,16 @@ const ARTIST: ArtistProfile = {
   trajectory: '20 años de oficio',
   discipline: 'Pintura',
   city: 'Pasto',
-  website_url: 'https://ana.test',
-  instagram_url: 'https://instagram.com/ana',
-  facebook_url: 'https://facebook.com/ana',
-  tiktok_url: 'https://tiktok.com/@ana',
-  profile_type: 'INDIVIDUAL', contact_email: '', contact_phone: '', services: [], members: [], is_endorsed: false, endorsed_at: null,
+  // V-0035: el contacto sale de la cuenta, solo si lo publicó
+  contact: {
+    website_url: 'https://ana.test',
+    instagram_url: 'https://instagram.com/ana',
+    facebook_url: 'https://facebook.com/ana',
+    tiktok_url: 'https://tiktok.com/@ana',
+    youtube_url: '',
+    phone: '',
+  },
+  profile_type: 'INDIVIDUAL', services: [], members: [], is_endorsed: false, endorsed_at: null,
   followers_count: 42,
   is_public: true,
   profile_image_url: 'https://img.test/ana.jpg',
@@ -77,15 +82,16 @@ describe('ArtistProfilePage', () => {
       profile_type: 'TALLER',
       is_endorsed: true,
       services: ['Barniz de Pasto'],
-      contact_email: 'ana@taller.co',
-      contact_phone: '3001234567',
+      contact: { ...ARTIST.contact!, phone: '+57 300 123 4567' },
       members: [{ name: 'Rosa', trade: 'Costurera', artist: null }],
     })
     renderPage()
     expect(await screen.findByText('Taller o agrupación')).toBeInTheDocument()
     expect(screen.getByText('Respaldo de Corpocarnaval')).toBeInTheDocument()
     expect(screen.getByText('Barniz de Pasto')).toBeInTheDocument()
-    expect(getLink(/ana@taller.co/)).toHaveAttribute('href', 'mailto:ana@taller.co')
+    expect(getLink(/300 123 4567/)).toHaveAttribute('href', 'tel:+573001234567')
+    // V-0035: ningún correo en el perfil público
+    expect(document.querySelector('a[href^="mailto:"]')).toBeNull()
     expect(screen.getByRole('heading', { name: 'Colaboradores del taller' })).toBeInTheDocument()
     // Solo el administrador ve el botón del respaldo
     expect(screen.queryByText('Quitar respaldo')).not.toBeInTheDocument()
@@ -132,7 +138,7 @@ describe('ArtistProfilePage', () => {
   it('perfil mínimo: inicial como avatar, sin redes, sin textos opcionales y portafolio vacío', async () => {
     mockedArtist.mockResolvedValue({
       ...ARTIST, profile_image_url: undefined, discipline: null, city: '', bio: '', trajectory: '', is_public: false,
-      website_url: '', instagram_url: '', facebook_url: '', tiktok_url: '',
+      contact: null,
     })
     mockedArtworks.mockResolvedValue(paginated([], { count: 0 }))
     renderPage()

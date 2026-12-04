@@ -41,8 +41,6 @@ describe('ArtistProfileForm', () => {
       discipline: 'Música',
       bio: 'Hola',
       profile_type: 'INDIVIDUAL',
-      contact_email: '',
-      contact_phone: '',
       services: [],
     })
   })
@@ -132,51 +130,37 @@ describe('MusicianProfileForm', () => {
     fireEvent.change(screen.getByLabelText('Biografía'), { target: { value: 'b' } })
     const escribir = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
     escribir('Spotify', 'open.spotify.com/artist/x')
-    escribir('YouTube', ' https://youtube.com/@x ')
     escribir('SoundCloud', '')
     escribir('Apple Music', 'music.apple.com/co/artist/x')
-    escribir('Sitio web', 'duo.co')
-    escribir('Instagram', '@x')
-    escribir('TikTok', ' @x ')
-    escribir('Correo de contacto', 'hola@duo.co')
-    escribir('Correo para reservas', '')
-    escribir('Teléfono (opcional)', ' 312 000 0000 ')
     fireEvent.click(getButton('Guardar perfil'))
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Perfil de músico guardado.'))
-    // Los enlaces se guardan con https:// (#512), igual que los de la cuenta
+    // Los enlaces se guardan con https:// (#512). El teléfono y los demás enlaces van en la cuenta (V-0035)
     expect(createMusicianProfile).toHaveBeenCalledWith({
       artistic_name: 'Ana Paz', aggregation_type: 'BANDA', city: 'Pasto', region: 'Nariño', bio: 'b',
-      spotify_url: 'https://open.spotify.com/artist/x', youtube_url: 'https://youtube.com/@x', soundcloud_url: '',
-      apple_music_url: 'https://music.apple.com/co/artist/x', website_url: 'https://duo.co', instagram_handle: '@x',
-      tiktok_handle: '@x', contact_email: 'hola@duo.co', booking_email: '', phone: '312 000 0000', genre_ids: [1],
+      spotify_url: 'https://open.spotify.com/artist/x', soundcloud_url: '',
+      apple_music_url: 'https://music.apple.com/co/artist/x', genre_ids: [1],
     })
   })
 
-  it('con un enlace, un correo o un teléfono mal escritos marca cada campo y no guarda (#512)', async () => {
+  it('un enlace mal escrito marca su campo y no guarda; el contacto ya no se pide aquí (#512, V-0035)', async () => {
     renderWithProviders(<MusicianProfileForm profile={null} user={USER} />)
-    expect(screen.getByLabelText('Sitio web')).toHaveAttribute('maxLength', '200')
-    expect(screen.getByLabelText('TikTok')).toHaveAttribute('maxLength', '100')
-    expect(screen.getByRole('group', { name: 'Música y redes' })).toBeInTheDocument()
-    expect(screen.getByRole('group', { name: 'Contacto para presentaciones' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Apple Music')).toHaveAttribute('maxLength', '200')
+    expect(screen.getByRole('group', { name: 'Plataformas de música' })).toBeInTheDocument()
+    for (const campo of ['Sitio web', 'YouTube', 'Instagram', 'TikTok', 'Correo de contacto', 'Correo para reservas', 'Teléfono (opcional)']) {
+      expect(screen.queryByLabelText(campo)).not.toBeInTheDocument()
+    }
+    expect(screen.getByRole('link', { name: 'Contacto y redes' })).toHaveAttribute('href', '/profile')
     fireEvent.change(screen.getByLabelText('Spotify'), { target: { value: 'no es enlace' } })
-    fireEvent.change(screen.getByLabelText('Correo para reservas'), { target: { value: 'reservas@' } })
-    fireEvent.change(screen.getByLabelText('Teléfono (opcional)'), { target: { value: '123' } })
     fireEvent.click(getButton('Guardar perfil'))
     await waitFor(() => expect(vi.mocked(toast.error).mock.calls).toEqual([['Revisa el enlace']]))
     expect(screen.getByLabelText('Spotify')).toHaveAttribute('aria-invalid', 'true')
     expect(screen.getByLabelText('Spotify')).toHaveAccessibleDescription('Revisa el enlace')
-    expect(screen.getByLabelText('Correo para reservas')).toHaveAccessibleDescription('Revisa el correo')
-    expect(screen.getByLabelText('Teléfono (opcional)')).toHaveAccessibleDescription(
-      'Escribe un teléfono válido (7 a 15 dígitos)',
-    )
-    expect(screen.getByLabelText('Sitio web')).not.toHaveAttribute('aria-invalid')
+    expect(screen.getByLabelText('SoundCloud')).not.toHaveAttribute('aria-invalid')
     expect(createMusicianProfile).not.toHaveBeenCalled()
 
-    // Al corregirlos se quitan los avisos y se guarda
+    // Al corregirlo se quita el aviso y se guarda
     vi.mocked(createMusicianProfile).mockResolvedValue(profile)
     fireEvent.change(screen.getByLabelText('Spotify'), { target: { value: '' } })
-    fireEvent.change(screen.getByLabelText('Correo para reservas'), { target: { value: 'reservas@duo.co' } })
-    fireEvent.change(screen.getByLabelText('Teléfono (opcional)'), { target: { value: '' } })
     fireEvent.click(getButton('Guardar perfil'))
     await waitFor(() => expect(createMusicianProfile).toHaveBeenCalled())
     expect(screen.getByLabelText('Spotify')).not.toHaveAttribute('aria-invalid')

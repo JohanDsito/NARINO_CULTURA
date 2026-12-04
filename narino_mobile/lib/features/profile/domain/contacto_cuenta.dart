@@ -3,6 +3,7 @@
 class ContactoCuenta {
   const ContactoCuenta({
     this.apellido = '',
+    this.correo = '',
     this.telefono = '',
     this.enlaces = const {},
     this.publico = false,
@@ -18,6 +19,9 @@ class ContactoCuenta {
   };
 
   final String apellido;
+
+  /// El correo de la cuenta: privado, solo lo ve la persona en «Mi perfil» (V-0035).
+  final String correo;
   final String telefono;
 
   /// Red (`website`, `instagram`, …) → enlace; vacío si no hay.
@@ -28,6 +32,7 @@ class ContactoCuenta {
 
   factory ContactoCuenta.fromJson(Map<String, dynamic> json) => ContactoCuenta(
         apellido: json['last_name']?.toString() ?? '',
+        correo: json['email']?.toString() ?? '',
         telefono: json['phone']?.toString() ?? '',
         enlaces: {for (final c in campos.entries) c.key: json[c.value]?.toString() ?? ''},
         publico: json['show_public_contact'] == true,

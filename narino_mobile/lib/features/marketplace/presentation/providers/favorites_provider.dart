@@ -5,19 +5,32 @@ import '../../domain/favorite_model.dart';
 import '../../domain/marketplace_state.dart';
 import 'cart_provider.dart';
 import '../../../../core/providers/sin_estado_tras_desechar.dart';
+import '../../../../core/providers/user_role_provider.dart';
 
 final favoritesProvider =
     StateNotifierProvider<FavoritesNotifier, FavoritesState>(
-  (ref) => FavoritesNotifier(ref.read(marketplaceRepositoryProvider)),
+  (ref) => FavoritesNotifier(
+    ref.read(marketplaceRepositoryProvider),
+    esAdmin: () => ref.read(currentUserRoleProvider).valueOrNull == 'admin',
+  ),
 );
 
 class FavoritesNotifier extends StateNotifier<FavoritesState>
     with SinEstadoTrasDesechar<FavoritesState> {
-  FavoritesNotifier(this._repo) : super(const FavoritesState());
+  FavoritesNotifier(this._repo, {bool Function()? esAdmin})
+      : _esAdmin = esAdmin ?? (() => false),
+        super(const FavoritesState());
 
   final MarketplaceRepository _repo;
 
+  /// V-0035: el administrador no guarda favoritos; no se le piden al servidor.
+  final bool Function() _esAdmin;
+
   Future<void> loadFavorites() async {
+    if (_esAdmin()) {
+      state = state.copyWith(status: MarketplaceStatus.success, favorites: const []);
+      return;
+    }
     state =
         state.copyWith(status: MarketplaceStatus.loading, clearError: true);
     try {

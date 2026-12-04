@@ -111,6 +111,8 @@ void main() {
     expect(conUrl('/dashboard/payouts').ruta, '/profile/payouts');
     // RF40: «Mantén tu perfil al día» lleva a editar el perfil del artista
     expect(conUrl('/dashboard/profile').ruta, '/profile/edit');
+    // V-0035: el aviso del contacto público lleva a «Contacto y redes», en editar el perfil
+    expect(conUrl('/profile').ruta, '/profile/edit');
     expect(conUrl('/admin/dashboard').ruta, isNull);
   });
 }

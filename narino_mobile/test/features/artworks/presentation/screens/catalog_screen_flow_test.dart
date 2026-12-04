@@ -117,9 +117,10 @@ void main() {
     expect(find.text('ruta: /artists'), findsOneWidget);
   });
 
-  testWidgets('un administrador también puede publicar', (tester) async {
+  testWidgets('V-0035: el administrador modera, no vende: no ve «Publicar obra»',
+      (tester) async {
     await abrir(tester, rol: 'admin');
-    expect(find.byTooltip('Publicar obra'), findsOneWidget);
+    expect(find.byTooltip('Publicar obra'), findsNothing);
   });
 
   testWidgets('el chip Filtros abre el panel de filtros', (tester) async {
