@@ -71,7 +71,7 @@ function Franja({ codigo, sesion, recibida }: { codigo: string; sesion: SesionPa
   const numero = tarea ? sesion.tasks.indexOf(tarea) + 1 : total
 
   return (
-    <section aria-label="Prueba piloto" className="sticky bottom-0 z-40 border-t border-border bg-bg-card shadow-lg">
+    <section aria-label="Prueba piloto" className="sticky bottom-0 z-40 max-h-[50vh] overflow-y-auto border-t border-border bg-bg-card shadow-lg">
       {/* A la derecha queda espacio para el botón del asistente */}
       <div className="mx-auto flex max-w-5xl flex-col gap-2 py-3 pl-4 pr-20 md:pr-28">
         <p className="text-xs font-medium text-text-secondary">
