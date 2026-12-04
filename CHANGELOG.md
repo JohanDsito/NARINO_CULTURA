@@ -52,6 +52,13 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
   para entonces no hay reclamo, queda **«Por pagar»** y el artista recibe el aviso. El envío que pagó el comprador se
   suma completo al neto del artista, sin comisión (`shipping_amount`).
 
+- **Para vender hay que tener datos de pago y envíos (V-0037).** Sin ellos no se crea una obra
+  (`POST /artworks/`) ni se abre una subasta: la respuesta (400) dice qué falta en `missing` (`payout_account`,
+  `shipping`) para que la web y la app lleven a completarlo. Por la misma razón, el administrador no puede publicar
+  la obra (409, con lo que le falta al artista). Los artistas que ya tenían obras a la venta sin esos datos reciben
+  un aviso en la bandeja, y el administrador los ve en `GET /admin/sellers/missing-data/`. Las obras de prueba del
+  piloto no cuentan.
+
 ### Cambia
 - **«Pagos a artistas» no deja pagar una liquidación retenida.** «Mis pagos» dice por qué está retenida y cuándo se
   libera (`hold_reason`), y los totales traen lo retenido (`held_total`). El estado `PENDIENTE` se llama ahora «Por
