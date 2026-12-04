@@ -1100,3 +1100,15 @@ Cada arreglo con su prueba, y la cobertura de los archivos cambiados al 100 %. V
 - **Cerrar el #598** con su comentario, que todavía está abierto aunque el #610 ya se fusionó.
 - Después de eso, **cerrar el #597 (Backend)** con la salida de las pruebas de `test_reclamos.py`, y **la historia RF46 (#562)**, con un resumen y los enlaces a las tres partes.
 - **Sigue la parte I** (la recogida en el piloto).
+
+## V: revisión del #612 (capturas de RF48), 2026-12-04
+Las capturas de «Actualizamos los términos y la política» están bien en la web y en la app, en claro y en oscuro. Antes de fusionar hay que arreglar una cosa del texto, que se ve en `web_terminos_oscuro.png`.
+
+**«La comisión» con 0 %.** `PLATFORM_COMMISSION_PERCENT` vale 0 por defecto, y con 0 la sección dice: «Hoy la comisión es de 0 % del precio de la obra; el envío no paga comisión. Se descuenta de lo que recibe el artista…». Descontar un 0 % no tiene sentido para quien lo lee, y un jurado lo va a notar.
+
+Arreglo en la web y en la app, en los dos lugares donde sale (§2 «La comisión» y la parte de «Si vendes»), con su prueba y la de paridad:
+- **comisión de 0:** «Hoy no cobramos comisión: el artista recibe el precio completo de la obra y lo que cobra de envío. Si eso cambia, avisamos a los artistas antes y aplica solo a las ventas posteriores.»;
+- **comisión mayor que 0:** el texto de ahora;
+- **comisión sin cargar (`…`):** queda igual.
+
+Los Términos 1.0 todavía no se publican, porque `feature/logistica` sigue congelada, así que no hace falta cambiar la versión. Volver a tomar `web_terminos_*` y `app_terminos_*` de modo que se vea «La comisión».
