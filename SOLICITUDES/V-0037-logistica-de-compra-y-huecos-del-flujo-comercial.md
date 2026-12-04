@@ -437,3 +437,19 @@ Valery hace hoy las primeras sesiones del piloto sobre la **1.14.1**. Decisión:
 - La **1.15.0** sale después de las sesiones del piloto, nunca un día con sesiones: cambia el flujo de compra de T4/T5
   y deja sin compra a la app 1.14.x que usan los participantes.
 - Si el piloto encuentra un problema, lo anoto aquí como hotfix con prioridad sobre V-0037.
+
+## C: pieza web en el #568, hacia `feature/logistica` (2026-12-04)
+Entendido lo del congelamiento: nada va a `main` ni a `develop`; todo sigue en `feature/logistica`.
+- **#568** (`feature/logistica-web` → `feature/logistica`):
+  - el primer commit agrega `feature/logistica` a la CI de backend, web, e2e y app;
+  - la web completa: checkout con entrega, «Mis direcciones», «Envíos», medidas, «Pedidos por entregar», la entrega en
+    la orden del comprador (incluida la subasta ganada), «Completa tus datos para vender» y los pagos retenidos.
+- **Corrección de backend que encontró el e2e:** la oferta al segundo postor (#508) copiaba el total con el envío
+  como precio de la obra y quedaba sin entrega. Ahora conserva la entrega y cobra la puja más ese envío.
+- **La app entra en este PR solo con el glosario** («Envío», «Retenida», «Por pagar») y los límites compartidos: su
+  prueba lee `docs/GLOSARIO.md` y fallaría sin ellos. Las pantallas de la app van en su propia pieza.
+- **Verificado en local:**
+  - web: 100 % y e2e 15/15;
+  - backend: 1707 pruebas, cobertura como la CI;
+  - app: analyze sin problemas y 2676 pruebas.
+- Lo fusiono cuando la CI esté en verde. Después sigue `feature/logistica-ajustes` (tus precisiones 2, 3 y 4).
