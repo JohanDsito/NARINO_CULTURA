@@ -59,9 +59,11 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
   un aviso en la bandeja, y el administrador los ve en `GET /admin/sellers/missing-data/`. Las obras de prueba del
   piloto no generan liquidaciones: no piden datos de pago (al publicarlas, al abrir su subasta, en la lista del
   administrador ni en el aviso), pero sí envíos, porque quien la compra en la prueba elige «Recoger en persona».
+  Una obra creada dentro de una sesión activa del piloto (la T3) no pide nada y nace como obra de prueba: no llega
+  al catálogo real ni a las cifras.
 - **El correo «Completa tus datos para vender»** (`manage.py avisar_datos_para_vender`): el mismo aviso de la bandeja,
   por correo, a cada artista con obras a la venta al que le falta algo. Llega una sola vez aunque el comando se corra
-  de nuevo. **Después de desplegar la 1.15.0:** correrlo primero con `--dry-run`, que dice a cuántos les llegaría sin
+  de nuevo; si el correo falló, la siguiente corrida lo reintenta. **Después de desplegar la 1.15.0:** correrlo primero con `--dry-run`, que dice a cuántos les llegaría sin
   enviar nada, y después sin él.
 - **Un pedido para recoger que nadie recoge** no se da por entregado (sin el código no hay prueba) y el pago del
   artista sigue retenido. A los 5 días hábiles de quedar listo, Celery Beat le recuerda al comprador dónde recogerlo;
