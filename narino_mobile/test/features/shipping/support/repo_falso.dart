@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +12,7 @@ import 'package:narino_cultura/features/shipping/domain/cotizacion_model.dart';
 import 'package:narino_cultura/features/shipping/domain/direccion_model.dart';
 import 'package:narino_cultura/features/shipping/domain/divipola_model.dart';
 import 'package:narino_cultura/features/shipping/domain/envio_model.dart';
+import 'package:narino_cultura/features/shipping/domain/envios_model.dart';
 import 'package:narino_cultura/features/shipping/presentation/providers/shipping_provider.dart';
 
 import '../shipping_data_test.dart' show direccionJson, divipolaJson, envioJson, grupoJson;
@@ -26,6 +28,14 @@ class RepoFalso extends ShippingRepository {
   Object? errorCotizar;
   Object? errorFijar;
   Object? errorRecibi;
+  EnviosModel? envios;
+  Object? errorVendedor;
+  final enviadas = <Map<String, Object?>>[];
+  final listas = <String>[];
+  final codigos = <(String, String)>[];
+  Object? errorEnvios;
+  Object? errorGuardarEnvios;
+  final enviosGuardados = <EnviosModel>[];
   Completer<void>? puerta;
 
   final guardadas = <DireccionModel>[];
@@ -89,6 +99,42 @@ class RepoFalso extends ShippingRepository {
     if (errorFijar != null) throw errorFijar!;
     fijadas.add({'orden': orderId, 'direccion': direccionId, 'entregas': entregas, 'total': total});
     return OrderModel.fromJson({'id': orderId, 'shipments': [envioJson]});
+  }
+
+  @override
+  Future<EnvioModel> marcarEnviada(String envioId,
+      {required String transportadora, required String guia, String enlace = '', MultipartFile? foto}) async {
+    await _esperar();
+    if (errorVendedor != null) throw errorVendedor!;
+    enviadas.add({'envio': envioId, 'transportadora': transportadora, 'guia': guia, 'enlace': enlace, 'foto': foto?.filename});
+    return EnvioModel.fromJson({...envioJson, 'status': 'ENVIADO'});
+  }
+
+  @override
+  Future<EnvioModel> marcarLista(String envioId) async {
+    await _esperar();
+    if (errorVendedor != null) throw errorVendedor!;
+    listas.add(envioId);
+    return EnvioModel.fromJson({...envioJson, 'status': 'LISTO_PARA_RECOGER'});
+  }
+
+  @override
+  Future<EnvioModel> confirmarConCodigo(String envioId, String codigo) async {
+    await _esperar();
+    if (errorVendedor != null) throw errorVendedor!;
+    codigos.add((envioId, codigo));
+    return EnvioModel.fromJson({...envioJson, 'status': 'ENTREGADO'});
+  }
+
+  @override
+  Future<EnviosModel?> getEnvios() async => errorEnvios == null ? envios : throw errorEnvios!;
+
+  @override
+  Future<EnviosModel> guardarEnvios(EnviosModel e) async {
+    await _esperar();
+    if (errorGuardarEnvios != null) throw errorGuardarEnvios!;
+    enviosGuardados.add(e);
+    return e;
   }
 
   @override

@@ -7,6 +7,7 @@ import '../domain/cotizacion_model.dart';
 import '../domain/direccion_model.dart';
 import '../domain/divipola_model.dart';
 import '../domain/envio_model.dart';
+import '../domain/envios_model.dart';
 import 'shipping_service.dart';
 import 'total_cambiado.dart';
 
@@ -64,4 +65,39 @@ class ShippingRepository {
   /// «Recibí mi obra».
   Future<EnvioModel> recibiMiObra(String envioId) =>
       _llamar(() async => EnvioModel.fromJson(await _service.confirmReceived(envioId)));
+
+  /// «Marcar como enviada»: la transportadora, la guía y, si quiere, el enlace de seguimiento y la foto de la guía.
+  Future<EnvioModel> marcarEnviada(
+    String envioId, {
+    required String transportadora,
+    required String guia,
+    String enlace = '',
+    MultipartFile? foto,
+  }) =>
+      _llamar(() async => EnvioModel.fromJson(await _service.markShipped(
+            envioId,
+            {'carrier': transportadora, 'tracking_number': guia, 'tracking_url': enlace},
+            foto: foto,
+          )));
+
+  /// Marcar como «Lista para recoger».
+  Future<EnvioModel> marcarLista(String envioId) =>
+      _llamar(() async => EnvioModel.fromJson(await _service.markReady(envioId)));
+
+  /// «Confirmar entrega» con el código que el comprador muestra al recoger.
+  Future<EnvioModel> confirmarConCodigo(String envioId, String codigo) =>
+      _llamar(() async => EnvioModel.fromJson(await _service.confirmWithCode(envioId, codigo)));
+
+  /// «Envíos» del artista, o `null` si todavía no los configura (el backend responde 404).
+  Future<EnviosModel?> getEnvios() => _llamar(() async {
+        try {
+          return EnviosModel.fromJson(await _service.getMyShipping());
+        } on DioException catch (e) {
+          if (e.response?.statusCode == 404) return null;
+          rethrow;
+        }
+      });
+
+  Future<EnviosModel> guardarEnvios(EnviosModel envios) =>
+      _llamar(() async => EnviosModel.fromJson(await _service.saveMyShipping(envios.toJson())));
 }

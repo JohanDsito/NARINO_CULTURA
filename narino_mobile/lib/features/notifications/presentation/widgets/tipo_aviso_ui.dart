@@ -29,6 +29,18 @@ class TipoAvisoUi {
     'BIDS_BLOCKED': TipoAvisoUi(Icons.do_not_disturb_on_outlined, (nc) => nc.tomateA),
     // Un administrador registró la transferencia de una venta (#480).
     'PAYOUT_PAID': TipoAvisoUi(Icons.account_balance_wallet_outlined, (nc) => nc.successA),
+    // V-0037: la entrega de las compras, lo retenido que se libera, el pago por otro monto y los datos para vender
+    'SHIPMENT_SHIPPED': TipoAvisoUi(Icons.local_shipping_outlined, (nc) => nc.tienda),
+    'SHIPMENT_READY': TipoAvisoUi(Icons.storefront_outlined, (nc) => nc.tienda),
+    'SHIPMENT_DELIVERED': TipoAvisoUi(Icons.inventory_2_outlined, (nc) => nc.successA),
+    'SHIPMENT_DISPATCH_REMINDER': TipoAvisoUi(Icons.alarm_rounded, (nc) => nc.oroA),
+    'SHIPMENT_LATE': TipoAvisoUi(Icons.schedule_rounded, (nc) => nc.tomateA),
+    'SHIPMENT_CONFIRM_REMINDER': TipoAvisoUi(Icons.inventory_2_outlined, (nc) => nc.tienda),
+    'SHIPMENT_PICKUP_REMINDER': TipoAvisoUi(Icons.storefront_outlined, (nc) => nc.oroA),
+    'SHIPMENT_PICKUP_STALE': TipoAvisoUi(Icons.schedule_rounded, (nc) => nc.tomateA),
+    'PAYOUT_RELEASED': TipoAvisoUi(Icons.account_balance_wallet_outlined, (nc) => nc.oroA),
+    'PAYMENT_AMOUNT_MISMATCH': TipoAvisoUi(Icons.warning_amber_rounded, (nc) => nc.tomateA),
+    'DATOS_PARA_VENDER': TipoAvisoUi(Icons.storefront_outlined, (nc) => nc.oroA),
     // Nueva obra de un artista que sigues.
     'ARTWORK_APPROVED': TipoAvisoUi(Icons.new_releases_outlined, (nc) => nc.catalogo),
     'ARTWORK_PRICE_DROP': TipoAvisoUi(Icons.trending_down_rounded, (nc) => nc.tienda),
