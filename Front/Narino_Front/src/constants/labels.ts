@@ -113,7 +113,7 @@ export const CARRIERS = [
 
 /** Zona de un envío vista por el comprador (`Zone` del backend). */
 export const ZONE_LABELS: Record<string, string> = {
-  LOCAL: 'Su municipio',
+  LOCAL: 'Mismo municipio del artista',
   DEPARTAMENTO: 'Resto del departamento',
   NACIONAL: 'Resto de Colombia',
 }

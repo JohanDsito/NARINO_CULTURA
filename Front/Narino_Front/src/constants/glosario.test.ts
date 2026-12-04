@@ -12,6 +12,7 @@ import {
   RECOMMENDATION_REASONS,
   ROLE_LABELS,
   SHIPMENT_STATUS,
+  ZONE_LABELS,
   profileType,
   recommendationReason,
   shipmentStatus,
@@ -84,6 +85,13 @@ describe('glosario de estados (docs/GLOSARIO.md)', () => {
     const seccion = doc.slice(inicio, doc.indexOf('\n## ', inicio))
     const textos = Object.fromEntries([...seccion.matchAll(/^- `(\w+)`: «(.+)»$/gm)].map(([, clave, texto]) => [clave, texto]))
     expect(textos).toEqual(TEXTOS_ENTREGA)
+  })
+
+  it('las zonas de envío son las de su sección (V-0037)', () => {
+    const inicio = doc.indexOf('## Zonas de envío')
+    const seccion = doc.slice(inicio, doc.indexOf('\n## ', inicio))
+    const zonas = Object.fromEntries([...seccion.matchAll(/^- `(\w+)`: «(.+)»$/gm)].map(([, clave, texto]) => [clave, texto]))
+    expect(zonas).toEqual(ZONE_LABELS)
   })
 
   it('los textos de los reclamos son los de su sección (V-0037, F)', () => {

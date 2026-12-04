@@ -40,7 +40,7 @@ test.describe('Compra con Wompi simulado', () => {
     await expect(page.getByText(obra.title, { exact: true })).toBeVisible()
     await expect(page.getByLabel('¿A dónde te la enviamos?')).toHaveValue(/.+/)
     await page.getByRole('radio', { name: /Envío por transportadora/ }).check()
-    await expect(page.getByText('Su municipio')).toBeVisible()
+    await expect(page.getByText('Mismo municipio del artista')).toBeVisible()
     // El front navega a Wompi apenas responde initiate: el cuerpo se copia dentro de la ruta, antes de que se pierda
     let pago: IniciarPago | undefined
     await page.route('**/api/v1/payments/initiate/', async (route) => {
