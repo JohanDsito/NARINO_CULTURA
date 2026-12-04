@@ -37,6 +37,8 @@ class _EntregaDeLaOrdenState extends ConsumerState<EntregaDeLaOrden> {
   bool _guardando = false;
 
   Future<void> _guardar(CotizacionModel c, String? direccionId) async {
+    // Dos toques antes de que se redibuje el botón no deben llamar dos veces al servidor
+    if (_guardando) return;
     final messenger = ScaffoldMessenger.of(context);
     // Se toma antes de esperar: si la persona sale mientras se guarda, `ref` ya no sirve
     final contenedor = ProviderScope.containerOf(context, listen: false);

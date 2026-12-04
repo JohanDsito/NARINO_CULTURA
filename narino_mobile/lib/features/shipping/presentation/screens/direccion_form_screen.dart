@@ -43,6 +43,8 @@ class _DireccionFormScreenState extends ConsumerState<DireccionFormScreen> {
   }
 
   Future<void> _guardar() async {
+    // Dos toques antes de que se redibuje el botón no deben llamar dos veces al servidor
+    if (_guardando) return;
     if (!_formKey.currentState!.validate()) {
       setState(() => _validar = AutovalidateMode.onUserInteraction);
       return;

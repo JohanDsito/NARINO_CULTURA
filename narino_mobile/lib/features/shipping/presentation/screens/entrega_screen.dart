@@ -37,6 +37,8 @@ class _EntregaScreenState extends ConsumerState<EntregaScreen> {
     ..showSnackBar(SnackBar(content: Text(m)));
 
   Future<void> _pagar(CotizacionModel cotizacion, String? direccionId) async {
+    // Dos toques antes de que se redibuje el botón no deben llamar dos veces al servidor
+    if (_creando) return;
     final totales = cotizacion.totales(_elecciones)!;
     // Se toma antes de esperar: si la persona sale mientras se crea la orden, `ref` ya no sirve
     final contenedor = ProviderScope.containerOf(context, listen: false);

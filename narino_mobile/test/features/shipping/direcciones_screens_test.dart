@@ -179,6 +179,17 @@ void main() {
       expect(find.text('Guardar dirección'), findsOneWidget);
     });
 
+    testWidgets('dos toques seguidos guardan una sola dirección', (tester) async {
+      repo.puerta = Completer<void>();
+      await montar(tester, DireccionFormScreen(key: UniqueKey(), direccion: DireccionModel.fromJson(direccionJson)),
+          overrides: conRepo(repo));
+      await tester.tap(find.text('Guardar dirección'));
+      await tester.tap(find.text('Guardar dirección'));
+      repo.puerta!.complete();
+      await asentar(tester);
+      expect(repo.guardadas, hasLength(1));
+    });
+
     testWidgets('salir mientras guarda no rompe nada', (tester) async {
       repo.puerta = Completer<void>();
       final router = await montar(

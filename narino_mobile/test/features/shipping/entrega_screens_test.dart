@@ -185,6 +185,19 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('dos toques seguidos crean una sola orden', (tester) async {
+      tienda.puerta = Completer<void>();
+      await abrir(tester);
+      await tester.tap(find.text('Recoger en persona'));
+      await asentar(tester);
+      // Sin redibujar entre los dos: el segundo toque llega al mismo botón
+      await tester.tap(find.text('Pagar \$100.000'));
+      await tester.tap(find.text('Pagar \$100.000'));
+      tienda.puerta!.complete();
+      await asentar(tester);
+      expect(tienda.pedidos, hasLength(1));
+    });
+
     testWidgets('salir antes de que se cree la orden no navega', (tester) async {
       tienda.puerta = Completer<void>();
       final router = await abrir(tester);
@@ -297,6 +310,18 @@ void main() {
       await tester.tap(find.text('Reintentar'));
       await asentar(tester);
       expect(find.text('Guardar la entrega'), findsOneWidget);
+    });
+
+    testWidgets('dos toques seguidos guardan la entrega una sola vez', (tester) async {
+      repo.puerta = Completer<void>();
+      await abrir(tester);
+      await tester.tap(find.text('Recoger en persona'));
+      await asentar(tester);
+      await tester.tap(find.text('Guardar la entrega'));
+      await tester.tap(find.text('Guardar la entrega'));
+      repo.puerta!.complete();
+      await asentar(tester);
+      expect(repo.fijadas, hasLength(1));
     });
 
     testWidgets('salir mientras guarda no rompe nada', (tester) async {
