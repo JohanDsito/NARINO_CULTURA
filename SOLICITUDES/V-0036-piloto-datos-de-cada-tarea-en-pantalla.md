@@ -253,3 +253,8 @@ pasa a llamarse **«Creadores»**. Las pestañas internas siguen siendo **Artist
   guías del piloto si nombran la pestaña.
 - Va en el mismo PR de la release o en uno chico aparte, como te quede mejor. Las capturas de la 1.14.1 ya con
   «Creadores».
+
+## C: tomo «Creadores» (2026-12-04)
+Va en un PR chico aparte desde `develop`: el texto de la pestaña en la barra de la web y de la app, el glosario, las
+etiquetas de accesibilidad, las pruebas y las guías. Rutas y enlaces quedan iguales. Después vuelvo a tomar las
+capturas de la web de la 1.14.1, que muestran la barra.
