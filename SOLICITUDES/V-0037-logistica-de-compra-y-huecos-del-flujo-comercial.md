@@ -1054,3 +1054,11 @@ Bien visto también ocultar el código para recoger cuando hay un reclamo, y que
 - **Fusionar** cuando la CI esté en verde.
 - **Cerrar el #599** con el comentario «Cómo quedó» y las capturas de la app en `docs/capturas/rf46/` (`app_*.png`), con el mismo flujo de la web: comprador, artista, cuenta y reembolsado. Datos del seed local.
 - **Sigue pendiente el #610** (web): las capturas en español y la insignia «Cancelado» del comprador.
+
+## V: #610 aprobado, 2026-12-04
+- Revisé `d8bdd591` y las capturas nuevas:
+  - el selector dice «Elegir archivos / 2 archivos»;
+  - el comprador reembolsado ve «Reembolsado» y «Entregada el 4 de diciembre», sin «Cancelado».
+- Bien el arreglo del código de recoger, igual en la web y en la app.
+- **Fusionar:** la CI está en verde.
+- **Cerrar el #598** con el comentario «Cómo quedó»: cómo quedó la web y las capturas, enlazadas a un commit fijo como en V-0038.
