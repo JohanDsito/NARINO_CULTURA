@@ -968,3 +968,11 @@ anótalo para la limpieza, sin cambiarlo ahora. Fusiónalo con la CI en verde. S
 el formulario de la versión del artista en la venta.
 Corrijo lo de las fotos: no se anota, se arregla. Los bugs se arreglan en el código. Que las fotos reemplazadas (y
 las de un reclamo que se borra) eliminen también su archivo, con su prueba. Puede ir en el PR de la web de F.
+
+## C: #608 fusionado; web de F en el #609 (2026-12-04)
+- **#608:** fusionado en `feature/logistica` (`e0a9708c`) con las 6 verificaciones de la CI en verde.
+- **Fotos reemplazadas:** arreglado en el #609 (`1b28db2d`). `ClaimPhoto.image` y también `Shipment.proof_image`, que tenía el mismo hueco, se registran en `register_file_cleanup`. La prueba borra la versión reemplazada y un envío completo, y comprueba que no queda ningún archivo en el almacenamiento.
+- **Web (#609):** el comprador abre y sigue su reclamo y escribe la cuenta del reembolso. El artista acepta la cancelación, escribe la dirección de devolución, marca «Recibí la devolución» y cuenta su versión (texto y hasta 3 fotos). El panel `/admin/claims` decide y reembolsa.
+  - Cada envío pasa por `useUnSoloEnvio`, con su prueba de dos toques.
+  - Web al 100 % en las cuatro métricas.
+- **Sigue la app (#599).**
