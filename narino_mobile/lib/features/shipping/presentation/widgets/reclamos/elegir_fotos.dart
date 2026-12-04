@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -8,8 +10,8 @@ import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/theme/nc_theme.dart';
 import '../../../../../shared/widgets/dialogs/elegir_origen_foto.dart';
 
-/// Hasta [maximo] fotos para un reclamo: cada una se revisa (formato y peso) al elegirla y se puede quitar. La lista la
-/// guarda quien la usa, que decide si la manda.
+/// Hasta [maximo] fotos para un reclamo: cada una se revisa (formato y peso) al elegirla, se ve en miniatura y se puede
+/// quitar. La lista la guarda quien la usa, que decide si la manda; las fotos que recibe son las que se eligieron aquí.
 class ElegirFotos extends ConsumerStatefulWidget {
   const ElegirFotos({
     super.key,
@@ -34,6 +36,9 @@ class _ElegirFotosState extends ConsumerState<ElegirFotos> {
   final _picker = ImagePicker();
   String? _error;
 
+  /// Los bytes que se leyeron para revisar cada foto: con ellos se dibuja su miniatura.
+  final _bytes = <XFile, Uint8List>{};
+
   Future<void> _agregar() async {
     final origen = await elegirOrigenFoto(context);
     if (origen == null) return;
@@ -43,7 +48,9 @@ class _ElegirFotosState extends ConsumerState<ElegirFotos> {
     if (!mounted) return;
     final error = ReglaDeArchivo.errorDe(bytes, const [ReglaDeArchivo.imagen]);
     setState(() => _error = error);
-    if (error == null) widget.onCambio([...widget.fotos, foto]);
+    if (error != null) return;
+    _bytes[foto] = bytes;
+    widget.onCambio([...widget.fotos, foto]);
   }
 
   @override
@@ -55,14 +62,41 @@ class _ElegirFotosState extends ConsumerState<ElegirFotos> {
       children: [
         Text('Fotos (opcional, hasta ${widget.maximo})', style: texto),
         for (final (i, foto) in widget.fotos.indexed)
-          Row(
-            children: [
-              Expanded(child: Text(foto.name, style: AppTypography.bodyMedium(color: nc.textPrimary))),
-              TextButton(
-                onPressed: widget.habilitado ? () => widget.onCambio([...widget.fotos]..removeAt(i)) : null,
-                child: const Text('Quitar'),
-              ),
-            ],
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Row(
+              children: [
+                Semantics(
+                  label: 'Foto ${i + 1}',
+                  image: true,
+                  excludeSemantics: true,
+                  child: Container(
+                    width: 64,
+                    height: 64,
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(
+                      border: Border.all(color: nc.border),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Image.memory(
+                      _bytes[foto]!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Center(child: Icon(Icons.image_outlined, color: nc.textSecondary)),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                TextButton(
+                  onPressed: widget.habilitado
+                      ? () {
+                          _bytes.remove(foto);
+                          widget.onCambio([...widget.fotos]..removeAt(i));
+                        }
+                      : null,
+                  child: const Text('Quitar'),
+                ),
+              ],
+            ),
           ),
         if (widget.fotos.length < widget.maximo)
           TextButton.icon(

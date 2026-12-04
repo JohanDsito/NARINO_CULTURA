@@ -230,3 +230,10 @@ Future<void> asentar(WidgetTester tester) async {
 }
 
 List<Override> conRepo(RepoFalso repo) => [shippingRepositoryProvider.overrideWithValue(repo)];
+
+/// La miniatura N de las fotos de un reclamo que se llaman [nombre] («Tus fotos», «Fotos del comprador»).
+Finder miniatura(String nombre, int n) =>
+    find.byWidgetPredicate((w) => w is Semantics && w.properties.label == '$nombre: foto $n');
+
+/// Las miniaturas de las fotos elegidas para mandar, dibujadas con los bytes que se leyeron.
+final miniaturas = find.byWidgetPredicate((w) => w is Image && w.image is MemoryImage);

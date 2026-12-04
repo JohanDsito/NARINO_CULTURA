@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narino_cultura/core/providers/leer_bytes_provider.dart';
+import 'package:narino_cultura/features/artworks/presentation/screens/artwork_detail_screen/zoom_gallery.dart';
 import 'package:narino_cultura/features/shipping/domain/reclamo_model.dart';
 import 'package:narino_cultura/features/shipping/presentation/widgets/envio_del_vendedor.dart';
 import 'package:narino_cultura/features/shipping/presentation/widgets/reclamos/reclamo_del_vendedor.dart';
@@ -172,8 +173,12 @@ void main() {
       expect(find.text('El marco llegó partido'), findsOneWidget);
       expect(find.text('La administración lo revisa. Mientras tanto, tu pago de esta venta queda retenido.'),
           findsOneWidget);
-      await tocar(tester, 'Foto 1');
-      expect(abiertas, ['https://cdn.test/c1.jpg']);
+      await tester.tap(miniatura('Fotos del comprador', 1));
+      await asentar(tester);
+      expect(tester.widget<ZoomGallery>(find.byType(ZoomGallery)).images, ['https://cdn.test/c1.jpg']);
+      expect(abiertas, isEmpty, reason: 'se abre en la app, no en el navegador');
+      Navigator.of(tester.element(find.byType(ZoomGallery))).pop();
+      await asentar(tester);
 
       await tocar(tester, 'Contar tu versión');
       await tocar(tester, 'Enviar a la administración');

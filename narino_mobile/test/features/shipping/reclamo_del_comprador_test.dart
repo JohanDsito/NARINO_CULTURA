@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narino_cultura/core/providers/leer_bytes_provider.dart';
+import 'package:narino_cultura/features/artworks/presentation/screens/artwork_detail_screen/zoom_gallery.dart';
 import 'package:narino_cultura/features/shipping/domain/envio_model.dart';
 import 'package:narino_cultura/features/shipping/domain/reclamo_model.dart';
 import 'package:narino_cultura/features/shipping/presentation/widgets/envio_del_comprador.dart';
@@ -14,6 +15,7 @@ import 'package:narino_cultura/features/shipping/presentation/widgets/reclamos/r
 import 'package:narino_cultura/shared/widgets/design/design.dart';
 
 import '../../support/firmas_archivo.dart';
+import '../../support/imagen_respaldo.dart';
 import '../../support/profile_fake_image_picker.dart';
 import '../marketplace/support/mkt_install_fake_url_launcher.dart';
 import 'reclamos_data_test.dart' show reclamoJson;
@@ -80,10 +82,22 @@ void main() {
       expect(find.text('En reclamo'), findsNothing);
       expect(find.text('El marco llegó partido'), findsOneWidget);
       expect(find.text('La administración lo revisa y te avisa la decisión.'), findsOneWidget);
-      expect(find.text('Foto 2'), findsNothing, reason: 'solo enlaces http(s)');
-      await tocar(tester, 'Foto 1');
-      expect(abiertas, ['https://cdn.test/c1.jpg']);
+      expect(miniatura('Tus fotos', 2), findsNothing, reason: 'solo enlaces http(s)');
+      await tester.tap(miniatura('Tus fotos', 1));
+      await asentar(tester);
+      expect(tester.widget<ZoomGallery>(find.byType(ZoomGallery)).images, ['https://cdn.test/c1.jpg']);
+      expect(abiertas, isEmpty, reason: 'se abre en la app, no en el navegador');
+      Navigator.of(tester.element(find.byType(ZoomGallery))).pop();
+      await asentar(tester);
+      expect(find.byType(ZoomGallery), findsNothing);
       expect(find.text('Tengo un problema'), findsNothing, reason: 'con un reclamo no trae motivos');
+
+      // Mientras carga, y si no carga, la miniatura es un recuadro con el ícono de imagen
+      final respaldos = RespaldosDeImagen(tester);
+      for (final respaldo in [respaldos.placeholder, respaldos.error]) {
+        await respaldos.mostrar(respaldo);
+        expect(find.byIcon(Icons.image_outlined), findsOneWidget);
+      }
     });
 
     testWidgets('entregada y reembolsada: la fecha de entrega sigue, sin «Cancelado» y sin fotos ni descripción',
@@ -155,7 +169,7 @@ void main() {
       await tocar(tester, 'Agregar foto');
       await tester.tapAt(const Offset(10, 10));
       await asentar(tester);
-      expect(find.text('marco.png'), findsNothing);
+      expect(miniaturas, findsNothing);
       // Una foto que no es imagen se rechaza con el mensaje del backend
       bytes = archivoCon(firmaGif);
       await agregarFoto(tester);
@@ -164,9 +178,9 @@ void main() {
       await agregarFoto(tester);
       await agregarFoto(tester);
       expect(find.text('La imagen debe ser JPEG, PNG, WebP o HEIC.'), findsNothing);
-      expect(find.text('marco.png'), findsNWidgets(2));
+      expect(miniaturas, findsNWidgets(2));
       await tocar(tester, 'Quitar');
-      expect(find.text('marco.png'), findsOneWidget);
+      expect(miniaturas, findsOneWidget);
 
       await tester.enterText(campo('Cuéntanos qué pasó'), '  El marco llegó partido  ');
       await tocar(tester, 'Enviar');
@@ -188,7 +202,7 @@ void main() {
       for (var i = 0; i < 5; i++) {
         await agregarFoto(tester);
       }
-      expect(find.text('marco.png'), findsNWidgets(5));
+      expect(miniaturas, findsNWidgets(5));
       expect(find.text('Agregar foto'), findsNothing);
     });
 
@@ -198,7 +212,7 @@ void main() {
       await tocar(tester, 'Tengo un problema');
       await agregarFoto(tester);
       expect(find.text('Agregar foto'), findsOneWidget);
-      expect(find.textContaining('.png'), findsNothing);
+      expect(miniaturas, findsNothing);
     });
 
     testWidgets('salir mientras se revisa la foto no rompe nada', (tester) async {

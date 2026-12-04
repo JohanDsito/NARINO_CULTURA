@@ -125,6 +125,7 @@ class _TuVersionState extends ConsumerState<TuVersion> {
           if (r.fotosDelArtista.isNotEmpty) ...[
             FotosDelReclamo(fotos: r.fotosDelArtista, nombre: 'Tus fotos'),
             Text('Si adjuntas fotos nuevas, reemplazan a estas.', style: texto),
+            const SizedBox(height: 8),
           ],
           ElegirFotos(
             maximo: _maxFotos,
