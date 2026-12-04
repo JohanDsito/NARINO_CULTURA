@@ -58,6 +58,28 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
   la obra (409, con lo que le falta al artista). Los artistas que ya tenían obras a la venta sin esos datos reciben
   un aviso en la bandeja, y el administrador los ve en `GET /admin/sellers/missing-data/`. Las obras de prueba del
   piloto no cuentan.
+- **La entrega en la web (V-0037).**
+  - **Checkout:** la dirección de envío (de «Mis direcciones»), cómo recibir las obras de cada artista (envío por
+    transportadora o recoger en persona, con su costo o por qué no está) y el resumen Obras / Envío / Total. Si solo
+    hay una forma, queda elegida. Si el total cambió, lo dice y vuelve a cotizar.
+  - **«Mis direcciones»** en «Mi perfil» del comprador, del artista y de la gestora: agregar, editar, borrar y hacer
+    principal, con el departamento y el municipio del DANE.
+  - **«Envíos»** en el perfil del artista (también en el menú de su foto): origen, tarifas por zona, recoger en
+    persona y plazo de despacho.
+  - **Medidas de la obra** al crearla y editarla: alto, ancho, profundidad, peso y si es frágil.
+  - **«Pedidos por entregar»** en «Mis ventas»: a quién y a dónde, el plazo, «Marcar como enviada» con la guía,
+    «Marcar como «Lista para recoger»» y «Confirmar entrega» con el código del comprador.
+  - **La orden del comprador** muestra su entrega: el estado, la dirección o el punto de entrega, el plazo, el código
+    para recoger, la guía y «Recibí mi obra». Una subasta ganada, o una compra de antes de la 1.15.0, elige allí su
+    entrega antes de pagar.
+  - **«Completa tus datos para vender»** al crear una obra o abrir una subasta sin datos de pago o envíos, con el
+    enlace a lo que falta; el administrador ve en «Obras» a los artistas con obras a la venta a los que les faltan.
+  - **«Pagos a artistas» y «Mis pagos»** muestran las retenidas, lo que se suma del envío y por qué se retiene.
+- **El glosario de la app** trae la tabla «Envío» y los estados «Retenida» y «Por pagar» de la liquidación, para
+  que coincida con `docs/GLOSARIO.md`. Las pantallas de la entrega en la app llegan en otra entrega de la 1.15.0.
+- **Pruebas e2e:** la compra elige su entrega; la liquidación pasa por retenida, «Lista para recoger», el código de
+  entrega y «Por pagar» (`manage.py e2e_vence_la_retencion`); el pago de subastas elige su entrega antes de pagar.
+  `seed_demo` deja a la artista lista para vender y al comprador con una dirección en Pasto.
 
 ### Cambia
 - **«Pagos a artistas» no deja pagar una liquidación retenida.** «Mis pagos» dice por qué está retenida y cuándo se
@@ -67,6 +89,12 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 - **«Mis direcciones» guarda hasta 10.**
 - **Una app 1.14.x no puede hacer el checkout:** recibe «Elige cómo recibir tus obras antes de pagar. Si usas la app,
   actualízala.»
+- **Los pull requests a `feature/logistica` corren la CI** (backend, web, e2e y app), como los de `develop`.
+
+### Correcciones
+- **Si al ganador de una subasta le rechazan el pago, la orden con la que reintenta conserva la entrega que eligió** y
+  cobra la puja más ese envío (#511). Antes copiaba el total con el envío como precio de la obra y quedaba sin
+  entrega.
 
 ## [1.14.1] — 2026-12-04
 

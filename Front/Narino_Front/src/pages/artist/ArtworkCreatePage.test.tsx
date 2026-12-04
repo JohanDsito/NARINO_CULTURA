@@ -7,6 +7,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { createArtwork, getArtworkCategories } from '@/api/artworks.api'
 import ArtworkCreatePage from '@/pages/artist/ArtworkCreatePage'
 import { getButton } from '@/test/queries'
+import { toast } from 'sonner'
 
 vi.mock('@/api/artworks.api', () => ({
   createArtwork: vi.fn(),
@@ -86,7 +87,7 @@ describe('ArtworkCreatePage', () => {
         dimensions: '40 x 60 cm',
         material: undefined,
         main_image: undefined,
-      })
+      }, { height_cm: null, width_cm: null, depth_cm: null, weight_kg: null, is_fragile: false })
     })
 
     expect(await screen.findByText('Mis obras')).toBeInTheDocument()
@@ -111,6 +112,54 @@ describe('ArtworkCreatePage', () => {
     const foto = new File(['x'], 'obra.webp', { type: 'image/webp' })
     fireEvent.change(imagen, { target: { files: [foto] } })
     await user.click(getButton(/guardar obra/i))
-    await waitFor(() => expect(mockedCreateArtwork).toHaveBeenCalledWith(expect.objectContaining({ main_image: foto })))
+    await waitFor(() => expect(mockedCreateArtwork).toHaveBeenCalledWith(expect.objectContaining({ main_image: foto }), expect.anything()))
+  })
+
+  it('manda las medidas para el envío y avisa si una no sirve (V-0037)', async () => {
+    mockedCreateArtwork.mockResolvedValueOnce({} as Awaited<ReturnType<typeof createArtwork>>)
+    renderArtworkCreatePage()
+    fireEvent.change(screen.getByLabelText(/título/i), { target: { value: 'Montaña viva' } })
+    fireEvent.change(screen.getByLabelText(/descripción/i), { target: { value: 'Paisaje inspirado en Nariño' } })
+    fireEvent.change(screen.getByLabelText('Alto (cm)'), { target: { value: '60,55' } })
+    fireEvent.click(getButton(/guardar obra/i))
+    expect(await screen.findByText('Escribe los centímetros con un decimal como máximo (ej.: 60 o 60,5).')).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Alto (cm)'), { target: { value: '60,5' } })
+    fireEvent.change(screen.getByLabelText('Ancho (cm)'), { target: { value: '40' } })
+    fireEvent.change(screen.getByLabelText('Peso (kg)'), { target: { value: '2,35' } })
+    fireEvent.click(screen.getByRole('checkbox', { name: /Es frágil/ }))
+    fireEvent.click(getButton(/guardar obra/i))
+    await waitFor(() =>
+      expect(mockedCreateArtwork.mock.calls[0][1]).toEqual({
+        height_cm: '60.5',
+        width_cm: '40',
+        depth_cm: null,
+        weight_kg: '2.35',
+        is_fragile: true,
+      }),
+    )
+  })
+
+  it('si al artista le faltan datos para vender, lo explica con el enlace y sin aviso suelto (V-0037)', async () => {
+    mockedCreateArtwork.mockRejectedValueOnce({
+      isAxiosError: true,
+      response: { status: 400, data: { detail: 'Para vender, primero configura tus envíos en tu perfil.', missing: ['shipping'] } },
+    })
+    renderArtworkCreatePage()
+    fireEvent.change(screen.getByLabelText(/título/i), { target: { value: 'Montaña viva' } })
+    fireEvent.change(screen.getByLabelText(/descripción/i), { target: { value: 'Paisaje inspirado en Nariño' } })
+    fireEvent.click(getButton(/guardar obra/i))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Para vender, primero configura tus envíos en tu perfil.')
+    expect(screen.getByRole('link', { name: 'Completa tus datos para vender' })).toHaveAttribute('href', '/dashboard/profile#envios')
+    expect(toast.error).not.toHaveBeenCalled()
+  })
+
+  it('otro error del servidor va en un aviso', async () => {
+    mockedCreateArtwork.mockRejectedValueOnce(new Error('Sin red'))
+    renderArtworkCreatePage()
+    fireEvent.change(screen.getByLabelText(/título/i), { target: { value: 'Montaña viva' } })
+    fireEvent.change(screen.getByLabelText(/descripción/i), { target: { value: 'Paisaje inspirado en Nariño' } })
+    fireEvent.click(getButton(/guardar obra/i))
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Sin red'))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })

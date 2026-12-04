@@ -5,7 +5,8 @@ name: Frontend CI
 # funcionan en el equipo de desarrollo pero rompen el build del despliegue.
 on:
   pull_request:
-    branches: [main, develop]
+    # V-0037: la logística se integra en feature/logistica; sus PR corren la CI completa
+    branches: [main, develop, feature/logistica]
     paths:
       - "Front/Narino_Front/**"
       # Las pruebas de estilos y del glosario se comparan con estos documentos (fuente común con la app)

@@ -6,7 +6,8 @@ name: Mobile CI
 # fusionarlo.
 on:
   pull_request:
-    branches: [main, develop]
+    # V-0037: la logística se integra en feature/logistica; sus PR corren la CI completa
+    branches: [main, develop, feature/logistica]
     paths:
       - "narino_mobile/**"
       # Las pruebas del glosario y de los tokens leen estos documentos (fuente común con la web)

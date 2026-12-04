@@ -10,7 +10,10 @@ interface IniciarPago {
   amount_in_cents: number
 }
 
-/** Compra una obra con el checkout local y confirma el pago con el webhook firmado de las pruebas. */
+/**
+ * Compra una obra con el checkout local, para recoger en persona, y confirma el pago con el webhook firmado de las
+ * pruebas. Devuelve la obra y la orden.
+ */
 export async function comprarObraYConfirmarPago(page: Page) {
   const obra = await crearObraDisponible()
   await vaciarCarrito(BUYER)
@@ -32,7 +35,8 @@ export async function comprarObraYConfirmarPago(page: Page) {
   await page.getByRole('button', { name: 'Agregar al carrito' }).click()
   await expect(page.getByText('Obra agregada al carrito')).toBeVisible()
   await page.goto('/checkout')
-  await expect(page.getByText(obra.title)).toBeVisible()
+  await expect(page.getByText(obra.title, { exact: true })).toBeVisible()
+  await page.getByRole('radio', { name: /Recoger en persona/ }).check()
   await page.getByRole('button', { name: 'Pagar con Wompi' }).click()
   await expect(page.getByRole('heading', { name: 'Wompi simulado' })).toBeVisible()
 
@@ -45,5 +49,5 @@ export async function comprarObraYConfirmarPago(page: Page) {
   })
   expect((await enviarWebhook(aprobado)).status).toBe(200)
 
-  return obra
+  return { ...obra, orden: pago.reference }
 }

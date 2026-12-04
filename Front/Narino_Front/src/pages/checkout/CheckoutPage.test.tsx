@@ -12,6 +12,31 @@ vi.mock('@/api/marketplace.api', () => ({
   removeCartItem: vi.fn(),
   checkout: vi.fn(),
 }))
+vi.mock('@/api/shipping.api', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/api/shipping.api')>()),
+  getAddresses: vi.fn().mockResolvedValue([]),
+  // Un solo artista que solo ofrece «Recoger en persona»: queda elegida sola y se puede pagar
+  quoteCart: vi.fn().mockResolvedValue({
+    groups: [
+      {
+        artist_id: 'ar1',
+        artist_name: 'Ana',
+        items: [],
+        subtotal: '100000.00',
+        dispatch_days: 5,
+        options: [
+          { method: 'ENVIO', available: false, cost: null, zone: '', reason: 'Este artista no envía por transportadora.' },
+          { method: 'RECOGER', available: true, cost: '0.00', zone: '', reason: '' },
+        ],
+        selected: null,
+        shipping_cost: null,
+      },
+    ],
+    items_total: '100000.00',
+    shipping_total: null,
+    total: null,
+  }),
+}))
 vi.mock('@/hooks/useStartPayment', () => ({
   useStartPayment: () => ({ mutate: vi.fn(), isPending: false }),
 }))

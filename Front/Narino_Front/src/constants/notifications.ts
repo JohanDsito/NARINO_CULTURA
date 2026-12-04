@@ -14,8 +14,12 @@ import {
   HandCoins,
   ImageOff,
   ImagePlus,
+  PackageCheck,
   PenLine,
   ShieldCheck,
+  Store,
+  Truck,
+  TriangleAlert,
   ShoppingBag,
   TrendingDown,
   type LucideIcon,
@@ -55,6 +59,16 @@ export const NOTIFICATION_TYPES = {
   PROFILE_REMINDER: { label: 'Recordatorio de perfil', icon: PenLine },
   // V-0035: el contacto del perfil ahora se publica solo con el interruptor
   CONTACTO_PUBLICO: { label: 'Contacto público', icon: ShieldCheck },
+  // V-0037: la entrega de las compras y la liberación del pago al artista
+  PAYMENT_AMOUNT_MISMATCH: { label: 'Pago por otro monto', icon: TriangleAlert },
+  SHIPMENT_SHIPPED: { label: 'Pedido enviado', icon: Truck },
+  SHIPMENT_READY: { label: 'Listo para recoger', icon: Store },
+  SHIPMENT_DELIVERED: { label: 'Pedido entregado', icon: PackageCheck },
+  SHIPMENT_DISPATCH_REMINDER: { label: 'Plazo de despacho', icon: AlarmClock },
+  SHIPMENT_LATE: { label: 'Envío atrasado', icon: Clock },
+  SHIPMENT_CONFIRM_REMINDER: { label: '¿Recibiste tu obra?', icon: PackageCheck },
+  PAYOUT_RELEASED: { label: 'Pago por recibir', icon: Banknote },
+  DATOS_PARA_VENDER: { label: 'Datos para vender', icon: Store },
 } as const satisfies Record<string, NotificationTypeInfo>
 
 export type NotificationType = keyof typeof NOTIFICATION_TYPES

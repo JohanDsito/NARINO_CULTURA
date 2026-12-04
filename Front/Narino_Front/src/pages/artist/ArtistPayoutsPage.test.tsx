@@ -18,8 +18,12 @@ function liquidacion(overrides: Partial<Payout> = {}): Payout {
     gross_amount: '150000.00',
     commission_percent: '0.00',
     commission_amount: '0.00',
+    shipping_amount: '0.00',
     net_amount: '150000.00',
     status: 'PENDIENTE',
+    status_display: 'Por pagar',
+    release_at: null,
+    hold_reason: '',
     paid_at: null,
     transfer_reference: '',
     created_at: '2026-11-30T15:00:00Z',
@@ -28,7 +32,14 @@ function liquidacion(overrides: Partial<Payout> = {}): Payout {
 }
 
 function respuesta(overrides: Partial<MyPayouts> = {}): MyPayouts {
-  return { pending_total: '150000.00', paid_total: '0.00', payout_account: null, results: [liquidacion()], ...overrides }
+  return {
+    held_total: '0.00',
+    pending_total: '150000.00',
+    paid_total: '0.00',
+    payout_account: null,
+    results: [liquidacion()],
+    ...overrides,
+  }
 }
 
 describe('ArtistPayoutsPage («Mis pagos»)', () => {
@@ -42,7 +53,7 @@ describe('ArtistPayoutsPage («Mis pagos»)', () => {
     expect(within(totales).getByText(/150\.000/)).toBeInTheDocument()
     expect(screen.getByText('Máscara, Volcán')).toBeInTheDocument()
     expect(screen.getByText(/Orden #ABCD1234 · vendida el 30 de noviembre de 2026$/)).toBeInTheDocument()
-    expect(screen.getByText('Pendiente')).toBeInTheDocument()
+    expect(screen.getByText('Por pagar')).toBeInTheDocument()
     expect(screen.getByText(/Todavía no registras tus datos de pago/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Registrar datos de pago' })).toHaveAttribute('href', '/dashboard/profile')
   })
@@ -69,6 +80,40 @@ describe('ArtistPayoutsPage («Mis pagos»)', () => {
     expect(screen.getByText('Pagada')).toBeInTheDocument()
     expect(screen.getByText('Te transferimos a Bancolombia •••• 5678, a nombre de Ana Pérez.')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Cambiar datos de pago' })).toBeInTheDocument()
+  })
+
+  it('una retenida dice por qué y cuándo se libera, y el envío que incluye (V-0037)', async () => {
+    mockedGet.mockResolvedValue(
+      respuesta({
+        held_total: '165000.00',
+        pending_total: '0.00',
+        results: [
+          liquidacion({
+            status: 'RETENIDA',
+            status_display: 'Retenida',
+            shipping_amount: '15000.00',
+            net_amount: '165000.00',
+            release_at: '2026-12-14',
+            hold_reason: 'Se libera el 14 de diciembre, si no hay reclamos.',
+          }),
+        ],
+      }),
+    )
+    renderWithProviders(<ArtistPayoutsPage />)
+    expect(await screen.findByText('Se libera el 14 de diciembre, si no hay reclamos.')).toBeInTheDocument()
+    expect(screen.getByText(/· incluye \$\s?15\.000 del envío$/)).toBeInTheDocument()
+    expect(screen.getByText('Retenida')).toBeInTheDocument()
+    const totales = screen.getByRole('region', { name: 'Totales' })
+    expect(within(totales).getByText('Retenido hasta la entrega')).toBeInTheDocument()
+    expect(within(totales).getByText(/165\.000/)).toBeInTheDocument()
+  })
+
+  it('un estado que esta versión no conoce se muestra con la etiqueta del backend', async () => {
+    mockedGet.mockResolvedValue(
+      respuesta({ results: [liquidacion({ status: 'OTRO' as Payout['status'], status_display: 'Otro estado' })] }),
+    )
+    renderWithProviders(<ArtistPayoutsPage />)
+    expect(await screen.findByText('Otro estado')).toBeInTheDocument()
   })
 
   it('con Nequi lo nombra así; sin ventas, explica qué verá', async () => {

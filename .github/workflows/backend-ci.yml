@@ -4,7 +4,8 @@ name: Backend CI
 # y en cada push a esas dos ramas. Ver docs/FLUJO_GIT.md.
 on:
   pull_request:
-    branches: [main, develop]
+    # V-0037: la logística se integra en feature/logistica; sus PR corren la CI completa
+    branches: [main, develop, feature/logistica]
     paths:
       - "Backend/**"
       - ".github/workflows/backend-ci.yml"

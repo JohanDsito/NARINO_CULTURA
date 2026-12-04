@@ -429,8 +429,8 @@ class AuctionService:
         CANCELADO. La orden y la subasta llegan bloqueadas, en el mismo orden que en el vencimiento.
 
         - **Antes del plazo** no se pierde nada: Wompi no deja reutilizar la referencia, así que se crea una orden de
-          reemplazo para la misma persona, por el mismo monto, con el mismo plazo y los recordatorios ya enviados. La obra
-          sigue reservada y se le avisa que puede intentarlo de nuevo.
+          reemplazo para la misma persona, por el mismo monto, con el mismo plazo, los recordatorios ya enviados y la
+          entrega que eligió (V-0037). La obra sigue reservada y se le avisa que puede intentarlo de nuevo.
         - **Después del plazo** sigue el camino del vencimiento: incumplimiento, segundo postor y aviso al artista."""
         is_offer = auction.second_offer_order_id == order.id
         if auction.artwork.status != Artwork.Status.INACTIVA:
@@ -452,7 +452,14 @@ class AuctionService:
             reminder_2h_sent_at=order.reminder_2h_sent_at,
             is_pilot_test=order.is_pilot_test,
         )
-        OrderItem.objects.create(order=replacement, artwork=auction.artwork, price=order.total_amount)
+        # V-0037: el total ya trae el envío; la obra va por la puja y la entrega elegida pasa igual a la orden nueva
+        puja = order.items.values_list("price", flat=True).first()
+        OrderItem.objects.create(order=replacement, artwork=auction.artwork, price=puja)
+        for envio in order.shipments.all():
+            envio.pk = None
+            envio._state.adding = True
+            envio.order = replacement
+            envio.save()
         if is_offer:
             auction.second_offer_order = replacement
             auction.save(update_fields=["second_offer_order", "updated_at"])

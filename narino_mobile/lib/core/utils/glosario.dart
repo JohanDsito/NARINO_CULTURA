@@ -38,15 +38,26 @@ abstract final class Glosario {
     'INACTIVA': EtiquetaGlosario('Inactiva', 'Inactivas'),
   };
 
-  /// Liquidación al artista (`Payout.Status`, #480).
+  /// Liquidación al artista (`Payout.Status`, #480). RETENIDA (V-0037): la venta espera la entrega y el retracto.
   static const Map<String, EtiquetaGlosario> liquidacion = {
-    'PENDIENTE': EtiquetaGlosario('Pendiente', 'Pendientes'),
+    'RETENIDA': EtiquetaGlosario('Retenida', 'Retenidas'),
+    'PENDIENTE': EtiquetaGlosario('Por pagar', 'Por pagar'),
     'PAGADA': EtiquetaGlosario('Pagada', 'Pagadas'),
     'ANULADA': EtiquetaGlosario('Anulada', 'Anuladas'),
   };
 
-  /// Etiqueta de una liquidación; un estado que la app no conoce se muestra como «Pendiente».
+  /// Etiqueta de una liquidación; un estado que la app no conoce se muestra como «Por pagar».
   static String liquidacionEtiqueta(String valor) => (liquidacion[valor] ?? liquidacion['PENDIENTE']!).etiqueta;
+
+  /// Envío o entrega de las obras de un artista en un pedido (`Shipment.Status`, V-0037).
+  static const Map<String, EtiquetaGlosario> envio = {
+    'POR_DESPACHAR': EtiquetaGlosario('Por despachar', 'Por despachar'),
+    'ENVIADO': EtiquetaGlosario('Enviado', 'Enviados'),
+    'LISTO_PARA_RECOGER': EtiquetaGlosario('Listo para recoger', 'Listos para recoger'),
+    'ENTREGADO': EtiquetaGlosario('Entregado', 'Entregados'),
+    'EN_RECLAMO': EtiquetaGlosario('En reclamo', 'En reclamo'),
+    'CANCELADO': EtiquetaGlosario('Cancelado', 'Cancelados'),
+  };
 
   static const Map<String, EtiquetaGlosario> subasta = {
     'PENDIENTE': EtiquetaGlosario('En revisión', 'En revisión'),

@@ -6,7 +6,7 @@ from decimal import Decimal
 
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import override_settings
+from django.test import SimpleTestCase, override_settings
 from django.utils import timezone
 from rest_framework.test import APITestCase
 
@@ -356,6 +356,17 @@ class TareasDelEnvioTests(EnvioPagadoBase):
         Shipment.objects.filter(order=self.order).delete()
         Payout.objects.filter(order=self.order).update(release_at=self.hoy)
         self.assertEqual(close_shipments_and_release_payouts()["liberados"], 0)
+
+
+class TiposDeAvisoTests(SimpleTestCase):
+    def test_cada_paso_tiene_su_aviso_en_la_bandeja_y_por_correo(self):
+        from services import notification_emails, notification_inbox
+        from services.notification_envios import TIPOS
+
+        for tipo in TIPOS:
+            with self.subTest(tipo=tipo):
+                self.assertIn(tipo, notification_inbox.BUILDERS)
+                self.assertIn(tipo, notification_emails.BUILDERS)
 
 
 class AvisosSinDatosTests(EnvioPagadoBase):
