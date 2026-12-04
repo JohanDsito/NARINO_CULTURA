@@ -169,22 +169,33 @@ class AdminPilotSessionsAPIView(APIView):
             if len(texto) > 100:
                 errores[campo] = "Escribe máximo 100 caracteres."
             textos[campo] = texto
-        artwork = _elegida(Artwork, datos.get("artwork"), "artwork", pilot_task_data.OBRA_NO_DISPONIBLE, errores)
-        auction = _elegida(
-            Auction, datos.get("auction", por_defecto["auction"]), "auction", pilot_task_data.SUBASTA_NO_ACTIVA, errores
-        )
-        errores = pilot_task_data.validar(artwork=artwork, auction=auction) | errores
+        # La obra (T5) y la subasta (T6) solo las llevan los perfiles que compran y pujan
+        compra = datos.get("profile") in DEF["T5"].perfiles
+        artwork = auction = None
+        if compra:
+            artwork = _elegida(
+                Artwork, datos.get("artwork", por_defecto["artwork"]), "artwork", pilot_task_data.OBRA_NO_DE_PRUEBA, errores
+            )
+            auction = _elegida(
+                Auction, datos.get("auction", por_defecto["auction"]), "auction", pilot_task_data.SUBASTA_NO_ACTIVA, errores
+            )
+        errores = pilot_task_data.validar(artwork=artwork, auction=auction, compra=compra) | errores
         if errores:
             raise ValidationError(errores)
         try:
-            session = PilotGuide.create(
-                profile=datos["profile"],
-                client=datos.get("client", PilotSession.Client.APP),
-                created_by=request.user,
-                artwork=artwork,
-                auction=auction,
-                **textos,
-            )
+            with transaction.atomic():
+                if artwork is not None:
+                    pilot_task_data.poner_a_la_venta(artwork)
+                session = PilotGuide.create(
+                    profile=datos["profile"],
+                    client=datos.get("client", PilotSession.Client.APP),
+                    created_by=request.user,
+                    artwork=artwork,
+                    auction=auction,
+                    **textos,
+                )
+        except ValueError as exc:
+            raise ValidationError({"artwork": str(exc)}) from exc
         except PilotStateError as exc:
             raise ValidationError({"code": str(exc)}) from exc
         except IntegrityError as exc:

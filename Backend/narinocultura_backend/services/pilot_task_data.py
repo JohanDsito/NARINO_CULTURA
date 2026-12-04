@@ -2,7 +2,9 @@
 
 La instrucción sigue nombrando solo el objetivo, como manda el método de usabilidad; debajo, la franja muestra estos
 datos mientras la tarea está en curso. Se configuran en la consola al crear la sesión. Los valores por defecto salen de
-lo que hay en la plataforma, para que la búsqueda de la T4 encuentre a alguien y la subasta de la T6 esté activa.
+lo que hay en la plataforma, para que la búsqueda de la T4 encuentre a alguien y la subasta de la T6 esté activa. La
+obra de la T5 y la subasta de la T6 son de prueba del piloto (`Artwork.is_pilot_test`): el pago de prueba de Wompi no
+vende una obra real.
 
 Los textos dependen del cliente (`App Android` o `Web`): en el celular la foto está en la galería y en la web, en el
 computador. El back los arma para que la web y la app muestren lo mismo."""
@@ -39,10 +41,17 @@ TRAS_PAGAR = (
 PUJA = "Puja más que la oferta actual."
 
 SUBASTA_NO_ACTIVA = "Esa subasta ya no está activa: elige otra."
-OBRA_NO_DISPONIBLE = "Esa obra ya no está disponible: elige otra."
-SIN_SUBASTA = "No hay ninguna subasta activa: la T6 no se podrá hacer. Crea o aprueba una antes de la sesión."
-SUBASTA_VENCIDA = "La subasta «{}» ya no está activa: crea otra sesión con una subasta activa."
-OBRA_VENDIDA = "La obra sugerida «{}» ya no está disponible: el participante elegirá otra."
+SUBASTA_NO_DE_PRUEBA = "Esa subasta no es de una obra de prueba del piloto: elige una de la lista."
+OBRA_NO_DE_PRUEBA = "Esa obra no es de prueba del piloto o está en subasta: elige una de la lista."
+OBRA_REQUERIDA = "Elige la obra de prueba que va a comprar. Si no hay ninguna, márcala en «Obras» del panel."
+OBRA_CON_PAGO = "Esa obra tiene un pago en curso: espera unos minutos o elige otra."
+SIN_OBRA = "La T5 no tiene obra de prueba: crea otra sesión con una."
+OBRA_NO_A_LA_VENTA = "La obra «{}» ya no está a la venta: al crear otra sesión con ella vuelve a estarlo."
+SIN_SUBASTA = (
+    "No hay ninguna subasta de prueba activa: la T6 no se podrá hacer. Crea una con una obra de prueba antes de la "
+    "sesión."
+)
+SUBASTA_VENCIDA = "La subasta «{}» ya no sirve para el piloto: crea otra sesión con una subasta de prueba activa."
 
 AFICHE = "afiche-ejemplo.png"
 IMAGENES = ("obra-ejemplo-1.jpg", "obra-ejemplo-2.jpg")
@@ -64,16 +73,24 @@ def subastas_activas():
     )
 
 
-def obras_disponibles():
+def subastas_de_prueba():
+    """Las subastas activas de obras de prueba del piloto: en una real, la puja del participante sería de verdad."""
+    return subastas_activas().filter(artwork__is_pilot_test=True)
+
+
+def obras_de_prueba():
+    """Las obras de prueba del piloto que se pueden comprar: las vendidas o reservadas vuelven a la venta al crear la
+    sesión; las que están en subasta no."""
     from apps.artworks.models import Artwork
 
-    return Artwork.objects.filter(status=Artwork.Status.DISPONIBLE).order_by("-created_at")
+    return Artwork.objects.filter(is_pilot_test=True).exclude(status=Artwork.Status.EN_SUBASTA).order_by("title")
 
 
 def opciones() -> dict:
     """Lo que la consola ofrece al crear la sesión, con sus valores por defecto.
 
-    El género y la ciudad por defecto son la pareja con más músicos activos; la subasta, la activa que dura más."""
+    El género y la ciudad por defecto son la pareja con más músicos activos; la obra, la primera de prueba, y la
+    subasta, la de prueba activa que dura más."""
     from apps.musicians.models import MusicGenre, MusicianProfile
 
     parejas = (
@@ -83,45 +100,75 @@ def opciones() -> dict:
         .order_by("-n", "genres__name", "city")
     )
     pareja = parejas.first()
-    subastas = list(subastas_activas()[:20])
+    subastas = list(subastas_de_prueba()[:20])
+    obras = list(obras_de_prueba()[:50])
     ciudades = MusicianProfile.objects.filter(is_active=True).values_list("city", flat=True)
     return {
         "defaults": {
             "genre": pareja["genres__name"] if pareja else "",
             "city": pareja["city"] if pareja else "",
-            "artwork": None,
+            "artwork": str(obras[0].id) if obras else None,
             "auction": str(subastas[0].id) if subastas else None,
         },
         "genres": list(MusicGenre.objects.order_by("name").values_list("name", flat=True)),
         "cities": sorted({c.strip() for c in ciudades if c.strip()}),
         "auctions": [{"id": str(s.id), "title": s.artwork.title} for s in subastas],
-        "artworks": [
-            {"id": str(o.id), "title": o.title, "price": format_price(o.price)} for o in obras_disponibles()[:50]
-        ],
+        "artworks": [{"id": str(o.id), "title": o.title, "price": format_price(o.price)} for o in obras],
     }
 
 
-def validar(*, artwork, auction) -> dict:
-    """Los errores de la obra y la subasta elegidas, por campo; las que ya no sirven no se guardan en la sesión."""
+def validar(*, artwork, auction, compra: bool) -> dict:
+    """Los errores de la obra y la subasta elegidas, por campo. Quien compra (T5) tiene que llevar una obra de prueba."""
     errores = {}
-    if auction is not None and not subastas_activas().filter(pk=auction.pk).exists():
-        errores["auction"] = SUBASTA_NO_ACTIVA
-    if artwork is not None and not obras_disponibles().filter(pk=artwork.pk).exists():
-        errores["artwork"] = OBRA_NO_DISPONIBLE
+    if auction is not None:
+        if not subastas_activas().filter(pk=auction.pk).exists():
+            errores["auction"] = SUBASTA_NO_ACTIVA
+        elif not auction.artwork.is_pilot_test:
+            errores["auction"] = SUBASTA_NO_DE_PRUEBA
+    if artwork is not None and not obras_de_prueba().filter(pk=artwork.pk).exists():
+        errores["artwork"] = OBRA_NO_DE_PRUEBA
+    elif artwork is None and compra:
+        errores["artwork"] = OBRA_REQUERIDA
     return errores
 
 
+def poner_a_la_venta(artwork) -> None:
+    """La obra de prueba vuelve a estar a la venta para la sesión nueva: si la compró o la dejó reservada otro
+    participante, se cancelan sus órdenes por pagar. Lanza `ValueError` si alguna ya tiene un pago en curso."""
+    from apps.artworks.models import Artwork
+    from services.marketplace_service import MarketplaceService
+    from utils.exceptions import PaymentInProgressError
+
+    obra = Artwork.objects.select_for_update().get(pk=artwork.pk)
+    if obra.status == Artwork.Status.DISPONIBLE:
+        return
+    try:
+        MarketplaceService.cancel_pending_orders_for_artwork(obra)
+    except PaymentInProgressError as exc:
+        raise ValueError(OBRA_CON_PAGO) from exc
+    obra.status = Artwork.Status.DISPONIBLE
+    obra.save(update_fields=["status", "updated_at"])
+
+
 def avisos(session) -> list[str]:
-    """Lo que la consola avisa de una sesión: su subasta u obra dejó de servir, o la T6 no tiene subasta."""
-    tareas = {t.task for t in session.tasks.all()}
+    """Lo que la consola avisa de una sesión: su subasta u obra dejó de servir, o le falta alguna."""
+    from apps.artworks.models import Artwork
+
+    tareas = {t.task: t for t in session.tasks.all()}
     lista = []
+    t5 = tareas.get("T5")
+    if t5 is not None:
+        if session.artwork is None:
+            lista.append(SIN_OBRA)
+        elif t5.finished_at is None and t5.gave_up_at is None and (
+            session.artwork.status != Artwork.Status.DISPONIBLE or not session.artwork.is_pilot_test
+        ):
+            lista.append(OBRA_NO_A_LA_VENTA.format(session.artwork.title))
     if "T6" in tareas:
         if session.auction is None:
             lista.append(SIN_SUBASTA)
-        elif not subastas_activas().filter(pk=session.auction_id).exists():
+        elif not subastas_de_prueba().filter(pk=session.auction_id).exists():
             lista.append(SUBASTA_VENCIDA.format(session.auction.artwork.title))
-    if "T5" in tareas and session.artwork is not None and not obras_disponibles().filter(pk=session.artwork_id).exists():
-        lista.append(OBRA_VENDIDA.format(session.artwork.title))
     return lista
 
 
@@ -134,12 +181,13 @@ def _enlace(etiqueta: str, nombre: str) -> dict:
 
 
 def para_tarea(session, tarea: str) -> dict | None:
-    """«Datos para esta tarea»: pares etiqueta y valor, notas, el recuadro del pago de prueba y enlaces al material de
-    ejemplo. `None` si la tarea no necesita datos (T1 y T2)."""
+    """«Datos para esta tarea»: pares etiqueta y valor, notas, el recuadro del pago de prueba, enlaces al material de
+    ejemplo y `page`, una pantalla de la plataforma (la obra de la T5) con la misma ruta en la web y en la app. `None`
+    si la tarea no necesita datos (T1 y T2)."""
     from apps.pilot.models import PilotSession
 
     en_app = session.client == PilotSession.Client.APP
-    datos = {"items": [], "notes": [], "payment": None, "links": []}
+    datos = {"items": [], "notes": [], "payment": None, "links": [], "page": None}
     if tarea == "T3":
         datos["notes"].append("Usa una foto de tu galería." if en_app else "Usa una imagen de tu computador.")
         datos["links"] = [
@@ -152,7 +200,8 @@ def para_tarea(session, tarea: str) -> dict | None:
             datos["items"].append(_dato("Ciudad", session.city))
     elif tarea == "T5":
         if session.artwork is not None:
-            datos["items"].append(_dato("Obra sugerida", session.artwork.title))
+            datos["items"].append(_dato("Obra", session.artwork.title))
+            datos["page"] = {"label": "Ver la obra", "path": f"/artworks/{session.artwork_id}"}
         datos["payment"] = {
             "title": TITULO_PAGO,
             "items": [_dato(e, v) for e, v in PAGO_DE_PRUEBA],

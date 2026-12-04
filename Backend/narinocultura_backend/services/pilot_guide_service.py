@@ -70,7 +70,7 @@ TAREAS = (
     DefTarea(
         "T5",
         "Comprar una obra: carrito y pago de prueba",
-        "Elija una obra, agréguela al carrito y pague con la tarjeta de prueba de los datos de abajo.",
+        "Compre la obra de los datos de abajo: agréguela al carrito y pague con la tarjeta de prueba.",
         180,
         ("Comprador", "Más de uno"),
     ),
