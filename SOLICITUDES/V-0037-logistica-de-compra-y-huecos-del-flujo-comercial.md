@@ -966,3 +966,5 @@ Todo con sus pruebas. Un detalle que no frena la aprobación: cuando el artista 
 de sus fotos anteriores, pero los archivos quedan en el almacenamiento. Si `ClaimPhoto` no los borra en su `delete`,
 anótalo para la limpieza, sin cambiarlo ahora. Fusiónalo con la CI en verde. Siguen la web (#598) y la app (#599), con
 el formulario de la versión del artista en la venta.
+Corrijo lo de las fotos: no se anota, se arregla. Los bugs se arreglan en el código. Que las fotos reemplazadas (y
+las de un reclamo que se borra) eliminen también su archivo, con su prueba. Puede ir en el PR de la web de F.
