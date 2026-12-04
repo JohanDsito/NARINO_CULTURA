@@ -1,6 +1,7 @@
 import axiosInstance from './axiosInstance'
 import { listFrom, toPaginated } from './paginated'
 import type { Artwork, PaginatedResponse } from '@/types'
+import type { MedidasPayload } from '@/utils/medidas'
 
 export interface ArtworkCategoryItem {
   id: number
@@ -34,6 +35,14 @@ export interface CreateArtworkPayload {
   main_image?: File           // FileField — backend path: artworks/covers/
 }
 
+/** Medidas para el envío (V-0037): una vacía (`null`) va como '' y el backend la guarda vacía. */
+function agregarMedidas(formData: FormData, medidas: MedidasPayload | undefined) {
+  if (!medidas) return
+  for (const [campo, valor] of Object.entries(medidas)) {
+    if (valor !== undefined) formData.append(campo, valor === null ? '' : String(valor))
+  }
+}
+
 export async function getArtworks(
   params?: GetArtworksParams,
 ): Promise<PaginatedResponse<Artwork>> {
@@ -44,7 +53,7 @@ export async function getArtworks(
   return toPaginated(data)
 }
 
-export async function createArtwork(payload: CreateArtworkPayload): Promise<Artwork> {
+export async function createArtwork(payload: CreateArtworkPayload, medidas?: MedidasPayload): Promise<Artwork> {
   const formData = new FormData()
   formData.append('title', payload.title)
   formData.append('description', payload.description)
@@ -54,6 +63,7 @@ export async function createArtwork(payload: CreateArtworkPayload): Promise<Artw
   if (payload.dimensions) formData.append('dimensions', payload.dimensions)
   if (payload.material) formData.append('material', payload.material)
   if (payload.main_image) formData.append('main_image', payload.main_image)
+  agregarMedidas(formData, medidas)
 
   const { data } = await axiosInstance.post<Artwork>('/api/v1/artworks/', formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
@@ -69,6 +79,7 @@ export async function getArtworkById(id: string | number): Promise<Artwork> {
 export async function updateArtwork(
   id: string | number,
   payload: Partial<CreateArtworkPayload>,
+  medidas?: MedidasPayload,
 ): Promise<Artwork> {
   const formData = new FormData()
   if (payload.title) formData.append('title', payload.title)
@@ -79,6 +90,7 @@ export async function updateArtwork(
   if (payload.dimensions) formData.append('dimensions', payload.dimensions)
   if (payload.material) formData.append('material', payload.material)
   if (payload.main_image) formData.append('main_image', payload.main_image)
+  agregarMedidas(formData, medidas)
 
   const { data } = await axiosInstance.patch<Artwork>(`/api/v1/artworks/${id}/`, formData, {
     headers: { 'Content-Type': 'multipart/form-data' },

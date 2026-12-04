@@ -8,6 +8,8 @@ import { es } from 'date-fns/locale'
 import { getOrder } from '@/api/marketplace.api'
 import { OrderDetailSkeleton } from '@/components/layout/skeletons/order-detail-skeleton'
 import { PageShell } from '@/components/layout/page-shell'
+import { EntregaDeLaOrden } from '@/components/orders/entrega-de-la-orden'
+import { EnvioDelComprador } from '@/components/orders/envio-del-comprador'
 import { OrderBadges } from '@/components/orders/order-badges'
 import { OrderPaymentSection } from '@/components/orders/order-payment-section'
 import { Button } from '@/components/ui/button'
@@ -63,6 +65,10 @@ export default function OrderDetailPage() {
     )
   }
 
+  const envios = order.shipments
+  const dueAt = order.payment_due_at ? new Date(order.payment_due_at).getTime() : null
+  const porPagar = order.status === 'PENDIENTE' && (dueAt === null || dueAt > now)
+
   return (
     <div className="min-h-screen pt-16">
       <PageShell
@@ -82,8 +88,26 @@ export default function OrderDetailPage() {
               {formatCurrency(order.total_amount)}
             </p>
           </div>
-          <OrderPaymentSection order={order} now={now} startPayment={startPayment} />
+          <OrderPaymentSection order={order} now={now} startPayment={startPayment} enDetalle />
         </Card>
+
+        {/* La subasta ganada y la compra de antes de la 1.15.0 eligen la entrega aquí, antes de pagar (V-0037) */}
+        {porPagar && (order.order_type === 'SUBASTA' || envios.length === 0) && <EntregaDeLaOrden order={order} />}
+
+        {envios.length > 0 && (
+          <section aria-labelledby="order-shipments-title">
+            <h2 id="order-shipments-title" className="font-display text-[16px] font-bold text-text-primary mb-3">
+              Entrega
+            </h2>
+            <Card>
+              <ul className="divide-y divide-border">
+                {envios.map((envio) => (
+                  <EnvioDelComprador key={envio.id} shipment={envio} />
+                ))}
+              </ul>
+            </Card>
+          </section>
+        )}
 
         <section aria-labelledby="order-items-title">
           <h2 id="order-items-title" className="font-display text-[16px] font-bold text-text-primary mb-3">

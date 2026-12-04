@@ -115,6 +115,19 @@ describe('AuctionFormPage: abrir subasta', () => {
     expect(getButton('Enviar a revisión')).toBeEnabled()
   })
 
+  it('si al artista le faltan datos para vender, lo explica con el enlace en vez del error suelto (V-0037)', async () => {
+    mockedCreate.mockRejectedValue(
+      serverError({ detail: 'Para vender, primero completa tus datos de pago en tu perfil.', missing: ['payout_account'] }),
+    )
+    renderNew()
+    fireEvent.change(await screen.findByLabelText('Obra'), { target: { value: 'o1' } })
+    fireEvent.change(screen.getByLabelText('Precio base'), { target: { value: '450000' } })
+    fireEvent.click(getButton('Enviar a revisión'))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Para vender, primero completa tus datos de pago en tu perfil.')
+    expect(screen.getAllByRole('alert')).toHaveLength(1)
+    expect(screen.getByRole('link', { name: 'Completa tus datos para vender' })).toHaveAttribute('href', '/dashboard/profile#datos-de-pago')
+  })
+
   it('sin obras disponibles lleva a publicar una', async () => {
     mockedArtworks.mockResolvedValue({ count: 1, next: null, previous: null, results: [artwork('o2', 'Ya vendida', 'VENDIDA')] })
     renderNew()

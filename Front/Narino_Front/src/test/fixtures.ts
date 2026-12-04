@@ -1,6 +1,6 @@
 import type { Cuestionario } from '@/pilot/cuestionario'
 import type { RespuestaGuiada, SesionGuiada, TareaGuiada } from '@/pilot/guia'
-import type { Artwork } from '@/types'
+import type { Artwork, Shipment } from '@/types'
 
 /** Obra de ejemplo con todos los campos; cada prueba sobreescribe lo que necesita. */
 export function makeArtwork(overrides: Partial<Artwork> = {}): Artwork {
@@ -171,4 +171,42 @@ export const CUESTIONARIO: Cuestionario = {
     Gestor: ['minEvento', 'minMusico'],
     'Más de uno': ['minObra', 'minEvento', 'minMusico', 'minVenta'],
   },
+}
+
+/** Envío de ejemplo (V-0037): por transportadora, por despachar. Cada prueba sobreescribe lo que necesita. */
+export function makeShipment(overrides: Partial<Shipment> = {}): Shipment {
+  return {
+    id: 's1',
+    seller_id: 'u9',
+    artist_name: 'Ana Barniz',
+    method: 'ENVIO',
+    method_display: 'Envío por transportadora',
+    zone: 'DEPARTAMENTO',
+    cost: '12000.00',
+    recipient_name: 'Carmen',
+    recipient_phone: '3001234567',
+    municipality: '52356',
+    municipality_name: 'Ipiales',
+    department_name: 'Nariño',
+    address_line: 'Carrera 6 # 12-40',
+    neighborhood: '',
+    instructions: '',
+    pickup_address: null,
+    pickup_schedule: null,
+    pickup_code: '',
+    dispatch_days: 5,
+    dispatch_due_date: null,
+    status: 'POR_DESPACHAR',
+    status_display: 'Por despachar',
+    carrier: '',
+    carrier_display: '',
+    tracking_number: '',
+    tracking_url: '',
+    proof_image_url: '',
+    delivery_confirmed_by: '',
+    shipped_at: null,
+    ready_at: null,
+    delivered_at: null,
+    ...overrides,
+  }
 }

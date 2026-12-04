@@ -24,7 +24,7 @@ class PayoutModel {
   final double comision;
   final double neto;
 
-  /// `PENDIENTE`, `PAGADA` o `ANULADA` (`Glosario.liquidacion`).
+  /// `RETENIDA`, `PENDIENTE`, `PAGADA` o `ANULADA` (`Glosario.liquidacion`).
   final String estado;
   final DateTime? pagadaEl;
   final String referenciaTransferencia;

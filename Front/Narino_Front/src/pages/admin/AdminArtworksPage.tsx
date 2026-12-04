@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { AdminPageHeader } from '@/components/admin/admin-page-header'
+import { ArtistasSinDatosParaVender } from '@/components/admin/artistas-sin-datos-para-vender'
 import { FiltroSegmentado } from '@/components/admin/filtro-segmentado'
 import { obrasPendientes } from '@/components/admin/pendientes'
 import type { Artwork } from '@/types'
@@ -193,6 +194,8 @@ export default function AdminArtworksPage() {
             : `${allArtworks.length} obra${allArtworks.length === 1 ? '' : 's'} en la plataforma`
         }
       />
+
+      <ArtistasSinDatosParaVender />
 
       <FiltroSegmentado
         etiqueta="Lista"

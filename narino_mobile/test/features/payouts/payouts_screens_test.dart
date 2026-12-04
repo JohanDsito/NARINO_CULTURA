@@ -80,7 +80,7 @@ void main() {
       expect(find.text('Te pagamos el 1 de diciembre de 2026 · referencia TRF-9'), findsOneWidget);
       expect(find.textContaining('menos 10.00 % de comisión'), findsOneWidget);
       expect(find.text('Pagada'), findsOneWidget);
-      expect(find.text('Pendiente'), findsOneWidget);
+      expect(find.text('Por pagar'), findsOneWidget);
       await tester.tap(find.text('Cambiar datos de pago'));
       await tester.pumpAndSettle();
       expect(find.text('ruta:datos'), findsOneWidget);

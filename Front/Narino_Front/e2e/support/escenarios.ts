@@ -31,3 +31,17 @@ export function subastaSinPagar(clave: string, { sinVencer = false } = {}): Suba
   if (!json) throw new Error(`e2e_subasta_sin_pagar no devolvió el escenario:\n${salida}`)
   return JSON.parse(json) as SubastaSinPagar
 }
+
+/**
+ * V-0037: el pago de una orden entregada queda retenido unos días hábiles (el retracto). No se esperan:
+ * `manage.py e2e_vence_la_retencion` pone hoy la fecha en que se libera y corre la tarea programada que lo libera.
+ */
+export function venceLaRetencion(orden: string): number {
+  const salida = execFileSync(PYTHON, ['manage.py', 'e2e_vence_la_retencion', '--orden', orden], {
+    cwd: BACKEND,
+    encoding: 'utf8',
+  })
+  const json = salida.split('\n').find((linea) => linea.startsWith('{"por_pagar"'))
+  if (!json) throw new Error(`e2e_vence_la_retencion no respondió:\n${salida}`)
+  return (JSON.parse(json) as { por_pagar: number }).por_pagar
+}

@@ -8,6 +8,7 @@ import OrdersPage from '@/pages/user/OrdersPage'
 import { useAuthStore } from '@/store/authStore'
 import { renderWithProviders } from '@/test/render'
 import type { AppNotification, Order } from '@/types'
+import { makeShipment } from '@/test/fixtures'
 
 const payment = vi.hoisted(() => ({ mutate: vi.fn(), isPending: false, variables: undefined as string | undefined }))
 
@@ -32,6 +33,7 @@ function order(overrides: Partial<Order> = {}): Order {
     payment_due_at: new Date(Date.now() + 3600_000).toISOString(),
     items: [{ id: 'i1', artwork: 'w1', artwork_title: 'Volcán', price: '150000' }],
     payment: null,
+    shipments: [makeShipment()],
     created_at: '2026-11-21T10:00:00-05:00',
     ...overrides,
   }

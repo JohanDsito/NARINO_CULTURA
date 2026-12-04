@@ -7,8 +7,13 @@ import { getOrder } from '@/api/marketplace.api'
 import OrderDetailPage from '@/pages/user/OrderDetailPage'
 import type { Order } from '@/types'
 import { getButton, getLink } from '@/test/queries'
+import { makeShipment } from '@/test/fixtures'
 
 vi.mock('@/api/marketplace.api', () => ({ getOrder: vi.fn() }))
+vi.mock('@/api/shipping.api', () => ({
+  getAddresses: vi.fn().mockResolvedValue([]),
+  quoteOrder: vi.fn().mockResolvedValue({ groups: [], items_total: '0.00', shipping_total: null, total: null }),
+}))
 const mutate = vi.fn()
 vi.mock('@/hooks/useStartPayment', () => ({
   useStartPayment: () => ({ mutate, isPending: false, variables: undefined }),
@@ -43,6 +48,7 @@ function order(overrides: Partial<Order> = {}): Order {
       receipt_url: 'https://comprobantes.wompi.test/r/1',
       updated_at: '',
     },
+    shipments: [makeShipment()],
     created_at: '2026-11-21T10:00:00-05:00',
     ...overrides,
   }
@@ -118,6 +124,36 @@ describe('OrderDetailPage', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Pagar ahora/ }))
     expect(mutate).toHaveBeenCalledWith(ID)
     expect(screen.queryByText('Ver comprobante')).not.toBeInTheDocument()
+  })
+
+  it('la entrega de la orden: cada envío con su estado; una pagada no se puede cambiar', async () => {
+    mockedGetOrder.mockResolvedValue(order({ shipments: [makeShipment({ status: 'ENVIADO' })] }))
+    renderPage()
+    const entrega = await screen.findByRole('region', { name: 'Entrega' })
+    expect(within(entrega).getByText('Enviado')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Cambiar la entrega' })).not.toBeInTheDocument()
+  })
+
+  it('una subasta ganada sin entrega la pide antes de pagar (V-0037)', async () => {
+    mockedGetOrder.mockResolvedValue(order({ status: 'PENDIENTE', order_type: 'SUBASTA', payment: null, shipments: [] }))
+    renderPage()
+    expect(await screen.findByRole('heading', { name: 'Elige cómo recibir tu obra' })).toBeInTheDocument()
+    expect(screen.getByText('Elige cómo recibir tu obra antes de pagar.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Pagar ahora/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Entrega' })).not.toBeInTheDocument()
+  })
+
+  it('una subasta con entrega deja cambiarla; con el plazo vencido, ya no', async () => {
+    mockedGetOrder.mockResolvedValue(order({ status: 'PENDIENTE', order_type: 'SUBASTA', payment: null }))
+    const { unmount } = renderPage()
+    expect(await screen.findByRole('button', { name: 'Cambiar la entrega' })).toBeInTheDocument()
+    unmount()
+    mockedGetOrder.mockResolvedValue(
+      order({ status: 'PENDIENTE', order_type: 'SUBASTA', payment: null, payment_due_at: '2020-01-01T00:00:00Z' }),
+    )
+    renderPage()
+    expect(await screen.findByText('El plazo para pagar venció.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Cambiar la entrega' })).not.toBeInTheDocument()
   })
 
   it('si la orden no existe o no es de la persona, lo dice y ofrece volver', async () => {

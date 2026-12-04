@@ -1,5 +1,6 @@
 import { ADMIN, ARTIST, unico } from './support/config'
 import { expect, iniciarSesion, nuevaSesion, test } from './fixtures'
+import { venceLaRetencion } from './support/escenarios'
 import { comprarObraYConfirmarPago } from './support/liquidaciones'
 
 test.describe('Liquidaciones a artistas', () => {
@@ -25,10 +26,10 @@ test.describe('Liquidaciones a artistas', () => {
       await datosDePago.getByRole('button', { name: 'Guardar datos de pago' }).click()
       await expect(artista.page.getByText('Guardamos tus datos de pago.')).toBeVisible()
 
-      // El comprador paga una obra del artista con el webhook Wompi firmado del entorno e2e.
+      // El comprador paga una obra del artista, para recogerla, con el webhook Wompi firmado del entorno e2e.
       const obra = await comprarObraYConfirmarPago(comprador.page)
 
-      // La venta aparece pendiente y la cuenta nunca se muestra completa al artista en este resumen.
+      // Mientras no se entrega, el pago queda retenido; la cuenta nunca se muestra completa en este resumen.
       await artista.page.goto('/dashboard/payouts')
       await expect(artista.page.getByRole('heading', { name: 'Mis pagos' })).toBeVisible()
       await expect(artista.page.getByText(/Te transferimos a Bancolombia •••• 1234/)).toBeVisible()
@@ -36,7 +37,28 @@ test.describe('Liquidaciones a artistas', () => {
         .getByRole('list', { name: 'Liquidaciones' })
         .getByRole('listitem')
         .filter({ hasText: obra.title })
-      await expect(liquidacionArtista.getByText('Pendiente', { exact: true })).toBeVisible()
+      await expect(liquidacionArtista.getByText('Retenida', { exact: true })).toBeVisible()
+
+      // El artista la tiene lista; el comprador la recoge y le muestra su código de entrega.
+      await artista.page.goto('/dashboard/sales')
+      const pedido = artista.page.getByRole('listitem').filter({ hasText: obra.title })
+      await pedido.getByRole('button', { name: 'Marcar como «Lista para recoger»' }).click()
+      await expect(artista.page.getByText('Le avisamos al comprador que puede recoger su obra.')).toBeVisible()
+      await comprador.page.goto(`/orders/${obra.orden}`)
+      const codigo = await comprador.page
+        .getByRole('region', { name: 'Entrega' })
+        .locator('p', { hasText: 'Código de entrega' })
+        .locator('strong')
+        .textContent()
+      expect(codigo).toMatch(/^[A-Z0-9]{6}$/)
+      await pedido.getByLabel(/Código de entrega/).fill(codigo!)
+      await pedido.getByRole('button', { name: 'Confirmar entrega' }).click()
+      await expect(artista.page.getByText('Listo: registramos la entrega.')).toBeVisible()
+
+      // Pasan los días del retracto (la tarea programada lo libera) y queda por pagar.
+      expect(venceLaRetencion(obra.orden)).toBe(1)
+      await artista.page.goto('/dashboard/payouts')
+      await expect(liquidacionArtista.getByText('Por pagar', { exact: true })).toBeVisible()
 
       // El administrador registra la transferencia de esa liquidación.
       await iniciarSesion(administrador.page, ADMIN)
@@ -46,7 +68,7 @@ test.describe('Liquidaciones a artistas', () => {
         .getByRole('list', { name: 'Liquidaciones' })
         .getByRole('listitem')
         .filter({ hasText: obra.title })
-      await expect(liquidacionAdmin.getByText('Pendiente', { exact: true })).toBeVisible()
+      await expect(liquidacionAdmin.getByText('Por pagar', { exact: true })).toBeVisible()
       await liquidacionAdmin.getByRole('button', { name: 'Marcar pagada' }).click()
       const formulario = liquidacionAdmin.getByRole('form')
       await formulario.getByLabel('Referencia de la transferencia').fill(referenciaTransferencia)

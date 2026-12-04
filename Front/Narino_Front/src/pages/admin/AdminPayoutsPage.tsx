@@ -22,6 +22,7 @@ import { getApiErrorMessage } from '@/utils/apiError'
 import { hoyEnColombia } from '@/utils/datetime'
 
 const FILTROS: OpcionFiltro<PayoutStatus | ''>[] = [
+  { valor: 'RETENIDA', etiqueta: PAYOUT_STATUS.RETENIDA.plural },
   { valor: 'PENDIENTE', etiqueta: PAYOUT_STATUS.PENDIENTE.plural },
   { valor: 'PAGADA', etiqueta: PAYOUT_STATUS.PAGADA.plural },
   { valor: 'ANULADA', etiqueta: PAYOUT_STATUS.ANULADA.plural },
@@ -91,7 +92,8 @@ function MarcarPagada({ payout, alTerminar }: { payout: AdminPayout; alTerminar:
 
 function Fila({ payout }: { payout: AdminPayout }) {
   const [marcando, setMarcando] = useState(false)
-  const estado = PAYOUT_STATUS[payout.status]
+  const estado = PAYOUT_STATUS[payout.status] ?? { label: payout.status_display, color: 'bg-bg-subtle text-text-muted' }
+  const conEnvio = Number(payout.shipping_amount) > 0
   return (
     <li className="flex flex-col gap-3 rounded-card border border-border bg-bg-card p-4">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
@@ -101,7 +103,9 @@ function Fila({ payout }: { payout: AdminPayout }) {
           </p>
           <p className="text-sm text-text-secondary">
             Orden #{payout.order_reference} · {payout.artworks.join(', ')}
+            {conEnvio && ` · incluye ${formatCurrency(Number(payout.shipping_amount))} del envío`}
           </p>
+          {payout.hold_reason && <p className="text-sm text-text-secondary">{payout.hold_reason}</p>}
           <DatosDePago cuenta={payout.payout_account} />
           {payout.status === 'PAGADA' && (
             <p className="text-sm text-text-secondary">
@@ -142,7 +146,9 @@ export default function AdminPayoutsPage() {
         ) : (
           <>
             <p className="text-sm text-text-secondary">
-              Por pagar: <strong className="text-text-primary">{formatCurrency(Number(data.pending_total))}</strong> · Pagado:{' '}
+              Retenido hasta la entrega:{' '}
+              <strong className="text-text-primary">{formatCurrency(Number(data.held_total))}</strong> · Por pagar:{' '}
+              <strong className="text-text-primary">{formatCurrency(Number(data.pending_total))}</strong> · Pagado:{' '}
               <strong className="text-text-primary">{formatCurrency(Number(data.paid_total))}</strong>
             </p>
             {data.results.length === 0 ? (
