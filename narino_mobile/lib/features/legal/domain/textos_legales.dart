@@ -11,3 +11,7 @@ const kAceptados = 'Listo: ya puedes comprar, pujar y vender.';
 
 /// El código del 400 cuando la cuenta debe aceptar las versiones vigentes antes de comprar, pujar o vender.
 const kCodigoPorAceptar = 'legal_pending';
+
+/// Lo que dice la pantalla que hizo la acción cuando recibe `legal_pending`. El `detail` del backend es para las apps
+/// anteriores, que no tienen «Actualizamos los términos y la política»; esta ya la abrió.
+const kAceptaParaContinuar = 'Acepta los términos y la política para continuar.';
