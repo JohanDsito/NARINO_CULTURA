@@ -317,7 +317,7 @@ class ObrasDePruebaDelPilotoTests(CarritoConEntregaBase):
     def test_solo_se_recoge_gratis_en_el_punto_de_prueba(self):
         r = self.client.post(COTIZAR, {}, format="json")
         ana = self._grupo(r.data, self.ana)
-        self.assertEqual(ana["dispatch_days"], 1)
+        self.assertEqual((ana["dispatch_days"], ana["pilot_test"]), (1, True))
         self.assertEqual(
             self._opcion(ana, "ENVIO"),
             {"method": "ENVIO", "available": False, "cost": None, "zone": "",
@@ -329,6 +329,7 @@ class ObrasDePruebaDelPilotoTests(CarritoConEntregaBase):
         )
         # Lo que no es de prueba sigue sus reglas
         luis = self._grupo(r.data, self.luis)
+        self.assertFalse(luis["pilot_test"])
         self.assertEqual(self._opcion(luis, "RECOGER")["reason"], "Este artista aún no configura sus envíos.")
 
     def test_en_el_piloto_no_se_mezcla_con_una_obra_real(self):
@@ -349,7 +350,7 @@ class ObrasDePruebaDelPilotoTests(CarritoConEntregaBase):
         CartItem.objects.create(cart=MarketplaceService.get_or_create_cart(user=self.buyer), artwork=otra)
         envios(self.ana, pickup=False)
         ana = self._grupo(self.client.post(COTIZAR, {}, format="json").data, self.ana)
-        self.assertEqual(ana["dispatch_days"], 5)
+        self.assertEqual((ana["dispatch_days"], ana["pilot_test"]), (5, False))
         self.assertEqual(self._opcion(ana, "RECOGER")["reason"], "Este artista no ofrece recoger en persona.")
 
     def test_la_compra_de_prueba_no_pide_direccion_y_al_pagarse_cuenta_para_la_t5(self):

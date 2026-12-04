@@ -188,6 +188,8 @@ class Grupo:
             "items": [{"artwork_id": str(a.id), "title": a.title, "price": f"{p:.2f}"} for a, p in self.lineas],
             "subtotal": f"{self.subtotal:.2f}",
             "dispatch_days": self.dias_de_despacho,
+            # Las obras de prueba del piloto se recogen en el punto de prueba: el cliente no pide dirección por ellas
+            "pilot_test": self.de_prueba,
             "options": [o.data() for o in self.opciones],
             "selected": self.elegida.method if self.elegida else None,
             "shipping_cost": None if self.elegida is None else f"{self.elegida.cost:.2f}",
