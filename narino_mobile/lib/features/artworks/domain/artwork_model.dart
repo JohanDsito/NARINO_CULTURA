@@ -34,6 +34,9 @@ class ArtworkModel {
   /// Etiquetas sugeridas por la IA (`ai_tags`).
   final List<String> aiTags;
 
+  /// Obra de prueba del piloto (`is_pilot_test`, V-0036): solo se compra dentro de una sesión del piloto.
+  final bool esDePrueba;
+
   const ArtworkModel({
     required this.id,
     required this.titulo,
@@ -55,6 +58,7 @@ class ArtworkModel {
     required this.creadoEn,
     this.aiDescription = '',
     this.aiTags = const [],
+    this.esDePrueba = false,
   });
 
   factory ArtworkModel.fromJson(Map<String, dynamic> json) {
@@ -183,6 +187,7 @@ class ArtworkModel {
           DateTime.now(),
       aiDescription: json['ai_description'] as String? ?? '',
       aiTags: aiTags,
+      esDePrueba: json['is_pilot_test'] == true,
     );
   }
 
@@ -217,6 +222,7 @@ class ArtworkModel {
         creadoEn: creadoEn,
         aiDescription: aiDescription ?? this.aiDescription,
         aiTags: aiTags ?? this.aiTags,
+        esDePrueba: esDePrueba,
       );
 
   /// Descripción que se muestra: la de la IA si existe, si no la original.
