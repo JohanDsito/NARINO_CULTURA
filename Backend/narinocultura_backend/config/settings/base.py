@@ -400,6 +400,10 @@ AUCTION_PAYMENT_HOURS = config("AUCTION_PAYMENT_HOURS", default=48, cast=int)
 # Un valor fuera de 0 a 100 lo rechaza la revisión `payments.E001` al arrancar (`apps/payments/checks.py`).
 PLATFORM_COMMISSION_PERCENT = config("PLATFORM_COMMISSION_PERCENT", default="0", cast=Decimal)
 
+# Dónde se «recogen» las obras de prueba del piloto (V-0037, I): la T5 elige «Recoger en persona» y no pide una
+# dirección real. No se entrega nada: el pago de prueba de Wompi no vende una obra real.
+PILOT_PICKUP_POINT = "Punto de prueba del piloto (no es una dirección real)"
+
 # Ventana en la que varias visitas del mismo usuario (o IP) a una obra cuentan como una sola vista
 ARTWORK_VIEW_WINDOW_SECONDS = config("ARTWORK_VIEW_WINDOW_SECONDS", default=3600, cast=int)
 

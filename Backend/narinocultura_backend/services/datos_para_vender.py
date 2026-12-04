@@ -33,14 +33,15 @@ _LO_QUE_TE_FALTA = {
 
 def faltantes(perfil, *, de_prueba: bool = False) -> tuple[str, ...]:
     """Lo que le falta al perfil artístico para vender, en orden fijo; vacío si tiene todo. Una obra de prueba del
-    piloto (`de_prueba`) no pide datos de pago."""
+    piloto (`de_prueba`) no pide datos de pago, porque no genera liquidación, ni envíos, porque se recoge en el punto de
+    prueba (V-0037, I); lo que se sume a la lista sí se le pide."""
     from apps.artists.models import PayoutAccount
     from apps.shipping.models import ShippingSettings
 
     faltan = []
     if not de_prueba and not PayoutAccount.objects.filter(artist=perfil).exists():
         faltan.append(DATOS_DE_PAGO)
-    if not ShippingSettings.objects.filter(artist=perfil).exists():
+    if not de_prueba and not ShippingSettings.objects.filter(artist=perfil).exists():
         faltan.append(ENVIOS)
     return tuple(faltan)
 

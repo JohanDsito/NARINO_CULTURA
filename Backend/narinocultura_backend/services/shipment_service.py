@@ -141,8 +141,13 @@ def _entregar(envio: Shipment, por: str, *, actor=None) -> Shipment:
 
 def _por_avisar(**filtros):
     """Los envíos de un aviso periódico, bloqueados: si dos corridas de Beat se cruzan, la segunda espera y ya no ve
-    los que la primera marcó como avisados (PostgreSQL vuelve a evaluar el filtro sobre la fila bloqueada)."""
-    return Shipment.objects.select_for_update(of=("self",)).select_related("order", "seller").filter(**filtros)
+    los que la primera marcó como avisados (PostgreSQL vuelve a evaluar el filtro sobre la fila bloqueada). Una compra
+    de prueba del piloto no se despacha ni se recoge: no recuerda, no avisa ni se da por entregada (V-0037, I)."""
+    return (
+        Shipment.objects.select_for_update(of=("self",))
+        .select_related("order", "seller")
+        .filter(order__is_pilot_test=False, **filtros)
+    )
 
 
 @transaction.atomic

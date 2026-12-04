@@ -92,10 +92,17 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
   `shipping`) para que la web y la app lleven a completarlo. Por la misma razón, el administrador no puede publicar
   la obra (409, con lo que le falta al artista). Los artistas que ya tenían obras a la venta sin esos datos reciben
   un aviso en la bandeja, y el administrador los ve en `GET /admin/sellers/missing-data/`. Las obras de prueba del
-  piloto no generan liquidaciones: no piden datos de pago (al publicarlas, al abrir su subasta, en la lista del
-  administrador ni en el aviso), pero sí envíos, porque quien la compra en la prueba elige «Recoger en persona».
+  piloto no generan liquidaciones ni se envían: no piden datos de pago ni envíos (al publicarlas, al abrir su
+  subasta, en la lista del administrador ni en el aviso).
   Una obra creada dentro de una sesión activa del piloto (la T3) no pide nada y nace como obra de prueba: no llega
   al catálogo real ni a las cifras.
+- **La compra de prueba del piloto se recoge en un punto de prueba (V-0037, I).** Si todas las obras de un artista
+  en la compra son de prueba, la entrega ofrece solo «Recoger en persona», gratis y lista al día hábil siguiente, en
+  «Punto de prueba del piloto (no es una dirección real)»; «Envío por transportadora» dice «Las obras de prueba del
+  piloto se recogen en persona.». Así la T5 no pide una dirección real y marcar la obra como de prueba basta para
+  comprarla, aunque el artista no tenga «Envíos». Una compra de prueba no recuerda el despacho, no avisa atrasos ni
+  pedidos sin recoger y no se da por entregada sola. La franja de la T5 suma «Entrega: Recoger en persona (es de
+  prueba: no se entrega nada)», y la T5 se sigue cumpliendo al quedar pagada la orden.
 - **El correo «Completa tus datos para vender»** (`manage.py avisar_datos_para_vender`): el mismo aviso de la bandeja,
   por correo, a cada artista con obras a la venta al que le falta algo. Llega una sola vez aunque el comando se corra
   de nuevo; si el correo falló, la siguiente corrida lo reintenta. **Después de desplegar la 1.15.0:** correrlo primero con `--dry-run`, que dice a cuántos les llegaría sin

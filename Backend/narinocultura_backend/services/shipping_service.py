@@ -23,6 +23,9 @@ NO_ENVIA = "Este artista no envía por transportadora."
 NO_ENVIA_A_ZONA = "Este artista no envía {destino}."
 SIN_DIRECCION = "Elige una dirección para calcular el envío."
 NO_RECOGE = "Este artista no ofrece recoger en persona."
+SOLO_RECOGER_EN_EL_PILOTO = "Las obras de prueba del piloto se recogen en persona."
+# Una obra de prueba del piloto queda «lista para recoger» al día hábil siguiente al pago
+DIAS_DE_PRUEBA = 1
 # Sin ambigüedad al dictarlo: sin 0/O ni 1/I/L
 _ALFABETO_CODIGO = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 
@@ -131,6 +134,15 @@ def opciones(config: ShippingSettings | None, address: Address | None) -> list[O
     return [envio, recoger]
 
 
+def opciones_de_prueba() -> list[Opcion]:
+    """Las obras de prueba del piloto (V-0037, I) se recogen gratis en el punto de prueba, sin importar los «Envíos»
+    del artista: así la T5 no pide una dirección real y marcar la obra como de prueba basta para comprarla."""
+    return [
+        Opcion(DeliveryMethod.ENVIO, False, reason=SOLO_RECOGER_EN_EL_PILOTO),
+        Opcion(DeliveryMethod.RECOGER, True, cost=Decimal("0.00")),
+    ]
+
+
 def _destino(z: str, config: ShippingSettings) -> str:
     """«a Pasto», «al resto de Nariño» o «al resto de Colombia», según la zona y el origen del artista."""
     origen = divipola.municipio(config.origin_municipality)
@@ -155,6 +167,17 @@ class Grupo:
     elegida: Opcion | None = None
 
     @property
+    def de_prueba(self) -> bool:
+        """Todas sus obras son de prueba del piloto: se recogen en el punto de prueba."""
+        return all(a.is_pilot_test for a, _ in self.lineas)
+
+    @property
+    def dias_de_despacho(self) -> int | None:
+        if self.de_prueba:
+            return DIAS_DE_PRUEBA
+        return self.config.dispatch_days if self.config else None
+
+    @property
     def subtotal(self) -> Decimal:
         return sum((precio for _, precio in self.lineas), Decimal("0.00"))
 
@@ -164,7 +187,7 @@ class Grupo:
             "artist_name": self.artist_name,
             "items": [{"artwork_id": str(a.id), "title": a.title, "price": f"{p:.2f}"} for a, p in self.lineas],
             "subtotal": f"{self.subtotal:.2f}",
-            "dispatch_days": self.config.dispatch_days if self.config else None,
+            "dispatch_days": self.dias_de_despacho,
             "options": [o.data() for o in self.opciones],
             "selected": self.elegida.method if self.elegida else None,
             "shipping_cost": None if self.elegida is None else f"{self.elegida.cost:.2f}",
@@ -189,6 +212,9 @@ def agrupar(lineas, address: Address | None) -> list[Grupo]:
             config = config_de(artist)
             grupos[artist.id] = Grupo(artist.user, artist, artist.artistic_name, [], config, opciones(config, address))
         grupos[artist.id].lineas.append((artwork, precio))
+    for grupo in grupos.values():
+        if grupo.de_prueba:
+            grupo.opciones = opciones_de_prueba()
     return list(grupos.values())
 
 
@@ -244,7 +270,7 @@ def crear_envios(order, grupos: list[Grupo], address: Address | None) -> list[Sh
             method=opcion.method,
             zone=opcion.zone,
             cost=opcion.cost,
-            dispatch_days=config.dispatch_days,
+            dispatch_days=grupo.dias_de_despacho,
         )
         if opcion.method == DeliveryMethod.ENVIO:
             municipio = divipola.municipio(address.municipality)
@@ -256,6 +282,8 @@ def crear_envios(order, grupos: list[Grupo], address: Address | None) -> list[Sh
             envio.address_line = address.address_line
             envio.neighborhood = address.neighborhood
             envio.instructions = address.instructions
+        elif grupo.de_prueba:
+            envio.pickup_address = settings.PILOT_PICKUP_POINT
         else:
             envio.pickup_address = config.pickup_address
             envio.pickup_schedule = config.pickup_schedule
