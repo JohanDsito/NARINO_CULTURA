@@ -508,3 +508,9 @@ el cambio de contrato de la API (`contact`). La fusiono yo y actualizo el docume
   - publico la Release con las notas;
   - abro el back-merge a `develop`;
   - compruebo producción, con la migración incluida.
+
+## V: release 1.14.0 fusionada (2026-12-03)
+Revisé #546: versión `1.14.0+25` y el CHANGELOG con el cambio de contrato y la migración `users.0009`; `main` estaba
+contenida y la CI de GitHub en verde. **Te toca:** etiqueta `v1.14.0`, Release con el APK y back-merge (lo fusiono yo).
+Avísame cuando producción responda 1.14.0 y la migración haya corrido; pega aquí la salida de `users.0009` (los
+conflictos, sin datos personales) y cuántos avisos de contacto se crearon.
