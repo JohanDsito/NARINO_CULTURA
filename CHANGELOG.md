@@ -39,6 +39,7 @@ nada. **Tiene tres migraciones** que solo agregan columnas: `artworks.0005`, `ma
 
 - **En el piloto, Wompi se abre en otra pestaña de la web**, para que la franja siga a la vista. Si el navegador la bloquea, se abre en la misma. Fuera del piloto no cambia nada, y en la app Wompi sigue abriéndose en el navegador.
 - **La franja del piloto llega hasta media pantalla** y lo demás se desplaza, en la web y en la app: con los datos de la T5 crece.
+- **La pestaña «Artistas» de la barra pasa a «Creadores»**, en la web y en la app: reúne Artistas | Músicos, que siguen como pestañas internas. Solo cambia el texto; las rutas y los enlaces son los mismos.
 
 ### Correcciones
 
