@@ -7,6 +7,7 @@ from apps.artworks.models import Artwork
 from apps.marketplace.models import Order
 from apps.payments.models import Transaction
 from apps.users.models import User
+from services import aceptacion_legal
 from tests.envios import entrega, envios
 from tests.wompi import signed_wompi_event
 
@@ -24,6 +25,7 @@ class PaymentWebhookTests(APITestCase):
             password="StrongPass123!",
             role=User.Role.COMPRADOR,
             is_verified=True,
+            **aceptacion_legal.campos(privacidad=True, terminos=True),
         )
         self.profile = ArtistProfile.objects.create(
             user=self.artist_user,

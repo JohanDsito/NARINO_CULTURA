@@ -25,6 +25,7 @@ from apps.auctions.models import Auction
 from apps.events.models import Event
 from apps.shipping.models import Address, ShippingSettings
 from apps.users.models import User
+from services import aceptacion_legal
 
 AMBIENTES_PERMITIDOS = ("config.settings.e2e", "config.settings.development")
 # Hosts de la base de producción (Railway): *.railway.internal, *.proxy.rlwy.net, *.railway.app
@@ -221,6 +222,9 @@ class Command(BaseCommand):
         usuario.is_staff = is_staff
         usuario.is_active = True
         usuario.is_verified = True
+        # Las cuentas de demostración llegan con los Términos y la privacidad vigentes aceptados (V-0037, G)
+        for campo, valor in aceptacion_legal.campos(privacidad=True, terminos=True).items():
+            setattr(usuario, campo, valor)
         usuario.set_password(DEMO_PASSWORD)
         usuario.save()
         return usuario

@@ -31,6 +31,7 @@ from apps.marketplace.models import Order
 from apps.shipping.models import ShippingSettings
 from apps.system.management.commands.seed_demo import exigir_ambiente_de_pruebas
 from apps.users.models import User
+from services import aceptacion_legal
 from services.auction_service import AuctionService
 
 PUJA_SEGUNDA = Decimal("150000")
@@ -113,7 +114,10 @@ class Command(BaseCommand):
 
     @staticmethod
     def _usuario(email, nombre, rol, clave):
-        usuario = User(email=email, first_name=nombre, last_name="E2E", role=rol, is_verified=True)
+        usuario = User(
+            email=email, first_name=nombre, last_name="E2E", role=rol, is_verified=True,
+            **aceptacion_legal.campos(privacidad=True, terminos=True),
+        )
         usuario.set_password(clave)
         usuario.save()
         return usuario

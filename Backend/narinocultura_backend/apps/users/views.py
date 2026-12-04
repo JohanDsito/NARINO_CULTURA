@@ -1,5 +1,6 @@
 import logging
 
+from django.conf import settings
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from django.shortcuts import render
@@ -16,6 +17,7 @@ from apps.users.password_reset import INVALID_RESET_TOKEN_MESSAGE, InvalidResetT
 from apps.users.public_contact import ORGANIZER_FIELDS
 from apps.users.serializers import (
     EmailVerificationSerializer,
+    LegalAcceptanceSerializer,
     LoginSerializer,
     LogoutSerializer,
     PasswordChangeSerializer,
@@ -27,6 +29,7 @@ from apps.users.serializers import (
 )
 from apps.users.sessions import revoke_all_sessions
 from apps.users.token_serializers import ActiveUserTokenRefreshSerializer, CustomTokenObtainPairSerializer
+from services import aceptacion_legal
 from services.email_service import EmailService
 from services.notification_service import NotificationService
 from services.pendientes_de_la_cuenta import pendientes
@@ -245,6 +248,30 @@ class MeAPIView(generics.RetrieveUpdateAPIView):
         if ORGANIZER_FIELDS & serializer.validated_data.keys():
             invalidate_list_cache("events")
             invalidate_list_cache("artists")
+
+
+class MeLegalAPIView(APIView):
+    """POST /users/me/legal/ (V-0037, G): acepta las versiones vigentes de la Política de privacidad y de los Términos
+    y condiciones. Responde la cuenta, ya sin `legal_pending`."""
+
+    def post(self, request):
+        LegalAcceptanceSerializer(data=request.data).is_valid(raise_exception=True)
+        aceptacion_legal.aceptar(request.user)
+        return Response(UserMeSerializer(request.user, context={"request": request}).data)
+
+
+class LegalInfoAPIView(APIView):
+    """GET /legal/ (V-0037, G), público: las versiones vigentes y la comisión de hoy, para la página de los Términos."""
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def get(self, request):
+        return Response({
+            "terms_version": settings.TERMS_VERSION,
+            "privacy_policy_version": settings.PRIVACY_POLICY_VERSION,
+            "commission_percent": f"{settings.PLATFORM_COMMISSION_PERCENT.normalize():f}",
+        })
 
 
 class MePasswordAPIView(APIView):

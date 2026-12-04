@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db.models import Prefetch
 from rest_framework import generics, status
 from rest_framework.response import Response
@@ -16,7 +17,7 @@ from apps.marketplace.serializers import (
     SaleSerializer,
 )
 from apps.shipping.models import Shipment
-from services import pilot_purchase, shipping_service
+from services import aceptacion_legal, pilot_purchase, shipping_service
 from services.auction_service import AuctionService
 from services.marketplace_service import MarketplaceService
 from utils.permissions import NotAdmin
@@ -98,6 +99,8 @@ class CheckoutAPIView(APIView):
     permission_classes = [NotAdmin]
 
     def post(self, request):
+        # V-0037 (G): sin las versiones vigentes de los Términos y la privacidad no se compra
+        aceptacion_legal.exigir(request.user)
         serializer = CheckoutSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         datos = serializer.validated_data
@@ -108,6 +111,7 @@ class CheckoutAPIView(APIView):
                 address_id=datos.get("address_id"),
                 deliveries=datos.get("deliveries"),
                 expected_total=datos.get("expected_total"),
+                terms_version=settings.TERMS_VERSION,
             )
         except shipping_service.TotalChangedError as e:
             return Response({"detail": str(e), "total": f"{e.total:.2f}"}, status=status.HTTP_409_CONFLICT)
@@ -186,6 +190,7 @@ class OrderDeliveryAPIView(APIView):
     permission_classes = [NotAdmin]
 
     def put(self, request, pk):
+        aceptacion_legal.exigir(request.user)
         serializer = OrderDeliverySerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         datos = serializer.validated_data
@@ -196,6 +201,7 @@ class OrderDeliveryAPIView(APIView):
                 address_id=datos.get("address_id"),
                 deliveries=datos["deliveries"],
                 expected_total=datos["expected_total"],
+                terms_version=settings.TERMS_VERSION,
             )
         except LookupError as e:
             return Response({"detail": str(e)}, status=status.HTTP_404_NOT_FOUND)

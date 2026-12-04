@@ -7,6 +7,7 @@ from rest_framework.test import APITestCase
 from apps.artists.models import ArtistProfile
 from apps.artworks.models import Artwork
 from apps.users.models import User
+from services import aceptacion_legal
 from tests.envios import listo_para_vender
 
 
@@ -17,12 +18,14 @@ class AuctionBidTests(APITestCase):
             password="StrongPass123!",
             role=User.Role.ARTISTA,
             is_verified=True,
+            **aceptacion_legal.campos(privacidad=True, terminos=True),
         )
         self.buyer_user = User.objects.create_user(
             email="buyer@example.com",
             password="StrongPass123!",
             role=User.Role.COMPRADOR,
             is_verified=True,
+            **aceptacion_legal.campos(privacidad=True, terminos=True),
         )
         self.profile = ArtistProfile.objects.create(
             user=self.artist_user,
