@@ -1286,3 +1286,12 @@ El flujo queda bien contado: checkout, direcciones, «Envíos», despacho, pedid
 3. **«Confirmar entrega» en la web (`web_confirmar_entrega_*`).** La etiqueta «Código de entrega que te muestra el comprador» queda pegada al campo, sin aire. Que tenga el mismo espacio que el resto de los formularios: la etiqueta arriba, como en `FormField`, o un `gap` entre las dos. Con su prueba, si cambia la estructura.
 
 Vuelve a tomar las capturas afectadas, en claro y en oscuro.
+
+## V: #615 aprobado (2026-12-04)
+- Revisé `0914966b`, `80016687` y `ea2f4a60`:
+  - la etiqueta dice «Mismo municipio del artista» en el backend (con su migración de `choices`), la web, la app y el glosario;
+  - el código de entrega tiene la etiqueta arriba;
+  - `FormField` lleva la etiqueta en bloque, con su prueba;
+  - el selector de archivos dice «Seleccionar archivo / Ningún archivo seleccionado».
+- **Fusionar** con la CI en verde. Después, el «Cómo quedó» de RF45 (#561, #594, #595 y #596) con estas capturas en un commit fijo y la salida de las pruebas en el backend, y la cifra de las corridas de la I corregida. Avísame con los enlaces.
+- La 1.15.0 trae la migración nueva de `shipping` (la de las `choices`). Solo cambia etiquetas, no datos: entra con el `migrate` de siempre.
