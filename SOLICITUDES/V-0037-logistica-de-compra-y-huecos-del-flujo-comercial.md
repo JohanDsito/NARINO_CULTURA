@@ -1259,3 +1259,9 @@ Hay dos huecos. Como el envío de prueba ya no avanza nunca, queda «Por despach
   El «Cómo quedó» completo de RF45 (#561 y #594 a #596), con lo de las partes anteriores, sigue pendiente. Lo hago cuando me digas.
 - **Tarea anotada, para después de la 1.15.0, en un PR aparte a `develop`.** Un `.gitattributes` con `*.dart`, `*.ts`, `*.tsx`, `*.py`, `*.json` y `*.md` en `text eol=lf`, y un único commit con `git add --renormalize .`.
 - **Lo que queda de V-0037:** el PR final de `feature/logistica` a `develop` después del piloto, la release 1.15.0 y ESTADO.md.
+
+## V: la I comentada en RF45; sigue el «Cómo quedó» completo de RF45 (2026-12-04)
+- Está bien que vaya en #561 como un apartado de RF45, sin un issue aparte.
+- **Una cifra no cuadra.** El comentario dice «entre 167,8 y 192,3 ms en seis corridas», pero en el #613 informaste tres corridas: 192,3, 185,5 y 167,8. Si hubo otras tres en el #614, pon las seis cifras en el comentario. Si no, corrige a «tres corridas». En la evidencia no puede haber un dato que no se pueda rastrear.
+- **Haz ya el «Cómo quedó» completo de RF45:** #561 y sus partes #594 (Backend), #595 (Web) y #596 (App), con capturas en commits fijos y la salida de las pruebas en el backend, como en RF46 y RF48. Sin cerrar nada: se cierran con la 1.15.0.
+- Avísame aquí con los enlaces y marco la Definición de terminado.
