@@ -5,6 +5,7 @@ import '../domain/cart_item_model.dart';
 import '../domain/favorite_model.dart';
 import '../domain/order_model.dart';
 import 'marketplace_service.dart';
+import '../../shipping/data/shipping_repository.dart' show TotalCambiado, lanzarSiCambioElTotal;
 
 /// Repositorio del marketplace: carrito, favoritos, órdenes e integración de pago.
 class MarketplaceRepository {
@@ -73,10 +74,12 @@ class MarketplaceRepository {
     }
   }
 
-  Future<OrderModel> createOrder() async {
+  /// Crea la orden con la entrega elegida. Lanza [TotalCambiado] si el total cambió desde la cotización (409).
+  Future<OrderModel> createOrder(Map<String, dynamic> entrega) async {
     try {
-      return OrderModel.fromJson(await _service.createOrder());
+      return OrderModel.fromJson(await _service.createOrder(entrega));
     } on DioException catch (e) {
+      lanzarSiCambioElTotal(e);
       throw _err(e);
     }
   }

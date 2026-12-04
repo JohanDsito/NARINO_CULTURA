@@ -37,6 +37,7 @@ Future<void> mktPumpApp(
         '/marketplace/sales',
         '/marketplace/order/:id',
         '/marketplace/checkout',
+        '/marketplace/entrega',
         '/marketplace/payment-result',
         '/artworks/publish',
         '/artworks/:id',

@@ -252,6 +252,7 @@ void main() {
       '/artworks/abc/edit',
       '/marketplace',
       '/marketplace/cart',
+      '/marketplace/entrega',
       '/marketplace/checkout?orderId=7',
       '/marketplace/payment-result?orderId=7&success=true',
       '/marketplace/payment-result?orderId=7&success=false',

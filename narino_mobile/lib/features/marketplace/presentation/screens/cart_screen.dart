@@ -7,7 +7,6 @@ import '../../../../core/theme/nc_theme.dart';
 import '../../../../shared/widgets/design/design.dart';
 import '../../domain/cart_item_model.dart';
 import '../providers/cart_provider.dart';
-import '../providers/orders_provider.dart';
 import '../widgets/tienda_ui.dart';
 import 'cart_screen/cart_item_card.dart';
 
@@ -19,7 +18,6 @@ class CartScreen extends ConsumerStatefulWidget {
 }
 
 class _CartScreenState extends ConsumerState<CartScreen> {
-  bool _creatingOrder = false;
 
   @override
   void initState() {
@@ -70,23 +68,6 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     _snack(ok
         ? '"${item.obraTitulo}" salió del carrito.'
         : ref.read(cartProvider).errorMessage ?? 'No se pudo quitar.');
-  }
-
-  Future<void> _checkout() async {
-    if (_creatingOrder) return;
-    setState(() => _creatingOrder = true);
-    try {
-      final order = await ref.read(ordersProvider.notifier).createOrder();
-      if (!mounted) return;
-      if (order == null) {
-        _snack(ref.read(ordersProvider).errorMessage ??
-            'No se pudo crear la orden.');
-        return;
-      }
-      context.push('/marketplace/checkout?orderId=${order.id}');
-    } finally {
-      if (mounted) setState(() => _creatingOrder = false);
-    }
   }
 
   @override
@@ -176,8 +157,10 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                     child: NcPrimaryButton(
                       label: 'Continuar al pago',
                       icon: Icons.lock_outline_rounded,
-                      loading: _creatingOrder,
-                      onPressed: noDisponibles.isEmpty ? _checkout : null,
+                      // V-0037: antes de pagar se elige la entrega; la orden se crea allí
+                      onPressed: noDisponibles.isEmpty
+                          ? () => context.push('/marketplace/entrega')
+                          : null,
                     ),
                   ),
                 ],

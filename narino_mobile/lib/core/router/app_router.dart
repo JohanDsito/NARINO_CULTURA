@@ -33,6 +33,7 @@ import '../../features/payouts/presentation/screens/my_payouts_screen.dart';
 import '../../features/payouts/presentation/screens/payout_account_screen.dart';
 import '../../features/shipping/domain/direccion_model.dart';
 import '../../features/shipping/presentation/screens/direccion_form_screen.dart';
+import '../../features/shipping/presentation/screens/entrega_screen.dart';
 import '../../features/shipping/presentation/screens/mis_direcciones_screen.dart';
 import '../../features/marketplace/presentation/screens/purchase_history_screen.dart';
 import '../../features/marketplace/presentation/screens/sales_history_screen.dart';
@@ -222,6 +223,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/marketplace/cart',
             builder: (_, __) => const CartScreen(),
+          ),
+          GoRoute(
+            path: '/marketplace/entrega',
+            builder: (_, __) => const EntregaScreen(),
           ),
           GoRoute(
             path: '/marketplace/checkout',

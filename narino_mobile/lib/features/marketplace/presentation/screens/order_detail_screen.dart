@@ -10,6 +10,7 @@ import '../../../../shared/widgets/design/design.dart';
 import '../providers/orders_provider.dart';
 import '../widgets/tienda_ui.dart';
 import 'order_detail_screen/rechazar_oferta_boton.dart';
+import '../../../shipping/presentation/widgets/envio_del_comprador.dart';
 
 class OrderDetailScreen extends ConsumerWidget {
   const OrderDetailScreen({super.key, required this.orderId});
@@ -125,6 +126,19 @@ class OrderDetailScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
+              if (order.envios.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Semantics(
+                  header: true,
+                  child: Text('Entrega', style: AppTypography.displaySemiBold(color: nc.textPrimary)),
+                ),
+                const SizedBox(height: 12),
+                for (final envio in order.envios)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: EnvioDelComprador(envio: envio, orderId: order.id),
+                  ),
+              ],
               const SizedBox(height: 8),
               NcCard(
                 padding: const EdgeInsets.all(16),
@@ -160,7 +174,8 @@ class OrderDetailScreen extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   NcPrimaryButton(
-                    label: 'Completar pago',
+                    // V-0037: sin la entrega elegida, el pago empieza por elegirla
+                    label: orderAsync.requireValue.envios.isEmpty ? TextosEntrega.eligeComoRecibir : 'Completar pago',
                     icon: Icons.credit_card_rounded,
                     onPressed: () =>
                         context.push('/marketplace/checkout?orderId=$orderId'),

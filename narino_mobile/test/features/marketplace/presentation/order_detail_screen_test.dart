@@ -86,6 +86,29 @@ void main() {
     expect(find.text('ruta:/marketplace/checkout?orderId=o1'), findsOneWidget);
   });
 
+  testWidgets('V-0037: sin la entrega elegida, el pago empieza por elegirla', (tester) async {
+    when(() => repo.getOrderDetail('o1')).thenAnswer((_) async => mktOrder(envios: []));
+    await abrir(tester);
+
+    expect(find.text('Entrega'), findsNothing);
+    await tester.tap(find.text(TextosEntrega.eligeComoRecibir));
+    await mktSettle(tester);
+
+    expect(find.text('ruta:/marketplace/checkout?orderId=o1'), findsOneWidget);
+  });
+
+  testWidgets('V-0037: muestra la entrega de cada artista', (tester) async {
+    when(() => repo.getOrderDetail('o1')).thenAnswer((_) async => mktOrder(envios: [
+          mktEnvio(),
+          mktEnvio(id: 's2', metodo: 'ENVIO', costo: 1200000, estado: 'ENVIADO'),
+        ]));
+    await abrir(tester);
+
+    expect(find.text('Entrega'), findsOneWidget);
+    expect(find.text('Por despachar'), findsOneWidget);
+    expect(find.text('Enviado'), findsOneWidget);
+  });
+
   testWidgets('#511: una orden pendiente con plazo dice hasta cuándo pagar; cancelada, no',
       (tester) async {
     final plazo = DateTime(2026, 12, 4, 9, 5);

@@ -8,6 +8,7 @@ import 'package:narino_cultura/features/marketplace/presentation/providers/cart_
 import 'package:narino_cultura/features/marketplace/presentation/providers/orders_provider.dart';
 
 import '../support/mkt_factories.dart';
+import 'package:narino_cultura/features/shipping/data/shipping_repository.dart';
 
 class _MockRepo extends Mock implements MarketplaceRepository {}
 
@@ -190,19 +191,26 @@ void main() {
         () async {
       when(() => repo.getOrders()).thenAnswer((_) async => [mktOrder(id: 'vieja')]);
       await orders.loadOrders();
-      when(() => repo.createOrder()).thenAnswer((_) async => mktOrder(id: 'nueva'));
+      when(() => repo.createOrder(const {})).thenAnswer((_) async => mktOrder(id: 'nueva'));
 
-      final o = await orders.createOrder();
+      final o = await orders.createOrder(const {});
 
       expect(o!.id, 'nueva');
       expect(orders.state.orders.map((e) => e.id), ['nueva', 'vieja']);
     });
 
     test('createOrder que falla devuelve null y guarda el error', () async {
-      when(() => repo.createOrder()).thenThrow('Obra no disponible');
+      when(() => repo.createOrder(const {})).thenThrow('Obra no disponible');
 
-      expect(await orders.createOrder(), isNull);
+      expect(await orders.createOrder(const {}), isNull);
       expect(orders.state.errorMessage, 'Obra no disponible');
+    });
+
+    test('V-0037: si el total cambió lo deja pasar a la pantalla, sin guardarlo como error', () async {
+      when(() => repo.createOrder(const {})).thenThrow(const TotalCambiado(100));
+
+      await expectLater(orders.createOrder(const {}), throwsA(isA<TotalCambiado>()));
+      expect(orders.state.errorMessage, isNull);
     });
 
     test('initiatePayment devuelve la URL de Wompi', () async {

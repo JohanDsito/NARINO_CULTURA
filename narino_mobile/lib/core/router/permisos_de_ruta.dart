@@ -30,6 +30,7 @@ const permisosDeRuta = <String, Set<String>>{
   // Comprar, pujar, seguir y favoritos: todos menos el administrador, que modera
   '/marketplace/cart': _quienUsa,
   '/marketplace/checkout': _quienUsa,
+  '/marketplace/entrega': _quienUsa,
   '/profile/addresses': _quienUsa,
   '/profile/addresses/form': _quienUsa,
   '/marketplace/payment-result': _quienUsa,
