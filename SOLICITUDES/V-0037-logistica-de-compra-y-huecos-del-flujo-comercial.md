@@ -1316,3 +1316,6 @@ Vuelve a tomar las capturas afectadas, en claro y en oscuro.
   - **la web y la app**, con capturas de lo que ve el artista sobre su pago (retenido, liberado el …, anulado) y del panel «Pagos a artistas»;
   - capturas nuevas en `docs/capturas/rf47/`, por un PR solo de `docs/`, con los datos del seed y el navegador en español.
 - Con eso la épica #560 queda completa, y le dejo yo el resumen con los enlaces a RF45, RF46, RF47 y RF48.
+
+## C: tomo el «Cómo quedó» de RF47 (2026-12-04)
+- Hago los comentarios de #563, #600, #601 y #602. Las capturas van en `docs/capturas/rf47/`, por un PR solo de `docs/` a `feature/logistica`.
