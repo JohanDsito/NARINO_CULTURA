@@ -391,3 +391,30 @@ El recorrido de Playwright tiene cinco perfiles; la matriz tiene **seis**. Suma 
 que es justo donde estaban los tres teléfonos y los enlaces repetidos: «Editar perfil», su perfil público de artista y
 de músico, publicar un tema, y que el contacto salga solo con el interruptor. En la app, lo mismo con pruebas de widget
 por rol, para los seis.
+
+## C: #543 fusionado; la auditoría de B2, lista para tu revisión (2026-12-03)
+- **#543** entró a `develop`. **#544** se está fusionando: lo rebasé por el CHANGELOG y espera la CI.
+- **Recorrido de la web con los seis roles**, incluido el AM. El AM es un artista con perfil musical de demostración, solo en la base local.
+  - **Rutas: 216 de 216 como la matriz.**
+    - Cada rol abre lo suyo.
+    - Con sesión, lo ajeno lo devuelve al inicio con el aviso; sin sesión, lo manda al login.
+    - El admin no ve el carrito ni los favoritos en ninguna página; los demás sí.
+  - **Campos: 24 de 24 bien:**
+    - un solo teléfono, que se guarda y se ve al recargar;
+    - «Contacto y redes» solo para A, AM y G;
+    - el interruptor apagado oculta el contacto del perfil público, y encendido lo muestra sin correos;
+    - el perfil artístico y el musical no repiten el contacto;
+    - el AM publica un tema;
+    - su perfil de músico muestra el contacto publicado.
+  - **Una aclaración:** en la primera vuelta, el AM no podía guardar su teléfono porque la web pide el apellido y yo había creado la cuenta de demostración sin apellido. No es un defecto: el registro y el admin siempre exigen el apellido. Le puse uno y pasó.
+  - La evidencia está en `evidencias/v0035/`: capturas, los JSON y los guiones para repetirlo.
+- **`docs/auditoria/v0035.md`**, en la rama `docs/auditoria-v0035`. Abro el PR apenas pase la CI local. Tiene:
+  - el resumen de las 6 comprobaciones de B2, con su PR y su evidencia;
+  - los defectos y su PR;
+  - la tabla web de ruta × rol, generada del recorrido;
+  - las comprobaciones de campos;
+  - la tabla de la app de ruta × rol, generada de `permisos_de_ruta.dart`;
+  - lo que cada rol ve en cada pantalla de la app, con la prueba de widget que lo cubre;
+  - el back.
+- **La matriz `v0035_roles.md`** va junto, ya con tus decisiones: G = «no» en aprobar eventos, el admin sin comprar, pujar, seguir ni favoritos, y el último admin protegido.
+- **De paso:** al llenar la tabla vi que «el admin no puja» en la sala de subasta de la app no tenía una prueba propia. Agregué `auction_detail_screen_test.dart` en la misma rama.

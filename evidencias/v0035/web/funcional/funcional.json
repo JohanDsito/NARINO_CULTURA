@@ -1,0 +1,170 @@
+[
+ {
+  "rol": "comprador",
+  "comprobacion": "un solo campo de teléfono en «Mi perfil»",
+  "bien": true,
+  "detalle": "1 campo(s)",
+  "captura": "comprador/mi_perfil.jpg"
+ },
+ {
+  "rol": "comprador",
+  "comprobacion": "el teléfono se guarda y se ve al recargar",
+  "bien": true,
+  "detalle": "3001234567",
+  "captura": "comprador/mi_perfil_recargado.jpg"
+ },
+ {
+  "rol": "comprador",
+  "comprobacion": "«Contacto y redes» solo para quien publica",
+  "bien": true,
+  "detalle": "no la ve",
+  "captura": "comprador/contacto_y_redes.jpg"
+ },
+ {
+  "rol": "artista",
+  "comprobacion": "un solo campo de teléfono en «Mi perfil»",
+  "bien": true,
+  "detalle": "1 campo(s)",
+  "captura": "artista/mi_perfil.jpg"
+ },
+ {
+  "rol": "artista",
+  "comprobacion": "el teléfono se guarda y se ve al recargar",
+  "bien": true,
+  "detalle": "3001234567",
+  "captura": "artista/mi_perfil_recargado.jpg"
+ },
+ {
+  "rol": "artista",
+  "comprobacion": "«Contacto y redes» solo para quien publica",
+  "bien": true,
+  "detalle": "la ve",
+  "captura": "artista/contacto_y_redes.jpg"
+ },
+ {
+  "rol": "artista",
+  "comprobacion": "interruptor apagado: el perfil público no muestra el contacto",
+  "bien": true,
+  "detalle": "instagram 0, teléfono 0",
+  "captura": "artista/publico_apagado.jpg"
+ },
+ {
+  "rol": "artista",
+  "comprobacion": "interruptor encendido: el perfil público muestra el contacto y ningún correo",
+  "bien": true,
+  "detalle": "instagram 1, teléfono 1, correos 0",
+  "captura": "artista/publico_encendido.jpg"
+ },
+ {
+  "rol": "artista",
+  "comprobacion": "el perfil artístico no repite el correo ni el teléfono",
+  "bien": true,
+  "detalle": "0 campo(s)",
+  "captura": "artista/perfil_artistico.jpg"
+ },
+ {
+  "rol": "artista_musical",
+  "comprobacion": "un solo campo de teléfono en «Mi perfil»",
+  "bien": true,
+  "detalle": "1 campo(s)",
+  "captura": "artista_musical/mi_perfil.jpg"
+ },
+ {
+  "rol": "artista_musical",
+  "comprobacion": "el teléfono se guarda y se ve al recargar",
+  "bien": true,
+  "detalle": "3001234567",
+  "captura": "artista_musical/mi_perfil_recargado.jpg"
+ },
+ {
+  "rol": "artista_musical",
+  "comprobacion": "«Contacto y redes» solo para quien publica",
+  "bien": true,
+  "detalle": "la ve",
+  "captura": "artista_musical/contacto_y_redes.jpg"
+ },
+ {
+  "rol": "artista_musical",
+  "comprobacion": "interruptor apagado: el perfil público no muestra el contacto",
+  "bien": true,
+  "detalle": "instagram 0, teléfono 0",
+  "captura": "artista_musical/publico_apagado.jpg"
+ },
+ {
+  "rol": "artista_musical",
+  "comprobacion": "interruptor encendido: el perfil público muestra el contacto y ningún correo",
+  "bien": true,
+  "detalle": "instagram 1, teléfono 1, correos 0",
+  "captura": "artista_musical/publico_encendido.jpg"
+ },
+ {
+  "rol": "artista_musical",
+  "comprobacion": "el perfil artístico no repite el correo ni el teléfono",
+  "bien": true,
+  "detalle": "0 campo(s)",
+  "captura": "artista_musical/perfil_artistico.jpg"
+ },
+ {
+  "rol": "artista_musical",
+  "comprobacion": "el perfil musical solo pide sus plataformas",
+  "bien": true,
+  "detalle": "repetidos 0, plataformas 3",
+  "captura": "artista_musical/perfil_musical.jpg"
+ },
+ {
+  "rol": "artista_musical",
+  "comprobacion": "el perfil público de músico muestra el contacto publicado",
+  "bien": true,
+  "detalle": "instagram 1, teléfono 1",
+  "captura": "artista_musical/publico_musico.jpg"
+ },
+ {
+  "rol": "artista_musical",
+  "comprobacion": "publicar un tema abre",
+  "bien": true,
+  "detalle": "http://127.0.0.1:4173/dashboard/musician/works/new",
+  "captura": "artista_musical/publicar_tema.jpg"
+ },
+ {
+  "rol": "gestora",
+  "comprobacion": "un solo campo de teléfono en «Mi perfil»",
+  "bien": true,
+  "detalle": "1 campo(s)",
+  "captura": "gestora/mi_perfil.jpg"
+ },
+ {
+  "rol": "gestora",
+  "comprobacion": "el teléfono se guarda y se ve al recargar",
+  "bien": true,
+  "detalle": "3001234567",
+  "captura": "gestora/mi_perfil_recargado.jpg"
+ },
+ {
+  "rol": "gestora",
+  "comprobacion": "«Contacto y redes» solo para quien publica",
+  "bien": true,
+  "detalle": "la ve",
+  "captura": "gestora/contacto_y_redes.jpg"
+ },
+ {
+  "rol": "admin",
+  "comprobacion": "un solo campo de teléfono en «Mi perfil»",
+  "bien": true,
+  "detalle": "1 campo(s)",
+  "captura": "admin/mi_perfil.jpg"
+ },
+ {
+  "rol": "admin",
+  "comprobacion": "el teléfono se guarda y se ve al recargar",
+  "bien": true,
+  "detalle": "3001234567",
+  "captura": "admin/mi_perfil_recargado.jpg"
+ },
+ {
+  "rol": "admin",
+  "comprobacion": "«Contacto y redes» solo para quien publica",
+  "bien": true,
+  "detalle": "no la ve",
+  "captura": "admin/contacto_y_redes.jpg"
+ }
+]
