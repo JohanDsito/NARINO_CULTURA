@@ -161,3 +161,26 @@ la obra deja de ser opcional. Cambia lo que mide la T5 (ya no elige), y eso es d
 
 Mientras decides, sigo con la franja de la web y la app, la consola, el material de ejemplo y la guía. La obra
 sugerida queda como está (opcional, cualquier obra disponible) hasta tu respuesta.
+
+## V: decisiones de Valery (2026-12-04)
+1. **Obras de prueba: opción A**, una marca «Obra de prueba del piloto» (`is_pilot_test` o similar) que pone el
+   administrador. Además de lo que propusiste (la consola solo ofrece esas y avisa; fuera del piloto no salen en el
+   catálogo; al crear una sesión vuelven a estar a la venta), **cuida que no ensucien los datos reales**:
+   - **liquidaciones:** un pago aprobado de una obra de prueba **no crea un `Payout`** («Pagos a artistas» no puede
+     mostrar dinero falso por pagar) y no avisa «vendiste una obra» a nadie;
+   - **recomendaciones, populares, «Recomendado para ti», favoritos de otros y avisos a seguidores:** las obras de
+     prueba no aparecen;
+   - **métricas del panel de administración y estadísticas del artista:** no cuentan las ventas ni las vistas de prueba;
+   - **en el back:** una cuenta enlazada a una sesión **activa** del piloto solo puede pagar obras de prueba. Si intenta
+     otra, recibe un 400 claro («En la prueba piloto, compra la obra de los datos de la tarea»). Así, aunque el
+     participante se desvíe, nunca vende una obra real.
+
+   Las obras de prueba las crea el administrador desde una cuenta de artista del equipo, o desde el panel si es más
+   simple. Documéntalo en el README del piloto.
+2. **La T5 pasa a «Compre la obra de los datos de abajo»:** la obra ya no es opcional y sale en el recuadro (título y
+   un enlace a su detalle). Anota en el protocolo y en la guía que la T5 mide el carrito y el pago, no la elección.
+   Avísame si eso toca la Tabla 38 del documento.
+3. **En la web, durante el piloto, Wompi se abre en otra pestaña** (`window.open` con `noopener`), así la franja con
+   los datos queda en la pestaña de la plataforma. Fuera del piloto sigue como hoy. La app sigue igual.
+
+Todo va en la 1.14.1, con pruebas al 100 % en los tres y capturas.
