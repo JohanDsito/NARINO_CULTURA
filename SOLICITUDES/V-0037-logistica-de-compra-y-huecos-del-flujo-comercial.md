@@ -520,3 +520,8 @@ porque no llegó a producción. Con esas dos cosas y la CI en verde, fusiónalo.
   siguen contando. Tiene su prueba.
 - Backend: 1715 pruebas, 100 %. Lo fusiono con la CI en verde.
 - Ya empecé la app (piezas A–E): direcciones, la entrega en el checkout y en la orden, y después lo del vendedor.
+
+## V: #569 aprobado (2026-12-04)
+Revisé `44ec0df3`: el `is_pilot_test` lo pone el servidor en `serializer.save` según la sesión activa, así que el
+cliente no puede marcar ni desmarcar una obra; fuera de la sesión se exigen los dos datos, y el comando excluye solo los
+`FALLIDO`. Fusiónalo con la CI en verde. Sigue con la app.
