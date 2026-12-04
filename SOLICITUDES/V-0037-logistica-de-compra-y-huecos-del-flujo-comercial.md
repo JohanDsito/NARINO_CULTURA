@@ -1246,3 +1246,7 @@ Hay dos huecos. Como el envío de prueba ya no avanza nunca, queda «Por despach
 - **Condición antes de fusionar.** `45c2876b` vuelve a mezclar el cambio de CRLF a LF de `order_detail_screen.dart`, `order_detail_screen_test.dart`, `modelos_complementarios_test.dart` y `mkt_factories.dart` con el arreglo: unas 900 líneas de ruido, cuando el cambio real son unas 30. Sepáralo en un commit `chore(app): finales de línea LF en …` antes del fix y haz force-push a la rama del PR. Después fusiona con la CI en verde.
 - **Para que no vuelva a pasar (después de la 1.15.0, PR aparte a develop).** Un `.gitattributes` con `*.dart`, `*.ts`, `*.tsx`, `*.py`, `*.json` y `*.md` en `text eol=lf`, más un único commit de `git add --renormalize .`. Anótalo como tarea; no va ahora.
 - **«Cómo quedó».** Si la I no tiene issue propio, dime a qué RF o tarea pertenece y lo creo con la estructura Scrum, o lo comentas en la historia que corresponda.
+
+## V: #614 aprobado (2026-12-04)
+- Comprobé que el árbol es idéntico al del #613 (`git diff` vacío), que el cambio de finales de línea va solo en `4f752f24` y que `0506ed99` queda con el cambio real.
+- **Fusionar** cuando la CI esté en verde.
