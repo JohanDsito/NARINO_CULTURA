@@ -71,10 +71,9 @@ def _enviado(envio, payload):
 
 
 def _listo(envio, payload):
-    lugar = envio.pickup_address + (f" ({envio.pickup_schedule})" if envio.pickup_schedule else "")
     return [_comprador(
         envio, "Tu obra está lista para recoger",
-        f"Recógela en {lugar}. Muestra el código de entrega que está en tu pedido.",
+        f"Recógela en {_lugar(envio)}. Muestra el código de entrega que está en tu pedido.",
         [("Dónde", envio.pickup_address), ("Horario", envio.pickup_schedule or "—"), _referencia(envio)],
     )]
 
@@ -126,6 +125,37 @@ def _confirmar(envio, payload):
     )]
 
 
+def _lugar(envio) -> str:
+    return envio.pickup_address + (f" ({envio.pickup_schedule})" if envio.pickup_schedule else "")
+
+
+def _sin_recoger(envio, payload):
+    return [_comprador(
+        envio, "Tu obra te espera",
+        f"Tu pedido {_referencia(envio)[1]} está listo para recoger en {_lugar(envio)}. Lleva el código de entrega que "
+        "está en tu pedido.",
+        [("Dónde", envio.pickup_address), ("Horario", envio.pickup_schedule or "—"), _referencia(envio)],
+    )]
+
+
+def _sin_recoger_admin(envio, payload):
+    admins = get_user_model().objects.filter(role="ADMINISTRADOR", is_active=True).values_list("id", flat=True)
+    dias = settings.SHIPMENT_PICKUP_STALE_BUSINESS_DAYS
+    texto = (
+        f"El pedido {_referencia(envio)[1]} de {envio.artist_name} lleva {dias} días hábiles listo para recoger en "
+        f"{envio.pickup_address} y nadie lo ha recogido."
+    )
+    return [
+        _comprador(
+            envio, "Tu obra sigue sin recoger",
+            f"Tu pedido {_referencia(envio)[1]} lleva {dias} días hábiles listo para recoger en {_lugar(envio)}. "
+            "Le avisamos a la administración para ayudarte a resolverlo.",
+            [("Dónde", envio.pickup_address), _referencia(envio)],
+        ),
+        *(Aviso(admin_id, "", "", "Un pedido sigue sin recoger", texto, "/admin/transactions") for admin_id in admins),
+    ]
+
+
 def _pago_liberado(payload):
     from apps.payments.models import Payout
 
@@ -148,5 +178,7 @@ CONSTRUCTORES = {
     "SHIPMENT_DISPATCH_REMINDER": _recordatorio_despacho,
     "SHIPMENT_LATE": _atrasado,
     "SHIPMENT_CONFIRM_REMINDER": _confirmar,
+    "SHIPMENT_PICKUP_REMINDER": _sin_recoger,
+    "SHIPMENT_PICKUP_STALE": _sin_recoger_admin,
 }
 TIPOS = (*CONSTRUCTORES, "PAYOUT_RELEASED")

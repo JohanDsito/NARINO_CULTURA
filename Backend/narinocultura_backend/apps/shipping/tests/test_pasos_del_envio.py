@@ -1,7 +1,7 @@
 """V-0037 (RF45 y RF47): el envío después del pago. El artista lo despacha o lo deja listo para recoger y entrega con
 el código; el comprador confirma que lo recibió. Solo los pasos válidos y solo quien puede darlos, con el aviso a
 quien corresponde. Al entregarse corre el plazo del retracto y, al terminar, el pago al artista queda por pagar."""
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 from decimal import Decimal
 
 from django.core.cache import cache
@@ -264,13 +264,13 @@ class TareasDelEnvioTests(EnvioPagadoBase):
 
         self._plazo(self.envio, shipping_service.sumar_dias_habiles(self.hoy, 1))
         self._plazo(self.recoger, self.hoy)
-        self.assertEqual(send_shipment_reminders(), {"recordatorios": 2, "atrasados": 0})
+        self.assertEqual(send_shipment_reminders(), {"recordatorios": 2, "atrasados": 0, "sin_recoger": 0})
         manana = self._aviso(self.ana.user, "SHIPMENT_DISPATCH_REMINDER")
         self.assertEqual(manana.title, "Despacha tu venta mañana")
         hoy = self._aviso(self.luis.user, "SHIPMENT_DISPATCH_REMINDER")
         self.assertEqual(hoy.title, "Deja lista para recoger tu venta hoy")
         # Cada recordatorio una sola vez
-        self.assertEqual(send_shipment_reminders(), {"recordatorios": 0, "atrasados": 0})
+        self.assertEqual(send_shipment_reminders(), {"recordatorios": 0, "atrasados": 0, "sin_recoger": 0})
         # Al día siguiente el de mañana es de hoy: llega el segundo
         self._plazo(self.envio, self.hoy)
         self.assertEqual(send_shipment_reminders()["recordatorios"], 1)
@@ -295,6 +295,59 @@ class TareasDelEnvioTests(EnvioPagadoBase):
         self.assertEqual(al_admin.title, "Un envío está atrasado")
         self.assertEqual(al_admin.data["url"], "/admin/transactions")
         self.assertIn("Ana Pérez no ha despachado el pedido", al_admin.body)
+
+    def _listo_desde(self, envio, dias_habiles, *, falta_un_dia=False):
+        """Lo deja listo para recoger el último día desde el que ya pasaron `dias_habiles` (o el siguiente)."""
+        dia = self.hoy
+        while shipping_service.sumar_dias_habiles(dia, dias_habiles) > self.hoy:
+            dia -= timedelta(days=1)
+        if falta_un_dia:
+            dia += timedelta(days=1)
+        listo = timezone.make_aware(datetime.combine(dia, time(8, 0)))
+        Shipment.objects.filter(id=envio.id).update(status=Shipment.Status.LISTO_PARA_RECOGER, ready_at=listo)
+
+    def test_un_pedido_sin_recoger_se_le_recuerda_al_comprador_a_los_5_dias_habiles_y_a_los_10_va_a_la_admin(self):
+        from apps.shipping.tasks import send_shipment_reminders
+
+        self._listo_desde(self.recoger, 5, falta_un_dia=True)
+        self.assertEqual(send_shipment_reminders()["sin_recoger"], 0)
+
+        self._listo_desde(self.recoger, 5)
+        self.assertEqual(send_shipment_reminders()["sin_recoger"], 1)
+        self.assertEqual(send_shipment_reminders()["sin_recoger"], 0)
+        recordatorio = self._aviso(self.buyer, "SHIPMENT_PICKUP_REMINDER")
+        self.assertEqual(recordatorio.title, "Tu obra te espera")
+        self.assertIn("listo para recoger en Taller de la calle 18 # 25-40, Pasto (Lunes a viernes", recordatorio.body)
+        self.assertEqual(self._correo("SHIPMENT_PICKUP_REMINDER").to, self.buyer.email)
+        self.assertFalse(Notification.objects.filter(recipient=self.admin).exists())
+
+        self._listo_desde(self.recoger, 10, falta_un_dia=True)
+        self.assertEqual(send_shipment_reminders()["sin_recoger"], 0)
+        self._listo_desde(self.recoger, 10)
+        self.assertEqual(send_shipment_reminders()["sin_recoger"], 1)
+        self.assertEqual(send_shipment_reminders()["sin_recoger"], 0)
+        al_comprador = self._aviso(self.buyer, "SHIPMENT_PICKUP_STALE")
+        self.assertEqual(al_comprador.title, "Tu obra sigue sin recoger")
+        self.assertTrue(al_comprador.body.endswith("Le avisamos a la administración para ayudarte a resolverlo."))
+        self.assertEqual(self._correo("SHIPMENT_PICKUP_STALE").to, self.buyer.email)
+        al_admin = self._aviso(self.admin, "SHIPMENT_PICKUP_STALE")
+        self.assertEqual(al_admin.title, "Un pedido sigue sin recoger")
+        self.assertEqual(al_admin.data["url"], "/admin/transactions")
+        self.assertIn("de Luis Botina lleva 10 días hábiles listo para recoger", al_admin.body)
+        # Sin el código no hay prueba: no se da por entregado y el pago sigue retenido
+        self.recoger.refresh_from_db()
+        self.assertEqual(self.recoger.status, Shipment.Status.LISTO_PARA_RECOGER)
+        self.assertEqual(Payout.objects.get(order=self.order, artist=self.luis.user).status, Payout.Status.RETENIDA)
+
+    def test_lo_recogido_o_lo_de_una_orden_sin_pagar_no_se_recuerda(self):
+        from apps.shipping.tasks import send_shipment_reminders
+
+        self._listo_desde(self.recoger, 10)
+        Shipment.objects.filter(id=self.recoger.id).update(status=Shipment.Status.ENTREGADO)
+        self.assertEqual(send_shipment_reminders()["sin_recoger"], 0)
+        self._listo_desde(self.recoger, 10)
+        Order.objects.filter(id=self.order.id).update(status=Order.Status.REEMBOLSADO)
+        self.assertEqual(send_shipment_reminders()["sin_recoger"], 0)
 
     def test_lo_enviado_sin_confirmar_se_recuerda_al_dia_5_y_se_entrega_solo_al_7(self):
         from apps.shipping.tasks import close_shipments_and_release_payouts
