@@ -1,14 +1,19 @@
 import { describe, expect, it } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { render as renderBase, screen, within } from '@testing-library/react'
+import type { ReactElement } from 'react'
+import { MemoryRouter } from 'react-router-dom'
 
 import { DatosDeLaTarea } from '@/components/pilot/datos-de-la-tarea'
 import type { DatosTarea } from '@/pilot/guia'
 
-const vacio: DatosTarea = { items: [], notes: [], payment: null, links: [] }
+// «Ver la obra» es un enlace del router
+const render = (ui: ReactElement) => renderBase(<MemoryRouter>{ui}</MemoryRouter>)
+
+const vacio: DatosTarea = { items: [], notes: [], payment: null, links: [], page: null }
 
 // Lo que manda el backend para la T5 en el sandbox de Wompi (`pilot_task_data.py`)
 const PAGO: DatosTarea = {
-  items: [{ label: 'Obra sugerida', value: 'Cuy de barro' }],
+  items: [{ label: 'Obra', value: 'Cuy de barro' }],
   notes: ['Al pagar, Wompi te devuelve a la plataforma. Espera unos segundos hasta que diga «¡Pago confirmado!».'],
   payment: {
     title: 'Pago de prueba: no se cobra dinero real',
@@ -19,6 +24,7 @@ const PAGO: DatosTarea = {
     notes: ['Wompi se abre en otra página, donde no ves estos datos. La tarjeta es 4242 cuatro veces; la fecha y el CVC, los que quieras.'],
   },
   links: [],
+  page: { label: 'Ver la obra', path: '/artworks/a1b2' },
 }
 
 describe('DatosDeLaTarea', () => {
@@ -40,6 +46,12 @@ describe('DatosDeLaTarea', () => {
     expect(within(pago).getByText(/Wompi se abre en otra página/)).toBeInTheDocument()
     expect(screen.getByText('Cuy de barro')).toBeInTheDocument()
     expect(screen.getByText(/Espera unos segundos hasta que diga «¡Pago confirmado!»/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Ver la obra' })).toHaveAttribute('href', '/artworks/a1b2')
+  })
+
+  it.each(['//otro.sitio/artworks/a1', 'https://otro.sitio/artworks/a1'])('no enlaza una pantalla que no es de esta web: %s', (path) => {
+    render(<DatosDeLaTarea datos={{ ...vacio, page: { label: 'Ver la obra', path } }} />)
+    expect(screen.queryByRole('link', { name: 'Ver la obra' })).not.toBeInTheDocument()
   })
 
   it('enlaza el material de ejemplo para descargar, y solo si es http(s)', () => {

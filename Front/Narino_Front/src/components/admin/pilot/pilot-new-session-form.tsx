@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
 
 import { createPilotSession, getPilotOptions, type DatosSesionGuiada, type NuevaSesionGuiada } from '@/api/pilot.api'
 import { FormField } from '@/components/forms'
@@ -7,11 +8,12 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
+import { ROUTES } from '@/constants/routes'
 import type { SesionGuiada } from '@/pilot/guia'
 import { PERFILES, type Cliente, type Perfil } from '@/pilot/sesion'
 import { getApiErrorMessage, getApiFieldErrors } from '@/utils/apiError'
 
-/** Los perfiles que hacen la T5 (comprar) y la T6 (pujar): solo ellos ven la obra sugerida y la subasta. */
+/** Los perfiles que hacen la T5 (comprar) y la T6 (pujar): solo ellos ven la obra y la subasta de prueba. */
 const COMPRAN: Perfil[] = ['Comprador', 'Más de uno']
 const CAMPOS = ['profile', 'client', 'genre', 'city', 'artwork', 'auction']
 
@@ -88,9 +90,30 @@ export function PilotNewSessionForm({ onCreada }: { onCreada: (sesion: SesionGui
               </FormField>
               {compra && (
                 <>
-                  <FormField id="obra" label="Obra sugerida (T5, opcional)" error={errores.artwork}>
+                  <FormField
+                    id="obra"
+                    label="Obra que compra (T5)"
+                    error={errores.artwork}
+                    hint={
+                      opciones.data.artworks.length === 0 ? (
+                        <>
+                          No hay obras de prueba del piloto: márcalas en{' '}
+                          <Link to={ROUTES.ADMIN.ARTWORKS} className="font-medium text-azul hover:underline">
+                            Obras
+                          </Link>
+                          .
+                        </>
+                      ) : (
+                        'Solo obras de prueba del piloto. Al crear la sesión vuelve a estar a la venta.'
+                      )
+                    }
+                  >
                     <Select id="obra" value={datos.artwork} onChange={(e) => cambiar('artwork', e.target.value)}>
-                      <option value="">Ninguna: el participante elige</option>
+                      {datos.artwork === '' && (
+                        <option value="" disabled>
+                          Elige una obra de prueba
+                        </option>
+                      )}
                       {opciones.data.artworks.map((o) => (
                         <option key={o.id} value={o.id}>
                           {o.title} · {o.price}
@@ -98,9 +121,9 @@ export function PilotNewSessionForm({ onCreada }: { onCreada: (sesion: SesionGui
                       ))}
                     </Select>
                   </FormField>
-                  <FormField id="subasta" label="Subasta (T6)" error={errores.auction}>
+                  <FormField id="subasta" label="Subasta de prueba (T6)" error={errores.auction}>
                     <Select id="subasta" value={datos.auction} onChange={(e) => cambiar('auction', e.target.value)}>
-                      <option value="">Ninguna</option>
+                      <option value="">Ninguna: la T6 no se podrá hacer</option>
                       {opciones.data.auctions.map((s) => (
                         <option key={s.id} value={s.id}>
                           {s.title}

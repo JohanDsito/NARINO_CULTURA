@@ -142,8 +142,8 @@ describe('AdminPilotPage («Monitoreo del piloto», prueba guiada)', () => {
     expect(await screen.findByLabelText('Género que busca (T4)')).toHaveValue('Salsa')
     expect(screen.getByLabelText('Ciudad que busca (T4)')).toHaveValue('Pasto')
     // El creador no compra ni puja: no elige obra ni subasta, y no se mandan
-    expect(screen.queryByLabelText('Obra sugerida (T5, opcional)')).not.toBeInTheDocument()
-    expect(screen.queryByLabelText('Subasta (T6)')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Obra que compra (T5)')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Subasta de prueba (T6)')).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Crear la sesión' }))
     await waitFor(() =>
       expect(mockedCreate).toHaveBeenCalledWith({
@@ -157,13 +157,17 @@ describe('AdminPilotPage («Monitoreo del piloto», prueba guiada)', () => {
     )
 
     fireEvent.change(screen.getByLabelText('Perfil'), { target: { value: 'Comprador' } })
-    expect(screen.getByLabelText('Obra sugerida (T5, opcional)')).toHaveValue('')
-    expect(screen.getByLabelText('Subasta (T6)')).toHaveValue('sub-1')
+    // Sin obra por defecto, la obra se elige: no hay «Ninguna»
+    expect(screen.getByLabelText('Obra que compra (T5)')).toHaveValue('')
+    expect(screen.getByRole('option', { name: 'Elige una obra de prueba' })).toBeDisabled()
+    expect(screen.getByText('Solo obras de prueba del piloto. Al crear la sesión vuelve a estar a la venta.')).toBeInTheDocument()
+    expect(screen.getByLabelText('Subasta de prueba (T6)')).toHaveValue('sub-1')
     fireEvent.change(screen.getByLabelText('Género que busca (T4)'), { target: { value: 'Rock' } })
     fireEvent.change(screen.getByLabelText('Ciudad que busca (T4)'), { target: { value: 'Ipiales' } })
-    fireEvent.change(screen.getByLabelText('Obra sugerida (T5, opcional)'), { target: { value: 'obra-1' } })
-    fireEvent.change(screen.getByLabelText('Subasta (T6)'), { target: { value: '' } })
+    fireEvent.change(screen.getByLabelText('Obra que compra (T5)'), { target: { value: 'obra-1' } })
+    fireEvent.change(screen.getByLabelText('Subasta de prueba (T6)'), { target: { value: '' } })
     expect(screen.getByRole('option', { name: 'Cuy de barro · $410.000' })).toBeInTheDocument()
+    expect(screen.queryByRole('option', { name: 'Elige una obra de prueba' })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Crear la sesión' }))
     await waitFor(() =>
       expect(mockedCreate).toHaveBeenLastCalledWith({
@@ -177,20 +181,34 @@ describe('AdminPilotPage («Monitoreo del piloto», prueba guiada)', () => {
     )
   })
 
+  it('sin obras de prueba lleva a marcarlas en «Obras», y el error del backend sale en el campo', async () => {
+    mockedList.mockResolvedValue([])
+    mockedOptions.mockResolvedValue({ ...OPCIONES, artworks: [] })
+    const error = 'Elige la obra de prueba que va a comprar. Si no hay ninguna, márcala en «Obras» del panel.'
+    mockedCreate.mockRejectedValueOnce(errorApi(400, { artwork: error }))
+    renderWithProviders(<AdminPilotPage />)
+    fireEvent.change(await screen.findByLabelText('Perfil'), { target: { value: 'Comprador' } })
+    expect(screen.getByText(/No hay obras de prueba del piloto: márcalas en/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Obras' })).toHaveAttribute('href', '/admin/artworks')
+    fireEvent.click(screen.getByRole('button', { name: 'Crear la sesión' }))
+    expect(await screen.findByText(error)).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
   it('una subasta que ya no está activa se avisa en su campo, sin error general', async () => {
     mockedList.mockResolvedValue([])
     mockedOptions.mockResolvedValue({ ...OPCIONES, defaults: { ...OPCIONES.defaults, auction: null } })
     mockedCreate.mockRejectedValueOnce(errorApi(400, { auction: 'Esa subasta ya no está activa: elige otra.' }))
     renderWithProviders(<AdminPilotPage />)
     fireEvent.change(await screen.findByLabelText('Perfil'), { target: { value: 'Más de uno' } })
-    expect(await screen.findByLabelText('Subasta (T6)')).toHaveValue('')
+    expect(await screen.findByLabelText('Subasta de prueba (T6)')).toHaveValue('')
     fireEvent.click(screen.getByRole('button', { name: 'Crear la sesión' }))
     expect(await screen.findByText('Esa subasta ya no está activa: elige otra.')).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('la sesión muestra sus avisos: la subasta u obra que dejaron de servir', async () => {
-    const aviso = 'La subasta «Ruana de lana» ya no está activa: crea otra sesión con una subasta activa.'
+    const aviso = 'La subasta «Ruana de lana» ya no sirve para el piloto: crea otra sesión con una subasta de prueba activa.'
     mockedList.mockResolvedValue([makeSesionGuiada({ warnings: [aviso] })])
     mockedDetail.mockResolvedValue(conEnlace(makeSesionGuiada({ warnings: [aviso] })))
     renderWithProviders(<AdminPilotPage />)

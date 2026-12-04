@@ -25,6 +25,8 @@ export interface DatosTarea {
   payment: { title: string; items: DatoTarea[]; notes: string[] } | null
   /** Material de ejemplo para descargar: imágenes de obra (T3) y un afiche (T7). */
   links: { label: string; url: string }[]
+  /** Una pantalla de la plataforma, con la misma ruta en la web y en la app: la obra que compra la T5. */
+  page: { label: string; path: string } | null
 }
 
 /** Una tarea tal como la devuelve el backend (`PilotGuide.state`). */

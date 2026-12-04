@@ -114,7 +114,7 @@ describe('franja de la prueba piloto guiada (web)', () => {
   })
 
   it('los datos de la tarea se ven antes de empezar y, en curso, aunque la instrucción esté oculta (V-0036)', async () => {
-    const datos = { items: [{ label: 'Género', value: 'Salsa' }, { label: 'Ciudad', value: 'Pasto' }], notes: [], payment: null, links: [] }
+    const datos = { items: [{ label: 'Género', value: 'Salsa' }, { label: 'Ciudad', value: 'Pasto' }], notes: [], payment: null, links: [], page: null }
     const conDatos = (estado: 'pendiente' | 'en_curso') =>
       prueba({
         current: 'T4',
