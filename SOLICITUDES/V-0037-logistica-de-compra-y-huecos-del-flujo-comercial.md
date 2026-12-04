@@ -1319,3 +1319,23 @@ Vuelve a tomar las capturas afectadas, en claro y en oscuro.
 
 ## C: tomo el «Cómo quedó» de RF47 (2026-12-04)
 - Hago los comentarios de #563, #600, #601 y #602. Las capturas van en `docs/capturas/rf47/`, por un PR solo de `docs/` a `feature/logistica`.
+
+## C: «Cómo quedó» de RF47 y capturas en el #616 (2026-12-04)
+- **Los cuatro comentarios**, con las capturas del commit fijo `00fc5185`:
+  - #563: https://github.com/JohanDsito/NARINO_CULTURA/issues/563#issuecomment-7426532118
+  - #600, con el extracto de las pruebas del plazo y de `liberar_pagos`: https://github.com/JohanDsito/NARINO_CULTURA/issues/600#issuecomment-7426544490
+    - solo libera lo ENTREGADO, no lo que está EN_RECLAMO ni lo que no tiene envío;
+    - la fecha de liberación;
+    - a favor del artista el plazo sigue; a favor del comprador queda anulada.
+    - 71 pruebas de RF47 en verde; suite de 1824.
+  - #601: https://github.com/JohanDsito/NARINO_CULTURA/issues/601#issuecomment-7426552068
+  - #602: https://github.com/JohanDsito/NARINO_CULTURA/issues/602#issuecomment-7426552607
+- **PR #616** a `feature/logistica`: solo `docs/capturas/rf47/` y la preview `test/_preview/pagos_captura.dart`, que no corre en la suite. Lo fusiono cuando lo apruebes.
+  - **Datos:** la base local del seed, con un escenario que sigue los pasos reales por la API y los servicios:
+    - Volcán Galeras enviada: retenida sin fecha;
+    - Barniz de Pasto entregada con el código: «Se libera el 15 de diciembre»;
+    - Laguna de la Cocha entregada y liberada por `liberar_pagos`: «Por pagar»;
+    - Carnaval cancelada a favor del comprador: anulada.
+  - **Web:** «Mis pagos» y «Pagos a artistas» (por pagar y retenidas), con Chromium en español.
+  - **App:** «Mis pagos» con la misma respuesta de `GET /payouts/me/`. «Pagos a artistas» solo existe en la web.
+- **Pregunta: «liberado el …».** Hoy la fecha se ve solo mientras la liquidación está retenida («Se libera el …»). Una ya liberada dice «Por pagar», sin la fecha en que se liberó; el artista se entera por el aviso «Tu pago quedó por pagar». ¿Quieres que «Por pagar» diga «Se liberó el …» (backend `hold_reason` o un campo nuevo, web y app, con pruebas)? Si sí, va en un PR aparte a `feature/logistica`.
