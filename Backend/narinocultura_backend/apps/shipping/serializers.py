@@ -5,6 +5,8 @@ from rest_framework import serializers
 from apps.marketplace.models import Order
 from apps.shipping import divipola
 from apps.shipping.models import Address, Shipment, ShippingSettings
+from services import shipping_service
+from utils.media import IMAGE_UPLOAD, stored_file_url
 from utils.phone import validate_optional_phone
 
 MUNICIPIO_INVALIDO = "Elige un municipio de la lista."
@@ -135,6 +137,7 @@ class ShipmentSerializer(serializers.ModelSerializer):
     status_display = serializers.CharField(source="get_status_display", read_only=True)
     method_display = serializers.CharField(source="get_method_display", read_only=True)
     carrier_display = serializers.CharField(source="get_carrier_display", read_only=True)
+    proof_image_url = serializers.SerializerMethodField()
 
     class Meta:
         model = Shipment
@@ -165,9 +168,11 @@ class ShipmentSerializer(serializers.ModelSerializer):
             "carrier_display",
             "tracking_number",
             "tracking_url",
+            "proof_image_url",
             "shipped_at",
             "ready_at",
             "delivered_at",
+            "delivery_confirmed_by",
         )
         read_only_fields = fields
 
@@ -178,6 +183,9 @@ class ShipmentSerializer(serializers.ModelSerializer):
             data["pickup_schedule"] = None
         return data
 
+    def get_proof_image_url(self, obj) -> str:
+        return stored_file_url(obj.proof_image) if obj.proof_image else ""
+
 
 class SellerShipmentSerializer(ShipmentSerializer):
     """El envío como lo ve el artista en «Mis ventas»: a quién y a dónde enviar, sin el código del comprador (se lo
@@ -186,3 +194,37 @@ class SellerShipmentSerializer(ShipmentSerializer):
     class Meta(ShipmentSerializer.Meta):
         fields = tuple(f for f in ShipmentSerializer.Meta.fields if f != "pickup_code")
         read_only_fields = fields
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        # Ley 1581: cerrada la venta, el artista ya no necesita cómo contactar ni dónde vive quien recibió. Le queda el
+        # nombre y el municipio, como soporte de la venta; el comprador y la administración la siguen viendo
+        if shipping_service.venta_cerrada(instance):
+            for campo in ("recipient_phone", "address_line", "neighborhood", "instructions"):
+                data[campo] = None
+        return data
+
+
+class MarkShippedSerializer(serializers.Serializer):
+    carrier = serializers.ChoiceField(
+        choices=Shipment.Carrier.choices, error_messages={"required": "Elige la transportadora.", "invalid_choice": "Elige la transportadora."}
+    )
+    tracking_number = serializers.CharField(
+        max_length=80, trim_whitespace=True,
+        error_messages={"required": "Escribe el número de guía.", "blank": "Escribe el número de guía."},
+    )
+    tracking_url = serializers.URLField(required=False, allow_blank=True, max_length=200)
+    proof_image = serializers.FileField(required=False, validators=[IMAGE_UPLOAD])
+
+    def validate_tracking_url(self, value):
+        # Solo enlaces web: el comprador lo abre desde su pedido
+        if value and not value.lower().startswith(("http://", "https://")):
+            raise serializers.ValidationError("Escribe un enlace que empiece por http:// o https://.")
+        return value
+
+
+class DeliveryCodeSerializer(serializers.Serializer):
+    code = serializers.CharField(
+        max_length=12, trim_whitespace=True,
+        error_messages={"required": "Escribe el código de entrega.", "blank": "Escribe el código de entrega."},
+    )
