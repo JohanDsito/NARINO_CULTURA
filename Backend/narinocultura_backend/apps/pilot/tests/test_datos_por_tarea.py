@@ -197,14 +197,14 @@ class DatosEnLaFranjaTests(APITestCase):
                 "notes": ["Usa una foto de tu galería."],
                 "payment": None,
                 "links": [
-                    {"label": "Imagen de ejemplo 1", "url": f"{WEB}/piloto/obra-ejemplo-1.jpg"},
-                    {"label": "Imagen de ejemplo 2", "url": f"{WEB}/piloto/obra-ejemplo-2.jpg"},
+                    {"label": "Imagen de ejemplo 1", "url": f"{WEB}/material-piloto/obra-ejemplo-1.jpg"},
+                    {"label": "Imagen de ejemplo 2", "url": f"{WEB}/material-piloto/obra-ejemplo-2.jpg"},
                 ],
             },
         )
         self.assertEqual(datos["T7"]["notes"], ["Usa el afiche que está en la galería de tu celular."])
         self.assertEqual(
-            datos["T7"]["links"], [{"label": "Descargar un afiche de ejemplo", "url": f"{WEB}/piloto/afiche-ejemplo.png"}]
+            datos["T7"]["links"], [{"label": "Descargar un afiche de ejemplo", "url": f"{WEB}/material-piloto/afiche-ejemplo.png"}]
         )
 
     def test_t3_y_t7_en_la_web_usan_el_computador(self):

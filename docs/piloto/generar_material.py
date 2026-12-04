@@ -7,7 +7,8 @@ Uso, desde la raíz del repo (necesita Pillow, que ya está en el venv del backe
 
     python docs/piloto/generar_material.py
 
-Escribe en `Front/Narino_Front/public/piloto/`, que la web sirve en `/piloto/`.
+Escribe en `Front/Narino_Front/public/material-piloto/`, que la web sirve en `/material-piloto/`. No va en `/piloto/`:
+esas direcciones son el enlace del QR y en el celular abren la app (App Link), no el navegador.
 """
 
 import math
@@ -16,7 +17,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-DESTINO = Path(__file__).resolve().parents[2] / "Front" / "Narino_Front" / "public" / "piloto"
+DESTINO = Path(__file__).resolve().parents[2] / "Front" / "Narino_Front" / "public" / "material-piloto"
 FUENTES = Path("/usr/share/fonts/truetype/dejavu")
 
 # La paleta de la marca (`docs/TOKENS_VISUALES.md`)

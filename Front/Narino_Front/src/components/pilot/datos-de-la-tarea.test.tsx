@@ -49,7 +49,7 @@ describe('DatosDeLaTarea', () => {
           ...vacio,
           notes: ['Usa una imagen de tu computador.'],
           links: [
-            { label: 'Imagen de ejemplo 1', url: 'https://narinocultura.uk/piloto/obra-ejemplo-1.jpg' },
+            { label: 'Imagen de ejemplo 1', url: 'https://narinocultura.uk/material-piloto/obra-ejemplo-1.jpg' },
             { label: 'Peligroso', url: 'javascript:alert(1)' },
           ],
         }}
@@ -57,7 +57,7 @@ describe('DatosDeLaTarea', () => {
     )
     expect(screen.getByText('Usa una imagen de tu computador.')).toBeInTheDocument()
     const enlace = screen.getByRole('link', { name: 'Imagen de ejemplo 1' })
-    expect(enlace).toHaveAttribute('href', 'https://narinocultura.uk/piloto/obra-ejemplo-1.jpg')
+    expect(enlace).toHaveAttribute('href', 'https://narinocultura.uk/material-piloto/obra-ejemplo-1.jpg')
     expect(enlace).toHaveAttribute('target', '_blank')
     expect(enlace).toHaveAttribute('rel', 'noopener noreferrer')
     expect(screen.queryByRole('link', { name: 'Peligroso' })).not.toBeInTheDocument()

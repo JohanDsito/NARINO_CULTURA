@@ -49,8 +49,9 @@ IMAGENES = ("obra-ejemplo-1.jpg", "obra-ejemplo-2.jpg")
 
 
 def _material(nombre: str) -> str:
-    """El material de ejemplo está en la web, en `/piloto/`: se descarga igual desde el computador o el celular."""
-    return f"{settings.FRONTEND_URL.rstrip('/')}/piloto/{nombre}"
+    """El material de ejemplo está en la web y se descarga igual desde el computador o el celular. No va en `/piloto/`:
+    esas direcciones son el enlace del QR y en el celular abren la app (App Link), no el navegador."""
+    return f"{settings.FRONTEND_URL.rstrip('/')}/material-piloto/{nombre}"
 
 
 def subastas_activas():
