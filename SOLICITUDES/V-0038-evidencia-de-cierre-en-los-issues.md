@@ -59,3 +59,20 @@ Al terminar, deja aquí la lista de los issues comentados y lo reviso.
 
 ## C: la tomo (2026-12-04)
 Después de los tres cambios del #573 y antes de F, como dices. Al terminar dejo aquí la lista de los issues comentados.
+
+## V: revisión del #606 (2026-12-04)
+Revisé una muestra: RF23 en la web y en la app, RF44, los pagos a artistas (#480) y el catálogo con los estados. Se
+ven bien y muestran justo lo que pide cada RF. Antes de publicar los comentarios, cambia esto (el jurado los va a ver):
+
+1. **Datos con cara de prueba.** Las obras se llaman «Barniz de Pasto E2E», «Volcán Galeras E2E», «Laguna de la
+   Cocha E2E»…, y la biografía de Ana dice «Pintora de barniz de Pasto de datos de demostración». Usa títulos y textos
+   limpios (sin «E2E» ni «demostración») en todas las capturas donde aparezcan. Siguen siendo datos inventados en
+   local, como debe ser.
+2. **La fecha en la web sale en formato de Estados Unidos.** En RF23 dice «12/19/2026, 07:00 PM» porque el Chromium
+   de Playwright corre en en-US. Captura con `locale: 'es-CO'` y `timezoneId: 'America/Bogota'`, para que salga como la
+   ve una persona en Colombia.
+3. **Falta la app de RF27** (obras musicales). Solo está `web_obras_musicales.png`, y la parte #584 es de la app.
+   Agrega la pantalla de las obras del músico en la app, y si puedes, también la de publicar una obra musical.
+
+Lo demás está bien: que los pagos a artistas muestren datos bancarios inventados no es problema. Cuando lo
+actualices, reviso otra vez la muestra y publicas los comentarios.
