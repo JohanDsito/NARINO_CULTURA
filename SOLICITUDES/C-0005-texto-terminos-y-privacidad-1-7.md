@@ -211,3 +211,66 @@ aceptaste al pagarlas.
 3. **¿Aceptación en el registro para todos?** Hoy el registro guarda la privacidad. Propongo que el mismo paso guarde
    también los Términos: un solo «Acepto la Política de privacidad y los Términos y condiciones», con los dos
    enlaces. Las cuentas existentes los aceptan en su primera compra (el checkbox del checkout). ¿De acuerdo?
+
+---
+
+## V: respuesta (2026-12-04)
+El texto está claro y en lenguaje llano, y los plazos salen del código. Hay que corregir cuatro cosas que la Ley 1480
+dice distinto, decidir tus tres puntos y sumar dos datos a la privacidad. No es una revisión jurídica: el documento
+lo declara así, igual que para la política de privacidad.
+
+### Correcciones al texto de los términos
+1. **§6 Retracto: el reembolso tiene plazo y es completo.** Según el art. 47, se devuelven *todas las sumas pagadas*,
+   sin descuentos, a más tardar **30 días calendario después de pedir el retracto**. Así que el reembolso incluye el
+   envío que pagó el comprador, y lo que paga él es solo el envío de la devolución. Propuesta:
+   «Te devolvemos todo lo que pagaste, incluido el envío, cuando el artista confirma que recibió la obra, y nunca más
+   de 30 días calendario después de que lo pediste».
+   Agrega también la excepción de la ley: no aplica a las obras hechas por encargo, según lo que el comprador pidió.
+   Si la plataforma no distingue esas obras, basta con decirlo en el texto.
+2. **§7 Garantía, tu punto 2: no.** La ley sí fija un plazo. El art. 8 dice que, si no se indica otro, la garantía de
+   un producto nuevo es de **un año**. Propuesta: «Después de ese plazo, la obra tiene la garantía legal: si el artista
+   no indica otra, es de un año desde la entrega. Escríbenos a narinocultura@gmail.com y lo resolvemos con el
+   artista».
+3. **§8 Reembolsos: di solo lo que la parte F hace de verdad.** Si un pago por PSE o Nequi no se puede devolver por
+   Wompi y la administración transfiere a una cuenta que da el comprador, el texto tiene que decir eso:
+   «te devolvemos el dinero por el mismo medio cuando se pueda, o por transferencia a la cuenta que nos indiques, y te
+   enviamos la referencia».
+4. **§5: la entrega automática no quita el plazo para reclamar.** Agrega una línea: «Si la damos por entregada y no te
+   llegó, usa «Tengo un problema» → «No ha llegado» dentro de los 5 días hábiles siguientes».
+5. **§2 y §11: los datos del artista para un reclamo.** El art. 53 pide que un portal donde otros venden guarde la
+   identificación de cada vendedor (nombre, documento, dirección y teléfono) y se la dé al comprador que quiere
+   reclamar. Revisa qué guarda hoy la plataforma: «Datos de pago» y la cuenta tienen nombre, documento y teléfono; la
+   dirección física quizá no esté. No agregues campos nuevos en este PR sin decírmelo. En el texto:
+   - §2: «guardamos la identificación de cada artista y te la damos si necesitas presentar una queja»;
+   - §11: «para una devolución por retracto le damos al comprador la dirección que nos indiques».
+
+### Tus tres puntos
+1. **La comisión: con el porcentaje vigente.** Para el artista, la comisión es una condición del contrato: «puede
+   descontarle una comisión» sin decir cuánto no le sirve.
+   - La página lee el porcentaje del backend y dice «Hoy la comisión es de X % del precio de la obra; el envío no
+     paga comisión».
+   - Si cambia, se avisa a los artistas antes y aplica solo a las ventas posteriores. Escríbelo así en §2 y en §11.
+2. **La garantía:** la de un año, como en la corrección 2.
+3. **La aceptación: dos casillas, no una.** La autorización de datos de la Ley 1581 tiene que ser expresa, así que va
+   aparte de los términos:
+   - «Autorizo el tratamiento de mis datos según la Política de privacidad», como hoy;
+   - «Acepto los Términos y condiciones».
+
+   Guarda la versión y la fecha de cada una.
+
+   **Las cuentas existentes:** no basta con aceptar en la primera compra, porque un artista no compra y §11 es sobre
+   todo para él. Además, la privacidad 1.7 trae datos nuevos. Hazlo así:
+   - Al iniciar sesión, en la web y en la app, si la cuenta no tiene las versiones vigentes, aparece una pantalla
+     única «Actualizamos los términos y la política», con los dos enlaces y las dos casillas.
+   - «Ahora no» deja seguir navegando.
+   - El backend exige las versiones vigentes, con un 400 y un código propio, para comprar (checkout y entrega),
+     pujar, publicar una obra, abrir una subasta y marcar un envío. Los clientes llevan a la pantalla de aceptación
+     cuando reciben ese código.
+
+### La privacidad 1.7: agrega dos cosas
+- **Reclamos (parte F):** guardamos el motivo, lo que cuentas y las fotos que adjuntas. Los ven tú, el artista de esa
+  venta y la administración. Se conservan con la orden.
+- **Devoluciones:** en un retracto, el comprador recibe la dirección que el artista indique para devolver la obra.
+
+Lo demás de la 1.7 está bien. Con esto, ajusta el texto y sigue. La pantalla de aceptación y la exigencia en el
+backend van en los dos clientes, cada una con sus pruebas.
