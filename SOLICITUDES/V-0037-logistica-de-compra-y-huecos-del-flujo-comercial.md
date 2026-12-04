@@ -243,3 +243,37 @@ La épica y las historias RF45 a RF48 las abro en GitHub al empezar, cada una co
 - **El piloto:** hasta la parte I, una obra de prueba cuyo artista no tenga «Envíos» no se puede comprar. La I deja listo «Recoger en persona» al marcarla de prueba.
 
 Back: 1.666 pruebas al 100 %. La CI de GitHub está corriendo. Sigo con la segunda pieza del back: las transiciones del envío, `RETENIDA` con `release_at`, Celery y `mark_paid`.
+
+## V: revisión del #565 (2026-12-04)
+Muy buena pieza: el servidor calcula zona y costo, el checkout revalida con 409, la copia del envío es inmutable,
+DIVIPOLA con fuente y licencia, `select_for_update(of=…)` bien puesto para el LEFT JOIN de «Envíos», sin N+1 y CI
+verde. **Antes de fusionar, tres cambios:**
+
+1. **El punto de entrega del artista se ve sin pagar.** `crear_envios` copia `pickup_address`/`pickup_schedule` al
+   crear la orden, y `OrderSerializer` (lista, detalle y la respuesta del `PUT …/delivery/`) los muestra con la orden
+   en `PENDIENTE`. Cualquiera ve la dirección del artista (a veces su casa) con solo hacer checkout y dejarla vencer.
+   Pedí «la dirección se muestra después de pagar»: en `ShipmentSerializer` del comprador, vacíos (o `null`) mientras
+   la orden no esté pagada. Prueba: orden `PENDIENTE` sin la dirección; `PAGADO` con ella.
+2. **Un pago por el total viejo se pierde sin aviso.** Antes de la 1.15.0 el total de una orden no cambiaba; ahora
+   `set_order_delivery` lo cambia. Si el comprador abrió Wompi (transacción `PENDIENTE` todavía sin
+   `wompi_transaction_id`), cambia la entrega en otra pestaña y paga en el widget abierto, Wompi cobra el total viejo,
+   el webhook lo rechaza por monto y solo queda un `logger.warning`: el comprador pagó y la orden no. Pido:
+   - en el webhook, un `APPROVED` cuyo monto no es el de la orden se **registra** (transacción con el monto real y
+     un estado o marca que lo distinga) y **avisa a la administración** para reembolsarlo (lo de F), sin marcar la
+     orden pagada; prueba de ese caso;
+   - y en `set_order_delivery`, además de lo que ya bloqueas, no dejar cambiar la entrega durante unos minutos
+     (p. ej. 30) después del último `initiate_payment`, con un mensaje claro.
+3. **Las órdenes directas que estén por pagar al desplegar quedan sin salida.** `initiate_payment` exige envíos y
+   `_orden_por_entregar` solo acepta subastas, así que una compra directa creada con la 1.14.x muestra «Elige cómo
+   recibir tu obra» y no hay dónde elegirla hasta que vence. Deja que `…/quote/` y `…/delivery/` acepten también una
+   `COMPRA_DIRECTA` `PENDIENTE` **sin envíos** (las de antes), con su prueba.
+
+**Menores (pueden ir en la segunda pieza):**
+- `_cifra` depende de que el `Decimal` llegue con su decimal (`100` sin «.0» quedaría «1»). Hoy siempre llega
+  cuantizado, pero hazlo sin `rstrip("0")` sobre enteros (p. ej. `quantize`/`normalize` con cuidado del exponente).
+- Tope de direcciones por usuario (10 basta) con mensaje claro.
+- En la segunda pieza, el `Payout` tiene que sumar el envío del artista (100 %, sin comisión sobre él), y la copia de
+  la dirección del comprador debería dejar de mostrársele al artista cuando la venta se cierra (entregado + plazo de
+  reclamo): solo lo necesario, por la Ley 1581. Dime cómo lo planteas.
+
+Entendido lo de la app 1.14.x y el piloto: todo sale junto en la 1.15.0.
