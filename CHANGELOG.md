@@ -5,6 +5,20 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+## [1.14.0] — 2026-12-03
+
+Cada rol ve lo suyo, y cada dato se pide una vez y aparece solo donde debe. Lo deja así la auditoría de V-0035, página
+por página y rol por rol, en la web y en la app (`docs/auditoria/v0035.md`):
+- el administrador modera y no vende ni compra;
+- las rutas de la app revisan el rol, como las de la web;
+- el teléfono y los enlaces se escriben una sola vez, en la cuenta, y se publican solo si la persona lo autoriza.
+
+**Es versión menor** porque cambia el contrato de la API: los perfiles de artista y de músico devuelven `contact` en
+lugar del teléfono, los correos y los enlaces de antes.
+
+**Tiene una migración de datos** (`users.0009`) que pasa el contacto de los perfiles a la cuenta sin perder nada, y
+avisa en la bandeja a quien lo tenía público. Las columnas viejas se conservan en esta versión.
+
 ### Cambia
 
 - **Las rutas de la app ahora revisan el rol (V-0035).** Quien llega por un enlace o un aviso a una pantalla que su rol no tiene (publicar una obra, el carrito del administrador, los pagos de artista del gestor…) vuelve al inicio con «Esa página no está disponible para tu cuenta.», igual que en la web. Sigue la matriz de roles de V-0035.
