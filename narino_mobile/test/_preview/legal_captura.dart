@@ -17,7 +17,8 @@ void main() {
     final modo = dark ? 'oscuro' : 'claro';
 
     testWidgets('términos ($modo)', (tester) async {
-      await capture(tester, name: 'app_terminos', dark: dark, overrides: [legal], home: const TerminosScreen());
+      await capture(tester,
+          name: 'app_terminos', dark: dark, height: 1250, overrides: [legal], home: const TerminosScreen());
     });
 
     testWidgets('actualizamos ($modo)', (tester) async {
