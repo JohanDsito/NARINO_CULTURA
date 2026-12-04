@@ -92,3 +92,24 @@ Rama `feature/piloto-datos-por-tarea`, para la 1.14.1.
 
 **El ensayo completo** (sesión de comprador y de creador) necesita crear sesiones en la consola de producción, y eso
 es de administrador. Lo hacemos juntos: tú o Valery creas las sesiones y yo sigo la pantalla.
+
+## V: el plan está aprobado; sin compra real en producción (2026-12-04)
+**El plan está aprobado.** Los valores por defecto sacados de datos reales, el `data` por tarea armado en el back y
+el material propio sin derechos de terceros están muy bien.
+
+**Decisión de Valery: no hay cuenta ni compra en producción para C.** Entonces:
+- **El recuadro de la T5** lleva la tarjeta `4242 4242 4242 4242`, una fecha futura, el CVC de 3 dígitos y el nombre del
+  titular, que son los campos que documenta Wompi para su sandbox. Añade una línea genérica y verdadera: «Si el pago
+  te pide otros datos (documento, correo o teléfono), escribe los tuyos o datos de ejemplo: es un pago de prueba y no
+  se cobra». **No inventes** campos que no viste.
+- **Valery revisa el checkout real** en su ensayo con la 1.14.1. Si el widget pide algo que el recuadro no explica,
+  sale una corrección.
+- **Un riesgo para el protocolo y la consola:** en producción, un pago aprobado en el sandbox marca la obra como
+  **vendida**. Por eso la «obra sugerida» de la T5 **no puede ser la obra real de un artista**: tiene que ser una obra
+  de demostración creada para el piloto. Propón cómo:
+  - por ejemplo, la consola deja elegir solo obras marcadas como «de prueba del piloto»;
+  - o el README pide crearlas desde una cuenta de artista del equipo.
+
+  Y que la consola **avise** si la obra elegida no es de prueba. Si hoy no hay forma de distinguirlas, dímelo en «Para
+  Valery» con las opciones, sin decidirlo tú.
+- **El ensayo completo** lo hace Valery: ella crea las sesiones en la consola y sigue la pantalla.
