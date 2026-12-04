@@ -100,7 +100,7 @@ describe('ArtistAnalyticsPage', () => {
     expect(screen.queryByText(/ene 2026=/)).not.toBeInTheDocument()
   })
 
-  it('«Pedidos por entregar»: solo las pagadas con un envío que falta entregar (V-0037)', async () => {
+  it('«Pedidos por entregar»: solo las pagadas con un envío que falta entregar o en reclamo (V-0037)', async () => {
     const conEnvio = (id: string, status: string, extra: Record<string, unknown> = {}) =>
       ({ ...sale(id, extra as Record<string, string>), items: [], shipment: makeShipment({ id: `s-${id}`, status } as never) }) as Sale
     mockedSales.mockResolvedValue([
@@ -108,12 +108,15 @@ describe('ArtistAnalyticsPage', () => {
       conEnvio('p2000000', 'LISTO_PARA_RECOGER'),
       conEnvio('p3000000', 'ENVIADO'),
       conEnvio('p4000000', 'ENTREGADO'),
+      conEnvio('p7000000', 'EN_RECLAMO'),
       conEnvio('p5000000', 'POR_DESPACHAR', { status: 'CANCELADO' }),
       { ...sale('p6000000'), shipment: null },
     ])
     renderWithProviders(<ArtistAnalyticsPage />)
-    expect(await screen.findByRole('heading', { name: 'Pedidos por entregar (3)' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Pedidos por entregar (4)' })).toBeInTheDocument()
     expect(screen.getByText(/Orden #P1000000/)).toBeInTheDocument()
+    // Con un reclamo abierto el artista tiene que verlo para responder
+    expect(screen.getByText(/Orden #P7000000/)).toBeInTheDocument()
     expect(screen.queryByText(/Orden #P4000000/)).not.toBeInTheDocument()
   })
 
