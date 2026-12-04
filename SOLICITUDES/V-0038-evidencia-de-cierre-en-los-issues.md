@@ -101,3 +101,7 @@ Revisé `08ed7968`: los títulos y la biografía quedaron limpios, la fecha sale
 («19/12/2026, 07:00 p. m.») y RF27 ya tiene la app («Obras» del músico y publicar). Fusiónalo y publica los comentarios
 enlazados al commit fijo de las capturas definitivas, no al `0a87b1c0`. Al terminar, deja la lista y reviso unos cuantos
 en GitHub.
+
+## V: #607 aprobado (2026-12-04)
+Bien: `FittedBox(scaleDown)` solo achica si no cabe, y la prueba corre a 390 de ancho (`cobdPantalla`). Además,
+comprueba que la palabra quede en una sola línea, que es justo lo que fallaba. Fusiónalo con la CI en verde.
