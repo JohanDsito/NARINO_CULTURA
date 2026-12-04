@@ -46,6 +46,11 @@ class ArtworkSerializer(serializers.ModelSerializer):
             "description",
             "technique",
             "dimensions",
+            "height_cm",
+            "width_cm",
+            "depth_cm",
+            "weight_kg",
+            "is_fragile",
             "material",
             "price",
             "category",
@@ -85,6 +90,20 @@ class ArtworkSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("El precio no puede ser negativo.")
         return value
 
+    def validate(self, attrs):
+        """V-0037: las medidas son opcionales y positivas. Si llegan, `dimensions` se arma con ellas («60 × 40 × 3 cm»).
+        Si no llegan, o llegan vacías, `dimensions` queda como estaba: el texto libre de una obra vieja no se pierde."""
+        medidas = ("height_cm", "width_cm", "depth_cm", "weight_kg")
+        for campo in medidas:
+            if attrs.get(campo) is not None and attrs[campo] <= 0:
+                raise serializers.ValidationError({campo: "Debe ser mayor que 0."})
+        if any(campo in attrs for campo in medidas[:3]):
+            actual = {c: attrs.get(c, getattr(self.instance, c, None)) for c in medidas[:3]}
+            partes = [_cifra(v) for v in actual.values() if v is not None]
+            if partes:
+                attrs["dimensions"] = f"{' × '.join(partes)} cm"
+        return attrs
+
     def create(self, validated_data):
         images_data = validated_data.pop("images", [])
         artwork = Artwork.objects.create(**validated_data)
@@ -102,6 +121,11 @@ class ArtworkSerializer(serializers.ModelSerializer):
             for image in images_data:
                 ArtworkImage.objects.create(artwork=instance, **image)
         return instance
+
+
+def _cifra(valor) -> str:
+    """60.0 → «60»; 12.5 → «12,5» (coma decimal, como se escribe en Colombia)."""
+    return f"{valor:f}".rstrip("0").rstrip(".").replace(".", ",")
 
 
 class ArtworkAIEnhanceSerializer(serializers.Serializer):
