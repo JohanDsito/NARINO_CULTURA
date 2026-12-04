@@ -135,10 +135,31 @@ describe('AdminUsersPage', () => {
     renderPage()
     await screen.findByText('Ana Mora')
     fireEvent.click(screen.getByRole('button', { name: /Suspender/ }))
-    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Suspender' }))
+    const dialogo = within(screen.getByRole('alertdialog'))
+    // V-0037 (G): sin la razón no se suspende; la persona la recibe por correo
+    expect(dialogo.getByText(/Le enviamos por correo esta razón/)).toBeInTheDocument()
+    expect(dialogo.getByRole('button', { name: 'Suspender' })).toBeDisabled()
+    fireEvent.change(dialogo.getByLabelText('Razón de la suspensión'), { target: { value: '   ' } })
+    expect(dialogo.getByRole('button', { name: 'Suspender' })).toBeDisabled()
+    fireEvent.change(dialogo.getByLabelText('Razón de la suspensión'), { target: { value: ' Suplantó a otra persona. ' } })
+    fireEvent.click(dialogo.getByRole('button', { name: 'Suspender' }))
 
-    await waitFor(() => expect(mockedUpdate).toHaveBeenCalledWith('u2', { is_active: false }))
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Cuenta suspendida.'))
+    await waitFor(() =>
+      expect(mockedUpdate).toHaveBeenCalledWith('u2', { is_active: false, suspension_reason: 'Suplantó a otra persona.' }),
+    )
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Cuenta suspendida. Le enviamos la razón por correo.'))
+  })
+
+  it('cancelar la suspensión borra la razón escrita', async () => {
+    renderPage()
+    await screen.findByText('Ana Mora')
+    fireEvent.click(screen.getByRole('button', { name: /Suspender/ }))
+    fireEvent.change(screen.getByLabelText('Razón de la suspensión'), { target: { value: 'Algo' } })
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: /Cancelar/ }))
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    fireEvent.click(screen.getByRole('button', { name: /Suspender/ }))
+    expect(screen.getByLabelText('Razón de la suspensión')).toHaveValue('')
+    expect(mockedUpdate).not.toHaveBeenCalled()
   })
 
   it('restaura una cuenta suspendida tras confirmar', async () => {

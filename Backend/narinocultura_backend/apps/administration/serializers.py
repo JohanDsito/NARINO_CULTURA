@@ -5,10 +5,14 @@ from apps.users.models import User
 from apps.users.serializers import EMAIL_IN_USE_MESSAGE
 from utils.phone import validate_optional_phone
 
+# V-0037 (G): los Términos prometen que al suspender una cuenta se le avisa la razón
+RAZON_DE_LA_SUSPENSION = "Escribe la razón de la suspensión: se la enviamos por correo a la persona."
 
 class AdminUserSerializer(serializers.ModelSerializer):
     avatar_url = serializers.SerializerMethodField(read_only=True)
     bids_blocked = serializers.BooleanField(read_only=True)
+    # Solo al suspender: no se guarda en la cuenta, va en el correo que se le manda (y queda en su registro)
+    suspension_reason = serializers.CharField(write_only=True, required=False, allow_blank=True, max_length=500)
 
     class Meta:
         model = User
@@ -26,11 +30,22 @@ class AdminUserSerializer(serializers.ModelSerializer):
             "last_login",
             "unpaid_auction_wins",
             "bids_blocked",
+            "suspension_reason",
         )
         read_only_fields = ("id", "email", "created_at", "last_login", "unpaid_auction_wins", "bids_blocked")
 
     def validate_phone(self, value):
         return validate_optional_phone(value)
+
+    def validate(self, attrs):
+        attrs["suspension_reason"] = attrs.get("suspension_reason", "").strip()
+        if self.suspende(attrs) and not attrs["suspension_reason"]:
+            raise serializers.ValidationError({"suspension_reason": RAZON_DE_LA_SUSPENSION})
+        return attrs
+
+    def suspende(self, attrs) -> bool:
+        """`True` si el cambio deja inactiva una cuenta que estaba activa."""
+        return attrs.get("is_active") is False and self.instance is not None and self.instance.is_active
 
     def get_avatar_url(self, obj):
         if not obj.avatar:

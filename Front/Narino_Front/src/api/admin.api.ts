@@ -117,14 +117,18 @@ export async function createAdminUser(payload: CreateAdminUserPayload): Promise<
   return normalizeUser(data) as AdminUserListItem
 }
 
-/** Cambia el rol y/o suspende (`is_active: false`) o restaura (`true`) a un usuario. */
+/**
+ * Cambia el rol y/o suspende (`is_active: false`) o restaura (`true`) a un usuario. Suspender pide la razón, que el
+ * backend le manda por correo a la persona (V-0037, G).
+ */
 export async function updateAdminUser(
   uuid: string,
-  payload: { role?: UserRole; is_active?: boolean },
+  payload: { role?: UserRole; is_active?: boolean; suspension_reason?: string },
 ): Promise<AdminUserListItem> {
   const body: Record<string, unknown> = {}
   if (payload.role) body.role = mapRoleToBackendRole(payload.role)
   if (payload.is_active !== undefined) body.is_active = payload.is_active
+  if (payload.suspension_reason !== undefined) body.suspension_reason = payload.suspension_reason
   const { data } = await axiosInstance.patch<AdminUserListItem>(`/api/v1/admin/users/${uuid}/`, body)
   return normalizeUser(data) as AdminUserListItem
 }

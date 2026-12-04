@@ -263,6 +263,15 @@ def _bids_blocked(payload):
     return [InboxItem(payload.get("user_id"), "Tus pujas están bloqueadas", body, {"url": "/auctions"})]
 
 
+def _terminos_nuevos(payload):
+    """V-0037 (G): el aviso del cambio de los Términos y de la privacidad (`manage.py avisar_terminos_nuevos`)."""
+    body = (
+        "Hay Términos y condiciones nuevos y la Política de privacidad pasa a la versión 1.7: suman la entrega de las "
+        "compras y los reclamos. Léelos y acéptalos para seguir comprando, pujando y vendiendo."
+    )
+    return [InboxItem(payload.get("user_id"), "Actualizamos los términos y la política", body, {"url": "/terminos"})]
+
+
 def _titles(titles) -> str:
     """«A», «B» y «C»."""
     quoted = [f"«{title}»" for title in titles]
@@ -464,6 +473,7 @@ BUILDERS = {
     "SHIPMENT_PICKUP_REMINDER": _envio("SHIPMENT_PICKUP_REMINDER"),
     "SHIPMENT_PICKUP_STALE": _envio("SHIPMENT_PICKUP_STALE"),
     "PAYOUT_RELEASED": _envio("PAYOUT_RELEASED"),
+    "TERMINOS_NUEVOS": _terminos_nuevos,
 }
 
 # Tipos que llegan a la bandeja sin un builder: los crea una migración, una sola vez. Las bandejas de la web y de la

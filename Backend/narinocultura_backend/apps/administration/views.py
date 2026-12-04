@@ -168,7 +168,17 @@ class AdminUserDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
             serializer.instance = target
             # Quien deja de ser administrador pierde también el acceso al panel de Django
             permisos = {} if nuevo_rol == User.Role.ADMINISTRADOR else {"is_staff": False, "is_superuser": False}
+            # Con la fila bloqueada: dos suspensiones a la vez mandan un solo correo
+            suspende = serializer.suspende(data)
+            razon = data.pop("suspension_reason")
             serializer.save(**permisos)
+            if suspende:
+                # V-0037 (G): por correo, porque la persona ya no puede entrar a ver la bandeja
+                NotificationService.send(
+                    "CUENTA_SUSPENDIDA",
+                    {"user_email": target.email, "user_name": target.first_name, "reason": razon},
+                    user=target,
+                )
 
     def perform_destroy(self, instance):
         with transaction.atomic():

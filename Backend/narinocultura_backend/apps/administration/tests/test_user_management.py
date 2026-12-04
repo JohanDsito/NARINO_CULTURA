@@ -99,7 +99,7 @@ class AdminUserDetailTests(APITestCase):
 
     def test_admin_changes_role_and_deactivates_but_not_email(self):
         r = self.client.patch(
-            self.url, {"role": "ARTISTA", "is_active": False, "email": "otro@test.com"}, format="json"
+            self.url, {"role": "ARTISTA", "is_active": False, "email": "otro@test.com", "suspension_reason": "Prueba"}, format="json"
         )
         self.assertEqual(r.status_code, 200)
         self.user.refresh_from_db()
@@ -138,7 +138,7 @@ class AdminUserDetailTests(APITestCase):
         self.assertEqual(self.admin.role, "ADMINISTRADOR")
 
     def test_admin_cannot_suspend_self(self):
-        r = self.client.patch(f"{USERS_URL}{self.admin.id}/", {"is_active": False}, format="json")
+        r = self.client.patch(f"{USERS_URL}{self.admin.id}/", {"is_active": False, "suspension_reason": "Prueba"}, format="json")
         self.assertEqual(r.status_code, 400)
         self.assertEqual(r.data["code"], "admin_self_change")
         self.admin.refresh_from_db()
@@ -160,7 +160,7 @@ class AdminUserDetailTests(APITestCase):
     def test_admin_can_demote_suspend_and_delete_another_admin(self):
         otro = AdminUserFactory()
         url = f"{USERS_URL}{otro.id}/"
-        self.assertEqual(self.client.patch(url, {"is_active": False}, format="json").status_code, 200)
+        self.assertEqual(self.client.patch(url, {"is_active": False, "suspension_reason": "Prueba"}, format="json").status_code, 200)
         self.assertEqual(self.client.patch(url, {"is_active": True, "role": "ARTISTA"}, format="json").status_code, 200)
         otro.refresh_from_db()
         self.assertEqual(otro.role, "ARTISTA")
@@ -188,7 +188,7 @@ class AdminUserDetailTests(APITestCase):
         # Carrera: alguien suspendió a quien hace la petición después de autenticarse,
         # así que `otro` es el único administrador activo en la base de datos
         User.objects.filter(pk=self.admin.pk).update(is_active=False)
-        for body in ({"role": "ARTISTA"}, {"is_active": False}):
+        for body in ({"role": "ARTISTA"}, {"is_active": False, "suspension_reason": "Prueba"}):
             r = self.client.patch(url, body, format="json")
             self.assertEqual(r.status_code, 400)
             self.assertEqual(r.data["code"], "last_admin")
