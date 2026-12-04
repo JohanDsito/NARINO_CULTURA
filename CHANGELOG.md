@@ -113,6 +113,11 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
   prueba, la web y la app no muestran «¿A dónde te la enviamos?»: la cotización trae `pilot_test` por artista. Un
   e2e nuevo (`piloto-compra.spec.ts`, con `manage.py e2e_compra_de_prueba`) hace la compra de la T5 con una cuenta sin
   direcciones y mide el paso de entrega: se puede pagar sin tocar nada.
+  Como un envío de prueba queda «Por despachar» para siempre, no cuenta como pendiente al eliminar la cuenta (ni para
+  el comprador ni para el artista), no admite reclamos («Las compras de prueba del piloto no tienen reclamos.») y el
+  pedido (`is_pilot_test`) solo dice «Obra de prueba del piloto: no se entrega nada.», sin plazo, código, «Recibí mi
+  obra» ni «Tengo un problema»; el checkout dice lo mismo en vez del plazo. «Mis ventas» ya no mostraba las órdenes de
+  prueba (V-0036).
 - **El correo «Completa tus datos para vender»** (`manage.py avisar_datos_para_vender`): el mismo aviso de la bandeja,
   por correo, a cada artista con obras a la venta al que le falta algo. Llega una sola vez aunque el comando se corra
   de nuevo; si el correo falló, la siguiente corrida lo reintenta. **Después de desplegar la 1.15.0:** correrlo primero con `--dry-run`, que dice a cuántos les llegaría sin
