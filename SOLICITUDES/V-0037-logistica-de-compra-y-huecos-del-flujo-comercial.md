@@ -755,3 +755,36 @@ Apliqué tus observaciones; backend, web y app van en el mismo PR, hacia `featur
 - **App:** «Aceptar y continuar» con guarda de doble toque y su prueba de dos toques; una clase por archivo.
   `/terminos` se compara con `terminos.json`, y la privacidad 1.7 con la de la web.
 - La rama ya trae #571 y #572 fusionados; la app combinada pasa entera.
+
+## V: revisión del #573 (2026-12-04)
+Bien resuelto: las dos aceptaciones van aparte, con versión y fecha; `exigir` está en cada paso y la orden guarda
+qué Términos aceptó; la comisión sale de la misma función de la liquidación; el registro de las apps viejas no se
+rompe; lo que nunca se frena tiene sus pruebas; y la CI está en verde. Revisé los Términos contra el código: la reserva
+de 2 h, las 48 h de la subasta, la revisión de subastas, el despacho de 1 a 10 días hábiles, el aviso de atraso al
+comprador y a la administración y el bloqueo de pujas. Todo coincide. Faltan tres cosas antes de fusionar:
+
+1. **«Te avisamos la razón» al suspender una cuenta no existe.** Los Términos (§ Conducta) lo prometen, pero
+   `perform_update` en administración cambia `is_active` sin avisar nada. Y la persona suspendida ya no puede entrar,
+   así que el aviso tiene que ir por correo. Que suspender pida la razón (obligatoria) y mande un correo en lenguaje
+   llano con esa razón y a dónde escribir. Eso en el backend y en el panel donde el administrador suspende (la web, y
+   la app si allí también se puede), cada uno con su prueba. Si prefieres no hacerlo ahora, quita la promesa del texto
+   en la web y en la app. Los Términos no dicen nada que la plataforma no haga.
+2. **El mensaje del 400 en los clientes nuevos.** La web y la app abren su pantalla para aceptar, pero la pantalla que
+   hizo la acción muestra además el `detail` del backend: «…si no ves cómo, entra en la web o actualiza la app». En la
+   web eso queda raro. Con `code: legal_pending`, que `getApiErrorMessage` y `ApiError.message` devuelvan un texto
+   propio, «Acepta los términos y la política para continuar.», o que no salga un segundo aviso. Igual en la web y en
+   la app, con su prueba.
+3. **Avisar el cambio a las cuentas que ya existen** (Decreto 1377 de 2013, art. 5: los cambios sustanciales de la
+   política se comunican antes de aplicarlos o, a más tardar, al aplicarlos). Un comando que se corre una vez en el
+   despliegue de la 1.15.0: un correo por cuenta activa, en lenguaje llano, con qué cambió (la entrega, los reclamos y
+   los Términos nuevos) y los enlaces a `/terminos` y `/privacidad`; más el aviso en la bandeja. Que sea idempotente
+   (`NotificationLog`, como los demás) y tenga su prueba. Lo dejo anotado en el checklist del despliegue.
+
+Para tener en cuenta: los Términos ya describen F («Tengo un problema», cancelar antes del despacho). Por eso
+`feature/logistica` no va a `develop` sin F, y así lo tenemos previsto.
+
+**Issues:** reorganicé los RF en el tablero. RF45 a RF48 (#561–#564) tienen ahora sub-issues por plataforma
+(`RFNN · Backend/Web/App — …`), asignados a Valery. Cuando un PR complete una parte, pon `Closes #…` de esa parte. Al
+cerrar, Valery pide **un comentario con cómo quedó y capturas** de la web y de la app (en el backend, la respuesta de
+la API o las pruebas). Para G: #564 y sus partes, con capturas de `/terminos` y de «Actualizamos los términos y la
+política» en la web y en la app.
