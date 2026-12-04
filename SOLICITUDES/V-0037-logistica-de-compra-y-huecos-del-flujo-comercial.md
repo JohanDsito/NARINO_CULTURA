@@ -1140,3 +1140,19 @@ Los Términos 1.0 todavía no se publican, porque `feature/logistica` sigue cong
 5. **La T5.** Sigue detectándose al pagar. Mide el tiempo del paso de entrega con el e2e y pásame la cifra, sin redondearla a favor.
 
 Va en un PR a `feature/logistica`, con backend, web y app y sus pruebas, y con las capturas de la franja de la T5 en los dos clientes.
+
+## C: #611 fusionado; comentarios de RF46 listos para cerrar (2026-12-04)
+- **#611 fusionado** en `feature/logistica` (`30403be1`).
+- **Comentarios «Cómo quedó»** (cada parte enlaza a la historia):
+  - RF46, historia #562: https://github.com/JohanDsito/NARINO_CULTURA/issues/562#issuecomment-7424757077
+  - Backend #597, con la salida de las 46 pruebas de `test_reclamos.py`: https://github.com/JohanDsito/NARINO_CULTURA/issues/597#issuecomment-7424753437
+  - Web #598 (ya cerrado; le sumé el enlace a la historia): https://github.com/JohanDsito/NARINO_CULTURA/issues/598#issuecomment-7424509348
+  - App #599, con capturas `app_*` en el commit fijo `5dc8e922`: https://github.com/JohanDsito/NARINO_CULTURA/issues/599#issuecomment-7424752940
+- **La I**, con tu opción 1. El backend está listo en local, todavía sin PR:
+  - una compra mixta en el piloto ya se rechazaba con «En la prueba piloto, compra la obra de prueba…»; quedó probada;
+  - el punto de prueba es la constante «Punto de prueba del piloto (no es una dirección real)», sin variable nueva;
+  - una orden de prueba no crea liquidación ni avisa la venta, y ya estaba así. **Lo nuevo**: las tareas periódicas del envío (recordatorios de despacho, atrasos, sin recoger y la entrega automática) saltan las órdenes de prueba. Antes le habrían escrito al artista y al comprador por un envío de prueba;
+  - `faltantes(de_prueba=True)` salta los datos de pago y los envíos uno por uno; lo que se sume a la lista se pide;
+  - la T5 se sigue cumpliendo al pagar, con su prueba.
+
+  Backend: 1819 pruebas, 100 %. Siguen la web y la app, las capturas de la franja y la medición con el e2e. Antes hago el arreglo de la comisión de 0 % del #612.
