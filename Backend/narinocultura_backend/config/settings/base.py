@@ -169,6 +169,8 @@ REST_FRAMEWORK = {
         "ai": "20/minute",
         # Prueba piloto guiada: cada celular consulta su tarea cada 5 s y el grupo comparte una Wi-Fi
         "pilot": "300/minute",
+        # V-0037: el código de entrega tiene 6 caracteres; los intentos se limitan para que no se adivine
+        "delivery_code": "10/minute",
     },
 }
 
@@ -345,6 +347,16 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.artists.tasks.send_profile_reminders",
         "schedule": crontab(hour=10, minute=0),
     },
+    # V-0037: recordatorios de despacho y aviso de atrasos, en horario de oficina
+    "send-shipment-reminders": {
+        "task": "apps.shipping.tasks.send_shipment_reminders",
+        "schedule": crontab(hour=9, minute=0),
+    },
+    # V-0037: confirmación automática de entregas y liberación de pagos; cada hora (cada paso se hace una sola vez)
+    "close-shipments-and-release-payouts": {
+        "task": "apps.shipping.tasks.close_shipments_and_release_payouts",
+        "schedule": crontab(minute=15),
+    },
 }
 
 # Versión vigente de la política de privacidad: se guarda en la cuenta cuando la persona la acepta al registrarse
@@ -357,6 +369,13 @@ ORDER_RETENTION_DAYS = config("ORDER_RETENTION_DAYS", default=3650, cast=int)
 
 # Con cuántas horas de anticipación se recuerda un evento a sus inscritos (RF33)
 EVENT_REMINDER_HOURS = config("EVENT_REMINDER_HOURS", default=24, cast=int)
+# V-0037: la liquidación se libera a los 5 días hábiles de la entrega (el plazo del retracto, Ley 1480); un envío
+# atrasado se avisa a los 2 días hábiles del plazo de despacho; uno enviado se recuerda al día 5 y se da por
+# entregado al día 7
+PAYOUT_HOLD_BUSINESS_DAYS = config("PAYOUT_HOLD_BUSINESS_DAYS", default=5, cast=int)
+SHIPMENT_LATE_BUSINESS_DAYS = config("SHIPMENT_LATE_BUSINESS_DAYS", default=2, cast=int)
+SHIPMENT_CONFIRM_REMINDER_DAYS = config("SHIPMENT_CONFIRM_REMINDER_DAYS", default=5, cast=int)
+SHIPMENT_AUTO_CONFIRM_DAYS = config("SHIPMENT_AUTO_CONFIRM_DAYS", default=7, cast=int)
 # RF40: días sin actividad antes de recordarle al artista que actualice su perfil (y entre dos recordatorios)
 PROFILE_REMINDER_DAYS = config("PROFILE_REMINDER_DAYS", default=30, cast=int)
 

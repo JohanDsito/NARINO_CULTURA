@@ -43,7 +43,10 @@ class Payout(TimeStampedUUIDModel):
     artista y orden: un webhook repetido no la duplica. Si el pago se anula después, la pendiente queda ANULADA."""
 
     class Status(models.TextChoices):
-        PENDIENTE = "PENDIENTE", "Pendiente"
+        # V-0037: nace RETENIDA y pasa a PENDIENTE («Por pagar») cuando la obra se entregó y pasaron 5 días hábiles sin
+        # reclamo. El valor PENDIENTE se conserva para que una app 1.14.x no reciba un estado desconocido
+        RETENIDA = "RETENIDA", "Retenida"
+        PENDIENTE = "PENDIENTE", "Por pagar"
         PAGADA = "PAGADA", "Pagada"
         ANULADA = "ANULADA", "Anulada"
 
@@ -56,6 +59,8 @@ class Payout(TimeStampedUUIDModel):
     gross_amount = models.DecimalField(max_digits=12, decimal_places=2)
     commission_percent = models.DecimalField(max_digits=5, decimal_places=2)
     commission_amount = models.DecimalField(max_digits=12, decimal_places=2)
+    # El envío que pagó el comprador va completo al artista, sin comisión: ya está sumado en `net_amount`
+    shipping_amount = models.DecimalField(max_digits=12, decimal_places=2, default=0, db_default=0)
     net_amount = models.DecimalField(max_digits=12, decimal_places=2)
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDIENTE)
     paid_at = models.DateField(null=True, blank=True)
@@ -64,6 +69,8 @@ class Payout(TimeStampedUUIDModel):
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
     )
     registered_at = models.DateTimeField(null=True, blank=True)
+    # Cuándo se libera una RETENIDA: 5 días hábiles después de la entrega. Vacía mientras la obra no se entrega
+    release_at = models.DateField(null=True, blank=True)
 
     class Meta:
         ordering = ["-created_at"]

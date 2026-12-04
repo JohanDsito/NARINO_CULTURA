@@ -89,13 +89,16 @@ class TransactionReceiptAPIView(APIView):
 
 
 def _payout_totals(queryset) -> dict:
-    """Lo que falta por pagar y lo ya pagado (neto, sin las anuladas), como texto con dos decimales."""
+    """Lo retenido hasta la entrega, lo que falta por pagar y lo ya pagado (neto, sin las anuladas), como texto con
+    dos decimales."""
     totals = queryset.aggregate(
+        held=Sum("net_amount", filter=Q(status=Payout.Status.RETENIDA)),
         pending=Sum("net_amount", filter=Q(status=Payout.Status.PENDIENTE)),
         paid=Sum("net_amount", filter=Q(status=Payout.Status.PAGADA)),
     )
     cents = Decimal("0.01")
     return {
+        "held_total": str((totals["held"] or Decimal("0")).quantize(cents)),
         "pending_total": str((totals["pending"] or Decimal("0")).quantize(cents)),
         "paid_total": str((totals["paid"] or Decimal("0")).quantize(cents)),
     }
@@ -128,7 +131,7 @@ class MyPayoutsAPIView(APIView):
 
 class AdminPayoutsAPIView(APIView):
     """«Pagos a artistas» (#480): las liquidaciones de todos, con los datos de pago completos de cada artista.
-    Filtros: `status` (PENDIENTE, PAGADA o ANULADA) y `artist` (id del usuario)."""
+    Filtros: `status` (RETENIDA, PENDIENTE, PAGADA o ANULADA) y `artist` (id del usuario)."""
 
     permission_classes = [IsAdmin]
 
@@ -136,7 +139,7 @@ class AdminPayoutsAPIView(APIView):
         payouts = _payouts()
         status_filter = request.query_params.get("status", "")
         if status_filter and status_filter not in Payout.Status.values:
-            raise ValidationError({"status": "Usa PENDIENTE, PAGADA o ANULADA."})
+            raise ValidationError({"status": "Usa RETENIDA, PENDIENTE, PAGADA o ANULADA."})
         artist = request.query_params.get("artist", "")
         if artist:
             try:

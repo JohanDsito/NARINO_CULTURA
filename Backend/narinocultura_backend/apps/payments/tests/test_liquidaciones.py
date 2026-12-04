@@ -70,9 +70,13 @@ class LiquidacionBase(TestCase):
         self._webhook(order)
         return order
 
+    def _liberar(self, order):
+        """Como si la obra se hubiera entregado y pasado el plazo del retracto (V-0037): queda por pagar."""
+        Payout.objects.filter(order=order).update(status=Payout.Status.PENDIENTE)
+
 
 class CrearLiquidacionTests(LiquidacionBase):
-    def test_al_aprobarse_el_pago_queda_una_pendiente_por_artista(self):
+    def test_al_aprobarse_el_pago_queda_una_retenida_por_artista(self):
         order = self._pagada(self.cuadro, self.mascara, self.vasija)
         liquidaciones = {
             p.artist_name: (p.gross_amount, p.commission_percent, p.commission_amount, p.net_amount, p.status)
@@ -82,8 +86,8 @@ class CrearLiquidacionTests(LiquidacionBase):
         self.assertEqual(
             liquidaciones,
             {
-                "Ana Pérez": (Decimal("150000.00"), cero, cero, Decimal("150000.00"), Payout.Status.PENDIENTE),
-                "Luis Botina": (Decimal("80000.00"), cero, cero, Decimal("80000.00"), Payout.Status.PENDIENTE),
+                "Ana Pérez": (Decimal("150000.00"), cero, cero, Decimal("150000.00"), Payout.Status.RETENIDA),
+                "Luis Botina": (Decimal("80000.00"), cero, cero, Decimal("80000.00"), Payout.Status.RETENIDA),
             },
         )
 
@@ -144,7 +148,7 @@ class CrearLiquidacionTests(LiquidacionBase):
 
     def test_su_texto_resume_artista_orden_y_estado(self):
         order = self._pagada(self.vasija)
-        self.assertEqual(str(Payout.objects.get(order=order)), f"Luis Botina · {order.id} · PENDIENTE")
+        self.assertEqual(str(Payout.objects.get(order=order)), f"Luis Botina · {order.id} · RETENIDA")
 
 
 class MisPagosTests(LiquidacionBase):
@@ -158,13 +162,29 @@ class MisPagosTests(LiquidacionBase):
         self.client.force_authenticate(user=self.ana.user)
         r = self.client.get(MIS_PAGOS)
         self.assertEqual(r.status_code, 200)
-        self.assertEqual((r.data["pending_total"], r.data["paid_total"]), ("150000.00", "30000.00"))
+        # La venta sin entregar está retenida; la otra ya se pagó
+        self.assertEqual(
+            (r.data["held_total"], r.data["pending_total"], r.data["paid_total"]), ("150000.00", "0.00", "30000.00")
+        )
         self.assertEqual(
             r.data["payout_account"],
             {"holder_name": "Ana Pérez", "method": "BANCO", "bank_name": "Banco de Bogotá", "account": "•••• 5678"},
         )
         pendiente = next(p for p in r.data["results"] if p["order_id"] == order.id)
         self.assertEqual(pendiente["artworks"], ["Máscara de carnaval", "Volcán Galeras"])
+        # Retenida hasta la entrega: «Mis pagos» dice por qué y, entregada la obra, cuándo se libera (V-0037)
+        self.assertEqual((pendiente["status"], pendiente["status_display"]), ("RETENIDA", "Retenida"))
+        self.assertIsNone(pendiente["release_at"])
+        self.assertEqual(
+            pendiente["hold_reason"], "Se libera 5 días hábiles después de que el comprador reciba la obra."
+        )
+        self.assertEqual(pendiente["shipping_amount"], "0.00")
+        Payout.objects.filter(order=order).update(release_at=timezone.datetime(2026, 12, 14).date())
+        pendiente = next(p for p in self.client.get(MIS_PAGOS).data["results"] if p["order_id"] == order.id)
+        self.assertEqual((pendiente["release_at"], pendiente["hold_reason"]),
+                         ("2026-12-14", "Se libera el 14 de diciembre, si no hay reclamos."))
+        pagada_ = next(p for p in r.data["results"] if p["order_id"] == pagada.id)
+        self.assertEqual((pagada_["status_display"], pagada_["hold_reason"]), ("Pagada", ""))
         self.assertEqual(pendiente["order_reference"], str(order.id)[:8].upper())
         self.assertEqual(pendiente["order_type"], Order.Type.COMPRA_DIRECTA)
         self.assertEqual(len(r.data["results"]), 2)
@@ -172,7 +192,10 @@ class MisPagosTests(LiquidacionBase):
     def test_sin_datos_de_pago_ni_ventas_todo_en_cero(self):
         self.client.force_authenticate(user=self.luis.user)
         r = self.client.get(MIS_PAGOS)
-        self.assertEqual(r.data, {"pending_total": "0.00", "paid_total": "0.00", "payout_account": None, "results": []})
+        self.assertEqual(
+            r.data,
+            {"held_total": "0.00", "pending_total": "0.00", "paid_total": "0.00", "payout_account": None, "results": []},
+        )
 
     def test_con_nequi_se_ven_los_ultimos_cuatro_del_celular(self):
         PayoutAccount.objects.create(
@@ -198,6 +221,7 @@ class PagosAArtistasTests(LiquidacionBase):
         super().setUp()
         self.admin = AdminUserFactory()
         self.order = self._pagada(self.cuadro, self.vasija)
+        self._liberar(self.order)
         self.payout_ana = Payout.objects.get(order=self.order, artist=self.ana.user)
         self.client.force_authenticate(user=self.admin)
 
@@ -234,7 +258,7 @@ class PagosAArtistasTests(LiquidacionBase):
         self.assertEqual((de_luis["pending_total"], de_luis["paid_total"], de_luis["results"]), (str(payout_luis.net_amount), "0.00", []))
 
     def test_filtros_invalidos_400(self):
-        self.assertEqual(self.client.get(ADMIN, {"status": "OTRO"}).data["status"], "Usa PENDIENTE, PAGADA o ANULADA.")
+        self.assertEqual(self.client.get(ADMIN, {"status": "OTRO"}).data["status"], "Usa RETENIDA, PENDIENTE, PAGADA o ANULADA.")
         self.assertEqual(self.client.get(ADMIN, {"artist": "no-es-id"}).status_code, 400)
 
     def test_solo_un_administrador(self):
@@ -275,6 +299,16 @@ class PagosAArtistasTests(LiquidacionBase):
         with self.captureOnCommitCallbacks(execute=True):
             self._marcar()
         self.assertTrue(any("Te pagamos una venta" in m.subject for m in mail.outbox))
+
+    def test_una_retenida_no_se_paga_hasta_liberarse(self):
+        Payout.objects.filter(pk=self.payout_ana.pk).update(status=Payout.Status.RETENIDA)
+        r = self._marcar()
+        self.assertEqual(
+            (r.status_code, r.data["detail"]),
+            (409, "Esta liquidación está retenida: se paga cuando la obra se entregó y pasaron 5 días hábiles sin reclamo."),
+        )
+        self.payout_ana.refresh_from_db()
+        self.assertEqual(self.payout_ana.status, Payout.Status.RETENIDA)
 
     def test_no_se_marca_dos_veces_ni_una_anulada(self):
         self._marcar()
