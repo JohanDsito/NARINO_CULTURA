@@ -83,13 +83,15 @@ class _EntregaScreenState extends ConsumerState<EntregaScreen> {
               return ListView(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                 children: [
-                  DireccionDeEntrega(
-                    direcciones: lista,
-                    elegida: direccionId,
-                    habilitada: !_creando,
-                    onChanged: (id) => setState(() => _direccion = id),
-                  ),
-                  const SizedBox(height: 12),
+                  if (!c.soloDePrueba) ...[
+                    DireccionDeEntrega(
+                      direcciones: lista,
+                      elegida: direccionId,
+                      habilitada: !_creando,
+                      onChanged: (id) => setState(() => _direccion = id),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                   for (final g in c.grupos) ...[
                     EntregaDeArtista(
                       grupo: g,
