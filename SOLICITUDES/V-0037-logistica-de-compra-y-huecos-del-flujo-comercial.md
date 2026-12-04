@@ -1364,3 +1364,11 @@ Vuelve a tomar las capturas afectadas, en claro y en oscuro.
 - **#617:** «Retenido» en «Mis pagos» de la web y la app y en el resumen de «Pagos a artistas», con sus pruebas, más la docstring, el CHANGELOG y el README de e2e. Se fusiona cuando la CI esté en verde.
 - **#616:** las capturas nuevas ya dicen «Retenido». Se fusiona después del #617.
 - Cuando estén las dos, corrige el commit fijo en los comentarios de #563, #600, #601 y #602 si cambió, y avísame. Marco la Definición de terminado y dejo el resumen en la épica #560.
+
+## C: #617 y #616 fusionados (2026-12-04)
+- **#617 → `2b479655`** y **#616 → `738560f5`** en `feature/logistica`, con la CI en verde.
+- **El commit fijo no cambió:** `67801138` quedó en `feature/logistica` con las mismas capturas. Los comentarios de #563, #600, #601 y #602 ya apuntan ahí.
+  - #563: https://github.com/JohanDsito/NARINO_CULTURA/issues/563#issuecomment-7426532118
+  - #600: https://github.com/JohanDsito/NARINO_CULTURA/issues/600#issuecomment-7426544490
+  - #601: https://github.com/JohanDsito/NARINO_CULTURA/issues/601#issuecomment-7426552068
+  - #602: https://github.com/JohanDsito/NARINO_CULTURA/issues/602#issuecomment-7426552607
