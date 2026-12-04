@@ -24,14 +24,21 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
     el que va a Wompi. Si cambió desde la cotización, responde 409 con el total nuevo.
   - **Un envío por orden y artista**, con una copia de la dirección o del punto de entrega que no cambia después. Al
     pagarse la orden corre el plazo de despacho (días hábiles, sin festivos de Colombia) y se genera el código de 6
-    caracteres para recoger en persona. El comprador lo ve en su orden y el artista ve en «Mis ventas» a quién y a
-    dónde enviar, sin ese código.
+    caracteres para recoger en persona. El comprador lo ve en su orden, con el punto de entrega del artista, que solo
+    aparece con la orden pagada. El artista ve en «Mis ventas» a quién y a dónde enviar, sin ese código.
   - **La subasta ganada elige su entrega antes de pagar** (`POST /marketplace/orders/{id}/quote/` y
-    `PUT /marketplace/orders/{id}/delivery/`): la puja ganadora más el envío, dentro del mismo plazo de 48 horas.
+    `PUT /marketplace/orders/{id}/delivery/`): la puja ganadora más el envío, dentro del mismo plazo de 48 horas. Una
+    compra directa hecha antes de la 1.15.0 y todavía por pagar elige su entrega por las mismas rutas.
+  - **La entrega no cambia durante 30 minutos después de abrir el pago**, ni con un pago en curso en Wompi: la ventana
+    de pago abierta cobraría el total anterior.
+  - **Un pago que Wompi aprueba por otro monto no se pierde:** queda registrado con su monto real y el estado «Monto
+    distinto: por reembolsar», la orden sigue por pagar y la administración y el comprador reciben el aviso. Antes solo
+    quedaba en el registro del servidor.
   - **La obra guarda alto, ancho, profundidad, peso y si es frágil.** Son opcionales y `dimensions` se arma con ellos.
 
 ### Cambia
 - **No se paga una orden sin su entrega:** «Elige cómo recibir tu obra antes de pagar.»
+- **«Mis direcciones» guarda hasta 10.**
 - **Una app 1.14.x no puede hacer el checkout:** recibe «Elige cómo recibir tus obras antes de pagar. Si usas la app,
   actualízala.»
 

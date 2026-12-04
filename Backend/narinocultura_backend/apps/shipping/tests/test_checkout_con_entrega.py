@@ -231,7 +231,14 @@ class CheckoutConEntregaTests(CarritoConEntregaBase):
         self.assertEqual(envios_orden["Luis Botina"]["pickup_code"], "ABC234")
         self.assertEqual(envios_orden["Ana Pérez"]["method_display"], "Envío por transportadora")
         self.assertEqual(envios_orden["Ana Pérez"]["status_display"], "Por despachar")
+        # El punto de entrega del artista (a veces su casa) no se ve sin pagar
+        self.assertIsNone(envios_orden["Luis Botina"]["pickup_address"])
+        self.assertIsNone(envios_orden["Luis Botina"]["pickup_schedule"])
         Order.objects.filter(id=order.id).update(status=Order.Status.PAGADO)
+        r = self.client.get("/api/v1/marketplace/orders/")
+        recoger = next(e for e in r.data["results"][0]["shipments"] if e["artist_name"] == "Luis Botina")
+        self.assertEqual(recoger["pickup_address"], "Taller de la calle 18 # 25-40, Pasto")
+        self.assertEqual(recoger["pickup_schedule"], "Lunes a viernes, de 9 a. m. a 5 p. m.")
         self.client.force_authenticate(self.luis.user)
         venta = self.client.get("/api/v1/marketplace/sales/").data["results"][0]
         self.assertEqual(venta["shipment"]["artist_name"], "Luis Botina")
@@ -337,6 +344,25 @@ class EntregaDeSubastaTests(APITestCase):
         self.assertEqual(r.data["total"], "165000.00")
         self.assertFalse(Shipment.objects.exists())
 
+    def test_recien_abierto_el_pago_la_entrega_no_cambia_por_un_rato(self):
+        # La ventana de Wompi abierta cobraría el total anterior (V-0037)
+        self._entrega()
+        self.assertEqual(self.client.post(PAGAR, {"order_id": str(self.order.id)}, format="json").status_code, 201)
+        r = self._entrega("RECOGER", "150000.00")
+        self.assertEqual(r.status_code, 409)
+        self.assertEqual(
+            r.data["detail"],
+            "Abriste el pago de esta orden hace poco. Para que no se cobre el total anterior, puedes cambiar la entrega "
+            "30 minutos después de abrirlo, o terminar el pago con la entrega que elegiste.",
+        )
+        # Pasado el rato se cambia; reabrir el pago vuelve a fijarla
+        Transaction.objects.filter(order=self.order).update(updated_at=timezone.now() - timedelta(minutes=31))
+        self.assertEqual(self._entrega("RECOGER", "150000.00").status_code, 200)
+        self.client.post(PAGAR, {"order_id": str(self.order.id)}, format="json")
+        Transaction.objects.filter(order=self.order).update(updated_at=timezone.now() - timedelta(minutes=31))
+        self.client.post(PAGAR, {"order_id": str(self.order.id)}, format="json")
+        self.assertEqual(self._entrega().status_code, 409)
+
     def test_con_un_pago_en_curso_no_se_cambia(self):
         self._entrega()
         Transaction.objects.create(order=self.order, amount=Decimal("165000.00"), wompi_transaction_id="wompi-9",
@@ -363,9 +389,37 @@ class EntregaDeSubastaTests(APITestCase):
         Order.objects.filter(id=self.order.id).update(status=Order.Status.CANCELADO)
         self.assertEqual(self._entrega().data["detail"], "La orden no está en estado PENDIENTE.")
         Order.objects.filter(id=self.order.id).update(order_type=Order.Type.COMPRA_DIRECTA)
+        Shipment.objects.create(order=self.order, seller=self.ana.user, method="RECOGER")
         self.assertEqual(self._entrega().data["detail"], "La entrega de una compra se elige en el carrito.")
         r = self.client.post(f"{self.url}quote/", {}, format="json")
         self.assertEqual((r.status_code, r.data["detail"]), (400, "La entrega de una compra se elige en el carrito."))
+
+
+@override_settings(WOMPI_INTEGRITY_KEY="integridad", WOMPI_PUBLIC_KEY="publica")
+class CompraDeAntesDeLaEntregaTests(APITestCase):
+    """Una compra directa hecha con la 1.14.x y por pagar al desplegar nació sin entrega: se elige en su orden."""
+
+    def test_elige_la_entrega_en_la_orden_y_ya_se_puede_pagar(self):
+        ana = ArtistProfileFactory(artistic_name="Ana Pérez")
+        envios(ana)
+        buyer = UserFactory()
+        casa = direccion(buyer, municipality=IPIALES)
+        obra = ArtworkFactory(artist=ana, price=Decimal("100000.00"), status=Artwork.Status.INACTIVA)
+        order = Order.objects.create(buyer=buyer, total_amount=Decimal("100000.00"),
+                                     payment_due_at=timezone.now() + timedelta(hours=1))
+        OrderItem.objects.create(order=order, artwork=obra, seller=ana.user, price=Decimal("100000.00"))
+        self.client.force_authenticate(buyer)
+        url = f"/api/v1/marketplace/orders/{order.id}/"
+        r = self.client.post(PAGAR, {"order_id": str(order.id)}, format="json")
+        self.assertEqual(r.data["detail"], "Elige cómo recibir tu obra antes de pagar.")
+        r = self.client.post(f"{url}quote/", {"address_id": str(casa.id)}, format="json")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.data["items_total"], "100000.00")
+        r = self.client.put(f"{url}delivery/", entrega([ana], "ENVIO", casa, "115000.00"), format="json")
+        self.assertEqual(r.status_code, 200, r.data)
+        self.assertEqual(r.data["total_amount"], "115000.00")
+        r = self.client.post(PAGAR, {"order_id": str(order.id)}, format="json")
+        self.assertEqual((r.status_code, r.data["amount_in_cents"]), (201, 11500000))
 
 
 class EnvioDeOrdenCerradaTests(APITestCase):

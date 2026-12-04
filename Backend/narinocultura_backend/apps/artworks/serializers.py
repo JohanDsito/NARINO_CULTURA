@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from rest_framework import serializers
 
 from apps.artworks.models import Artwork, ArtworkImage, Category
@@ -124,8 +126,10 @@ class ArtworkSerializer(serializers.ModelSerializer):
 
 
 def _cifra(valor) -> str:
-    """60.0 → «60»; 12.5 → «12,5» (coma decimal, como se escribe en Colombia)."""
-    return f"{valor:f}".rstrip("0").rstrip(".").replace(".", ",")
+    """60.0 y 100 → «60» y «100»; 12.50 → «12,5» (coma decimal, como se escribe en Colombia)."""
+    cifra = Decimal(valor)
+    cifra = cifra.quantize(Decimal(1)) if cifra == cifra.to_integral_value() else cifra.normalize()
+    return f"{cifra:f}".replace(".", ",")
 
 
 class ArtworkAIEnhanceSerializer(serializers.Serializer):

@@ -67,6 +67,9 @@ class PaymentService:
             tx = Transaction.objects.create(
                 order=order, amount=order.total_amount, currency="COP", status=Transaction.Status.PENDIENTE
             )
+        else:
+            # Marca cuándo se abrió el pago por última vez: la entrega no cambia en un rato (set_order_delivery)
+            tx.save(update_fields=["updated_at"])
         reference = str(order.id)
         amount_in_cents = PaymentService._amount_in_cents(order.total_amount)
         currency = "COP"
@@ -157,6 +160,45 @@ class PaymentService:
             )
 
     @staticmethod
+    def _registrar_monto_distinto(*, order, wompi_id, amount_in_cents, currency, payment_method, receipt_url, payload):
+        """Wompi cobró un monto que no es el total de la orden (V-0037: el comprador cambió la entrega con la ventana
+        de pago abierta). La orden no queda pagada: el cobro se registra con su monto real y la administración recibe
+        el aviso para reembolsarlo. Un evento repetido no avisa dos veces."""
+        amount = Decimal(amount_in_cents) / 100
+        # La orden ya está bloqueada: dos eventos del mismo cobro no se cruzan
+        if Transaction.objects.filter(
+            order=order, wompi_transaction_id=wompi_id, status=Transaction.Status.MONTO_DISTINTO
+        ).exists():
+            return
+        # El intento que abrió esa ventana de pago, si sigue sin id de Wompi; si no, uno nuevo
+        tx = (
+            Transaction.objects.filter(
+                order=order, status=Transaction.Status.PENDIENTE, wompi_transaction_id="", amount=amount
+            )
+            .order_by("-created_at")
+            .first()
+        ) or Transaction(order=order)
+        tx.wompi_transaction_id = wompi_id
+        tx.amount = amount
+        tx.currency = currency[:3]
+        tx.status = Transaction.Status.MONTO_DISTINTO
+        tx.payment_method = payment_method
+        tx.receipt_url = receipt_url
+        tx.wompi_response = payload
+        tx.save()
+        NotificationService.send(
+            "PAYMENT_AMOUNT_MISMATCH",
+            {
+                "order_id": str(order.id),
+                "transaction_id": str(tx.id),
+                "wompi_transaction_id": wompi_id,
+                "amount": str(amount),
+                "currency": tx.currency,
+                "order_total": str(order.total_amount),
+            },
+        )
+
+    @staticmethod
     @transaction.atomic
     def process_wompi_webhook(*, payload: dict) -> bool:
         """Aplica un evento `transaction.updated` ya verificado. Devuelve True si cambió la orden."""
@@ -188,6 +230,12 @@ class PaymentService:
                 "Wompi webhook: monto %s %s no coincide con la orden %s (%s COP)",
                 amount_in_cents, currency, order.id, order.total_amount,
             )
+            if status == "APPROVED" and isinstance(amount_in_cents, int):
+                PaymentService._registrar_monto_distinto(
+                    order=order, wompi_id=wompi_id, amount_in_cents=amount_in_cents, currency=currency,
+                    payment_method=payment_method_type, receipt_url=receipt_url, payload=payload,
+                )
+                return False
             raise ValueError("El monto del pago no coincide con el total de la orden.")
 
         tx = (

@@ -2,9 +2,9 @@
 medidas y el texto libre de una obra vieja no se pierde."""
 from decimal import Decimal
 
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 
-from apps.artworks.serializers import ArtworkSerializer
+from apps.artworks.serializers import ArtworkSerializer, _cifra
 from tests.factories import ArtworkFactory
 
 
@@ -40,3 +40,13 @@ class MedidasTests(TestCase):
                 serializer, ok = self._editar(**{campo: "0"})
                 self.assertFalse(ok)
                 self.assertEqual(serializer.errors[campo], ["Debe ser mayor que 0."])
+
+
+class CifraTests(SimpleTestCase):
+    def test_sin_ceros_de_mas_y_con_coma_decimal(self):
+        # Un entero sin decimales no pierde sus ceros (100 no es «1»)
+        casos = [(Decimal("100"), "100"), (Decimal("100.0"), "100"), (Decimal("60.00"), "60"),
+                 (Decimal("12.50"), "12,5"), (Decimal("0.25"), "0,25"), (Decimal("1E+2"), "100")]
+        for valor, texto in casos:
+            with self.subTest(valor=valor):
+                self.assertEqual(_cifra(valor), texto)

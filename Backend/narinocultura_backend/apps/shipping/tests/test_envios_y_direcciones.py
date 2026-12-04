@@ -182,6 +182,16 @@ class MisDireccionesTests(APITestCase):
                 self.assertEqual(r.status_code, 400)
                 self.assertEqual(str(r.data[campo][0]), mensaje)
 
+    def test_hasta_diez_direcciones(self):
+        for _ in range(10):
+            direccion(self.user)
+        r = self._crear()
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(
+            r.data["detail"], "Puedes guardar hasta 10 direcciones. Borra una que ya no uses para agregar otra."
+        )
+        self.assertEqual(Address.objects.filter(user=self.user).count(), 10)
+
     def test_un_municipio_que_salio_de_la_divipola_no_tumba_la_libreta(self):
         # Si una actualización del DANE retira un código, la dirección guardada se sigue mostrando, sin su lugar
         Address.objects.create(user=self.user, recipient_name="Ana", recipient_phone="3001234567", municipality="99999",

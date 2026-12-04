@@ -301,6 +301,35 @@ def _order_reservation_expired(payload):
     return [InboxItem(order.buyer_id, "Tu reserva venció", body, {"order_id": str(order.id), "url": "/orders"})]
 
 
+def _payment_amount_mismatch(payload):
+    """Wompi aprobó un monto que no es el total de la orden (V-0037): la administración lo reembolsa y el comprador
+    sabe que su pedido sigue por pagar."""
+    from apps.marketplace.models import Order
+
+    order = _get(Order.objects.all(), payload.get("order_id"))
+    if not order:
+        return []
+    referencia = str(order.id)[:8].upper()
+    cobro = format_price(payload.get("amount"))
+    total = format_price(payload.get("order_total"))
+    texto_admin = (
+        f"Wompi aprobó {cobro} (transacción {payload.get('wompi_transaction_id') or 'sin id'}) para el pedido "
+        f"{referencia}, que cuesta {total}. La orden no quedó pagada: reembolsa ese cobro."
+    )
+    admins = get_user_model().objects.filter(role="ADMINISTRADOR", is_active=True).values_list("id", flat=True)
+    data_admin = {"order_id": str(order.id), "url": "/admin/transactions"}
+    return [
+        InboxItem(
+            order.buyer_id,
+            "Tu pago no coincide con tu pedido",
+            f"Wompi te cobró {cobro}, pero tu pedido {referencia} cuesta {total}. "
+            "Te devolvemos ese cobro y el pedido sigue por pagar.",
+            {"order_id": str(order.id), "url": "/orders"},
+        ),
+        *(InboxItem(admin_id, "Un pago no coincide con su pedido", texto_admin, data_admin) for admin_id in admins),
+    ]
+
+
 def _payment_webhook(payload):
     from apps.marketplace.models import Order
 
@@ -404,6 +433,7 @@ BUILDERS = {
     "AUCTION_NOT_PAID": _auction_not_paid,
     "BIDS_BLOCKED": _bids_blocked,
     "PAYMENT_WEBHOOK": _payment_webhook,
+    "PAYMENT_AMOUNT_MISMATCH": _payment_amount_mismatch,
     "EVENT_REGISTRATION": _event_registration,
     "EVENT_REMINDER": _event_reminder,
     "ORDER_RESERVATION_EXPIRED": _order_reservation_expired,

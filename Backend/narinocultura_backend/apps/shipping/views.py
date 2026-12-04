@@ -2,7 +2,7 @@ from django.db import transaction
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import cache_control
 from rest_framework import generics
-from rest_framework.exceptions import NotFound
+from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -66,6 +66,9 @@ def _quitar_predeterminada(user, salvo=None) -> None:
     Address.objects.filter(user=user, is_default=True).exclude(id=salvo).update(is_default=False)
 
 
+MAX_DIRECCIONES = 10
+
+
 class AddressListAPIView(generics.ListCreateAPIView):
     """«Mis direcciones»: la primera queda como predeterminada."""
 
@@ -79,6 +82,10 @@ class AddressListAPIView(generics.ListCreateAPIView):
     @transaction.atomic
     def perform_create(self, serializer):
         user = self.request.user
+        if Address.objects.filter(user=user).count() >= MAX_DIRECCIONES:
+            raise ValidationError(
+                {"detail": f"Puedes guardar hasta {MAX_DIRECCIONES} direcciones. Borra una que ya no uses para agregar otra."}
+            )
         predeterminada = not Address.objects.filter(user=user).exists() or serializer.validated_data.get("is_default", False)
         if predeterminada:
             _quitar_predeterminada(user)

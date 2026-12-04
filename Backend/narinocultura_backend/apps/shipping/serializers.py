@@ -2,6 +2,7 @@ from decimal import Decimal
 
 from rest_framework import serializers
 
+from apps.marketplace.models import Order
 from apps.shipping import divipola
 from apps.shipping.models import Address, Shipment, ShippingSettings
 from utils.phone import validate_optional_phone
@@ -127,7 +128,9 @@ class AddressSerializer(serializers.ModelSerializer):
 
 
 class ShipmentSerializer(serializers.ModelSerializer):
-    """El envío de una orden como lo ve el comprador: con su código para recoger y el punto de entrega."""
+    """El envío de una orden como lo ve el comprador: con su código para recoger y el punto de entrega. El punto de
+    entrega (a veces la casa del artista) se ve solo con la orden pagada: antes, cualquiera lo vería con hacer el
+    checkout y dejarlo vencer."""
 
     status_display = serializers.CharField(source="get_status_display", read_only=True)
     method_display = serializers.CharField(source="get_method_display", read_only=True)
@@ -167,6 +170,13 @@ class ShipmentSerializer(serializers.ModelSerializer):
             "delivered_at",
         )
         read_only_fields = fields
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        if instance.order.status != Order.Status.PAGADO:
+            data["pickup_address"] = None
+            data["pickup_schedule"] = None
+        return data
 
 
 class SellerShipmentSerializer(ShipmentSerializer):

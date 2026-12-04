@@ -15,6 +15,10 @@ from utils.exceptions import PaymentInProgressError
 
 logger = logging.getLogger("apps.marketplace")
 
+# Tras abrir el pago, la ventana de Wompi puede seguir abierta con el total de ese momento: la entrega no cambia
+# hasta que pase este tiempo (V-0037)
+ENTREGA_FIJA_TRAS_ABRIR_EL_PAGO = timedelta(minutes=30)
+
 # Lo que hace falta para agrupar el carrito por artista con sus «Envíos» sin una consulta por obra
 _CON_ENVIOS = ("artwork", "artwork__artist", "artwork__artist__user", "artwork__artist__shipping_settings")
 
@@ -117,12 +121,13 @@ class MarketplaceService:
 
     @staticmethod
     def _orden_por_entregar(*, user, order_id, lock: bool) -> Order:
-        """La orden de subasta ganada del comprador, todavía por pagar, a la que le falta (o le cambia) la entrega."""
+        """La orden del comprador, todavía por pagar, a la que le falta (o le cambia) la entrega: la de una subasta
+        ganada, o una compra directa de antes de la 1.15.0, que nació sin entrega y sin ella no se puede pagar."""
         qs = Order.objects.select_for_update() if lock else Order.objects.all()
         order = qs.filter(id=order_id, buyer=user).first()
         if order is None:
             raise LookupError("Orden no encontrada.")
-        if order.order_type != Order.Type.SUBASTA:
+        if order.order_type != Order.Type.SUBASTA and order.shipments.exists():
             raise ValueError("La entrega de una compra se elige en el carrito.")
         if order.status != Order.Status.PENDIENTE:
             raise ValueError("La orden no está en estado PENDIENTE.")
@@ -137,7 +142,8 @@ class MarketplaceService:
 
     @staticmethod
     def quote_order(*, user, order_id, address_id=None, deliveries=None) -> dict:
-        """Cotización de la entrega de una subasta ganada (V-0037): la puja ganadora más el envío."""
+        """Cotización de la entrega de una orden por pagar (V-0037): sus obras (en la subasta, la puja ganadora) más el
+        envío."""
         order = MarketplaceService._orden_por_entregar(user=user, order_id=order_id, lock=False)
         address = shipping_service.direccion_de(user, address_id)
         grupos = shipping_service.agrupar(MarketplaceService._lineas_de(order), address)
@@ -147,11 +153,18 @@ class MarketplaceService:
     @staticmethod
     @transaction.atomic
     def set_order_delivery(*, user, order_id, address_id, deliveries, expected_total) -> Order:
-        """Fija la entrega de una subasta ganada y suma el envío al total. Se puede cambiar mientras no haya un pago
-        en curso en Wompi: ese pago se cobró por el total anterior."""
+        """Fija la entrega de una orden por pagar y suma el envío al total. No se cambia con un pago en curso en Wompi
+        ni hasta ENTREGA_FIJA_TRAS_ABRIR_EL_PAGO después de abrirlo: ese pago se cobraría por el total anterior."""
         order = MarketplaceService._orden_por_entregar(user=user, order_id=order_id, lock=True)
-        if order.transactions.filter(status="PENDIENTE").exclude(wompi_transaction_id="").exists():
+        pendientes = order.transactions.filter(status="PENDIENTE")
+        if pendientes.exclude(wompi_transaction_id="").exists():
             raise PaymentInProgressError("Ya iniciaste el pago de esta orden: espera a que Wompi lo confirme o lo rechace para cambiar la entrega.")
+        if pendientes.filter(updated_at__gt=timezone.now() - ENTREGA_FIJA_TRAS_ABRIR_EL_PAGO).exists():
+            minutos = int(ENTREGA_FIJA_TRAS_ABRIR_EL_PAGO.total_seconds() // 60)
+            raise PaymentInProgressError(
+                f"Abriste el pago de esta orden hace poco. Para que no se cobre el total anterior, puedes cambiar la "
+                f"entrega {minutos} minutos después de abrirlo, o terminar el pago con la entrega que elegiste."
+            )
         address = shipping_service.direccion_de(user, address_id)
         grupos = shipping_service.agrupar(MarketplaceService._lineas_de(order), address)
         shipping_service.elegir(grupos, deliveries)
