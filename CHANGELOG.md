@@ -38,6 +38,8 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ### Correcciones
 
+- **El apellido, con la misma regla en la web, la app y el back (V-0035).** Todos los roles tienen nombre y apellido, como pide el registro. Al guardar el perfil sin apellido, el aviso sale en ese campo con «Escribe tu apellido para guardar los cambios», y el back también lo rechaza.
+  - **Antes:** la web decía solo «Requerido», la app no lo validaba y al artista ni siquiera le mostraba el apellido.
 - **El único administrador ya no puede eliminar su cuenta (V-0035).** «Eliminar cuenta» responde 409 con «Eres el único administrador: crea otro antes de eliminar tu cuenta.», en la web y en la app, para que la plataforma no se quede sin quien modere. Quitarle el rol o suspenderlo desde el panel ya estaba impedido (#210).
 - **El administrador ya no aparece como vendedor (V-0035).** En la app ya no ve «Publicar obra» ni «Abrir subasta», y en «Mi perfil» desaparecen las obras, las ventas y las estadísticas de artista. Modera igual que antes (aprobar, rechazar, editar y eliminar lo ajeno) y sigue creando eventos.
   - **El back lo respalda:** si quien no es artista intenta crear una subasta, abrir «Mis pagos», ver o cambiar los datos de pago o crear un perfil musical, recibe 403. Antes, crear la subasta daba un 400, los datos de pago un 404, «Mis pagos» respondía vacío y cualquier cuenta podía crear un perfil musical.

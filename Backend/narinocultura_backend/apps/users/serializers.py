@@ -164,6 +164,9 @@ SOLO_QUIEN_PUBLICA_ENLACES = "Solo el gestor cultural y el artista publican enla
 SOLO_QUIEN_PUBLICA_CONTACTO = "Solo el gestor cultural y el artista muestran su contacto en público."
 
 
+APELLIDO_REQUERIDO = "Escribe tu apellido para guardar los cambios"
+
+
 class UserMeSerializer(serializers.ModelSerializer):
     avatar_url = serializers.SerializerMethodField(read_only=True)
     # Subastas ganadas sin pagar (#508): la sala deshabilita el botón de pujar con el mensaje de la API
@@ -182,6 +185,13 @@ class UserMeSerializer(serializers.ModelSerializer):
 
     def validate_phone(self, value):
         return validate_optional_phone(value)
+
+    def validate_last_name(self, value):
+        # V-0035: todos los roles tienen apellido, como en el registro; una cuenta vieja sin él lo escribe al guardar
+        value = value.strip()
+        if not value:
+            raise serializers.ValidationError(APELLIDO_REQUERIDO)
+        return value
 
     def validate(self, attrs):
         # #518: el comprador y el administrador no publican enlaces; se rechazan con su campo (lo vacío no cambia nada)

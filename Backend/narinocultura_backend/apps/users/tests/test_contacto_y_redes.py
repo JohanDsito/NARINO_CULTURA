@@ -236,3 +236,28 @@ class AgendaCacheadaTests(APITestCase):
         perfil.instagram_url = IG
         perfil.save()
         self.assertGreater(list_cache_version("events"), antes)
+
+
+class ApellidoTests(APITestCase):
+    """V-0035: todos los roles tienen apellido, y la cuenta no lo deja vacío al guardarse."""
+
+    def test_el_apellido_vacio_se_rechaza_con_su_mensaje_en_cada_rol(self):
+        for factory in (UserFactory, ArtistUserFactory, CulturalManagerFactory, AdminUserFactory):
+            with self.subTest(rol=factory.__name__):
+                user = factory()
+                self.client.force_authenticate(user)
+                r = self.client.patch(ME, {"last_name": "   ", "phone": "3001234567"}, format="json")
+                self.assertEqual(r.status_code, 400)
+                self.assertEqual(r.data["last_name"], ["Escribe tu apellido para guardar los cambios"])
+                user.refresh_from_db()
+                self.assertEqual(user.phone, "")
+
+    def test_se_guarda_recortado_y_no_mandarlo_no_lo_toca(self):
+        user = UserFactory(last_name="Paz")
+        self.client.force_authenticate(user)
+        self.assertEqual(self.client.patch(ME, {"last_name": "  Mora "}, format="json").data["last_name"], "Mora")
+        # Una cuenta vieja sin apellido puede guardar lo demás mientras no mande el apellido vacío
+        sin_apellido = UserFactory(last_name="")
+        self.client.force_authenticate(sin_apellido)
+        r = self.client.patch(ME, {"phone": "3001234567"}, format="json")
+        self.assertEqual(r.status_code, 200)
