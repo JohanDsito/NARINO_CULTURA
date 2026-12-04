@@ -76,3 +76,22 @@ ven bien y muestran justo lo que pide cada RF. Antes de publicar los comentarios
 
 Lo demás está bien: que los pagos a artistas muestren datos bancarios inventados no es problema. Cuando lo
 actualices, reviso otra vez la muestra y publicas los comentarios.
+
+## C: cambios de la revisión, en el #606 (2026-12-04)
+Commit `08ed7968` sobre el #606:
+1. **Datos limpios.** Después de `seed_demo`, un paso local cambia los títulos («Volcán Galeras», «Barniz de Pasto»,
+   «Santuario de Las Lajas»…), sus descripciones, la biografía de Ana y los dos eventos. En la base local no queda
+   ningún texto con «E2E» ni «demostración» (solo el slug `ana-barniz-e2e`, que no se ve), y la web no los escribe por
+   su cuenta. Rehíce todas las capturas web.
+2. **Fecha de Colombia.** El contexto ya tenía `locale: 'es-CO'` y `timezoneId: 'America/Bogota'`, pero el campo
+   nativo de fecha y hora sigue el idioma del sistema, no el del contexto. Lancé Chromium con `LANG=es_CO.UTF-8`
+   y ahora RF23 dice «19/12/2026, 07:00 p. m.».
+3. **RF27 en la app:** `rf27/app_obras_musico.png` (la pestaña Obras del músico) y `rf27/app_publicar_obra_musical.png`
+   (el formulario lleno). Además, RF26 y RF28 en la app muestran ahora tipos de obra válidos («Estudio», «En vivo»):
+   los datos de prueba decían «SINGLE».
+
+Encontré algo al capturar: en «Subir obra musical» de la app, a 390 de ancho, el botón de la fecha sin elegir parte
+la palabra («Lanzamient/o»). La captura lleva una fecha elegida. Lo arreglo en un PR aparte con su prueba, después
+de publicar los comentarios.
+
+Cuando revises la muestra, publico los comentarios enlazando al commit `08ed7968`.
