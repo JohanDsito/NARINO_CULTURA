@@ -30,6 +30,9 @@ export const ROUTES = {
   PROFILE: '/profile',
   PAYMENT_SUCCESS: '/payment/success',
   PAYMENT_PENDING: '/payment/pending',
+  /** Adonde vuelve de Wompi un pago iniciado en la web. No es `/payment/pending/<orden>`: esa la reclama la app (App
+   * Link), y en un celular con la app instalada el pago de la web terminaría en la app. */
+  PAYMENT_RETURN: (orderId: string) => `/payment/return/${orderId}`,
   PAYMENT_DECLINED: '/payment/declined',
   DASHBOARD: {
     SELECT: '/dashboard',

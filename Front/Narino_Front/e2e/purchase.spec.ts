@@ -70,12 +70,15 @@ test.describe('Compra con Wompi simulado', () => {
     })
     expect((await enviarWebhook(aprobado)).status).toBe(200)
 
-    // Wompi devuelve a la persona a la URL de retorno que armó el front (/payment/pending)
+    // Wompi devuelve a la persona a la URL de retorno que armó el front (/payment/return/<orden>), que consulta la
+    // orden y, ya pagada, lo confirma
     const coincidencia = /redirect-url=([^&]+)/.exec(urlCheckout)
     expect(coincidencia).not.toBeNull()
-    await page.goto(new URL(decodeURIComponent(coincidencia![1])).pathname)
-    await expect(page.getByRole('heading', { name: 'Pago en proceso' })).toBeVisible()
-    await page.getByRole('link', { name: 'Revisar mis pedidos' }).click()
+    const retorno = new URL(decodeURIComponent(coincidencia![1])).pathname
+    expect(retorno).toBe(`/payment/return/${pago.reference}`)
+    await page.goto(retorno)
+    await expect(page.getByRole('heading', { name: '¡Pago confirmado!' })).toBeVisible()
+    await page.getByRole('link', { name: 'Ver mis pedidos' }).click()
 
     await expect(page.getByRole('heading', { name: 'Mis pedidos' })).toBeVisible()
     // La cuenta sembrada acumula pedidos de corridas anteriores: se mira solo la tarjeta de esta obra
