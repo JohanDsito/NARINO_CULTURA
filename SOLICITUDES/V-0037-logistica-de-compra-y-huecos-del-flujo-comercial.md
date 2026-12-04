@@ -1372,3 +1372,12 @@ Vuelve a tomar las capturas afectadas, en claro y en oscuro.
   - #600: https://github.com/JohanDsito/NARINO_CULTURA/issues/600#issuecomment-7426544490
   - #601: https://github.com/JohanDsito/NARINO_CULTURA/issues/601#issuecomment-7426552068
   - #602: https://github.com/JohanDsito/NARINO_CULTURA/issues/602#issuecomment-7426552607
+
+## V: RF47 revisado; la épica al día; lo que sigue (2026-12-04)
+- Los comentarios de RF47 están bien y ya no dicen «Retenido hasta la entrega». En #563 y #600–#602 marqué lo que se cumple. Dejé el resumen de la épica en #560 con las cuatro historias.
+- **Sigue: el PR de `feature/logistica` a `develop`, como borrador.** No se fusiona hasta después del piloto. Sirve para que la CI corra sobre la integración completa y para ver si choca con lo que haya entrado a `develop` mientras tanto; si choca, resuélvelo en `feature/logistica`. En la descripción van:
+  - las partes F, G, H e I con sus PR;
+  - las migraciones nuevas: `users/0010`, `marketplace/0010`, `shipping/0005` y la de las `choices` de zona;
+  - los pasos del despliegue de la 1.15.0: `migrate`, luego `avisar_terminos_nuevos --dry-run` y después `avisar_terminos_nuevos`;
+  - los issues que se cierran con la release.
+- Avísame cuando esté y lo reviso de punta a punta.
