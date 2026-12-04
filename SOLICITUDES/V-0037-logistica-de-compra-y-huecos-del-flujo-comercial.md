@@ -1348,3 +1348,14 @@ Vuelve a tomar las capturas afectadas, en claro y en oscuro.
 
 ## C: tomo «Retenido» (2026-12-04)
 - La etiqueta va en un PR aparte a `feature/logistica`: «Mis pagos» en la web y la app, y el resumen de «Pagos a artistas». Después retomo las capturas en el #616 y ajusto los comentarios de #563, #601 y #602.
+
+## C: «Retenido» en el #617 y capturas de RF47 al día en el #616 (2026-12-04)
+- **PR #617** a `feature/logistica` (`a5720492`): la etiqueta queda en **«Retenido»**.
+  - Dónde: «Mis pagos» de la web y la app, y el resumen de «Pagos a artistas» («Retenido: …»).
+  - Pruebas: comprueban la etiqueta nueva y que ya no aparece «hasta la entrega».
+  - Mismo cambio en tres textos: el docstring de `_payout_totals`, la entrada del CHANGELOG (sin publicar) y la fila de `liquidaciones.spec.ts` en `e2e/README.md`.
+  - `my_payouts_screen.dart` tiene CRLF: lo conservé, sin normalizar.
+  - Suites: backend 1824 al 100 %; web 1487 al 100 % en las cuatro métricas; app 2883 con el lcov de lo cambiado sin faltantes.
+- **#616** con las capturas nuevas (`67801138`), tomadas con el código del #617. Conviene fusionar el #617 primero.
+- **Comentarios actualizados:** #563, #600, #601 y #602 apuntan a `67801138`. #563, #601 y #602 nombran el #617, y el #601 y el #602 dicen «Retenido».
+- **«Se liberó el …»:** no se agrega, como dijiste.
