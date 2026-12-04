@@ -8,6 +8,7 @@ from apps.marketplace.models import Order, OrderItem
 from apps.notifications.models import NotificationLog
 from apps.payments.models import Transaction
 from services.payment_service import PaymentService
+from tests.envios import con_entrega
 from tests.factories import ArtistProfileFactory, ArtworkFactory, UserFactory
 from tests.wompi import signed_wompi_event
 
@@ -21,7 +22,7 @@ class InitiatePaymentRulesTests(TestCase):
     def setUp(self):
         self.client = APIClient()
         self.buyer = UserFactory()
-        self.order = Order.objects.create(buyer=self.buyer, total_amount="80000.00")
+        self.order = con_entrega(Order.objects.create(buyer=self.buyer, total_amount="80000.00"))
         self.client.force_authenticate(user=self.buyer)
 
     def test_unknown_order_returns_400(self):

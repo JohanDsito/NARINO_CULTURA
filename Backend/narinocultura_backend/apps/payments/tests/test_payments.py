@@ -7,6 +7,7 @@ from apps.artworks.models import Artwork
 from apps.marketplace.models import Order
 from apps.payments.models import Transaction
 from apps.users.models import User
+from tests.envios import entrega, envios
 from tests.wompi import signed_wompi_event
 
 
@@ -37,13 +38,14 @@ class PaymentWebhookTests(APITestCase):
             price=Decimal("50000.00"),
             status=Artwork.Status.DISPONIBLE,
         )
+        envios(self.profile)
 
     def test_payment_webhook_approves_order_and_marks_artwork_sold(self):
         self.client.force_authenticate(user=self.buyer_user)
         r = self.client.post("/api/v1/marketplace/cart/items/", {"artwork_id": str(self.artwork.id)}, format="json")
         self.assertEqual(r.status_code, 201)
 
-        r = self.client.post("/api/v1/marketplace/checkout/", {"order_type": "COMPRA_DIRECTA"}, format="json")
+        r = self.client.post("/api/v1/marketplace/checkout/", {"order_type": "COMPRA_DIRECTA", **entrega([self.profile], total="50000.00")}, format="json")
         self.assertEqual(r.status_code, 201)
         order_id = r.data["order_id"]
 
@@ -76,7 +78,7 @@ class PaymentWebhookTests(APITestCase):
     def test_initiating_payment_twice_reuses_the_pending_transaction(self):
         self.client.force_authenticate(user=self.buyer_user)
         self.client.post("/api/v1/marketplace/cart/items/", {"artwork_id": str(self.artwork.id)}, format="json")
-        order_id = self.client.post("/api/v1/marketplace/checkout/", {"order_type": "COMPRA_DIRECTA"}, format="json").data["order_id"]
+        order_id = self.client.post("/api/v1/marketplace/checkout/", {"order_type": "COMPRA_DIRECTA", **entrega([self.profile], total="50000.00")}, format="json").data["order_id"]
 
         first = self.client.post("/api/v1/payments/initiate/", {"order_id": order_id}, format="json")
         second = self.client.post("/api/v1/payments/initiate/", {"order_id": order_id}, format="json")

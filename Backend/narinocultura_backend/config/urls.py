@@ -49,4 +49,5 @@ urlpatterns = [
     path("api/v1/", include("apps.music_discovery.urls")),
     path("api/v1/", include("apps.notifications.urls")),
     path("api/v1/", include("apps.pilot.urls")),
+    path("api/v1/", include("apps.shipping.urls")),
 ] + static(settings.MEDIA_URL, document_root=getattr(settings, "MEDIA_ROOT", None))

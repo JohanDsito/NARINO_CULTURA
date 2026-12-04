@@ -16,6 +16,7 @@ from apps.notifications.models import Notification
 from apps.payments.models import Transaction
 from services.marketplace_service import MarketplaceService
 from services.notification_inbox import build_inbox_items
+from tests.envios import comprar, envios
 from tests.factories import ArtworkFactory, UserFactory
 from tests.wompi import signed_wompi_event
 
@@ -106,7 +107,9 @@ class PagoFallidoAlCarritoTests(TestCase):
     def test_pagar_de_nuevo_abre_una_orden_nueva_con_las_mismas_obras(self):
         order = self._orden(self.cuadro, self.vasija)
         self._rechazo(order)
-        nueva = MarketplaceService.checkout(user=self.buyer, order_type=Order.Type.COMPRA_DIRECTA)
+        envios(self.cuadro.artist)
+        envios(self.vasija.artist)
+        nueva = comprar(self.buyer)
         self.assertNotEqual(nueva.id, order.id)
         self.assertEqual(nueva.total_amount, Decimal("150000.00"))
         self.assertEqual(self._carrito(), set())

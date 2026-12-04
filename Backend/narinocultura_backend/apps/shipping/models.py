@@ -1,0 +1,149 @@
+"""Logística de compra (V-0037, RF45): cómo envía cada artista, a dónde recibe cada comprador y el envío de cada
+orden pagada."""
+from django.conf import settings
+from django.core.validators import MaxValueValidator, MinValueValidator
+from django.db import models
+from django.db.models import Q
+
+from apps.artists.models import ArtistProfile
+from apps.marketplace.models import Order
+from utils.models import TimeStampedUUIDModel
+
+
+class Zone(models.TextChoices):
+    """A dónde va un envío, comparando el municipio de la dirección con el de origen del artista."""
+
+    LOCAL = "LOCAL", "Su municipio"
+    DEPARTAMENTO = "DEPARTAMENTO", "Resto del departamento"
+    NACIONAL = "NACIONAL", "Resto de Colombia"
+
+
+class DeliveryMethod(models.TextChoices):
+    ENVIO = "ENVIO", "Envío por transportadora"
+    RECOGER = "RECOGER", "Recoger en persona"
+
+
+class ShippingSettings(TimeStampedUUIDModel):
+    """«Envíos» del perfil artístico. Cada tarifa es en COP: vacía, el artista no envía a esa zona; 0, envío gratis."""
+
+    artist = models.OneToOneField(ArtistProfile, on_delete=models.CASCADE, related_name="shipping_settings")
+    # Código DIVIPOLA del municipio desde el que despacha
+    origin_municipality = models.CharField(max_length=5)
+    ships = models.BooleanField(default=False)
+    rate_local = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    rate_department = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    rate_national = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    pickup = models.BooleanField(default=False)
+    # La dirección del punto de entrega solo la ve el comprador después de pagar
+    pickup_address = models.CharField(max_length=255, blank=True)
+    pickup_schedule = models.CharField(max_length=255, blank=True)
+    dispatch_days = models.PositiveSmallIntegerField(
+        default=5, validators=[MinValueValidator(1), MaxValueValidator(10)]
+    )
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                check=(Q(rate_local__isnull=True) | Q(rate_local__gte=0))
+                & (Q(rate_department__isnull=True) | Q(rate_department__gte=0))
+                & (Q(rate_national__isnull=True) | Q(rate_national__gte=0)),
+                name="shipping_rates_gte_0",
+            ),
+            models.CheckConstraint(check=Q(dispatch_days__gte=1, dispatch_days__lte=10), name="dispatch_days_1_a_10"),
+        ]
+
+    def __str__(self):
+        return f"Envíos de {self.artist_id}"
+
+    def rate_for(self, zone: str):
+        return {Zone.LOCAL: self.rate_local, Zone.DEPARTAMENTO: self.rate_department, Zone.NACIONAL: self.rate_national}[
+            zone
+        ]
+
+
+class Address(TimeStampedUUIDModel):
+    """«Mis direcciones»: la libreta del comprador. Se borra con la cuenta; la orden guarda su propia copia."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="addresses")
+    recipient_name = models.CharField(max_length=120)
+    recipient_phone = models.CharField(max_length=25)
+    municipality = models.CharField(max_length=5)
+    address_line = models.CharField(max_length=200)
+    neighborhood = models.CharField(max_length=120, blank=True)
+    instructions = models.CharField(max_length=300, blank=True)
+    is_default = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["-is_default", "-created_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["user"], condition=Q(is_default=True), name="una_direccion_predeterminada")
+        ]
+
+    def __str__(self):
+        return f"{self.recipient_name} · {self.municipality}"
+
+
+class Shipment(TimeStampedUUIDModel):
+    """El envío de lo que un artista vendió en una orden. El estado de pago es el de la orden; este es el de la
+    entrega, y no se mezclan. La dirección o el punto de entrega se copian al crearlo y no cambian después."""
+
+    class Status(models.TextChoices):
+        POR_DESPACHAR = "POR_DESPACHAR", "Por despachar"
+        ENVIADO = "ENVIADO", "Enviado"
+        LISTO_PARA_RECOGER = "LISTO_PARA_RECOGER", "Listo para recoger"
+        ENTREGADO = "ENTREGADO", "Entregado"
+        EN_RECLAMO = "EN_RECLAMO", "En reclamo"
+        CANCELADO = "CANCELADO", "Cancelado"
+
+    class Carrier(models.TextChoices):
+        SERVIENTREGA = "SERVIENTREGA", "Servientrega"
+        INTERRAPIDISIMO = "INTERRAPIDISIMO", "Interrapidísimo"
+        COORDINADORA = "COORDINADORA", "Coordinadora"
+        ENVIA = "ENVIA", "Envía"
+        CUATRO_72 = "472", "4-72"
+        OTRA = "OTRA", "Otra"
+
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="shipments")
+    # Si el artista elimina su cuenta, el envío se conserva con la copia de su nombre
+    seller = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="shipments"
+    )
+    artist_name = models.CharField(max_length=255, blank=True)
+    method = models.CharField(max_length=10, choices=DeliveryMethod.choices)
+    zone = models.CharField(max_length=12, choices=Zone.choices, blank=True)
+    cost = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    # Copia de la dirección del comprador (solo en un envío por transportadora)
+    recipient_name = models.CharField(max_length=120, blank=True)
+    recipient_phone = models.CharField(max_length=25, blank=True)
+    municipality = models.CharField(max_length=5, blank=True)
+    municipality_name = models.CharField(max_length=120, blank=True)
+    department_name = models.CharField(max_length=120, blank=True)
+    address_line = models.CharField(max_length=200, blank=True)
+    neighborhood = models.CharField(max_length=120, blank=True)
+    instructions = models.CharField(max_length=300, blank=True)
+    # Copia del punto de entrega del artista (solo al recoger en persona)
+    pickup_address = models.CharField(max_length=255, blank=True)
+    pickup_schedule = models.CharField(max_length=255, blank=True)
+    dispatch_days = models.PositiveSmallIntegerField(default=5)
+    # Se fija cuando la orden se paga: es la fecha límite para despachar o dejar lista la obra
+    dispatch_due_date = models.DateField(null=True, blank=True)
+    # El código que el comprador le dice al artista al recoger (6 caracteres); se genera al pagarse
+    pickup_code = models.CharField(max_length=6, blank=True)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.POR_DESPACHAR)
+    carrier = models.CharField(max_length=20, choices=Carrier.choices, blank=True)
+    tracking_number = models.CharField(max_length=80, blank=True)
+    tracking_url = models.URLField(blank=True)
+    shipped_at = models.DateTimeField(null=True, blank=True)
+    ready_at = models.DateTimeField(null=True, blank=True)
+    delivered_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["created_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["order", "seller"], name="un_envio_por_orden_y_artista"),
+            models.CheckConstraint(check=Q(cost__gte=0), name="shipment_cost_gte_0"),
+        ]
+        indexes = [models.Index(fields=["status", "dispatch_due_date"]), models.Index(fields=["seller", "-created_at"])]
+
+    def __str__(self):
+        return f"{self.order_id} · {self.artist_name} · {self.status}"

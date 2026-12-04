@@ -18,6 +18,7 @@ from apps.users.models import User
 from services.auction_service import AuctionService
 from services.marketplace_service import MarketplaceService
 from services.payment_service import PaymentService
+from tests.envios import con_entrega
 from tests.factories import AdminUserFactory, ArtistProfileFactory, ArtworkFactory, UserFactory
 from tests.wompi import signed_wompi_event
 
@@ -266,7 +267,7 @@ class LockOrderTests(TestCase):
     @override_settings(WOMPI_INTEGRITY_KEY="integridad", WOMPI_PUBLIC_KEY="publica")
     def test_initiating_a_payment_locks_the_order_before_creating_the_transaction(self):
         artwork = ArtworkFactory(status=Artwork.Status.INACTIVA)
-        order = pending_order(artwork)
+        order = con_entrega(pending_order(artwork))
         Order.objects.filter(pk=order.pk).update(payment_due_at=timezone.now() + timedelta(hours=1))
         calls, patches = self.record()
 

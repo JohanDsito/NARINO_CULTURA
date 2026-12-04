@@ -15,7 +15,7 @@ from apps.artworks.models import Artwork
 from apps.auctions.models import Auction
 from apps.marketplace.models import Order
 from apps.payments.models import Transaction
-from services import pilot_purchase
+from services import pilot_purchase, shipping_service
 from services.auction_service import AuctionService
 from services.marketplace_service import MarketplaceService
 from services.notification_service import NotificationService
@@ -49,11 +49,17 @@ class PaymentService:
         # V-0036: en el piloto solo se pagan obras de prueba, y una obra de prueba solo se paga en el piloto. Un renglón
         # sin obra (se borró) no cuenta: la orden ya quedó marcada al crearse
         pilot_purchase.revisar_compra(user, [i.artwork for i in order.items.all() if i.artwork is not None])
+        # V-0037: sin la entrega elegida no se sabe cuánto cobrar ni a dónde enviar (la subasta ganada la elige antes)
+        if not order.shipments.exists():
+            raise ValueError("Elige cómo recibir tu obra antes de pagar.")
 
         # Reabrir el pago (recargar la página, volver a pulsar "Pagar") reutiliza el intento pendiente:
         # así no quedan transacciones PENDIENTE huérfanas junto a la aprobada.
+        # Solo si es por el mismo total: la entrega de una subasta pudo cambiarlo (V-0037)
         tx = (
-            Transaction.objects.filter(order=order, status=Transaction.Status.PENDIENTE, wompi_transaction_id="")
+            Transaction.objects.filter(
+                order=order, status=Transaction.Status.PENDIENTE, wompi_transaction_id="", amount=order.total_amount
+            )
             .order_by("-created_at")
             .first()
         )
@@ -231,6 +237,7 @@ class PaymentService:
             for item in order.items.exclude(artwork=None).select_related("artwork"):
                 item.artwork.status = Artwork.Status.VENDIDA
                 item.artwork.save(update_fields=["status", "updated_at"])
+            shipping_service.al_pagarse(order)
             # Una compra de prueba del piloto (V-0036) no deja dinero por pagar al artista ni le avisa una venta
             if not order.is_pilot_test:
                 payouts = PayoutService.create_for_paid_order(order)

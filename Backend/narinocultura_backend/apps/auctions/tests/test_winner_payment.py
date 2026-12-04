@@ -12,6 +12,7 @@ from apps.marketplace.models import Order
 from apps.notifications.models import NotificationLog
 from apps.payments.models import Transaction
 from services.auction_service import AuctionService
+from tests.envios import entrega, envios
 from tests.factories import ArtistProfileFactory, ArtistUserFactory, ArtworkFactory, UserFactory
 
 
@@ -83,11 +84,24 @@ class AuctionWinnerPaymentTests(APITestCase):
 
     def test_winner_can_initiate_payment(self):
         order = self._win()
+        envios(self.profile)
         self.client.force_authenticate(user=self.winner)
+        r = self.client.put(
+            f"/api/v1/marketplace/orders/{order.id}/delivery/", entrega([self.profile], total="180000.00"), format="json"
+        )
+        self.assertEqual(r.status_code, 200)
         r = self.client.post("/api/v1/payments/initiate/", {"order_id": str(order.id)}, format="json")
         self.assertEqual(r.status_code, 201)
         self.assertEqual(r.data["amount_in_cents"], 18000000)
         self.assertEqual(r.data["reference"], str(order.id))
+
+    def test_sin_elegir_la_entrega_el_ganador_no_puede_pagar(self):
+        order = self._win()
+        self.client.force_authenticate(user=self.winner)
+        r = self.client.post("/api/v1/payments/initiate/", {"order_id": str(order.id)}, format="json")
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(r.data["detail"], "Elige cómo recibir tu obra antes de pagar.")
+        self.assertFalse(Transaction.objects.filter(order=order).exists())
 
     def test_other_user_cannot_pay_winner_order(self):
         order = self._win()

@@ -21,6 +21,7 @@ from apps.payments.models import Transaction
 from services.marketplace_service import MarketplaceService
 from services.notification_emails import build_notification_email
 from services.notification_inbox import build_inbox_items
+from tests.envios import comprar, envios
 from tests.factories import ArtistProfileFactory, ArtworkFactory, UserFactory
 from tests.wompi import signed_wompi_event
 
@@ -33,11 +34,12 @@ class CheckoutReservationTests(APITestCase):
     def setUp(self):
         self.buyer = UserFactory()
         self.artwork = ArtworkFactory(status=Artwork.Status.DISPONIBLE, price=Decimal("200000.00"))
+        envios(self.artwork.artist)
         CartItem.objects.create(cart=MarketplaceService.get_or_create_cart(user=self.buyer), artwork=self.artwork)
 
     def test_la_compra_directa_reserva_las_obras_por_un_plazo(self):
         antes = timezone.now()
-        order = MarketplaceService.checkout(user=self.buyer, order_type=Order.Type.COMPRA_DIRECTA)
+        order = comprar(self.buyer)
         self.assertEqual(Artwork.objects.get(pk=self.artwork.pk).status, Artwork.Status.INACTIVA)
         plazo = order.payment_due_at - antes
         self.assertGreaterEqual(plazo, timedelta(hours=settings.DIRECT_ORDER_PAYMENT_HOURS) - timedelta(seconds=5))
@@ -45,11 +47,11 @@ class CheckoutReservationTests(APITestCase):
 
     @override_settings(DIRECT_ORDER_PAYMENT_HOURS=1)
     def test_el_plazo_se_configura(self):
-        order = MarketplaceService.checkout(user=self.buyer, order_type=Order.Type.COMPRA_DIRECTA)
+        order = comprar(self.buyer)
         self.assertLess(order.payment_due_at, timezone.now() + timedelta(hours=1, minutes=1))
 
     def test_despues_del_plazo_ya_no_se_puede_pagar(self):
-        order = MarketplaceService.checkout(user=self.buyer, order_type=Order.Type.COMPRA_DIRECTA)
+        order = comprar(self.buyer)
         Order.objects.filter(pk=order.pk).update(payment_due_at=timezone.now() - timedelta(minutes=1))
         self.client.force_authenticate(user=self.buyer)
         r = self.client.post("/api/v1/payments/initiate/", {"order_id": str(order.id)}, format="json")
