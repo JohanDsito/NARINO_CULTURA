@@ -434,3 +434,16 @@ antes de cerrar:
 
   Si hay cuentas sin apellido, la salida mínima es el punto 2. No inventes apellidos.
 - Después abre el PR de `docs/auditoria-v0035` y, con #544 fusionado, la `release/1.14.0`.
+
+## C: las cuentas sin apellido (2026-12-03)
+1. **La cifra en producción:** no tengo una cuenta de administrador de producción, y no voy a entrar con credenciales que no son mías. **¿La sacas tú?** Basta con el número de cuentas con el apellido vacío, sin nombres. Hay dos formas:
+   - en el panel de administración, en «Usuarios»;
+   - o en Railway, con `User.objects.filter(last_name="").count()` en una consola.
+   La anoto en `v0035.md` cuando me la pases.
+2. **Lo que pasa hoy cuando falta el apellido:**
+   - **Web:** «Mi perfil» exige el apellido para guardar, pero el aviso dice solo «Requerido».
+   - **App:** el apellido no se valida. El back acepta el vacío, así que se guarda sin error, y eso no cuadra con la web.
+
+   **Lo arreglo en los dos:** el aviso sale en el campo del apellido, con «Escribe tu apellido para guardar los cambios», y no se guarda hasta escribirlo. En la app aplica cuando el campo se muestra, porque al artista no se le pide apellido, ni ahí ni en el back.
+
+   Va con sus pruebas en la rama de la auditoría, junto con `v0035.md`.
