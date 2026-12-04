@@ -29,6 +29,7 @@ from apps.users.sessions import revoke_all_sessions
 from apps.users.token_serializers import ActiveUserTokenRefreshSerializer, CustomTokenObtainPairSerializer
 from services.email_service import EmailService
 from services.notification_service import NotificationService
+from services.pendientes_de_la_cuenta import pendientes
 from utils.exceptions import AuctionInProgressError, PaymentInProgressError
 from utils.list_cache import invalidate_list_cache
 from utils.public_urls import public_web_url
@@ -276,6 +277,7 @@ class MePasswordAPIView(APIView):
 
 
 UNICO_ADMINISTRADOR = "Eres el único administrador: crea otro antes de eliminar tu cuenta."
+PENDIENTES_AL_ELIMINAR = "Antes de eliminar tu cuenta, cierra lo que tienes pendiente."
 
 
 class DeleteAccountAPIView(APIView):
@@ -331,6 +333,13 @@ class DeleteAccountAPIView(APIView):
             with transaction.atomic():
                 if self._es_el_unico_administrador(request.user):
                     return Response({"detail": UNICO_ADMINISTRADOR, "code": "last_admin"}, status=status.HTTP_409_CONFLICT)
+                # V-0037 (H): ventas o compras sin entregar, reclamos y subastas vivas se cierran antes; no se borra nada
+                faltan = pendientes(request.user)
+                if faltan:
+                    return Response(
+                        {"detail": PENDIENTES_AL_ELIMINAR, "code": "pending_items", "pending": faltan},
+                        status=status.HTTP_409_CONFLICT,
+                    )
                 # El registro de notificaciones se conserva, pero sin el correo ni el nombre de esta persona
                 NotificationService.scrub_person(user_email)
                 # Eliminar el usuario (CASCADE se encarga de los datos relacionados)
