@@ -7,6 +7,9 @@ import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { shipmentStatus } from '@/constants/labels'
 import { TEXTOS_ENTREGA } from '@/constants/textos-entrega'
+import { TEXTOS_RECLAMO } from '@/constants/textos-reclamo'
+import { ReclamoDelComprador } from '@/components/reclamos/reclamo-del-comprador'
+import { TengoUnProblema } from '@/components/reclamos/tengo-un-problema'
 import type { Shipment } from '@/types'
 import { formatCurrency } from '@/utils'
 import { getApiErrorMessage } from '@/utils/apiError'
@@ -113,6 +116,9 @@ export function EnvioDelComprador({ shipment: envio }: { shipment: Shipment }) {
         </p>
       )}
 
+      <ReclamoDelComprador envio={envio} />
+      <TengoUnProblema envio={envio} />
+
       {puedeConfirmar && (
         <div className="flex justify-end">
           <Button size="sm" disabled={recibi.isPending} onClick={() => setConfirmando(true)}>
@@ -123,7 +129,7 @@ export function EnvioDelComprador({ shipment: envio }: { shipment: Shipment }) {
       <ConfirmDialog
         open={confirmando}
         title="¿Ya tienes tu obra?"
-        description="Confírmalo solo si te llegó y está bien. Si llegó dañada o no es la que compraste, no confirmes y escríbenos."
+        description={`Confírmalo solo si te llegó y está bien. Si llegó dañada o no es la que compraste, no confirmes: usa «${TEXTOS_RECLAMO.tengoUnProblema}».`}
         confirmLabel={TEXTOS_ENTREGA.recibiMiObra}
         isPending={recibi.isPending}
         onCancel={() => setConfirmando(false)}

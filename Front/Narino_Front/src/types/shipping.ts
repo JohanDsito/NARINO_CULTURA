@@ -42,6 +42,8 @@ export interface ShippingSettings {
   pickup: boolean
   pickup_address: string
   pickup_schedule: string
+  /** A dónde le devuelven una obra por retracto; vacía, el punto de entrega (V-0037, F) */
+  return_address: string
   dispatch_days: number
   updated_at?: string
 }
@@ -133,6 +135,94 @@ export interface Shipment {
   shipped_at: string | null
   ready_at: string | null
   delivered_at: string | null
+  /** El último reclamo del envío (V-0037, F) */
+  claim: Claim | null
+  /** Lo que el comprador puede reportar hoy; no viene en «Mis ventas» */
+  claim_reasons?: ClaimReasonOption[]
+}
+
+// ---- Reclamos (V-0037, F, RF46) ----
+
+export type ClaimReason = 'NO_LLEGO' | 'DANADA' | 'NO_CORRESPONDE' | 'RETRACTO' | 'CANCELAR'
+export type ClaimStatus = 'ABIERTO' | 'POR_REEMBOLSAR' | 'REEMBOLSADO' | 'RECHAZADO'
+export type RefundMethod = 'WOMPI' | 'TRANSFERENCIA'
+
+export interface ClaimReasonOption {
+  code: ClaimReason
+  label: string
+}
+
+/** Un reclamo como lo ven el comprador y el artista. */
+export interface Claim {
+  id: string
+  reason: ClaimReason
+  reason_display: string
+  description: string
+  photos: string[]
+  status: ClaimStatus
+  status_display: string
+  return_address: string
+  returned_at: string | null
+  decided_at: string | null
+  decided_by: '' | 'ADMINISTRACION' | 'ARTISTA' | 'AUTOMATICA'
+  decision_note: string
+  refund_method: RefundMethod | ''
+  refund_method_display: string
+  refunded_at: string | null
+  refund_reference: string
+  /** Lo que se le devuelve al comprador: las obras de ese artista y el envío */
+  amount: string
+  created_at: string
+  /** Solo el comprador: le falta escribir la cuenta del reembolso por transferencia */
+  needs_refund_account?: boolean
+  /** Solo el comprador: «Bancolombia •••• 1234», o vacío */
+  refund_account?: string
+  /** Solo el artista y la administración: su versión, con sus fotos */
+  artist_response?: string
+  artist_photos?: string[]
+  artist_responded_at?: string | null
+}
+
+export interface OpenClaimInput {
+  reason: ClaimReason
+  description: string
+  photos: File[]
+}
+
+/** La cuenta del reembolso por transferencia: los mismos campos de los datos de pago del artista. */
+export interface RefundAccount {
+  holder_name: string
+  document_type: 'CC' | 'CE' | 'NIT' | 'PASAPORTE'
+  document_number: string
+  method: 'BANCO' | 'NEQUI'
+  bank_name: string
+  account_type: '' | 'AHORROS' | 'CORRIENTE'
+  account_number: string
+  nequi_phone: string
+}
+
+/** Un reclamo en el panel «Reclamos». */
+export interface AdminClaim extends Claim {
+  order_id: string
+  buyer_name: string
+  artist_name: string
+  /** En un retracto abierto o por reembolsar: días que quedan de los 30 para reembolsar (negativo si ya pasaron) */
+  refund_days_left: number | null
+  refund_account_ready: boolean
+}
+
+export interface AdminClaimDetail extends Omit<AdminClaim, 'refund_account'> {
+  shipment: Shipment
+  buyer_email: string
+  artist_email: string
+  refund_account: RefundAccount | null
+}
+
+export interface ResolveClaimInput {
+  decision: 'COMPRADOR' | 'ARTISTA'
+  note: string
+  refund_method?: RefundMethod
+  refund_reference?: string
 }
 
 export interface MarkShippedInput {

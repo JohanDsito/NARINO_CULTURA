@@ -106,6 +106,18 @@ Los textos de la entrega de las compras (V-0037), iguales en la web y en la app.
 - `codigoDeEntrega`: «Código de entrega»
 - `completarDatosParaVender`: «Completa tus datos para vender»
 
+## Textos de los reclamos
+
+Los textos de «Tengo un problema» (V-0037, F, RF46): el reclamo, la cancelación antes del despacho, el retracto y el
+reembolso. Iguales en la web y en la app.
+
+- `tengoUnProblema`: «Tengo un problema»
+- `aceptarCancelacion`: «Aceptar la cancelación»
+- `direccionDeDevolucion`: «Dirección de devolución»
+- `recibiLaDevolucion`: «Recibí la devolución»
+- `cuentaDelReembolso`: «Cuenta para el reembolso»
+- `reclamos`: «Reclamos»
+
 ## Textos del pago de subastas
 
 El pago de la subasta (#508): recordatorios, la oferta al segundo mejor postor y el bloqueo de pujas por no pagar.

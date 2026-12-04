@@ -38,6 +38,7 @@ const envios: ShippingSettings = {
   pickup: false,
   pickup_address: '',
   pickup_schedule: '',
+  return_address: '',
   dispatch_days: 5,
 }
 

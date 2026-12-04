@@ -75,6 +75,16 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
     transferencia, quedan solo los últimos 4 dígitos;
   - **la orden pasa a «Reembolsada»** cuando todos sus envíos se cancelaron y ya no queda ningún reembolso por hacer;
   - cada paso avisa por correo y en la bandeja a quien corresponde.
+- **«Tengo un problema» en la web (V-0037, RF46).**
+  - **El comprador,** en su pedido: «Tengo un problema» con los motivos que aplican ese día, qué pasó y hasta 5 fotos
+    (antes del despacho, solo pedir cancelar). Ve su reclamo, en qué va, la razón de la decisión y, si se la piden, el
+    formulario de la cuenta para el reembolso, con las mismas reglas de los datos de pago.
+  - **El artista,** en «Mis ventas»: lo que reportó el comprador, «Aceptar la cancelación», la dirección de devolución
+    si no la tenía, «Recibí la devolución» y su versión para la administración, con hasta 3 fotos. En «Envíos», la
+    dirección de devolución (opcional).
+  - **El panel «Reclamos»** (`/admin/claims`): por estado, con lo que dice cada parte, el envío, los días que quedan en
+    un retracto, la decisión con su razón, pedir la cuenta y registrar el reembolso.
+  - Cada envío se manda una sola vez aunque se toque dos veces el botón.
 
 - **Para vender hay que tener datos de pago y envíos (V-0037).** Sin ellos no se crea una obra
   (`POST /artworks/`) ni se abre una subasta: la respuesta (400) dice qué falta en `missing` (`payout_account`,
@@ -160,6 +170,8 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
   pagar»; las liquidaciones de antes siguen como estaban.
 - **No se paga una orden sin su entrega:** «Elige cómo recibir tu obra antes de pagar.»
 - **«Mis direcciones» guarda hasta 10.**
+- **Las fotos de un reclamo y el comprobante de la guía se borran del almacenamiento** cuando su fila desaparece (la
+  versión del artista que se reemplaza, un reclamo o un envío que se borra).
 - **Una app 1.14.x no puede hacer el checkout:** recibe «Elige cómo recibir tus obras antes de pagar. Si usas la app,
   actualízala.»
 - **Una app anterior a la 1.15.0 que intenta comprar o vender sin las versiones vigentes aceptadas** recibe «Actualizamos

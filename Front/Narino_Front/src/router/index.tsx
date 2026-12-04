@@ -357,6 +357,7 @@ export const routes: RouteObject[] = [
               { path: 'auctions', lazy: ruta(() => import('@/pages/admin/AdminAuctionsPage')) },
               { path: 'transactions', lazy: ruta(() => import('@/pages/admin/AdminTransactionsPage')) },
               { path: 'payouts', lazy: ruta(() => import('@/pages/admin/AdminPayoutsPage')) },
+              { path: 'claims', lazy: ruta(() => import('@/pages/admin/AdminClaimsPage')) },
               { path: 'pilot', lazy: ruta(() => import('@/pages/admin/AdminPilotPage')) },
             ],
           },

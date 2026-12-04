@@ -26,6 +26,7 @@ const guardados: ShippingSettings = {
   pickup: true,
   pickup_address: 'Taller, Calle 18 # 25-30',
   pickup_schedule: 'Sábados',
+  return_address: '',
   dispatch_days: 3,
 }
 
@@ -82,6 +83,9 @@ describe('ShippingSettingsForm («Envíos»)', () => {
     expect(screen.getByLabelText('Dónde entregas')).toHaveValue('Taller, Calle 18 # 25-30')
 
     fireEvent.change(screen.getByLabelText('Al resto de Colombia'), { target: { value: ' 25000 ' } })
+    // V-0037 (F): a dónde le devuelven una obra por retracto
+    expect(screen.getByLabelText('Dirección de devolución (opcional)')).toHaveValue('')
+    fireEvent.change(screen.getByLabelText('Dirección de devolución (opcional)'), { target: { value: ' Calle 20 # 30-10 ' } })
     guardar()
     await waitFor(() =>
       expect(mockedSave).toHaveBeenCalledWith({
@@ -93,6 +97,7 @@ describe('ShippingSettingsForm («Envíos»)', () => {
         pickup: true,
         pickup_address: 'Taller, Calle 18 # 25-30',
         pickup_schedule: 'Sábados',
+        return_address: 'Calle 20 # 30-10',
         dispatch_days: 3,
       }),
     )

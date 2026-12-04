@@ -18,6 +18,7 @@ import {
 } from '@/constants/labels'
 import { TEXTOS_CUENTA } from '@/constants/textos-cuenta'
 import { TEXTOS_ENTREGA } from '@/constants/textos-entrega'
+import { TEXTOS_RECLAMO } from '@/constants/textos-reclamo'
 import { TEXTOS_PERFIL } from '@/constants/textos-perfil'
 import { TEXTOS_SUBASTA } from '@/constants/textos-subasta'
 import { normalizeUserRole } from '@/types'
@@ -83,6 +84,13 @@ describe('glosario de estados (docs/GLOSARIO.md)', () => {
     const seccion = doc.slice(inicio, doc.indexOf('\n## ', inicio))
     const textos = Object.fromEntries([...seccion.matchAll(/^- `(\w+)`: «(.+)»$/gm)].map(([, clave, texto]) => [clave, texto]))
     expect(textos).toEqual(TEXTOS_ENTREGA)
+  })
+
+  it('los textos de los reclamos son los de su sección (V-0037, F)', () => {
+    const inicio = doc.indexOf('## Textos de los reclamos')
+    const seccion = doc.slice(inicio, doc.indexOf('\n## ', inicio))
+    const textos = Object.fromEntries([...seccion.matchAll(/^- `(\w+)`: «(.+)»$/gm)].map(([, clave, texto]) => [clave, texto]))
+    expect(textos).toEqual(TEXTOS_RECLAMO)
   })
 
   it('los tipos de perfil usan la etiqueta del glosario y uno desconocido es «Creador individual»', () => {

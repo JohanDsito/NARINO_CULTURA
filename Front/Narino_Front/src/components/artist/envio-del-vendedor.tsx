@@ -6,6 +6,7 @@ import { confirmWithCode, markReady, markShipped } from '@/api/shipping.api'
 import { FormField } from '@/components/forms'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { ReclamoDelVendedor } from '@/components/reclamos/reclamo-del-vendedor'
 import { Select } from '@/components/ui/select'
 import { CARRIERS, shipmentStatus } from '@/constants/labels'
 import { LARGO } from '@/constants/limites'
@@ -205,6 +206,7 @@ export function EnvioDelVendedor({ sale }: { sale: Sale & { shipment: Shipment }
         </Button>
       )}
       {envio.status === 'LISTO_PARA_RECOGER' && <ConfirmarConCodigo envio={envio} />}
+      <ReclamoDelVendedor envio={envio} />
     </li>
   )
 }

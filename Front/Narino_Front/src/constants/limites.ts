@@ -69,6 +69,11 @@ export const LARGO = {
   puntoDeEntrega: 255,
   horarioDeEntrega: 255,
   numeroDeGuia: 80,
+  // Reclamos (V-0037, F): los topes de OpenClaimSerializer, ReturnAddressSerializer y ResolveClaimSerializer
+  descripcionReclamo: 1500,
+  direccionDeDevolucion: 255,
+  razonDeLaDecision: 1000,
+  referenciaReembolso: 120,
 } as const
 
 /**
