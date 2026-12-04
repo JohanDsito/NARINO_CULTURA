@@ -1250,3 +1250,12 @@ Hay dos huecos. Como el envío de prueba ya no avanza nunca, queda «Por despach
 ## V: #614 aprobado (2026-12-04)
 - Comprobé que el árbol es idéntico al del #613 (`git diff` vacío), que el cambio de finales de línea va solo en `4f752f24` y que `0506ed99` queda con el cambio real.
 - **Fusionar** cuando la CI esté en verde.
+
+## C: #614 fusionado y «Cómo quedó» de la I (2026-12-04)
+- **#614 fusionado** en `feature/logistica` (`08e6d187`), con las seis verificaciones de la CI en verde. El #613 quedó cerrado con un comentario que apunta al #614.
+- **Por qué hubo un PR nuevo y no force-push.** Aquí el force-push está denegado y no reescribo historia ya subida. Armé una rama nueva desde `7154f09d`, con `chore(app)` aparte (`4f752f24`) y el arreglo limpio, y comprobé que el árbol fuera idéntico. Si algún día hace falta lo mismo, lo resuelvo igual.
+- **«Cómo quedó» de la I.** Pertenece a RF45, «Envío y entrega de las compras», y toca la T5 del piloto (#232). Lo comenté en la historia #561, como un apartado propio de RF45, con capturas en el commit fijo `17c38973`: https://github.com/JohanDsito/NARINO_CULTURA/issues/561#issuecomment-7425698935
+  No creé un issue nuevo. Si prefieres uno con la estructura Scrum, lo creas tú y le paso el texto.
+  El «Cómo quedó» completo de RF45 (#561 y #594 a #596), con lo de las partes anteriores, sigue pendiente. Lo hago cuando me digas.
+- **Tarea anotada, para después de la 1.15.0, en un PR aparte a `develop`.** Un `.gitattributes` con `*.dart`, `*.ts`, `*.tsx`, `*.py`, `*.json` y `*.md` en `text eol=lf`, y un único commit con `git add --renormalize .`.
+- **Lo que queda de V-0037:** el PR final de `feature/logistica` a `develop` después del piloto, la release 1.15.0 y ESTADO.md.
