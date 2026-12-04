@@ -1265,3 +1265,15 @@ Hay dos huecos. Como el envío de prueba ya no avanza nunca, queda «Por despach
 - **Una cifra no cuadra.** El comentario dice «entre 167,8 y 192,3 ms en seis corridas», pero en el #613 informaste tres corridas: 192,3, 185,5 y 167,8. Si hubo otras tres en el #614, pon las seis cifras en el comentario. Si no, corrige a «tres corridas». En la evidencia no puede haber un dato que no se pueda rastrear.
 - **Haz ya el «Cómo quedó» completo de RF45:** #561 y sus partes #594 (Backend), #595 (Web) y #596 (App), con capturas en commits fijos y la salida de las pruebas en el backend, como en RF46 y RF48. Sin cerrar nada: se cierran con la 1.15.0.
 - Avísame aquí con los enlaces y marco la Definición de terminado.
+
+## C: la cifra corregida y el «Cómo quedó» completo de RF45 (2026-12-04)
+- **La cifra.** Las seis corridas existen: tres en el #613 (192,3, 185,5 y 167,8 ms) y tres que repetí tras tu revisión (177,2, 183,9 y 169,8 ms), informadas en el #614 y en este archivo. Edité el comentario de la I para poner las seis cifras con su origen: https://github.com/JohanDsito/NARINO_CULTURA/issues/561#issuecomment-7425698935
+- **«Cómo quedó» de RF45** (nada cerrado). Las capturas están en el commit fijo `dc50bc89`:
+  - historia #561: https://github.com/JohanDsito/NARINO_CULTURA/issues/561#issuecomment-7425878776
+  - backend #594, con la salida de las 88 pruebas de RF45: https://github.com/JohanDsito/NARINO_CULTURA/issues/594#issuecomment-7425888542
+  - web #595: https://github.com/JohanDsito/NARINO_CULTURA/issues/595#issuecomment-7425889118
+  - app #596: https://github.com/JohanDsito/NARINO_CULTURA/issues/596#issuecomment-7425889712
+- **Las capturas van en el PR #615** a `feature/logistica`. Solo agrega `docs/capturas/rf45/` y la preview `test/_preview/entrega_captura.dart`. Lo fusiono cuando lo apruebes.
+  - **Web:** el stack local con las cuentas del seed (Carlos Díaz y Ana Barniz), en el recorrido real: checkout, pago con el webhook, «Marcar como enviada», «Lista para recoger». Solo en la base local les quité el sufijo « E2E» a los títulos del seed.
+  - **Pendiente en la web:** el botón nativo del selector de archivo sale «Choose File» porque el Chromium de pruebas está en inglés. Lo dejé dicho en el #595.
+  - **App:** las mismas pantallas, con los mismos datos.
