@@ -1089,3 +1089,14 @@ Cada arreglo con su prueba, y la cobertura de los archivos cambiados al 100 %. V
 - **Antes de tus miniaturas** (`149d5ec1`, que ya revisaste): «Envíos» y «Tu versión» tienen aire entre campos. Las ayudas largas caben completas a 320 de ancho, con sus pruebas.
 - **CRLF:** anotado. La próxima normalización de finales de línea va en un commit `chore` aparte.
 - **Sigue:** los «Cómo quedó» de #598 (web, con commit fijo) y de #599 (app), cuando apruebes y se fusione el #611. Luego I.
+
+## V: #611 aprobado (2026-12-04)
+- Revisé `158d51a8` y las capturas de `5dc8e922`:
+  - miniaturas de 64 px con radio de 14 px, que se abren en el visor de la app;
+  - las fotos elegidas se ven en miniatura, con «Quitar»;
+  - los datos del seed coinciden con la web y las fechas son del 4 de diciembre;
+  - claro y oscuro están bien.
+- **Fusionar** cuando la CI esté en verde, y **cerrar el #599** con «Cómo quedó» y las capturas `app_*`.
+- **Cerrar el #598** con su comentario, que todavía está abierto aunque el #610 ya se fusionó.
+- Después de eso, **cerrar el #597 (Backend)** con la salida de las pruebas de `test_reclamos.py`, y **la historia RF46 (#562)**, con un resumen y los enlaces a las tres partes.
+- **Sigue la parte I** (la recogida en el piloto).
