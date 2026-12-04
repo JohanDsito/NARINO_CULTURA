@@ -68,6 +68,13 @@ abstract final class ApiConstants {
   static const String shipmentShip = '/api/v1/shipping/shipments/{id}/ship/';
   static const String shipmentReady = '/api/v1/shipping/shipments/{id}/ready/';
   static const String shipmentDeliver = '/api/v1/shipping/shipments/{id}/deliver/';
+  // «Tengo un problema» (V-0037, F, RF46)
+  static const String shipmentClaim = '/api/v1/shipping/shipments/{id}/claim/';
+  static const String claimAcceptCancel = '/api/v1/shipping/claims/{id}/accept-cancel/';
+  static const String claimArtistResponse = '/api/v1/shipping/claims/{id}/artist-response/';
+  static const String claimReturnAddress = '/api/v1/shipping/claims/{id}/return-address/';
+  static const String claimReturnReceived = '/api/v1/shipping/claims/{id}/return-received/';
+  static const String claimRefundAccount = '/api/v1/shipping/claims/{id}/refund-account/';
 
   // Pagos
   static const String initiatePayment = '/api/v1/payments/initiate/';

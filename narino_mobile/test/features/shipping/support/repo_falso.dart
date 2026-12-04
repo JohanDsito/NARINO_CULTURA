@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:narino_cultura/core/theme/app_theme.dart';
 import 'package:narino_cultura/features/marketplace/domain/order_model.dart';
+import 'package:narino_cultura/features/payouts/domain/datos_de_pago_model.dart';
 import 'package:narino_cultura/features/shipping/data/shipping_repository.dart';
 import 'package:narino_cultura/features/shipping/domain/cotizacion_model.dart';
 import 'package:narino_cultura/features/shipping/domain/direccion_model.dart';
@@ -44,6 +45,10 @@ class RepoFalso extends ShippingRepository {
   final cotizadas = <String?>[];
   final fijadas = <Map<String, Object?>>[];
   final recibidos = <String>[];
+
+  /// Los pasos del reclamo (F, RF46): cuál y con qué datos.
+  final reclamos = <(String, Map<String, Object?>)>[];
+  Object? errorReclamo;
 
   Future<void> _esperar() async {
     if (puerta != null) await puerta!.future;
@@ -136,6 +141,41 @@ class RepoFalso extends ShippingRepository {
     enviosGuardados.add(e);
     return e;
   }
+
+  Future<EnvioModel> _reclamo(String paso, Map<String, Object?> datos) async {
+    await _esperar();
+    if (errorReclamo != null) throw errorReclamo!;
+    reclamos.add((paso, datos));
+    return EnvioModel.fromJson(envioJson);
+  }
+
+  @override
+  Future<EnvioModel> abrirReclamo(String envioId,
+          {required String motivo, String descripcion = '', List<MultipartFile> fotos = const []}) =>
+      _reclamo('abrir', {
+        'envio': envioId,
+        'motivo': motivo,
+        'descripcion': descripcion,
+        'fotos': [for (final f in fotos) f.filename],
+      });
+
+  @override
+  Future<EnvioModel> aceptarCancelacion(String reclamoId) => _reclamo('aceptar', {'reclamo': reclamoId});
+
+  @override
+  Future<EnvioModel> responderReclamo(String reclamoId, {String respuesta = '', List<MultipartFile> fotos = const []}) =>
+      _reclamo('responder', {'reclamo': reclamoId, 'respuesta': respuesta, 'fotos': [for (final f in fotos) f.filename]});
+
+  @override
+  Future<EnvioModel> darDireccionDeDevolucion(String reclamoId, String direccion) =>
+      _reclamo('direccion', {'reclamo': reclamoId, 'direccion': direccion});
+
+  @override
+  Future<EnvioModel> recibiLaDevolucion(String reclamoId) => _reclamo('devolucion', {'reclamo': reclamoId});
+
+  @override
+  Future<EnvioModel> enviarCuentaDelReembolso(String reclamoId, DatosDePagoModel cuenta) =>
+      _reclamo('cuenta', {'reclamo': reclamoId, ...cuenta.toJson()});
 
   @override
   Future<EnvioModel> recibiMiObra(String envioId) async {

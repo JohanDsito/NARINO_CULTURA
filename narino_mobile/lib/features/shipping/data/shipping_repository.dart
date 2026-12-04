@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../../../core/network/api_error.dart';
 import '../../../core/utils/centavos.dart';
 import '../../marketplace/domain/order_model.dart';
+import '../../payouts/domain/datos_de_pago_model.dart';
 import '../domain/cotizacion_model.dart';
 import '../domain/direccion_model.dart';
 import '../domain/divipola_model.dart';
@@ -87,6 +88,38 @@ class ShippingRepository {
   /// «Confirmar entrega» con el código que el comprador muestra al recoger.
   Future<EnvioModel> confirmarConCodigo(String envioId, String codigo) =>
       _llamar(() async => EnvioModel.fromJson(await _service.confirmWithCode(envioId, codigo)));
+
+  // «Tengo un problema» (V-0037, F, RF46): cada paso responde el envío actualizado, como lo ve quien lo dio.
+
+  /// El comprador abre un reclamo: el motivo, qué pasó y hasta 5 fotos.
+  Future<EnvioModel> abrirReclamo(
+    String envioId, {
+    required String motivo,
+    String descripcion = '',
+    List<MultipartFile> fotos = const [],
+  }) =>
+      _llamar(() async => EnvioModel.fromJson(
+          await _service.openClaim(envioId, {'reason': motivo, 'description': descripcion}, fotos)));
+
+  /// «Aceptar la cancelación»: el artista acepta que el comprador cancele antes del despacho.
+  Future<EnvioModel> aceptarCancelacion(String reclamoId) =>
+      _llamar(() async => EnvioModel.fromJson(await _service.acceptCancel(reclamoId)));
+
+  /// La versión del artista para la administración; volver a responder la reemplaza.
+  Future<EnvioModel> responderReclamo(String reclamoId, {String respuesta = '', List<MultipartFile> fotos = const []}) =>
+      _llamar(() async => EnvioModel.fromJson(await _service.respondClaim(reclamoId, respuesta, fotos)));
+
+  /// El artista escribe a dónde le devuelven la obra del retracto.
+  Future<EnvioModel> darDireccionDeDevolucion(String reclamoId, String direccion) =>
+      _llamar(() async => EnvioModel.fromJson(await _service.setReturnAddress(reclamoId, direccion)));
+
+  /// «Recibí la devolución».
+  Future<EnvioModel> recibiLaDevolucion(String reclamoId) =>
+      _llamar(() async => EnvioModel.fromJson(await _service.confirmReturnReceived(reclamoId)));
+
+  /// La cuenta donde el comprador recibe el reembolso por transferencia: los mismos campos de «Datos de pago».
+  Future<EnvioModel> enviarCuentaDelReembolso(String reclamoId, DatosDePagoModel cuenta) =>
+      _llamar(() async => EnvioModel.fromJson(await _service.sendRefundAccount(reclamoId, cuenta.toJson())));
 
   /// «Envíos» del artista, o `null` si todavía no los configura (el backend responde 404).
   Future<EnviosModel?> getEnvios() => _llamar(() async {
