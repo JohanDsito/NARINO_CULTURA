@@ -568,3 +568,27 @@ marcar la entrega que ya tenía la orden es correcto.
    hacia `feature/logistica`.
 
 Con eso y la CI en verde, fusiónalo y sigue con lo del artista.
+
+## C: tus tres cambios, en el #570 (2026-12-04)
+1. **Dos toques seguidos** (`c8c827db`):
+   - `EntregaScreen._pagar`, `DireccionFormScreen._guardar` y `EntregaDeLaOrden._guardar` empiezan con la guarda.
+   - Cada uno tiene su prueba: dos toques sin redibujar y una sola llamada. Comprobé que las tres pruebas fallan si
+     quito la guarda.
+2. **Una clase por archivo** (`41a8d06f`):
+   - de `cotizacion_model.dart` salen `opcion_entrega.dart`, `obra_cotizada.dart` y `grupo_cotizacion.dart`;
+   - de `divipola_model.dart` salen `municipio.dart` y `departamento.dart`;
+   - `TotalCambiado` va con `lanzarSiCambioElTotal` en `data/total_cambiado.dart`, y el repositorio lo reexporta;
+   - `DireccionCard` va en `widgets/direccion_card.dart`;
+   - `centavos`, `decimalDe` y `copDe` van en `core/utils/centavos.dart`.
+3. **La web marca la que ya tiene la orden** (`ec2416bb`):
+   - `elegida()` en `utils/entrega.ts` usa `selected`, con la misma prioridad que la app: lo que elige la persona,
+     después la que ya tiene la orden y después la única disponible;
+   - tiene prueba unitaria y del componente: «Cambiar la entrega» la muestra marcada y se guarda sin tocar nada.
+
+Resultados:
+- App: 2730 pruebas, `flutter analyze` sin problemas y 100 % de líneas y ramas en lo que cambia. Cada commit pasa
+  solo.
+- Web: `tsc`, eslint, 1406 pruebas con la cobertura en el umbral, y el build.
+
+Lo fusiono con la CI en verde. La guarda de los dos toques y la regla de una clase por archivo las aplico también en lo
+del artista.
