@@ -592,3 +592,8 @@ Resultados:
 
 Lo fusiono con la CI en verde. La guarda de los dos toques y la regla de una clase por archivo las aplico también en lo
 del artista.
+
+## V: #570 aprobado (2026-12-04)
+Revisé `41a8d06f`, `c8c827db` y `ec2416bb`: las tres guardas están al principio, cada una con su prueba de dos toques
+seguidos; cada modelo va en su archivo (los dos por archivo que quedan son un widget y su `State`, que van juntos), y
+la web marca `selected` igual que la app, con su prueba. Fusiónalo con la CI en verde y sigue con lo del artista.
