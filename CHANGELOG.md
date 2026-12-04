@@ -85,8 +85,19 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
   - **«Completa tus datos para vender»** al crear una obra o abrir una subasta sin datos de pago o envíos, con el
     enlace a lo que falta; el administrador ve en «Obras» a los artistas con obras a la venta a los que les faltan.
   - **«Pagos a artistas» y «Mis pagos»** muestran las retenidas, lo que se suma del envío y por qué se retiene.
+- **La entrega al comprar, en la app (V-0037).**
+  - **«Entrega»**, entre el carrito y el pago: la dirección (de «Mis direcciones», o una nueva sin salir de ahí), cómo
+    recibir lo de cada artista, con su costo o por qué no está, y el resumen Obras / Envío / Total. Si solo hay una
+    forma, queda elegida. Si el total cambió, lo dice y vuelve a cotizar.
+  - **«Mis direcciones»** en «Compras y actividad» del perfil: agregar, editar, borrar y hacer principal, con el
+    departamento y el municipio del DANE.
+  - **La orden** muestra la entrega de cada artista: el estado, la dirección o el punto de entrega, el plazo, el código
+    para recoger, la guía con su seguimiento y «Recibí mi obra». Una subasta ganada, o una compra de antes de la
+    1.15.0, elige su entrega en el pago, que no se habilita sin ella. Si ya la tiene, al cambiarla aparece marcada.
+  - Lo del artista en la app (envíos, medidas, pedidos por entregar, datos para vender y retenidas) llega en otra
+    entrega de la 1.15.0.
 - **El glosario de la app** trae la tabla «Envío» y los estados «Retenida» y «Por pagar» de la liquidación, para
-  que coincida con `docs/GLOSARIO.md`. Las pantallas de la entrega en la app llegan en otra entrega de la 1.15.0.
+  que coincida con `docs/GLOSARIO.md`.
 - **Pruebas e2e:** la compra elige su entrega; la liquidación pasa por retenida, «Lista para recoger», el código de
   entrega y «Por pagar» (`manage.py e2e_vence_la_retencion`); el pago de subastas elige su entrega antes de pagar.
   `seed_demo` deja a la artista lista para vender y al comprador con una dirección en Pasto.
