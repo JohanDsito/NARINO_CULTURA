@@ -35,15 +35,22 @@ export function TengoUnProblema({ envio }: { envio: Shipment }) {
   const [fotos, setFotos] = useState<File[]>([])
   const [errores, setErrores] = useState<Record<string, string>>({})
 
+  // Con «Cancelar» no se muestran qué pasó ni las fotos: tampoco se validan ni se mandan, aunque se hayan elegido antes
+  const cancelar = motivo === 'CANCELAR'
   const abrir = useMutation({
-    mutationFn: () => openClaim(envio.id, { reason: motivo as ClaimReason, description: que.trim(), photos: fotos }),
+    mutationFn: () =>
+      openClaim(envio.id, {
+        reason: motivo as ClaimReason,
+        description: cancelar ? '' : que.trim(),
+        photos: cancelar ? [] : fotos,
+      }),
     onSuccess: async () => {
       setAbierto(false)
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['order'] }),
         queryClient.invalidateQueries({ queryKey: ['orders'] }),
       ])
-      toast.success(motivo === 'CANCELAR' ? 'Enviamos tu solicitud de cancelación.' : 'Recibimos tu reporte.')
+      toast.success(cancelar ? 'Enviamos tu solicitud de cancelación.' : 'Recibimos tu reporte.')
     },
     onError: (error) => toast.error(getApiErrorMessage(error)),
   })
@@ -64,7 +71,7 @@ export function TengoUnProblema({ envio }: { envio: Shipment }) {
     const nuevos: Record<string, string> = {}
     if (!motivo) nuevos.motivo = 'Elige qué pasó.'
     if (motivo && !explicacionOpcional && !que.trim()) nuevos.que = 'Cuéntanos qué pasó.'
-    const errorFotos = errorDeFotos(fotos, MAX_FOTOS)
+    const errorFotos = cancelar ? null : errorDeFotos(fotos, MAX_FOTOS)
     if (errorFotos) nuevos.fotos = errorFotos
     setErrores(nuevos)
     if (Object.keys(nuevos).length === 0) void enviarUnaVez(undefined)
@@ -93,7 +100,7 @@ export function TengoUnProblema({ envio }: { envio: Shipment }) {
         {errores.motivo && <p className="mt-1 text-xs text-error">{errores.motivo}</p>}
         {motivo && AYUDA[motivo] && <p className="mt-1 text-[13px] text-text-secondary">{AYUDA[motivo]}</p>}
       </fieldset>
-      {motivo !== 'CANCELAR' && (
+      {!cancelar && (
         <>
           <FormField id={`${id}-que`} label={explicacionOpcional ? 'Cuéntanos qué pasó (opcional)' : 'Cuéntanos qué pasó'} error={errores.que}>
             <Textarea id={`${id}-que`} rows={3} value={que} maxLength={LARGO.descripcionReclamo} onChange={(e) => setQue(e.target.value)} />
@@ -111,7 +118,7 @@ export function TengoUnProblema({ envio }: { envio: Shipment }) {
       )}
       <div className="flex gap-2">
         <Button type="submit" size="sm" disabled={abrir.isPending}>
-          {abrir.isPending ? 'Enviando…' : motivo === 'CANCELAR' ? 'Pedir la cancelación' : 'Enviar'}
+          {abrir.isPending ? 'Enviando…' : cancelar ? 'Pedir la cancelación' : 'Enviar'}
         </Button>
         <Button type="button" size="sm" variant="outline" disabled={abrir.isPending} onClick={() => setAbierto(false)}>
           Cancelar

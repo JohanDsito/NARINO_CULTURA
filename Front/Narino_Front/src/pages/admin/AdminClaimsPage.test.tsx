@@ -207,6 +207,19 @@ describe('AdminClaimsPage', () => {
       expect(within(registro).getByRole('button', { name: 'Registrar el reembolso' })).toBeDisabled()
     })
 
+    it('después de pedirle la cuenta, el medio pasa a transferencia y espera la cuenta', async () => {
+      const pedida = detalle({ status: 'POR_REEMBOLSAR', refund_method: 'TRANSFERENCIA' })
+      vi.mocked(requestRefundAccount).mockResolvedValue(pedida)
+      await abrir(detalle({ status: 'POR_REEMBOLSAR', status_display: 'Por reembolsar' }))
+      expect(screen.getByLabelText('Cómo se reembolsó')).toHaveValue('WOMPI')
+      vi.mocked(getAdminClaim).mockResolvedValue(pedida)
+      fireEvent.click(screen.getByRole('button', { name: 'Pedirle la cuenta al comprador' }))
+      expect(await screen.findByText('El comprador todavía no escribe la cuenta.')).toBeInTheDocument()
+      expect(screen.getByLabelText('Cómo se reembolsó')).toHaveValue('TRANSFERENCIA')
+      expect(screen.getByRole('button', { name: 'Registrar el reembolso' })).toBeDisabled()
+      expect(screen.queryByRole('button', { name: 'Pedirle la cuenta al comprador' })).not.toBeInTheDocument()
+    })
+
     it('por transferencia espera la cuenta; con ella la muestra completa', async () => {
       await abrir(detalle({ status: 'POR_REEMBOLSAR', refund_method: 'TRANSFERENCIA' }))
       expect(screen.queryByRole('button', { name: 'Pedirle la cuenta al comprador' })).not.toBeInTheDocument()

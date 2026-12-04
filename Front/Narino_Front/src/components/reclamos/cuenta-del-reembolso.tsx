@@ -42,7 +42,8 @@ export function CuentaDelReembolso({ claim }: { claim: Claim }) {
     >
       <p className="font-medium text-text-primary sm:col-span-2">{TEXTOS_RECLAMO.cuentaDelReembolso}</p>
       <p className="text-[13px] text-text-secondary sm:col-span-2">
-        Solo la ve la administración, para hacerte la transferencia. Después guardamos únicamente los últimos 4 dígitos.
+        Solo la ve la administración, para hacerte la transferencia. Cuando te la hagamos, borramos los datos y guardamos
+        solo los últimos 4 dígitos.
       </p>
       <CamposDeCuenta
         register={register}

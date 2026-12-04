@@ -150,6 +150,12 @@ function TuVersion({ claim }: { claim: Claim }) {
       >
         <Textarea id={`${id}-texto`} rows={3} value={texto} maxLength={LARGO.descripcionReclamo} onChange={(e) => setTexto(e.target.value)} />
       </FormField>
+      {(claim.artist_photos ?? []).length > 0 && (
+        <div className="space-y-1">
+          <FotosDelReclamo fotos={claim.artist_photos} nombre="Tus fotos" />
+          <p className="text-[13px] text-text-secondary">Si adjuntas fotos nuevas, reemplazan a estas.</p>
+        </div>
+      )}
       <FormField id={`${id}-fotos`} label={`Fotos (opcional, hasta ${MAX_FOTOS})`} error={error.fotos}>
         <Input id={`${id}-fotos`} type="file" multiple accept={IMAGEN.accept} onChange={(e) => setFotos(Array.from(e.target.files ?? []))} />
       </FormField>

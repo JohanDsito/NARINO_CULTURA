@@ -88,6 +88,11 @@ describe('ReclamoDelComprador', () => {
       vi.mocked(sendRefundAccount).mockReturnValueOnce(new Promise<Shipment>((r) => { responder = r }))
       conCuenta()
       expect(screen.getByText(/Te devolvemos \$\s?112\.000 por transferencia: escribe la cuenta/)).toBeInTheDocument()
+      expect(
+        screen.getByText(
+          'Solo la ve la administración, para hacerte la transferencia. Cuando te la hagamos, borramos los datos y guardamos solo los últimos 4 dígitos.',
+        ),
+      ).toBeInTheDocument()
       fireEvent.click(screen.getByRole('button', { name: 'Guardar la cuenta' }))
       expect(await screen.findByText('Escribe el nombre del titular.')).toBeInTheDocument()
       llenar()
@@ -187,6 +192,25 @@ describe('TengoUnProblema', () => {
     expect(screen.getByText(/Si ya pasó su plazo de despacho, se cancela de una vez/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Pedir la cancelación' }))
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Enviamos tu solicitud de cancelación.'))
+  })
+
+  it('al cambiar a cancelar no revisa ni manda las fotos ni lo escrito, que ya no se ven', async () => {
+    vi.mocked(openClaim).mockResolvedValueOnce(makeShipment())
+    problema({
+      claim_reasons: [
+        { code: 'NO_LLEGO', label: 'No ha llegado' },
+        { code: 'CANCELAR', label: 'Quiero cancelar el pedido' },
+      ],
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Tengo un problema' }))
+    fireEvent.click(screen.getByLabelText('No ha llegado'))
+    fireEvent.change(screen.getByLabelText('Cuéntanos qué pasó'), { target: { value: 'Nada' } })
+    fireEvent.change(screen.getByLabelText('Fotos (opcional, hasta 5)'), { target: { files: [0, 1, 2, 3, 4, 5].map(png) } })
+    fireEvent.click(screen.getByLabelText('Quiero cancelar el pedido'))
+    fireEvent.click(screen.getByRole('button', { name: 'Pedir la cancelación' }))
+    await waitFor(() => expect(openClaim).toHaveBeenCalledTimes(1))
+    expect(openClaim).toHaveBeenCalledWith('s1', { reason: 'CANCELAR', description: '', photos: [] })
+    expect(screen.queryByText('Puedes adjuntar hasta 5 fotos.')).not.toBeInTheDocument()
   })
 
   it('si falla dice por qué y deja el formulario; «Cancelar» lo cierra', async () => {

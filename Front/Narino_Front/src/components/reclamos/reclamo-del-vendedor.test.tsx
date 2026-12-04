@@ -125,6 +125,10 @@ describe('ReclamoDelVendedor', () => {
       expect(screen.getByRole('link', { name: 'Tus fotos: foto 1' })).toBeInTheDocument()
       fireEvent.click(screen.getByRole('button', { name: 'Cambiar tu versión' }))
       expect(screen.getByLabelText('Tu versión')).toHaveValue('Va en camino')
+      // Al cambiarla ve las fotos que ya mandó y que las nuevas las reemplazan
+      const formulario = screen.getByRole('form', { name: 'Tu versión para la administración' })
+      expect(within(formulario).getByRole('link', { name: 'Tus fotos: foto 1' })).toBeInTheDocument()
+      expect(within(formulario).getByText('Si adjuntas fotos nuevas, reemplazan a estas.')).toBeInTheDocument()
       fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
       expect(screen.getByRole('button', { name: 'Cambiar tu versión' })).toBeInTheDocument()
     })
@@ -135,6 +139,7 @@ describe('ReclamoDelVendedor', () => {
       expect(screen.queryByRole('link')).not.toBeInTheDocument()
       // Un navegador que no da la lista de archivos cuenta como ninguna foto
       fireEvent.click(screen.getByRole('button', { name: 'Cambiar tu versión' }))
+      expect(screen.queryByText('Si adjuntas fotos nuevas, reemplazan a estas.')).not.toBeInTheDocument()
       fireEvent.change(screen.getByLabelText('Fotos (opcional, hasta 3)'), { target: { files: null } })
       fireEvent.click(screen.getByRole('button', { name: 'Enviar a la administración' }))
       expect(screen.getByText('Escribe tu versión o adjunta una foto.')).toBeInTheDocument()

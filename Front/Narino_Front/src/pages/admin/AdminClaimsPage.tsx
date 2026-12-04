@@ -272,7 +272,9 @@ function Detalle({ id }: { id: string }) {
         </p>
       )}
       {claim.status === 'ABIERTO' && <Resolver claim={claim} />}
-      {claim.status === 'POR_REEMBOLSAR' && <Reembolsar claim={claim} />}
+      {/* Con la llave del medio: al pedirle la cuenta al comprador el backend lo cambia a transferencia, y el formulario
+          vuelve a empezar con ese medio */}
+      {claim.status === 'POR_REEMBOLSAR' && <Reembolsar key={claim.refund_method} claim={claim} />}
     </div>
   )
 }
