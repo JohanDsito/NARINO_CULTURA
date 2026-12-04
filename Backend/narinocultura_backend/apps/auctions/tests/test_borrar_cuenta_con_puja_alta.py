@@ -2,6 +2,7 @@
 puerta: la propia cuenta, el admin de la API ni el de Django."""
 from datetime import timedelta
 from decimal import Decimal
+from unittest.mock import patch
 
 from django.contrib.admin.sites import AdminSite
 from django.contrib.messages import get_messages
@@ -43,6 +44,17 @@ class BorrarCuentaConPujaAltaTests(APITestCase):
     def test_la_propia_cuenta_no_se_elimina_mientras_va_ganando(self):
         self.client.force_authenticate(user=self.postor)
         r = self.client.delete("/api/v1/auth/delete-account/", {"password": PASSWORD}, format="json")
+        # V-0037 (H): va en la lista de lo pendiente, antes de intentar el borrado
+        self.assertEqual((r.status_code, r.data["code"]), (409, "pending_items"))
+        self.assertEqual(r.data["pending"], ["Vas ganando 1 subasta: espera a que cierre antes de eliminar tu cuenta."])
+        self.assertTrue(User.objects.filter(pk=self.postor.pk).exists())
+        self.subasta.refresh_from_db()
+        self.assertEqual(self.subasta.highest_bidder_id, self.postor.pk)
+
+    def test_si_pasa_a_ir_ganando_despues_de_la_revision_la_senal_la_frena(self):
+        self.client.force_authenticate(user=self.postor)
+        with patch("apps.users.views.pendientes", return_value=[]):
+            r = self.client.delete("/api/v1/auth/delete-account/", {"password": PASSWORD}, format="json")
         self.assertEqual(r.status_code, 409)
         self.assertEqual((r.data["detail"], r.data["code"]), (AVISO, "leading_bid"))
         self.assertTrue(User.objects.filter(pk=self.postor.pk).exists())

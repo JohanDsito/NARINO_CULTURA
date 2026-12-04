@@ -112,9 +112,10 @@ class DeleteWithLiveAuctionTests(APITestCase):
 
         r = self.client.delete(ACCOUNT_DELETE, {"password": PASSWORD}, format="json")
 
+        # V-0037: la propia cuenta responde con la lista de lo pendiente antes de llegar a la señal
         self.assertEqual(r.status_code, 409)
-        self.assertEqual(r.data["code"], "auction_in_progress")
-        self.assertIn(AVISO, r.data["detail"])
+        self.assertEqual(r.data["code"], "pending_items")
+        self.assertEqual(r.data["pending"], ["Tienes 1 subasta activa: espera a que termine antes de eliminar tu cuenta."])
         self.assertTrue(User.objects.filter(id=self.profile.user_id).exists())
         self.assert_auction_intact(auction, status=Auction.Status.ACTIVA)
 

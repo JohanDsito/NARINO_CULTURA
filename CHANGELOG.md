@@ -120,6 +120,18 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 - **Una app 1.14.x no puede hacer el checkout:** recibe «Elige cómo recibir tus obras antes de pagar. Si usas la app,
   actualízala.»
 - **Los pull requests a `feature/logistica` corren la CI** (backend, web, e2e y app), como los de `develop`.
+- **La cuenta no se elimina con algo por cerrar (V-0037).** Antes de borrar nada, la eliminación responde 409
+  (`code: pending_items`) con la lista de lo que falta, en frases para la persona, y la web y la app la muestran
+  completa:
+  - ventas por entregar;
+  - compras sin entregar;
+  - pagos en curso en Wompi, de una compra suya o de una obra suya;
+  - reclamos abiertos;
+  - subastas propias activas o que esperan el pago;
+  - subastas de otros que va ganando;
+  - subastas ganadas u ofertas por pagar.
+
+  La app ya no revisa por su cuenta las subastas activas: lo dice el backend, igual que en la web.
 
 ### Correcciones
 - **Si al ganador de una subasta le rechazan el pago, la orden con la que reintenta conserva la entrega que eligió** y
