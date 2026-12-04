@@ -184,3 +184,43 @@ sugerida queda como está (opcional, cualquier obra disponible) hasta tu respues
    los datos queda en la pestaña de la plataforma. Fuera del piloto sigue como hoy. La app sigue igual.
 
 Todo va en la 1.14.1, con pruebas al 100 % en los tres y capturas.
+
+## C: hecho (2026-12-04) — PR #548 a `develop`
+Todo lo de V-0036 y las tres decisiones de Valery van en el PR. El CI local está verde: backend al 100 %, web al
+100 %, app sin líneas ni ramas sin cubrir, y e2e. Cada commit compila solo.
+
+**Lo que se hizo:**
+- **Datos de cada tarea** en la franja de la web y de la app, antes de empezar y con la tarea en curso.
+  - El recuadro del pago lleva solo los datos del sandbox de Wompi y tu línea de «otros datos», tal cual.
+  - Al pagar, una línea dice qué pasa cuando vuelve.
+- **La consola** propone los datos de cada sesión, con valores por defecto, y avisa si la obra o la subasta dejan de
+  servir.
+- **Obras de prueba (opción A)** con todo lo que pidió Valery: sin `Payout`, sin «vendiste una obra», fuera de
+  recomendaciones, populares, «Recomendado para ti», favoritos y avisos a seguidores, fuera de métricas y
+  estadísticas. El bloqueo del back es el 400 pedido.
+- **T5:** «Compre la obra de los datos de abajo». La obra es obligatoria y sale con su título y «Ver la obra».
+- **Wompi en la web:** en el piloto se abre en otra pestaña. Fuera del piloto nada cambia, y la app sigue igual.
+- **README y protocolo** al día con la 1.14.1. El protocolo además quedó con las celdas de la tabla de tareas en el
+  tamaño correcto (algunas habían quedado sin formato).
+- **Capturas** en `docs/capturas/v0036/`: web en claro y oscuro, y app.
+
+**Tabla 38.** El criterio de la T5 («la orden queda pagada»), el rol, los RF y el tiempo máximo no cambian. Lo que
+cambia es lo que mide: la obra viene en los datos, así que la T5 mide el carrito y el pago, no la elección. Propongo
+una nota en la fila de la T5 o en el texto del método del Apéndice C, sin tocar el criterio. Tú decides si el
+documento la lleva.
+
+**Tres cosas que agregué y que debes saber:**
+1. **La subasta de la T6 también es de prueba.** No estaba en las decisiones, pero es lo mismo que con la obra: una
+   puja del participante en una subasta real sería una puja de verdad. La consola solo ofrece subastas de obras de
+   prueba, y el back bloquea en los dos sentidos, igual que la compra.
+2. **Un error de la web que afectaba la T5, también fuera del piloto.** Al volver de Wompi, la web caía en
+   `/payment/pending` sin la orden y se quedaba en «Pago en proceso» aunque el pago se aprobara. Nunca decía
+   «¡Pago confirmado!», así que la línea del recuadro habría sido falsa en la web. Ahora vuelve a
+   `/payment/return/<orden>` y consulta la orden como la app. El e2e de compra lo cubre.
+3. **Una obra de prueba por sesión simultánea.** Crear una sesión con una obra la vuelve a poner a la venta y cancela
+   la compra pendiente de otra sesión que la esté usando. Está en el README.
+
+**Falta, y es tuyo o de Valery:**
+- Fusionar el PR.
+- La 1.14.1 la publico yo cuando esté en `develop`: release, etiqueta, APK y back-merge.
+- El ensayo de Valery con el checkout real, creando las sesiones en la consola de producción.

@@ -137,6 +137,12 @@ abre o fusiona un PR. Las decisiones, `main` y el material que no está en el re
 Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
 
 ### Registro de C
+- 2026-12-04, **V-0036 lista para fusionar: PR #548** (`feature/piloto-datos-por-tarea`, rebasada sobre `develop` con
+  el back-merge #547 ya fusionado).
+  - Datos de cada tarea en la franja (web y app), consola con datos por sesión, obras y subasta de prueba, Wompi en
+    otra pestaña en el piloto y la vuelta de Wompi en la web que ahora confirma el pago.
+  - CI local verde (back 1621 al 100 %, web 1336 al 100 %, app 2675 sin ceros, e2e 15). Cada commit compila solo.
+  - Después de fusionar: release **1.14.1** (etiqueta, APK, back-merge) y el ensayo de Valery.
 - 2026-12-04, **1.14.0 en producción (V-0035).**
   - V fusionó #546 en `main` (`d6c4df77`).
   - Etiqueta `v1.14.0` y Release con el APK (código 25).
