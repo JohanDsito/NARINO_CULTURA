@@ -32,6 +32,7 @@ from apps.users.token_serializers import ActiveUserTokenRefreshSerializer, Custo
 from services import aceptacion_legal
 from services.email_service import EmailService
 from services.notification_service import NotificationService
+from services.payout_service import PayoutService
 from services.pendientes_de_la_cuenta import pendientes
 from utils.exceptions import AuctionInProgressError, PaymentInProgressError
 from utils.list_cache import invalidate_list_cache
@@ -270,7 +271,7 @@ class LegalInfoAPIView(APIView):
         return Response({
             "terms_version": settings.TERMS_VERSION,
             "privacy_policy_version": settings.PRIVACY_POLICY_VERSION,
-            "commission_percent": f"{settings.PLATFORM_COMMISSION_PERCENT.normalize():f}",
+            "commission_percent": f"{PayoutService.porcentaje_de_comision().normalize():f}",
         })
 
 

@@ -5,11 +5,13 @@ política» (POST /users/me/legal/)."""
 import uuid
 from datetime import timedelta
 from decimal import Decimal
+from unittest.mock import patch
 
 from django.conf import settings
 from django.test import TestCase, override_settings
 from django.utils import timezone
 from rest_framework.test import APITestCase
+from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.artworks.models import Artwork
 from apps.auctions.models import Auction
@@ -21,10 +23,15 @@ from apps.users.serializers import ACEPTAR_PRIVACIDAD, ACEPTAR_TERMINOS
 from services import aceptacion_legal
 from services.auction_service import AuctionService
 from services.marketplace_service import MarketplaceService
+from services.payout_service import PayoutService
 from tests.envios import entrega, envios, listo_para_vender
 from tests.factories import ArtistProfileFactory, ArtworkFactory, UserFactory
 
-POR_ACEPTAR = "Actualizamos los Términos y condiciones y la Política de privacidad. Acéptalos para continuar."
+POR_ACEPTAR = (
+    "Actualizamos los Términos y condiciones y la Política de privacidad. Acéptalos para continuar: si no ves cómo, "
+    "entra en la web o actualiza la app."
+)
+CLAVE = "Clave-de-prueba-123"
 REGISTRO = "/api/v1/auth/register/"
 YO = "/api/v1/users/me/"
 ACEPTAR = "/api/v1/users/me/legal/"
@@ -169,6 +176,11 @@ class InformacionLegalTests(APITestCase):
             with override_settings(PLATFORM_COMMISSION_PERCENT=valor):
                 self.assertEqual(self.client.get(LEGAL).data["commission_percent"], texto, valor)
 
+    def test_la_comision_es_la_misma_que_usa_el_cobro_al_artista(self):
+        with patch.object(PayoutService, "porcentaje_de_comision", return_value=Decimal("7.50")):
+            self.assertEqual(self.client.get(LEGAL).data["commission_percent"], "7.5")
+            self.assertEqual(PayoutService.porcentaje_de_comision(), Decimal("7.50"))
+
     def test_un_token_vencido_no_la_tapa(self):
         self.client.credentials(HTTP_AUTHORIZATION="Bearer vencido")
         self.assertEqual(self.client.get(LEGAL).status_code, 200)
@@ -312,3 +324,41 @@ class ExigenciaEnElEnvioTests(EnvioPagadoBase):
         self.assertEqual(r.status_code, 200, r.data)
         self.envio.refresh_from_db()
         self.assertEqual(self.envio.status, Shipment.Status.ENTREGADO)
+
+
+class LoQueNuncaSeFrenaTests(APITestCase):
+    """Con los Términos por aceptar, la cuenta sigue siendo suya: la ve, la cambia, sale, la elimina y acepta. Lo que
+    se frena es comprar, pujar y vender (y «Recibí mi obra» tampoco se frena: ver ExigenciaEnElEnvioTests)."""
+
+    def setUp(self):
+        self.user = sin_aceptar(UserFactory(password=CLAVE))
+        self.client.force_authenticate(self.user)
+
+    def test_ve_su_cuenta(self):
+        r = self.client.get(YO)
+        self.assertEqual((r.status_code, r.data["legal_pending"]), (200, True))
+
+    def test_cambia_su_perfil(self):
+        r = self.client.patch(YO, {"first_name": "Rosa"}, format="json")
+        self.assertEqual(r.status_code, 200, r.data)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.first_name, "Rosa")
+
+    def test_cambia_su_contrasena(self):
+        r = self.client.patch(f"{YO}password/", {"current_password": CLAVE, "new_password": "frase larga de prueba"},
+                              format="json")
+        self.assertEqual(r.status_code, 200, r.data)
+
+    def test_cierra_la_sesion(self):
+        r = self.client.post("/api/v1/auth/logout/", {"refresh": str(RefreshToken.for_user(self.user))},
+                             format="json")
+        self.assertEqual(r.status_code, 200, r.data)
+
+    def test_elimina_su_cuenta(self):
+        r = self.client.delete("/api/v1/auth/delete-account/", {"password": CLAVE}, format="json")
+        self.assertEqual(r.status_code, 204)
+        self.assertFalse(User.objects.filter(pk=self.user.pk).exists())
+
+    def test_acepta(self):
+        r = self.client.post(ACEPTAR, {"accept_privacy_policy": True, "accept_terms": True}, format="json")
+        self.assertEqual((r.status_code, r.data["legal_pending"]), (200, False))

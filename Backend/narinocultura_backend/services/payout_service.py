@@ -21,11 +21,17 @@ CENTS = Decimal("0.01")
 
 class PayoutService:
     @staticmethod
+    def porcentaje_de_comision() -> Decimal:
+        """La comisión de la plataforma que se le cobra hoy a cada venta. Es la misma que publica `/legal/` (V-0037,
+        G): la página de los Términos la lee de aquí, no de una copia."""
+        return Decimal(settings.PLATFORM_COMMISSION_PERCENT)
+
+    @staticmethod
     def create_for_paid_order(order) -> list[Payout]:
         """Una liquidación RETENIDA por artista con lo que vendió en la orden: el valor bruto, la comisión de la
         plataforma (`PLATFORM_COMMISSION_PERCENT`), el envío y el neto que se le transfiere cuando se libere. Si ya
         existe (un webhook repetido), se devuelve la que hay sin tocarla."""
-        percent = Decimal(settings.PLATFORM_COMMISSION_PERCENT)
+        percent = PayoutService.porcentaje_de_comision()
         by_artist = {}
         # Un renglón sin vendedor (su cuenta ya se eliminó) no tiene a quién liquidar
         for item in order.items.exclude(seller=None).select_related("seller").order_by("artist_name"):

@@ -11,8 +11,11 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.exceptions import APIException
 
+# Lo leen las apps anteriores a G, que no conocen el código y muestran el texto tal cual: tiene que decir qué hacer. La
+# web y la app nuevas no lo muestran: abren su pantalla para aceptar.
 POR_ACEPTAR = (
-    "Actualizamos los Términos y condiciones y la Política de privacidad. Acéptalos para continuar."
+    "Actualizamos los Términos y condiciones y la Política de privacidad. Acéptalos para continuar: si no ves cómo, "
+    "entra en la web o actualiza la app."
 )
 
 
