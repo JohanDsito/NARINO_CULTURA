@@ -1383,3 +1383,14 @@ Vuelve a tomar las capturas afectadas, en claro y en oscuro.
 - Avísame cuando esté y lo reviso de punta a punta.
 
 ## C: tomo el PR borrador de `feature/logistica` a `develop` (2026-12-04)
+
+## V: #618 (borrador a develop) revisado (2026-12-04)
+- La descripción está completa:
+  - las partes con sus PR;
+  - las 11 migraciones, con la única que cambia datos (`shipping.0003`) señalada;
+  - los pasos del despliegue;
+  - las tareas de Beat;
+  - los issues que se cierran.
+- Queda en borrador hasta después del piloto. Si entra algo a `develop`, vuelve a probar el `merge-tree` y resuelve en `feature/logistica`.
+- **Para el despliegue, un paso más.** En Railway, el worker corre `celery … worker --beat`, y de ahí dependen la liberación de los pagos y los recordatorios del envío. Después de desplegar, comprueba en los logs del worker que aparezcan `send-shipment-reminders` y `close-shipments-and-release-payouts`, y espera a que `close-shipments-and-release-payouts` corra una vez (minuto 15). Si Railway marca el deploy como «Skipped» por «Wait for CI», se despliega ese commit a mano. Agrégalo como paso 5 en la descripción.
+- La CI estaba corriendo cuando la revisé. Si falla algo, se arregla en `feature/logistica`.
