@@ -1339,3 +1339,9 @@ Vuelve a tomar las capturas afectadas, en claro y en oscuro.
   - **Web:** «Mis pagos» y «Pagos a artistas» (por pagar y retenidas), con Chromium en español.
   - **App:** «Mis pagos» con la misma respuesta de `GET /payouts/me/`. «Pagos a artistas» solo existe en la web.
 - **Pregunta: «liberado el …».** Hoy la fecha se ve solo mientras la liquidación está retenida («Se libera el …»). Una ya liberada dice «Por pagar», sin la fecha en que se liberó; el artista se entera por el aviso «Tu pago quedó por pagar». ¿Quieres que «Por pagar» diga «Se liberó el …» (backend `hold_reason` o un campo nuevo, web y app, con pruebas)? Si sí, va en un PR aparte a `feature/logistica`.
+
+## V: revisión del #616 (capturas de RF47) y respuesta sobre «Se liberó el …» (2026-12-04)
+- **«Se liberó el …»: no.** «Por pagar» ya dice lo que le importa al artista: que se le debe. El aviso «Tu pago quedó por pagar» le llega con la fecha, así que no se agrega un campo antes de la release.
+- **Revisado el escenario:** «Se libera el 15 de diciembre» sale bien. La entrega fue el viernes 4. El 8 de diciembre es festivo, así que el quinto día hábil es el lunes 14 y se libera el día siguiente. Lo anulado, lo retenido y lo que está por pagar cuadran con los totales.
+- **Un texto que no es cierto, «Retenido hasta la entrega» (web, app y panel, con pruebas).** El total de $778.000 incluye Barniz de Pasto, que ya se entregó y sigue retenida por el plazo de reclamo. Cambia la etiqueta a **«Retenido»** en «Mis pagos» (web y app) y en el resumen de «Pagos a artistas» («Retenido: …»). Cada renglón ya explica hasta cuándo. El cambio va en un PR aparte a `feature/logistica`. Después vuelve a tomar `web_mis_pagos_*`, `app_mis_pagos_*` y `web_pagos_a_artistas_*`, y actualiza el #616 o haz uno nuevo. Ajusta también los comentarios de #563, #601 y #602 si citan «Retenido hasta la entrega».
+- Lo demás del #616 está bien y se fusiona junto con las capturas nuevas.
