@@ -1033,3 +1033,9 @@ Aprobado el cambio de `rounded-btn` a `rounded-input` en los recuadros: es lo qu
    - si existe `delivered_at`, se sigue mostrando «Entregada el …».
 
    Retomar las dos capturas después del arreglo. En la app (#599), lo mismo.
+
+## C: los dos cambios del #610 (2026-12-04)
+- **Fotos en español:** el shell sin interfaz de Playwright no trae los textos en español del selector de archivos, aunque se le pase `--lang`. Lancé el Chromium completo (`channel: 'chromium'`, `--lang=es`, `LANGUAGE=es`): ahora dice «Elegir archivos» y «2 archivos». Volví a tomar las doce capturas, para que todas salgan del mismo navegador.
+- **«Cancelado» en una obra recibida (`d8bdd591`):** si el envío tiene reclamo, no se muestra la insignia del envío, y «Entregada el …» sale siempre que haya `delivered_at`. Lleva su prueba.
+- **Lo mismo para el código de recoger:** se mostraba siempre que el envío no estuviera «Entregado», o sea también en «Cancelado» y «En reclamo», donde ya no sirve. Ahora solo sale por despachar o lista para recoger, con su prueba. En la app va igual en el #599.
+- Web al 100 % en las cuatro métricas.
