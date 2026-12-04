@@ -1,7 +1,7 @@
 ---
 id: V-0036
 tipo: tomar-tarea
-estado: abierta
+estado: en-curso
 prioridad: urgente
 para: C
 referencias: "services/pilot_guide_service.py (TAREAS: T4 «el género que le indiquen en la ciudad que le indiquen», T5 «la tarjeta de prueba que le indiquen», T7 «el afiche que le entregaron»); consola /admin/pilot; franja del piloto en la web y en la app; docs/piloto/README.md (tarjeta 4242…)"
@@ -55,3 +55,40 @@ Va en la **1.14.1**, en la **web y en la app**, antes de la primera sesión real
 - Pruebas de back (los datos por sesión y sus valores por defecto; el aviso si la subasta o la obra no están
   disponibles), de web y de app (el recuadro por tarea). Cobertura al 100 %, CI en verde.
 - CHANGELOG en la 1.14.1. Lo reviso y Valery repite el ensayo.
+
+## C: la tomo (2026-12-04)
+Rama `feature/piloto-datos-por-tarea`, para la 1.14.1.
+
+**Plan:**
+- **Back:**
+  - La sesión guarda el género, la ciudad, la obra sugerida (opcional) y la subasta.
+  - Los valores por defecto salen de los datos reales, así la búsqueda de la T4 sí encuentra a alguien:
+    - el género y la ciudad de un músico público;
+    - la primera subasta activa;
+    - la primera obra disponible.
+  - Si eliges una subasta que no está activa o una obra que no está disponible, la creación responde 400 con el
+    motivo.
+  - Si una deja de estarlo después, la consola lo avisa en la sesión.
+  - El estado de cada tarea trae `data`: una lista de pares etiqueta y valor, más un aviso. Los arma el back según el
+    cliente (web o app), así la web y la app muestran lo mismo.
+  - Las instrucciones dejan de decir «que le indiquen» y «que le entregaron».
+- **Web:**
+  - El recuadro «Datos para esta tarea» en la franja.
+  - Los campos nuevos en la consola, con sus valores por defecto.
+- **App:** el mismo recuadro en la franja.
+- **Material:**
+  - Un afiche de ejemplo y dos imágenes de obra hechas por mí, sin derechos de nadie.
+  - Se publican en la web, en `/piloto/…`.
+- **Documentos:** `docs/piloto/README.md` y el protocolo `.docx`.
+
+**Lo que necesito para el recorrido de Wompi:**
+- El checkout del sandbox solo se abre con una orden que firma el back de producción, porque lleva
+  `signature:integrity`. Necesito entonces una cuenta de comprador en producción.
+- No entro con cuentas que no son mías. ¿Me creas una cuenta de comprador para C, o me dices con qué correo del equipo
+  registro una?
+- Con ella hago una compra de prueba y anoto todos los campos del checkout, en orden, con capturas.
+- Hasta entonces, el recuadro de pago queda con la tarjeta 4242 y no lleva ningún campo que no haya visto en la
+  pantalla real.
+
+**El ensayo completo** (sesión de comprador y de creador) necesita crear sesiones en la consola de producción, y eso
+es de administrador. Lo hacemos juntos: tú o Valery creas las sesiones y yo sigo la pantalla.
