@@ -7,6 +7,7 @@ from django.db.models import Q
 
 from apps.artists.models import ArtistProfile
 from apps.marketplace.models import Order
+from utils.media import UPLOAD_PATH_MAX_LENGTH, UniqueUploadPath
 from utils.models import TimeStampedUUIDModel
 
 
@@ -83,6 +84,14 @@ class Address(TimeStampedUUIDModel):
         return f"{self.recipient_name} · {self.municipality}"
 
 
+class ConfirmedBy(models.TextChoices):
+    """Quién dio la entrega por hecha."""
+
+    COMPRADOR = "COMPRADOR", "El comprador"
+    ARTISTA = "ARTISTA", "El artista, con el código de entrega"
+    AUTOMATICA = "AUTOMATICA", "La plataforma, sin respuesta del comprador"
+
+
 class Shipment(TimeStampedUUIDModel):
     """El envío de lo que un artista vendió en una orden. El estado de pago es el de la orden; este es el de la
     entrega, y no se mezclan. La dirección o el punto de entrega se copian al crearlo y no cambian después."""
@@ -133,9 +142,19 @@ class Shipment(TimeStampedUUIDModel):
     carrier = models.CharField(max_length=20, choices=Carrier.choices, blank=True)
     tracking_number = models.CharField(max_length=80, blank=True)
     tracking_url = models.URLField(blank=True)
+    # Foto opcional del comprobante de la transportadora
+    proof_image = models.FileField(
+        upload_to=UniqueUploadPath("shipments/proofs"), max_length=UPLOAD_PATH_MAX_LENGTH, null=True, blank=True
+    )
     shipped_at = models.DateTimeField(null=True, blank=True)
     ready_at = models.DateTimeField(null=True, blank=True)
     delivered_at = models.DateTimeField(null=True, blank=True)
+    delivery_confirmed_by = models.CharField(max_length=12, choices=ConfirmedBy.choices, blank=True)
+    # Cada aviso automático se manda una sola vez (Celery Beat)
+    dispatch_reminder_sent_at = models.DateTimeField(null=True, blank=True)
+    dispatch_due_reminder_sent_at = models.DateTimeField(null=True, blank=True)
+    late_notified_at = models.DateTimeField(null=True, blank=True)
+    confirm_reminder_sent_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["created_at"]

@@ -15,6 +15,7 @@ from django.db import transaction
 from django.utils import formats, timezone
 
 from services.notification_emails import auction_not_paid_text, parse_date_value, payment_rule
+from services.notification_envios import TIPOS as TIPOS_DE_ENVIO
 from utils.money import format_price
 
 logger = logging.getLogger("services.notifications")
@@ -417,6 +418,20 @@ def _payout_paid(payload):
     return [InboxItem(payout.artist_id, "Te pagamos una venta", body, {"url": "/dashboard/payouts"})]
 
 
+def _envio(tipo):
+    """V-0037: los avisos de la entrega salen de `notification_envios`, que comparte los textos con el correo."""
+
+    def construir(payload):
+        from services.notification_envios import avisos
+
+        return [
+            InboxItem(a.user_id, a.title, a.body, {"url": a.url, "order_id": payload.get("order_id", "")})
+            for a in avisos(tipo, payload)
+        ]
+
+    return construir
+
+
 BUILDERS = {
     "ARTWORK_APPROVED": _artwork_approved,
     "ARTWORK_REJECTED": _artwork_rejected,
@@ -440,6 +455,7 @@ BUILDERS = {
     "EVENT_PUBLISHED": _event_published,
     "PROFILE_REMINDER": _profile_reminder,
     "PAYOUT_PAID": _payout_paid,
+    **{tipo: _envio(tipo) for tipo in TIPOS_DE_ENVIO},
 }
 
 # Tipos que llegan a la bandeja sin un builder: los crea una migración, una sola vez. Las bandejas de la web y de la

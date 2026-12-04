@@ -12,6 +12,7 @@ from decimal import Decimal
 from functools import cache
 
 import holidays
+from django.conf import settings
 from django.utils import timezone
 
 from apps.shipping import divipola
@@ -51,6 +52,17 @@ def sumar_dias_habiles(inicio: date, dias: int) -> date:
         if es_habil(dia):
             dias -= 1
     return dia
+
+
+def venta_cerrada(envio: Shipment) -> bool:
+    """La venta ya no necesita los datos de quien recibe: el envío se canceló, o se entregó y pasó el plazo del
+    retracto (el mismo en que se libera el pago). Un envío con reclamo no está ENTREGADO."""
+    if envio.status == Shipment.Status.CANCELADO:
+        return True
+    if envio.status != Shipment.Status.ENTREGADO or envio.delivered_at is None:
+        return False
+    cierre = sumar_dias_habiles(timezone.localdate(envio.delivered_at), settings.PAYOUT_HOLD_BUSINESS_DAYS)
+    return cierre <= timezone.localdate()
 
 
 def zona(origen: str, destino: str) -> str:

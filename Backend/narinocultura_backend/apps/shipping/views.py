@@ -5,12 +5,21 @@ from rest_framework import generics
 from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle, UserRateThrottle
 from rest_framework.views import APIView
 
 from apps.artists.models import ArtistProfile
 from apps.shipping import divipola
 from apps.shipping.models import Address, ShippingSettings
-from apps.shipping.serializers import AddressSerializer, ShippingSettingsSerializer
+from apps.shipping.serializers import (
+    AddressSerializer,
+    DeliveryCodeSerializer,
+    MarkShippedSerializer,
+    SellerShipmentSerializer,
+    ShipmentSerializer,
+    ShippingSettingsSerializer,
+)
+from services import shipment_service
 from utils.permissions import IsArtist, NotAdmin
 
 
@@ -118,3 +127,62 @@ class AddressDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
         if siguiente is not None:
             siguiente.is_default = True
             siguiente.save(update_fields=["is_default", "updated_at"])
+
+
+class _ShipmentActionAPIView(APIView):
+    """Un paso del envío: el servicio decide si se puede; un estado que no lo permite responde 400 con el motivo."""
+
+    def _responder(self, accion, serializer_class, **kwargs):
+        try:
+            envio = accion(**kwargs)
+        except shipment_service.ShipmentStateError as e:
+            return Response({"detail": str(e)}, status=400)
+        return Response(serializer_class(envio).data)
+
+
+class MarkShippedAPIView(_ShipmentActionAPIView):
+    """POST /shipping/shipments/{id}/ship/: el artista lo despacha con la transportadora y la guía."""
+
+    permission_classes = [IsArtist]
+
+    def post(self, request, pk):
+        serializer = MarkShippedSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return self._responder(
+            shipment_service.marcar_enviado, SellerShipmentSerializer, shipment_id=pk, user=request.user,
+            **serializer.validated_data,
+        )
+
+
+class MarkReadyAPIView(_ShipmentActionAPIView):
+    """POST /shipping/shipments/{id}/ready/: el artista lo deja listo para recoger; el comprador recibe el aviso."""
+
+    permission_classes = [IsArtist]
+
+    def post(self, request, pk):
+        return self._responder(shipment_service.marcar_listo, SellerShipmentSerializer, shipment_id=pk, user=request.user)
+
+
+class ConfirmWithCodeAPIView(_ShipmentActionAPIView):
+    """POST /shipping/shipments/{id}/deliver/: el artista entrega en persona con el código del comprador."""
+
+    permission_classes = [IsArtist]
+    throttle_classes = [ScopedRateThrottle, UserRateThrottle]
+    throttle_scope = "delivery_code"
+
+    def post(self, request, pk):
+        serializer = DeliveryCodeSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return self._responder(
+            shipment_service.confirmar_con_codigo, SellerShipmentSerializer, shipment_id=pk, user=request.user,
+            code=serializer.validated_data["code"],
+        )
+
+
+class ConfirmReceivedAPIView(_ShipmentActionAPIView):
+    """POST /shipping/shipments/{id}/received/: «Recibí mi obra»."""
+
+    permission_classes = [NotAdmin]
+
+    def post(self, request, pk):
+        return self._responder(shipment_service.confirmar_recibido, ShipmentSerializer, shipment_id=pk, user=request.user)

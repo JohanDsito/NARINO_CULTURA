@@ -35,8 +35,27 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
     distinto: por reembolsar», la orden sigue por pagar y la administración y el comprador reciben el aviso. Antes solo
     quedaba en el registro del servidor.
   - **La obra guarda alto, ancho, profundidad, peso y si es frágil.** Son opcionales y `dimensions` se arma con ellos.
+- **El envío después del pago (V-0037, RF45),** en el backend (`/shipping/shipments/{id}/…`):
+  - el artista lo **despacha** con la transportadora y el número de guía (`ship/`), con el enlace de rastreo y la foto
+    del comprobante opcionales; o lo deja **listo para recoger** (`ready/`) y entrega escribiendo el código del
+    comprador (`deliver/`, con un máximo de 10 intentos por minuto);
+  - el comprador confirma **«Recibí mi obra»** (`received/`);
+  - solo se dan los pasos válidos, solo quien puede darlos y solo con la orden pagada;
+  - **avisos** en la bandeja, con push, y por correo en cada paso, a quien corresponde;
+  - **Celery Beat:** recuerda el plazo de despacho al artista un día hábil antes y el mismo día; a los 2 días hábiles
+    de atraso avisa al comprador y a la administración; recuerda confirmar al comprador al día 5 de enviado y da la
+    entrega por hecha al día 7.
+  - Cerrada la venta (entregada y pasado el plazo del retracto, o cancelada), el artista deja de ver el teléfono y la
+    dirección de quien recibió; le quedan el nombre y el municipio (Ley 1581).
+- **El pago al artista se libera con la entrega (V-0037, RF47).** La liquidación nace **retenida**. Cuando la obra se
+  entrega, se fija su fecha de liberación (`release_at`): 5 días hábiles después, con los festivos de Colombia. Si
+  para entonces no hay reclamo, queda **«Por pagar»** y el artista recibe el aviso. El envío que pagó el comprador se
+  suma completo al neto del artista, sin comisión (`shipping_amount`).
 
 ### Cambia
+- **«Pagos a artistas» no deja pagar una liquidación retenida.** «Mis pagos» dice por qué está retenida y cuándo se
+  libera (`hold_reason`), y los totales traen lo retenido (`held_total`). El estado `PENDIENTE` se llama ahora «Por
+  pagar»; las liquidaciones de antes siguen como estaban.
 - **No se paga una orden sin su entrega:** «Elige cómo recibir tu obra antes de pagar.»
 - **«Mis direcciones» guarda hasta 10.**
 - **Una app 1.14.x no puede hacer el checkout:** recibe «Elige cómo recibir tus obras antes de pagar. Si usas la app,

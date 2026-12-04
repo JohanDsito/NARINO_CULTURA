@@ -12,6 +12,7 @@ from django.utils import formats, timezone
 from django.utils.dateparse import parse_date, parse_datetime
 
 from services.email_service import first_name
+from services.notification_envios import TIPOS as TIPOS_DE_ENVIO
 from utils.money import format_price
 
 
@@ -299,6 +300,36 @@ def _payout_paid(payload, log):
     )
 
 
+_BOTON_ENVIO = {"/orders": "Ver mi pedido", "/dashboard/sales": "Ver mis ventas", "/dashboard/payouts": "Ver mis pagos"}
+
+
+def _envio(tipo):
+    """V-0037: el correo de un paso de la entrega va a la persona principal (el primer aviso de la lista)."""
+
+    def construir(payload, log):
+        from services.notification_envios import avisos
+
+        lista = avisos(tipo, payload)
+        if not lista:
+            return None
+        aviso = lista[0]
+        return NotificationEmail(
+            to=aviso.email,
+            subject=f"{aviso.title} — Nariño Cultura",
+            template="emails/notifications/shipment_update.html",
+            context={
+                "name": first_name(aviso.name),
+                "title": aviso.title,
+                "body": aviso.body,
+                "details": aviso.details,
+                "url": _frontend(aviso.url),
+                "label": _BOTON_ENVIO[aviso.url],
+            },
+        )
+
+    return construir
+
+
 BUILDERS = {
     "AUCTION_OPENED": _auction_opened,
     "AUCTION_REJECTED": _auction_rejected,
@@ -315,6 +346,7 @@ BUILDERS = {
     "PROFILE_REMINDER": _profile_reminder,
     "ARTWORK_SOLD": _artwork_sold,
     "PAYOUT_PAID": _payout_paid,
+    **{tipo: _envio(tipo) for tipo in TIPOS_DE_ENVIO},
 }
 
 
