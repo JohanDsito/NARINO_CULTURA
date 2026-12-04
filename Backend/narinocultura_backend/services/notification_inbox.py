@@ -15,7 +15,6 @@ from django.db import transaction
 from django.utils import formats, timezone
 
 from services.notification_emails import auction_not_paid_text, parse_date_value, payment_rule
-from services.notification_envios import TIPOS as TIPOS_DE_ENVIO
 from utils.money import format_price
 
 logger = logging.getLogger("services.notifications")
@@ -455,7 +454,14 @@ BUILDERS = {
     "EVENT_PUBLISHED": _event_published,
     "PROFILE_REMINDER": _profile_reminder,
     "PAYOUT_PAID": _payout_paid,
-    **{tipo: _envio(tipo) for tipo in TIPOS_DE_ENVIO},
+    # V-0037: uno por línea, como los demás: la web y la app leen esta lista para conocer cada tipo
+    "SHIPMENT_SHIPPED": _envio("SHIPMENT_SHIPPED"),
+    "SHIPMENT_READY": _envio("SHIPMENT_READY"),
+    "SHIPMENT_DELIVERED": _envio("SHIPMENT_DELIVERED"),
+    "SHIPMENT_DISPATCH_REMINDER": _envio("SHIPMENT_DISPATCH_REMINDER"),
+    "SHIPMENT_LATE": _envio("SHIPMENT_LATE"),
+    "SHIPMENT_CONFIRM_REMINDER": _envio("SHIPMENT_CONFIRM_REMINDER"),
+    "PAYOUT_RELEASED": _envio("PAYOUT_RELEASED"),
 }
 
 # Tipos que llegan a la bandeja sin un builder: los crea una migración, una sola vez. Las bandejas de la web y de la
