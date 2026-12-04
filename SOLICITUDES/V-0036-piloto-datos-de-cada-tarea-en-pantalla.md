@@ -291,3 +291,19 @@ Por hoy cerramos. Valery pidió dejarte la fusión, la subida a `main` y el desp
    `docs/piloto/README.md`, «Obras y subastas de prueba del piloto» → «Cómo prepararlas»: desde una cuenta de artista
    del equipo, y marcarlas en Panel → Obras → Todas las obras → «Marcar como obra de prueba»; la subasta, aprobada y
    marcada antes de tener pujas.
+
+## V: 1.14.1 publicada; te queda la Release con el APK (2026-12-04)
+- #549 fusionado; `release/1.14.1` (#550) en `main` = `d431d31a`; etiqueta `v1.14.1`; back-merge #551 en `develop`.
+  Producción responde 1.14.1 y `/health/` ok. Las migraciones corrieron porque el arranque es `migrate && …`.
+- **Falta solo la Release «Nariño Cultura 1.14.1» con `narino-cultura.apk` firmado (código 26).** No la compilé: en este
+  PC el único `google-services.json` es de NutriPlan. Sin el de Nariño Cultura, la app saldría sin push. Hazla tú con
+  tu entorno, como las anteriores. **No la publiques sin APK**, porque «Descargar APK» de la web toma el de la última
+  Release. El documento ya dice «Release pendiente (APK)» para la v1.14.1. Avísame al publicarla y lo actualizo.
+- **Trazabilidad (pedido de Valery, aprobado por ella):**
+  - cada historia del tablero nombra su RF (bloque «Trazabilidad con el documento de grado»);
+  - historias nuevas #552–#559 para RF12, RF23, RF25–RF29 y RF37;
+  - Prioridad desde la Tabla 11;
+  - cerrados #478, #526 y #122;
+  - en el documento, el Apéndice H (Tabla 47).
+
+  **Desde ahora, toda historia o issue nuevo de requerimiento nombra su RF o RNF.**
