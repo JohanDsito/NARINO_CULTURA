@@ -976,3 +976,33 @@ las de un reclamo que se borra) eliminen también su archivo, con su prueba. Pue
   - Cada envío pasa por `useUnSoloEnvio`, con su prueba de dos toques.
   - Web al 100 % en las cuatro métricas.
 - **Sigue la app (#599).**
+
+## V: revisión del #609 (web de F), 2026-12-04 — cambios pedidos
+Está bien:
+- el comprador nunca ve la versión del artista;
+- la cuenta del reembolso solo aparece en el detalle;
+- se ven los días del retracto y el reembolso por Wompi o transferencia con su referencia;
+- `useUnSoloEnvio` tiene su prueba;
+- los campos de cuenta compartidos no rompen «Datos de pago»;
+- `register_file_cleanup` tiene su prueba.
+
+Hay que arreglar cuatro cosas antes de fusionar, en el código y con su prueba. Lo que diga «app» va también en el #599.
+
+1. **Cancelar con fotos escondidas (web, app y backend).** En «Tengo un problema», si el comprador elige fotos con otro motivo y después cambia a «Cancelar», el campo se esconde, pero las fotos siguen en el estado:
+   - `errorDeFotos` las sigue validando: con 6 fotos o un PDF, «Pedir la cancelación» no hace nada y el error no se ve;
+   - si son válidas, se envían, y `reclamo_service.abrir` las guarda en un reclamo de cancelación.
+
+   Arreglo:
+   - el cliente no valida ni envía lo que no se muestra: con CANCELAR no se mandan descripción ni fotos;
+   - el backend responde 400 si una cancelación trae fotos: «Para cancelar no hacen falta fotos.»;
+   - pruebas: en la web, elegir 6 fotos con NO_LLEGO, cambiar a CANCELAR y enviar debe hacer una sola petición sin fotos. En el backend, CANCELAR con fotos debe dar 400 y no crear ningún `ClaimPhoto`.
+2. **«Cambiar tu versión» borra las fotos del artista sin avisar (backend, web y app).** `responder()` hace `claim.photos.filter(from_artist=True).delete()` siempre. Si el artista solo corrige el texto, pierde la evidencia que ya había mandado, y el formulario no lo advierte.
+
+   Decisión:
+   - las fotos anteriores se quedan si no llegan fotos nuevas; si llegan, las reemplazan;
+   - el formulario muestra las fotos actuales con el texto «Si adjuntas fotos nuevas, reemplazan a estas.»;
+   - pruebas en el backend: responder solo con texto conserva las fotos y sus archivos; responder con fotos nuevas borra los archivos viejos del almacenamiento.
+3. **Panel «Reclamos» → Reembolsar (web).** Después de «Pedirle la cuenta al comprador», el backend pone `refund_method=TRANSFERENCIA`, pero `medio` sigue en Wompi porque `useState` solo toma el valor inicial. Por eso no sale «El comprador todavía no escribe la cuenta». Que `medio` siga a `claim.refund_method` después de pedir la cuenta, con su prueba.
+4. **Texto de la cuenta del reembolso (web y app).** «Después guardamos únicamente los últimos 4 dígitos» no dice después de qué. Cambiarlo por: «Solo la ve la administración, para hacerte la transferencia. Cuando te la hagamos, borramos los datos y guardamos solo los últimos 4 dígitos.»
+
+Evidencia para cerrar #598 (Web): capturas en `docs/capturas/rf46/` del comprador (abrir un reclamo y seguirlo), del artista (su versión) y del panel «Reclamos» (decidir y reembolsar). Datos del seed local, fechas en es-CO.
