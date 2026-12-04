@@ -2,12 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:narino_cultura/core/network/api_client.dart';
-import 'package:narino_cultura/features/auctions/data/auctions_repository.dart';
-import 'package:narino_cultura/features/auctions/presentation/providers/auctions_provider.dart';
 import 'package:narino_cultura/features/profile/data/account_security_repository.dart';
-import 'package:narino_cultura/features/profile/data/profile_repository.dart';
+import 'package:narino_cultura/features/profile/domain/pendientes_de_la_cuenta.dart';
 import 'package:narino_cultura/features/profile/presentation/providers/account_security_provider.dart';
-import 'package:narino_cultura/features/profile/presentation/providers/profile_provider.dart';
 import 'package:narino_cultura/features/profile/presentation/screens/delete_account_screen.dart';
 
 import '../../../../support/profile_fake_secure_storage.dart';
@@ -15,14 +12,8 @@ import '../../../../support/profile_pump.dart';
 
 class _MockSecurity extends Mock implements AccountSecurityRepository {}
 
-class _MockAuctions extends Mock implements AuctionsRepository {}
-
-class _MockProfiles extends Mock implements ProfileRepository {}
-
 void main() {
   late _MockSecurity security;
-  late _MockAuctions auctions;
-  late _MockProfiles profiles;
 
   setUpAll(() {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -32,11 +23,6 @@ void main() {
 
   setUp(() {
     security = _MockSecurity();
-    auctions = _MockAuctions();
-    profiles = _MockProfiles();
-    when(() => profiles.getMyProfile()).thenAnswer((_) async => null);
-    when(() => auctions.getAuctions(estado: any(named: 'estado')))
-        .thenAnswer((_) async => []);
   });
 
   Future<void> abrir(WidgetTester tester) => pumpProfilePushed(
@@ -44,8 +30,6 @@ void main() {
         const DeleteAccountScreen(),
         overrides: [
           accountSecurityRepositoryProvider.overrideWithValue(security),
-          auctionsRepositoryProvider.overrideWithValue(auctions),
-          profileRepositoryProvider.overrideWithValue(profiles),
         ],
       );
 
@@ -59,7 +43,8 @@ void main() {
 
     expect(find.text('Antes de irte'), findsOneWidget);
     expect(find.text('Se borran tu perfil, foto y redes.'), findsOneWidget);
-    expect(find.text('Si tienes subastas activas, primero deben terminar.'),
+    expect(
+        find.text('Si tienes ventas o compras sin entregar, reclamos o subastas en curso, primero deben cerrarse.'),
         findsOneWidget);
   });
 
@@ -133,6 +118,30 @@ void main() {
 
     expect(find.text('La contraseña es incorrecta.'), findsOneWidget);
     expect(find.text('Antes de irte'), findsOneWidget);
+    expect(find.textContaining('RUTA'), findsNothing);
+  });
+
+  // V-0037: el 409 del backend trae lo que falta cerrar; se muestra completo
+  testWidgets('con algo por cerrar muestra la lista y se queda', (tester) async {
+    when(() => security.deleteAccount(password: any(named: 'password'))).thenThrow(const PendientesDeLaCuenta(
+        'Antes de eliminar tu cuenta, cierra lo que tienes pendiente.', [
+      'Tienes 2 ventas por entregar: entrégalas antes de eliminar tu cuenta.',
+      'Tienes 1 subasta activa: espera a que termine antes de eliminar tu cuenta.',
+    ]));
+    await abrir(tester);
+    await tester.enterText(find.byType(TextFormField), 'clave');
+    await tester.tap(find.byType(CheckboxListTile));
+    await tester.pumpAndSettle();
+
+    await eliminar(tester);
+    await tester.tap(find.text('Sí, eliminar'));
+    await tester.pumpAndSettle();
+
+    expect(
+        find.text('Antes de eliminar tu cuenta, cierra lo que tienes pendiente.\n'
+            '• Tienes 2 ventas por entregar: entrégalas antes de eliminar tu cuenta.\n'
+            '• Tienes 1 subasta activa: espera a que termine antes de eliminar tu cuenta.'),
+        findsOneWidget);
     expect(find.textContaining('RUTA'), findsNothing);
   });
 

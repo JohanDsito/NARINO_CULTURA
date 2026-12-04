@@ -115,7 +115,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                   CuentaPunto(
                       icon: Icons.gavel_rounded,
                       accent: peligro,
-                      text: 'Si tienes subastas activas, primero deben terminar.'),
+                      text: 'Si tienes ventas o compras sin entregar, reclamos o subastas en curso, primero deben cerrarse.'),
                 ],
               ),
             ),
