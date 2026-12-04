@@ -257,6 +257,13 @@ class AbrirTests(ReclamoBase):
         self.assertEqual(self._reclamar(R.CANCELAR, user=self.admin).status_code, 403)
         self.assertFalse(Claim.objects.exists())
 
+    def test_una_cancelacion_no_lleva_fotos(self):
+        # Un cliente que cambió de motivo con fotos elegidas no las deja guardadas en la cancelación
+        r = self._reclamar(R.CANCELAR, photos=[foto(), foto(1)])
+        self.assertEqual((r.status_code, r.data["detail"]), (400, "Para cancelar no hacen falta fotos."))
+        self.assertFalse(Claim.objects.exists())
+        self.assertFalse(ClaimPhoto.objects.exists())
+
     def test_un_envio_cancelado_no_se_reclama(self):
         Shipment.objects.filter(id=self.envio.id).update(status=S.CANCELADO)
         r = self._reclamar(R.CANCELAR)
@@ -627,11 +634,11 @@ class RespuestaDelArtistaTests(ReclamoBase):
         self.assertFalse(Notification.objects.filter(recipient=self.buyer, notification_type="RESPUESTA_DEL_ARTISTA")
                          .exists())
 
-    def test_responder_otra_vez_la_reemplaza(self):
-        self._responder({"response": "Primera", "photos": [foto()]})
+    def test_responder_otra_vez_reemplaza_el_texto_y_conserva_las_fotos_si_no_hay_nuevas(self):
+        self._responder({"response": "Primera", "photos": [foto(), foto(1)]})
         r = self._responder({"response": "Segunda, sin fotos"})
-        self.assertEqual((r.data["claim"]["artist_response"], r.data["claim"]["artist_photos"]),
-                         ("Segunda, sin fotos", []))
+        self.assertEqual((r.data["claim"]["artist_response"], len(r.data["claim"]["artist_photos"])),
+                         ("Segunda, sin fotos", 2))
         r = self._responder({"photos": [foto()]})
         self.assertEqual((r.data["claim"]["artist_response"], len(r.data["claim"]["artist_photos"])), ("", 1))
 
@@ -658,17 +665,27 @@ class RespuestaDelArtistaTests(ReclamoBase):
             self._responder({"response": "Primera", "photos": [foto()]})
         vieja = ClaimPhoto.objects.get(from_artist=True).image.name
         self.assertTrue(default_storage.exists(vieja))
+        # Corregir solo el texto conserva la foto y su archivo
         with self.captureOnCommitCallbacks(execute=True):
             self._responder({"response": "Segunda"})
+        self.assertEqual(ClaimPhoto.objects.get(from_artist=True).image.name, vieja)
+        self.assertTrue(default_storage.exists(vieja))
+        # Una foto nueva la reemplaza y borra el archivo viejo
+        with self.captureOnCommitCallbacks(execute=True):
+            self._responder({"photos": [foto(1)]})
+        nueva = ClaimPhoto.objects.get(from_artist=True).image.name
+        self.assertNotEqual(nueva, vieja)
         self.assertFalse(default_storage.exists(vieja))
+        self.assertTrue(default_storage.exists(nueva))
         # Un reclamo que desaparece se lleva las fotos del comprador; un envío, también su comprobante
-        del_comprador = ClaimPhoto.objects.get().image.name
+        del_comprador = ClaimPhoto.objects.get(from_artist=False).image.name
         self.envio.proof_image.save("guia.png", ContentFile(PNG))
         guia = self.envio.proof_image.name
         self.assertTrue(default_storage.exists(guia))
         with self.captureOnCommitCallbacks(execute=True):
             Shipment.objects.filter(id=self.envio.id).delete()
         self.assertFalse(default_storage.exists(del_comprador))
+        self.assertFalse(default_storage.exists(nueva))
         self.assertFalse(default_storage.exists(guia))
 
     def test_en_una_cancelacion_no_aplica(self):

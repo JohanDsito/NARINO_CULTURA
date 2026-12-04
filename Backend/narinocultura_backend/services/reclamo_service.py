@@ -135,6 +135,9 @@ def abrir(*, shipment_id, user, reason: str, description: str = "", photos=()) -
         raise ClaimStateError(_motivo_no_permitido(envio))
     if reason not in SIN_EXPLICACION and not description.strip():
         raise ClaimStateError("Cuéntanos qué pasó.")
+    if reason == R.CANCELAR and photos:
+        # Cancelar antes del despacho no necesita pruebas: un cliente que mande fotos escondidas no las deja guardadas
+        raise ClaimStateError("Para cancelar no hacen falta fotos.")
     if len(photos) > MAX_FOTOS:
         raise ClaimStateError(f"Puedes adjuntar hasta {MAX_FOTOS} fotos.")
 
@@ -208,8 +211,9 @@ def _cancelar(claim: Claim, por: str) -> Claim:
 
 @transaction.atomic
 def responder(*, claim_id, user, response: str, photos=()) -> Claim:
-    """La versión del artista mientras la administración revisa: texto, fotos o los dos. Volver a responder la
-    reemplaza. En una cancelación no aplica: la acepta o decide la administración."""
+    """La versión del artista mientras la administración revisa: texto, fotos o los dos. Volver a responder reemplaza
+    el texto; las fotos anteriores se quedan si no llegan nuevas, y si llegan, las reemplazan. En una cancelación no
+    aplica: la acepta o decide la administración."""
     claim = _reclamo(claim_id, artista=user)
     if claim.status != C.ABIERTO:
         raise ClaimStateError("Este reclamo ya se resolvió.")
@@ -222,7 +226,8 @@ def responder(*, claim_id, user, response: str, photos=()) -> Claim:
     claim.artist_response = response.strip()
     claim.artist_responded_at = timezone.now()
     claim.save(update_fields=["artist_response", "artist_responded_at", "updated_at"])
-    claim.photos.filter(from_artist=True).delete()
+    if photos:
+        claim.photos.filter(from_artist=True).delete()
     for foto in photos:
         ClaimPhoto.objects.create(claim=claim, image=foto, from_artist=True)
     _avisar("RESPUESTA_DEL_ARTISTA", claim, "ADMINISTRACION", user=user)
