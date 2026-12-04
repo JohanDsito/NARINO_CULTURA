@@ -23,6 +23,20 @@ class MusicianModel {
   /// no hay. El teléfono y los demás enlaces son de la cuenta (V-0035).
   final Map<String, String> enlacesYContacto;
 
+  /// Lo que la persona publicó de su cuenta (V-0035), de `contact`: el teléfono y los enlaces, con la red como clave
+  /// (`website`, `instagram`, …). Vacíos si no publicó nada.
+  final String telefonoPublico;
+  final Map<String, String> redesPublicas;
+
+  /// Red → campo de `contact`.
+  static const _redes = {
+    'website': 'website_url',
+    'instagram': 'instagram_url',
+    'facebook': 'facebook_url',
+    'tiktok': 'tiktok_url',
+    'youtube': 'youtube_url',
+  };
+
   /// Las plataformas de música que edita el músico, las mismas que la web.
   static const camposDeContacto = [
     'spotify_url',
@@ -45,9 +59,12 @@ class MusicianModel {
     required this.reviewsCount,
     required this.isVerified,
     this.enlacesYContacto = const {},
+    this.telefonoPublico = '',
+    this.redesPublicas = const {},
   });
 
   factory MusicianModel.fromJson(Map<String, dynamic> json) {
+    final contacto = json['contact'] is Map ? (json['contact'] as Map) : const {};
     final rawGenres = json['genres'] ?? json['generos'] ?? const [];
     final genres = <String>[];
     if (rawGenres is List) {
@@ -93,6 +110,11 @@ class MusicianModel {
       enlacesYContacto: {
         for (final c in camposDeContacto) c: json[c]?.toString() ?? '',
       },
+      telefonoPublico: contacto['phone']?.toString().trim() ?? '',
+      redesPublicas: {
+        for (final r in _redes.entries)
+          if ((contacto[r.value]?.toString().trim() ?? '').isNotEmpty) r.key: contacto[r.value].toString().trim(),
+      },
     );
   }
 
@@ -111,5 +133,9 @@ class MusicianModel {
         averageRating: averageRating,
         reviewsCount: reviewsCount,
         isVerified: isVerified,
+        // Antes se perdían al seguir o dejar de seguir
+        enlacesYContacto: enlacesYContacto,
+        telefonoPublico: telefonoPublico,
+        redesPublicas: redesPublicas,
       );
 }

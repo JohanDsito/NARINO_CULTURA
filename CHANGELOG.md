@@ -8,6 +8,7 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 ### Cambia
 
 - **Las rutas de la app ahora revisan el rol (V-0035).** Quien llega por un enlace o un aviso a una pantalla que su rol no tiene (publicar una obra, el carrito del administrador, los pagos de artista del gestor…) vuelve al inicio con «Esa página no está disponible para tu cuenta.», igual que en la web. Sigue la matriz de roles de V-0035.
+- **El perfil de músico en la app muestra sus plataformas y su contacto, como la web (V-0035).** Spotify, SoundCloud y Apple Music, y el teléfono y los enlaces que el músico publicó. Antes la app no mostraba nada de eso. De paso, seguir o dejar de seguir a un músico ya no le borra esos datos en pantalla.
 - **El teléfono y los enlaces se escriben una sola vez, y se publican solo si la persona lo autoriza (V-0035).**
   - **Dónde se escriben:**
     - El teléfono y los enlaces (sitio web, Instagram, Facebook, TikTok y YouTube) se escriben solo en «Contacto y

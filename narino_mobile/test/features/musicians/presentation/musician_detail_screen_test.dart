@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narino_cultura/core/providers/user_role_provider.dart';
+import 'package:narino_cultura/features/musicians/domain/musician_model.dart';
+import 'package:narino_cultura/features/profile/presentation/screens/artist_public_profile_screen/artist_contacto.dart';
+import 'package:narino_cultura/features/profile/presentation/screens/artist_public_profile_screen/artist_links_wrap.dart';
 import 'package:narino_cultura/features/musicians/presentation/providers/musician_provider.dart';
 import 'package:narino_cultura/features/musicians/presentation/screens/musician_detail_screen.dart';
 import 'package:narino_cultura/features/musicians/presentation/screens/musician_detail_screen/musician_profile_header.dart';
@@ -123,6 +126,28 @@ void main() {
       expect(find.text('Música andina desde Pasto.'), findsOneWidget);
       expect(find.text('Andina'), findsOneWidget);
       expect(find.text('Folk'), findsOneWidget);
+    });
+
+    testWidgets('V-0035: muestra sus plataformas, el contacto que publicó y el teléfono, como la web',
+        (tester) async {
+      repo.detalle = MusicianModel.fromJson({
+        'slug': 'los-andinos',
+        'artistic_name': 'Los Andinos',
+        'spotify_url': 'https://open.spotify.com/a',
+        'contact': {'phone': '+57 312 000 0000', 'instagram_url': 'https://www.instagram.com/andinos'},
+      });
+      await abrir(tester);
+      final pastillas = find.byType(ArtistLinksWrap);
+      expect(find.descendant(of: pastillas, matching: find.text('Spotify')), findsOneWidget);
+      expect(find.descendant(of: pastillas, matching: find.text('Instagram')), findsOneWidget);
+      expect(find.text('+57 312 000 0000'), findsOneWidget);
+    });
+
+    testWidgets('V-0035: sin plataformas ni contacto publicado no aparece nada de eso', (tester) async {
+      repo.detalle = MusicianModel.fromJson({'slug': 'los-andinos', 'artistic_name': 'Los Andinos'});
+      await abrir(tester);
+      expect(find.byType(ArtistLinksWrap), findsNothing);
+      expect(find.byType(ArtistContacto), findsNothing);
     });
 
     testWidgets('sin reseñas la calificación es un guion', (tester) async {
