@@ -38,6 +38,7 @@ class _EnviosFormState extends ConsumerState<EnviosForm> {
   late final _nacional = TextEditingController(text: _de.tarifaNacional?.toString());
   late final _punto = TextEditingController(text: _de.puntoDeEntrega);
   late final _horario = TextEditingController(text: _de.horario);
+  late final _devolucion = TextEditingController(text: _de.direccionDeDevolucion);
   late final _dias = TextEditingController(text: '${_de.diasDespacho}');
   bool _guardando = false;
   bool _sinForma = false;
@@ -45,7 +46,7 @@ class _EnviosFormState extends ConsumerState<EnviosForm> {
 
   @override
   void dispose() {
-    for (final c in [_local, _departamento, _nacional, _punto, _horario, _dias]) {
+    for (final c in [_local, _departamento, _nacional, _punto, _horario, _devolucion, _dias]) {
       c.dispose();
     }
     super.dispose();
@@ -96,6 +97,7 @@ class _EnviosFormState extends ConsumerState<EnviosForm> {
             recoger: _recoger,
             puntoDeEntrega: _recoger ? _punto.text.trim() : '',
             horario: _recoger ? _horario.text.trim() : '',
+            direccionDeDevolucion: _devolucion.text.trim(),
             diasDespacho: int.parse(_dias.text.trim()),
           ));
       contenedor.invalidate(enviosProvider);
@@ -187,6 +189,8 @@ class _EnviosFormState extends ConsumerState<EnviosForm> {
               ),
               validator: (v) => (v ?? '').trim().isEmpty ? 'Escribe la dirección o el punto donde entregas.' : null,
             ),
+            // El aire de los datos de pago: la ayuda de un campo no se monta en la etiqueta del siguiente
+            const SizedBox(height: 16),
             TextFormField(
               controller: _horario,
               maxLength: Limites.horarioDeEntrega,
@@ -203,6 +207,17 @@ class _EnviosFormState extends ConsumerState<EnviosForm> {
             ),
           const SizedBox(height: 12),
           TextFormField(
+            controller: _devolucion,
+            maxLength: Limites.direccionDeDevolucion,
+            decoration: const InputDecoration(
+              labelText: '${TextosReclamo.direccionDeDevolucion} (opcional)',
+              helperText: 'Si un comprador devuelve una obra por el derecho de retracto, se la damos. Vacía, le damos '
+                  'el punto donde entregas.',
+              helperMaxLines: 6,
+            ),
+          ),
+          const SizedBox(height: 16),
+          TextFormField(
             controller: _dias,
             keyboardType: TextInputType.number,
             autovalidateMode: _validar,
@@ -210,7 +225,7 @@ class _EnviosFormState extends ConsumerState<EnviosForm> {
             decoration: const InputDecoration(
               labelText: '${TextosEntrega.plazoDeDespacho} (días hábiles)',
               helperText: 'Cuánto te demoras en despachar o tener lista la obra después del pago.',
-              helperMaxLines: 2,
+              helperMaxLines: 6,
             ),
             validator: _plazo,
           ),

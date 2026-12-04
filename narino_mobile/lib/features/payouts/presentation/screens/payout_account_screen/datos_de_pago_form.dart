@@ -1,24 +1,34 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../../core/constants/limites.dart';
 import '../../../../../shared/widgets/design/design.dart';
 import '../../../domain/datos_de_pago_model.dart';
-import '../../providers/payouts_provider.dart';
 
-/// El formulario de «Datos de pago», con las mismas reglas y mensajes del backend (y de la web).
-class DatosDePagoForm extends ConsumerStatefulWidget {
-  const DatosDePagoForm({super.key, required this.inicial});
+/// El titular, el documento y una cuenta bancaria o un Nequi, con las mismas reglas y mensajes del backend (y de la
+/// web). Lo usan «Datos de pago» del artista y la cuenta del reembolso de un reclamo (V-0037, F), que tiene los mismos
+/// campos.
+class DatosDePagoForm extends StatefulWidget {
+  const DatosDePagoForm({
+    super.key,
+    required this.inicial,
+    required this.guardar,
+    this.etiquetaMedio = '¿Dónde recibes el pago?',
+    this.boton = 'Guardar datos de pago',
+  });
 
   /// Lo que ya tiene guardado, o `null` si es la primera vez.
   final DatosDePagoModel? inicial;
 
+  /// Guarda la cuenta; si falla, el formulario muestra el mensaje y deja reintentar.
+  final Future<void> Function(DatosDePagoModel cuenta) guardar;
+  final String etiquetaMedio;
+  final String boton;
+
   @override
-  ConsumerState<DatosDePagoForm> createState() => _DatosDePagoFormState();
+  State<DatosDePagoForm> createState() => _DatosDePagoFormState();
 }
 
-class _DatosDePagoFormState extends ConsumerState<DatosDePagoForm> {
+class _DatosDePagoFormState extends State<DatosDePagoForm> {
   final _formKey = GlobalKey<FormState>();
   late final _titular = TextEditingController(text: widget.inicial?.titular);
   late final _documento = TextEditingController(text: widget.inicial?.numeroDocumento);
@@ -43,6 +53,8 @@ class _DatosDePagoFormState extends ConsumerState<DatosDePagoForm> {
   }
 
   Future<void> _guardar() async {
+    // Dos toques antes de que se redibuje el botón no deben llamar dos veces al servidor
+    if (_guardando) return;
     if (!_formKey.currentState!.validate()) {
       setState(() => _validar = AutovalidateMode.onUserInteraction);
       return;
@@ -50,7 +62,7 @@ class _DatosDePagoFormState extends ConsumerState<DatosDePagoForm> {
     setState(() => _guardando = true);
     final messenger = ScaffoldMessenger.of(context);
     try {
-      await ref.read(payoutsRepositoryProvider).guardarDatosDePago(DatosDePagoModel(
+      await widget.guardar(DatosDePagoModel(
             titular: _titular.text.trim(),
             tipoDocumento: _tipoDocumento,
             numeroDocumento: _documento.text.trim(),
@@ -60,13 +72,9 @@ class _DatosDePagoFormState extends ConsumerState<DatosDePagoForm> {
             numeroCuenta: _cuenta.text.trim(),
             celularNequi: _celular.text.trim(),
           ));
-      ref
-        ..invalidate(datosDePagoProvider)
-        ..invalidate(misPagosProvider);
-      messenger.showSnackBar(const SnackBar(content: Text('Guardamos tus datos de pago.')));
-      if (mounted) context.pop();
     } catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(e.toString())));
+    } finally {
       if (mounted) setState(() => _guardando = false);
     }
   }
@@ -111,7 +119,7 @@ class _DatosDePagoFormState extends ConsumerState<DatosDePagoForm> {
       DropdownButtonFormField<String>(
         initialValue: _medio,
         autovalidateMode: _validar,
-        decoration: _decoracion('¿Dónde recibes el pago?'),
+        decoration: _decoracion(widget.etiquetaMedio),
         items: const [
           DropdownMenuItem(value: 'BANCO', child: Text('Cuenta bancaria')),
           DropdownMenuItem(value: 'NEQUI', child: Text('Nequi')),
@@ -168,7 +176,7 @@ class _DatosDePagoFormState extends ConsumerState<DatosDePagoForm> {
         children: [
           // El mismo aire entre todos los campos: el error de uno no se monta en la etiqueta del siguiente
           for (final campo in campos) ...[campo, const SizedBox(height: 16)],
-          NcPrimaryButton(label: 'Guardar datos de pago', loading: _guardando, onPressed: _guardando ? null : _guardar),
+          NcPrimaryButton(label: widget.boton, loading: _guardando, onPressed: _guardando ? null : _guardar),
         ],
       ),
     );

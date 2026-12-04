@@ -42,7 +42,7 @@ void main() {
     adaptador.cuerpo = {'terms_version': '1.0', 'privacy_policy_version': '1.7', 'commission_percent': '2.5'};
     final info = await servicio.info();
     expect('${adaptador.peticiones.single.method} ${adaptador.peticiones.single.path}', 'GET /api/v1/legal/');
-    expect((info.terminos, info.privacidad, info.comision, info.comisionConComa), ('1.0', '1.7', '2.5', '2,5'));
+    expect((info.terminos, info.privacidad, info.comision), ('1.0', '1.7', '2.5'));
   });
 
   test('sin los campos quedan vacíos', () async {

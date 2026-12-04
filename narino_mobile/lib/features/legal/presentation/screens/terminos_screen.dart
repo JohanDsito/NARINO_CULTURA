@@ -22,8 +22,7 @@ class TerminosScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final nc = context.nc;
     final legal = ref.watch(legalInfoProvider);
-    final comision = legal.valueOrNull?.comisionConComa ?? '…';
-    String texto(String t) => t.replaceAll(kComision, comision);
+    String texto(String t) => conComision(t, legal.valueOrNull?.comision);
     return Scaffold(
       appBar: AppBar(title: const Text('Términos y condiciones')),
       body: ListView(

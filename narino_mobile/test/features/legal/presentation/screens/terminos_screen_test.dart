@@ -34,6 +34,7 @@ void main() {
     final web = jsonDecode(File('../Front/Narino_Front/src/pages/terms/terminos.json').readAsStringSync())
         as Map<String, dynamic>;
     expect((web['version'], web['date'], web['intro']), (kTerminosVersion, kTerminosFecha, kTerminosIntro));
+    expect(web['commission_zero'], kComisionCero);
     final secciones = web['sections'] as List;
     expect(secciones.length, kTerminos.length);
     for (final (i, s) in secciones.indexed) {
@@ -76,7 +77,16 @@ void main() {
     expect(find.textContaining('Hoy la comisión es de … %'), findsNWidgets(2));
     espera.complete(const LegalInfo(terminos: '1.0', privacidad: '1.7', comision: '0'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Hoy la comisión es de 0 %'), findsNWidgets(2));
+    // Con 0 no habla de descontarla, en el §2 ni en «Si vendes»
+    expect(find.text(kComisionCero), findsNWidgets(2));
+    expect(kComisionCero, startsWith('Hoy no cobramos comisión: el artista recibe el precio completo de la obra'));
+    expect(find.textContaining('0 %'), findsNothing);
+    expect(find.textContaining('Se descuenta'), findsNothing);
+  });
+
+  test('una comisión que no es un número no se toma por 0', () {
+    expect(conComision('Hoy la comisión es de {comision} %.', 'x'), 'Hoy la comisión es de x %.');
+    expect(conComision('Sin cifra.', '0'), 'Sin cifra.');
   });
 
   testWidgets('si no se pudo consultar la comisión, lo dice', (tester) async {

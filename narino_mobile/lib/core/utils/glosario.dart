@@ -233,3 +233,24 @@ abstract final class TextosEntrega {
         _ => 'Resto de Colombia',
       };
 }
+
+/// Textos de los reclamos (V-0037, F, RF46): los de `docs/GLOSARIO.md` («Textos de los reclamos»), con una prueba que
+/// los compara; la web usa los mismos en `src/constants/textos-reclamo.ts`.
+abstract final class TextosReclamo {
+  static const tengoUnProblema = 'Tengo un problema';
+  static const aceptarCancelacion = 'Aceptar la cancelación';
+  static const direccionDeDevolucion = 'Dirección de devolución';
+  static const recibiLaDevolucion = 'Recibí la devolución';
+  static const cuentaDelReembolso = 'Cuenta para el reembolso';
+  static const reclamos = 'Reclamos';
+
+  /// Todos, con la clave del glosario, para compararlos con el documento.
+  static const todos = {
+    'tengoUnProblema': tengoUnProblema,
+    'aceptarCancelacion': aceptarCancelacion,
+    'direccionDeDevolucion': direccionDeDevolucion,
+    'recibiLaDevolucion': recibiLaDevolucion,
+    'cuentaDelReembolso': cuentaDelReembolso,
+    'reclamos': reclamos,
+  };
+}

@@ -2,6 +2,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,6 +27,7 @@ const enviosJson = {
   'pickup': true,
   'pickup_address': 'Taller de Ana, Calle 5 # 3-10',
   'pickup_schedule': 'Lunes a viernes',
+  'return_address': 'Carrera 27 # 19-40, Pasto',
   'dispatch_days': 3,
 };
 
@@ -43,6 +45,7 @@ void main() {
       final e = EnviosModel.fromJson(enviosJson);
       expect((e.origen, e.envia, e.tarifaLocal, e.tarifaDepartamento, e.tarifaNacional), ('52001', true, 8000, 15000, null));
       expect((e.recoger, e.puntoDeEntrega, e.horario, e.diasDespacho), (true, 'Taller de Ana, Calle 5 # 3-10', 'Lunes a viernes', 3));
+      expect(e.direccionDeDevolucion, 'Carrera 27 # 19-40, Pasto');
       expect(e.toJson(), {
         'origin_municipality': '52001',
         'ships': true,
@@ -52,10 +55,12 @@ void main() {
         'pickup': true,
         'pickup_address': 'Taller de Ana, Calle 5 # 3-10',
         'pickup_schedule': 'Lunes a viernes',
+        'return_address': 'Carrera 27 # 19-40, Pasto',
         'dispatch_days': 3,
       });
       final vacio = EnviosModel.fromJson(const {});
       expect((vacio.origen, vacio.envia, vacio.tarifaLocal, vacio.recoger, vacio.diasDespacho), ('', true, null, false, 5));
+      expect(vacio.direccionDeDevolucion, '');
     });
 
     test('sin configurar (404) es null; se guardan con PUT; otros errores llegan con su mensaje', () async {
@@ -137,6 +142,7 @@ void main() {
       await tester.enterText(campo('A tu municipio'), '0');
       await tester.enterText(campo('Al resto de Colombia'), '25000');
       await tester.enterText(campo('Plazo de despacho (días hábiles)'), '4');
+      await tester.enterText(campo('Dirección de devolución (opcional)'), ' Calle 10 # 5-20, Ipiales ');
       await guardar(tester);
       final e = repo.enviosGuardados.single;
       expect(e.toJson(), {
@@ -148,6 +154,7 @@ void main() {
         'pickup': false,
         'pickup_address': '',
         'pickup_schedule': '',
+        'return_address': 'Calle 10 # 5-20, Ipiales',
         'dispatch_days': 4,
       });
       expect(find.text('Guardamos tus envíos.'), findsOneWidget);
@@ -161,12 +168,37 @@ void main() {
       expect(find.text('Pasto'), findsOneWidget);
       expect(find.text('8000'), findsOneWidget);
       expect(find.text('Taller de Ana, Calle 5 # 3-10'), findsOneWidget);
+      expect(find.text('Carrera 27 # 19-40, Pasto'), findsOneWidget);
       await tocar(tester, 'Envío por transportadora');
       expect(campo('A tu municipio'), findsNothing);
       await tester.enterText(campo('Horario (opcional)'), ' Sábados ');
       await guardar(tester);
       final e = repo.enviosGuardados.single;
       expect((e.envia, e.tarifaLocal, e.tarifaDepartamento, e.recoger, e.horario), (false, null, null, true, 'Sábados'));
+    });
+
+    testWidgets('la ayuda de un campo no se monta en la etiqueta del siguiente', (tester) async {
+      repo.envios = EnviosModel.fromJson(enviosJson);
+      await montar(tester, EnviosScreen(key: UniqueKey()), overrides: conRepo(repo));
+      for (final (ayuda, siguiente) in [
+        ('El comprador lo ve solo después de pagar.', 'Horario (opcional)'),
+        ('Si un comprador devuelve una obra por el derecho de retracto, se la damos. Vacía, le damos el punto donde '
+            'entregas.', 'Plazo de despacho (días hábiles)'),
+      ]) {
+        expect(tester.getRect(find.text(ayuda)).bottom, lessThanOrEqualTo(tester.getRect(find.text(siguiente)).top),
+            reason: siguiente);
+      }
+    });
+
+    testWidgets('en un teléfono angosto, las ayudas largas se leen completas', (tester) async {
+      repo.envios = EnviosModel.fromJson(enviosJson);
+      await montar(tester, EnviosScreen(key: UniqueKey()), overrides: conRepo(repo));
+      tester.view.physicalSize = const Size(320 * 3, 1800 * 3);
+      await asentar(tester);
+      for (final ayuda in ['Si un comprador devuelve una obra', 'Cuánto te demoras en despachar']) {
+        expect(tester.renderObject<RenderParagraph>(find.textContaining(ayuda)).didExceedMaxLines, isFalse,
+            reason: ayuda);
+      }
     });
 
     testWidgets('con envío y sin recoger, no manda el punto de entrega', (tester) async {

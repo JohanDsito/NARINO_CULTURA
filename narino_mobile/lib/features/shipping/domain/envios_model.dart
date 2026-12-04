@@ -10,6 +10,7 @@ class EnviosModel {
     this.recoger = false,
     this.puntoDeEntrega = '',
     this.horario = '',
+    this.direccionDeDevolucion = '',
     this.diasDespacho = 5,
   });
 
@@ -22,6 +23,9 @@ class EnviosModel {
   final bool recoger;
   final String puntoDeEntrega;
   final String horario;
+
+  /// A dónde le devuelven una obra del retracto (F, RF46); vacía, se usa el punto de entrega.
+  final String direccionDeDevolucion;
 
   /// De 1 a 10 días hábiles.
   final int diasDespacho;
@@ -38,6 +42,7 @@ class EnviosModel {
         recoger: json['pickup'] as bool? ?? false,
         puntoDeEntrega: '${json['pickup_address'] ?? ''}',
         horario: '${json['pickup_schedule'] ?? ''}',
+        direccionDeDevolucion: '${json['return_address'] ?? ''}',
         diasDespacho: json['dispatch_days'] as int? ?? 5,
       );
 
@@ -50,6 +55,7 @@ class EnviosModel {
         'pickup': recoger,
         'pickup_address': puntoDeEntrega,
         'pickup_schedule': horario,
+        'return_address': direccionDeDevolucion,
         'dispatch_days': diasDespacho,
       };
 }

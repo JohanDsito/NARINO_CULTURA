@@ -86,6 +86,13 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
   - **El panel «Reclamos»** (`/admin/claims`): por estado, con lo que dice cada parte, el envío, los días que quedan en
     un retracto, la decisión con su razón, pedir la cuenta y registrar el reembolso.
   - Cada envío se manda una sola vez aunque se toque dos veces el botón.
+- **«Tengo un problema» en la app (V-0037, RF46),** con los mismos textos y reglas de la web:
+  - **el comprador,** en su pedido: «Tengo un problema» con los motivos que aplican ese día, qué pasó y hasta 5 fotos
+    (pedir cancelar no lleva ni texto ni fotos); su reclamo, en qué va y la cuenta para el reembolso si se la piden.
+    Con un reclamo, el pedido no muestra la insignia del envío y sigue diciendo cuándo se entregó;
+  - **el artista,** en «Mis ventas»: «Aceptar la cancelación», la dirección de devolución, «Recibí la devolución» y
+    su versión con hasta 3 fotos (las nuevas reemplazan a las anteriores). En «Envíos», la dirección de devolución;
+  - una venta en reclamo sigue en «Pedidos por entregar». El panel «Reclamos» está solo en la web.
 
 - **Para vender hay que tener datos de pago y envíos (V-0037).** Sin ellos no se crea una obra
   (`POST /artworks/`) ni se abre una subasta: la respuesta (400) dice qué falta en `missing` (`payout_account`,
@@ -157,7 +164,8 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
   `seed_demo` deja a la artista lista para vender y al comprador con una dirección en Pasto.
 - **Términos y condiciones 1.0 y Política de privacidad 1.7 (V-0037),** en la web (`/terminos`) y en la app, con el
   mismo texto; se leen con o sin sesión. La comisión que dicen es la que usa el cobro a los artistas
-  (`GET /legal/`, pública).
+  (`GET /legal/`, pública). Con una comisión de 0 dicen «Hoy no cobramos comisión: el artista recibe el precio
+  completo de la obra y lo que cobra de envío…», en vez de un 0 % que se descuenta.
   - **El registro pide dos casillas aparte:** la autorización de datos y los Términos. La cuenta guarda la versión de
     cada uno y la fecha; la orden, la versión de los Términos con la que se pagó.
   - **Con una versión anterior, la cuenta navega pero no compra, puja, publica obras, abre subastas ni da un paso del

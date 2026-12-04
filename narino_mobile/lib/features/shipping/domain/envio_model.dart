@@ -1,4 +1,6 @@
 import '../../../core/utils/centavos.dart';
+import 'motivo_de_reclamo.dart';
+import 'reclamo_model.dart';
 
 /// El envío de una orden y un artista (V-0037): cómo se entrega, a quién y a dónde, el plazo y en qué va.
 class EnvioModel {
@@ -27,6 +29,8 @@ class EnvioModel {
     this.confirmadoPor = '',
     this.enviadoEl,
     this.entregadoEl,
+    this.reclamo,
+    this.motivos = const [],
   });
 
   final String id;
@@ -70,6 +74,12 @@ class EnvioModel {
   final DateTime? enviadoEl;
   final DateTime? entregadoEl;
 
+  /// El reclamo de «Tengo un problema» (F, RF46), si lo hay.
+  final ReclamoModel? reclamo;
+
+  /// Lo que el comprador puede reportar hoy; no viene en «Mis ventas».
+  final List<MotivoDeReclamo> motivos;
+
   bool get esRecoger => metodo == 'RECOGER';
 
   static String? _texto(Object? v) => v?.toString();
@@ -101,6 +111,11 @@ class EnvioModel {
         confirmadoPor: '${json['delivery_confirmed_by'] ?? ''}',
         enviadoEl: _fecha(json['shipped_at'])?.toLocal(),
         entregadoEl: _fecha(json['delivered_at'])?.toLocal(),
+        reclamo: json['claim'] is Map<String, dynamic> ? ReclamoModel.fromJson(json['claim'] as Map<String, dynamic>) : null,
+        motivos: [
+          for (final m in ((json['claim_reasons'] as List?) ?? const []).cast<Map<String, dynamic>>())
+            MotivoDeReclamo.fromJson(m),
+        ],
       );
 
   /// «Municipio, Departamento».
