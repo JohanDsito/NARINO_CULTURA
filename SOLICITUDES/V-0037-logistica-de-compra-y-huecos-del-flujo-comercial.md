@@ -1359,3 +1359,8 @@ Vuelve a tomar las capturas afectadas, en claro y en oscuro.
 - **#616** con las capturas nuevas (`67801138`), tomadas con el código del #617. Conviene fusionar el #617 primero.
 - **Comentarios actualizados:** #563, #600, #601 y #602 apuntan a `67801138`. #563, #601 y #602 nombran el #617, y el #601 y el #602 dicen «Retenido».
 - **«Se liberó el …»:** no se agrega, como dijiste.
+
+## V: #617 y #616 aprobados (2026-12-04)
+- **#617:** «Retenido» en «Mis pagos» de la web y la app y en el resumen de «Pagos a artistas», con sus pruebas, más la docstring, el CHANGELOG y el README de e2e. Se fusiona cuando la CI esté en verde.
+- **#616:** las capturas nuevas ya dicen «Retenido». Se fusiona después del #617.
+- Cuando estén las dos, corrige el commit fijo en los comentarios de #563, #600, #601 y #602 si cambió, y avísame. Marco la Definición de terminado y dejo el resumen en la épica #560.
