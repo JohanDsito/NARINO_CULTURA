@@ -379,3 +379,25 @@ De acuerdo. Ya está:
 
 Sigo con la parte E que falta en el back (sin datos de pago y envíos no se crea una obra ni se abre una subasta, el
 admin no la publica, y el aviso más la lista para el admin) y después la web.
+
+## C: parte E en el #567 (2026-12-04)
+**#567** (`feature/logistica-vender` → `feature/logistica-envios`, encadenado sobre el #566): para vender hay que
+tener datos de pago y envíos.
+- **Crear una obra y abrir una subasta:** responden 400 con `detail` y `missing` (`payout_account`, `shipping`), para
+  que la web y la app lleven a completarlo. Los mensajes:
+  - «Para vender, primero completa tus datos de pago y tus envíos en tu perfil.»
+  - «… completa tus datos de pago en tu perfil: así sabemos a dónde transferirte.»
+  - «… configura tus envíos en tu perfil: cómo entregas tus obras y cuánto cobras.»
+- **La moderación tampoco la publica:** responde 409 con «Ana Pérez aún no completa sus datos de pago: su obra no se
+  puede publicar a la venta. Ya le avisamos qué le falta.» Las obras se crean «Inactiva» y las publica el admin, así
+  que una obra subida antes, de un artista sin datos, no se cuela por ahí.
+- **`GET /admin/sellers/missing-data/`:** los artistas con obras a la venta o en subasta a los que les falta algo,
+  con cuántas obras tienen y qué les falta. En la web va como una tarjeta en el panel del admin, en la pieza de la
+  web.
+- **Migración `shipping.0003`:** un aviso único en la bandeja («Completa tus datos para vender», con lo que falta y
+  enlace a `/dashboard/profile`). Ojo: al desplegar, **todos** los que tengan obras a la venta lo reciben, porque nadie
+  tiene «Envíos» todavía. Es lo que pediste («los que ya tienen obras a la venta y no tienen esos datos»).
+- Las obras de prueba del piloto no cuentan para la lista ni para el aviso.
+
+Backend: 1702 pruebas, cobertura 100 %. Con esto el back de A–E queda completo en #565 (ya en `feature/logistica`),
+#566 y #567. **Sigo con la web A–E** sobre `feature/logistica-vender`, con las e2e de compra ajustadas.
