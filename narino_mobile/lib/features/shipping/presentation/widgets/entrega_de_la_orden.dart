@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/nc_theme.dart';
+import '../../../../core/utils/centavos.dart';
 import '../../../../core/utils/glosario.dart';
 import '../../../../shared/widgets/design/design.dart';
 import '../../../marketplace/domain/order_model.dart';

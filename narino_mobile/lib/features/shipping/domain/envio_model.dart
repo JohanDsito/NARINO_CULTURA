@@ -1,4 +1,4 @@
-import 'cotizacion_model.dart';
+import '../../../core/utils/centavos.dart';
 
 /// El envío de una orden y un artista (V-0037): cómo se entrega, a quién y a dónde, el plazo y en qué va.
 class EnvioModel {

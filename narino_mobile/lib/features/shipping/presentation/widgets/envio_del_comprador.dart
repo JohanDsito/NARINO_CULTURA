@@ -4,12 +4,12 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/nc_theme.dart';
+import '../../../../core/utils/centavos.dart';
 import '../../../../core/utils/glosario.dart';
 import '../../../../shared/widgets/design/design.dart';
 import '../../../../shared/widgets/dialogs/confirmar_accion.dart';
 import '../../../marketplace/presentation/providers/orders_provider.dart';
 import '../../../payouts/domain/fecha_pago.dart';
-import '../../domain/cotizacion_model.dart';
 import '../../domain/envio_model.dart';
 import '../providers/shipping_provider.dart';
 

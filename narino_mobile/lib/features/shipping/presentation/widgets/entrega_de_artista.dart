@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/nc_theme.dart';
+import '../../../../core/utils/centavos.dart';
 import '../../../../core/utils/glosario.dart';
 import '../../../../shared/widgets/design/design.dart';
-import '../../domain/cotizacion_model.dart';
+import '../../domain/grupo_cotizacion.dart';
+import '../../domain/opcion_entrega.dart';
 
 /// Lo que vende un artista y cómo puede entregarlo: envío por transportadora o recoger en persona, con su costo, o
 /// por qué no está.

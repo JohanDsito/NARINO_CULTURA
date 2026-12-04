@@ -1,20 +1,8 @@
+import 'departamento.dart';
+import 'municipio.dart';
+
 /// Departamentos y municipios del DANE (`GET /shipping/divipola/`), ordenados por nombre: de aquí salen el
 /// departamento y el municipio de una dirección o del origen de los envíos (V-0037).
-class Municipio {
-  const Municipio(this.codigo, this.nombre);
-
-  final String codigo;
-  final String nombre;
-}
-
-class Departamento {
-  const Departamento(this.codigo, this.nombre, this.municipios);
-
-  final String codigo;
-  final String nombre;
-  final List<Municipio> municipios;
-}
-
 class DivipolaModel {
   const DivipolaModel(this.departamentos);
 

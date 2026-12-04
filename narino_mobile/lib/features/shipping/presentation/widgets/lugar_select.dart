@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/divipola_model.dart';
+import '../../domain/municipio.dart';
 
 /// Departamento y municipio del DANE, como en la web: primero el departamento (Nariño, si no hay otro) y después el
 /// municipio de ese departamento. [onChanged] recibe el código del municipio, o '' al cambiar de departamento.
