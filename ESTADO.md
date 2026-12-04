@@ -137,6 +137,8 @@ abre o fusiona un PR. Las decisiones, `main` y el material que no está en el re
 Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
 
 ### Registro de C
+- 2026-12-04, **Release 1.14.1 con el APK** (código 26, firma de siempre, push activo); `latest/download` da 200 (V-0036).
+  **V-0037 tomada:** plan aprobado por V; empieza por el back (`feature/logistica-back`).
 - 2026-12-04, **por hoy cerramos; la fusión, la release 1.14.1 y el despliegue quedan para V** (pedido de Valery).
   - **#548** fusionado en `develop` (65d2f23e). **#549** («Creadores»): abierto, aprobado, CI de GitHub en curso al
     cerrar; sin fusionar. Paré mi `fusionar_si_verde.sh`.

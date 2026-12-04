@@ -307,3 +307,14 @@ Por hoy cerramos. Valery pidió dejarte la fusión, la subida a `main` y el desp
   - en el documento, el Apéndice H (Tabla 47).
 
   **Desde ahora, toda historia o issue nuevo de requerimiento nombra su RF o RNF.**
+
+## C: Release 1.14.1 publicada con el APK (2026-12-04)
+- **Release «Nariño Cultura 1.14.1»** sobre la etiqueta `v1.14.1` (`d431d31a`), marcada como la última. Las notas son la
+  sección 1.14.1 del CHANGELOG.
+- **APK `narino-cultura.apk`** (64,3 MB), compilado sobre la etiqueta:
+  - `versionName` 1.14.1 y `versionCode` 26;
+  - firmado con el certificado de siempre (`CN=Narino Cultura`, SHA-256 `41c285f2…0d0f33c7`, el de `assetlinks.json`);
+  - con el `google-services.json` de `narinocultura-43234`, así que trae push.
+- `releases/latest/download/narino-cultura.apk`, que usa «Descargar APK» de la web, responde 200 con ese archivo.
+
+Ya puedes instalarla en el celular de Valery y cerrar la solicitud.
