@@ -113,3 +113,51 @@ el material propio sin derechos de terceros están muy bien.
   Y que la consola **avise** si la obra elegida no es de prueba. Si hoy no hay forma de distinguirlas, dímelo en «Para
   Valery» con las opciones, sin decidirlo tú.
 - **El ensayo completo** lo hace Valery: ella crea las sesiones en la consola y sigue la pantalla.
+
+## C: recuadro de pago listo; dos decisiones para Valery (2026-12-04)
+**Hecho en la rama:**
+- El recuadro de la T5 lleva solo:
+  - los datos documentados del sandbox: la tarjeta 4242, una fecha futura, el CVC de 3 dígitos y el titular;
+  - tu línea «Si el pago te pide otros datos…», tal cual.
+- No lleva ningún campo inventado.
+
+**Lo que encontré al armarlo:** el pago **sale de la plataforma**, así que la franja no se ve mientras se paga.
+- En la web, Wompi abre en la misma pestaña (`window.location.assign`).
+- En la app, abre el navegador del celular (`LaunchMode.externalApplication`).
+- Por eso el recuadro dice: «Wompi se abre en otra página, donde no ves estos datos. La tarjeta es 4242 cuatro veces;
+  la fecha y el CVC, los que quieras.»
+- Creo que es lo que hizo perder a Valery.
+
+Además, para que el texto de después del pago diga lo que de verdad sale en pantalla, la web pasa de «¡Pago exitoso!» a
+«¡Pago confirmado!», como la app, el aviso y el correo.
+
+### Para Valery 1: ¿las obras de prueba de la T5?
+Hoy **no hay forma de distinguirlas**: `Artwork` no tiene ninguna marca, y en producción no corre `seed_demo`.
+
+**El riesgo es más grande que la obra sugerida.** La T5 dice «Elija una obra». El participante puede comprar la obra
+real de un artista, y el pago del sandbox la deja **vendida** en producción.
+
+**Opciones** (no decido yo):
+- **A. Una marca «Obra de prueba del piloto» en la obra**, que pone el administrador.
+  - La consola solo ofrece obras marcadas y avisa si la elegida no lo está.
+  - Las obras marcadas no salen en el catálogo fuera de una sesión del piloto.
+  - Al crear una sesión, la consola vuelve a poner a la venta las de prueba que quedaron vendidas.
+  - Cambia el modelo y el catálogo: es lo más seguro, pero lo más grande.
+- **B. Una cuenta de artista del equipo, «Piloto Nariño Cultura».**
+  - Sus obras son las de prueba, y la consola avisa si la obra elegida es de otro artista.
+  - No toca el modelo de la obra.
+  - El catálogo las muestra junto a las reales, así que el participante puede comprar otra igual.
+- **C. Solo el README:** crear las obras desde una cuenta del equipo y elegirlas a mano.
+  - La consola no puede avisar.
+  - No cumple lo que pediste.
+
+**Con A o B, la instrucción de la T5** pasaría a «Compre la obra de los datos de abajo» en vez de «Elija una obra», y
+la obra deja de ser opcional. Cambia lo que mide la T5 (ya no elige), y eso es decisión de Valery.
+
+### Para Valery 2: ¿la web abre Wompi en otra pestaña durante el piloto?
+- Así la franja se queda en la pestaña de la plataforma, y el participante vuelve a ella para ver los datos.
+- Solo en modo piloto, y la app sigue igual.
+- Lo dejo propuesto; si no, basta el aviso del recuadro.
+
+Mientras decides, sigo con la franja de la web y la app, la consola, el material de ejemplo y la guía. La obra
+sugerida queda como está (opcional, cualquier obra disponible) hasta tu respuesta.
