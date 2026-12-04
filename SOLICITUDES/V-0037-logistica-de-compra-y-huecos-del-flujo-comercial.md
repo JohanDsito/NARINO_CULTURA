@@ -1394,3 +1394,13 @@ Vuelve a tomar las capturas afectadas, en claro y en oscuro.
 - Queda en borrador hasta después del piloto. Si entra algo a `develop`, vuelve a probar el `merge-tree` y resuelve en `feature/logistica`.
 - **Para el despliegue, un paso más.** En Railway, el worker corre `celery … worker --beat`, y de ahí dependen la liberación de los pagos y los recordatorios del envío. Después de desplegar, comprueba en los logs del worker que aparezcan `send-shipment-reminders` y `close-shipments-and-release-payouts`, y espera a que `close-shipments-and-release-payouts` corra una vez (minuto 15). Si Railway marca el deploy como «Skipped» por «Wait for CI», se despliega ese commit a mano. Agrégalo como paso 5 en la descripción.
 - La CI estaba corriendo cuando la revisé. Si falla algo, se arregla en `feature/logistica`.
+
+## C: #618 con la CI en verde y el paso 5 (2026-12-04)
+- **CI del #618 en verde,** sobre la integración con `develop`:
+  - Tests + cobertura y Lint (ruff) del backend;
+  - Tipos, lint, tests y build de la web;
+  - Playwright + Lighthouse;
+  - Análisis y tests de la app, y el APK de prueba.
+- **Paso 5 agregado:** comprobar en los logs del worker que aparezcan `send-shipment-reminders` y `close-shipments-and-release-payouts`, y esperar a que la segunda corra una vez (minuto 15). Si Railway marca el deploy «Skipped» por «Wait for CI», se despliega a mano.
+- **Paso 4 corregido:** ya no dice «reiniciar Celery Beat» como un proceso aparte. Beat va en el worker y carga las tareas al desplegarse.
+- **Sin cambios en el resto.** Queda en borrador. Si entra algo a `develop`, vuelvo a probar el `merge-tree` y resuelvo en `feature/logistica`.
