@@ -52,9 +52,11 @@ class OrderModel {
   /// la 1.15.0.
   final EnvioModel? envioDeLaVenta;
 
-  /// Una venta pagada cuya entrega sigue en curso: va en «Pedidos por entregar».
+  /// Una venta pagada cuya entrega sigue en curso, o con un reclamo abierto (EN_RECLAMO, donde el artista ve lo que
+  /// reportó el comprador y lo que le toca hacer): va en «Pedidos por entregar».
   bool get porEntregar =>
-      isCompletado && const {'POR_DESPACHAR', 'ENVIADO', 'LISTO_PARA_RECOGER'}.contains(envioDeLaVenta?.estado);
+      isCompletado &&
+      const {'POR_DESPACHAR', 'ENVIADO', 'LISTO_PARA_RECOGER', 'EN_RECLAMO'}.contains(envioDeLaVenta?.estado);
 
   /// Lo que se cobra de envío, en pesos.
   double get costoEnvio => envios.fold(0, (s, e) => s + e.costo / 100);
