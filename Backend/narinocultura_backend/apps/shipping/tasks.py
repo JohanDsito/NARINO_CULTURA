@@ -3,13 +3,15 @@ from celery import shared_task
 
 @shared_task(ignore_result=True)
 def send_shipment_reminders():
-    """V-0037: recuerda al artista el plazo de despacho, avisa de los envíos atrasados y de los pedidos sin recoger."""
-    from services import shipment_service
+    """V-0037: recuerda al artista el plazo de despacho, avisa de los envíos atrasados, de los pedidos sin recoger y de
+    los retractos sin devolución."""
+    from services import reclamo_service, shipment_service
 
     return {
         "recordatorios": shipment_service.recordar_despachos(),
         "atrasados": shipment_service.avisar_atrasados(),
         "sin_recoger": shipment_service.avisar_sin_recoger(),
+        "retractos": reclamo_service.avisar_retractos_sin_devolucion(),
     }
 
 

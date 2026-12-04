@@ -2,10 +2,11 @@ from decimal import Decimal
 
 from rest_framework import serializers
 
+from apps.artists.serializers import PayoutAccountSerializer
 from apps.marketplace.models import Order
 from apps.shipping import divipola
-from apps.shipping.models import Address, Shipment, ShippingSettings
-from services import shipping_service
+from apps.shipping.models import Address, Claim, ClaimRefundAccount, Shipment, ShippingSettings
+from services import reclamo_service, shipping_service
 from utils.media import IMAGE_UPLOAD, stored_file_url
 from utils.phone import validate_optional_phone
 
@@ -63,6 +64,7 @@ class ShippingSettingsSerializer(serializers.ModelSerializer):
             "pickup",
             "pickup_address",
             "pickup_schedule",
+            "return_address",
             "dispatch_days",
             "updated_at",
         )
@@ -181,6 +183,12 @@ class ShipmentSerializer(serializers.ModelSerializer):
         if instance.order.status != Order.Status.PAGADO:
             data["pickup_address"] = None
             data["pickup_schedule"] = None
+        # V-0037 (F): el último reclamo del envío y lo que el comprador puede reportar hoy
+        ultimo = _ultimo_reclamo(instance)
+        data["claim"] = self.claim_serializer(ultimo).data if ultimo else None
+        data["claim_reasons"] = [
+            {"code": r, "label": Claim.Reason(r).label} for r in reclamo_service.motivos(instance)
+        ]
         return data
 
     def get_proof_image_url(self, obj) -> str:
@@ -197,6 +205,8 @@ class SellerShipmentSerializer(ShipmentSerializer):
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
+        # Lo que el comprador puede reportar no es asunto del artista
+        data.pop("claim_reasons")
         # Ley 1581: cerrada la venta, el artista ya no necesita cómo contactar ni dónde vive quien recibió. Le queda el
         # nombre y el municipio, como soporte de la venta; el comprador y la administración la siguen viendo
         if shipping_service.venta_cerrada(instance):
@@ -228,3 +238,221 @@ class DeliveryCodeSerializer(serializers.Serializer):
         max_length=12, trim_whitespace=True,
         error_messages={"required": "Escribe el código de entrega.", "blank": "Escribe el código de entrega."},
     )
+
+
+# ---- Reclamos (V-0037, F) ----
+
+
+def _ultimo_reclamo(envio: Shipment) -> Claim | None:
+    """El reclamo más reciente del envío, con los reclamos ya precargados en las listas."""
+    reclamos = list(envio.claims.all())
+    return max(reclamos, key=lambda c: c.created_at) if reclamos else None
+
+
+class ClaimSerializer(serializers.ModelSerializer):
+    """Un reclamo como lo ven el comprador y el artista en su pedido o su venta."""
+
+    reason_display = serializers.CharField(source="get_reason_display", read_only=True)
+    status_display = serializers.CharField(source="get_status_display", read_only=True)
+    refund_method_display = serializers.CharField(source="get_refund_method_display", read_only=True)
+    photos = serializers.SerializerMethodField()
+    amount = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Claim
+        fields = (
+            "id",
+            "reason",
+            "reason_display",
+            "description",
+            "photos",
+            "status",
+            "status_display",
+            "return_address",
+            "returned_at",
+            "decided_at",
+            "decided_by",
+            "decision_note",
+            "refund_method",
+            "refund_method_display",
+            "refunded_at",
+            "refund_reference",
+            "amount",
+            "created_at",
+        )
+        read_only_fields = fields
+
+    def get_photos(self, obj) -> list[str]:
+        # Las del comprador; las del artista van con su respuesta. Con las fotos precargadas, sin otra consulta
+        return [stored_file_url(f.image) for f in obj.photos.all() if not f.from_artist]
+
+    def get_amount(self, obj) -> str:
+        return str(reclamo_service.monto(obj))
+
+
+def _cuenta(claim: Claim) -> ClaimRefundAccount | None:
+    try:
+        return claim.refund_account
+    except ClaimRefundAccount.DoesNotExist:
+        return None
+
+
+class BuyerClaimSerializer(ClaimSerializer):
+    """El comprador ve además si le falta escribir la cuenta del reembolso y, ya escrita, solo sus últimos dígitos."""
+
+    needs_refund_account = serializers.SerializerMethodField()
+    refund_account = serializers.SerializerMethodField()
+
+    class Meta(ClaimSerializer.Meta):
+        fields = (*ClaimSerializer.Meta.fields, "needs_refund_account", "refund_account")
+        read_only_fields = fields
+
+    def get_needs_refund_account(self, obj) -> bool:
+        return obj.status == Claim.Status.POR_REEMBOLSAR and obj.refund_method == Claim.RefundMethod.TRANSFERENCIA
+
+    def get_refund_account(self, obj) -> str:
+        cuenta = _cuenta(obj)
+        return cuenta.cuenta() if cuenta else ""
+
+
+class ArtistClaimSerializer(ClaimSerializer):
+    """El artista ve además su respuesta, con sus fotos; el comprador no."""
+
+    artist_photos = serializers.SerializerMethodField()
+
+    class Meta(ClaimSerializer.Meta):
+        fields = (*ClaimSerializer.Meta.fields, "artist_response", "artist_photos", "artist_responded_at")
+        read_only_fields = fields
+
+    def get_artist_photos(self, obj) -> list[str]:
+        return [stored_file_url(f.image) for f in obj.photos.all() if f.from_artist]
+
+
+ShipmentSerializer.claim_serializer = BuyerClaimSerializer
+SellerShipmentSerializer.claim_serializer = ArtistClaimSerializer
+
+
+class OpenClaimSerializer(serializers.Serializer):
+    reason = serializers.ChoiceField(
+        choices=Claim.Reason.choices, error_messages={"required": "Elige qué pasó.", "invalid_choice": "Elige qué pasó."}
+    )
+    description = serializers.CharField(
+        max_length=1500, required=False, allow_blank=True, default="",
+        error_messages={"max_length": "Cuéntalo en máximo 1500 caracteres."},
+    )
+    photos = serializers.ListField(
+        child=serializers.FileField(validators=[IMAGE_UPLOAD]), required=False, default=list,
+        max_length=reclamo_service.MAX_FOTOS,
+        error_messages={"max_length": f"Puedes adjuntar hasta {reclamo_service.MAX_FOTOS} fotos."},
+    )
+
+
+class ArtistResponseSerializer(serializers.Serializer):
+    response = serializers.CharField(
+        max_length=1500, required=False, allow_blank=True, default="",
+        error_messages={"max_length": "Cuéntalo en máximo 1500 caracteres."},
+    )
+    photos = serializers.ListField(
+        child=serializers.FileField(validators=[IMAGE_UPLOAD]), required=False, default=list,
+        max_length=reclamo_service.MAX_FOTOS_DEL_ARTISTA,
+        error_messages={"max_length": f"Puedes adjuntar hasta {reclamo_service.MAX_FOTOS_DEL_ARTISTA} fotos."},
+    )
+
+
+class ReturnAddressSerializer(serializers.Serializer):
+    address = serializers.CharField(
+        max_length=255, trim_whitespace=True,
+        error_messages={"required": "Escribe la dirección de devolución.", "blank": "Escribe la dirección de devolución."},
+    )
+
+
+class RefundAccountSerializer(PayoutAccountSerializer):
+    """La cuenta del reembolso por transferencia: las mismas reglas que los datos de pago del artista."""
+
+    class Meta(PayoutAccountSerializer.Meta):
+        model = ClaimRefundAccount
+        fields = tuple(f for f in PayoutAccountSerializer.Meta.fields if f != "updated_at")
+        read_only_fields = ()
+
+
+class ResolveClaimSerializer(serializers.Serializer):
+    decision = serializers.ChoiceField(
+        choices=(("COMPRADOR", "A favor del comprador"), ("ARTISTA", "A favor del artista")),
+        error_messages={"required": "Elige a favor de quién.", "invalid_choice": "Elige a favor de quién."},
+    )
+    note = serializers.CharField(
+        max_length=1000, trim_whitespace=True,
+        error_messages={"required": "Escribe la razón de la decisión.", "blank": "Escribe la razón de la decisión."},
+    )
+    refund_method = serializers.ChoiceField(choices=Claim.RefundMethod.choices, required=False, allow_blank=True)
+    refund_reference = serializers.CharField(max_length=120, required=False, allow_blank=True, default="")
+
+    def validate(self, attrs):
+        if attrs["decision"] == "COMPRADOR":
+            if not attrs.get("refund_method"):
+                raise serializers.ValidationError({"refund_method": "Elige cómo se reembolsa."})
+            if attrs["refund_method"] == Claim.RefundMethod.WOMPI and not attrs["refund_reference"].strip():
+                raise serializers.ValidationError({"refund_reference": "Escribe la referencia del reembolso en Wompi."})
+        return attrs
+
+
+class RegisterRefundSerializer(serializers.Serializer):
+    refund_method = serializers.ChoiceField(
+        choices=Claim.RefundMethod.choices,
+        error_messages={"required": "Elige cómo se reembolsó.", "invalid_choice": "Elige cómo se reembolsó."},
+    )
+    refund_reference = serializers.CharField(
+        max_length=120, trim_whitespace=True,
+        error_messages={"required": "Escribe la referencia del reembolso.", "blank": "Escribe la referencia del reembolso."},
+    )
+
+
+class AdminClaimSerializer(ArtistClaimSerializer):
+    """Un reclamo en el panel «Reclamos»: con el pedido, las dos partes y, en un retracto, cuántos días quedan de los
+    30 para reembolsar."""
+
+    order_id = serializers.UUIDField(source="shipment.order_id", read_only=True)
+    buyer_name = serializers.CharField(source="shipment.order.buyer_name", read_only=True)
+    artist_name = serializers.CharField(source="shipment.artist_name", read_only=True)
+    refund_days_left = serializers.SerializerMethodField()
+    refund_account_ready = serializers.SerializerMethodField()
+
+    class Meta(ArtistClaimSerializer.Meta):
+        fields = (*ArtistClaimSerializer.Meta.fields, "order_id", "buyer_name", "artist_name", "refund_days_left",
+                  "refund_account_ready")
+        read_only_fields = fields
+
+    def get_refund_days_left(self, obj) -> int | None:
+        if obj.reason != Claim.Reason.RETRACTO or obj.status not in (Claim.Status.ABIERTO, Claim.Status.POR_REEMBOLSAR):
+            return None
+        return reclamo_service.dias_para_reembolsar(obj)
+
+    def get_refund_account_ready(self, obj) -> bool:
+        return _cuenta(obj) is not None
+
+
+class AdminClaimDetailSerializer(AdminClaimSerializer):
+    """El detalle: el envío completo (la administración ve la dirección), el contacto de las dos partes y la cuenta
+    del reembolso, que solo se ve aquí."""
+
+    shipment = serializers.SerializerMethodField()
+    buyer_email = serializers.CharField(source="shipment.order.buyer_email", read_only=True)
+    artist_email = serializers.SerializerMethodField()
+    refund_account = serializers.SerializerMethodField()
+
+    class Meta(AdminClaimSerializer.Meta):
+        fields = (*AdminClaimSerializer.Meta.fields, "shipment", "buyer_email", "artist_email", "refund_account")
+        read_only_fields = fields
+
+    def get_shipment(self, obj) -> dict:
+        data = ShipmentSerializer(obj.shipment).data
+        data.pop("claim")
+        data.pop("claim_reasons")
+        return data
+
+    def get_artist_email(self, obj) -> str:
+        return obj.shipment.seller.email if obj.shipment.seller else ""
+
+    def get_refund_account(self, obj) -> dict | None:
+        cuenta = _cuenta(obj)
+        return RefundAccountSerializer(cuenta).data if cuenta else None

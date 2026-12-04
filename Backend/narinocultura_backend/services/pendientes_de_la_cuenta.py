@@ -21,7 +21,7 @@ def pendientes(user) -> list[str]:
     from apps.auctions.models import Auction
     from apps.auctions.signals import que_va_ganando
     from apps.marketplace.models import Order
-    from apps.shipping.models import Shipment
+    from apps.shipping.models import Claim, Shipment
     from services.marketplace_service import MarketplaceService
 
     pagadas = Shipment.objects.filter(order__status=Order.Status.PAGADO)
@@ -34,6 +34,8 @@ def pendientes(user) -> list[str]:
         .values("order").distinct().count()
     )
     reclamos = pagadas.filter(Q(seller=user) | Q(order__buyer=user), status=Shipment.Status.EN_RECLAMO).count()
+    # V-0037 (F): a quien se le debe un reembolso hay que mandarle la referencia
+    reembolsos = Claim.objects.filter(shipment__order__buyer=user, status=Claim.Status.POR_REEMBOLSAR).count()
 
     propias = Auction.objects.filter(artwork__artist__user=user)
     activas = propias.filter(status=Auction.Status.ACTIVA).count()
@@ -64,6 +66,10 @@ def pendientes(user) -> list[str]:
         frases.append(_frase(reclamos,
                              "Tienes 1 reclamo abierto: espera a que se resuelva antes de eliminar tu cuenta.",
                              "Tienes {n} reclamos abiertos: espera a que se resuelvan antes de eliminar tu cuenta."))
+    if reembolsos:
+        frases.append(_frase(reembolsos,
+                             "Tienes 1 reembolso en curso: espera a recibirlo antes de eliminar tu cuenta.",
+                             "Tienes {n} reembolsos en curso: espera a recibirlos antes de eliminar tu cuenta."))
     if activas:
         frases.append(_frase(activas, "Tienes 1 subasta activa: espera a que termine antes de eliminar tu cuenta.",
                              "Tienes {n} subastas activas: espera a que terminen antes de eliminar tu cuenta."))

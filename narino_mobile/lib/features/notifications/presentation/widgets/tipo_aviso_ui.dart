@@ -43,6 +43,16 @@ class TipoAvisoUi {
     'DATOS_PARA_VENDER': TipoAvisoUi(Icons.storefront_outlined, (nc) => nc.oroA),
     // V-0037 (G): el aviso del cambio de los Términos y de la privacidad
     'TERMINOS_NUEVOS': TipoAvisoUi(Icons.gavel_rounded, (nc) => nc.azulA),
+    // V-0037 (F): los reclamos, la cancelación, el retracto y el reembolso
+    'RECLAMO_ABIERTO': TipoAvisoUi(Icons.report_problem_outlined, (nc) => nc.tomateA),
+    'RESPUESTA_DEL_ARTISTA': TipoAvisoUi(Icons.reply_rounded, (nc) => nc.azulA),
+    'CANCELACION_ACEPTADA': TipoAvisoUi(Icons.remove_shopping_cart_outlined, (nc) => nc.tomateA),
+    'DIRECCION_DE_DEVOLUCION': TipoAvisoUi(Icons.place_outlined, (nc) => nc.tienda),
+    'DEVOLUCION_RECIBIDA': TipoAvisoUi(Icons.assignment_return_outlined, (nc) => nc.tienda),
+    'RECLAMO_RESUELTO': TipoAvisoUi(Icons.balance_rounded, (nc) => nc.azulA),
+    'CUENTA_PARA_REEMBOLSO': TipoAvisoUi(Icons.account_balance_outlined, (nc) => nc.oroA),
+    'REEMBOLSO_HECHO': TipoAvisoUi(Icons.payments_outlined, (nc) => nc.successA),
+    'RETRACTO_SIN_DEVOLUCION': TipoAvisoUi(Icons.assignment_return_outlined, (nc) => nc.tomateA),
     // Nueva obra de un artista que sigues.
     'ARTWORK_APPROVED': TipoAvisoUi(Icons.new_releases_outlined, (nc) => nc.catalogo),
     'ARTWORK_PRICE_DROP': TipoAvisoUi(Icons.trending_down_rounded, (nc) => nc.tienda),

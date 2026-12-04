@@ -5,7 +5,7 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Q
 
-from apps.artists.models import ArtistProfile
+from apps.artists.models import ArtistProfile, PayoutAccount
 from apps.marketplace.models import Order
 from utils.media import UPLOAD_PATH_MAX_LENGTH, UniqueUploadPath
 from utils.models import TimeStampedUUIDModel
@@ -38,6 +38,8 @@ class ShippingSettings(TimeStampedUUIDModel):
     # La dirección del punto de entrega solo la ve el comprador después de pagar
     pickup_address = models.CharField(max_length=255, blank=True)
     pickup_schedule = models.CharField(max_length=255, blank=True)
+    # A dónde le devuelven una obra por retracto (V-0037, F); vacía, se usa el punto de entrega
+    return_address = models.CharField(max_length=255, blank=True)
     dispatch_days = models.PositiveSmallIntegerField(
         default=5, validators=[MinValueValidator(1), MaxValueValidator(10)]
     )
@@ -169,3 +171,119 @@ class Shipment(TimeStampedUUIDModel):
 
     def __str__(self):
         return f"{self.order_id} · {self.artist_name} · {self.status}"
+
+
+class Claim(TimeStampedUUIDModel):
+    """«Tengo un problema» (V-0037, F, RF46): un reclamo del comprador sobre un envío. Mientras está abierto, el envío
+    queda EN_RECLAMO y el pago al artista, retenido. Lo resuelve la administración; la cancelación antes del despacho
+    también la acepta el artista o se acepta sola, y el retracto se reembolsa cuando el artista recibe la devolución."""
+
+    class Reason(models.TextChoices):
+        NO_LLEGO = "NO_LLEGO", "No ha llegado"
+        DANADA = "DANADA", "Llegó dañada"
+        NO_CORRESPONDE = "NO_CORRESPONDE", "No corresponde a la descripción"
+        RETRACTO = "RETRACTO", "Quiero devolverla"
+        CANCELAR = "CANCELAR", "Quiero cancelar el pedido"
+
+    class Status(models.TextChoices):
+        ABIERTO = "ABIERTO", "Abierto"
+        # A favor del comprador: falta que la administración haga el reembolso en Wompi y escriba su referencia
+        POR_REEMBOLSAR = "POR_REEMBOLSAR", "Por reembolsar"
+        REEMBOLSADO = "REEMBOLSADO", "Reembolsado"
+        RECHAZADO = "RECHAZADO", "Resuelto a favor del artista"
+
+    class RefundMethod(models.TextChoices):
+        # Los Términos: por el mismo medio cuando se pueda, o por transferencia a la cuenta que indique el comprador
+        WOMPI = "WOMPI", "Por Wompi, al mismo medio de pago"
+        TRANSFERENCIA = "TRANSFERENCIA", "Por transferencia"
+
+    class DecidedBy(models.TextChoices):
+        ADMINISTRACION = "ADMINISTRACION", "La administración"
+        ARTISTA = "ARTISTA", "El artista"
+        AUTOMATICA = "AUTOMATICA", "La plataforma, porque pasó el plazo de despacho"
+
+    shipment = models.ForeignKey(Shipment, on_delete=models.CASCADE, related_name="claims")
+    # Si el comprador elimina su cuenta después de cerrado el reclamo, se conserva sin él
+    buyer = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="claims"
+    )
+    reason = models.CharField(max_length=20, choices=Reason.choices)
+    description = models.TextField(blank=True)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.ABIERTO)
+    # El estado del envío al abrirlo y, si ya estaba entregado, los días hábiles que le faltaban al plazo del pago:
+    # resuelto a favor del artista, el envío vuelve a ese estado y el plazo sigue desde ahí
+    previous_status = models.CharField(max_length=20, choices=Shipment.Status.choices)
+    hold_days_left = models.PositiveSmallIntegerField(null=True, blank=True)
+    # Lo mismo con el plazo de despacho: si se rechaza la cancelación, el artista tiene los días que le faltaban, no un
+    # plazo que se venció mientras el envío estuvo congelado
+    dispatch_days_left = models.PositiveSmallIntegerField(null=True, blank=True)
+    # La versión del artista (no en una cancelación, que acepta o no): solo la ven él y la administración
+    artist_response = models.TextField(blank=True)
+    artist_responded_at = models.DateTimeField(null=True, blank=True)
+    # Retracto: a dónde devolver la obra (copia de «Envíos» del artista al abrirlo) y cuándo la recibió
+    return_address = models.CharField(max_length=255, blank=True)
+    returned_at = models.DateTimeField(null=True, blank=True)
+    return_alert_sent_at = models.DateTimeField(null=True, blank=True)
+    decided_at = models.DateTimeField(null=True, blank=True)
+    decided_by = models.CharField(max_length=20, choices=DecidedBy.choices, blank=True)
+    decided_by_admin = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    decision_note = models.TextField(blank=True)
+    refund_method = models.CharField(max_length=15, choices=RefundMethod.choices, blank=True)
+    refunded_at = models.DateTimeField(null=True, blank=True)
+    refund_reference = models.CharField(max_length=120, blank=True)
+    refunded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["shipment"], condition=Q(status="ABIERTO"), name="un_reclamo_abierto_por_envio"
+            )
+        ]
+        indexes = [models.Index(fields=["status", "-created_at"])]
+
+    def __str__(self):
+        return f"{self.shipment_id} · {self.reason} · {self.status}"
+
+
+class ClaimPhoto(TimeStampedUUIDModel):
+    claim = models.ForeignKey(Claim, on_delete=models.CASCADE, related_name="photos")
+    image = models.FileField(upload_to=UniqueUploadPath("claims/photos"), max_length=UPLOAD_PATH_MAX_LENGTH)
+    # Las del artista acompañan su respuesta: el comprador no las ve
+    from_artist = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["created_at"]
+
+
+class ClaimRefundAccount(TimeStampedUUIDModel):
+    """La cuenta en la que el comprador recibe un reembolso por transferencia, cuando el medio de pago no permite
+    devolverlo (V-0037, F). La escribe el comprador solo en ese caso y solo la ve la administración en ese reclamo; al
+    registrarse el reembolso quedan solo los últimos 4 dígitos (Ley 1581)."""
+
+    claim = models.OneToOneField(Claim, on_delete=models.CASCADE, related_name="refund_account")
+    holder_name = models.CharField(max_length=120)
+    document_type = models.CharField(max_length=10, choices=PayoutAccount.DocumentType.choices)
+    document_number = models.CharField(max_length=20)
+    method = models.CharField(max_length=5, choices=PayoutAccount.Method.choices)
+    bank_name = models.CharField(max_length=80, blank=True)
+    account_type = models.CharField(max_length=10, choices=PayoutAccount.AccountType.choices, blank=True)
+    account_number = models.CharField(max_length=30, blank=True)
+    nequi_phone = models.CharField(max_length=10, blank=True)
+
+    def cuenta(self) -> str:
+        """«Bancolombia •••• 1234» o «Nequi •••• 4567»."""
+        numero = self.account_number if self.method == PayoutAccount.Method.BANCO else self.nequi_phone
+        medio = self.bank_name if self.method == PayoutAccount.Method.BANCO else "Nequi"
+        return f"{medio} {PayoutAccount.mask(numero)}"
+
+    def ocultar(self) -> None:
+        """Hecho el reembolso, la cuenta ya no se necesita: quedan el titular y los últimos 4 dígitos."""
+        self.account_number = self.account_number[-4:]
+        self.nequi_phone = self.nequi_phone[-4:]
+        self.document_number = ""
+        self.save(update_fields=["account_number", "nequi_phone", "document_number", "updated_at"])

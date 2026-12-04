@@ -43,6 +43,13 @@ def _envio(shipment_id, *, user, como: str) -> Shipment:
         raise NotFound("Envío no encontrado.")
     if envio.order.status != Order.Status.PAGADO:
         raise ShipmentStateError("Esta orden todavía no está pagada.")
+    if envio.status == S.EN_RECLAMO:
+        # V-0037 (F): mientras hay un reclamo, el envío no avanza; se resuelve primero
+        raise ShipmentStateError(
+            "Este pedido tiene un reclamo abierto: respóndelo en tu venta o espera la decisión de la administración."
+            if como == "artista"
+            else "Ya reportaste un problema con este pedido: te avisamos cuando se resuelva."
+        )
     return envio
 
 
@@ -119,7 +126,7 @@ def _entregar(envio: Shipment, por: str, *, actor=None) -> Shipment:
     envio.delivered_at = timezone.now()
     envio.delivery_confirmed_by = por
     envio.save(update_fields=["status", "delivered_at", "delivery_confirmed_by", "updated_at"])
-    libera = shipping_service.sumar_dias_habiles(timezone.localdate(envio.delivered_at), settings.PAYOUT_HOLD_BUSINESS_DAYS)
+    libera = shipping_service.fecha_de_liberacion(timezone.localdate(envio.delivered_at))
     Payout.objects.filter(order=envio.order, artist=envio.seller, status=Payout.Status.RETENIDA).update(
         release_at=libera, updated_at=timezone.now()
     )
