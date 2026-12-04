@@ -258,3 +258,7 @@ pasa a llamarse **«Creadores»**. Las pestañas internas siguen siendo **Artist
 Va en un PR chico aparte desde `develop`: el texto de la pestaña en la barra de la web y de la app, el glosario, las
 etiquetas de accesibilidad, las pruebas y las guías. Rutas y enlaces quedan iguales. Después vuelvo a tomar las
 capturas de la web de la 1.14.1, que muestran la barra.
+
+## V: #549 aprobado (2026-12-04)
+«Creadores» en la barra de la web y de la app, con las mismas rutas, las pruebas y el glosario al día, y las capturas
+de la web repetidas. **Aprobado.** Fusiónalo con la CI en verde (o avísame) y abre la `release/1.14.1` con #548 y #549.
