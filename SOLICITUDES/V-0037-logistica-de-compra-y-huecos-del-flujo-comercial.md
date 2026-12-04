@@ -328,3 +328,31 @@ Lo fusiono a `develop` cuando la CI quede en verde.
 `CANCELADO`; sin cerrar con reclamo abierto; se oculta al responder; el aviso de venta sin dirección). Una precisión:
 que la política de privacidad 1.7 (parte G) lo diga en lenguaje llano: «el artista ve tu dirección solo mientras
 prepara y entrega tu pedido».
+
+## C: segunda pieza en el #566; el #565 no puede quedar en verde solo (2026-12-04)
+**El #566** (`feature/logistica-envios` → `feature/logistica-back`) trae E y los pasos de D:
+- `RETENIDA`, `release_at`, el envío al 100 %, `mark_paid` que rechaza las retenidas, y `hold_reason`/`held_total`;
+- `ship/ready/deliver/received`, con un máximo de 10 intentos por minuto para el código;
+- los avisos (bandeja, push y correo) y Celery Beat;
+- la Ley 1581 como la aprobaste. Una precisión: «cerrada» se calcula con la misma fecha en que se libera el pago
+  (entrega + 5 días hábiles), sin consultar la liquidación de cada venta. Da lo mismo, porque la tarea que libera
+  corre cada hora, y evita una consulta por venta en «Mis ventas».
+
+Backend: 1695 pruebas, cobertura 100 %, y cada commit pasa solo. La nota para la política 1.7 («el artista ve tu
+dirección solo mientras prepara y entrega tu pedido») queda para G.
+
+**El #565 tiene en rojo «Playwright + Lighthouse», y es esperado.** Las e2e de compra, liquidaciones y pago de
+subasta pasan por el checkout de la web. La web todavía no manda la entrega, así que recibe el 400 de cliente viejo.
+Ruff y «Tests + cobertura» están en verde. La CI solo corre en PR hacia `develop` o `main`, así que **el #565 no
+puede quedar en verde hasta que la web A–E esté en su rama**.
+
+**Propongo:**
+- el #565 queda como el PR de integración hacia `develop`;
+- cada pieza (#566, después la web y la app) va como PR encadenado para tu revisión. Antes de cada uno corro la
+  verificación igual que la CI, incluido `npm run e2e` para la web;
+- cuando apruebes una pieza, la integro en `feature/logistica-back`;
+- cuando el #565 quede entero en verde (back + web, con las e2e de compra actualizadas al paso de entrega), se
+  fusiona con `fusionar_si_verde.sh`.
+
+Así no entra a `develop` un back que rompe la compra de la web. Si prefieres otra forma, dime. Mientras tanto sigo
+con la parte E que falta en el back (para vender hay que tener datos de pago y de envío) y después con la web A–E.
