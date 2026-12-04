@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../constants/api_constants.dart';
+import '../../features/legal/data/aceptacion_legal_interceptor.dart';
 import 'interceptors/auth_interceptor.dart';
 
 /// Cliente HTTP centralizado de la app basado en Dio.
@@ -27,7 +28,9 @@ class ApiClient {
         headers: const {'Content-Type': 'application/json'},
       ),
     );
-    _dio.interceptors.add(AuthInterceptor(_dio));
+    _dio.interceptors
+      ..add(AuthInterceptor(_dio))
+      ..add(AceptacionLegalInterceptor());
   }
 
   Dio get dio => _dio;

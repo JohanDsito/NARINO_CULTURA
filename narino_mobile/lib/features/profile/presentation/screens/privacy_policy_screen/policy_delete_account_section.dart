@@ -35,6 +35,7 @@ class PolicyDeleteAccountSection extends StatelessWidget {
             'sigues y las reseñas que escribiste.'),
         PolicyBullet('Tus favoritos, tu carrito y tus notificaciones.'),
         PolicyBullet('Tus datos de pago (titular, documento y cuenta o celular de Nequi).'),
+        PolicyBullet('«Mis direcciones» y tus «Envíos».'),
         PolicyBullet(
             'Los archivos que subiste (fotos, imágenes de obras, afiches, '
             'audio y miniaturas) también se borran del almacenamiento de '
@@ -60,15 +61,7 @@ class PolicyDeleteAccountSection extends StatelessWidget {
             'público de las pujas y los datos de tus órdenes de compra.'),
         PolicySubtitle('Cuentas con obras vendidas'),
         PolicyParagraph(
-            'Puedes eliminar tu cuenta aunque tengas obras vendidas. Las '
-            'órdenes de esas ventas se conservan hasta 10 años, porque son el '
-            'soporte contable y la prueba de la compra de quien te compró, '
-            'solo con el título de la obra, su precio y tu nombre artístico. '
-            'No conservan tu correo, tu teléfono ni otros datos tuyos, y ya no '
-            'quedan unidas a tu cuenta. Si alguien está pagando ahora una de tus '
-            'obras, la eliminación se rechaza con un aviso y no se borra nada: '
-            'inténtalo de nuevo unas horas después, cuando el pago se confirme o '
-            'venza el plazo para pagar.'),
+            'Puedes eliminar tu cuenta aunque tengas obras vendidas. Las órdenes de esas ventas se conservan hasta 10 años, porque son el soporte contable y la prueba de la compra de quien te compró, solo con el título de la obra, su precio y tu nombre artístico. No conservan tu correo, tu teléfono ni otros datos tuyos, y ya no quedan unidas a tu cuenta. La eliminación se rechaza mientras tengas ventas o compras sin entregar, un pago en curso, un reclamo abierto, una subasta activa o que vas ganando, o una subasta ganada sin pagar. Te decimos qué te falta cerrar y no se borra nada.'),
         PolicySubtitle('Si no puedes entrar a tu cuenta'),
         PolicyParagraph(
             'Pide la eliminación por correo a $kCorreoPrivacidad, desde el '

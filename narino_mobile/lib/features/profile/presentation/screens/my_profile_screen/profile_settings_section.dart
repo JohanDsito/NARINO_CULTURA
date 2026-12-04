@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../core/router/rutas_abiertas.dart';
 import '../../../../../core/theme/nc_theme.dart';
 import 'profile_option_group.dart';
 import 'profile_option_tile.dart';
@@ -26,6 +27,13 @@ class ProfileSettingsSection extends StatelessWidget {
             title: 'Privacidad',
             subtitle: 'Cómo cuidamos tus datos',
             onTap: () => context.push('/profile/privacy'),
+          ),
+          ProfileOptionTile(
+            icon: Icons.gavel_rounded,
+            accent: nc.azulA,
+            title: 'Términos y condiciones',
+            subtitle: 'Cómo funciona comprar y vender',
+            onTap: () => context.push(kRutaTerminos),
           ),
           ProfileOptionTile(
             icon: Icons.key_rounded,

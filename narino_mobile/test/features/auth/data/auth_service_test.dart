@@ -54,6 +54,7 @@ void main() {
       'password': 'Clave123',
       'role': 'ARTISTA',
       'accept_privacy_policy': true,
+      'accept_terms': true,
     });
     expect(http.peticiones.single.extra['__skipAuth'], isTrue);
   });

@@ -13,6 +13,8 @@ import '../widgets/auth_fields.dart';
 import '../widgets/auth_scaffold.dart';
 import 'register_screen/register_rol.dart';
 import 'register_screen/rol_selector.dart';
+import '../../../legal/domain/textos_legales.dart';
+import '../../../legal/presentation/widgets/casilla_legal.dart';
 import '../../../../core/constants/limites.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
@@ -37,7 +39,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _confirmFocus = FocusNode();
 
   RegisterRol? _rol;
-  bool _acceptedTerms = false;
+  // V-0037 (G): dos casillas aparte; la autorización de datos (Ley 1581) tiene que ser expresa
+  bool _aceptaPrivacidad = false;
+  bool _aceptaTerminos = false;
   bool _intentado = false;
   late final ProviderSubscription<AuthState> _authSub;
 
@@ -105,7 +109,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     FocusScope.of(context).unfocus();
     setState(() => _intentado = true);
     final formOk = _formKey.currentState!.validate();
-    if (!formOk || _rol == null || !_acceptedTerms) return;
+    if (!formOk || _rol == null || !_aceptaPrivacidad || !_aceptaTerminos) return;
     await ref.read(authProvider.notifier).register(
           firstName: _nameCtrl.text.trim(),
           lastName: _lastNameCtrl.text.trim(),
@@ -283,15 +287,22 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               ),
               const SizedBox(height: 20),
 
-              // ── Términos ──
-              TermsCheck(
-                accepted: _acceptedTerms,
+              // ── Privacidad y Términos ──
+              CasillaLegal.privacidad(
+                accepted: _aceptaPrivacidad,
                 enabled: !loading,
-                showError: _intentado && !_acceptedTerms,
-                onChanged: (v) => setState(() => _acceptedTerms = v),
+                showError: _intentado && !_aceptaPrivacidad,
+                onChanged: (v) => setState(() => _aceptaPrivacidad = v),
               ),
-              aviso(_intentado && !_acceptedTerms,
-                  'Debes aceptar los términos para registrarte'),
+              aviso(_intentado && !_aceptaPrivacidad, kAceptarPrivacidad),
+              const SizedBox(height: 10),
+              CasillaLegal.terminos(
+                accepted: _aceptaTerminos,
+                enabled: !loading,
+                showError: _intentado && !_aceptaTerminos,
+                onChanged: (v) => setState(() => _aceptaTerminos = v),
+              ),
+              aviso(_intentado && !_aceptaTerminos, kAceptarTerminos),
               const SizedBox(height: 20),
               if (avisoGeneral != null) ...[
                 NcBanner.error(context, avisoGeneral),

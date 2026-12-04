@@ -18,6 +18,9 @@ abstract final class ApiConstants {
   // Perfil de usuario
   static const String profile = '/api/v1/users/me/';
   static const String myProfile = '/api/v1/users/me/';
+  /// V-0037 (G): aceptar los Términos y la privacidad vigentes, y sus versiones con la comisión de hoy (pública).
+  static const String meLegal = '/api/v1/users/me/legal/';
+  static const String legal = '/api/v1/legal/';
   /// Artistas y músicos que sigue el usuario (no existe `users/me/following/`).
   static const String artistsFollowing = '/api/v1/artists/following/';
   static const String musiciansFollowing = '/api/v1/musicians/following/';

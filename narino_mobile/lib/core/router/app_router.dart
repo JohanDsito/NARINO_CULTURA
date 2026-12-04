@@ -45,6 +45,8 @@ import '../../features/profile/presentation/screens/change_password_screen.dart'
 import '../../features/profile/presentation/screens/delete_account_screen.dart';
 import '../../features/profile/presentation/screens/artist_stats_screen.dart';
 import '../../features/profile/presentation/screens/privacy_policy_screen.dart';
+import '../../features/legal/presentation/screens/aceptacion_legal_screen.dart';
+import '../../features/legal/presentation/screens/terminos_screen.dart';
 import '../../features/artworks/presentation/screens/catalog_screen.dart';
 import '../../features/artworks/domain/artwork_model.dart';
 import '../../features/artworks/presentation/screens/artwork_detail_screen.dart';
@@ -161,6 +163,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: kRutaPoliticaPrivacidad,
         builder: (_, __) => const PrivacyPolicyScreen(),
       ),
+      // V-0037 (G): los Términos se leen con o sin sesión; aceptarlos, solo con sesión
+      GoRoute(path: kRutaTerminos, builder: (_, __) => const TerminosScreen()),
+      GoRoute(path: kRutaAceptacionLegal, builder: (_, __) => const AceptacionLegalScreen()),
       // Retorno del pago desde Wompi (App Link a la web): la app espera la confirmación de esa orden y, al llegar,
       // muestra el resultado
       GoRoute(

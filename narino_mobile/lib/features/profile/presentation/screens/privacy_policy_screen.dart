@@ -65,7 +65,10 @@ class PrivacyPolicyScreen extends StatelessWidget {
             titulo: 'Autorización para el Tratamiento',
             children: [
               PolicyParagraph(
-                  'El consentimiento expreso se recoge mediante una casilla obligatoria en el formulario de registro, y el servidor no crea la cuenta si no recibe esa aceptación. Al registrarte se guardan la versión de la política que aceptaste y la fecha y hora de la aceptación, mientras tu cuenta exista. Las cuentas creadas antes de que se guardara este registro, o por un administrador, no lo tienen.'),
+                  'El consentimiento expreso se recoge mediante una casilla obligatoria en el formulario de registro, aparte de la de los Términos y condiciones, y el servidor no crea la cuenta si no recibe esa aceptación. Se guardan la versión de cada documento que aceptaste y la fecha y hora de la aceptación, mientras tu cuenta exista. Al pagar, la orden guarda la versión de los Términos que aceptaste.'),
+              SizedBox(height: 10),
+              PolicyParagraph(
+                  'Si publicamos una versión nueva, al entrar te pedimos aceptarla, con los dos documentos y las dos casillas. Puedes seguir navegando sin aceptarla, pero no comprar, pujar, publicar obras ni entregar tus ventas hasta hacerlo.'),
             ],
           ),
           const PolicySection(
@@ -100,6 +103,19 @@ class PrivacyPolicyScreen extends StatelessWidget {
                   'Datos de pago (artistas): el titular, el tipo y número de documento, y la cuenta bancaria (banco, tipo y número) o el celular de Nequi donde recibes lo que te corresponde de tus ventas. Solo se usan para transferirte ese dinero y dejar registro del pago. Los ves y los cambias tú en «Datos de pago»; completos solo los ve el administrador que hace los pagos, y en «Mis pagos» la cuenta se muestra enmascarada (últimos 4 dígitos).'),
               PolicyBullet(
                   'Liquidaciones (artistas): por cada venta pagada se registra lo que te corresponde (valor bruto, comisión de la Plataforma y neto) y, cuando se te paga, la fecha, la referencia de la transferencia y quién la registró.'),
+              PolicySubtitle('Datos de Entrega'),
+              PolicyBullet(
+                  'Compradores: «Mis direcciones» guarda, para cada dirección, el nombre de quien recibe, el teléfono, el departamento y el municipio, la dirección, el barrio y las indicaciones. Al pagar, la orden guarda una copia de la dirección elegida.'),
+              PolicyBullet(
+                  'Artistas: «Envíos» guarda el municipio desde donde despachas, el punto donde se recoge y su horario, y tus tarifas. El punto de entrega lo ve solo quien ya pagó una obra tuya para recogerla.'),
+              PolicyBullet(
+                  'Envío de una orden: se guardan la transportadora, la guía, el enlace de seguimiento, la foto de la guía (si la subes) y las fechas de cada paso.'),
+              PolicyBullet(
+                  'Quién ve tu dirección de entrega: tú; el artista de esa venta, solo mientras prepara y entrega tu pedido (después ve únicamente el nombre de quien recibe y el municipio); la administración, para soporte y reclamos; y la transportadora que el artista elija, que la recibe del artista para llevar la obra.'),
+              PolicyBullet(
+                  'Reclamos: si usas «Tengo un problema», se guardan el motivo, lo que cuentas y las fotos que adjuntas. Los ven tú, el artista de esa venta y la administración, y se conservan con la orden.'),
+              PolicyBullet(
+                  'Devoluciones: en un retracto, el comprador recibe la dirección que el artista indique para devolver la obra.'),
               PolicySubtitle('Datos de Navegación'),
               PolicyBullet(
                   'Visualizaciones de obras: se cuenta el total de vistas de cada obra para ordenar el catálogo y mostrar estadísticas al artista. Para no contar dos veces la misma visita, se recuerda durante una hora que ya viste esa obra; no queda guardado en la base de datos.'),
@@ -124,7 +140,12 @@ class PrivacyPolicyScreen extends StatelessWidget {
               PolicyBullet(
                   'El registro de seguridad (acción realizada, fecha, IP y, si habías iniciado sesión, tu cuenta) se conserva 1 año; si eliminas tu cuenta, queda sin asociarse a ella.'),
               PolicyBullet(
-                  'El registro técnico de envíos de notificaciones se conserva 1 año.'),              PolicyBullet(
+                  'El registro técnico de envíos de notificaciones se conserva 1 año.'),
+              PolicyBullet(
+                  'La copia de la dirección, el envío y los reclamos se conservan con la orden, hasta 10 años, como soporte de la venta.'),
+              PolicyBullet(
+                  '«Mis direcciones» y tus «Envíos» se borran al eliminar tu cuenta.'),
+              PolicyBullet(
                   'La Plataforma conserva temporalmente el historial del asistente hasta una hora para dar continuidad a las respuestas. Los proveedores externos pueden aplicar sus propios plazos de retención al contenido recibido, según el servicio, el plan y sus condiciones.'),
             ],
           ),
@@ -155,6 +176,10 @@ class PrivacyPolicyScreen extends StatelessWidget {
                   'Pasarela de pagos (Wompi): para procesar transacciones.'),
               PolicyBullet(
                   'Entidad financiera de la transferencia (banco o Nequi): para pagarte lo que te corresponde de tus ventas, recibe el titular, el documento y la cuenta o el celular de destino.'),
+              PolicyBullet(
+                  'Transportadoras (Servientrega, Interrapidísimo, Coordinadora, Envía, 4-72 u otra): el artista les da el nombre, el teléfono y la dirección de quien recibe para llevar la obra. La Plataforma no se los envía directamente.'),
+              PolicyBullet(
+                  'Comprador que presenta una queja: si la necesita para reclamar por una compra (art. 53 de la Ley 1480 de 2011), recibe del artista de esa venta solo la identificación que exige la ley para esa queja: el nombre o la razón social, el documento y un dato de contacto. Nunca su dirección de despacho ni sus otras ventas.'),
               PolicyBullet(
                   'Proveedor de correo (Resend): envío de verificación, recuperación de contraseña y notificaciones. Recibe tu correo y tu nombre.'),
               PolicyBullet(
@@ -188,7 +213,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
           ),
           const SizedBox(height: 24),
           Text(
-            'Nariño Cultura · Versión 1.6 · San Juan de Pasto, Nariño, 3 de diciembre de 2026\n'
+            'Nariño Cultura · Versión 1.7 · San Juan de Pasto, Nariño, 4 de diciembre de 2026\n'
             'Universidad Cooperativa de Colombia · Ingeniería de Software',
             textAlign: TextAlign.center,
             style: AppTypography.bodySmall(color: nc.textMuted),
