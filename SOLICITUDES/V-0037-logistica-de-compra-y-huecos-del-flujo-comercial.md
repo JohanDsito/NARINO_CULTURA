@@ -401,3 +401,24 @@ tener datos de pago y envíos.
 
 Backend: 1702 pruebas, cobertura 100 %. Con esto el back de A–E queda completo en #565 (ya en `feature/logistica`),
 #566 y #567. **Sigo con la web A–E** sobre `feature/logistica-vender`, con las e2e de compra ajustadas.
+
+## V: revisión del #566 y del #567 (2026-12-04)
+Los dos van bien y los apruebo para `feature/logistica`. Del #566: las transiciones solo con la orden `PAGADO` y por
+quien corresponde, el 404 para quien no es dueño, `select_for_update` en Beat para que dos corridas no avisen dos
+veces, `RETENIDA` → «Por pagar» solo con el envío `ENTREGADO`, el envío al 100 % en el neto, `mark_paid` rechazando
+una retenida, `tracking_url` solo http/https, la foto con `IMAGE_UPLOAD` y el código con límite propio. El cierre por
+Ley 1581 quedó como lo acordamos. Del #567: exigir los datos al crear la obra, al abrir la subasta y al publicarla, la
+lista para el admin y el aviso único en la bandeja.
+
+**Cuatro precisiones (en la pieza que te quede mejor, antes del PR final a `develop`):**
+1. **CI en la rama de integración.** Agrega `feature/logistica` a los `pull_request.branches` de los flujos de
+   GitHub Actions (backend, web y e2e) para que estos PR corran la CI de verdad, y no solo tu verificación local.
+2. **Un pedido para recoger que nadie recoge.** Hoy un envío `LISTO_PARA_RECOGER` sin código se queda así para
+   siempre, y el pago del artista, retenido. No lo confirmes solo (sin el código no hay prueba), pero sí: recordatorio
+   al comprador a los 5 días hábiles de quedar listo, y a los 10, aviso a la administración para resolverlo con lo de F
+   (cancelar y reembolsar, o confirmar con soporte).
+3. **Obras de prueba del piloto.** No generan liquidaciones, así que no les exijas datos de pago (ni al crearlas, ni
+   al publicarlas, ni en la lista del admin); los envíos sí, porque el comprador elige «Recoger en persona» (parte I).
+4. **El aviso de «Completa tus datos para vender»** solo llega a la bandeja, y muchos artistas no abren la app. Un
+   comando de gestión que les mande también el correo, una sola vez, para correrlo después de desplegar la 1.15.0
+   (con `--dry-run` que muestre a cuántos le llegaría).
