@@ -59,7 +59,11 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
     (retracto, sin dar razones). El envío queda «En reclamo», no avanza y el pago al artista sigue retenido. El pedido
     trae el último reclamo y los motivos que se pueden elegir hoy (`claim`, `claim_reasons`);
   - **pedir cancelar** lo acepta el artista en «Mis ventas» (`accept-cancel/`), o se acepta solo si ya pasó su plazo
-    de despacho; la obra vuelve a estar disponible;
+    de despacho; la obra vuelve a estar disponible. Si la administración la rechaza, el artista tiene para despachar
+    los días hábiles que le faltaban al pedirla, desde ese día: no queda atrasado por el tiempo que estuvo congelado;
+  - **el artista cuenta su versión** (`artist-response/`) en un reclamo abierto que no sea una cancelación: texto,
+    hasta 3 fotos o los dos (la guía de entrega, cómo la empacó). La ven él y la administración, que recibe el aviso
+    en la bandeja; el comprador no;
   - **el retracto** le da al comprador la dirección de devolución de «Envíos» del artista (`return_address`; sin ella,
     la del punto de entrega; sin ninguna, el artista la escribe en el reclamo). Cuando el artista marca «Recibí la
     devolución», la obra vuelve a estar disponible y falta el reembolso. A los 20 días sin devolución la

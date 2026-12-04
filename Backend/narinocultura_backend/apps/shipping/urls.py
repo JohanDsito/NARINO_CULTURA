@@ -13,6 +13,7 @@ urlpatterns = [
     path("shipping/shipments/<uuid:pk>/received/", views.ConfirmReceivedAPIView.as_view()),
     path("shipping/shipments/<uuid:pk>/claim/", views.OpenClaimAPIView.as_view()),
     path("shipping/claims/<uuid:pk>/accept-cancel/", views.AcceptCancelAPIView.as_view()),
+    path("shipping/claims/<uuid:pk>/artist-response/", views.ArtistResponseAPIView.as_view()),
     path("shipping/claims/<uuid:pk>/return-address/", views.ReturnAddressAPIView.as_view()),
     path("shipping/claims/<uuid:pk>/return-received/", views.ReturnReceivedAPIView.as_view()),
     path("shipping/claims/<uuid:pk>/refund-account/", views.RefundAccountAPIView.as_view()),

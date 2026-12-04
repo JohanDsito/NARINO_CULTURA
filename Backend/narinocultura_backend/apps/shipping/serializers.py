@@ -283,7 +283,8 @@ class ClaimSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
     def get_photos(self, obj) -> list[str]:
-        return [stored_file_url(f.image) for f in obj.photos.all()]
+        # Las del comprador; las del artista van con su respuesta. Con las fotos precargadas, sin otra consulta
+        return [stored_file_url(f.image) for f in obj.photos.all() if not f.from_artist]
 
     def get_amount(self, obj) -> str:
         return str(reclamo_service.monto(obj))
@@ -314,8 +315,21 @@ class BuyerClaimSerializer(ClaimSerializer):
         return cuenta.cuenta() if cuenta else ""
 
 
+class ArtistClaimSerializer(ClaimSerializer):
+    """El artista ve además su respuesta, con sus fotos; el comprador no."""
+
+    artist_photos = serializers.SerializerMethodField()
+
+    class Meta(ClaimSerializer.Meta):
+        fields = (*ClaimSerializer.Meta.fields, "artist_response", "artist_photos", "artist_responded_at")
+        read_only_fields = fields
+
+    def get_artist_photos(self, obj) -> list[str]:
+        return [stored_file_url(f.image) for f in obj.photos.all() if f.from_artist]
+
+
 ShipmentSerializer.claim_serializer = BuyerClaimSerializer
-SellerShipmentSerializer.claim_serializer = ClaimSerializer
+SellerShipmentSerializer.claim_serializer = ArtistClaimSerializer
 
 
 class OpenClaimSerializer(serializers.Serializer):
@@ -330,6 +344,18 @@ class OpenClaimSerializer(serializers.Serializer):
         child=serializers.FileField(validators=[IMAGE_UPLOAD]), required=False, default=list,
         max_length=reclamo_service.MAX_FOTOS,
         error_messages={"max_length": f"Puedes adjuntar hasta {reclamo_service.MAX_FOTOS} fotos."},
+    )
+
+
+class ArtistResponseSerializer(serializers.Serializer):
+    response = serializers.CharField(
+        max_length=1500, required=False, allow_blank=True, default="",
+        error_messages={"max_length": "Cuéntalo en máximo 1500 caracteres."},
+    )
+    photos = serializers.ListField(
+        child=serializers.FileField(validators=[IMAGE_UPLOAD]), required=False, default=list,
+        max_length=reclamo_service.MAX_FOTOS_DEL_ARTISTA,
+        error_messages={"max_length": f"Puedes adjuntar hasta {reclamo_service.MAX_FOTOS_DEL_ARTISTA} fotos."},
     )
 
 
@@ -381,7 +407,7 @@ class RegisterRefundSerializer(serializers.Serializer):
     )
 
 
-class AdminClaimSerializer(ClaimSerializer):
+class AdminClaimSerializer(ArtistClaimSerializer):
     """Un reclamo en el panel «Reclamos»: con el pedido, las dos partes y, en un retracto, cuántos días quedan de los
     30 para reembolsar."""
 
@@ -391,8 +417,8 @@ class AdminClaimSerializer(ClaimSerializer):
     refund_days_left = serializers.SerializerMethodField()
     refund_account_ready = serializers.SerializerMethodField()
 
-    class Meta(ClaimSerializer.Meta):
-        fields = (*ClaimSerializer.Meta.fields, "order_id", "buyer_name", "artist_name", "refund_days_left",
+    class Meta(ArtistClaimSerializer.Meta):
+        fields = (*ArtistClaimSerializer.Meta.fields, "order_id", "buyer_name", "artist_name", "refund_days_left",
                   "refund_account_ready")
         read_only_fields = fields
 

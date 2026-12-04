@@ -39,6 +39,7 @@ C = Claim.Status
 M = Claim.RefundMethod
 
 MAX_FOTOS = 5
+MAX_FOTOS_DEL_ARTISTA = 3
 
 # El motivo que puede elegirse según cómo va el envío: antes de despachar solo se puede cancelar; en camino o listo
 # para recoger, que no ha llegado; entregado, cualquiera de los cuatro de los Términos, hasta el fin del plazo
@@ -144,6 +145,8 @@ def abrir(*, shipment_id, user, reason: str, description: str = "", photos=()) -
         description=description.strip(),
         previous_status=envio.status,
     )
+    if envio.status == S.POR_DESPACHAR:
+        claim.dispatch_days_left = _dias_habiles_hasta(envio.dispatch_due_date)
     if envio.status == S.ENTREGADO:
         claim.hold_days_left = _dias_habiles_hasta(
             shipping_service.fin_del_plazo_de_reclamo(timezone.localdate(envio.delivered_at))
@@ -200,6 +203,29 @@ def _cancelar(claim: Claim, por: str) -> Claim:
     claim.decided_by = por
     claim.save(update_fields=["status", "decided_at", "decided_by", "updated_at"])
     _avisar("CANCELACION_ACEPTADA", claim, "COMPRADOR", "ARTISTA")
+    return claim
+
+
+@transaction.atomic
+def responder(*, claim_id, user, response: str, photos=()) -> Claim:
+    """La versión del artista mientras la administración revisa: texto, fotos o los dos. Volver a responder la
+    reemplaza. En una cancelación no aplica: la acepta o decide la administración."""
+    claim = _reclamo(claim_id, artista=user)
+    if claim.status != C.ABIERTO:
+        raise ClaimStateError("Este reclamo ya se resolvió.")
+    if claim.reason == R.CANCELAR:
+        raise ClaimStateError("En una cancelación puedes aceptarla; si no, la decide la administración.")
+    if not response.strip() and not photos:
+        raise ClaimStateError("Escribe tu versión o adjunta una foto.")
+    if len(photos) > MAX_FOTOS_DEL_ARTISTA:
+        raise ClaimStateError(f"Puedes adjuntar hasta {MAX_FOTOS_DEL_ARTISTA} fotos.")
+    claim.artist_response = response.strip()
+    claim.artist_responded_at = timezone.now()
+    claim.save(update_fields=["artist_response", "artist_responded_at", "updated_at"])
+    claim.photos.filter(from_artist=True).delete()
+    for foto in photos:
+        ClaimPhoto.objects.create(claim=claim, image=foto, from_artist=True)
+    _avisar("RESPUESTA_DEL_ARTISTA", claim, "ADMINISTRACION", user=user)
     return claim
 
 
@@ -340,11 +366,19 @@ def _anular_envio(claim: Claim, *, obra_de_vuelta: bool) -> None:
 
 
 def _reanudar(claim: Claim) -> None:
-    """A favor del artista: el envío vuelve a como estaba y, si ya estaba entregado, el plazo del pago sigue con los
-    días hábiles que le faltaban."""
+    """A favor del artista: el envío vuelve a como estaba, y el plazo que corría (el del despacho o el del pago) sigue
+    con los días hábiles que le faltaban."""
     envio = claim.shipment
     envio.status = claim.previous_status
-    envio.save(update_fields=["status", "updated_at"])
+    campos = ["status", "updated_at"]
+    if claim.previous_status == S.POR_DESPACHAR:
+        # Una cancelación rechazada: el plazo de despacho sigue desde hoy con los días hábiles que le faltaban, y los
+        # recordatorios vuelven a salir para el plazo nuevo
+        envio.dispatch_due_date = shipping_service.sumar_dias_habiles(timezone.localdate(), claim.dispatch_days_left)
+        envio.dispatch_reminder_sent_at = None
+        envio.dispatch_due_reminder_sent_at = None
+        campos += ["dispatch_due_date", "dispatch_reminder_sent_at", "dispatch_due_reminder_sent_at"]
+    envio.save(update_fields=campos)
     if claim.previous_status == S.ENTREGADO:
         fin = shipping_service.sumar_dias_habiles(timezone.localdate(), claim.hold_days_left)
         libera = fin + timedelta(days=1)

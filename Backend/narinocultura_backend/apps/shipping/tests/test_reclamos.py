@@ -303,6 +303,27 @@ class CancelarTests(ReclamoBase):
         self.assertTrue(self._aviso(self.ana.user, "CANCELACION_ACEPTADA").body.startswith(
             "Pasó tu plazo de despacho y el comprador pidió cancelar el pedido"))
 
+    def test_una_cancelacion_rechazada_no_deja_al_artista_atrasado(self):
+        from apps.shipping.tasks import send_shipment_reminders
+
+        # El lunes 23 de noviembre pide cancelar; al artista le faltan el martes 24 y el miércoles 25
+        Shipment.objects.filter(id=self.envio.id).update(
+            dispatch_due_date=date(2026, 11, 25), dispatch_reminder_sent_at=timezone.now()
+        )
+        with el_dia(date(2026, 11, 23)):
+            self._reclamar(R.CANCELAR)
+        self.assertEqual(self._claim().dispatch_days_left, 2)
+        # Cinco días después la administración la rechaza: el plazo sigue con esos 2 días hábiles desde hoy
+        with el_dia(date(2026, 11, 28)):
+            r = self._admin("resolve", {"decision": "ARTISTA", "note": "Ya estaba empacada."})
+            self.assertEqual((r.data["shipment"]["status"], r.data["shipment"]["dispatch_due_date"]),
+                             (S.POR_DESPACHAR, "2026-12-01"))
+            self.assertEqual(send_shipment_reminders()["atrasados"], 0)
+        self.assertFalse(NotificationLog.objects.filter(notification_type="SHIPMENT_LATE").exists())
+        # Y el recordatorio del día antes vuelve a salir, para el plazo nuevo
+        with el_dia(date(2026, 11, 30)):
+            self.assertEqual(send_shipment_reminders()["recordatorios"], 1)
+
     def test_reembolso_por_wompi_y_la_orden_se_cierra_con_el_ultimo_envio(self):
         self._reclamar(R.CANCELAR)
         r = self._admin("refund", {"refund_method": "WOMPI", "refund_reference": "r-1"})
@@ -565,6 +586,79 @@ class ResolverTests(ReclamoBase):
         self.assertEqual(len(uno), len(dos))
 
 
+class RespuestaDelArtistaTests(ReclamoBase):
+    """El artista cuenta su versión mientras la administración revisa; el comprador no la ve."""
+
+    def setUp(self):
+        super().setUp()
+        self._entregado()
+        with el_dia(ENTREGA):
+            self._reclamar(R.DANADA, "El marco llegó partido", [foto()])
+
+    def _responder(self, datos, user=None):
+        self._como(user or self.ana.user)
+        return self.client.post(f"/api/v1/shipping/claims/{self._claim().id}/artist-response/", datos,
+                                format="multipart")
+
+    def test_el_artista_responde_con_texto_y_fotos(self):
+        r = self._responder({"response": "  La empaqué en doble caja; la guía dice entregada sin novedad. ",
+                             "photos": [foto(n) for n in range(3)]})
+        self.assertEqual(r.status_code, 200, r.data)
+        claim = r.data["claim"]
+        self.assertEqual(claim["artist_response"], "La empaqué en doble caja; la guía dice entregada sin novedad.")
+        self.assertEqual((len(claim["artist_photos"]), len(claim["photos"])), (3, 1))
+        self.assertIsNotNone(claim["artist_responded_at"])
+        # La administración: en la bandeja (sin correo) y en el panel, junto a lo del comprador
+        aviso = self._aviso(self.admin, "RESPUESTA_DEL_ARTISTA")
+        self.assertEqual((aviso.title, aviso.data["url"]), ("El artista respondió un reclamo", "/admin/claims"))
+        self.assertIn("Ana Pérez respondió el reclamo «Llegó dañada»", aviso.body)
+        self.assertIsNone(self._correo("RESPUESTA_DEL_ARTISTA", "ADMINISTRACION"))
+        self._como(self.admin)
+        detalle = self.client.get(f"/api/v1/admin/claims/{self._claim().id}/").data
+        self.assertEqual((len(detalle["artist_photos"]), len(detalle["photos"])), (3, 1))
+        self.assertTrue(detalle["artist_response"].startswith("La empaqué"))
+        # El comprador no la ve
+        del_comprador = self._del_pedido()["claim"]
+        self.assertNotIn("artist_response", del_comprador)
+        self.assertNotIn("artist_photos", del_comprador)
+        self.assertEqual(len(del_comprador["photos"]), 1)
+        self.assertFalse(Notification.objects.filter(recipient=self.buyer, notification_type="RESPUESTA_DEL_ARTISTA")
+                         .exists())
+
+    def test_responder_otra_vez_la_reemplaza(self):
+        self._responder({"response": "Primera", "photos": [foto()]})
+        r = self._responder({"response": "Segunda, sin fotos"})
+        self.assertEqual((r.data["claim"]["artist_response"], r.data["claim"]["artist_photos"]),
+                         ("Segunda, sin fotos", []))
+        r = self._responder({"photos": [foto()]})
+        self.assertEqual((r.data["claim"]["artist_response"], len(r.data["claim"]["artist_photos"])), ("", 1))
+
+    def test_lo_que_no_se_puede(self):
+        r = self._responder({"response": "  "})
+        self.assertEqual((r.status_code, r.data["detail"]), (400, "Escribe tu versión o adjunta una foto."))
+        r = self._responder({"response": "x", "photos": [foto(n) for n in range(4)]})
+        self.assertEqual(r.data["photos"], ["Puedes adjuntar hasta 3 fotos."])
+        r = self._responder({"response": "x" * 1501})
+        self.assertEqual(r.data["response"], ["Cuéntalo en máximo 1500 caracteres."])
+        with self.assertRaisesMessage(reclamo_service.ClaimStateError, "Puedes adjuntar hasta 3 fotos."):
+            reclamo_service.responder(claim_id=self._claim().id, user=self.ana.user, response="x",
+                                      photos=[foto(n) for n in range(4)])
+        # Solo el artista del envío
+        self.assertEqual(self._responder({"response": "x"}, self.luis.user).status_code, 404)
+        self.assertEqual(self._responder({"response": "x"}, self.buyer).status_code, 403)
+        # Resuelto, ya no
+        self._admin("resolve", {"decision": "ARTISTA", "note": "Bien embalada."})
+        r = self._responder({"response": "Tarde"})
+        self.assertEqual(r.data["detail"], "Este reclamo ya se resolvió.")
+
+    def test_en_una_cancelacion_no_aplica(self):
+        self._reclamar(R.CANCELAR, envio=self.recoger)
+        self._como(self.luis.user)
+        r = self.client.post(f"/api/v1/shipping/claims/{self._claim(self.recoger).id}/artist-response/",
+                             {"response": "No quiero"}, format="multipart")
+        self.assertEqual(r.data["detail"], "En una cancelación puedes aceptarla; si no, la decide la administración.")
+
+
 class ElUltimoReclamoTests(ReclamoBase):
     def test_el_pedido_y_la_venta_muestran_el_ultimo_reclamo(self):
         self._enviado()
@@ -599,7 +693,7 @@ class SinArtistaTests(ReclamoBase):
 
 class TiposDeAvisoDeReclamoTests(SimpleTestCase):
     def test_cada_tipo_tiene_correo_y_bandeja(self):
-        self.assertEqual(len(TIPOS), 8)
+        self.assertEqual(len(TIPOS), 9)
         for tipo in TIPOS:
             self.assertIn(tipo, notification_emails.BUILDERS)
             self.assertIn(tipo, notification_inbox.BUILDERS)
@@ -657,3 +751,11 @@ class LoQueNuncaSeFrenaTests(ReclamoBase):
             self.assertEqual(self._reclamar(R.RETRACTO).status_code, 200)
         self.assertEqual(self._paso("return-address", self.ana.user, {"address": "Calle 1"}).status_code, 200)
         self.assertEqual(self._paso("return-received", self.ana.user).status_code, 200)
+
+    def test_responder(self):
+        self._enviado()
+        self._reclamar(R.NO_LLEGO, "Nada")
+        self._como(self.ana.user)
+        r = self.client.post(f"/api/v1/shipping/claims/{self._claim().id}/artist-response/",
+                             {"response": "Va en camino"}, format="multipart")
+        self.assertEqual(r.status_code, 200)

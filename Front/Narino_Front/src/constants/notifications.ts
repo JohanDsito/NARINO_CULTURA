@@ -16,6 +16,7 @@ import {
   ImagePlus,
   Landmark,
   MapPin,
+  MessageSquareReply,
   MessageSquareWarning,
   PackageOpen,
   PackageX,
@@ -83,6 +84,7 @@ export const NOTIFICATION_TYPES = {
   TERMINOS_NUEVOS: { label: 'Términos nuevos', icon: ScrollText },
   // V-0037 (F): los reclamos, la cancelación, el retracto y el reembolso
   RECLAMO_ABIERTO: { label: 'Reclamo', icon: MessageSquareWarning },
+  RESPUESTA_DEL_ARTISTA: { label: 'Respuesta del artista', icon: MessageSquareReply },
   CANCELACION_ACEPTADA: { label: 'Pedido cancelado', icon: PackageX },
   DIRECCION_DE_DEVOLUCION: { label: 'Devolución', icon: MapPin },
   DEVOLUCION_RECIBIDA: { label: 'Devolución recibida', icon: PackageOpen },

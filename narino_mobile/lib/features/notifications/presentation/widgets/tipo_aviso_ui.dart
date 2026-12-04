@@ -45,6 +45,7 @@ class TipoAvisoUi {
     'TERMINOS_NUEVOS': TipoAvisoUi(Icons.gavel_rounded, (nc) => nc.azulA),
     // V-0037 (F): los reclamos, la cancelación, el retracto y el reembolso
     'RECLAMO_ABIERTO': TipoAvisoUi(Icons.report_problem_outlined, (nc) => nc.tomateA),
+    'RESPUESTA_DEL_ARTISTA': TipoAvisoUi(Icons.reply_rounded, (nc) => nc.azulA),
     'CANCELACION_ACEPTADA': TipoAvisoUi(Icons.remove_shopping_cart_outlined, (nc) => nc.tomateA),
     'DIRECCION_DE_DEVOLUCION': TipoAvisoUi(Icons.place_outlined, (nc) => nc.tienda),
     'DEVOLUCION_RECIBIDA': TipoAvisoUi(Icons.assignment_return_outlined, (nc) => nc.tienda),

@@ -214,6 +214,12 @@ class Claim(TimeStampedUUIDModel):
     # resuelto a favor del artista, el envío vuelve a ese estado y el plazo sigue desde ahí
     previous_status = models.CharField(max_length=20, choices=Shipment.Status.choices)
     hold_days_left = models.PositiveSmallIntegerField(null=True, blank=True)
+    # Lo mismo con el plazo de despacho: si se rechaza la cancelación, el artista tiene los días que le faltaban, no un
+    # plazo que se venció mientras el envío estuvo congelado
+    dispatch_days_left = models.PositiveSmallIntegerField(null=True, blank=True)
+    # La versión del artista (no en una cancelación, que acepta o no): solo la ven él y la administración
+    artist_response = models.TextField(blank=True)
+    artist_responded_at = models.DateTimeField(null=True, blank=True)
     # Retracto: a dónde devolver la obra (copia de «Envíos» del artista al abrirlo) y cuándo la recibió
     return_address = models.CharField(max_length=255, blank=True)
     returned_at = models.DateTimeField(null=True, blank=True)
@@ -247,6 +253,8 @@ class Claim(TimeStampedUUIDModel):
 class ClaimPhoto(TimeStampedUUIDModel):
     claim = models.ForeignKey(Claim, on_delete=models.CASCADE, related_name="photos")
     image = models.FileField(upload_to=UniqueUploadPath("claims/photos"), max_length=UPLOAD_PATH_MAX_LENGTH)
+    # Las del artista acompañan su respuesta: el comprador no las ve
+    from_artist = models.BooleanField(default=False)
 
     class Meta:
         ordering = ["created_at"]

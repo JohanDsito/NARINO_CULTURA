@@ -15,6 +15,7 @@ from apps.shipping.serializers import (
     AddressSerializer,
     AdminClaimDetailSerializer,
     AdminClaimSerializer,
+    ArtistResponseSerializer,
     DeliveryCodeSerializer,
     MarkShippedSerializer,
     OpenClaimSerializer,
@@ -255,6 +256,20 @@ class AcceptCancelAPIView(_ClaimActionAPIView):
 
     def post(self, request, pk):
         return self._paso(request, pk)
+
+
+class ArtistResponseAPIView(_ClaimActionAPIView):
+    """POST /shipping/claims/{id}/artist-response/: la versión del artista, con hasta 3 fotos."""
+
+    permission_classes = [IsArtist]
+    throttle_classes = [UserRateThrottle]
+    accion = reclamo_service.responder
+
+    def post(self, request, pk):
+        serializer = ArtistResponseSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        datos = serializer.validated_data
+        return self._paso(request, pk, response=datos["response"], photos=datos["photos"])
 
 
 class ReturnAddressAPIView(_ClaimActionAPIView):

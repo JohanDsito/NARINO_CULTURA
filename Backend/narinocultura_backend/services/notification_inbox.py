@@ -477,6 +477,7 @@ BUILDERS = {
     # V-0037 (F): los reclamos
     "RECLAMO_ABIERTO": _envio("RECLAMO_ABIERTO", "notification_reclamos"),
     "CANCELACION_ACEPTADA": _envio("CANCELACION_ACEPTADA", "notification_reclamos"),
+    "RESPUESTA_DEL_ARTISTA": _envio("RESPUESTA_DEL_ARTISTA", "notification_reclamos"),
     "DIRECCION_DE_DEVOLUCION": _envio("DIRECCION_DE_DEVOLUCION", "notification_reclamos"),
     "DEVOLUCION_RECIBIDA": _envio("DEVOLUCION_RECIBIDA", "notification_reclamos"),
     "RECLAMO_RESUELTO": _envio("RECLAMO_RESUELTO", "notification_reclamos"),

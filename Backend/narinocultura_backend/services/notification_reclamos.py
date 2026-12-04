@@ -142,6 +142,13 @@ def _cancelacion(claim, para):
     ]
 
 
+def _respuesta(claim, para):
+    return _administracion(
+        "El artista respondió un reclamo",
+        f"{claim.shipment.artist_name} respondió el reclamo «{_motivo(claim)}» del pedido {_pedido(claim)}.",
+    )
+
+
 def _direccion(claim, para):
     return [_comprador(claim, "Cómo devolver tu obra", _devolver_a(claim),
                        [("Dirección de devolución", claim.return_address)])]
@@ -223,6 +230,7 @@ def _retracto_sin_devolucion(claim, para):
 CONSTRUCTORES = {
     "RECLAMO_ABIERTO": _abierto,
     "CANCELACION_ACEPTADA": _cancelacion,
+    "RESPUESTA_DEL_ARTISTA": _respuesta,
     "DIRECCION_DE_DEVOLUCION": _direccion,
     "DEVOLUCION_RECIBIDA": _devolucion_recibida,
     "RECLAMO_RESUELTO": _resuelto,
