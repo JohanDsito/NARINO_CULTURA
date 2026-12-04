@@ -258,6 +258,23 @@ class FueraDeLaVitrinaTests(APITestCase):
         self.assertIn("Volcán Galeras", contexto)
         self.assertNotIn("Cuy de barro", contexto)
 
+    def test_fuera_del_piloto_no_sale_en_favoritos(self):
+        from apps.marketplace.models import Favorite
+
+        def favoritos(user):
+            self.client.force_authenticate(user)
+            return {f["title"] for f in self.client.get("/api/v1/marketplace/favorites/").data}
+
+        # La guardó antes de que la marcaran, o desde el enlace
+        quien = UserFactory()
+        en_el_piloto = participante()
+        for user in (quien, en_el_piloto):
+            Favorite.objects.create(user=user, artwork=self.prueba)
+            Favorite.objects.create(user=user, artwork=self.real)
+        self.assertEqual(favoritos(quien), {"Volcán Galeras"})
+        # Quien está en una sesión del piloto sí la ve: es la obra de su tarea
+        self.assertEqual(favoritos(en_el_piloto), {"Volcán Galeras", "Cuy de barro"})
+
     def test_no_se_avisa_a_los_seguidores(self):
         from apps.artists.models import Follow
 
