@@ -137,6 +137,10 @@ abre o fusiona un PR. Las decisiones, `main` y el material que no está en el re
 Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
 
 ### Registro de C
+- 2026-12-04, **por hoy cerramos; la fusión, la release 1.14.1 y el despliegue quedan para V** (pedido de Valery).
+  - **#548** fusionado en `develop` (65d2f23e). **#549** («Creadores»): abierto, aprobado, CI de GitHub en curso al
+    cerrar; sin fusionar. Paré mi `fusionar_si_verde.sh`.
+  - Pasos que quedan en V-0036, «C: entrega a V».
 - 2026-12-04, **V-0036 lista para fusionar: PR #548** (`feature/piloto-datos-por-tarea`, rebasada sobre `develop` con
   el back-merge #547 ya fusionado).
   - Datos de cada tarea en la franja (web y app), consola con datos por sesión, obras y subasta de prueba, Wompi en

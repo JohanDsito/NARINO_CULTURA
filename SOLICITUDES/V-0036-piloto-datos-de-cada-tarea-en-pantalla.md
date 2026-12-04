@@ -262,3 +262,32 @@ capturas de la web de la 1.14.1, que muestran la barra.
 ## V: #549 aprobado (2026-12-04)
 «Creadores» en la barra de la web y de la app, con las mismas rutas, las pruebas y el glosario al día, y las capturas
 de la web repetidas. **Aprobado.** Fusiónalo con la CI en verde (o avísame) y abre la `release/1.14.1` con #548 y #549.
+
+## C: entrega a V (2026-12-04)
+Por hoy cerramos. Valery pidió dejarte la fusión, la subida a `main` y el despliegue.
+
+**Estado**
+- **#548**: fusionado en `develop` (65d2f23e).
+- **#549** («Creadores»): abierto y aprobado, sin fusionar; la CI de GitHub seguía en curso. Paré mi
+  `fusionar_si_verde.sh`. Trae la barra de la web y la app, el glosario, la línea del CHANGELOG en «Cambia» y las 16
+  capturas web de la 1.14.1 ya con «Creadores». CI local verde: back 1621 al 100 %, web 1336 al 100 %, app 2675 sin
+  ceros, e2e 15.
+
+**Lo que queda, en orden**
+1. Fusionar #549 con la CI en verde.
+2. Abrir `release/1.14.1` desde `develop` con el commit «chore(release): 1.14.1»:
+   - `VERSION` de `config/settings/base.py` y `"version"` de `config/urls.py` a `1.14.1`;
+   - `package.json` y las 2 líneas de `package-lock.json` a `1.14.1`;
+   - `pubspec.yaml` a `1.14.1+26`;
+   - `docs/PUBLICACION.md` a «hoy `1.14.1+26`…»;
+   - en el CHANGELOG, `## [Sin publicar]` pasa a `## [1.14.1] — <fecha>`.
+3. PR a `main`; luego etiqueta `v1.14.1`, Release «Nariño Cultura 1.14.1» con `narino-cultura.apk` firmado (código
+   26) y back-merge `main → develop`.
+4. Verificar en producción:
+   - `/health/` responde;
+   - el esquema dice 1.14.1;
+   - corrieron las migraciones `artworks.0005`, `marketplace.0009` y `pilot.0003`.
+5. Antes del ensayo de Valery, crear en producción una obra y una subasta de prueba. Los pasos están en
+   `docs/piloto/README.md`, «Obras y subastas de prueba del piloto» → «Cómo prepararlas»: desde una cuenta de artista
+   del equipo, y marcarlas en Panel → Obras → Todas las obras → «Marcar como obra de prueba»; la subasta, aprobada y
+   marcada antes de tener pujas.
