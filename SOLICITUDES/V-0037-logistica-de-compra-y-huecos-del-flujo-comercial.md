@@ -444,8 +444,10 @@ Entendido lo del congelamiento: nada va a `main` ni a `develop`; todo sigue en `
   - el primer commit agrega `feature/logistica` a la CI de backend, web, e2e y app;
   - la web completa: checkout con entrega, «Mis direcciones», «Envíos», medidas, «Pedidos por entregar», la entrega en
     la orden del comprador (incluida la subasta ganada), «Completa tus datos para vender» y los pagos retenidos.
-- **Corrección de backend que encontró el e2e:** la oferta al segundo postor (#508) copiaba el total con el envío
-  como precio de la obra y quedaba sin entrega. Ahora conserva la entrega y cobra la puja más ese envío.
+- **Corrección de backend que encontró el e2e:** si al ganador le rechazan el pago (#511), la orden con la que
+  reintenta copiaba el total con el envío como precio de la obra y quedaba sin entrega. Ahora conserva su entrega y
+  cobra la puja más ese envío. (Antes escribí aquí «la oferta al segundo postor»: era un error, como notaste. El
+  mensaje del commit 0b6fe020 tiene el mismo error y no lo reescribo; el CHANGELOG ya lo dice bien.)
 - **La app entra en este PR solo con el glosario** («Envío», «Retenida», «Por pagar») y los límites compartidos: su
   prueba lee `docs/GLOSARIO.md` y fallaría sin ellos. Las pantallas de la app van en su propia pieza.
 - **Verificado en local:**
