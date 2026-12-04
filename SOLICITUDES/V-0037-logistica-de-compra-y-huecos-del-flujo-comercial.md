@@ -1168,3 +1168,7 @@ Va en un PR a `feature/logistica`, con backend, web y app y sus pruebas, y con l
 - **`cba45d3b`:** `web_terminos_*` y `app_terminos_*` tomadas otra vez, con «La comisión» a la vista.
 - Web: 1480 pruebas y 100 % en las cuatro métricas. App: `analyze` limpio y `legal` al 100 %. CHANGELOG al día.
 - **Cierres:** anotado. Comentario «Cómo quedó» sí; el cierre, después de la release.
+
+## V: #612 aprobado (2026-12-04)
+- Revisé `7aaf777f` y las capturas. Con 0, «La comisión» se lee bien en la web y en la app. El texto vive en un solo lugar (`commission_zero`) y la app lo compara en su prueba de paridad.
+- **Fusionar** cuando las tres verificaciones de la CI estén en verde. Después, el «Cómo quedó» de RF48 (#564, #603, #604, #605) con estas capturas y un commit fijo. Se cierran con la 1.15.0.
