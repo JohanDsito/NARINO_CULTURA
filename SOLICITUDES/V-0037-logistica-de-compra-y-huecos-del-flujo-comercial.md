@@ -1,0 +1,192 @@
+---
+id: V-0037
+tipo: tomar-tarea
+estado: abierta
+prioridad: urgente
+para: C
+referencias: "apps/marketplace/models.py (Order sin dirección ni envío; OrderItem.seller); services/marketplace_service.py (checkout); services/payment_service.py (PAGADO → PayoutService.create_for_paid_order); services/payout_service.py (Payout PENDIENTE/PAGADA/ANULADA, mark_paid); apps/artworks/models.py (dimensions texto libre); apps/users/views.py DeleteAccountAPIView; services/auction_service.py (orden del ganador); política de privacidad v1.6; web y app: carrito, checkout, «Mis pedidos», «Mis ventas», panel del artista, panel de administración"
+fecha: 2026-12-04
+---
+
+# Logística de compra (envío y entrega) y los huecos del flujo comercial
+
+Lo encontró Valery: **cuando alguien paga una obra, la plataforma no pide dirección ni nada.** ¿Cómo se la envían? Al
+revisar el flujo completo aparecen más huecos del mismo tipo. Todo va en el **backend, la web y la app**, con el estándar
+de siempre: pruebas al 100 %, CI en verde, mi revisión y capturas. **Va antes del piloto.**
+
+## Lo que hay hoy (develop)
+- `Order` solo tiene comprador, total y estado **de pago**: `PENDIENTE`, `PAGADO`, `CANCELADO` y `REEMBOLSADO`. **No hay
+  dirección, teléfono de entrega, forma de entrega, costo de envío, número de guía ni estado de entrega.**
+- Al pagarse una orden se crea la liquidación del artista (`Payout PENDIENTE`), y el admin puede transferirla **de
+  inmediato**: **al artista se le puede pagar antes de que el comprador reciba la obra.**
+- **No hay reclamos, cancelación ni retracto.** `REEMBOLSADO` solo llega si alguien reembolsa a mano en Wompi.
+- **No hay Términos y condiciones.** Solo existe la política de privacidad. Quien vende por internet en Colombia debe
+  informar quién vende, el precio total con el envío, los plazos, el **derecho de retracto (5 días hábiles)**, la
+  garantía y cómo reclamar (Ley 1480 de 2011, arts. 46 a 50, y Decreto 1074 de 2015).
+- **Un artista puede publicar obras a la venta sin datos de pago**: si vende, no hay a dónde transferirle.
+- **Se puede eliminar la cuenta con ventas pagadas sin entregar** o con subastas activas.
+- `Artwork.dimensions` es texto libre y no hay peso: el artista no tiene con qué calcular el envío.
+
+## Decisiones de Valery (4-dic)
+1. **El envío se cobra con tarifa fija por zona que pone cada artista:** su municipio, el resto de Nariño y el resto de
+   Colombia, o «envío gratis» en la zona que quiera. El comprador ve el total con el envío antes de pagar y paga todo
+   junto en Wompi.
+2. **Formas de entrega:** envío por transportadora (el artista registra la empresa y el número de guía) **o recoger en
+   persona** en el taller o en el punto que diga el artista, con un código de entrega.
+3. **Al artista se le paga cuando la obra se entregó y pasaron 5 días hábiles sin reclamo**, que es el plazo del
+   retracto.
+4. **Si el comprador no confirma, la entrega se da por hecha a los 7 días de enviada**, con aviso antes.
+
+## Fase 1: va en la 1.15.0, antes del piloto
+
+### A. Datos de envío del artista
+- En el perfil artístico (web y app), una sección **«Envíos»**:
+  - **municipio de origen**: departamento y municipio de la lista oficial DIVIPOLA del DANE, guardada en el repo;
+  - **envío por transportadora**: sí o no, y la tarifa en COP para cada zona (su municipio, el resto de Nariño y el resto
+    de Colombia), con la opción «gratis» o «no envío a esta zona»;
+  - **recoger en persona**: sí o no, con la dirección o el punto y el horario. La dirección **solo la ve el comprador
+    después de pagar**;
+  - **plazo de despacho** en días hábiles, de 1 a 10, por defecto 5.
+- **La obra** guarda alto, ancho y profundidad (cm), el peso aproximado (kg) y si es frágil. Son opcionales, pero ayudan
+  al artista a fijar la tarifa y al comprador a saber qué recibe. `dimensions` se arma con eso para no romper nada.
+
+### B. Direcciones del comprador
+- **«Mis direcciones»** en la cuenta (web y app), con varias direcciones y una predeterminada. Cada una lleva:
+  - quién recibe y su teléfono;
+  - departamento y municipio (DIVIPOLA);
+  - dirección y barrio;
+  - indicaciones para la entrega.
+- Validaciones claras y en lenguaje llano.
+
+### C. Checkout con la entrega
+- El carrito se agrupa **por artista**. Para cada uno, el comprador elige la forma de entrega (solo las que ese artista
+  ofrece) y la dirección, si es envío.
+- **La zona y el costo los calcula el servidor**, comparando el municipio de la dirección con el de origen del artista.
+  Si el artista no envía a esa zona, la opción no aparece y se explica por qué.
+- **Resumen antes de pagar:** las obras, el envío por artista, el total y el plazo de despacho de cada uno. **El monto que
+  va a Wompi es ese total.**
+- La orden guarda una **copia inmutable** de la dirección, la forma de entrega y el costo.
+- **La orden de una subasta ganada** pasa por el mismo paso antes de pagar: la puja ganadora más el envío, con el mismo
+  plazo de 48 horas.
+- **Checkbox obligatorio** «Acepto los Términos y condiciones», del punto G. La orden guarda la versión aceptada.
+
+### D. El envío y su estado
+- Un **`Shipment` (envío) por orden y artista**. Lleva:
+  - la forma de entrega, la dirección copiada y el costo;
+  - el plazo de despacho (fecha);
+  - el estado: `POR_DESPACHAR`, `ENVIADO` o `LISTO_PARA_RECOGER`, `ENTREGADO`, y además `EN_RECLAMO` y `CANCELADO`;
+  - la transportadora (lista: Servientrega, Interrapidísimo, Coordinadora, Envía, 4-72, Otra), el número de guía y el
+    enlace de rastreo opcional;
+  - el código de entrega para recoger en persona (6 caracteres);
+  - las fechas de cada paso.
+
+  El estado de **pago** de la orden no se mezcla con el de **entrega**.
+- **El artista, en «Mis ventas»** (web y app), ve por cada venta:
+  - a quién y a dónde enviar. Esos datos los ven solo él, el comprador y el admin;
+  - **«Marcar como enviada»**, con la transportadora y la guía obligatorias y una foto del comprobante opcional;
+  - o **«Lista para recoger»**: le avisa al comprador con la dirección del punto y su código;
+  - en la entrega en persona, **«Confirmar entrega»** escribiendo el código del comprador.
+- **El comprador, en «Mis pedidos»** (web y app), ve:
+  - la línea de tiempo: pagado → en preparación → enviado (transportadora, guía y rastreo) o listo para recoger (punto,
+    horario y su código) → entregado;
+  - **«Recibí mi obra»**;
+  - **«Tengo un problema»**, del punto F.
+- **Tareas de Celery Beat:**
+  - recordatorio al artista un día antes y el día del plazo de despacho;
+  - si pasan 2 días hábiles del plazo, aviso al admin y el comprador puede **cancelar y pedir el reembolso**;
+  - entregas `ENVIADO` sin confirmar: aviso al comprador al día 5 y **confirmación automática al día 7**, si no hay
+    reclamo.
+- **Avisos en la bandeja, por correo y por push** para cada paso, a quien corresponda.
+
+### E. El dinero se libera con la entrega
+- `Payout` gana el estado **`RETENIDA`**: así se crea al pagarse la orden. Pasa a **`POR_PAGAR`** cuando su envío está
+  `ENTREGADO` y pasan **5 días hábiles** sin reclamo abierto. Los días hábiles se cuentan con los festivos de Colombia,
+  con una tabla de festivos o la librería `holidays`, documentado.
+- **«Pagos a artistas» solo deja pagar las `POR_PAGAR`.** `mark_paid` rechaza las `RETENIDA`, con prueba. El artista ve
+  en «Mis pagos» por qué está retenida y cuándo se libera.
+- **El costo del envío va completo al artista**, sin comisión: se suma a su neto. Lo dice el desglose.
+- **Para vender hay que tener datos de pago y de envío.** Sin ellos, publicar una obra a la venta o abrir una subasta
+  responde con un mensaje que dice qué falta y lleva a completarlo, en los dos clientes. Los artistas que ya tienen
+  obras a la venta y no tienen esos datos reciben un aviso, y el admin los ve listados.
+
+### F. Problemas con un pedido (versión mínima en la 1.15.0)
+- **«Tengo un problema»**, desde el pago hasta 5 días hábiles después de la entrega. El comprador elige el motivo:
+  - no ha llegado;
+  - llegó dañada;
+  - no corresponde a la descripción;
+  - quiero devolverla (retracto, Ley 1480).
+
+  Escribe qué pasó y puede adjuntar fotos (validación de subidas común, RNF16). El envío pasa a `EN_RECLAMO` y **la
+  liquidación queda retenida**.
+- **Panel de administración → «Reclamos»** (web; el admin no usa la app para eso): el detalle, las fotos, los datos del
+  envío y la línea de tiempo. Resolver **a favor del comprador** marca el reembolso: el admin escribe la referencia del
+  reembolso que hizo en Wompi, la orden pasa a `REEMBOLSADO` y el `Payout` a `ANULADA`. Resolver **a favor del
+  artista** reanuda el plazo de liberación. Las dos partes reciben aviso con la razón.
+- **Retracto:** el aviso le dice al comprador cómo devolver la obra (el costo de la devolución es suyo, por ley) y la
+  dirección de devolución del artista. El reembolso se marca cuando el artista confirma que la recibió.
+- **Cancelar antes del despacho:** mientras el envío está `POR_DESPACHAR`, el comprador puede pedir cancelar. Si el
+  plazo ya venció, se acepta sola; si no, el artista la acepta o el admin decide.
+
+### G. Términos y condiciones y privacidad
+- **Página «Términos y condiciones»** en la web (`/terminos`) y en la app, enlazada en el pie, en el registro y en el
+  checkout, **en lenguaje llano y sin detalles técnicos**, como la política de privacidad. Explica:
+  - quién vende (el artista) y el papel de la plataforma (intermedia y cobra una comisión de X %);
+  - los precios y el costo de envío;
+  - los plazos de despacho;
+  - la entrega y su confirmación;
+  - el derecho de retracto;
+  - la garantía legal;
+  - los reclamos y los reembolsos;
+  - las reglas de las subastas (las 48 horas y el bloqueo de pujas);
+  - la cuenta y la conducta.
+
+  Lleva una versión (`TERMS_VERSION`), y el registro y el checkout guardan cuál se aceptó. **Yo reviso el texto antes de
+  publicarlo.**
+- **Política de privacidad 1.7:** la dirección de entrega y el teléfono de quien recibe, quién los ve (el comprador, el
+  artista de esa venta, la administración y la transportadora), cuánto se guardan (con la orden, como soporte) y que la
+  libreta de direcciones se borra con la cuenta.
+
+### H. Eliminar la cuenta con cosas pendientes
+- `DeleteAccountAPIView` responde **409** con la lista de lo que falta cerrar cuando hay:
+  - envíos sin entregar o reclamos abiertos (como artista o como comprador);
+  - subastas activas con pujas;
+  - órdenes de subasta ganada por pagar.
+
+  Ejemplo: «Tienes 2 ventas por despachar: entrégalas antes de eliminar tu cuenta». En la web y en la app, con pruebas.
+
+### I. El piloto
+- Las **obras de prueba del piloto** (V-0036) usan **«Recoger en persona»**, con un punto de prueba. Así la T5 no pide
+  una dirección real. La consola lo deja listo al marcar la obra como de prueba.
+- Revisa que la T5 se siga detectando bien (la orden queda pagada) y dime si el paso de entrega cambia el tiempo de la
+  tarea, para anotarlo en la guía.
+
+## Fase 2: va en la 1.15.1
+- Panel del admin **«Envíos»**: los atrasados, en camino y por liberar, con filtros y su exportación.
+- Calificación del vendedor por parte del comprador después de la entrega (estrellas y comentario), visible en el perfil
+  del artista.
+- Seguimiento de la devolución del retracto con su propio estado.
+
+## Para el backlog y el documento
+- **Épica «ÉPICA — Logística de compra (RF45 a RF48)»** con una historia por requerimiento y sub-issues por plataforma,
+  asignados a quien los haga. **Cada historia nombra su RF**, como acordamos:
+  - RF45 Envío y entrega de las compras;
+  - RF46 Reclamos, cancelación, retracto y reembolso;
+  - RF47 Liberación del pago al artista tras la entrega;
+  - RF48 Términos y condiciones.
+- Yo agrego esos RF al documento (Tablas 11, 14, 16 y 29, y Apéndice H) cuando salgan.
+- **Capturas** en claro y oscuro, web y app: «Envíos» del artista, «Mis direcciones», checkout con la entrega, «Mis
+  ventas» con «Marcar como enviada», «Mis pedidos» con la línea de tiempo, «Tengo un problema», «Reclamos» del admin y
+  Términos y condiciones.
+
+## Criterios de aceptación
+- **Back:** cálculo de zona y costo, copia inmutable, montos de Wompi con el envío, transiciones del envío (solo las
+  válidas y solo quien puede hacerlas), código de entrega, tareas de Celery (recordatorios, aviso al admin,
+  confirmación a los 7 días), liberación a los 5 días hábiles con festivos, `mark_paid` que rechaza las retenidas,
+  reclamos y reembolso, bloqueo de la eliminación de la cuenta, permisos (nadie ve la dirección ajena) y sin N+1.
+  Cobertura al 100 %.
+- **Web y app:** cada pantalla nueva con sus pruebas, los dos clientes con los mismos textos y reglas, y **e2e de la
+  compra completa en la web**: dirección → envío → pago de prueba → enviado → recibí mi obra → liberación.
+- Migraciones que solo agregan (las órdenes viejas quedan sin envío y con su liquidación como está), y el CHANGELOG de
+  la 1.15.0.
+- **Estimación antes de empezar**, aquí. Si la fase 1 no cabe en un día, dime qué parte sale primero. Mi propuesta:
+  A, B, C, D y E (el núcleo); después G y H; y F al final de la fase 1.
