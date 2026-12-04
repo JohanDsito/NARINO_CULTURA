@@ -53,6 +53,15 @@ abstract final class ApiConstants {
   static const String checkout = '/api/v1/marketplace/checkout/';
   static const String salesHistory = '/api/v1/marketplace/sales/';
 
+  // La entrega de las compras (V-0037)
+  static const String divipola = '/api/v1/shipping/divipola/';
+  static const String addresses = '/api/v1/shipping/addresses/';
+  static const String address = '/api/v1/shipping/addresses/{id}/';
+  static const String cartQuote = '/api/v1/marketplace/quote/';
+  static const String orderQuote = '/api/v1/marketplace/orders/{id}/quote/';
+  static const String orderDelivery = '/api/v1/marketplace/orders/{id}/delivery/';
+  static const String shipmentReceived = '/api/v1/shipping/shipments/{id}/received/';
+
   // Pagos
   static const String initiatePayment = '/api/v1/payments/initiate/';
 

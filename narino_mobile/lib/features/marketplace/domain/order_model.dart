@@ -1,4 +1,5 @@
 import '../../../core/utils/money.dart';
+import '../../shipping/domain/envio_model.dart';
 import 'order_item_model.dart';
 
 export 'order_item_model.dart';
@@ -17,6 +18,7 @@ class OrderModel {
     this.esSegundaOferta = false,
     this.esSubasta = false,
     this.pagarAntesDe,
+    this.envios = const [],
   });
 
   final String id;
@@ -40,6 +42,13 @@ class OrderModel {
 
   /// Plazo para pagar (`payment_due_at`), si la orden lo tiene.
   final DateTime? pagarAntesDe;
+
+  /// Cómo se entrega lo de cada artista (V-0037). Una orden por pagar sin envíos (una subasta ganada o una compra de
+  /// antes de la 1.15.0) todavía no se puede pagar: primero se elige la entrega.
+  final List<EnvioModel> envios;
+
+  /// Lo que se cobra de envío, en pesos.
+  double get costoEnvio => envios.fold(0, (s, e) => s + e.costo / 100);
 
   /// Monto a mostrar en una venta.
   double get montoVenta => montoVendedor ?? total;
@@ -75,6 +84,9 @@ class OrderModel {
         pagarAntesDe:
             DateTime.tryParse(json['payment_due_at']?.toString() ?? '')
                 ?.toLocal(),
+        envios: [
+          for (final e in (json['shipments'] as List? ?? []).cast<Map<String, dynamic>>()) EnvioModel.fromJson(e),
+        ],
       );
 
   bool get isPendiente => estado == 'pendiente';

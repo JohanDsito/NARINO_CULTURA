@@ -59,6 +59,9 @@ abstract final class Glosario {
     'CANCELADO': EtiquetaGlosario('Cancelado', 'Cancelados'),
   };
 
+  /// Etiqueta de un envío; un estado que esta versión no conoce se muestra tal cual, como en la web.
+  static String envioEtiqueta(String valor) => envio[valor]?.etiqueta ?? valor;
+
   static const Map<String, EtiquetaGlosario> subasta = {
     'PENDIENTE': EtiquetaGlosario('En revisión', 'En revisión'),
     'ACTIVA': EtiquetaGlosario('En curso', 'En curso'),
@@ -182,4 +185,51 @@ abstract final class TextosPerfil {
     'enlacesMusica': enlacesMusica,
     'organiza': organiza,
   };
+}
+
+/// Textos de la entrega de las compras (V-0037): los de `docs/GLOSARIO.md` («Textos de la entrega»), con una prueba
+/// que los compara; la web usa los mismos en `src/constants/textos-entrega.ts`.
+abstract final class TextosEntrega {
+  static const envios = 'Envíos';
+  static const misDirecciones = 'Mis direcciones';
+  static const envioTransportadora = 'Envío por transportadora';
+  static const recogerEnPersona = 'Recoger en persona';
+  static const gratis = 'Gratis';
+  static const noEnvioAEstaZona = 'No envío a esta zona';
+  static const plazoDeDespacho = 'Plazo de despacho';
+  static const eligeComoRecibir = 'Elige cómo recibir tu obra';
+  static const marcarEnviada = 'Marcar como enviada';
+  static const listaParaRecoger = 'Lista para recoger';
+  static const confirmarEntrega = 'Confirmar entrega';
+  static const recibiMiObra = 'Recibí mi obra';
+  static const codigoDeEntrega = 'Código de entrega';
+  static const completarDatosParaVender = 'Completa tus datos para vender';
+
+  /// Todos, con la clave del glosario, para compararlos con el documento.
+  static const todos = {
+    'envios': envios,
+    'misDirecciones': misDirecciones,
+    'envioTransportadora': envioTransportadora,
+    'recogerEnPersona': recogerEnPersona,
+    'gratis': gratis,
+    'noEnvioAEstaZona': noEnvioAEstaZona,
+    'plazoDeDespacho': plazoDeDespacho,
+    'eligeComoRecibir': eligeComoRecibir,
+    'marcarEnviada': marcarEnviada,
+    'listaParaRecoger': listaParaRecoger,
+    'confirmarEntrega': confirmarEntrega,
+    'recibiMiObra': recibiMiObra,
+    'codigoDeEntrega': codigoDeEntrega,
+    'completarDatosParaVender': completarDatosParaVender,
+  };
+
+  /// «Envío por transportadora» o «Recoger en persona».
+  static String metodo(String metodo) => metodo == 'RECOGER' ? recogerEnPersona : envioTransportadora;
+
+  /// La zona de un envío, como la dice la web (`ZONE_LABELS`).
+  static String zona(String zona) => switch (zona) {
+        'LOCAL' => 'Su municipio',
+        'DEPARTAMENTO' => 'Resto del departamento',
+        _ => 'Resto de Colombia',
+      };
 }
