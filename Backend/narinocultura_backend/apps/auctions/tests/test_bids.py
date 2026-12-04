@@ -7,6 +7,7 @@ from rest_framework.test import APITestCase
 from apps.artists.models import ArtistProfile
 from apps.artworks.models import Artwork
 from apps.users.models import User
+from tests.envios import listo_para_vender
 
 
 class AuctionBidTests(APITestCase):
@@ -34,6 +35,7 @@ class AuctionBidTests(APITestCase):
             followers_count=0,
             is_public=True,
         )
+        listo_para_vender(self.profile)
         self.artwork = Artwork.objects.create(
             artist=self.profile,
             title="Obra",

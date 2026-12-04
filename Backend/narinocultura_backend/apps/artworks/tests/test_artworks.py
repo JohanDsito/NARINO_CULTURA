@@ -2,6 +2,7 @@ from rest_framework.test import APITestCase
 from rest_framework_simplejwt.tokens import AccessToken
 
 from apps.artworks.models import Category
+from tests.envios import listo_para_vender
 from tests.factories import ArtistProfileFactory, ArtistUserFactory, ArtworkFactory, UserFactory
 
 
@@ -52,7 +53,7 @@ class ArtworkCreateTests(APITestCase):
         self.artist_user = ArtistUserFactory()
         self.artist_user.is_verified = True
         self.artist_user.save()
-        self.profile = ArtistProfileFactory(user=self.artist_user)
+        self.profile = listo_para_vender(ArtistProfileFactory(user=self.artist_user))
         self.buyer = UserFactory(role="COMPRADOR")
         self.buyer.is_verified = True
         self.buyer.save()

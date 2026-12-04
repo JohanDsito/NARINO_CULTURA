@@ -27,6 +27,7 @@ from apps.musicians.models import MusicianFollower
 from apps.musicians.serializers import RecommendedMusicSerializer
 from apps.notifications.models import NotificationLog
 from apps.users.models import User
+from services import datos_para_vender
 from services.ai_service import AIService
 from services.notification_service import NotificationService
 from services.recommendations import parse_recent_categories, recommend_artworks, recommend_events, recommend_music
@@ -96,6 +97,8 @@ class ArtworkViewSet(PublicListCacheMixin, viewsets.ModelViewSet):
         profile = ArtistProfile.objects.filter(user=self.request.user).first()
         if not profile:
             raise ValidationError({"detail": "Perfil de artista no encontrado."})
+        # V-0037: toda obra se sube para venderla; sin datos de pago y envíos no se podría comprar
+        datos_para_vender.exigir(profile)
         serializer.save(artist=profile)
         cache.delete_pattern("*.artworks*") if hasattr(cache, "delete_pattern") else None
 

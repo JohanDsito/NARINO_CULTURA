@@ -3,7 +3,7 @@ import secrets
 from datetime import timedelta
 
 from django.db import transaction
-from django.db.models import Q, Sum
+from django.db.models import Count, Exists, OuterRef, Q, Sum
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
@@ -13,14 +13,16 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.administration.serializers import AdminCreateUserSerializer, AdminUserSerializer, ArtworkModerationSerializer
-from apps.artists.models import ArtistProfile
+from apps.artists.models import ArtistProfile, PayoutAccount
 from apps.artworks.models import Artwork
 from apps.auctions.models import Auction
 from apps.events.models import Event
 from apps.marketplace.models import Order
 from apps.notifications.models import NotificationLog
 from apps.payments.models import Transaction
+from apps.shipping.models import ShippingSettings
 from apps.users.models import UNPAID_AUCTION_WINS_LIMIT, User
+from services import datos_para_vender
 from services.auction_service import AuctionService
 from services.email_service import EmailService
 from services.notification_service import NotificationService
@@ -177,6 +179,43 @@ class AdminUserDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
 
 
 
+class SellersMissingDataAPIView(APIView):
+    """GET /admin/sellers/missing-data/ (V-0037): los artistas con obras a la venta o en subasta a los que les faltan
+    los datos de pago o los envíos. Sus compradores no pueden pagarles hasta que los completen."""
+
+    permission_classes = [IsAdmin]
+
+    def get(self, request):
+        a_la_venta = Q(
+            artworks__status__in=(Artwork.Status.DISPONIBLE, Artwork.Status.EN_SUBASTA), artworks__is_pilot_test=False
+        )
+        perfiles = (
+            ArtistProfile.objects.annotate(
+                for_sale=Count("artworks", filter=a_la_venta, distinct=True),
+                tiene_pago=Exists(PayoutAccount.objects.filter(artist=OuterRef("pk"))),
+                tiene_envios=Exists(ShippingSettings.objects.filter(artist=OuterRef("pk"))),
+            )
+            .filter(Q(tiene_pago=False) | Q(tiene_envios=False), for_sale__gt=0)
+            .select_related("user")
+            .order_by("artistic_name")
+        )
+        return Response([
+            {
+                "artist_id": str(p.id),
+                "slug": p.slug,
+                "artistic_name": p.artistic_name,
+                "email": p.user.email,
+                "for_sale_count": p.for_sale,
+                "missing": [
+                    clave for clave, tiene in
+                    ((datos_para_vender.DATOS_DE_PAGO, p.tiene_pago), (datos_para_vender.ENVIOS, p.tiene_envios))
+                    if not tiene
+                ],
+            }
+            for p in perfiles
+        ])
+
+
 class PendingArtworksAPIView(generics.ListAPIView):
     permission_classes = [IsAdmin]
 
@@ -246,6 +285,15 @@ class ModerateArtworkAPIView(APIView):
                     {"detail": f"No se puede pasar una obra de {artwork.get_status_display()} a "
                                f"{Artwork.Status(new_status).label}. La moderación solo alterna entre Inactiva y Disponible."},
                     status=status.HTTP_400_BAD_REQUEST,
+                )
+            # V-0037: una obra a la venta de un artista sin datos de pago o sin envíos no se podría comprar
+            faltan = datos_para_vender.faltantes(artwork.artist) if new_status == Artwork.Status.DISPONIBLE else ()
+            if faltan:
+                raise datos_para_vender.FaltanDatosParaVender(
+                    faltan,
+                    detail=f"{artwork.artist.artistic_name} aún no completa {datos_para_vender.texto_para_el_admin(faltan)}: "
+                           "su obra no se puede publicar a la venta. Ya le avisamos qué le falta.",
+                    status_code=status.HTTP_409_CONFLICT,
                 )
             artwork.status = new_status
             artwork.save(update_fields=["status", "updated_at"])

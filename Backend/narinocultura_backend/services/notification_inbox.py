@@ -462,6 +462,7 @@ BUILDERS = {
 # app también los conocen (V-0035: el aviso de que el contacto ahora se publica solo con el interruptor)
 TIPOS_SIN_BUILDER = (
     "CONTACTO_PUBLICO",
+    "DATOS_PARA_VENDER",
 )
 
 

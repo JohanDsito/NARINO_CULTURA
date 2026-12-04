@@ -5,6 +5,7 @@ from rest_framework.test import APITestCase
 
 from apps.artworks.models import Artwork
 from apps.marketplace.models import Order, OrderItem
+from tests.envios import listo_para_vender
 from tests.factories import AdminUserFactory, ArtworkFactory, UserFactory
 
 PENDING_URL = "/api/v1/admin/artworks/pending/"
@@ -45,6 +46,7 @@ class ModerateArtworkTests(APITestCase):
     def setUp(self):
         self.admin = AdminUserFactory()
         self.artwork = ArtworkFactory(status=Artwork.Status.INACTIVA)
+        listo_para_vender(self.artwork.artist)
         self.client.force_authenticate(user=self.admin)
 
     def test_approve_publishes_artwork(self):

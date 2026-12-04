@@ -11,6 +11,7 @@ from apps.artworks.models import Artwork
 from apps.auctions.models import Auction, Bid
 from apps.marketplace.models import Order
 from services.auction_service import AuctionService
+from tests.envios import listo_para_vender
 from tests.factories import AdminUserFactory, ArtistProfileFactory, ArtistUserFactory, ArtworkFactory, UserFactory
 
 
@@ -25,7 +26,7 @@ class AuctionServiceTests(APITestCase):
         self.artist_user = ArtistUserFactory()
         self.artist_user.is_verified = True
         self.artist_user.save()
-        self.profile = ArtistProfileFactory(user=self.artist_user)
+        self.profile = listo_para_vender(ArtistProfileFactory(user=self.artist_user))
         self.artwork = ArtworkFactory(artist=self.profile, status="DISPONIBLE")
         self.buyer = UserFactory(role="COMPRADOR")
         self.buyer.is_verified = True

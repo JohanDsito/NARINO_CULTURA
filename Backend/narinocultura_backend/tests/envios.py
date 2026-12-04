@@ -80,3 +80,23 @@ def con_entrega(order, method="RECOGER"):
     for seller_id, nombre in vendedores.items():
         Shipment.objects.create(order=order, seller_id=seller_id, artist_name=nombre, method=method)
     return order
+
+
+def listo_para_vender(perfil):
+    """Le pone al artista lo que hace falta para vender (V-0037, parte E): sus datos de pago y sus «Envíos»."""
+    from apps.artists.models import PayoutAccount
+
+    PayoutAccount.objects.update_or_create(
+        artist=perfil,
+        defaults={
+            "holder_name": perfil.artistic_name or "Titular",
+            "document_type": PayoutAccount.DocumentType.CC,
+            "document_number": "1085123456",
+            "method": PayoutAccount.Method.BANCO,
+            "bank_name": "Banco de Bogotá",
+            "account_type": PayoutAccount.AccountType.AHORROS,
+            "account_number": "0012345678",
+        },
+    )
+    envios(perfil)
+    return perfil

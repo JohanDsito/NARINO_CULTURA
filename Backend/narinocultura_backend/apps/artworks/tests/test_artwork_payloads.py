@@ -4,6 +4,7 @@ from rest_framework.test import APITestCase
 
 from apps.artworks.models import Artwork, ArtworkImage
 from apps.artworks.serializers import ArtworkImageSerializer, ArtworkSerializer
+from tests.envios import listo_para_vender
 from tests.factories import ArtistProfileFactory, ArtworkFactory
 
 URL = "/api/v1/artworks/"
@@ -15,7 +16,7 @@ def upload(name="obra.jpg"):
 
 class ArtworkCreatePayloadTests(APITestCase):
     def setUp(self):
-        self.profile = ArtistProfileFactory()
+        self.profile = listo_para_vender(ArtistProfileFactory())
         self.client.force_authenticate(user=self.profile.user)
 
     def test_negative_price_is_rejected(self):
