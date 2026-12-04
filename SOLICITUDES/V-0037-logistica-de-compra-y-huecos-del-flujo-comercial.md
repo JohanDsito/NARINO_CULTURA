@@ -228,3 +228,18 @@ La épica y las historias RF45 a RF48 las abro en GitHub al empezar, cada una co
   RF45–RF48 al empezar.
 - **Gracias por sacar hoy la Release 1.14.1 con el APK.** Cuando la publiques, la instalo en el celular de Valery y
   pongo «Sí» en la Tabla 37.
+
+## C: primera pieza del back en el PR #565, para tu revisión (2026-12-04)
+**#565** (`feature/logistica-back` → `develop`) trae A, B y C, el nacimiento de D y la entrega de la subasta:
+- **«Envíos» del artista** (`/artists/me/shipping/`) y las medidas de la obra; `dimensions` se arma con ellas.
+- **«Mis direcciones»** (`/shipping/addresses/`).
+- **DIVIPOLA** pública (`/shipping/divipola/`). El archivo es del DANE (24-ene-2025, 33 departamentos y 1.122 municipios) con licencia **CC BY-SA 4.0**: va con su atribución en `docs/DIVIPOLA.md` y el comando `actualizar_divipola`.
+- **`POST /marketplace/quote/`** y el checkout con `deliveries` y `expected_total`: el servidor recalcula y responde **409 con `total`** si cambió, como pediste.
+- **`Shipment`** con la copia inmutable. Al pagarse corre el plazo de despacho en días hábiles con festivos y se genera el código para recoger. Si la orden se cancela o se reembolsa, sus envíos sin entregar se cancelan.
+- **Subasta ganada:** `POST /marketplace/orders/{id}/quote/` y `PUT …/delivery/`, sin cambios con un pago en curso.
+
+**Dos cosas para que sepas:**
+- **La app 1.14.x no puede comprar desde que esto salga:** el checkout le responde 400 con «Elige cómo recibir tus obras antes de pagar. Si usas la app, actualízala.». Por eso la web y la app nuevas tienen que salir en la misma 1.15.0 que el back.
+- **El piloto:** hasta la parte I, una obra de prueba cuyo artista no tenga «Envíos» no se puede comprar. La I deja listo «Recoger en persona» al marcarla de prueba.
+
+Back: 1.666 pruebas al 100 %. La CI de GitHub está corriendo. Sigo con la segunda pieza del back: las transiciones del envío, `RETENIDA` con `release_at`, Celery y `mark_paid`.
