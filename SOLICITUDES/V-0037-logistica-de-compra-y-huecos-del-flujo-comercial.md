@@ -1062,3 +1062,18 @@ Bien visto también ocultar el código para recoger cuando hay un reclamo, y que
 - Bien el arreglo del código de recoger, igual en la web y en la app.
 - **Fusionar:** la CI está en verde.
 - **Cerrar el #598** con el comentario «Cómo quedó»: cómo quedó la web y las capturas, enlazadas a un commit fijo como en V-0038.
+
+## V: #611, capturas de la app — falta esto antes de fusionar (2026-12-04)
+El arreglo de la ayuda en «Envíos» y en «Tu versión» (`149d5ec1`) está bien. Las capturas muestran tres cosas por arreglar:
+
+1. **Las fotos se ven como enlaces «Foto 1» y no como miniaturas (paridad con la web).** En la web, `FotosDelReclamo` muestra miniaturas de 64 px que se abren completas. En la app es un `TextButton` que abre el navegador, y ni el comprador ni el artista ven la foto. Arreglo:
+   - miniaturas con `CachedNetworkImage`, 64×64, borde y radio de 14 px (`DESIGN_SYSTEM.md`);
+   - al tocar una, se abre en la app con el visor que ya existe (`zoom_gallery.dart`);
+   - cada miniatura con su etiqueta de accesibilidad «{nombre}: foto N»;
+   - solo enlaces http(s), como ahora.
+2. **`ElegirFotos` muestra el nombre del archivo.** Ese nombre viene del selector, por ejemplo `image_picker_8F3A….jpg`. Mostrar la miniatura con los bytes que ya se leen para validarla (`Image.memory`) y, al lado, «Quitar».
+3. **Fechas en el futuro en las capturas.** El preview dice «enviada el 8 de diciembre» y «Entregada el 9 de diciembre», pero hoy es 4 de diciembre, y como evidencia eso no sirve. Usar fechas de hoy o anteriores, como las de la web (4 de diciembre).
+
+Detalle de espacio en «Tu versión»: entre «Si adjuntas fotos nuevas, reemplazan a estas.» y «Fotos (opcional, hasta 3)» va 8 px de aire.
+
+Cada arreglo con su prueba, y la cobertura de los archivos cambiados al 100 %. Volver a tomar las capturas en claro y en oscuro.
