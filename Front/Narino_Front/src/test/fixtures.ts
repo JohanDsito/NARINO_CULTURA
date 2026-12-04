@@ -60,6 +60,7 @@ export function makeTareaGuiada(overrides: Partial<TareaGuiada> = {}): TareaGuia
     errors: 0,
     searched: false,
     detail: '',
+    data: null,
     ...overrides,
   }
 }
@@ -84,6 +85,11 @@ export function makeSesionGuiada(overrides: Partial<SesionGuiada> = {}): SesionG
     answered: false,
     incidents: [],
     response: null,
+    genre: '',
+    city: '',
+    artwork: null,
+    auction: null,
+    warnings: [],
     max_helps: 2,
     now: '2026-12-02T15:00:00Z',
     created_at: '2026-12-02T14:50:00Z',

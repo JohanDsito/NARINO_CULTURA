@@ -8,6 +8,25 @@ import type { Cliente, IdTarea, Incidente, Perfil, Resultado } from './sesion'
 
 export type EstadoTarea = 'pendiente' | 'en_curso' | 'terminada' | 'no_pudo'
 
+/** Un par etiqueta y valor de «Datos para esta tarea», como «Género: Salsa». */
+export interface DatoTarea {
+  label: string
+  value: string
+}
+
+/**
+ * «Datos para esta tarea» (V-0036): lo que antes dictaba el observador. Lo arma el backend según el cliente, así la
+ * web y la app muestran lo mismo.
+ */
+export interface DatosTarea {
+  items: DatoTarea[]
+  notes: string[]
+  /** El pago de prueba de Wompi (T5): no se cobra dinero real. */
+  payment: { title: string; items: DatoTarea[]; notes: string[] } | null
+  /** Material de ejemplo para descargar: imágenes de obra (T3) y un afiche (T7). */
+  links: { label: string; url: string }[]
+}
+
 /** Una tarea tal como la devuelve el backend (`PilotGuide.state`). */
 export interface TareaGuiada {
   id: IdTarea
@@ -25,6 +44,8 @@ export interface TareaGuiada {
   errors: number
   searched: boolean
   detail: string
+  /** `null` si la tarea no necesita datos (T1 y T2). */
+  data: DatosTarea | null
   /** La nota del observador: solo en la consola. */
   note?: string
 }
@@ -85,6 +106,13 @@ export interface SesionGuiada extends SesionParticipante {
   created_at: string
   incidents: Incidente[]
   response: RespuestaGuiada | null
+  /** Los datos de las tareas (V-0036): el género y la ciudad de la T4, y los ids de la obra sugerida y la subasta. */
+  genre: string
+  city: string
+  artwork: string | null
+  auction: string | null
+  /** Lo que la consola avisa: la subasta o la obra dejaron de servir, o la T6 no tiene subasta. */
+  warnings: string[]
   /** Solo en el detalle: el enlace de un solo uso y su QR (imagen SVG como data URI). */
   link_url?: string
   qr_data_uri?: string

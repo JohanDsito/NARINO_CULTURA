@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, fireEvent, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { AxiosError, AxiosHeaders } from 'axios'
 
 import { getPilotParticipant, pilotAction } from '@/api/pilot.api'
@@ -111,6 +111,43 @@ describe('franja de la prueba piloto guiada (web)', () => {
       await vi.advanceTimersByTimeAsync(2_000)
     })
     expect(screen.getByText('0:02 de 4:00')).toBeInTheDocument()
+  })
+
+  it('los datos de la tarea se ven antes de empezar y, en curso, aunque la instrucción esté oculta (V-0036)', async () => {
+    const datos = { items: [{ label: 'Género', value: 'Salsa' }, { label: 'Ciudad', value: 'Pasto' }], notes: [], payment: null, links: [] }
+    const conDatos = (estado: 'pendiente' | 'en_curso') =>
+      prueba({
+        current: 'T4',
+        tasks: [
+          makeTareaGuiada({ status: 'terminada', result: 'S' }),
+          makeTareaGuiada({
+            id: 'T4',
+            name: 'Seguir a un artista y buscar un músico en lenguaje natural',
+            status: estado,
+            started_at: estado === 'en_curso' ? new Date(Date.now()).toISOString() : null,
+            data: datos,
+          }),
+          makeTareaGuiada({ id: 'T7' }),
+        ],
+      })
+    entrarAlPiloto()
+    mockedVer.mockResolvedValue(conDatos('pendiente'))
+    renderWithProviders(<PilotBanner />)
+    const caja = await screen.findByRole('region', { name: 'Datos para esta tarea' })
+    expect(within(caja).getByText('Salsa')).toBeInTheDocument()
+
+    mockedAccion.mockResolvedValue(conDatos('en_curso'))
+    fireEvent.click(screen.getByRole('button', { name: 'Empezar' }))
+    expect(await screen.findByRole('button', { name: 'Ver la instrucción' })).toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'Datos para esta tarea' })).getByText('Pasto')).toBeInTheDocument()
+  })
+
+  it('una tarea sin datos no muestra el recuadro', async () => {
+    entrarAlPiloto()
+    mockedVer.mockResolvedValue(enCurso())
+    renderWithProviders(<PilotBanner />)
+    expect(await screen.findByRole('button', { name: 'Ver la instrucción' })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Datos para esta tarea' })).not.toBeInTheDocument()
   })
 
   it('mientras corre una tarea comprueba cada 5 s, y deja de hacerlo al terminarla', async () => {

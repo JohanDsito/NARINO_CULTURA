@@ -1,25 +1,44 @@
 import { useState, type FormEvent } from 'react'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 
-import { createPilotSession, type NuevaSesionGuiada } from '@/api/pilot.api'
+import { createPilotSession, getPilotOptions, type DatosSesionGuiada, type NuevaSesionGuiada } from '@/api/pilot.api'
 import { FormField } from '@/components/forms'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import type { SesionGuiada } from '@/pilot/guia'
 import { PERFILES, type Cliente, type Perfil } from '@/pilot/sesion'
 import { getApiErrorMessage, getApiFieldErrors } from '@/utils/apiError'
 
+/** Los perfiles que hacen la T5 (comprar) y la T6 (pujar): solo ellos ven la obra sugerida y la subasta. */
+const COMPRAN: Perfil[] = ['Comprador', 'Más de uno']
+const CAMPOS = ['profile', 'client', 'genre', 'city', 'artwork', 'auction']
+
 /**
- * Crea la sesión guiada de un participante: solo el perfil y el cliente. El código (P01, P02…) es el siguiente libre
- * y el observador es quien la crea.
+ * Crea la sesión guiada de un participante: el perfil, el cliente y los datos que verá en las tareas (V-0036), con
+ * los valores por defecto del backend. El código (P01, P02…) es el siguiente libre y el observador es quien la crea.
  */
 export function PilotNewSessionForm({ onCreada }: { onCreada: (sesion: SesionGuiada) => void }) {
   const [nueva, setNueva] = useState<NuevaSesionGuiada>({ profile: 'Creador', client: 'App Android' })
-  const crear = useMutation({ mutationFn: () => createPilotSession(nueva), onSuccess: onCreada })
+  const [cambios, setCambios] = useState<Partial<DatosSesionGuiada>>({})
+  const opciones = useQuery({ queryKey: ['admin', 'pilot', 'options'], queryFn: getPilotOptions })
+  const porDefecto = opciones.data?.defaults
+  // Sin las opciones (aún cargan o falló la red) no se mandan los datos y el backend usa sus valores por defecto
+  const datos: DatosSesionGuiada | null = porDefecto
+    ? { genre: porDefecto.genre, city: porDefecto.city, artwork: porDefecto.artwork ?? '', auction: porDefecto.auction ?? '', ...cambios }
+    : null
+  const compra = COMPRAN.includes(nueva.profile)
+  const cambiar = (campo: keyof DatosSesionGuiada, valor: string) => setCambios({ ...cambios, [campo]: valor })
+
+  const crear = useMutation({
+    mutationFn: () =>
+      createPilotSession({ ...nueva, ...(datos && (compra ? datos : { ...datos, artwork: '', auction: '' })) }),
+    onSuccess: onCreada,
+  })
   const errores = getApiFieldErrors(crear.error)
-  // Un error que no es del perfil o del cliente (sin red, sin permiso, sin códigos libres) también se muestra
-  const general = crear.error && !errores.profile && !errores.client ? (errores.code ?? getApiErrorMessage(crear.error)) : null
+  // Un error que no es de un campo (sin red, sin permiso, sin códigos libres) también se muestra
+  const general = crear.error && !CAMPOS.some((c) => errores[c]) ? (errores.code ?? getApiErrorMessage(crear.error)) : null
 
   const enviar = (e: FormEvent) => {
     e.preventDefault()
@@ -46,6 +65,53 @@ export function PilotNewSessionForm({ onCreada }: { onCreada: (sesion: SesionGui
               <option>Web</option>
             </Select>
           </FormField>
+          {opciones.data && datos && (
+            <>
+              <p className="text-sm text-text-secondary sm:col-span-2">
+                Datos que verá el participante en sus tareas. Los de por defecto sirven; cámbialos si quieres.
+              </p>
+              <FormField id="genero" label="Género que busca (T4)" error={errores.genre}>
+                <Select id="genero" value={datos.genre} onChange={(e) => cambiar('genre', e.target.value)}>
+                  <option value="">Sin género</option>
+                  {opciones.data.genres.map((g) => (
+                    <option key={g}>{g}</option>
+                  ))}
+                </Select>
+              </FormField>
+              <FormField id="ciudad" label="Ciudad que busca (T4)" error={errores.city}>
+                <Input id="ciudad" list="ciudades-piloto" maxLength={100} value={datos.city} onChange={(e) => cambiar('city', e.target.value)} />
+                <datalist id="ciudades-piloto">
+                  {opciones.data.cities.map((c) => (
+                    <option key={c} value={c} />
+                  ))}
+                </datalist>
+              </FormField>
+              {compra && (
+                <>
+                  <FormField id="obra" label="Obra sugerida (T5, opcional)" error={errores.artwork}>
+                    <Select id="obra" value={datos.artwork} onChange={(e) => cambiar('artwork', e.target.value)}>
+                      <option value="">Ninguna: el participante elige</option>
+                      {opciones.data.artworks.map((o) => (
+                        <option key={o.id} value={o.id}>
+                          {o.title} · {o.price}
+                        </option>
+                      ))}
+                    </Select>
+                  </FormField>
+                  <FormField id="subasta" label="Subasta (T6)" error={errores.auction}>
+                    <Select id="subasta" value={datos.auction} onChange={(e) => cambiar('auction', e.target.value)}>
+                      <option value="">Ninguna</option>
+                      {opciones.data.auctions.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.title}
+                        </option>
+                      ))}
+                    </Select>
+                  </FormField>
+                </>
+              )}
+            </>
+          )}
           <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
             <Button type="submit" disabled={crear.isPending}>
               {crear.isPending ? 'Creando…' : 'Crear la sesión'}
