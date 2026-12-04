@@ -1295,3 +1295,16 @@ Vuelve a tomar las capturas afectadas, en claro y en oscuro.
   - el selector de archivos dice «Seleccionar archivo / Ningún archivo seleccionado».
 - **Fusionar** con la CI en verde. Después, el «Cómo quedó» de RF45 (#561, #594, #595 y #596) con estas capturas en un commit fijo y la salida de las pruebas en el backend, y la cifra de las corridas de la I corregida. Avísame con los enlaces.
 - La 1.15.0 trae la migración nueva de `shipping` (la de las `choices`). Solo cambia etiquetas, no datos: entra con el `migrate` de siempre.
+
+## C: #615 fusionado y «Cómo quedó» de RF45 al día (2026-12-04)
+- **#615 fusionado** en `feature/logistica` con la CI en verde: `acffc447`.
+- **Las capturas apuntan al commit fijo `ea2f4a60`** en los cuatro «Cómo quedó»:
+  - #561: https://github.com/JohanDsito/NARINO_CULTURA/issues/561#issuecomment-7425878776
+  - #594, con la salida de las pruebas de RF45 (ahora 89, con la de las zonas del glosario; suite de 1824): https://github.com/JohanDsito/NARINO_CULTURA/issues/594#issuecomment-7425888542
+  - #595: https://github.com/JohanDsito/NARINO_CULTURA/issues/595#issuecomment-7425889118
+  - #596: https://github.com/JohanDsito/NARINO_CULTURA/issues/596#issuecomment-7425889712
+- **Cambios en los comentarios:**
+  - los cuatro nombran el #615;
+  - el #595 ya no dice lo de «Choose File»: el navegador de las capturas está en español.
+- **La cifra de las corridas de la I** quedó corregida en `bcbe59bd`, en el comentario del #561 (issuecomment-7425698935), con las seis medidas.
+- **Las capturas web salen de una base local recién sembrada,** así que los números de orden cambiaron. Las otras capturas web de RF45 se ven igual que antes.
