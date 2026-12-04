@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:narino_cultura/core/network/api_client.dart';
@@ -187,6 +188,14 @@ void main() {
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(find.text('Lanzamiento'), findsOneWidget);
+  });
+
+  testWidgets('«Lanzamiento» cabe en una línea en un teléfono de 390', (tester) async {
+    await abrir(tester);
+    final etiqueta = tester.renderObject<RenderParagraph>(find.text('Lanzamiento'));
+    final cajas = etiqueta.getBoxesForSelection(
+        const TextSelection(baseOffset: 0, extentOffset: 'Lanzamiento'.length));
+    expect(cajas.map((c) => c.top).toSet(), hasLength(1));
   });
 
   testWidgets('el botón cerrar sale de la pantalla', (tester) async {
