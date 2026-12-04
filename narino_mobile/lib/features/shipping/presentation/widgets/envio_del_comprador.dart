@@ -12,6 +12,11 @@ import '../../../marketplace/presentation/providers/orders_provider.dart';
 import '../../../payouts/domain/fecha_pago.dart';
 import '../../domain/envio_model.dart';
 import '../providers/shipping_provider.dart';
+import 'enlace_seguro.dart';
+import 'reclamos/reclamo_del_comprador.dart';
+import 'reclamos/tengo_un_problema.dart';
+
+export 'enlace_seguro.dart';
 
 const _confirmadaPor = {
   'COMPRADOR': 'Confirmaste que la recibiste.',
@@ -19,14 +24,9 @@ const _confirmadaPor = {
   'AUTOMATICA': 'La dimos por entregada: pasó el plazo sin que nos dijeras nada.',
 };
 
-/// Un enlace del envío solo se abre si es http(s), como en la web.
-Uri? enlaceSeguro(String valor) {
-  final uri = Uri.tryParse(valor);
-  return uri != null && (uri.scheme == 'http' || uri.scheme == 'https') && uri.host.isNotEmpty ? uri : null;
-}
 
 /// La entrega de lo de un artista, como la ve el comprador en su orden: el estado, a dónde va o dónde se recoge, el
-/// plazo, el código para recoger, la guía y «Recibí mi obra».
+/// plazo, el código para recoger, la guía, «Recibí mi obra» y «Tengo un problema» con su reclamo (F, RF46).
 class EnvioDelComprador extends ConsumerStatefulWidget {
   const EnvioDelComprador({super.key, required this.envio, required this.orderId});
 
@@ -40,18 +40,27 @@ class EnvioDelComprador extends ConsumerStatefulWidget {
 class _EnvioDelCompradorState extends ConsumerState<EnvioDelComprador> {
   bool _enviando = false;
 
+  void _recargar() => ProviderScope.containerOf(context, listen: false).invalidate(orderDetailProvider(widget.orderId));
+
   Future<void> _recibi() async {
+    // Dos toques antes de que se redibuje el botón no abren dos confirmaciones ni llaman dos veces al servidor
+    if (_enviando) return;
+    _enviando = true;
     final messenger = ScaffoldMessenger.of(context);
     final contenedor = ProviderScope.containerOf(context, listen: false);
     final ok = await confirmarAccion(
       context,
       titulo: '¿Ya tienes tu obra?',
-      mensaje: 'Confírmalo solo si te llegó y está bien. Si llegó dañada o no es la que compraste, no confirmes y '
-          'escríbenos.',
+      mensaje: 'Confírmalo solo si te llegó y está bien. Si llegó dañada o no es la que compraste, no confirmes: usa '
+          '«${TextosReclamo.tengoUnProblema}».',
       confirmar: TextosEntrega.recibiMiObra,
     );
-    if (!ok || !mounted) return;
-    setState(() => _enviando = true);
+    if (!mounted) return;
+    if (!ok) {
+      _enviando = false;
+      return;
+    }
+    setState(() {});
     try {
       await contenedor.read(shippingRepositoryProvider).recibiMiObra(widget.envio.id);
       messenger..clearSnackBars()..showSnackBar(const SnackBar(content: Text('¡Gracias! Confirmamos que recibiste tu obra.')));
@@ -70,6 +79,8 @@ class _EnvioDelCompradorState extends ConsumerState<EnvioDelComprador> {
     final seguimiento = enlaceSeguro(e.enlaceGuia);
     final comprobante = enlaceSeguro(e.comprobante);
     final puedeConfirmar = e.estado == 'ENVIADO' || e.estado == 'LISTO_PARA_RECOGER';
+    // El código solo sirve mientras el artista la prepara o la tiene lista: no en un reclamo ni cancelada
+    final conCodigo = e.estado == 'POR_DESPACHAR' || e.estado == 'LISTO_PARA_RECOGER';
     return NcCard(
       padding: const EdgeInsets.all(14),
       gradientBorder: false,
@@ -86,8 +97,11 @@ class _EnvioDelCompradorState extends ConsumerState<EnvioDelComprador> {
                   style: AppTypography.labelSemiBold(color: nc.textPrimary),
                 ),
               ),
-              const SizedBox(width: 8),
-              NcStatusPill(label: Glosario.envioEtiqueta(e.estado), accent: nc.tienda),
+              // Con un reclamo, su insignia dice en qué va: la del envío diría «Cancelado» de una obra que sí recibió
+              if (e.reclamo == null) ...[
+                const SizedBox(width: 8),
+                NcStatusPill(label: Glosario.envioEtiqueta(e.estado), accent: nc.tienda),
+              ],
             ],
           ),
           const SizedBox(height: 6),
@@ -108,7 +122,7 @@ class _EnvioDelCompradorState extends ConsumerState<EnvioDelComprador> {
               '${diaYMes(e.despacharAntesDe!)}.',
               style: texto,
             ),
-          if (e.esRecoger && e.codigo.isNotEmpty && e.estado != 'ENTREGADO') ...[
+          if (e.esRecoger && e.codigo.isNotEmpty && conCodigo) ...[
             const SizedBox(height: 8),
             Container(
               width: double.infinity,
@@ -145,9 +159,13 @@ class _EnvioDelCompradorState extends ConsumerState<EnvioDelComprador> {
                   ),
               ],
             ),
-          if (e.estado == 'ENTREGADO' && e.entregadoEl != null)
+          if (e.entregadoEl != null)
             Text('Entregada el ${diaYMes(e.entregadoEl!)}. ${_confirmadaPor[e.confirmadoPor] ?? ''}'.trim(),
                 style: texto),
+          if (e.reclamo != null) ...[
+            const SizedBox(height: 8),
+            ReclamoDelComprador(envio: e, onCambio: _recargar),
+          ],
           if (puedeConfirmar) ...[
             const SizedBox(height: 8),
             Align(
@@ -158,6 +176,10 @@ class _EnvioDelCompradorState extends ConsumerState<EnvioDelComprador> {
                 onPressed: _enviando ? null : _recibi,
               ),
             ),
+          ],
+          if (e.motivos.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            TengoUnProblema(envio: e, onCambio: _recargar),
           ],
         ],
       ),

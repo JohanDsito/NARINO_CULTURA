@@ -48,6 +48,34 @@ class ShippingService {
       (await _dio.post(_con(ApiConstants.shipmentDeliver, shipmentId), data: {'code': code})).data
           as Map<String, dynamic>;
 
+  /// Arma el multipart de un reclamo o de la versión del artista: cada foto va como `photos`.
+  static FormData _conFotos(Map<String, dynamic> datos, List<MultipartFile> fotos) =>
+      FormData.fromMap(datos)..files.addAll([for (final f in fotos) MapEntry('photos', f)]);
+
+  /// «Tengo un problema»: el motivo, qué pasó y hasta 5 fotos, en multipart.
+  Future<Map<String, dynamic>> openClaim(String shipmentId, Map<String, dynamic> datos, List<MultipartFile> fotos) async =>
+      (await _dio.post(_con(ApiConstants.shipmentClaim, shipmentId), data: _conFotos(datos, fotos))).data
+          as Map<String, dynamic>;
+
+  Future<Map<String, dynamic>> acceptCancel(String claimId) async =>
+      (await _dio.post(_con(ApiConstants.claimAcceptCancel, claimId))).data as Map<String, dynamic>;
+
+  /// La versión del artista: texto, hasta 3 fotos o los dos, en multipart.
+  Future<Map<String, dynamic>> respondClaim(String claimId, String response, List<MultipartFile> fotos) async =>
+      (await _dio.post(_con(ApiConstants.claimArtistResponse, claimId),
+              data: _conFotos({'response': response}, fotos)))
+          .data as Map<String, dynamic>;
+
+  Future<Map<String, dynamic>> setReturnAddress(String claimId, String address) async =>
+      (await _dio.post(_con(ApiConstants.claimReturnAddress, claimId), data: {'address': address})).data
+          as Map<String, dynamic>;
+
+  Future<Map<String, dynamic>> confirmReturnReceived(String claimId) async =>
+      (await _dio.post(_con(ApiConstants.claimReturnReceived, claimId))).data as Map<String, dynamic>;
+
+  Future<Map<String, dynamic>> sendRefundAccount(String claimId, Map<String, dynamic> cuenta) async =>
+      (await _dio.post(_con(ApiConstants.claimRefundAccount, claimId), data: cuenta)).data as Map<String, dynamic>;
+
   Future<Map<String, dynamic>> getMyShipping() async =>
       (await _dio.get(ApiConstants.myShipping)).data as Map<String, dynamic>;
 

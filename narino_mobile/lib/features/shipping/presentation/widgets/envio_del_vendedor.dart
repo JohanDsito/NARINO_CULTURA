@@ -12,9 +12,11 @@ import '../../../payouts/domain/fecha_pago.dart';
 import '../providers/shipping_provider.dart';
 import 'confirmar_con_codigo.dart';
 import 'marcar_enviada_form.dart';
+import 'reclamos/reclamo_del_vendedor.dart';
 
 /// Lo que el artista tiene que entregar de una venta (V-0037): a quién y a dónde, el plazo y el paso que sigue
-/// («Marcar como enviada», «Lista para recoger» o «Confirmar entrega» con el código del comprador).
+/// («Marcar como enviada», «Lista para recoger» o «Confirmar entrega» con el código del comprador) y, con un reclamo,
+/// lo que reportó el comprador y lo que le toca hacer (F, RF46).
 class EnvioDelVendedor extends ConsumerStatefulWidget {
   const EnvioDelVendedor({super.key, required this.venta, required this.onCambio});
 
@@ -142,6 +144,7 @@ class _EnvioDelVendedorState extends ConsumerState<EnvioDelVendedor> {
               onPressed: _enviando ? null : _marcarLista,
             ),
           if (e.estado == 'LISTO_PARA_RECOGER') ConfirmarConCodigo(envio: e, onListo: widget.onCambio),
+          ReclamoDelVendedor(envio: e, onCambio: widget.onCambio),
         ],
       ),
     );
