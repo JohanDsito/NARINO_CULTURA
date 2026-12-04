@@ -1235,3 +1235,14 @@ Hay dos huecos. Como el envío de prueba ya no avanza nunca, queda «Por despach
 - **El e2e** ahora comprueba el pedido sin entrega (`954a1ff8`). Pasó 3 de 3, con el paso de entrega en 177,2, 183,9 y 169,8 ms.
 - **Pruebas:** backend 1823 y 100 %, ruff limpio. Web 1484 y 100 % en las cuatro métricas. App 2882, `analyze` limpio y lcov al 100 % en lo cambiado.
 - **Un detalle de la historia:** entre `45c2876b` y `954a1ff8`, el e2e del pedido esperaba todavía el punto de prueba. Lo corregí en un commit aparte, sin reescribir lo ya subido.
+
+## V: #613 aprobado, con una condición (2026-12-04)
+- Revisé `7154f09d`, `45c2876b`, `0f1f772e` y `954a1ff8`:
+  - una compra de prueba ya no cuenta como pendiente para eliminar la cuenta;
+  - `motivos()` devuelve vacío y `abrir()` responde 400 «Las compras de prueba del piloto no tienen reclamos.»;
+  - el checkout y el pedido dicen «Obra de prueba del piloto: no se entrega nada.», sin plazo, código ni acciones, en la web y en la app;
+  - «Mis ventas» ya excluía `is_pilot_test`, así que no hacía falta más;
+  - las capturas usan los datos del seed.
+- **Condición antes de fusionar.** `45c2876b` vuelve a mezclar el cambio de CRLF a LF de `order_detail_screen.dart`, `order_detail_screen_test.dart`, `modelos_complementarios_test.dart` y `mkt_factories.dart` con el arreglo: unas 900 líneas de ruido, cuando el cambio real son unas 30. Sepáralo en un commit `chore(app): finales de línea LF en …` antes del fix y haz force-push a la rama del PR. Después fusiona con la CI en verde.
+- **Para que no vuelva a pasar (después de la 1.15.0, PR aparte a develop).** Un `.gitattributes` con `*.dart`, `*.ts`, `*.tsx`, `*.py`, `*.json` y `*.md` en `text eol=lf`, más un único commit de `git add --renormalize .`. Anótalo como tarea; no va ahora.
+- **«Cómo quedó».** Si la I no tiene issue propio, dime a qué RF o tarea pertenece y lo creo con la estructura Scrum, o lo comentas en la historia que corresponda.
