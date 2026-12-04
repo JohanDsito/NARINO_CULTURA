@@ -137,6 +137,13 @@ abre o fusiona un PR. Las decisiones, `main` y el material que no está en el re
 Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
 
 ### Registro de C
+- 2026-12-04, **1.14.0 en producción (V-0035).**
+  - V fusionó #546 en `main` (`d6c4df77`).
+  - Etiqueta `v1.14.0` y Release con el APK (código 25).
+  - A las 00:49Z la API responde 1.14.0 y `/health/`, la web y `assetlinks.json` dan 200. Los directorios traen
+    `contact`, así que `users.0009` corrió.
+  - **Back-merge #547** para V (check viejo de Railway).
+  - Falta que V pegue en V-0035 la salida de `users.0009` y el número de avisos.
 - 2026-12-03, **release 1.11.0 publicada (V-0027).**
   - **Release:** etiqueta `v1.11.0` en `fab21217` (merge de #514, que fusionó V) y Release con el APK `1.11.0+21`,
     firmado con la llave de siempre.

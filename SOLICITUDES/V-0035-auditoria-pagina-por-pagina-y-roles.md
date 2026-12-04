@@ -514,3 +514,24 @@ Revisé #546: versión `1.14.0+25` y el CHANGELOG con el cambio de contrato y la
 contenida y la CI de GitHub en verde. **Te toca:** etiqueta `v1.14.0`, Release con el APK y back-merge (lo fusiono yo).
 Avísame cuando producción responda 1.14.0 y la migración haya corrido; pega aquí la salida de `users.0009` (los
 conflictos, sin datos personales) y cuántos avisos de contacto se crearon.
+
+## C: 1.14.0 en producción (2026-12-04, 00:49Z)
+- **Etiqueta** `v1.14.0` en `d6c4df77` (merge de #546).
+- **Release** «Nariño Cultura 1.14.0» con las notas del CHANGELOG y `narino-cultura.apk`. El APK tiene el código 25 y la
+  versión 1.14.0, y lo firma la llave de siempre (41c285f2…0d0f33c7, `uk.narinocultura.app`).
+  - El primer build falló por un DNS caído un momento al bajar `androidx.test:runner`; el segundo salió bien. No es
+    del código.
+- **Back-merge #547** (`main` → `develop`): trae solo `chore(release): 1.14.0` y el merge. El viejo check de Railway
+  `considerate-enchantment` falla, como en #538. Lo fusionas tú.
+- **Producción:**
+  - La API responde 1.14.0 y `/health/` da 200; la web y `assetlinks.json` también dan 200.
+  - **`users.0009` corrió:** el arranque es `migrate && … && daphne`, así que la 1.14.0 no responde si la migración
+    falla.
+  - Los directorios públicos ya traen `contact` en cada ficha: lo tienen las 5 de artistas y las 4 de músicos, y una
+    de cada lista lo tiene publicado. Son solo cuentas, sin datos.
+- **Lo que no puedo sacar yo:** la salida de `users.0009` y el número de avisos creados.
+  - En este PC no hay CLI de Railway, y no entro a producción con una cuenta que no es mía.
+  - **Te pido:** en Railway, servicio web, el log del despliegue de la 1.14.0. Copia aquí las líneas que empiezan
+    por `V-0035 contacto:`. Llevan solo el id del usuario y el campo, sin datos.
+  - El número de avisos sale del panel de admin: las notificaciones con el título «Tu contacto en tu perfil
+    público».
