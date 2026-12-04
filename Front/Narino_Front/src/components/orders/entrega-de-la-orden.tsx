@@ -11,7 +11,7 @@ import { TEXTOS_ENTREGA } from '@/constants/textos-entrega'
 import type { DeliveryMethod, Order } from '@/types'
 import { formatCurrency } from '@/utils'
 import { getApiErrorMessage } from '@/utils/apiError'
-import { ADDRESSES_QUERY_KEY, direccionVigente, elegida, totalesDeEntrega } from '@/utils/entrega'
+import { ADDRESSES_QUERY_KEY, direccionVigente, elegida, soloDePrueba, totalesDeEntrega } from '@/utils/entrega'
 
 /**
  * La entrega de una orden por pagar que no la eligió en el carrito: una subasta ganada o una compra de antes de la
@@ -78,13 +78,15 @@ export function EntregaDeLaOrden({ order }: { order: Order }) {
         <h2 className="font-display text-[16px] font-bold text-text-primary">{TEXTOS_ENTREGA.eligeComoRecibir}</h2>
         <p className="text-sm text-text-secondary">El envío se suma al total de la orden. Después de elegirla, pagas.</p>
       </div>
-      <DireccionDeEntrega
-        direcciones={lista}
-        direccion={direccion}
-        isLoading={direcciones.isLoading}
-        disabled={guardar.isPending}
-        onChange={setDireccionElegida}
-      />
+      {soloDePrueba(grupos) ? null : (
+        <DireccionDeEntrega
+          direcciones={lista}
+          direccion={direccion}
+          isLoading={direcciones.isLoading}
+          disabled={guardar.isPending}
+          onChange={setDireccionElegida}
+        />
+      )}
       {cotizacion.isError ? (
         <div className="flex flex-col items-start gap-2">
           <p className="text-sm text-error">{getApiErrorMessage(cotizacion.error)}</p>

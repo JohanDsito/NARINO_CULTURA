@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { elegida, lugarDe, totalesDeEntrega } from '@/utils/entrega'
+import { elegida, lugarDe, soloDePrueba, totalesDeEntrega } from '@/utils/entrega'
 import type { QuoteGroup } from '@/types'
 
 describe('utils/entrega', () => {
@@ -26,6 +26,7 @@ describe('utils/entrega', () => {
       ],
       selected,
       shipping_cost: null,
+      pilot_test: false,
     })
     expect(elegida(grupo(null), {})).toBeNull()
     expect(elegida(grupo('RECOGER'), {})).toBe('RECOGER')
@@ -45,8 +46,26 @@ describe('utils/entrega', () => {
       options: [{ method: 'ENVIO', available: true, cost, zone: 'LOCAL', reason: '' }],
       selected: null,
       shipping_cost: null,
+      pilot_test: false,
     })
     const quote = { groups: [grupo('a', '0.10'), grupo('b', '0.20')], items_total: '0.20', shipping_total: null, total: null }
     expect(totalesDeEntrega(quote, {})).toEqual({ items: '0.20', shipping: '0.30', total: '0.50' })
+  })
+
+  it('solo de prueba: cuando todos los grupos son obras de prueba del piloto, y nunca sin grupos', () => {
+    const grupo = (pilot_test: boolean): QuoteGroup => ({
+      artist_id: 'ar1',
+      artist_name: 'Ana',
+      items: [],
+      subtotal: '0',
+      dispatch_days: 1,
+      options: [],
+      selected: null,
+      shipping_cost: null,
+      pilot_test,
+    })
+    expect(soloDePrueba([])).toBe(false)
+    expect(soloDePrueba([grupo(true)])).toBe(true)
+    expect(soloDePrueba([grupo(true), grupo(false)])).toBe(false)
   })
 })

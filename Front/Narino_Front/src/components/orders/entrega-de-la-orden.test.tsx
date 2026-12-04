@@ -47,6 +47,7 @@ const cotizacion: Quote = {
       ],
       selected: null,
       shipping_cost: null,
+      pilot_test: false,
     },
   ],
   items_total: '300000.00',
@@ -93,6 +94,13 @@ describe('EntregaDeLaOrden (subasta ganada o compra de antes de la 1.15.0)', () 
     )
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Guardamos la entrega. Ya puedes pagar.'))
     expect(screen.getByRole('button', { name: 'Cambiar la entrega' })).toBeInTheDocument()
+  })
+
+  it('si es de prueba del piloto no pide dirección', async () => {
+    mockedQuote.mockResolvedValue({ ...cotizacion, groups: [{ ...cotizacion.groups[0], pilot_test: true }] })
+    renderWithProviders(<EntregaDeLaOrden order={orden()} />)
+    expect(await screen.findByRole('radio', { name: /Recoger en persona/ })).toBeInTheDocument()
+    expect(screen.queryByLabelText('¿A dónde te la enviamos?')).not.toBeInTheDocument()
   })
 
   it('con entrega, se cambia solo si la persona lo pide; cancelar la vuelve a cerrar', async () => {
