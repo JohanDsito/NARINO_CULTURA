@@ -1,0 +1,146 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:narino_cultura/core/theme/app_theme.dart';
+import 'package:narino_cultura/features/marketplace/domain/order_model.dart';
+import 'package:narino_cultura/features/shipping/data/shipping_repository.dart';
+import 'package:narino_cultura/features/shipping/domain/cotizacion_model.dart';
+import 'package:narino_cultura/features/shipping/domain/direccion_model.dart';
+import 'package:narino_cultura/features/shipping/domain/divipola_model.dart';
+import 'package:narino_cultura/features/shipping/domain/envio_model.dart';
+import 'package:narino_cultura/features/shipping/presentation/providers/shipping_provider.dart';
+
+import '../shipping_data_test.dart' show direccionJson, divipolaJson, envioJson, grupoJson;
+
+/// Repositorio de la entrega en memoria: cada llamada queda anotada y cada una puede fallar o esperar.
+class RepoFalso extends ShippingRepository {
+  List<DireccionModel> direcciones = [DireccionModel.fromJson(direccionJson)];
+  CotizacionModel cotizacion = CotizacionModel.fromJson({'groups': [grupoJson()]});
+  Object? errorDirecciones;
+  Object? errorDivipola;
+  Object? errorGuardar;
+  Object? errorAccion;
+  Object? errorCotizar;
+  Object? errorFijar;
+  Object? errorRecibi;
+  Completer<void>? puerta;
+
+  final guardadas = <DireccionModel>[];
+  final principales = <String>[];
+  final borradas = <String>[];
+  final cotizadas = <String?>[];
+  final fijadas = <Map<String, Object?>>[];
+  final recibidos = <String>[];
+
+  Future<void> _esperar() async {
+    if (puerta != null) await puerta!.future;
+  }
+
+  @override
+  Future<DivipolaModel> getDivipola() async =>
+      errorDivipola == null ? DivipolaModel.fromJson(divipolaJson) : throw errorDivipola!;
+
+  @override
+  Future<List<DireccionModel>> getDirecciones() async => errorDirecciones == null ? direcciones : throw errorDirecciones!;
+
+  @override
+  Future<DireccionModel> guardarDireccion(DireccionModel d) async {
+    await _esperar();
+    if (errorGuardar != null) throw errorGuardar!;
+    guardadas.add(d);
+    return DireccionModel(
+        id: d.id.isEmpty ? 'd9' : d.id, destinatario: d.destinatario, telefono: d.telefono, municipio: d.municipio,
+        direccion: d.direccion);
+  }
+
+  @override
+  Future<void> hacerPrincipal(String id) async {
+    await _esperar();
+    if (errorAccion != null) throw errorAccion!;
+    principales.add(id);
+  }
+
+  @override
+  Future<void> borrarDireccion(String id) async {
+    await _esperar();
+    if (errorAccion != null) throw errorAccion!;
+    borradas.add(id);
+  }
+
+  @override
+  Future<CotizacionModel> cotizarCarrito(String? direccionId) async {
+    cotizadas.add(direccionId);
+    return errorCotizar == null ? cotizacion : throw errorCotizar!;
+  }
+
+  @override
+  Future<CotizacionModel> cotizarOrden(String orderId, String? direccionId) async {
+    cotizadas.add(direccionId);
+    return errorCotizar == null ? cotizacion : throw errorCotizar!;
+  }
+
+  @override
+  Future<OrderModel> fijarEntrega(String orderId,
+      {required String? direccionId, required List<Map<String, String>> entregas, required int total}) async {
+    await _esperar();
+    if (errorFijar != null) throw errorFijar!;
+    fijadas.add({'orden': orderId, 'direccion': direccionId, 'entregas': entregas, 'total': total});
+    return OrderModel.fromJson({'id': orderId, 'shipments': [envioJson]});
+  }
+
+  @override
+  Future<EnvioModel> recibiMiObra(String envioId) async {
+    if (errorRecibi != null) throw errorRecibi!;
+    recibidos.add(envioId);
+    return EnvioModel.fromJson({...envioJson, 'status': 'ENTREGADO'});
+  }
+}
+
+/// Monta [pantalla] encima de `inicio`. Las rutas a las que navega muestran `ruta:<ubicación>`, menos el formulario de
+/// dirección, que vuelve con [nueva] al tocar «Volver con la dirección».
+Future<GoRouter> montar(
+  WidgetTester tester,
+  Widget pantalla, {
+  required List<Override> overrides,
+  DireccionModel? nueva,
+}) async {
+  tester.view.physicalSize = const Size(430 * 3, 1800 * 3);
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+  Widget stub(GoRouterState s) => Scaffold(body: Text('ruta:${s.uri}'));
+  final router = GoRouter(routes: [
+    GoRoute(path: '/', builder: (_, __) => const Scaffold(body: Text('inicio'))),
+    GoRoute(path: '/aqui', builder: (_, __) => pantalla),
+    GoRoute(
+      path: '/profile/addresses/form',
+      builder: (context, s) => Scaffold(
+        body: Column(children: [
+          Text('formulario:${(s.extra as DireccionModel?)?.id ?? 'nueva'}'),
+          TextButton(onPressed: () => context.pop(nueva), child: const Text('Volver con la dirección')),
+        ]),
+      ),
+    ),
+    for (final p in ['/marketplace/checkout', '/profile/addresses']) GoRoute(path: p, builder: (_, s) => stub(s)),
+  ]);
+  addTearDown(router.dispose);
+  await tester.pumpWidget(ProviderScope(
+    overrides: overrides,
+    child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+  ));
+  router.push('/aqui');
+  await asentar(tester);
+  return router;
+}
+
+/// Deja correr un segundo: alcanza para que termine la transición de una ruta (la que sale se desmonta a los ~600 ms).
+/// No usa `pumpAndSettle` porque un botón que carga gira sin parar.
+Future<void> asentar(WidgetTester tester) async {
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+List<Override> conRepo(RepoFalso repo) => [shippingRepositoryProvider.overrideWithValue(repo)];

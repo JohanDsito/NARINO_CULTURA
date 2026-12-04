@@ -21,11 +21,15 @@ export function direccionVigente(direcciones: Address[], elegida: string | null)
   return direcciones.find((d) => d.id === elegida) ?? direcciones.find((d) => d.is_default) ?? direcciones[0] ?? null
 }
 
-/** La forma de entrega de un artista: la que eligió la persona si sigue disponible; si hay una sola, esa. */
+/**
+ * La forma de entrega de un artista: la que eligió la persona si sigue disponible; si no, la que ya tiene la orden
+ * (`selected`, al cambiar la entrega de una orden); si hay una sola disponible, esa. Igual que en la app.
+ */
 export function elegida(grupo: QuoteGroup, elecciones: Record<string, DeliveryMethod>): DeliveryMethod | null {
   const disponibles = grupo.options.filter((o) => o.available)
-  const propia = elecciones[grupo.artist_id]
-  if (propia && disponibles.some((o) => o.method === propia)) return propia
+  for (const metodo of [elecciones[grupo.artist_id], grupo.selected]) {
+    if (metodo && disponibles.some((o) => o.method === metodo)) return metodo
+  }
   return disponibles.length === 1 ? disponibles[0].method : null
 }
 

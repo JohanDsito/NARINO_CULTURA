@@ -4,6 +4,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:narino_cultura/core/network/api_error.dart';
 import 'package:narino_cultura/features/marketplace/data/marketplace_repository.dart';
 import 'package:narino_cultura/features/marketplace/data/marketplace_service.dart';
+import 'package:narino_cultura/features/shipping/data/shipping_repository.dart';
 
 class _MockMarketplaceService extends Mock implements MarketplaceService {}
 
@@ -248,10 +249,10 @@ void main() {
 
   group('createOrder', () {
     test('mapea la orden creada', () async {
-      when(() => service.createOrder())
+      when(() => service.createOrder(const {}))
           .thenAnswer((_) async => _orderJson(id: '1'));
 
-      final order = await repo.createOrder();
+      final order = await repo.createOrder(const {});
 
       expect(order.id, '1');
       expect(order.estado, 'pendiente');
@@ -259,11 +260,21 @@ void main() {
     });
 
     test('propaga el mensaje de error del servicio', () async {
-      when(() => service.createOrder()).thenThrow(_httpError(400));
+      when(() => service.createOrder(const {})).thenThrow(_httpError(400));
 
       await expectLater(
-        repo.createOrder(),
+        repo.createOrder(const {}),
         throwsA('Esta obra no está disponible.'),
+      );
+    });
+
+    test('V-0037: si el total cambió (409) lanza TotalCambiado con el nuevo', () async {
+      when(() => service.createOrder(const {}))
+          .thenThrow(_httpError(409, data: {'detail': 'El total cambió.', 'total': '25800.50'}));
+
+      await expectLater(
+        repo.createOrder(const {}),
+        throwsA(isA<TotalCambiado>().having((e) => e.total, 'total', 2580050)),
       );
     });
   });

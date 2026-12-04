@@ -200,7 +200,7 @@ void main() {
 
       await tester.tap(find.text('Continuar al pago'));
       await mktSettle(tester);
-      verifyNever(() => repo.createOrder());
+      expect(find.textContaining('ruta:'), findsNothing);
     });
 
     testWidgets('varias: dice cuántas son', (tester) async {
@@ -214,51 +214,14 @@ void main() {
   });
 
   group('continuar al pago', () {
-    testWidgets('crea la orden y abre el checkout', (tester) async {
-      when(() => repo.createOrder())
-          .thenAnswer((_) async => mktOrder(id: 'orden-5'));
-      await abrir(tester, [mktCartItem()]);
-
-      await tester.tap(find.text('Continuar al pago'));
-      await mktSettle(tester);
-
-      verify(() => repo.createOrder()).called(1);
-      expect(find.text('ruta:/marketplace/checkout?orderId=orden-5'),
-          findsOneWidget);
-    });
-
-    testWidgets('si no se pudo crear la orden muestra el error y no navega',
+    testWidgets('V-0037: lleva a elegir la entrega; la orden se crea allí',
         (tester) async {
-      when(() => repo.createOrder()).thenThrow('Una obra ya no está disponible.');
       await abrir(tester, [mktCartItem()]);
 
       await tester.tap(find.text('Continuar al pago'));
       await mktSettle(tester);
 
-      expect(find.text('Una obra ya no está disponible.'), findsOneWidget);
-      expect(find.textContaining('ruta:'), findsNothing);
-    });
-
-    testWidgets('un segundo toque mientras se crea no duplica la orden',
-        (tester) async {
-      final gate = Completer<dynamic>();
-      when(() => repo.createOrder()).thenAnswer((_) async {
-        final o = mktOrder(id: 'una-sola');
-        await gate.future;
-        return o;
-      });
-      await abrir(tester, [mktCartItem()]);
-
-      // Dos toques seguidos, antes de que se redibuje el botón.
-      await tester.tap(find.text('Continuar al pago'));
-      await tester.tap(find.text('Continuar al pago'));
-      await tester.pump();
-      // Mientras se crea, el botón muestra el indicador de carga.
-      expect(find.text('Continuar al pago'), findsNothing);
-      gate.complete(null);
-      await mktSettle(tester);
-
-      verify(() => repo.createOrder()).called(1);
+      expect(find.text('ruta:/marketplace/entrega'), findsOneWidget);
     });
   });
 

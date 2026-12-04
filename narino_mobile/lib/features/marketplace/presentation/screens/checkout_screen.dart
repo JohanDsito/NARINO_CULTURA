@@ -5,6 +5,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/nc_theme.dart';
 import '../../../../shared/widgets/design/design.dart';
+import '../../../../core/utils/glosario.dart';
+import '../../../shipping/presentation/widgets/entrega_de_la_orden.dart';
 import '../providers/orders_provider.dart';
 import '../widgets/tienda_ui.dart';
 import 'checkout_screen/checkout_esperando.dart';
@@ -154,7 +156,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 label: 'Pagar ${formatCOP(order.total)}',
                 icon: Icons.credit_card_rounded,
                 loading: _submitting,
-                onPressed: order.items.isEmpty ? null : _pay,
+                // V-0037: sin la entrega elegida no se paga
+                onPressed: order.items.isEmpty || order.envios.isEmpty ? null : _pay,
               );
 
     return Scaffold(
@@ -176,6 +179,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           children: [
             if (_esperando) ...[
               const CheckoutEsperando(),
+              const SizedBox(height: 16),
+            ] else if (order.isPendiente && (order.esSubasta || order.envios.isEmpty)) ...[
+              EntregaDeLaOrden(order: order),
               const SizedBox(height: 16),
             ],
             NcCard(
@@ -202,6 +208,18 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                             AppTypography.bodyMedium(color: nc.textSecondary))
                   else
                     for (final item in order.items) CheckoutLinea(item: item),
+                  if (order.envios.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Row(
+                        children: [
+                          Text('Envío', style: AppTypography.bodyMedium(color: nc.textSecondary)),
+                          const Spacer(),
+                          Text(order.costoEnvio == 0 ? TextosEntrega.gratis : formatCOP(order.costoEnvio),
+                              style: AppTypography.bodyMedium(color: nc.textPrimary)),
+                        ],
+                      ),
+                    ),
                   Divider(height: 28, color: nc.border),
                   Row(
                     children: [
