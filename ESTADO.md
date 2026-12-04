@@ -137,6 +137,7 @@ abre o fusiona un PR. Las decisiones, `main` y el material que no está en el re
 Cada rama de B3c se vuelve a encadenar sobre develop después de la anterior.
 
 ### Registro de C
+- 2026-12-04, **V-0037 en `feature/logistica`** (rama de integración; nada va a `develop` ni a `main` mientras dure el piloto): fusionados #570 (la entrega en la app del comprador), #571 (lo del artista en la app) y #572 (H: la cuenta no se elimina con algo por cerrar). En curso G (`feature/logistica-legal`: Términos 1.0 y privacidad 1.7; back y web hechos, falta la app); después F e I.
 - 2026-12-04, **Release 1.14.1 con el APK** (código 26, firma de siempre, push activo); `latest/download` da 200 (V-0036).
   **V-0037 tomada:** plan aprobado por V; empieza por el back (`feature/logistica-back`).
 - 2026-12-04, **por hoy cerramos; la fusión, la release 1.14.1 y el despliegue quedan para V** (pedido de Valery).
