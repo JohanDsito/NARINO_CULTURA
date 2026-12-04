@@ -130,7 +130,7 @@ class ArtistProfileSerializer(PublicContactMixin, serializers.ModelSerializer):
     def get_artworks_count(self, obj) -> int:
         if hasattr(obj, "artworks_total"):
             return obj.artworks_total
-        return obj.artworks.filter(status__in=PUBLIC_ARTWORK_STATUSES).count()
+        return obj.artworks.filter(status__in=PUBLIC_ARTWORK_STATUSES, is_pilot_test=False).count()
 
     def validate(self, attrs):
         request = self.context.get("request")

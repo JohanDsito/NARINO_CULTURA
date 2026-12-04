@@ -301,7 +301,8 @@ def _platform_context() -> str:
             for m in musicians
         ]
     artworks = (
-        Artwork.objects.filter(status=Artwork.Status.DISPONIBLE)
+        Artwork.objects.reales()
+        .filter(status=Artwork.Status.DISPONIBLE)
         .select_related("artist")
         .order_by("-created_at")[:5]
     )

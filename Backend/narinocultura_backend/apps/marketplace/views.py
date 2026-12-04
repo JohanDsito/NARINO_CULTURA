@@ -143,6 +143,6 @@ class SalesAPIView(generics.ListAPIView):
         return (
             Order.objects.select_related("buyer")
             .prefetch_related(Prefetch("items", queryset=own_items, to_attr="seller_items"))
-            .filter(items__seller=self.request.user, status=Order.Status.PAGADO)
+            .filter(items__seller=self.request.user, status=Order.Status.PAGADO, is_pilot_test=False)
             .distinct()
         )

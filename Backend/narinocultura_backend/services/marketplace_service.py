@@ -10,6 +10,7 @@ from django.utils import timezone
 
 from apps.artworks.models import Artwork
 from apps.marketplace.models import Cart, CartItem, Order, OrderItem
+from services import pilot_purchase
 from services.notification_service import NotificationService
 from utils.exceptions import PaymentInProgressError
 
@@ -31,6 +32,7 @@ class MarketplaceService:
             raise ValueError("La obra no existe.")
         if artwork.status != Artwork.Status.DISPONIBLE:
             raise ValueError("La obra no está disponible para compra.")
+        pilot_purchase.revisar_compra(user, [artwork])
         item, created = CartItem.objects.get_or_create(cart=cart, artwork=artwork)
         if not created:
             raise ValueError("La obra ya está en el carrito.")
@@ -64,13 +66,19 @@ class MarketplaceService:
         for artwork in artworks:
             if artwork.status != Artwork.Status.DISPONIBLE:
                 raise ValueError("Hay obras en el carrito que ya no están disponibles.")
+        de_prueba = pilot_purchase.revisar_compra(user, artworks)
 
         total = sum((a.price for a in artworks), Decimal("0.00"))
         # La compra directa reserva las obras (INACTIVA) solo durante el plazo de pago: si no se paga,
         # expire_unpaid_direct_orders las devuelve al catálogo. Antes quedaban reservadas para siempre.
         due = timezone.now() + timedelta(hours=settings.DIRECT_ORDER_PAYMENT_HOURS)
         order = Order.objects.create(
-            buyer=user, total_amount=total, status=Order.Status.PENDIENTE, order_type=order_type, payment_due_at=due
+            buyer=user,
+            total_amount=total,
+            status=Order.Status.PENDIENTE,
+            order_type=order_type,
+            payment_due_at=due,
+            is_pilot_test=de_prueba,
         )
         for artwork in artworks:
             OrderItem.objects.create(order=order, artwork=artwork, price=artwork.price)

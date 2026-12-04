@@ -15,6 +15,7 @@ from apps.artworks.models import Artwork
 from apps.auctions.models import Auction
 from apps.marketplace.models import Order
 from apps.payments.models import Transaction
+from services import pilot_purchase
 from services.auction_service import AuctionService
 from services.marketplace_service import MarketplaceService
 from services.notification_service import NotificationService
@@ -45,6 +46,9 @@ class PaymentService:
             raise ValueError("La orden no está en estado PENDIENTE.")
         if order.payment_due_at and order.payment_due_at <= timezone.now():
             raise ValueError("El plazo para pagar esta orden venció.")
+        # V-0036: en el piloto solo se pagan obras de prueba, y una obra de prueba solo se paga en el piloto. Un renglón
+        # sin obra (se borró) no cuenta: la orden ya quedó marcada al crearse
+        pilot_purchase.revisar_compra(user, [i.artwork for i in order.items.all() if i.artwork is not None])
 
         # Reabrir el pago (recargar la página, volver a pulsar "Pagar") reutiliza el intento pendiente:
         # así no quedan transacciones PENDIENTE huérfanas junto a la aprobada.
@@ -227,8 +231,10 @@ class PaymentService:
             for item in order.items.exclude(artwork=None).select_related("artwork"):
                 item.artwork.status = Artwork.Status.VENDIDA
                 item.artwork.save(update_fields=["status", "updated_at"])
-            payouts = PayoutService.create_for_paid_order(order)
-            PaymentService._notify_artists_of_sale(order, payouts)
+            # Una compra de prueba del piloto (V-0036) no deja dinero por pagar al artista ni le avisa una venta
+            if not order.is_pilot_test:
+                payouts = PayoutService.create_for_paid_order(order)
+                PaymentService._notify_artists_of_sale(order, payouts)
             # Si era la oferta al segundo postor de una subasta (#508), queda registrada como pagada
             Auction.objects.filter(
                 second_offer_order=order, second_offer_status=Auction.SecondOfferStatus.OFRECIDA
