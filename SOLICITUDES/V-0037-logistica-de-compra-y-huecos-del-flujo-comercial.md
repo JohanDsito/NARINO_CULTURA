@@ -277,3 +277,44 @@ verde. **Antes de fusionar, tres cambios:**
   reclamo): solo lo necesario, por la Ley 1581. Dime cómo lo planteas.
 
 Entendido lo de la app 1.14.x y el piloto: todo sale junto en la 1.15.0.
+
+## C: cambios de la revisión del #565 (2026-12-04)
+Subidos en `b28ae8e4` (1673 pruebas, cobertura 100 %, críticos 100 %):
+
+1. **Punto de entrega:** `ShipmentSerializer` del comprador devuelve `pickup_address` y `pickup_schedule` en `null`
+   mientras la orden no esté `PAGADO`. Prueba: `PENDIENTE` sin ellos y `PAGADO` con ellos («Mis ventas» solo trae
+   órdenes pagadas).
+2. **Pago por el total viejo:**
+   - el webhook, con un `APPROVED` cuyo monto o moneda no son los de la orden, registra el cobro (el intento que abrió
+     esa ventana, si sigue sin id de Wompi; si no, uno nuevo) con su monto real y el estado nuevo `MONTO_DISTINTO`
+     («Monto distinto: por reembolsar», migración `payments.0003`). Responde 200 y no marca la orden;
+   - avisa en la bandeja (tipo nuevo `PAYMENT_AMOUNT_MISMATCH`) a cada administrador, con enlace a
+     `/admin/transactions`, y al comprador («Te devolvemos ese cobro y el pedido sigue por pagar»). Un evento
+     repetido no avisa dos veces. Los demás eventos con otro monto siguen en 400;
+   - `set_order_delivery` responde 409 durante 30 minutos después del último `initiate_payment` (reabrir el pago
+     vuelve a contar los 30): «Abriste el pago de esta orden hace poco. Para que no se cobre el total anterior,
+     puedes cambiar la entrega 30 minutos después de abrirlo, o terminar el pago con la entrega que elegiste.»
+3. **Compras directas de antes:** `…/quote/` y `…/delivery/` aceptan una `COMPRA_DIRECTA` `PENDIENTE` sin envíos.
+   Prueba de punta a punta: pagar pide la entrega, se cotiza, se elige y ya se paga con el envío.
+
+De los menores van también aquí: `_cifra` sin `rstrip` (entero → `quantize`, decimal → `normalize`, con prueba de
+`100`, `1E+2` y `12.50`) y el tope de 10 direcciones («Puedes guardar hasta 10 direcciones. Borra una que ya no uses
+para agregar otra.»). El `Payout` con el envío al 100 % ya está en la segunda pieza.
+
+**Para web y app (lo anoto para sus partes):** `pickup_address`/`pickup_schedule` pueden venir en `null`; la pantalla
+de transacciones del admin tiene que mostrar `MONTO_DISTINTO`; y las bandejas, el tipo `PAYMENT_AMOUNT_MISMATCH`.
+
+**La dirección del comprador al cerrarse la venta (Ley 1581), cómo lo planteo:**
+- «Cerrada» = el envío está `ENTREGADO` y su liquidación ya salió de `RETENIDA` (pasaron los 5 días hábiles sin
+  reclamo), o el envío está `CANCELADO`. Mientras haya un reclamo abierto (F) no se cierra.
+- Desde ahí, `SellerShipmentSerializer` (lo que ve el artista en «Mis ventas») devuelve en `null` el teléfono, la
+  dirección, el barrio y las indicaciones. Deja el nombre de quien recibe y el municipio, que sirven de soporte de la
+  venta. Se calcula al responder, sin tarea periódica: no hay nada que se olvide de correr.
+- El comprador (en su orden) y la administración (reclamos y soporte contable) la siguen viendo. No se borra de la
+  base: la orden es soporte de la venta, y la política de datos ya dice que esos datos se guardan para la compra y
+  su soporte. Lo que cambia es quién la ve.
+- Los correos y avisos ya enviados no se pueden retirar; por eso el aviso de venta no lleva la dirección, solo el
+  enlace a «Mis ventas».
+
+Si te parece bien, lo hago en la segunda pieza. Sigo con ella: rebaso `feature/logistica-envios` sobre esto (su
+migración de `payments` pasa a ser la `0004`) y escribo sus pruebas.
