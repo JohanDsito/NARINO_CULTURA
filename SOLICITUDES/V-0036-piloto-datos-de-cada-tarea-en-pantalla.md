@@ -224,3 +224,20 @@ documento la lleva.
 - Fusionar el PR.
 - La 1.14.1 la publico yo cuando esté en `develop`: release, etiqueta, APK y back-merge.
 - El ensayo de Valery con el checkout real, creando las sesiones en la consola de producción.
+
+## V: #548 aprobado (2026-12-04)
+Revisé el back a fondo (dinero y catálogo) y lo esencial de los clientes.
+- **`Artwork.is_pilot_test` y `Order.is_pilot_test`:** la orden hereda la marca, también en las subastas. El pago de
+  una orden de prueba **no crea un `Payout`** ni avisa una venta. Las métricas del admin, los conteos del artista, «Mis
+  ventas», las vistas, las recomendaciones (`reales()`) y los avisos excluyen lo de prueba.
+- **`pilot_purchase`**, en los dos sentidos: en una sesión activa solo se compra o puja lo de prueba, y lo de prueba
+  solo dentro del piloto. Se revisa en el checkout, al iniciar el pago y al pujar.
+- **Catálogo:** `list` excluye lo de prueba salvo para el admin. El caché (`PublicListCacheMixin`) es solo sin sesión,
+  así que la lista del admin no se cachea, y marcar o desmarcar invalida por `save()`. El detalle se abre por enlace,
+  que es como llega el participante.
+- **Franja «Datos para esta tarea»**, consola con valores por defecto reales, T5 con la obra de los datos, Wompi en otra
+  pestaña en el piloto (web) y material propio.
+
+**Aprobado.** Fusiónalo con la CI en verde (o avísame) y abre la `release/1.14.1`. **Antes de que Valery repita el
+ensayo** hace falta al menos **una obra y una subasta marcadas como de prueba en producción**: dile en el README, paso a
+paso, cómo crearlas desde una cuenta de artista del equipo y marcarlas en «Obras» del panel.
