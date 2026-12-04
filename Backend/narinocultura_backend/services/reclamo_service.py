@@ -51,6 +51,7 @@ MOTIVOS_POR_ESTADO = {
 }
 # El retracto es «sin dar razones» y cancelar no necesita explicación; los demás cuentan qué pasó
 SIN_EXPLICACION = (R.RETRACTO, R.CANCELAR)
+SIN_RECLAMOS_DE_PRUEBA = "Las compras de prueba del piloto no tienen reclamos."
 
 
 class ClaimStateError(ShipmentStateError):
@@ -59,7 +60,8 @@ class ClaimStateError(ShipmentStateError):
 
 def motivos(envio: Shipment) -> tuple[str, ...]:
     """Lo que el comprador puede reportar hoy de este envío; vacío si no puede abrir un reclamo."""
-    if envio.order.status != Order.Status.PAGADO:
+    # V-0037 (I): en una compra de prueba no se pagó nada real ni se entrega nada
+    if envio.order.status != Order.Status.PAGADO or envio.order.is_pilot_test:
         return ()
     if envio.status == S.ENTREGADO and not shipping_service.en_plazo_de_reclamo(envio):
         return ()
@@ -127,6 +129,8 @@ def abrir(*, shipment_id, user, reason: str, description: str = "", photos=()) -
         raise ClaimStateError("Este pedido está cancelado.")
     if envio.order.status != Order.Status.PAGADO:
         raise ClaimStateError("Esta orden todavía no está pagada.")
+    if envio.order.is_pilot_test:
+        raise ClaimStateError(SIN_RECLAMOS_DE_PRUEBA)
     # Lo único que queda sin motivos es un pedido entregado fuera del plazo
     permitidos = motivos(envio)
     if not permitidos:

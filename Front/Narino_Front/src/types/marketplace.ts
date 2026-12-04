@@ -35,6 +35,8 @@ export interface Order {
   payment?: OrderPayment | null
   /** La obra de una subasta ofrecida al segundo postor (#508): lleva «No me interesa» */
   is_second_offer?: boolean
+  /** Una compra de prueba del piloto (V-0037, I): no se entrega nada */
+  is_pilot_test?: boolean
   /** La entrega de cada artista (V-0037). Vacía en las órdenes de antes de la 1.15.0 */
   shipments: Shipment[]
   created_at: string

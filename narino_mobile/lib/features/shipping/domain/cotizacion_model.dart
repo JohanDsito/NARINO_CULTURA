@@ -40,4 +40,7 @@ class CotizacionModel {
 
   /// Si alguien eligió envío por transportadora: solo entonces hace falta una dirección.
   bool conEnvio(Map<String, String> elecciones) => grupos.any((g) => g.eleccion(elecciones)?.metodo == 'ENVIO');
+
+  /// Si todo es de prueba del piloto: se recoge en el punto de prueba y no hace falta pedir dirección.
+  bool get soloDePrueba => grupos.isNotEmpty && grupos.every((g) => g.dePrueba);
 }

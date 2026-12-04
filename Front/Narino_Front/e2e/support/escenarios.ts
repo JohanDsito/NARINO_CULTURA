@@ -45,3 +45,24 @@ export function venceLaRetencion(orden: string): number {
   if (!json) throw new Error(`e2e_vence_la_retencion no respondió:\n${salida}`)
   return (JSON.parse(json) as { por_pagar: number }).por_pagar
 }
+
+export interface CompraDePrueba {
+  participante: string
+  /** Código de ingreso de la sesión del piloto. */
+  codigo: string
+  obra: { id: string; title: string }
+}
+
+/**
+ * V-0037, I: una sesión del piloto en la web con la T5 en curso y su obra de prueba. `manage.py e2e_compra_de_prueba`
+ * crea la sesión como lo hace la consola y la enlaza a una cuenta nueva que usa [clave].
+ */
+export function compraDePrueba(clave: string): CompraDePrueba {
+  const salida = execFileSync(PYTHON, ['manage.py', 'e2e_compra_de_prueba', '--clave', clave], {
+    cwd: BACKEND,
+    encoding: 'utf8',
+  })
+  const json = salida.split('\n').find((linea) => linea.startsWith('{"participante"'))
+  if (!json) throw new Error(`e2e_compra_de_prueba no devolvió el escenario:\n${salida}`)
+  return JSON.parse(json) as CompraDePrueba
+}

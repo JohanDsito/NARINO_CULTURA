@@ -10,6 +10,7 @@ import { OrderDetailSkeleton } from '@/components/layout/skeletons/order-detail-
 import { PageShell } from '@/components/layout/page-shell'
 import { EntregaDeLaOrden } from '@/components/orders/entrega-de-la-orden'
 import { EnvioDelComprador } from '@/components/orders/envio-del-comprador'
+import { EnvioDePrueba } from '@/components/orders/envio-de-prueba'
 import { OrderBadges } from '@/components/orders/order-badges'
 import { OrderPaymentSection } from '@/components/orders/order-payment-section'
 import { Button } from '@/components/ui/button'
@@ -101,9 +102,13 @@ export default function OrderDetailPage() {
             </h2>
             <Card>
               <ul className="divide-y divide-border">
-                {envios.map((envio) => (
-                  <EnvioDelComprador key={envio.id} shipment={envio} />
-                ))}
+                {envios.map((envio) =>
+                  order.is_pilot_test ? (
+                    <EnvioDePrueba key={envio.id} shipment={envio} />
+                  ) : (
+                    <EnvioDelComprador key={envio.id} shipment={envio} />
+                  ),
+                )}
               </ul>
             </Card>
           </section>

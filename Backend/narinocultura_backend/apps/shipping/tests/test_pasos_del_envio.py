@@ -350,6 +350,17 @@ class TareasDelEnvioTests(EnvioPagadoBase):
         Order.objects.filter(id=self.order.id).update(status=Order.Status.REEMBOLSADO)
         self.assertEqual(send_shipment_reminders()["sin_recoger"], 0)
 
+    def test_una_compra_de_prueba_del_piloto_no_recuerda_avisa_ni_se_entrega_sola(self):
+        from apps.shipping.tasks import close_shipments_and_release_payouts, send_shipment_reminders
+
+        Order.objects.filter(id=self.order.id).update(is_pilot_test=True)
+        self._plazo(self.envio, self.hoy - timedelta(days=10))
+        self._listo_desde(self.recoger, 10)
+        self.assertEqual(send_shipment_reminders(), {"recordatorios": 0, "atrasados": 0, "sin_recoger": 0, "retractos": 0})
+        self._enviado_hace(self.envio, 9)
+        self.assertEqual(close_shipments_and_release_payouts(), {"entregados": 0, "liberados": 0})
+        self.assertFalse(NotificationLog.objects.filter(notification_type__startswith="SHIPMENT_").exists())
+
     def test_lo_enviado_sin_confirmar_se_recuerda_al_dia_5_y_se_entrega_solo_al_7(self):
         from apps.shipping.tasks import close_shipments_and_release_payouts
 

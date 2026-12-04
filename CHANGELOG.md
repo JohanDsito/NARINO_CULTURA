@@ -99,10 +99,25 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
   `shipping`) para que la web y la app lleven a completarlo. Por la misma razón, el administrador no puede publicar
   la obra (409, con lo que le falta al artista). Los artistas que ya tenían obras a la venta sin esos datos reciben
   un aviso en la bandeja, y el administrador los ve en `GET /admin/sellers/missing-data/`. Las obras de prueba del
-  piloto no generan liquidaciones: no piden datos de pago (al publicarlas, al abrir su subasta, en la lista del
-  administrador ni en el aviso), pero sí envíos, porque quien la compra en la prueba elige «Recoger en persona».
+  piloto no generan liquidaciones ni se envían: no piden datos de pago ni envíos (al publicarlas, al abrir su
+  subasta, en la lista del administrador ni en el aviso).
   Una obra creada dentro de una sesión activa del piloto (la T3) no pide nada y nace como obra de prueba: no llega
   al catálogo real ni a las cifras.
+- **La compra de prueba del piloto se recoge en un punto de prueba (V-0037, I).** Si todas las obras de un artista
+  en la compra son de prueba, la entrega ofrece solo «Recoger en persona», gratis y lista al día hábil siguiente, en
+  «Punto de prueba del piloto (no es una dirección real)»; «Envío por transportadora» dice «Las obras de prueba del
+  piloto se recogen en persona.». Así la T5 no pide una dirección real y marcar la obra como de prueba basta para
+  comprarla, aunque el artista no tenga «Envíos». Una compra de prueba no recuerda el despacho, no avisa atrasos ni
+  pedidos sin recoger y no se da por entregada sola. La franja de la T5 suma «Entrega: Recoger en persona (es de
+  prueba: no se entrega nada)», y la T5 se sigue cumpliendo al quedar pagada la orden. Si todo el carrito es de
+  prueba, la web y la app no muestran «¿A dónde te la enviamos?»: la cotización trae `pilot_test` por artista. Un
+  e2e nuevo (`piloto-compra.spec.ts`, con `manage.py e2e_compra_de_prueba`) hace la compra de la T5 con una cuenta sin
+  direcciones y mide el paso de entrega: se puede pagar sin tocar nada.
+  Como un envío de prueba queda «Por despachar» para siempre, no cuenta como pendiente al eliminar la cuenta (ni para
+  el comprador ni para el artista), no admite reclamos («Las compras de prueba del piloto no tienen reclamos.») y el
+  pedido (`is_pilot_test`) solo dice «Obra de prueba del piloto: no se entrega nada.», sin plazo, código, «Recibí mi
+  obra» ni «Tengo un problema»; el checkout dice lo mismo en vez del plazo. «Mis ventas» ya no mostraba las órdenes de
+  prueba (V-0036).
 - **El correo «Completa tus datos para vender»** (`manage.py avisar_datos_para_vender`): el mismo aviso de la bandeja,
   por correo, a cada artista con obras a la venta al que le falta algo. Llega una sola vez aunque el comando se corra
   de nuevo; si el correo falló, la siguiente corrida lo reintenta. **Después de desplegar la 1.15.0:** correrlo primero con `--dry-run`, que dice a cuántos les llegaría sin

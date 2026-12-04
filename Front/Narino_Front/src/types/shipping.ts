@@ -81,6 +81,8 @@ export interface QuoteGroup {
   items: { artwork_id: string; title: string; price: string }[]
   subtotal: string
   dispatch_days: number | null
+  /** Obras de prueba del piloto (V-0037, I): solo se recogen en el punto de prueba, sin pedir dirección. */
+  pilot_test: boolean
   options: DeliveryOption[]
   selected: DeliveryMethod | null
   shipping_cost: string | null

@@ -50,8 +50,10 @@ OrderModel mktOrder({
   bool subasta = false,
   DateTime? pagarAntesDe,
   List<EnvioModel>? envios,
+  bool dePrueba = false,
 }) =>
     OrderModel(
+      esDePrueba: dePrueba,
       // V-0037: con la entrega ya elegida (recoger, gratis), la orden se puede pagar
       envios: envios ?? [mktEnvio()],
       esSegundaOferta: segundaOferta,

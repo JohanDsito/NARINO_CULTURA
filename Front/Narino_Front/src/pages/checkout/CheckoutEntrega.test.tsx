@@ -51,6 +51,7 @@ const grupo = (overrides: Partial<QuoteGroup> = {}): QuoteGroup => ({
   ],
   selected: null,
   shipping_cost: null,
+  pilot_test: false,
   ...overrides,
 })
 
@@ -117,6 +118,37 @@ describe('CheckoutPage: la entrega de cada artista (V-0037)', () => {
 
     fireEvent.change(screen.getByLabelText('¿A dónde te la enviamos?'), { target: { value: 'd1' } })
     await waitFor(() => expect(mockedQuote).toHaveBeenCalledWith({ address_id: 'd1' }))
+    mockedCheckout.mockResolvedValue({ order_id: 'o1', total_amount: '100000.00' })
+    fireEvent.click(await pagarHabilitado())
+    await waitFor(() =>
+      expect(mockedCheckout).toHaveBeenCalledWith({
+        address_id: null,
+        deliveries: [{ artist_id: 'ar1', method: 'RECOGER' }],
+        expected_total: '100000.00',
+      }),
+    )
+  })
+
+  it('si todo es de prueba del piloto no pide dirección: se recoge en el punto de prueba', async () => {
+    mockedQuote.mockResolvedValue(
+      cotizacion([
+        grupo({
+          dispatch_days: 1,
+          pilot_test: true,
+          options: [
+            { method: 'ENVIO', available: false, cost: null, zone: '', reason: 'Las obras de prueba del piloto se recogen en persona.' },
+            { method: 'RECOGER', available: true, cost: '0.00', zone: '', reason: '' },
+          ],
+        }),
+      ]),
+    )
+    renderWithProviders(<CheckoutPage />)
+    expect(await screen.findByText('Las obras de prueba del piloto se recogen en persona.')).toBeInTheDocument()
+    expect(screen.queryByLabelText('¿A dónde te la enviamos?')).not.toBeInTheDocument()
+    // Ni plazo ni dónde recogerla: la obra de prueba no se entrega
+    expect(screen.getByText('Obra de prueba del piloto: no se entrega nada.')).toBeInTheDocument()
+    expect(screen.queryByText(/despacha en hasta/)).not.toBeInTheDocument()
+    expect(screen.queryByText('Te decimos dónde y cuándo apenas pagues.')).not.toBeInTheDocument()
     mockedCheckout.mockResolvedValue({ order_id: 'o1', total_amount: '100000.00' })
     fireEvent.click(await pagarHabilitado())
     await waitFor(() =>

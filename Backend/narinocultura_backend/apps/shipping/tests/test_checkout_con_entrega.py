@@ -11,10 +11,16 @@ from rest_framework.test import APITestCase
 from apps.artworks.models import Artwork
 from apps.auctions.models import Auction
 from apps.marketplace.models import CartItem, Order, OrderItem
-from apps.payments.models import Transaction
-from apps.shipping.models import Shipment
+from apps.notifications.models import NotificationLog
+from apps.payments.models import Payout, Transaction
+from apps.shipping.models import Claim, Shipment
+from apps.users.models import User
+from services import pilot_purchase
 from services.auction_service import AuctionService
 from services.marketplace_service import MarketplaceService
+from services.pendientes_de_la_cuenta import pendientes
+from services.pilot_guide_service import PilotGuide
+from services.pilot_service import PilotService
 from tests.envios import CALI, IPIALES, PASTO, direccion, entrega, envios
 from tests.factories import ArtistProfileFactory, ArtworkFactory, UserFactory
 from tests.wompi import signed_wompi_event
@@ -299,6 +305,120 @@ class PagoConEntregaTests(CarritoConEntregaBase):
         self.assertEqual(nuevo.amount, Decimal("100000.00"))
         self.client.post(PAGAR, {"order_id": str(order.id)}, format="json")
         self.assertEqual(Transaction.objects.filter(order=order).count(), 2)
+
+
+@override_settings(WOMPI_INTEGRITY_KEY="integridad", WOMPI_PUBLIC_KEY="publica", WOMPI_EVENTS_SECRET="eventos",
+                   PILOT_PICKUP_POINT="Punto de prueba del piloto")
+class ObrasDePruebaDelPilotoTests(CarritoConEntregaBase):
+    """V-0037 (I): la obra de prueba de la T5 se recoge en el punto de prueba, aunque el artista no tenga «Envíos»."""
+
+    def setUp(self):
+        super().setUp()
+        Artwork.objects.filter(pk=self.cuadro.pk).update(is_pilot_test=True)
+
+    def test_solo_se_recoge_gratis_en_el_punto_de_prueba(self):
+        r = self.client.post(COTIZAR, {}, format="json")
+        ana = self._grupo(r.data, self.ana)
+        self.assertEqual((ana["dispatch_days"], ana["pilot_test"]), (1, True))
+        self.assertEqual(
+            self._opcion(ana, "ENVIO"),
+            {"method": "ENVIO", "available": False, "cost": None, "zone": "",
+             "reason": "Las obras de prueba del piloto se recogen en persona."},
+        )
+        self.assertEqual(
+            self._opcion(ana, "RECOGER"),
+            {"method": "RECOGER", "available": True, "cost": "0.00", "zone": "", "reason": ""},
+        )
+        # Lo que no es de prueba sigue sus reglas
+        luis = self._grupo(r.data, self.luis)
+        self.assertFalse(luis["pilot_test"])
+        self.assertEqual(self._opcion(luis, "RECOGER")["reason"], "Este artista aún no configura sus envíos.")
+
+    def test_en_el_piloto_no_se_mezcla_con_una_obra_real(self):
+        sesion = PilotGuide.create(profile="Comprador", client="Web", created_by=None)
+        sesion.participant = self.buyer
+        sesion.save(update_fields=["participant"])
+        envios(self.luis)
+        body = {"deliveries": [{"artist_id": str(self.ana.id), "method": "RECOGER"},
+                               {"artist_id": str(self.luis.id), "method": "RECOGER"}],
+                "expected_total": "180000.00"}
+        r = self.client.post(CHECKOUT, body, format="json")
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(r.data["detail"], pilot_purchase.EN_EL_PILOTO)
+        self.assertFalse(Order.objects.exists())
+
+    def test_si_el_artista_tambien_vende_una_obra_real_en_el_carrito_siguen_sus_envios(self):
+        otra = ArtworkFactory(artist=self.ana, price=Decimal("50000.00"), status=Artwork.Status.DISPONIBLE)
+        CartItem.objects.create(cart=MarketplaceService.get_or_create_cart(user=self.buyer), artwork=otra)
+        envios(self.ana, pickup=False)
+        ana = self._grupo(self.client.post(COTIZAR, {}, format="json").data, self.ana)
+        self.assertEqual((ana["dispatch_days"], ana["pilot_test"]), (5, False))
+        self.assertEqual(self._opcion(ana, "RECOGER")["reason"], "Este artista no ofrece recoger en persona.")
+
+    def _comprar_y_pagar(self):
+        """La compra de la T5, sin dirección, pagada con el webhook de Wompi."""
+        CartItem.objects.filter(artwork=self.vasija).delete()
+        envios(self.ana, pickup=False)
+        sesion = PilotGuide.create(profile="Comprador", client="Web", created_by=None)
+        sesion.participant = self.buyer
+        sesion.save(update_fields=["participant"])
+        body = {"deliveries": [{"artist_id": str(self.ana.id), "method": "RECOGER"}], "expected_total": "100000.00"}
+        r = self.client.post(CHECKOUT, body, format="json")
+        self.assertEqual(r.status_code, 201, r.data)
+        order = Order.objects.get(id=r.data["order_id"])
+        self.assertTrue(order.is_pilot_test)
+        envio = order.shipments.get()
+        self.assertEqual(
+            (envio.method, envio.cost, envio.dispatch_days, envio.pickup_address, envio.pickup_schedule, envio.address_line),
+            ("RECOGER", Decimal("0.00"), 1, "Punto de prueba del piloto", "", ""),
+        )
+        self.client.post(PAGAR, {"order_id": str(order.id)}, format="json")
+        evento = signed_wompi_event(
+            {"id": "wompi-piloto", "status": "APPROVED", "reference": str(order.id), "amount_in_cents": 10000000,
+             "currency": "COP", "payment_method_type": "CARD"},
+            secret="eventos",
+        )
+        self.assertEqual(self.client.post(WEBHOOK, evento, format="json").status_code, 200)
+        order.refresh_from_db()
+        return order
+
+    def test_la_compra_de_prueba_no_pide_direccion_y_al_pagarse_cuenta_para_la_t5(self):
+        order = self._comprar_y_pagar()
+        self.assertEqual(order.status, Order.Status.PAGADO)
+        self.assertRegex(order.shipments.get().pickup_code, r"^[A-HJKMNP-Z2-9]{6}$")
+        # Nada real: ni liquidación (no sale en «Pagos a artistas») ni aviso de venta al artista
+        self.assertFalse(Payout.objects.filter(order=order).exists())
+        self.assertFalse(NotificationLog.objects.filter(notification_type="ARTWORK_SOLD").exists())
+        t5 = PilotService.evidence_for(email=self.buyer.email, since=order.created_at - timedelta(minutes=1))["tasks"]["T5"]
+        self.assertTrue(t5["ok"], t5)
+
+    def test_la_compra_de_prueba_dice_que_es_de_prueba_y_no_tiene_reclamos(self):
+        order = self._comprar_y_pagar()
+        envio = order.shipments.get()
+        r = self.client.get(f"/api/v1/marketplace/orders/{order.id}/")
+        self.assertTrue(r.data["is_pilot_test"])
+        self.assertEqual(r.data["shipments"][0]["claim_reasons"], [])
+        r = self.client.post(f"/api/v1/shipping/shipments/{envio.id}/claim/", {"reason": "CANCELAR"}, format="json")
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(r.data["detail"], "Las compras de prueba del piloto no tienen reclamos.")
+        self.assertFalse(Claim.objects.exists())
+        self.assertEqual(Shipment.objects.get(id=envio.id).status, Shipment.Status.POR_DESPACHAR)
+        # A la artista no le sale en «Mis ventas» ni, por eso, en «Pedidos por entregar»
+        self.client.force_authenticate(self.ana.user)
+        self.assertEqual(self.client.get("/api/v1/marketplace/sales/").data["results"], [])
+
+    def test_la_compra_de_prueba_no_frena_eliminar_la_cuenta(self):
+        # El envío de prueba queda «Por despachar» para siempre: no cuenta como pendiente (Ley 1581, Términos §3)
+        order = self._comprar_y_pagar()
+        artista = self.ana.user
+        self.assertEqual((pendientes(self.buyer), pendientes(artista)), ([], []))
+        r = self.client.delete("/api/v1/auth/delete-account/", {"password": "Test1234!"}, format="json")
+        self.assertEqual(r.status_code, 204, r.data)
+        self.client.force_authenticate(artista)
+        r = self.client.delete("/api/v1/auth/delete-account/", {"password": "Test1234!"}, format="json")
+        self.assertEqual(r.status_code, 204, r.data)
+        self.assertFalse(User.objects.filter(id__in=[self.buyer.id, artista.id]).exists())
+        self.assertTrue(Order.objects.filter(id=order.id).exists())
 
 
 class EntregaDeSubastaTests(APITestCase):

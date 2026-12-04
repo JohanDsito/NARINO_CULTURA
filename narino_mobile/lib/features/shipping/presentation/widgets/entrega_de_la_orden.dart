@@ -97,13 +97,15 @@ class _EntregaDeLaOrdenState extends ConsumerState<EntregaDeLaOrden> {
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        DireccionDeEntrega(
-                          direcciones: lista,
-                          elegida: direccionId,
-                          habilitada: !_guardando,
-                          onChanged: (id) => setState(() => _direccion = id),
-                        ),
-                        const SizedBox(height: 12),
+                        if (!c.soloDePrueba) ...[
+                          DireccionDeEntrega(
+                            direcciones: lista,
+                            elegida: direccionId,
+                            habilitada: !_guardando,
+                            onChanged: (id) => setState(() => _direccion = id),
+                          ),
+                          const SizedBox(height: 12),
+                        ],
                         for (final g in c.grupos) ...[
                           EntregaDeArtista(
                             grupo: g,

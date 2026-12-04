@@ -30,6 +30,7 @@ vi.mock('@/api/shipping.api', async (importOriginal) => ({
         ],
         selected: null,
         shipping_cost: null,
+        pilot_test: false,
       },
     ],
     items_total: '100000.00',

@@ -91,6 +91,21 @@ void main() {
       expect(tienda.pedidos.single['address_id'], isNull);
     });
 
+    testWidgets('si todo es de prueba del piloto no pide dirección: se recoge en el punto de prueba', (tester) async {
+      repo.cotizacion = CotizacionModel.fromJson({
+        'groups': [grupoJson(prueba: true, envio: false)],
+      });
+      await abrir(tester);
+      expect(find.text('¿A dónde te la enviamos?'), findsNothing);
+      expect(find.text('Agregar dirección'), findsNothing);
+      // Ni plazo ni dónde recogerla: la obra de prueba no se entrega
+      expect(find.text('Obra de prueba del piloto: no se entrega nada.'), findsOneWidget);
+      expect(find.text('Volcán'), findsOneWidget);
+      await tester.tap(find.text('Pagar \$100.000'));
+      await asentar(tester);
+      expect(tienda.pedidos.single['address_id'], isNull);
+    });
+
     testWidgets('si el total cambió lo dice y vuelve a cotizar; otro error muestra su mensaje', (tester) async {
       tienda.errorCrear = const TotalCambiado(11500000);
       await abrir(tester);
@@ -241,6 +256,15 @@ void main() {
       expect(find.text('Envío'), findsOneWidget);
       expect(tester.widget<NcPrimaryButton>(find.widgetWithText(NcPrimaryButton, 'Pagar \$640.000')).onPressed,
           isNotNull);
+    });
+
+    testWidgets('si es de prueba del piloto no pide dirección', (tester) async {
+      repo.cotizacion = CotizacionModel.fromJson({
+        'groups': [grupoJson(prueba: true, envio: false)],
+      });
+      await abrir(tester);
+      expect(find.text('Elige cómo recibir tu obra'), findsOneWidget);
+      expect(find.text('Agregar dirección'), findsNothing);
     });
 
     testWidgets('una subasta con entrega la cambia solo si lo pide, con lo que tenía ya marcado', (tester) async {

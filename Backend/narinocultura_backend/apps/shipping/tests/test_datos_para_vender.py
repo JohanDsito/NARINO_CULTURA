@@ -85,14 +85,13 @@ class CrearObraYSubastaTests(APITestCase):
         listo_para_vender(self.perfil)
         self.assertEqual(self.client.post(SUBASTAS, datos, format="json").status_code, 201, r.data)
 
-    def test_la_subasta_de_una_obra_de_prueba_del_piloto_no_pide_datos_de_pago_pero_si_envios(self):
+    def test_la_subasta_de_una_obra_de_prueba_del_piloto_no_pide_datos_de_pago_ni_envios(self):
+        # Se recoge en el punto de prueba (V-0037, I): marcarla de prueba basta
         obra = ArtworkFactory(artist=self.perfil, status=Artwork.Status.DISPONIBLE, is_pilot_test=True)
         ahora = timezone.now()
         datos = {"artwork": str(obra.id), "base_price": "50000", "starts_at": (ahora + timedelta(hours=1)).isoformat(),
                  "ends_at": (ahora + timedelta(days=2)).isoformat()}
-        r = self.client.post(SUBASTAS, datos, format="json")
-        self.assertEqual((r.status_code, r.data["detail"], r.data["missing"]), (400, ENVIOS, ["shipping"]))
-        envios(self.perfil)
+        self.assertFalse(ShippingSettings.objects.filter(artist=self.perfil).exists())
         r = self.client.post(SUBASTAS, datos, format="json")
         self.assertEqual(r.status_code, 201, r.data)
 
@@ -123,12 +122,10 @@ class PublicarObraTests(APITestCase):
         listo_para_vender(self.obra.artist)
         self.assertEqual(self.client.patch(self.url, {"status": "DISPONIBLE"}, format="json").status_code, 200)
 
-    def test_una_obra_de_prueba_del_piloto_se_publica_sin_datos_de_pago_pero_no_sin_envios(self):
+    def test_una_obra_de_prueba_del_piloto_se_publica_sin_datos_de_pago_ni_envios(self):
         Artwork.objects.filter(id=self.obra.id).update(is_pilot_test=True)
         PayoutAccount.objects.all().delete()
-        r = self.client.patch(self.url, {"status": "DISPONIBLE"}, format="json")
-        self.assertEqual((r.status_code, r.data["missing"]), (409, ["shipping"]))
-        envios(self.obra.artist)
+        ShippingSettings.objects.all().delete()
         self.assertEqual(self.client.patch(self.url, {"status": "DISPONIBLE"}, format="json").status_code, 200)
 
     def test_el_mensaje_al_admin_dice_cada_cosa_que_falta(self):

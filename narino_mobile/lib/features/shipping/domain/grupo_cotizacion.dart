@@ -13,6 +13,7 @@ class GrupoCotizacion {
     this.diasDespacho,
     required this.opciones,
     this.elegida,
+    this.dePrueba = false,
   });
 
   final String artistaId;
@@ -27,6 +28,9 @@ class GrupoCotizacion {
   /// La forma de entrega que ya tiene (una orden con entrega), si la tiene.
   final String? elegida;
 
+  /// Si todo lo de este artista es de prueba del piloto: se recoge en el punto de prueba (V-0037, I).
+  final bool dePrueba;
+
   factory GrupoCotizacion.fromJson(Map<String, dynamic> json) => GrupoCotizacion(
         artistaId: '${json['artist_id'] ?? ''}',
         artista: '${json['artist_name'] ?? ''}',
@@ -40,6 +44,7 @@ class GrupoCotizacion {
           for (final o in (json['options'] as List? ?? []).cast<Map<String, dynamic>>()) OpcionEntrega.fromJson(o),
         ],
         elegida: json['selected'] as String?,
+        dePrueba: json['pilot_test'] == true,
       );
 
   List<OpcionEntrega> get disponibles => [for (final o in opciones) if (o.disponible) o];

@@ -56,6 +56,9 @@ void main() {
     test('#508: is_second_offer marca la oferta al segundo postor; sin el campo no lo es', () {
       expect(OrderModel.fromJson({'id': 'o1', 'is_second_offer': true}).esSegundaOferta, isTrue);
       expect(OrderModel.fromJson({'id': 'o1', 'is_second_offer': false}).esSegundaOferta, isFalse);
+      // V-0037 (I): la compra de prueba del piloto
+      expect(OrderModel.fromJson({'id': 'o1', 'is_pilot_test': true}).esDePrueba, isTrue);
+      expect(OrderModel.fromJson({'id': 'o1'}).esDePrueba, isFalse);
       expect(OrderModel.fromJson({'id': 'o1'}).esSegundaOferta, isFalse);
     });
 

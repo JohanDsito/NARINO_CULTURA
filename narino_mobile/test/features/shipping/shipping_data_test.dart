@@ -55,6 +55,7 @@ Map<String, dynamic> grupoJson({
   bool envio = true,
   String? costoEnvio = '12000.00',
   String? seleccion,
+  bool prueba = false,
 }) =>
     {
       'artist_id': artista,
@@ -70,6 +71,7 @@ Map<String, dynamic> grupoJson({
         {'method': 'RECOGER', 'available': true, 'cost': '0.00', 'zone': '', 'reason': ''},
       ],
       'selected': seleccion,
+      'pilot_test': prueba,
     };
 
 const envioJson = {
@@ -184,6 +186,15 @@ void main() {
       // La orden propone la que ya tiene; lo que elija la persona manda
       expect(conEntrega.eleccion({})!.metodo, 'RECOGER');
       expect(conEntrega.eleccion({'ar1': 'ENVIO'})!.metodo, 'ENVIO');
+    });
+
+    test('solo de prueba: si todos los grupos son obras de prueba del piloto, y nunca sin grupos', () {
+      CotizacionModel de(List<Map<String, dynamic>> grupos) => CotizacionModel.fromJson({'groups': grupos});
+      expect(GrupoCotizacion.fromJson(grupoJson(prueba: true)).dePrueba, isTrue);
+      expect(GrupoCotizacion.fromJson(const {}).dePrueba, isFalse);
+      expect(de([]).soloDePrueba, isFalse);
+      expect(de([grupoJson(prueba: true)]).soloDePrueba, isTrue);
+      expect(de([grupoJson(prueba: true), grupoJson(artista: 'ar2')]).soloDePrueba, isFalse);
     });
 
     test('un envío se lee como lo ve el comprador', () {

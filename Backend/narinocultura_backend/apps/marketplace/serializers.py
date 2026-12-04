@@ -99,7 +99,7 @@ class OrderSerializer(serializers.ModelSerializer):
         model = Order
         fields = (
             "id", "buyer", "total_amount", "status", "order_type", "payment_due_at", "items", "shipments", "payment",
-            "is_second_offer", "created_at",
+            "is_second_offer", "is_pilot_test", "created_at",
         )
         read_only_fields = fields
 

@@ -25,6 +25,11 @@ export function direccionVigente(direcciones: Address[], elegida: string | null)
  * La forma de entrega de un artista: la que eligió la persona si sigue disponible; si no, la que ya tiene la orden
  * (`selected`, al cambiar la entrega de una orden); si hay una sola disponible, esa. Igual que en la app.
  */
+/** Todo es de prueba del piloto (V-0037, I): se recoge en el punto de prueba y no hace falta elegir una dirección. */
+export function soloDePrueba(grupos: QuoteGroup[]): boolean {
+  return grupos.length > 0 && grupos.every((g) => g.pilot_test)
+}
+
 export function elegida(grupo: QuoteGroup, elecciones: Record<string, DeliveryMethod>): DeliveryMethod | null {
   const disponibles = grupo.options.filter((o) => o.available)
   for (const metodo of [elecciones[grupo.artist_id], grupo.selected]) {

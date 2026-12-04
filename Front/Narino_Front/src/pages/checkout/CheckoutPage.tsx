@@ -16,7 +16,7 @@ import { useStartPayment } from '@/hooks/useStartPayment'
 import type { DeliveryMethod } from '@/types'
 import { formatCurrency } from '@/utils'
 import { getApiErrorMessage } from '@/utils/apiError'
-import { ADDRESSES_QUERY_KEY, direccionVigente, elegida, totalesDeEntrega } from '@/utils/entrega'
+import { ADDRESSES_QUERY_KEY, direccionVigente, elegida, soloDePrueba, totalesDeEntrega } from '@/utils/entrega'
 
 export default function CheckoutPage() {
   const navigate = useNavigate()
@@ -166,13 +166,15 @@ export default function CheckoutPage() {
                 <h2 id="entrega" className="font-display font-bold text-text-primary text-[18px]">
                   {TEXTOS_ENTREGA.eligeComoRecibir}
                 </h2>
-                <DireccionDeEntrega
-                  direcciones={lista}
-                  direccion={direccion}
-                  isLoading={direcciones.isLoading}
-                  disabled={isProcessing}
-                  onChange={setDireccionElegida}
-                />
+                {soloDePrueba(grupos) ? null : (
+                  <DireccionDeEntrega
+                    direcciones={lista}
+                    direccion={direccion}
+                    isLoading={direcciones.isLoading}
+                    disabled={isProcessing}
+                    onChange={setDireccionElegida}
+                  />
+                )}
 
                 {cotizacion.isError ? (
                   <div className="flex flex-col items-start gap-2 rounded-card border border-border p-4">
