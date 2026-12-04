@@ -9,6 +9,7 @@ import '../../domain/pilot_task.dart';
 import '../providers/pilot_controller.dart';
 import '../providers/pilot_provider.dart';
 import '../providers/pilot_ui_state.dart';
+import 'pilot_task_data_view.dart';
 
 String _reloj(int segundos) => '${segundos ~/ 60}:${(segundos % 60).toString().padLeft(2, '0')}';
 
@@ -65,34 +66,38 @@ class _PilotBannerState extends ConsumerState<PilotBanner> {
       elevation: 2,
       child: SafeArea(
         bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                tarea == null || !sesion.consentida
-                    ? 'Prueba piloto ${sesion.codigo}'
-                    : 'Prueba piloto · Tarea ${sesion.numeroActual} de ${sesion.tareas.length}',
-                style: texto.labelMedium?.copyWith(color: nc.textSecondary),
-              ),
-              const SizedBox(height: 4),
-              if (!sesion.consentida)
-                ..._paso('Antes de empezar, lea y firme el consentimiento informado.', 'Leer y firmar',
-                    '/piloto/consentimiento', texto)
-              else if (tarea != null)
-                ..._tarea(estado, tarea, control, texto)
-              else if (!sesion.respondida)
-                ..._paso('Terminaste las tareas. Ahora responde el cuestionario: son unos minutos.',
-                    'Responder el cuestionario', '/piloto/cuestionario', texto)
-              else
-                ..._terminada(control, texto),
-              if (estado.error != null) ...[
-                const SizedBox(height: 6),
-                Text(estado.error!, style: texto.bodySmall?.copyWith(color: nc.error)),
+        // Con los datos de la T5 la franja crece: hasta media pantalla, y lo demás se desplaza
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height / 2),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  tarea == null || !sesion.consentida
+                      ? 'Prueba piloto ${sesion.codigo}'
+                      : 'Prueba piloto · Tarea ${sesion.numeroActual} de ${sesion.tareas.length}',
+                  style: texto.labelMedium?.copyWith(color: nc.textSecondary),
+                ),
+                const SizedBox(height: 4),
+                if (!sesion.consentida)
+                  ..._paso('Antes de empezar, lea y firme el consentimiento informado.', 'Leer y firmar',
+                      '/piloto/consentimiento', texto)
+                else if (tarea != null)
+                  ..._tarea(estado, tarea, control, texto)
+                else if (!sesion.respondida)
+                  ..._paso('Terminaste las tareas. Ahora responde el cuestionario: son unos minutos.',
+                      'Responder el cuestionario', '/piloto/cuestionario', texto)
+                else
+                  ..._terminada(control, texto),
+                if (estado.error != null) ...[
+                  const SizedBox(height: 6),
+                  Text(estado.error!, style: texto.bodySmall?.copyWith(color: nc.error)),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),
@@ -122,6 +127,7 @@ class _PilotBannerState extends ConsumerState<PilotBanner> {
         Text(tarea.nombre, style: texto.titleSmall),
         const SizedBox(height: 4),
         instruccion,
+        if (tarea.datos != null) PilotTaskDataView(datos: tarea.datos!),
         const SizedBox(height: 8),
         NcPrimaryButton(label: 'Empezar', onPressed: libre ? control.empezar : null),
       ];
@@ -142,6 +148,7 @@ class _PilotBannerState extends ConsumerState<PilotBanner> {
         child: Text(_verInstruccion ? 'Ocultar la instrucción' : 'Ver la instrucción'),
       ),
       if (_verInstruccion) instruccion,
+      if (tarea.datos != null) PilotTaskDataView(datos: tarea.datos!),
       const SizedBox(height: 4),
       if (_confirmarNoPude)
         Row(
