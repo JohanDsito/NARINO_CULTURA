@@ -93,6 +93,24 @@ class DeleteWhilePayingTests(APITestCase):
 
         r = self.client.delete(ACCOUNT_DELETE, {"password": PASSWORD}, format="json")
 
+        # V-0037 (H): el pago en curso va en la lista de lo pendiente, antes de intentar el borrado
+        self.assertEqual(r.status_code, 409)
+        self.assertEqual(r.data["code"], "pending_items")
+        self.assertEqual(r.data["pending"], [
+            "Hay 1 pago en curso: espera a que Wompi lo confirme o lo rechace antes de eliminar tu cuenta."
+        ])
+        self.assertTrue(User.objects.filter(id=self.profile.user_id).exists())
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.PENDIENTE)
+
+    def test_a_payment_that_starts_after_the_review_still_stops_the_deletion(self):
+        # La señal sigue de respaldo: si el pago se abre entre la revisión de lo pendiente y el borrado
+        order = pending_order(self.artwork, paying=True)
+        self.client.force_authenticate(user=self.profile.user)
+
+        with patch("apps.users.views.pendientes", return_value=[]):
+            r = self.client.delete(ACCOUNT_DELETE, {"password": PASSWORD}, format="json")
+
         self.assertEqual(r.status_code, 409)
         self.assertEqual(r.data["code"], "payment_in_progress")
         self.assertIn("pago en curso", r.data["detail"])

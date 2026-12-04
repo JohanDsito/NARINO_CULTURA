@@ -7,7 +7,8 @@ from django.utils import timezone
 from rest_framework.test import APITestCase
 
 from apps.auctions.models import Auction
-from apps.marketplace.models import Order
+from apps.marketplace.models import Order, OrderItem
+from apps.payments.models import Transaction
 from apps.shipping.models import Shipment
 from apps.users.models import User
 from services.pendientes_de_la_cuenta import pendientes
@@ -37,6 +38,15 @@ def subasta(artist, status, **campos):
 def orden_de_subasta(buyer, status=Order.Status.PENDIENTE):
     return Order.objects.create(buyer=buyer, total_amount=Decimal("100000.00"), status=status,
                                 order_type=Order.Type.SUBASTA)
+
+
+def pago_en_curso(buyer, obra=None, status=Transaction.Status.PENDIENTE, orden=Order.Status.PENDIENTE):
+    """Una compra por pagar con el pago abierto en Wompi (o, con otro `status`, ya respondido)."""
+    order = Order.objects.create(buyer=buyer, total_amount=Decimal("100000.00"), status=orden)
+    if obra is not None:
+        OrderItem.objects.create(order=order, artwork=obra, price=Decimal("100000.00"))
+    Transaction.objects.create(order=order, amount=Decimal("100000.00"), status=status)
+    return order
 
 
 class PendientesTests(APITestCase):
@@ -114,6 +124,40 @@ class PendientesTests(APITestCase):
         ])
 
 
+    def test_va_ganando_subastas_activas_de_otros(self):
+        luis = ArtistProfileFactory()
+        subasta(luis, Auction.Status.ACTIVA, highest_bidder=self.carmen)
+        # Cerrada, ya no la va ganando: si la ganó, cuenta como subasta ganada sin pagar
+        subasta(luis, Auction.Status.CERRADA, highest_bidder=self.carmen)
+        self.assertEqual(pendientes(self.carmen),
+                         ["Vas ganando 1 subasta: espera a que cierre antes de eliminar tu cuenta."])
+        # Quien vende no la va ganando
+        self.assertEqual(pendientes(luis.user), ["Tienes 1 subasta activa: espera a que termine antes de eliminar tu cuenta."])
+        subasta(self.ana, Auction.Status.ACTIVA, highest_bidder=self.carmen)
+        self.assertEqual(pendientes(self.carmen),
+                         ["Vas ganando 2 subastas: espera a que cierren antes de eliminar tu cuenta."])
+
+    def test_pagos_en_curso_de_su_compra_o_de_una_obra_suya(self):
+        obra = ArtworkFactory(artist=self.ana)
+        orden = pago_en_curso(self.carmen, obra)
+        # Dos intentos de la misma orden son un solo pago en curso
+        Transaction.objects.create(order=orden, amount=Decimal("100000.00"))
+        frase = "Hay 1 pago en curso: espera a que Wompi lo confirme o lo rechace antes de eliminar tu cuenta."
+        self.assertEqual(pendientes(self.carmen), [frase])
+        self.assertEqual(pendientes(self.ana.user), [frase])
+        pago_en_curso(self.carmen, ArtworkFactory(artist=self.ana))
+        self.assertEqual(pendientes(self.ana.user), [
+            "Hay 2 pagos en curso: espera a que Wompi los confirme o los rechace antes de eliminar tu cuenta."
+        ])
+
+    def test_un_pago_respondido_o_de_una_orden_cerrada_no_cuenta(self):
+        obra = ArtworkFactory(artist=self.ana)
+        pago_en_curso(self.carmen, obra, status=Transaction.Status.RECHAZADO)
+        pago_en_curso(self.carmen, obra, orden=Order.Status.CANCELADO)
+        self.assertEqual(pendientes(self.carmen), [])
+        self.assertEqual(pendientes(self.ana.user), [])
+
+
 class EliminarConPendientesTests(APITestCase):
     def test_responde_409_con_la_lista_y_no_borra_nada(self):
         ana = ArtistProfileFactory()
@@ -132,6 +176,20 @@ class EliminarConPendientesTests(APITestCase):
         })
         self.assertTrue(User.objects.filter(pk=ana.user.pk).exists())
         self.assertTrue(Shipment.objects.filter(pk=venta.pk, seller=ana.user).exists())
+
+    def test_la_lista_trae_lo_que_frenarian_las_senales(self):
+        # Antes, la puja ganadora y el pago en curso respondían otro 409 recién al borrar: ahora van en la lista
+        carmen = UserFactory()
+        subasta(ArtistProfileFactory(), Auction.Status.ACTIVA, highest_bidder=carmen)
+        pago_en_curso(carmen, ArtworkFactory())
+        self.client.force_authenticate(user=carmen)
+        r = self.client.delete(URL, {"password": PASSWORD}, format="json")
+        self.assertEqual((r.status_code, r.data["code"]), (409, "pending_items"))
+        self.assertEqual(r.data["pending"], [
+            "Hay 1 pago en curso: espera a que Wompi lo confirme o lo rechace antes de eliminar tu cuenta.",
+            "Vas ganando 1 subasta: espera a que cierre antes de eliminar tu cuenta.",
+        ])
+        self.assertTrue(User.objects.filter(pk=carmen.pk).exists())
 
     def test_la_contrasena_se_revisa_primero(self):
         ana = ArtistProfileFactory()
