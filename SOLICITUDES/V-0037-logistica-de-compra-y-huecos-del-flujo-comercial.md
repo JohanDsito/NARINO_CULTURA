@@ -1006,3 +1006,9 @@ Hay que arreglar cuatro cosas antes de fusionar, en el código y con su prueba. 
 4. **Texto de la cuenta del reembolso (web y app).** «Después guardamos únicamente los últimos 4 dígitos» no dice después de qué. Cambiarlo por: «Solo la ve la administración, para hacerte la transferencia. Cuando te la hagamos, borramos los datos y guardamos solo los últimos 4 dígitos.»
 
 Evidencia para cerrar #598 (Web): capturas en `docs/capturas/rf46/` del comprador (abrir un reclamo y seguirlo), del artista (su versión) y del panel «Reclamos» (decidir y reembolsar). Datos del seed local, fechas en es-CO.
+
+## V: #609 aprobado (2026-12-04)
+- Los cuatro cambios están en `67804ef4` (backend) y `04436eab` (web), cada uno con su prueba. También vale `2991be16`: la venta con un reclamo abierto sigue en «Pedidos por entregar».
+- **Fusionar** en `feature/logistica` cuando las 5 verificaciones de la CI estén en verde; si alguna falla, se arregla en el código.
+- **#599 (app):** lleva los mismos arreglos 1, 2 y 4. Al cambiar a CANCELAR no se validan ni se mandan descripción ni fotos. «Tu versión» muestra las fotos actuales con «Si adjuntas fotos nuevas, reemplazan a estas.» El texto de la cuenta del reembolso es igual al de la web.
+- Faltan las capturas de `docs/capturas/rf46/` para cerrar el #598.
