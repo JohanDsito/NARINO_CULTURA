@@ -61,6 +61,7 @@ vi.mock('@/pages/musicians/MusicianWorkEditPage', () => ({ default: () => <div>p
 vi.mock('@/pages/musicians/MusicianWorksPage', () => ({ default: () => <div>pagina:MusicianWorksPage</div> }))
 vi.mock('@/pages/not-found/NotFoundPage', () => ({ default: () => <div>pagina:NotFoundPage</div> }))
 vi.mock('@/pages/privacy/PrivacyPage', () => ({ default: () => <div>pagina:PrivacyPage</div> }))
+vi.mock('@/pages/terms/TermsPage', () => ({ default: () => <div>pagina:TermsPage</div> }))
 vi.mock('@/pages/pilot/PilotLinkPage', () => ({ default: () => <div>pagina:PilotLinkPage</div> }))
 vi.mock('@/pages/pilot/PilotConsentPage', () => ({ default: () => <div>pagina:PilotConsentPage</div> }))
 vi.mock('@/pages/pilot/PilotQuestionnairePage', () => ({ default: () => <div>pagina:PilotQuestionnairePage</div> }))
@@ -93,6 +94,7 @@ const ROUTES: [string, string, Access][] = [
   ['/forgot-password', 'ForgotPasswordPage', 'none'],
   ['/reset-password', 'ResetPasswordPage', 'none'],
   ['/privacidad', 'PrivacyPage', 'none'],
+  ['/terminos', 'TermsPage', 'none'],
   ['/piloto/consentimiento', 'PilotConsentPage', 'none'],
   ['/piloto/cuestionario', 'PilotQuestionnairePage', 'none'],
   ['/piloto/Vt3x-9_token', 'PilotLinkPage', 'none'],

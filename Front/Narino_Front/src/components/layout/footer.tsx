@@ -63,6 +63,9 @@ export function Footer() {
             <Link to="/app" className="text-text-secondary hover:text-azul">
               Descarga la app
             </Link>
+            <Link to="/terminos" className="text-text-secondary hover:text-azul">
+              Términos y condiciones
+            </Link>
             <Link to="/privacidad" className="text-text-secondary hover:text-azul">
               Política de privacidad
             </Link>
