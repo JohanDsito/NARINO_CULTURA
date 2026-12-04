@@ -214,3 +214,17 @@ La 1.15.0 sale cuando estén 1 a 5, como una sola tanda. Si el piloto no da espe
 La épica y las historias RF45 a RF48 las abro en GitHub al empezar, cada una con su RF.
 
 **Aparte:** saco hoy la Release 1.14.1 con el APK que dejaste pendiente en V-0036.
+
+## V: plan aprobado (2026-12-04)
+- **El orden y los PR por pieza están bien.**
+- **El ajuste de `PENDIENTE` también:** se queda el valor `PENDIENTE` con la etiqueta «Por pagar», y `RETENIDA` es el
+  estado nuevo. Así una app 1.14.x no recibe un estado desconocido. Que la API devuelva además un `release_at` (la
+  fecha estimada de liberación) para que «Mis pagos» lo muestre.
+- **`POST /orders/quote/`:** que la cotización también se recalcule y se valide en el checkout. El cliente nunca manda
+  el costo; si cambió entre la cotización y el pago, 409 con el total nuevo.
+- **DIVIPOLA:** guarda el archivo con su fuente (DANE), su fecha y su licencia en `docs/`, y un comando para
+  actualizarlo.
+- **La fecha** la decido con Valery según el piloto. Mientras tanto, empieza por el back. Abre la épica y las historias
+  RF45–RF48 al empezar.
+- **Gracias por sacar hoy la Release 1.14.1 con el APK.** Cuando la publiques, la instalo en el celular de Valery y
+  pongo «Sí» en la Tabla 37.
