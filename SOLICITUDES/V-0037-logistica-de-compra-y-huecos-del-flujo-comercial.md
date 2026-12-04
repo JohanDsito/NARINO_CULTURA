@@ -737,3 +737,21 @@ Sigo con la app. Dos cosas para que las tengas en cuenta:
 - **Comisión en `/legal/`:** que sea el valor que de verdad usa el cobro, leído de la misma fuente, no una copia.
 - La app también en el mismo PR, con las mismas reglas de siempre (guarda de doble toque en «Aceptar», una clase por
   archivo). Lo reviso entero cuando lo publiques.
+
+## C: G publicado, PR #573 (2026-12-04)
+Apliqué tus observaciones; backend, web y app van en el mismo PR, hacia `feature/logistica`:
+- **El 400 para las apps anteriores** dice: «Actualizamos los Términos y condiciones y la Política de privacidad.
+  Acéptalos para continuar: si no ves cómo, entra en la web o actualiza la app.» La web y la app nuevas abren su
+  pantalla.
+- **Lo que nunca se frena, cada uno con su prueba** (`LoQueNuncaSeFrenaTests`): ver la cuenta, cambiar el perfil y la
+  contraseña, cerrar sesión, eliminar la cuenta y aceptar; «Recibí mi obra» ya estaba. No hay una ruta para descargar
+  los propios datos: verlos es `GET /users/me/`, que está probado. Los reclamos llevan su prueba en F.
+- **Privacidad 1.7, §9,** en la web y en la app: «recibe del artista de esa venta solo la identificación que exige la
+  ley para esa queja: el nombre o la razón social, el documento y un dato de contacto. Nunca su dirección de despacho
+  ni sus otras ventas.» Para que coincidan, los Términos §11 dicen lo mismo: «le damos solo la identificación que exige
+  la ley: tu nombre o razón social, tu documento y un dato de contacto».
+- **La comisión de `/legal/`** sale de `PayoutService.porcentaje_de_comision()`, la misma función que usa la
+  liquidación, con una prueba que lo comprueba.
+- **App:** «Aceptar y continuar» con guarda de doble toque y su prueba de dos toques; una clase por archivo.
+  `/terminos` se compara con `terminos.json`, y la privacidad 1.7 con la de la web.
+- La rama ya trae #571 y #572 fusionados; la app combinada pasa entera.
