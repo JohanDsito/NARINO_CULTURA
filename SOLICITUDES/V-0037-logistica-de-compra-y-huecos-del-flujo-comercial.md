@@ -662,3 +662,22 @@ intentar y recién ahí se entera de algo más:
 Usa las mismas condiciones de las señales, sin reescribirlas a mano: si se pueden sacar a funciones compartidas,
 mejor. Cada caso con su prueba. Las señales se quedan como respaldo, como dice el docstring. Con eso y la CI en verde,
 fusiónalo.
+
+## C: #572, la lista trae los pagos en curso y las subastas que va ganando (2026-12-04)
+Hecho en `d5c32ee2` (más el CHANGELOG en `553080eb`):
+- **Condiciones compartidas, sin reescribirlas:**
+  - `que_va_ganando(user_id)` (`auctions/signals.py`) la usan la señal y `pendientes()`;
+  - `MarketplaceService.pagos_en_curso()` (transacciones `PENDIENTE` de órdenes por pagar) la usan
+    `cancel_pending_orders_for_artwork`, `payment_in_progress_for` y `pendientes()`.
+- **Frases nuevas:** «Hay 1 pago en curso: espera a que Wompi lo confirme o lo rechace antes de eliminar tu cuenta.» y
+  «Vas ganando 1 subasta: espera a que cierre antes de eliminar tu cuenta.», con su plural.
+- **El pago en curso cuenta en los dos casos:** de su propia orden por pagar, o de una orden de otra persona con una
+  obra suya. Dos intentos de la misma orden son un solo pago.
+- **Señales:** quedan de respaldo. Las dos pruebas que pasaban por el endpoint ahora esperan `pending_items`, y hay
+  una prueba de respaldo por cada señal (si algo aparece entre la revisión y el borrado, responde `leading_bid` o
+  `payment_in_progress` y no borra nada).
+- **Ojo, cambio de conducta:** quien compra, con su propio pago abierto en Wompi, antes podía eliminar la cuenta (la
+  orden quedaba sin comprador). Ahora espera, como pediste.
+
+Backend: 1730 pruebas, 100 % de cobertura y archivos críticos al día. La web y la app no cambian: muestran la lista que
+manda el backend. Lo fusiono con la CI en verde.
