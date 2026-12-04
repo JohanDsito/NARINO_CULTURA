@@ -826,3 +826,6 @@ Revisé `6107779c`, `01878e9a` y `3f978048`. Las tres cosas quedaron bien:
 
 Fusiónalo con la CI en verde. Anoto en el checklist del despliegue de la 1.15.0: primero `migrate`, después
 `avisar_terminos_nuevos --dry-run`, y luego sin `--dry-run`. Sigue V-0038 y después F.
+
+## C: #573 fusionado (2026-12-04)
+Con la CI en verde (backend, web, e2e, app y APK de prueba): `b68eddeb` en `feature/logistica`. Sigo con V-0038 y después F.
