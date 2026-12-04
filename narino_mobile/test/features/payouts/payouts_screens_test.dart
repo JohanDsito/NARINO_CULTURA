@@ -241,6 +241,19 @@ void main() {
       expect(find.text('Guardar datos de pago'), findsOneWidget);
     });
 
+    testWidgets('dos toques seguidos guardan una sola vez', (tester) async {
+      repo
+        ..datos = DatosDePagoModel.fromJson(bancoJson)
+        ..puertaGuardar = Completer<void>();
+      await abrir(tester, PayoutAccountScreen(key: UniqueKey()));
+      await tester.tap(find.text('Guardar datos de pago'));
+      await tester.tap(find.text('Guardar datos de pago'));
+      repo.puertaGuardar!.complete();
+      await tester.pumpAndSettle();
+      expect(repo.guardados, hasLength(1));
+      expect(find.text('inicio'), findsOneWidget);
+    });
+
     testWidgets('si no se pueden cargar, lo dice y se puede reintentar', (tester) async {
       repo.errorDatos = 'Sin conexión';
       await abrir(tester, PayoutAccountScreen(key: UniqueKey()));
