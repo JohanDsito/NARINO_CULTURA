@@ -17,4 +17,5 @@ export const TEXTOS_ENTREGA = {
   recibiMiObra: 'Recibí mi obra',
   codigoDeEntrega: 'Código de entrega',
   completarDatosParaVender: 'Completa tus datos para vender',
+  obraDePrueba: 'Obra de prueba del piloto: no se entrega nada.',
 } as const

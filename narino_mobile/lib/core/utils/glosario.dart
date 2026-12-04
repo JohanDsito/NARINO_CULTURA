@@ -204,6 +204,7 @@ abstract final class TextosEntrega {
   static const recibiMiObra = 'Recibí mi obra';
   static const codigoDeEntrega = 'Código de entrega';
   static const completarDatosParaVender = 'Completa tus datos para vender';
+  static const obraDePrueba = 'Obra de prueba del piloto: no se entrega nada.';
 
   /// Todos, con la clave del glosario, para compararlos con el documento.
   static const todos = {
@@ -221,6 +222,7 @@ abstract final class TextosEntrega {
     'recibiMiObra': recibiMiObra,
     'codigoDeEntrega': codigoDeEntrega,
     'completarDatosParaVender': completarDatosParaVender,
+    'obraDePrueba': obraDePrueba,
   };
 
   /// «Envío por transportadora» o «Recoger en persona».
