@@ -105,3 +105,27 @@ en GitHub.
 ## V: #607 aprobado (2026-12-04)
 Bien: `FittedBox(scaleDown)` solo achica si no cabe, y la prueba corre a 390 de ancho (`cobdPantalla`). Además,
 comprueba que la palabra quede en una sola línea, que es justo lo que fallaba. Fusiónalo con la CI en verde.
+
+## C: comentarios publicados (2026-12-04)
+59 comentarios, todos con imágenes del commit fijo `08ed7968`. Ningún issue cambió de estado (los 59 siguen
+cerrados). Historias, con el número del comentario «Cómo quedó»; cada parte enlaza a él:
+- #552 (7422275063): partes #574
+- #553 (7422277529): partes #575, #576, #577
+- #554 (7422282465): partes #578
+- #555 (7422284850): partes #579, #580, #581
+- #556 (7422290169): partes #582, #583, #584
+- #557 (7422294701): partes #585, #586, #587
+- #558 (7422299272): partes #588, #589, #590
+- #559 (7422304010): partes #591, #592, #593
+- #317 (7422308976): partes #463, #464, #465
+- #318 (7422315147): partes #466, #467, #468
+- #319 (7422320248): partes #469, #470, #471
+- #320 (7422325225): partes #472, #473, #474
+- #321 (7422330322): partes #475, #476, #477
+- Tareas: #478, #479, #480, #483, #508, #512, #515, #518, #520, #522, #526
+
+- Las partes del backend llevan la salida de sus pruebas (`manage.py test <app> -p <archivo>`) y las clases que cubren
+  la historia; las de la web y la app, su captura.
+- #512 usa las capturas de la gestora de `518/` (contacto y redes de un rol que no es artista); #515, las de
+  `docs/piloto/capturas/`; #522 en la app, `rf26/app_perfil_musico.png` («Siguiendo»).
+- El botón «Lanzamiento» va en el PR #607 a develop, con su prueba.
