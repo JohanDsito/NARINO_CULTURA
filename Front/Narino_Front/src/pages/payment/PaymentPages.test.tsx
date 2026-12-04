@@ -31,7 +31,7 @@ describe('Páginas de resultado de pago', () => {
 
   it('exitoso con orden: muestra el número abreviado en mayúsculas', () => {
     renderWithProviders(<PaymentSuccessPage />, { state: { orderId: 'abcdef12-3456' } })
-    expect(screen.getByRole('heading', { name: '¡Pago exitoso!' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: '¡Pago confirmado!' })).toBeInTheDocument()
     expect(screen.getByText('Orden: #ABCDEF12')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Ver mis pedidos' })).toHaveAttribute('href', ROUTES.ORDERS)
     expect(screen.getByRole('link', { name: 'Seguir explorando' })).toHaveAttribute('href', ROUTES.ARTWORKS)
