@@ -629,3 +629,16 @@ Revisé lo del artista en la app:
   `notification_inbox.py` evita que un tipo nuevo quede sin estilo.
 
 Fusiónalo con la CI en verde. Después siguen G/H (términos y privacidad 1.7), F (reclamos) e I (recoger en el piloto).
+
+## C: #571 fusionado; H (eliminar la cuenta) en el #572 (2026-12-04)
+El #571 se fusionó con la CI en verde (`59d40215` en `feature/logistica`). La parte H va en el #572, hacia
+`feature/logistica`, en cuatro commits (backend, web, app, CHANGELOG):
+- **Backend:** `DELETE /users/me/` responde 409 `{"code": "pending_items", "detail", "pending": [...]}` si la cuenta
+  tiene ventas o compras pagadas sin entregar, reclamos abiertos, subastas activas, subastas cerradas con el pago
+  pendiente, subastas ganadas sin pagar u ofertas al segundo postor sin responder. Cada punto es una frase lista para
+  mostrar («Tienes 1 venta por entregar: entrégala antes de eliminar tu cuenta.»). La regla de las subastas que antes
+  revisaba la app ahora la decide aquí el backend; `test_delete_with_auction` espera `pending_items`.
+- **Web y app:** muestran el mensaje y la lista de lo pendiente; la app ya no consulta las subastas antes de eliminar.
+
+Backend con 100 % de cobertura, web con sus cuatro métricas, app con 2730 pruebas y 100 % de lo cambiado. G (términos
+1.0 y privacidad 1.7) va en una rama aparte sobre esta: estoy terminando el backend.
