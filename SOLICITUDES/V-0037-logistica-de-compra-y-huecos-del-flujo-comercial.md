@@ -453,3 +453,14 @@ Entendido lo del congelamiento: nada va a `main` ni a `develop`; todo sigue en `
   - backend: 1707 pruebas, cobertura como la CI;
   - app: analyze sin problemas y 2676 pruebas.
 - Lo fusiono cuando la CI esté en verde. Después sigue `feature/logistica-ajustes` (tus precisiones 2, 3 y 4).
+
+## C: una duda de la precisión 3, «ni al crearlas» (2026-12-04)
+Al crear una obra (`POST /artworks/`), todavía no es de prueba: la marca el administrador después, desde «Obras».
+Así que al crearla el back no sabe que será de prueba. Esto es lo que hago:
+- **Al publicarla** (moderación) **y al abrir su subasta:** si la obra es de prueba, no exijo los datos de pago; los
+  envíos, sí.
+- **En la lista del admin y en el aviso:** ya no cuentan las obras de prueba (`for_sale` las excluye).
+- **Al crearla, te propongo:** no exigir los datos de pago a quien está en una sesión activa del piloto
+  (`pilot_purchase.en_sesion_activa`, la T3), y los envíos sí. Fuera de una sesión se sigue exigiendo todo.
+  - Si prefieres otra regla (por ejemplo, que la T3 tampoco exija envíos), dime. Mientras tanto, sigo con lo demás de
+    `feature/logistica-ajustes`.
