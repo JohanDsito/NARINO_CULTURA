@@ -58,6 +58,22 @@ class CrearObraYSubastaTests(APITestCase):
         envios(self.perfil)
         self.assertEqual(self._obra().status_code, 201)
 
+    def test_en_una_sesion_del_piloto_la_obra_nace_de_prueba_sin_exigir_nada_y_cuenta_para_la_t3(self):
+        from apps.pilot.models import PilotSession
+        from services.pilot_service import PilotService
+
+        sesion = PilotSession.objects.create(code="P01", profile="Creador", participant=self.perfil.user)
+        r = self._obra()
+        self.assertEqual(r.status_code, 201, r.data)
+        obra = Artwork.objects.get()
+        self.assertTrue(obra.is_pilot_test)
+        t3 = PilotService.task_evidence("T3", self.perfil.user, sesion.created_at)
+        self.assertIn("«Volcán Galeras» se publicó sin imagen", t3["detail"])
+        # Terminada la sesión, se exige todo de nuevo
+        PilotSession.objects.filter(id=sesion.id).update(finished_at=timezone.now())
+        r = self._obra()
+        self.assertEqual((r.status_code, r.data["missing"]), (400, ["payout_account", "shipping"]))
+
     def test_la_subasta_tambien(self):
         obra = ArtworkFactory(artist=self.perfil, status=Artwork.Status.DISPONIBLE)
         ahora = timezone.now()
@@ -263,3 +279,11 @@ class CorreoDeDatosParaVenderTests(TestCase):
         self.assertIn("Completa tus datos de pago en tu perfil", self._correo(nueva).context["body"])
         self.assertEqual(self._correr(), "Correo enviado a 0 artistas. Ya lo habían recibido: 3.")
         self.assertEqual(NotificationLog.objects.filter(notification_type="DATOS_PARA_VENDER").count(), 3)
+
+    def test_un_correo_que_fallo_se_reintenta_y_uno_sin_correo_no(self):
+        self._correr()
+        NotificationLog.objects.filter(user=self.ana.user).update(status=NotificationLog.Status.FALLIDO)
+        NotificationLog.objects.filter(user=self.luis.user).update(status=NotificationLog.Status.SIN_CORREO)
+        self.assertEqual(self._correr(), "Correo enviado a 1 artistas. Ya lo habían recibido: 1.")
+        self.assertEqual(NotificationLog.objects.filter(user=self.ana.user).count(), 2)
+        self.assertEqual(NotificationLog.objects.filter(user=self.luis.user).count(), 1)

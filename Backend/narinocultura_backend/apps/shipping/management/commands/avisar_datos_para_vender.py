@@ -2,7 +2,8 @@
 
 La migración `shipping.0003` dejó el aviso en la bandeja, pero muchos artistas no abren la app. Este comando se lo
 manda también por correo a cada artista con obras a la venta al que todavía le falta algo, una sola vez: quien ya lo
-recibió (queda en el registro de notificaciones) no lo vuelve a recibir aunque se corra otra vez."""
+recibió (queda en el registro de notificaciones) no lo vuelve a recibir aunque se corra otra vez. Si el correo falló,
+la siguiente corrida lo intenta de nuevo."""
 from django.core.management.base import BaseCommand
 
 from apps.notifications.models import NotificationLog
@@ -19,7 +20,12 @@ class Command(BaseCommand):
         parser.add_argument("--dry-run", action="store_true", help="Solo dice a cuántos les llegaría; no envía nada.")
 
     def handle(self, *args, dry_run=False, **options):
-        ya = set(NotificationLog.objects.filter(notification_type=TIPO, user__isnull=False).values_list("user_id", flat=True))
+        # Un correo FALLIDO se vuelve a intentar; uno SIN_CORREO no (reintentarlo no serviría)
+        ya = set(
+            NotificationLog.objects.filter(notification_type=TIPO, user__isnull=False)
+            .exclude(status=NotificationLog.Status.FALLIDO)
+            .values_list("user_id", flat=True)
+        )
         perfiles = list(datos_para_vender.vendedores_sin_datos())
         pendientes = [p for p in perfiles if p.user_id not in ya]
         repetidos = len(perfiles) - len(pendientes)
