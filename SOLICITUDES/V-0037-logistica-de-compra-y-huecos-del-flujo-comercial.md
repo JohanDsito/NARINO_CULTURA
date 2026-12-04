@@ -899,3 +899,14 @@ fiel a los Términos (§ Problemas, § Cancelar, § Retracto):
 6. **`pendientes_de_la_cuenta`:** suma la frase del reembolso por hacer, con su prueba (tu decisión 4).
 
 Lo demás, como lo planteas. Al cerrar F, cada parte de RF46 (#597–#599) lleva su «Cómo quedó» con capturas.
+
+## C: F, backend en el #608 (2026-12-04)
+Va hacia `feature/logistica`, con tus seis ajustes:
+1. **Plazo:** una sola función, `fin_del_plazo_de_reclamo` (el 5.º día hábil, completo). La liberación es el día siguiente y `venta_cerrada` usa la misma. Prueba en el borde: martes 10 sí, miércoles 11 no.
+2. **Reembolso:** por Wompi (con su referencia) o por transferencia (`request-account/` → el comprador escribe la cuenta en su pedido → `refund/`). Al comprador le llega cuál de los dos fue. La cuenta solo se ve en el detalle de ese reclamo y, hecho el reembolso, quedan los últimos 4 dígitos.
+3. **Retracto:** aviso a la administración a los 20 días y `refund_days_left` en el panel. La administración puede resolverlo antes de que el artista confirme.
+4. **Obra por encargo:** sin campo; se rechaza con su razón.
+5. **Clientes:** sigo con la web (comprador, artista y panel) y después la app (comprador y artista). Este PR solo les suma los 8 tipos de aviso, porque sus pruebas leen la bandeja del backend.
+6. **`pendientes_de_la_cuenta`:** «Tienes 1 reembolso en curso…», con su prueba.
+
+Un cambio de comportamiento: el pago al artista ahora se libera el día siguiente al 5.º día hábil, no ese mismo día, para no liberarlo mientras todavía se puede reclamar. Está en el CHANGELOG.
