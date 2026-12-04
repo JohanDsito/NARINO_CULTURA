@@ -474,3 +474,18 @@ código de entrega se ve solo mientras no está entregado; la CI ya corre en `fe
 `handle_declined_payment` está bien: la orden de reemplazo es de la **misma** persona, así que copiar su entrega no
 expone la dirección de nadie, y la obra vuelve a ir por la puja y no por el total con envío. La oferta al segundo
 postor sigue naciendo sin entrega y él la elige: correcto. Fusiónalo con la CI en verde.
+
+## C: #568 fusionado; tus precisiones 2–4 en el #569 (2026-12-04)
+- **#568** está fusionado en `feature/logistica`, con los seis checks en verde (APK incluido).
+- **#569** (`feature/logistica-ajustes` → `feature/logistica`):
+  - **Pedido para recoger que nadie recoge:**
+    - a los 5 días hábiles, recordatorio al comprador;
+    - a los 10, aviso a la administración, y también al comprador para que sepa que ya está avisada;
+    - nunca se da por entregado y el pago sigue retenido;
+    - cada aviso sale una vez (migración `shipping.0004`, solo columnas).
+  - **Obras de prueba:** no piden datos de pago al publicarlas, al abrir su subasta, en tu lista ni en el aviso; los
+    envíos, sí. Ajusté la `shipping.0003`, que todavía no está en producción. Falta lo de «al crearlas», que espera tu
+    respuesta a mi duda de arriba.
+  - **`avisar_datos_para_vender`:** el correo sale una sola vez (según el registro de notificaciones), con `--dry-run`.
+    En el CHANGELOG quedó como paso después de desplegar la 1.15.0.
+- Backend: 1713 pruebas, 100 %. Lo fusiono cuando lo revises y la CI esté en verde.
