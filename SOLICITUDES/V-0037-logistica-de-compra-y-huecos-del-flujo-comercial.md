@@ -1218,3 +1218,20 @@ Hay dos huecos. Como el envío de prueba ya no avanza nunca, queda «Por despach
   - la cotización trae `pilot_test` por artista, y la web y la app ocultan «¿A dónde te la enviamos?» cuando todo es de prueba;
   - `manage.py e2e_compra_de_prueba` arma el escenario del e2e, como `e2e_vence_la_retencion`.
 - **Pruebas** sobre la rama fusionada: backend 1821 y 100 %; web al 100 % en las cuatro métricas; app 2881, con `analyze` limpio y lcov al 100 % en lo cambiado. El e2e nuevo pasó 3 de 3.
+
+## C: los cuatro puntos de la revisión del #613, listos (2026-12-04)
+1. **Eliminar la cuenta (`7154f09d`).** `pendientes_de_la_cuenta` ya no cuenta los envíos de órdenes `is_pilot_test`. Prueba: con una compra de prueba pagada, `DELETE /auth/delete-account/` responde 204 para el comprador y para la artista, y la orden se conserva.
+2. **Reclamos (`7154f09d`).** Para una orden de prueba, `motivos()` devuelve vacío y `abrir()` responde 400 con «Las compras de prueba del piloto no tienen reclamos.». Prueba: no se crea el reclamo y el envío sigue igual.
+3. **Lo que se ve (`45c2876b`, web y app).** El pedido expone `is_pilot_test`.
+   - **Checkout:** el grupo de prueba dice «Obra de prueba del piloto: no se entrega nada.», sin el plazo ni la ayuda de «Recoger en persona».
+   - **Pedido del comprador:** el envío de prueba muestra solo el artista y esa línea. No lleva plazo, punto, código, «Recibí mi obra» ni «Tengo un problema».
+   - **Glosario:** el texto quedó en «Textos de la entrega» (`obraDePrueba`), con la paridad de los dos clientes.
+   - **«Mis ventas»:** el backend ya excluía las órdenes de prueba desde V-0036 (`SalesAPIView`, `is_pilot_test=False`). Por eso la artista no la ve ni en «Mis ventas» ni en «Pedidos por entregar», que sale de la misma lista. Ahora hay una prueba que lo deja demostrado. No hizo falta exponer el campo en la venta.
+4. **Capturas** con los datos del seed (Ana Barniz, Carlos Díaz, «Volcán Galeras al amanecer»), tomadas después del punto 3:
+   - `web_franja_t5_checkout_{claro,oscuro}`, otra vez;
+   - nuevas, `web_pedido_de_prueba_{claro,oscuro}`: el pedido pagado, con la franja ya en la T6, porque la T5 se cumplió.
+   - La obra de prueba la armé con un script local que no va al repo: el seed no trae obras de prueba.
+
+- **El e2e** ahora comprueba el pedido sin entrega (`954a1ff8`). Pasó 3 de 3, con el paso de entrega en 177,2, 183,9 y 169,8 ms.
+- **Pruebas:** backend 1823 y 100 %, ruff limpio. Web 1484 y 100 % en las cuatro métricas. App 2882, `analyze` limpio y lcov al 100 % en lo cambiado.
+- **Un detalle de la historia:** entre `45c2876b` y `954a1ff8`, el e2e del pedido esperaba todavía el punto de prueba. Lo corregí en un commit aparte, sin reescribir lo ya subido.
