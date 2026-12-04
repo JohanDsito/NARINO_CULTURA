@@ -102,7 +102,10 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
   piloto se recogen en persona.». Así la T5 no pide una dirección real y marcar la obra como de prueba basta para
   comprarla, aunque el artista no tenga «Envíos». Una compra de prueba no recuerda el despacho, no avisa atrasos ni
   pedidos sin recoger y no se da por entregada sola. La franja de la T5 suma «Entrega: Recoger en persona (es de
-  prueba: no se entrega nada)», y la T5 se sigue cumpliendo al quedar pagada la orden.
+  prueba: no se entrega nada)», y la T5 se sigue cumpliendo al quedar pagada la orden. Si todo el carrito es de
+  prueba, la web y la app no muestran «¿A dónde te la enviamos?»: la cotización trae `pilot_test` por artista. Un
+  e2e nuevo (`piloto-compra.spec.ts`, con `manage.py e2e_compra_de_prueba`) hace la compra de la T5 con una cuenta sin
+  direcciones y mide el paso de entrega: se puede pagar sin tocar nada.
 - **El correo «Completa tus datos para vender»** (`manage.py avisar_datos_para_vender`): el mismo aviso de la bandeja,
   por correo, a cada artista con obras a la venta al que le falta algo. Llega una sola vez aunque el comando se corra
   de nuevo; si el correo falló, la siguiente corrida lo reintenta. **Después de desplegar la 1.15.0:** correrlo primero con `--dry-run`, que dice a cuántos les llegaría sin
