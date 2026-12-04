@@ -16,12 +16,22 @@ from django.utils import timezone
 from utils.money import format_price
 
 TITULO_PAGO = "Pago de prueba: no se cobra dinero real"
-# Los datos que pide el Web Checkout de Wompi en el sandbox (llave `pub_test_`) para una tarjeta aprobada
+# Los datos de tarjeta que documenta Wompi para su sandbox (llave `pub_test_`), con una tarjeta que sale aprobada. Si el
+# checkout pide algo más, lo cubre `OTROS_DATOS`: aquí no va ningún campo que no se haya visto en la pantalla real
 PAGO_DE_PRUEBA = (
     ("Número de tarjeta", "4242 4242 4242 4242"),
     ("Vencimiento", "Cualquier fecha futura, por ejemplo 12/30"),
     ("CVC", "Cualquiera de 3 dígitos, por ejemplo 123"),
     ("Nombre del titular", "Cualquiera, por ejemplo el tuyo"),
+)
+# Wompi se abre aparte (otra pestaña de la web o el navegador del celular) y allí no está la franja
+ANTES_DE_PAGAR = (
+    "Wompi se abre en otra página, donde no ves estos datos. La tarjeta es 4242 cuatro veces; la fecha y el CVC, los "
+    "que quieras."
+)
+OTROS_DATOS = (
+    "Si el pago te pide otros datos (documento, correo o teléfono), escribe los tuyos o datos de ejemplo: es un pago de "
+    "prueba y no se cobra."
 )
 TRAS_PAGAR = (
     "Al pagar, Wompi te devuelve a la plataforma. Espera unos segundos hasta que diga «¡Pago confirmado!»."
@@ -142,7 +152,11 @@ def para_tarea(session, tarea: str) -> dict | None:
     elif tarea == "T5":
         if session.artwork is not None:
             datos["items"].append(_dato("Obra sugerida", session.artwork.title))
-        datos["payment"] = {"title": TITULO_PAGO, "items": [_dato(e, v) for e, v in PAGO_DE_PRUEBA]}
+        datos["payment"] = {
+            "title": TITULO_PAGO,
+            "items": [_dato(e, v) for e, v in PAGO_DE_PRUEBA],
+            "notes": [ANTES_DE_PAGAR, OTROS_DATOS],
+        }
         datos["notes"].append(TRAS_PAGAR)
     elif tarea == "T6":
         if session.auction is not None:

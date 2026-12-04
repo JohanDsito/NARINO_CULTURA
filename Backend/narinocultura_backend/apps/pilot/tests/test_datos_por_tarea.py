@@ -239,6 +239,12 @@ class DatosEnLaFranjaTests(APITestCase):
                     {"label": "CVC", "value": "Cualquiera de 3 dígitos, por ejemplo 123"},
                     {"label": "Nombre del titular", "value": "Cualquiera, por ejemplo el tuyo"},
                 ],
+                "notes": [
+                    "Wompi se abre en otra página, donde no ves estos datos. La tarjeta es 4242 cuatro veces; la fecha y "
+                    "el CVC, los que quieras.",
+                    "Si el pago te pide otros datos (documento, correo o teléfono), escribe los tuyos o datos de ejemplo: "
+                    "es un pago de prueba y no se cobra.",
+                ],
             },
         )
         self.assertEqual(
