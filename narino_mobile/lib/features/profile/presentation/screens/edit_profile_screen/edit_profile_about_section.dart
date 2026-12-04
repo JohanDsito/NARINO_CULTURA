@@ -21,7 +21,7 @@ class EditProfileAboutSection extends StatelessWidget {
 
   final TextEditingController nombre;
 
-  /// Apellido de la cuenta; solo si no es artista (el artista usa su nombre artístico).
+  /// Apellido de la cuenta, para todos los roles (V-0035): el nombre artístico del artista es aparte y no lo reemplaza.
   final TextEditingController? apellido;
   final TextEditingController ciudad;
   final TextEditingController bio;
@@ -52,7 +52,7 @@ class EditProfileAboutSection extends StatelessWidget {
               ? 'Escribe cómo quieres que te vean'
               : null,
         ),
-        if (!esArtista && apellido != null) ...[
+        if (apellido != null) ...[
           const SizedBox(height: 14),
           TextFormField(
             controller: apellido,

@@ -252,14 +252,15 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     _salir();
   }
 
-  /// Lo que se guarda de la cuenta (#512). El teléfono solo si cambió; el apellido, si no es artista; los enlaces y el
+  /// Lo que se guarda de la cuenta (#512). El teléfono solo si cambió; el apellido, de todos los roles; los enlaces y el
   /// interruptor, del gestor y del artista, los únicos que publican (#518). Desde V-0035 son el único lugar del teléfono
   /// y los enlaces: los perfiles artístico y musical ya no los repiten.
   Map<String, dynamic> _cambiosCuenta(String? role) {
     final telefono = _telefonoCuentaCtrl.text.trim();
     final publica = publicaSuContacto(role ?? 'artista');
     return {
-      if (!_esArtista(role)) 'last_name': _apellidoCtrl.text.trim(),
+      // V-0035: todos los roles tienen apellido, también el artista
+      'last_name': _apellidoCtrl.text.trim(),
       if (telefono != _telefonoGuardado) 'phone': telefono,
       if (publica)
         for (final e in _redesCuenta.entries)
