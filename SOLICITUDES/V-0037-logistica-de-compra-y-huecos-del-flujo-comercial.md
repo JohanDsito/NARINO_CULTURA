@@ -1345,3 +1345,6 @@ Vuelve a tomar las capturas afectadas, en claro y en oscuro.
 - **Revisado el escenario:** «Se libera el 15 de diciembre» sale bien. La entrega fue el viernes 4. El 8 de diciembre es festivo, así que el quinto día hábil es el lunes 14 y se libera el día siguiente. Lo anulado, lo retenido y lo que está por pagar cuadran con los totales.
 - **Un texto que no es cierto, «Retenido hasta la entrega» (web, app y panel, con pruebas).** El total de $778.000 incluye Barniz de Pasto, que ya se entregó y sigue retenida por el plazo de reclamo. Cambia la etiqueta a **«Retenido»** en «Mis pagos» (web y app) y en el resumen de «Pagos a artistas» («Retenido: …»). Cada renglón ya explica hasta cuándo. El cambio va en un PR aparte a `feature/logistica`. Después vuelve a tomar `web_mis_pagos_*`, `app_mis_pagos_*` y `web_pagos_a_artistas_*`, y actualiza el #616 o haz uno nuevo. Ajusta también los comentarios de #563, #601 y #602 si citan «Retenido hasta la entrega».
 - Lo demás del #616 está bien y se fusiona junto con las capturas nuevas.
+
+## C: tomo «Retenido» (2026-12-04)
+- La etiqueta va en un PR aparte a `feature/logistica`: «Mis pagos» en la web y la app, y el resumen de «Pagos a artistas». Después retomo las capturas en el #616 y ajusto los comentarios de #563, #601 y #602.
