@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import {
   addPilotIncident,
   createPilotSession,
+  getPilotOptions,
   deletePilotIncident,
   deletePilotSession,
   downloadPilotPdf,
@@ -14,6 +15,7 @@ import {
   getPilotSession,
   getPilotSessions,
   savePilotNote,
+  type OpcionesPiloto,
 } from '@/api/pilot.api'
 import AdminPilotPage from '@/pages/admin/AdminPilotPage'
 import { makeRespuestaGuiada, makeSesionGuiada, makeTareaGuiada } from '@/test/fixtures'
@@ -23,6 +25,7 @@ vi.mock('@/api/pilot.api', () => ({
   getPilotSessions: vi.fn(),
   getPilotSession: vi.fn(),
   createPilotSession: vi.fn(),
+  getPilotOptions: vi.fn(),
   deletePilotSession: vi.fn(),
   savePilotNote: vi.fn(),
   addPilotIncident: vi.fn(),
@@ -35,6 +38,7 @@ vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 const mockedList = vi.mocked(getPilotSessions)
 const mockedDetail = vi.mocked(getPilotSession)
 const mockedCreate = vi.mocked(createPilotSession)
+const mockedOptions = vi.mocked(getPilotOptions)
 const mockedDelete = vi.mocked(deletePilotSession)
 const mockedNote = vi.mocked(savePilotNote)
 const mockedAddIncident = vi.mocked(addPilotIncident)
@@ -75,10 +79,20 @@ async function abrirSesion(codigo = 'P01') {
 
 const tarea = (id: string) => screen.getByRole('listitem', { name: new RegExp(`^${id}:`) })
 
+const OPCIONES: OpcionesPiloto = {
+  defaults: { genre: 'Salsa', city: 'Pasto', artwork: null, auction: 'sub-1' },
+  genres: ['Rock', 'Salsa'],
+  cities: ['Ipiales', 'Pasto'],
+  auctions: [{ id: 'sub-1', title: 'Ruana de lana' }],
+  artworks: [{ id: 'obra-1', title: 'Cuy de barro', price: '$410.000' }],
+}
+
 describe('AdminPilotPage («Monitoreo del piloto», prueba guiada)', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mockedDetail.mockImplementation(async (id) => conEnlace(makeSesionGuiada({ id })))
+    // Mientras las opciones cargan, la sesión se crea solo con el perfil y el cliente
+    mockedOptions.mockReturnValue(new Promise(() => {}))
   })
   afterEach(() => vi.restoreAllMocks())
 
@@ -95,7 +109,7 @@ describe('AdminPilotPage («Monitoreo del piloto», prueba guiada)', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('No tienes permiso para realizar esta acción.')
   })
 
-  it('crea la sesión solo con el perfil y el cliente, y la abre con el QR, el enlace y el código de respaldo', async () => {
+  it('sin las opciones, crea la sesión solo con el perfil y el cliente, y la abre con el QR, el enlace y el código de respaldo', async () => {
     mockedList.mockResolvedValue([])
     const nueva = makeSesionGuiada({ id: 'ses-9', code: 'P02', profile: 'Comprador', client: 'Web', join_code: 'XK7M2P', consented: false })
     mockedCreate.mockResolvedValue(conEnlace(nueva))
@@ -118,6 +132,88 @@ describe('AdminPilotPage («Monitoreo del piloto», prueba guiada)', () => {
     expect(screen.getByText('¿No funciona el QR?')).toBeInTheDocument()
     expect(screen.getByText('Esperando el consentimiento · Observa Valery Rosero')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /^P02 ·/ })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('con las opciones, propone los datos de las tareas por defecto y manda los que se eligen (V-0036)', async () => {
+    mockedList.mockResolvedValue([])
+    mockedOptions.mockResolvedValue(OPCIONES)
+    mockedCreate.mockResolvedValue(conEnlace(makeSesionGuiada()))
+    renderWithProviders(<AdminPilotPage />)
+    expect(await screen.findByLabelText('Género que busca (T4)')).toHaveValue('Salsa')
+    expect(screen.getByLabelText('Ciudad que busca (T4)')).toHaveValue('Pasto')
+    // El creador no compra ni puja: no elige obra ni subasta, y no se mandan
+    expect(screen.queryByLabelText('Obra que compra (T5)')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Subasta de prueba (T6)')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Crear la sesión' }))
+    await waitFor(() =>
+      expect(mockedCreate).toHaveBeenCalledWith({
+        profile: 'Creador',
+        client: 'App Android',
+        genre: 'Salsa',
+        city: 'Pasto',
+        artwork: '',
+        auction: '',
+      }),
+    )
+
+    fireEvent.change(screen.getByLabelText('Perfil'), { target: { value: 'Comprador' } })
+    // Sin obra por defecto, la obra se elige: no hay «Ninguna»
+    expect(screen.getByLabelText('Obra que compra (T5)')).toHaveValue('')
+    expect(screen.getByRole('option', { name: 'Elige una obra de prueba' })).toBeDisabled()
+    expect(screen.getByText('Solo obras de prueba del piloto. Al crear la sesión vuelve a estar a la venta.')).toBeInTheDocument()
+    expect(screen.getByLabelText('Subasta de prueba (T6)')).toHaveValue('sub-1')
+    fireEvent.change(screen.getByLabelText('Género que busca (T4)'), { target: { value: 'Rock' } })
+    fireEvent.change(screen.getByLabelText('Ciudad que busca (T4)'), { target: { value: 'Ipiales' } })
+    fireEvent.change(screen.getByLabelText('Obra que compra (T5)'), { target: { value: 'obra-1' } })
+    fireEvent.change(screen.getByLabelText('Subasta de prueba (T6)'), { target: { value: '' } })
+    expect(screen.getByRole('option', { name: 'Cuy de barro · $410.000' })).toBeInTheDocument()
+    expect(screen.queryByRole('option', { name: 'Elige una obra de prueba' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Crear la sesión' }))
+    await waitFor(() =>
+      expect(mockedCreate).toHaveBeenLastCalledWith({
+        profile: 'Comprador',
+        client: 'App Android',
+        genre: 'Rock',
+        city: 'Ipiales',
+        artwork: 'obra-1',
+        auction: '',
+      }),
+    )
+  })
+
+  it('sin obras de prueba lleva a marcarlas en «Obras», y el error del backend sale en el campo', async () => {
+    mockedList.mockResolvedValue([])
+    mockedOptions.mockResolvedValue({ ...OPCIONES, artworks: [] })
+    const error = 'Elige la obra de prueba que va a comprar. Si no hay ninguna, márcala en «Obras» del panel.'
+    mockedCreate.mockRejectedValueOnce(errorApi(400, { artwork: error }))
+    renderWithProviders(<AdminPilotPage />)
+    fireEvent.change(await screen.findByLabelText('Perfil'), { target: { value: 'Comprador' } })
+    expect(screen.getByText(/No hay obras de prueba del piloto: márcalas en/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Obras' })).toHaveAttribute('href', '/admin/artworks')
+    fireEvent.click(screen.getByRole('button', { name: 'Crear la sesión' }))
+    expect(await screen.findByText(error)).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('una subasta que ya no está activa se avisa en su campo, sin error general', async () => {
+    mockedList.mockResolvedValue([])
+    mockedOptions.mockResolvedValue({ ...OPCIONES, defaults: { ...OPCIONES.defaults, auction: null } })
+    mockedCreate.mockRejectedValueOnce(errorApi(400, { auction: 'Esa subasta ya no está activa: elige otra.' }))
+    renderWithProviders(<AdminPilotPage />)
+    fireEvent.change(await screen.findByLabelText('Perfil'), { target: { value: 'Más de uno' } })
+    expect(await screen.findByLabelText('Subasta de prueba (T6)')).toHaveValue('')
+    fireEvent.click(screen.getByRole('button', { name: 'Crear la sesión' }))
+    expect(await screen.findByText('Esa subasta ya no está activa: elige otra.')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('la sesión muestra sus avisos: la subasta u obra que dejaron de servir', async () => {
+    const aviso = 'La subasta «Ruana de lana» ya no sirve para el piloto: crea otra sesión con una subasta de prueba activa.'
+    mockedList.mockResolvedValue([makeSesionGuiada({ warnings: [aviso] })])
+    mockedDetail.mockResolvedValue(conEnlace(makeSesionGuiada({ warnings: [aviso] })))
+    renderWithProviders(<AdminPilotPage />)
+    await abrirSesion()
+    expect(within(await screen.findByRole('list', { name: 'Avisos de la sesión' })).getByText(aviso)).toBeInTheDocument()
   })
 
   it('mientras crea lo dice; el QR tarda un momento en llegar', async () => {

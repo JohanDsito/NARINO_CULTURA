@@ -76,7 +76,8 @@ def _artwork_approved(payload):
     from apps.notifications.models import Notification
 
     artwork = _artwork(payload)
-    if not artwork:
+    # Una obra de prueba del piloto (V-0036) no se anuncia a nadie
+    if not artwork or artwork.is_pilot_test:
         return []
     followers = list(_follower_ids(artwork.artist))
     already = set(

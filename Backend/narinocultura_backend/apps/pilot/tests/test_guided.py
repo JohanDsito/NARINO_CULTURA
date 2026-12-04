@@ -10,7 +10,7 @@ from rest_framework.test import APITestCase
 from apps.artists.models import Follow
 from apps.pilot.models import ALFABETO_INGRESO, PilotResponse, PilotSession, PilotTask
 from services.pilot_guide_service import PilotGuide
-from tests.factories import AdminUserFactory, ArtistProfileFactory, UserFactory
+from tests.factories import AdminUserFactory, ArtistProfileFactory, ArtworkFactory, UserFactory
 
 SESIONES = "/api/v1/admin/pilot/sessions/"
 
@@ -23,6 +23,8 @@ class ConsolaTests(APITestCase):
     def setUp(self):
         self.admin = AdminUserFactory()
         self.client.force_authenticate(self.admin)
+        # Quien compra (T5) lleva una obra de prueba del piloto: la consola la toma por defecto (V-0036)
+        ArtworkFactory(is_pilot_test=True)
 
     def crear(self, **datos):
         return self.client.post(SESIONES, {"profile": "Creador", **datos})

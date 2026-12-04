@@ -5,6 +5,46 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+La prueba piloto ya no depende de que alguien le dicte datos al participante: cada tarea trae los suyos en la franja,
+y la compra y la puja usan obras de prueba que no tocan los datos reales (V-0036).
+
+**Es versión de parche**, como se pidió en V-0036: la API solo agrega campos y dos rutas del administrador, sin romper
+nada. **Tiene tres migraciones** que solo agregan columnas: `artworks.0005`, `marketplace.0009` y `pilot.0003`.
+
+### Nuevo
+
+- **«Datos para esta tarea» en la franja del piloto (V-0036).** Debajo de la instrucción, en la web y en la app, antes de empezar y con la tarea en curso:
+  - **T3:** usar una foto de la galería (app) o del computador (web), con dos imágenes de ejemplo para descargar.
+  - **T4:** el género y la ciudad que busca.
+  - **T5:** la obra que compra, con «Ver la obra», y el recuadro «Pago de prueba: no se cobra dinero real» con la tarjeta del sandbox de Wompi, qué hacer si Wompi pide otros datos y qué pasa al volver.
+  - **T6:** la subasta y «Puja más que la oferta actual».
+  - **T7:** un afiche de ejemplo para descargar.
+  - Las instrucciones ya no dicen «que le indico» ni «que le entregaron»: nombran el objetivo y remiten a los datos. La T5 pasa a «Compre la obra de los datos de abajo», así que mide el carrito y el pago, no la elección de la obra.
+  - El material de ejemplo es inventado y se sirve en `/material-piloto/` de la web (no en `/piloto/`, que abre la app). Se genera con `docs/piloto/generar_material.py`.
+- **La consola elige los datos de cada sesión.** «Nueva sesión» propone el género y la ciudad con más músicos activos, la primera obra de prueba y la subasta de prueba que dura más; se pueden cambiar. La obra de la T5 es obligatoria para quien compra. En la sesión, «Avisos de la sesión» dice si su obra o su subasta dejaron de servir.
+- **Obras de prueba del piloto.** El administrador marca una obra en «Obras» → «Todas las obras» → «Marcar como obra de prueba». Una obra de prueba:
+  - no sale en el catálogo, el perfil del artista, «Recomendado para ti», las populares, las respuestas del asistente ni los favoritos de quien no está en el piloto, y no avisa a los seguidores;
+  - no cuenta en las métricas del panel ni en las estadísticas del artista (ventas, vistas, número de obras);
+  - solo se compra o se puja dentro de una sesión del piloto, y quien está en una sesión solo compra o puja en ellas («En la prueba piloto, compra la obra de los datos de la tarea»);
+  - al venderse no genera liquidación ni el aviso «vendiste una obra»;
+  - vuelve a estar a la venta al crear una sesión con ella.
+  - El detalle de la obra, en la web y en la app, lo dice con «Obra de prueba del piloto».
+- **Contrato de la API (solo agrega):**
+  - `GET /api/v1/admin/pilot/options/`: valores por defecto y listas para la consola.
+  - `PATCH /api/v1/admin/artworks/<id>/pilot-test/` con `{"is_pilot_test": true|false}`; 409 si una orden por pagar reserva la obra o su subasta tiene pujas.
+  - Las obras traen `is_pilot_test` (solo lectura).
+  - Cada tarea del estado del piloto trae `data` (`items`, `notes`, `payment`, `links`, `page`), y la sesión del administrador trae `genre`, `city`, `artwork`, `auction` y `warnings`. Crear una sesión acepta `genre`, `city`, `artwork` y `auction`.
+
+### Cambia
+
+- **En el piloto, Wompi se abre en otra pestaña de la web**, para que la franja siga a la vista. Si el navegador la bloquea, se abre en la misma. Fuera del piloto no cambia nada, y en la app Wompi sigue abriéndose en el navegador.
+- **La franja del piloto llega hasta media pantalla** y lo demás se desplaza, en la web y en la app: con los datos de la T5 crece.
+
+### Correcciones
+
+- **La web confirma el pago al volver de Wompi, como la app.** Volvía a `/payment/pending` sin la orden y se quedaba en «Pago en proceso» aunque el pago se aprobara. Ahora vuelve a `/payment/return/<orden>`, consulta la orden cada 5 segundos hasta 10 minutos y lleva a «¡Pago confirmado!» o a «Pago rechazado». No usa `/payment/pending/<orden>` porque esa la reclama la app, y en un celular con la app el pago de la web terminaría en ella.
+- **«¡Pago confirmado!» en la web**, igual que en la app y en el aviso; decía «¡Pago exitoso!».
+
 ## [1.14.0] — 2026-12-03
 
 Cada rol ve lo suyo, y cada dato se pide una vez y aparece solo donde debe. Lo deja así la auditoría de V-0035, página

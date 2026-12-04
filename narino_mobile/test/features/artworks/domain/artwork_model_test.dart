@@ -214,6 +214,14 @@ void main() {
       final copia = obra.copyWith(esFavorito: true);
       expect(copia.aiDescription, 'IA');
       expect(copia.aiTags, ['a']);
+      expect(copia.esDePrueba, isFalse);
+    });
+
+    test('obra de prueba del piloto (V-0036): solo con is_pilot_test verdadero, y copyWith lo conserva', () {
+      final obra = ArtworkModel.fromJson({'id': '1', 'is_pilot_test': true});
+      expect(obra.esDePrueba, isTrue);
+      expect(obra.copyWith(esFavorito: true).esDePrueba, isTrue);
+      expect(ArtworkModel.fromJson({'id': '1', 'is_pilot_test': 'true'}).esDePrueba, isFalse);
     });
   });
 

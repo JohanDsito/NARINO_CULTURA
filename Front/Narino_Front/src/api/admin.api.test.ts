@@ -1,7 +1,15 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 
 import axiosInstance from './axiosInstance'
-import { approveAuction, createAdminUser, listAdminUsers, rejectAuction, setArtistEndorsement, updateAdminUser } from './admin.api'
+import {
+  approveAuction,
+  createAdminUser,
+  listAdminUsers,
+  markPilotTestArtwork,
+  rejectAuction,
+  setArtistEndorsement,
+  updateAdminUser,
+} from './admin.api'
 
 vi.mock('@/api/axiosInstance', () => ({
   default: { get: vi.fn(), patch: vi.fn(), post: vi.fn(), put: vi.fn() },
@@ -103,5 +111,15 @@ describe('admin.api respaldo de Corpocarnaval (RF43)', () => {
     mockedAxios.put.mockResolvedValueOnce({ data: { slug: 'ana', is_endorsed: true, endorsed_at: '2026-11-30T10:00:00Z' } })
     expect(await setArtistEndorsement('ana', true)).toEqual({ slug: 'ana', is_endorsed: true, endorsed_at: '2026-11-30T10:00:00Z' })
     expect(mockedAxios.put).toHaveBeenCalledWith('/api/v1/admin/artists/ana/endorsement/', { endorsed: true })
+  })
+})
+
+describe('admin.api obras de prueba del piloto', () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it('marca o desmarca una obra con PATCH', async () => {
+    mockedAxios.patch.mockResolvedValueOnce({ data: { id: 'a1', is_pilot_test: true } })
+    expect(await markPilotTestArtwork('a1', true)).toEqual({ id: 'a1', is_pilot_test: true })
+    expect(mockedAxios.patch).toHaveBeenCalledWith('/api/v1/admin/artworks/a1/pilot-test/', { is_pilot_test: true })
   })
 })

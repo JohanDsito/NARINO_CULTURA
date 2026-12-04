@@ -57,7 +57,11 @@ class ArtistProfileViewSet(PublicListCacheMixin, viewsets.ModelViewSet):
     def _with_stats(self, qs):
         # Obras públicas, artistas que sigue y si el usuario lo sigue, en la misma consulta
         qs = qs.annotate(
-            artworks_total=Count("artworks", filter=Q(artworks__status__in=PUBLIC_ARTWORK_STATUSES), distinct=True),
+            artworks_total=Count(
+                "artworks",
+                filter=Q(artworks__status__in=PUBLIC_ARTWORK_STATUSES, artworks__is_pilot_test=False),
+                distinct=True,
+            ),
             following_total=Count("user__following", distinct=True),
         )
         user = self.request.user

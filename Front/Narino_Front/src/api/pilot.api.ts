@@ -3,10 +3,35 @@ import type { Consentimiento, Cuestionario } from '@/pilot/cuestionario'
 import type { SesionGuiada, SesionParticipante } from '@/pilot/guia'
 import type { Cliente, Incidente, Perfil } from '@/pilot/sesion'
 
-/** Solo el perfil y el cliente: el código (P01…) es el siguiente libre y el observador, quien crea la sesión. */
-export interface NuevaSesionGuiada {
+/** Los datos que verá el participante en las tareas (V-0036). Vacío en la obra o la subasta es ninguna. */
+export interface DatosSesionGuiada {
+  genre: string
+  city: string
+  artwork: string
+  auction: string
+}
+
+/**
+ * El perfil, el cliente y, si ya cargaron las opciones, los datos de las tareas. El código (P01…) es el siguiente
+ * libre y el observador, quien crea la sesión. Sin los datos, el backend usa sus valores por defecto.
+ */
+export interface NuevaSesionGuiada extends Partial<DatosSesionGuiada> {
   profile: Perfil
   client: Cliente
+}
+
+/** Lo que la consola ofrece al crear una sesión, con los valores por defecto (V-0036). */
+export interface OpcionesPiloto {
+  defaults: { genre: string; city: string; artwork: string | null; auction: string | null }
+  genres: string[]
+  cities: string[]
+  auctions: { id: string; title: string }[]
+  artworks: { id: string; title: string; price: string }[]
+}
+
+export async function getPilotOptions(): Promise<OpcionesPiloto> {
+  const { data } = await axiosInstance.get<OpcionesPiloto>('/api/v1/admin/pilot/options/')
+  return data
 }
 
 const SESIONES = '/api/v1/admin/pilot/sessions/'

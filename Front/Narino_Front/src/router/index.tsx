@@ -226,6 +226,13 @@ export const routes: RouteObject[] = [
             )),
           },
           {
+            // Adonde vuelve el pago iniciado en la web: espera la confirmación de esa orden
+            path: 'payment/return/:orderId',
+            lazy: ruta(() => import('@/pages/payment/PaymentPendingPage'), (pagina) => (
+              <ProtectedRoute allowedRoles={QUIEN_USA}>{pagina}</ProtectedRoute>
+            )),
+          },
+          {
             path: 'payment/declined',
             lazy: ruta(() => import('@/pages/payment/PaymentDeclinedPage'), (pagina) => (
               <ProtectedRoute allowedRoles={QUIEN_USA}>{pagina}</ProtectedRoute>

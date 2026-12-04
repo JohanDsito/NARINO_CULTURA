@@ -167,6 +167,15 @@ export async function moderateArtwork(
   return data
 }
 
+/** Marca o desmarca una obra de prueba del piloto (V-0036). 409 si una orden por pagar la reserva o su subasta tiene pujas. */
+export async function markPilotTestArtwork(uuid: string, isPilotTest: boolean): Promise<{ id: string; is_pilot_test: boolean }> {
+  const { data } = await axiosInstance.patch<{ id: string; is_pilot_test: boolean }>(
+    `/api/v1/admin/artworks/${uuid}/pilot-test/`,
+    { is_pilot_test: isPilotTest },
+  )
+  return data
+}
+
 export async function deleteAdminArtwork(uuid: string): Promise<void> {
   await axiosInstance.delete(`/api/v1/artworks/${uuid}/delete/`)
 }

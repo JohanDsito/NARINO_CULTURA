@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -264,6 +265,96 @@ void main() {
       await tester.tap(find.text('Salir del modo piloto'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Prueba piloto'), findsNothing);
+    });
+  });
+  group('«Datos para esta tarea» (V-0036)', () {
+    const canal = MethodChannel('plugins.flutter.io/url_launcher');
+    late List<String> abiertas;
+    late bool abre;
+
+    setUp(() {
+      abiertas = [];
+      abre = true;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(canal, (call) async {
+        if (call.method == 'launch') {
+          abiertas.add((call.arguments as Map)['url'] as String);
+          return abre;
+        }
+        return true;
+      });
+    });
+    tearDown(() =>
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(canal, null));
+
+    Future<void> tocar(WidgetTester tester, String texto) async {
+      await tester.ensureVisible(find.text(texto));
+      await tester.tap(find.text(texto));
+      await tester.pump();
+      await tester.pump();
+    }
+
+    testWidgets('antes de empezar se ven bajo la instrucción, con el pago de prueba y la obra', (tester) async {
+      servicio.siguiente = sesionPilotoJson(datos: {'T1': datosT5Json()});
+      await montar(tester);
+      await entrar(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('Instrucción de T1.'), findsOneWidget);
+      expect(find.text('Datos para esta tarea'), findsOneWidget);
+      expect(find.textContaining('Cuy de barro', findRichText: true), findsOneWidget);
+      expect(find.text('Pago de prueba: no se cobra dinero real'), findsOneWidget);
+      expect(find.textContaining('4242 4242 4242 4242', findRichText: true), findsOneWidget);
+      expect(find.text('Wompi se abre en otra página, donde no ves estos datos.'), findsOneWidget);
+      expect(find.textContaining('¡Pago confirmado!'), findsOneWidget);
+      // La obra se abre en la app, con su ruta
+      await tocar(tester, 'Ver la obra');
+      expect(rutas, ['/artworks/obra-1']);
+    });
+
+    testWidgets('con la tarea en curso siguen a la vista, aunque la instrucción se oculte', (tester) async {
+      servicio.siguiente = sesionPilotoJson(estados: {'T1': 'en_curso'}, datos: {'T1': datosT5Json()});
+      await montar(tester);
+      await entrar(tester);
+      expect(find.text('Instrucción de T1.'), findsNothing);
+      expect(find.text('Datos para esta tarea'), findsOneWidget);
+      expect(find.textContaining('Cuy de barro', findRichText: true), findsOneWidget);
+    });
+
+    testWidgets('la T1 y la T2 no traen datos: no hay recuadro', (tester) async {
+      servicio.siguiente = sesionPilotoJson();
+      await montar(tester);
+      await entrar(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('Datos para esta tarea'), findsNothing);
+    });
+
+    testWidgets('el material de ejemplo se abre en el navegador, solo si es http(s), y avisa si no se pudo',
+        (tester) async {
+      servicio.siguiente = sesionPilotoJson(datos: {
+        'T1': {
+          'items': [],
+          'notes': ['Usa una foto de tu galería.'],
+          'payment': null,
+          'links': [
+            {'label': 'Imagen de ejemplo 1', 'url': 'https://narinocultura.uk/material-piloto/obra-ejemplo-1.jpg'},
+            {'label': 'Peligroso', 'url': 'javascript:alert(1)'},
+          ],
+          // Una pantalla que no es de la app no se ofrece
+          'page': {'label': 'Ver la obra', 'path': '//otro.sitio/artworks/1'},
+        },
+      });
+      await montar(tester);
+      await entrar(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('Usa una foto de tu galería.'), findsOneWidget);
+      expect(find.text('Peligroso'), findsNothing);
+      expect(find.text('Ver la obra'), findsNothing);
+      await tocar(tester, 'Imagen de ejemplo 1');
+      expect(abiertas, ['https://narinocultura.uk/material-piloto/obra-ejemplo-1.jpg']);
+      expect(find.text('No se pudo abrir el enlace.'), findsNothing);
+
+      abre = false;
+      await tocar(tester, 'Imagen de ejemplo 1');
+      expect(find.text('No se pudo abrir el enlace.'), findsOneWidget);
     });
   });
 }

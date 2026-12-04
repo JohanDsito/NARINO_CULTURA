@@ -66,7 +66,8 @@ def parse_recent_categories(raw):
 
 def _available():
     return (
-        Artwork.objects.filter(status=Artwork.Status.DISPONIBLE)
+        Artwork.objects.reales()
+        .filter(status=Artwork.Status.DISPONIBLE)
         .select_related("artist", "artist__user", "category")
         .prefetch_related("images")
     )

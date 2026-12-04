@@ -19,7 +19,7 @@ from services.pilot_response_service import (
     sus_interpretation,
     sus_score,
 )
-from tests.factories import AdminUserFactory, UserFactory
+from tests.factories import AdminUserFactory, ArtworkFactory, UserFactory
 
 SESIONES = "/api/v1/admin/pilot/sessions/"
 
@@ -96,6 +96,7 @@ class CreacionTests(APITestCase):
         self.assertEqual(PilotGuide.observer_name(antigua), "Johan")
 
     def test_la_consola_trae_el_token_del_qr_sin_respuestas_ni_incidentes(self):
+        ArtworkFactory(is_pilot_test=True)
         datos = self.client.post(SESIONES, {"profile": "Comprador"}).data
         sesion = PilotSession.objects.get()
         self.assertEqual(datos["link_token"], sesion.link_token)

@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 
 import { pilotAction, type AccionPiloto } from '@/api/pilot.api'
+import { DatosDeLaTarea } from '@/components/pilot/datos-de-la-tarea'
 import { Button } from '@/components/ui/button'
 import { SIN_CONEXION_PILOTO, clavePiloto, usePilotSession } from '@/hooks/usePilot'
 import { escucharRechazos } from '@/pilot/errores'
@@ -70,7 +71,7 @@ function Franja({ codigo, sesion, recibida }: { codigo: string; sesion: SesionPa
   const numero = tarea ? sesion.tasks.indexOf(tarea) + 1 : total
 
   return (
-    <section aria-label="Prueba piloto" className="sticky bottom-0 z-40 border-t border-border bg-bg-card shadow-lg">
+    <section aria-label="Prueba piloto" className="sticky bottom-0 z-40 max-h-[50vh] overflow-y-auto border-t border-border bg-bg-card shadow-lg">
       {/* A la derecha queda espacio para el botón del asistente */}
       <div className="mx-auto flex max-w-5xl flex-col gap-2 py-3 pl-4 pr-20 md:pr-28">
         <p className="text-xs font-medium text-text-secondary">
@@ -154,6 +155,7 @@ function Tarea({
       <>
         <p className="font-medium text-text-primary">{tarea.name}</p>
         <p className="text-sm text-text-primary">{tarea.instruction}</p>
+        {tarea.data && <DatosDeLaTarea datos={tarea.data} />}
         <div>
           <Button type="button" size="sm" disabled={ocupado} onClick={() => accion('start')}>
             Empezar
@@ -179,6 +181,8 @@ function Tarea({
         </Button>
       </div>
       {verInstruccion && <p className="text-sm text-text-primary">{tarea.instruction}</p>}
+      {/* Los datos se ven siempre mientras la tarea está en curso, aunque la instrucción esté oculta */}
+      {tarea.data && <DatosDeLaTarea datos={tarea.data} />}
       {confirmarNoPude ? (
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-sm text-text-primary">¿Pasar a la siguiente tarea?</p>
