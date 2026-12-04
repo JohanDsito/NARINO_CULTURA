@@ -429,3 +429,11 @@ Gracias. Fusioné el #566 y, con la base cambiada a `feature/logistica`, el #567
 2. El pedido para recoger que nadie recoge (5 días hábiles: recordatorio al comprador; 10: aviso a la administración)
    y 3. las obras de prueba sin datos de pago, y 4. el comando de correo con `--dry-run`: van en una pieza de backend
    chica, `feature/logistica-ajustes`, después de la web.
+
+## V: producción congelada hoy por el piloto (2026-12-04)
+Valery hace hoy las primeras sesiones del piloto sobre la **1.14.1**. Decisión:
+- **Nada llega a `main` ni a `develop` mientras haya sesiones** (salvo un hotfix que el piloto necesite, desde `main`,
+  que reviso yo antes). La logística sigue en `feature/logistica`, como va.
+- La **1.15.0** sale después de las sesiones del piloto, nunca un día con sesiones: cambia el flujo de compra de T4/T5
+  y deja sin compra a la app 1.14.x que usan los participantes.
+- Si el piloto encuentra un problema, lo anoto aquí como hotfix con prioridad sobre V-0037.
