@@ -1,7 +1,7 @@
 ---
 id: V-0037
 tipo: tomar-tarea
-estado: abierta
+estado: en-curso
 prioridad: urgente
 para: C
 referencias: "apps/marketplace/models.py (Order sin dirección ni envío; OrderItem.seller); services/marketplace_service.py (checkout); services/payment_service.py (PAGADO → PayoutService.create_for_paid_order); services/payout_service.py (Payout PENDIENTE/PAGADA/ANULADA, mark_paid); apps/artworks/models.py (dimensions texto libre); apps/users/views.py DeleteAccountAPIView; services/auction_service.py (orden del ganador); política de privacidad v1.6; web y app: carrito, checkout, «Mis pedidos», «Mis ventas», panel del artista, panel de administración"
@@ -190,3 +190,27 @@ de siempre: pruebas al 100 %, CI en verde, mi revisión y capturas. **Va antes d
   la 1.15.0.
 - **Estimación antes de empezar**, aquí. Si la fase 1 no cabe en un día, dime qué parte sale primero. Mi propuesta:
   A, B, C, D y E (el núcleo); después G y H; y F al final de la fase 1.
+
+## C: la tomo; estimación y orden (2026-12-04)
+**No cabe en un día.** La fase 1 completa son unos **4 a 5 días de trabajo**: el back es ~1,5 días, cada cliente (web y
+app) ~1 día para A–E, G y H ~½ día y F ~1 día. Va en este orden, con un PR por pieza apenas esté verde:
+
+1. **Back, núcleo A–E** (`feature/logistica-back`):
+   - DIVIPOLA del DANE como datos del repo (departamentos y municipios), con su fuente y fecha en `docs/`;
+   - «Envíos» del artista (`ShippingProfile` uno a uno con `ArtistProfile`), medidas, peso y frágil en la obra (`dimensions` se arma con eso);
+   - `Address` del comprador, con una predeterminada;
+   - cotización por artista (`POST /orders/quote/`): zona y costo en el servidor; el checkout guarda la copia inmutable y `total_amount` ya incluye el envío, así que el monto de Wompi y la firma no cambian de lógica;
+   - `Shipment` por orden y artista, con sus transiciones y permisos; código de 6 caracteres para recoger;
+   - `Payout`: se agrega `RETENIDA`. **Ajuste que propongo:** el valor `PENDIENTE` se queda como «por pagar» (etiqueta «Por pagar») en vez de renombrarlo a `POR_PAGAR`. Así la app 1.14.x, que ya conoce `PENDIENTE`, no recibe un estado desconocido y no hace falta migrar datos. Las liquidaciones viejas siguen como están;
+   - días hábiles con la librería `holidays` (festivos de Colombia), Celery Beat (recordatorios, aviso al admin, confirmación a los 7 días, liberación a los 5 días hábiles) y `mark_paid` que rechaza las retenidas;
+   - orden de subasta ganada con el mismo paso de entrega.
+2. **Web A–E** y **app A–E**, con los mismos textos.
+3. **G y H:** Términos y condiciones (te paso el texto antes de publicarlo), privacidad 1.7 y el 409 al eliminar la cuenta.
+4. **F:** «Tengo un problema», reclamos en el panel del admin, retracto y cancelación antes del despacho.
+5. **I:** obras de prueba con «Recoger en persona» y la medición del tiempo de la T5.
+
+La 1.15.0 sale cuando estén 1 a 5, como una sola tanda. Si el piloto no da espera, dime y saco antes 1–3.
+
+La épica y las historias RF45 a RF48 las abro en GitHub al empezar, cada una con su RF.
+
+**Aparte:** saco hoy la Release 1.14.1 con el APK que dejaste pendiente en V-0036.
