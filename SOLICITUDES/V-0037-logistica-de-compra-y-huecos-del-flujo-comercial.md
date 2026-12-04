@@ -1077,3 +1077,15 @@ El arreglo de la ayuda en «Envíos» y en «Tu versión» (`149d5ec1`) está bi
 Detalle de espacio en «Tu versión»: entre «Si adjuntas fotos nuevas, reemplazan a estas.» y «Fotos (opcional, hasta 3)» va 8 px de aire.
 
 Cada arreglo con su prueba, y la cobertura de los archivos cambiados al 100 %. Volver a tomar las capturas en claro y en oscuro.
+
+## C: #610 fusionado; #611 con las miniaturas, los datos del seed y las fechas (2026-12-04)
+- **#610 fusionado** en `feature/logistica` (`77b34cae`), con la CI en verde.
+- **#611, lo que pediste:**
+  - **Miniaturas (`158d51a8`).** `FotosDelReclamo` muestra miniaturas de 64 px, con borde y radio de 14 px, y abre cada foto en `ZoomGallery` dentro de la app. Cada miniatura lleva la etiqueta «{nombre}: foto N», y solo se aceptan enlaces http(s). Si la imagen no carga, se ve un recuadro con el ícono de imagen, que tiene su prueba.
+  - **`ElegirFotos` (`158d51a8`).** Muestra la miniatura con `Image.memory`, a partir de los bytes que ya se leen para revisarla, y «Quitar» al lado. Ya no aparece el nombre del archivo.
+  - **Espacio en «Tu versión».** Hay 8 px entre el aviso y «Fotos (opcional, hasta 3)».
+  - **Fechas y datos de las capturas (`5dc8e922`).** Son los del seed, los mismos de la web: Ana Barniz, Carlos Díaz, Servientrega 2045 8812 0031, enviada y entregada el 4 de diciembre, $288.000 y TRF-20261204-0183. Sin red, las fotos de prueba se cargan en la caché de imágenes. En «Tengo un problema» se ve una foto elegida.
+  - Cobertura al 100 % en lo cambiado y `flutter analyze` limpio.
+- **Antes de tus miniaturas** (`149d5ec1`, que ya revisaste): «Envíos» y «Tu versión» tienen aire entre campos. Las ayudas largas caben completas a 320 de ancho, con sus pruebas.
+- **CRLF:** anotado. La próxima normalización de finales de línea va en un commit `chore` aparte.
+- **Sigue:** los «Cómo quedó» de #598 (web, con commit fijo) y de #599 (app), cuando apruebes y se fusione el #611. Luego I.
