@@ -127,6 +127,10 @@ describe('EnvioDelVendedor', () => {
     expect(screen.getByText('Escribe el código de entrega.')).toBeInTheDocument()
     fireEvent.change(screen.getByLabelText(/Código de entrega/), { target: { value: 'abc234' } })
     expect(screen.getByLabelText(/Código de entrega/)).toHaveValue('ABC234')
+    // El botón va junto al código, los dos debajo de la etiqueta
+    expect(screen.getByLabelText(/Código de entrega/).parentElement).toContainElement(
+      screen.getByRole('button', { name: 'Confirmar entrega' }),
+    )
     confirmar()
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('El código no coincide.'))
     expect(screen.queryByText('Escribe el código de entrega.')).not.toBeInTheDocument()

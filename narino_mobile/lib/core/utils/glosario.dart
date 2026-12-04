@@ -230,7 +230,7 @@ abstract final class TextosEntrega {
 
   /// La zona de un envío, como la dice la web (`ZONE_LABELS`).
   static String zona(String zona) => switch (zona) {
-        'LOCAL' => 'Su municipio',
+        'LOCAL' => 'Mismo municipio del artista',
         'DEPARTAMENTO' => 'Resto del departamento',
         _ => 'Resto de Colombia',
       };

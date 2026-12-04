@@ -218,7 +218,7 @@ void main() {
       expect(TextosEntrega.metodo('RECOGER'), 'Recoger en persona');
       expect(TextosEntrega.metodo('ENVIO'), 'Envío por transportadora');
       expect([for (final z in ['LOCAL', 'DEPARTAMENTO', 'NACIONAL']) TextosEntrega.zona(z)],
-          ['Su municipio', 'Resto del departamento', 'Resto de Colombia']);
+          ['Mismo municipio del artista', 'Resto del departamento', 'Resto de Colombia']);
       expect(Glosario.envioEtiqueta('LISTO_PARA_RECOGER'), 'Listo para recoger');
       expect(Glosario.envioEtiqueta('NUEVO'), 'NUEVO');
       expect(diaYMes(DateTime(2026, 12, 11)), '11 de diciembre');
@@ -232,6 +232,16 @@ void main() {
         for (final m in RegExp(r'^- `(\w+)`: «(.+)»$', multiLine: true).allMatches(seccion)) m[1]!: m[2]!,
       };
       expect(textos, TextosEntrega.todos);
+    });
+
+    test('las zonas de envío son las de «Zonas de envío» del glosario', () {
+      final doc = leerDoc('GLOSARIO.md');
+      final inicio = doc.indexOf('## Zonas de envío');
+      final seccion = doc.substring(inicio, doc.indexOf('\n## ', inicio));
+      final zonas = {
+        for (final m in RegExp(r'^- `(\w+)`: «(.+)»$', multiLine: true).allMatches(seccion)) m[1]!: m[2]!,
+      };
+      expect(zonas, {for (final z in ['LOCAL', 'DEPARTAMENTO', 'NACIONAL']) z: TextosEntrega.zona(z)});
     });
 
     test('el total que cambió se explica con el nuevo', () {

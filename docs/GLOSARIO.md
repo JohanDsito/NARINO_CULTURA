@@ -107,6 +107,15 @@ Los textos de la entrega de las compras (V-0037), iguales en la web y en la app.
 - `completarDatosParaVender`: «Completa tus datos para vender»
 - `obraDePrueba`: «Obra de prueba del piloto: no se entrega nada.»
 
+## Zonas de envío
+
+La zona de un envío por transportadora (`Zone` del backend): compara el municipio de la dirección con el de origen del
+artista. La misma etiqueta en el backend, la web (`ZONE_LABELS`) y la app (`TextosEntrega.zona`).
+
+- `LOCAL`: «Mismo municipio del artista»
+- `DEPARTAMENTO`: «Resto del departamento»
+- `NACIONAL`: «Resto de Colombia»
+
 ## Textos de los reclamos
 
 Los textos de «Tengo un problema» (V-0037, F, RF46): el reclamo, la cancelación antes del despacho, el retracto y el

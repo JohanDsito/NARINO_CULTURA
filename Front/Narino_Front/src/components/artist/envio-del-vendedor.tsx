@@ -101,7 +101,6 @@ function ConfirmarConCodigo({ envio }: { envio: Shipment }) {
     <form
       noValidate
       aria-label={TEXTOS_ENTREGA.confirmarEntrega}
-      className="flex flex-wrap items-end gap-2"
       onSubmit={(e) => {
         e.preventDefault()
         if (!codigo.trim()) {
@@ -112,19 +111,22 @@ function ConfirmarConCodigo({ envio }: { envio: Shipment }) {
         confirmar.mutate()
       }}
     >
+      {/* La etiqueta arriba; el código y el botón juntos debajo */}
       <FormField id={id} label={`${TEXTOS_ENTREGA.codigoDeEntrega} que te muestra el comprador`} error={error}>
-        <Input
-          id={id}
-          value={codigo}
-          maxLength={6}
-          autoComplete="off"
-          className="w-40 font-mono uppercase tracking-widest"
-          onChange={(e) => setCodigo(e.target.value.toUpperCase())}
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <Input
+            id={id}
+            value={codigo}
+            maxLength={6}
+            autoComplete="off"
+            className="w-40 font-mono uppercase tracking-widest"
+            onChange={(e) => setCodigo(e.target.value.toUpperCase())}
+          />
+          <Button type="submit" size="sm" disabled={confirmar.isPending}>
+            {confirmar.isPending ? 'Confirmando…' : TEXTOS_ENTREGA.confirmarEntrega}
+          </Button>
+        </div>
       </FormField>
-      <Button type="submit" size="sm" disabled={confirmar.isPending}>
-        {confirmar.isPending ? 'Confirmando…' : TEXTOS_ENTREGA.confirmarEntrega}
-      </Button>
     </form>
   )
 }

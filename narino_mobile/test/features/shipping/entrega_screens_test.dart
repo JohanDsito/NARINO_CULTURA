@@ -58,7 +58,7 @@ void main() {
       expect(find.text('Calle 18 # 25-30, Centro · Pasto, Nariño'), findsOneWidget);
       expect(find.text('Ana'), findsOneWidget);
       expect(find.text('Volcán · despacha en hasta 3 días hábiles'), findsOneWidget);
-      expect(find.text('\$12.000 · Su municipio'), findsOneWidget);
+      expect(find.text('\$12.000 · Mismo municipio del artista'), findsOneWidget);
       expect(find.text('Gratis'), findsOneWidget);
       expect(find.text('Elige cómo recibir las obras de cada artista.'), findsOneWidget);
       expect(find.text('Continuar al pago'), findsOneWidget);

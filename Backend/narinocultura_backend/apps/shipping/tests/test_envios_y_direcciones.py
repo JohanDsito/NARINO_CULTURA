@@ -29,6 +29,16 @@ class DiasHabilesYZonaTests(SimpleTestCase):
         self.assertEqual(shipping_service.zona(PASTO, IPIALES), Zone.DEPARTAMENTO)
         self.assertEqual(shipping_service.zona(PASTO, CALI), Zone.NACIONAL)
 
+    def test_las_zonas_son_las_del_glosario(self):
+        from pathlib import Path
+
+        from django.conf import settings
+
+        doc = (Path(settings.BASE_DIR).parent.parent / "docs" / "GLOSARIO.md").read_text(encoding="utf-8")
+        for valor, etiqueta in Zone.choices:
+            self.assertIn(f"- `{valor}`: «{etiqueta}»", doc)
+        self.assertEqual(Zone.LOCAL.label, "Mismo municipio del artista")
+
 
 class MisEnviosTests(APITestCase):
     def setUp(self):

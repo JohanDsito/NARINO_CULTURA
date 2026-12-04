@@ -14,7 +14,7 @@ from utils.models import TimeStampedUUIDModel
 class Zone(models.TextChoices):
     """A dónde va un envío, comparando el municipio de la dirección con el de origen del artista."""
 
-    LOCAL = "LOCAL", "Su municipio"
+    LOCAL = "LOCAL", "Mismo municipio del artista"
     DEPARTAMENTO = "DEPARTAMENTO", "Resto del departamento"
     NACIONAL = "NACIONAL", "Resto de Colombia"
 
