@@ -60,7 +60,7 @@ export default function ArtistPayoutsPage() {
             <section className="grid gap-4 sm:grid-cols-3" aria-label="Totales">
               <Card>
                 <CardContent className="p-5">
-                  <p className="text-xs font-medium uppercase tracking-wide text-text-secondary">Retenido hasta la entrega</p>
+                  <p className="text-xs font-medium uppercase tracking-wide text-text-secondary">Retenido</p>
                   <p className="text-2xl font-semibold text-text-primary">{formatCurrency(Number(data.held_total))}</p>
                 </CardContent>
               </Card>

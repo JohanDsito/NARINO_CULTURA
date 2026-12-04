@@ -160,7 +160,7 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
   - **Medidas para el envío** al publicar o editar una obra: alto, ancho, fondo, peso y si es frágil.
   - **«Completa tus datos para vender»** al publicar una obra o abrir una subasta sin datos de pago o envíos, con el
     enlace a lo que falta. Dos toques seguidos publican la obra o abren la subasta una sola vez.
-  - **«Mis pagos»** muestra lo retenido hasta la entrega, lo que se suma del envío y por qué se retiene. Los avisos de
+  - **«Mis pagos»** muestra lo retenido, lo que se suma del envío y por qué se retiene. Los avisos de
     la entrega llevan a la venta, a la orden o a «Mis pagos».
 - **El glosario de la app** trae la tabla «Envío» y los estados «Retenida» y «Por pagar» de la liquidación, para
   que coincida con `docs/GLOSARIO.md`.

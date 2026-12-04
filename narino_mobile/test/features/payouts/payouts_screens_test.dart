@@ -110,7 +110,8 @@ void main() {
         ],
       });
       await abrir(tester, MyPayoutsScreen(key: UniqueKey()));
-      expect(find.text('Retenido hasta la entrega'), findsOneWidget);
+      expect(find.text('Retenido'), findsOneWidget);
+      expect(find.textContaining('hasta la entrega'), findsNothing);
       expect(find.text('\$147.000'), findsNWidgets(2));
       expect(find.textContaining('incluye \$12.000 del envío'), findsOneWidget);
       expect(find.text('Se libera cuando se confirme la entrega.'), findsOneWidget);

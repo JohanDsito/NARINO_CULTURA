@@ -89,7 +89,7 @@ class TransactionReceiptAPIView(APIView):
 
 
 def _payout_totals(queryset) -> dict:
-    """Lo retenido hasta la entrega, lo que falta por pagar y lo ya pagado (neto, sin las anuladas), como texto con
+    """Lo retenido (hasta la entrega y el plazo de reclamo), lo que falta por pagar y lo ya pagado (neto, sin las anuladas), como texto con
     dos decimales."""
     totals = queryset.aggregate(
         held=Sum("net_amount", filter=Q(status=Payout.Status.RETENIDA)),

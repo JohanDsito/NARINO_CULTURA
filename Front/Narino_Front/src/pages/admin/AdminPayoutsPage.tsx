@@ -146,7 +146,7 @@ export default function AdminPayoutsPage() {
         ) : (
           <>
             <p className="text-sm text-text-secondary">
-              Retenido hasta la entrega:{' '}
+              Retenido:{' '}
               <strong className="text-text-primary">{formatCurrency(Number(data.held_total))}</strong> · Por pagar:{' '}
               <strong className="text-text-primary">{formatCurrency(Number(data.pending_total))}</strong> · Pagado:{' '}
               <strong className="text-text-primary">{formatCurrency(Number(data.paid_total))}</strong>

@@ -104,7 +104,8 @@ describe('ArtistPayoutsPage («Mis pagos»)', () => {
     expect(screen.getByText(/· incluye \$\s?15\.000 del envío$/)).toBeInTheDocument()
     expect(screen.getByText('Retenida')).toBeInTheDocument()
     const totales = screen.getByRole('region', { name: 'Totales' })
-    expect(within(totales).getByText('Retenido hasta la entrega')).toBeInTheDocument()
+    expect(within(totales).getByText('Retenido')).toBeInTheDocument()
+    expect(within(totales).queryByText(/hasta la entrega/)).not.toBeInTheDocument()
     expect(within(totales).getByText(/165\.000/)).toBeInTheDocument()
   })
 
