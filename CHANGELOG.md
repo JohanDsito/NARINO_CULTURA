@@ -5,6 +5,36 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+### Nuevo
+- **La compra trae su entrega (V-0037, RF45), en el backend.** Antes la plataforma cobraba sin pedir dirección ni forma
+  de entrega.
+  - **«Envíos» del artista** (`GET/PUT /artists/me/shipping/`):
+    - el municipio de origen;
+    - la tarifa en COP para su municipio, el resto del departamento y el resto de Colombia. Vacía, no envía a esa zona;
+      0, envío gratis;
+    - si deja recoger en persona, con el punto y el horario;
+    - el plazo de despacho, de 1 a 10 días hábiles.
+  - **«Mis direcciones»** del comprador (`/shipping/addresses/`): quién recibe y su teléfono, el municipio, la
+    dirección, el barrio y las indicaciones. Siempre hay una predeterminada.
+  - **Departamentos y municipios del DANE** (`GET /shipping/divipola/`, pública), con su fuente y licencia en
+    [docs/DIVIPOLA.md](docs/DIVIPOLA.md) y el comando `actualizar_divipola`.
+  - **Cotización del carrito por artista** (`POST /marketplace/quote/`): qué formas de entrega ofrece cada uno para la
+    dirección elegida, cuánto cuestan y, si una no está, por qué. El servidor calcula la zona y el costo.
+  - **El checkout pide la entrega de cada artista y el total que vio el comprador.** El total ya incluye el envío y es
+    el que va a Wompi. Si cambió desde la cotización, responde 409 con el total nuevo.
+  - **Un envío por orden y artista**, con una copia de la dirección o del punto de entrega que no cambia después. Al
+    pagarse la orden corre el plazo de despacho (días hábiles, sin festivos de Colombia) y se genera el código de 6
+    caracteres para recoger en persona. El comprador lo ve en su orden y el artista ve en «Mis ventas» a quién y a
+    dónde enviar, sin ese código.
+  - **La subasta ganada elige su entrega antes de pagar** (`POST /marketplace/orders/{id}/quote/` y
+    `PUT /marketplace/orders/{id}/delivery/`): la puja ganadora más el envío, dentro del mismo plazo de 48 horas.
+  - **La obra guarda alto, ancho, profundidad, peso y si es frágil.** Son opcionales y `dimensions` se arma con ellos.
+
+### Cambia
+- **No se paga una orden sin su entrega:** «Elige cómo recibir tu obra antes de pagar.»
+- **Una app 1.14.x no puede hacer el checkout:** recibe «Elige cómo recibir tus obras antes de pagar. Si usas la app,
+  actualízala.»
+
 ## [1.14.1] — 2026-12-04
 
 La prueba piloto ya no depende de que alguien le dicte datos al participante: cada tarea trae los suyos en la franja,
