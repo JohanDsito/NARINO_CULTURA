@@ -7,6 +7,7 @@ from rest_framework.test import APIRequestFactory, APITestCase
 from apps.artworks.models import Artwork
 from apps.auctions.models import Auction, Bid
 from apps.auctions.permissions import IsAuctionSellerOrAdmin
+from tests.envios import listo_para_vender
 from tests.factories import AdminUserFactory, ArtistProfileFactory, ArtistUserFactory, ArtworkFactory, UserFactory
 
 URL = "/api/v1/auctions/"
@@ -15,7 +16,7 @@ URL = "/api/v1/auctions/"
 class AuctionApiTestCase(APITestCase):
     def setUp(self):
         self.seller = ArtistUserFactory()
-        self.profile = ArtistProfileFactory(user=self.seller)
+        self.profile = listo_para_vender(ArtistProfileFactory(user=self.seller))
         self.admin = AdminUserFactory()
         self.buyer = UserFactory()
 

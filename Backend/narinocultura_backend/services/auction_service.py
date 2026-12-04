@@ -15,7 +15,7 @@ from apps.artworks.models import Artwork
 from apps.auctions.models import Auction, Bid
 from apps.marketplace.models import Order, OrderItem
 from apps.users.models import UNPAID_AUCTION_WINS_LIMIT, User
-from services import pilot_purchase
+from services import datos_para_vender, pilot_purchase
 from services.notification_service import NotificationService
 from utils.media import public_name
 
@@ -50,6 +50,8 @@ class AuctionService:
             raise ValueError("La obra debe estar DISPONIBLE para iniciar una subasta.")
         if ends_at <= starts_at:
             raise ValueError("La fecha fin debe ser mayor que la fecha inicio.")
+        # V-0037: quien gana paga con el envío, y al artista hay que transferirle
+        datos_para_vender.exigir(artwork.artist)
 
         auction = Auction.objects.create(
             artwork=artwork,

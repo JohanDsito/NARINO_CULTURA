@@ -1,0 +1,179 @@
+"""V-0037 (parte E): para vender hay que tener datos de pago y envíos. Sin ellos no se crea una obra, no se abre una
+subasta y el administrador no la publica; la respuesta dice qué falta. Los artistas que ya vendían sin ellos reciben
+un aviso y el administrador los ve listados."""
+import importlib
+from datetime import timedelta
+from decimal import Decimal
+
+from django.apps import apps as django_apps
+from django.test import TestCase
+from django.utils import timezone
+from rest_framework.test import APITestCase
+
+from apps.artists.models import PayoutAccount
+from apps.artworks.models import Artwork
+from apps.notifications.models import Notification
+from apps.shipping.models import ShippingSettings
+from services.notification_inbox import TIPOS_SIN_BUILDER
+from tests.envios import envios, listo_para_vender
+from tests.factories import AdminUserFactory, ArtistProfileFactory, ArtworkFactory, UserFactory
+
+migracion = importlib.import_module("apps.shipping.migrations.0003_aviso_de_datos_para_vender")
+
+OBRAS = "/api/v1/artworks/"
+SUBASTAS = "/api/v1/auctions/"
+FALTAN = "/api/v1/admin/sellers/missing-data/"
+AMBOS = "Para vender, primero completa tus datos de pago y tus envíos en tu perfil."
+PAGO = "Para vender, primero completa tus datos de pago en tu perfil: así sabemos a dónde transferirte."
+ENVIOS = "Para vender, primero configura tus envíos en tu perfil: cómo entregas tus obras y cuánto cobras."
+
+
+def solo_datos_de_pago(perfil):
+    listo_para_vender(perfil)
+    ShippingSettings.objects.filter(artist=perfil).delete()
+
+
+class CrearObraYSubastaTests(APITestCase):
+    def setUp(self):
+        self.perfil = ArtistProfileFactory()
+        self.client.force_authenticate(self.perfil.user)
+
+    def _obra(self):
+        return self.client.post(OBRAS, {"title": "Volcán Galeras", "price": "100000"}, format="json")
+
+    def test_la_obra_dice_que_falta_y_se_crea_al_completarlo(self):
+        r = self._obra()
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual((r.data["detail"], r.data["missing"]), (AMBOS, ["payout_account", "shipping"]))
+        envios(self.perfil)
+        r = self._obra()
+        self.assertEqual((r.data["detail"], r.data["missing"]), (PAGO, ["payout_account"]))
+        solo_datos_de_pago(self.perfil)
+        r = self._obra()
+        self.assertEqual((r.data["detail"], r.data["missing"]), (ENVIOS, ["shipping"]))
+        self.assertFalse(Artwork.objects.exists())
+        envios(self.perfil)
+        self.assertEqual(self._obra().status_code, 201)
+
+    def test_la_subasta_tambien(self):
+        obra = ArtworkFactory(artist=self.perfil, status=Artwork.Status.DISPONIBLE)
+        ahora = timezone.now()
+        datos = {"artwork": str(obra.id), "base_price": "50000", "starts_at": (ahora + timedelta(hours=1)).isoformat(),
+                 "ends_at": (ahora + timedelta(days=2)).isoformat()}
+        r = self.client.post(SUBASTAS, datos, format="json")
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual((r.data["detail"], r.data["missing"]), (AMBOS, ["payout_account", "shipping"]))
+        listo_para_vender(self.perfil)
+        self.assertEqual(self.client.post(SUBASTAS, datos, format="json").status_code, 201, r.data)
+
+
+class PublicarObraTests(APITestCase):
+    def setUp(self):
+        self.obra = ArtworkFactory(status=Artwork.Status.INACTIVA, artist=ArtistProfileFactory(artistic_name="Ana Pérez"))
+        self.client.force_authenticate(AdminUserFactory())
+        self.url = f"/api/v1/admin/artworks/{self.obra.id}/moderate/"
+
+    def test_el_admin_no_la_publica_y_sabe_por_que(self):
+        PayoutAccount.objects.all().delete()
+        envios(self.obra.artist)
+        r = self.client.patch(self.url, {"status": "DISPONIBLE"}, format="json")
+        self.assertEqual(r.status_code, 409)
+        self.assertEqual(
+            r.data["detail"],
+            "Ana Pérez aún no completa sus datos de pago: su obra no se puede publicar a la venta. Ya le avisamos qué le "
+            "falta.",
+        )
+        self.assertEqual(r.data["missing"], ["payout_account"])
+        self.obra.refresh_from_db()
+        self.assertEqual(self.obra.status, Artwork.Status.INACTIVA)
+        self.assertFalse(Notification.objects.filter(notification_type="ARTWORK_APPROVED").exists())
+        # Rechazarla sí se puede: no la pone a la venta
+        r = self.client.patch(self.url, {"status": "INACTIVA", "reason": "Foto borrosa"}, format="json")
+        self.assertEqual(r.status_code, 200)
+        listo_para_vender(self.obra.artist)
+        self.assertEqual(self.client.patch(self.url, {"status": "DISPONIBLE"}, format="json").status_code, 200)
+
+    def test_el_mensaje_al_admin_dice_cada_cosa_que_falta(self):
+        casos = [((), "sus datos de pago y sus envíos"), (("pago",), "sus envíos")]
+        for tiene, falta in casos:
+            with self.subTest(falta=falta):
+                PayoutAccount.objects.all().delete()
+                ShippingSettings.objects.all().delete()
+                if tiene:
+                    solo_datos_de_pago(self.obra.artist)
+                r = self.client.patch(self.url, {"status": "DISPONIBLE"}, format="json")
+                self.assertTrue(r.data["detail"].startswith(f"Ana Pérez aún no completa {falta}:"))
+
+
+class ListaParaElAdminTests(APITestCase):
+    def setUp(self):
+        self.client.force_authenticate(AdminUserFactory())
+
+    def test_los_que_venden_sin_datos(self):
+        ana = ArtistProfileFactory(artistic_name="Ana Pérez")
+        ArtworkFactory(artist=ana, status=Artwork.Status.DISPONIBLE)
+        ArtworkFactory(artist=ana, status=Artwork.Status.EN_SUBASTA)
+        ArtworkFactory(artist=ana, status=Artwork.Status.INACTIVA)
+        luis = ArtistProfileFactory(artistic_name="Luis Botina")
+        ArtworkFactory(artist=luis, status=Artwork.Status.DISPONIBLE)
+        solo_datos_de_pago(luis)
+        # Completo, sin obras a la venta o solo con obras de prueba del piloto: no aparecen
+        listo = listo_para_vender(ArtistProfileFactory())
+        ArtworkFactory(artist=listo, status=Artwork.Status.DISPONIBLE)
+        ArtworkFactory(artist=ArtistProfileFactory(), status=Artwork.Status.VENDIDA)
+        ArtworkFactory(artist=ArtistProfileFactory(), status=Artwork.Status.DISPONIBLE, is_pilot_test=True)
+        r = self.client.get(FALTAN)
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(
+            r.data,
+            [
+                {"artist_id": str(ana.id), "slug": ana.slug, "artistic_name": "Ana Pérez", "email": ana.user.email,
+                 "for_sale_count": 2, "missing": ["payout_account", "shipping"]},
+                {"artist_id": str(luis.id), "slug": luis.slug, "artistic_name": "Luis Botina", "email": luis.user.email,
+                 "for_sale_count": 1, "missing": ["shipping"]},
+            ],
+        )
+
+    def test_solo_el_administrador(self):
+        self.client.force_authenticate(UserFactory())
+        self.assertEqual(self.client.get(FALTAN).status_code, 403)
+
+
+class AvisoAlActualizarTests(TestCase):
+    def _aviso(self, perfil):
+        return Notification.objects.filter(recipient=perfil.user, notification_type="DATOS_PARA_VENDER").first()
+
+    def test_avisa_una_vez_a_quien_vende_sin_datos_con_lo_que_le_falta(self):
+        sin_nada = ArtistProfileFactory()
+        ArtworkFactory(artist=sin_nada, status=Artwork.Status.DISPONIBLE, price=Decimal("1000"))
+        ArtworkFactory(artist=sin_nada, status=Artwork.Status.EN_SUBASTA)
+        con_pago = ArtistProfileFactory()
+        ArtworkFactory(artist=con_pago, status=Artwork.Status.EN_SUBASTA)
+        solo_datos_de_pago(con_pago)
+        con_envios = ArtistProfileFactory()
+        ArtworkFactory(artist=con_envios, status=Artwork.Status.DISPONIBLE)
+        envios(con_envios)
+        completo = listo_para_vender(ArtistProfileFactory())
+        ArtworkFactory(artist=completo, status=Artwork.Status.DISPONIBLE)
+        sin_venta = ArtistProfileFactory()
+        ArtworkFactory(artist=sin_venta, status=Artwork.Status.INACTIVA)
+        piloto = ArtistProfileFactory()
+        ArtworkFactory(artist=piloto, status=Artwork.Status.DISPONIBLE, is_pilot_test=True)
+
+        migracion.avisar(django_apps, None)
+
+        aviso = self._aviso(sin_nada)
+        self.assertEqual(aviso.title, "Completa tus datos para vender")
+        self.assertEqual(
+            aviso.body,
+            "Desde ahora, para vender hay que tener datos de pago y envíos. Completa tus datos de pago y tus envíos en "
+            "tu perfil: mientras tanto, nadie puede pagar tus obras.",
+        )
+        self.assertEqual(aviso.data, {"url": "/dashboard/profile"})
+        self.assertIn("Completa tus envíos en tu perfil", self._aviso(con_pago).body)
+        self.assertIn("Completa tus datos de pago en tu perfil", self._aviso(con_envios).body)
+        for perfil in (completo, sin_venta, piloto):
+            self.assertIsNone(self._aviso(perfil))
+        self.assertEqual(Notification.objects.filter(notification_type="DATOS_PARA_VENDER").count(), 3)
+        # La web y la app lo muestran sin un constructor: lo crea la migración
+        self.assertIn("DATOS_PARA_VENDER", TIPOS_SIN_BUILDER)

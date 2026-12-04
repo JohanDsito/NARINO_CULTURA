@@ -11,13 +11,14 @@ from apps.auctions.models import Auction, Bid
 from apps.marketplace.models import Order, OrderItem
 from apps.notifications.models import NotificationLog
 from services.auction_service import AuctionService
+from tests.envios import listo_para_vender
 from tests.factories import AdminUserFactory, ArtistProfileFactory, ArtistUserFactory, ArtworkFactory, UserFactory
 
 
 class AuctionRulesTestCase(TestCase):
     def setUp(self):
         self.seller = ArtistUserFactory()
-        self.profile = ArtistProfileFactory(user=self.seller)
+        self.profile = listo_para_vender(ArtistProfileFactory(user=self.seller))
         self.admin = AdminUserFactory()
         self.buyer = UserFactory()
 
