@@ -16,6 +16,9 @@ class PilotTaskDataView extends ConsumerWidget {
 
   final PilotTaskData datos;
 
+  /// Los enlaces van al ras del texto del recuadro, sin la sangría del botón; el alto táctil sigue siendo el mínimo
+  static final _alineado = TextButton.styleFrom(padding: EdgeInsets.zero, alignment: Alignment.centerLeft);
+
   List<Widget> _pares(List<PilotTaskItem> items, TextTheme texto, NcColors nc) => [
         for (final dato in items)
           Text.rich(
@@ -58,6 +61,7 @@ class PilotTaskDataView extends ConsumerWidget {
             ..._pares(datos.datos, texto, nc),
             if (pagina != null && pagina.esInterna)
               TextButton(
+                style: _alineado,
                 onPressed: () => ref.read(pilotNavegarProvider)(pagina.ruta),
                 child: Text(pagina.etiqueta),
               ),
@@ -82,10 +86,10 @@ class PilotTaskDataView extends ConsumerWidget {
             for (final nota in datos.notas) Text(nota, style: texto.bodyMedium),
             if (enlaces.isNotEmpty)
               Wrap(
-                spacing: 4,
+                spacing: 16,
                 children: [
                   for (final enlace in enlaces)
-                    TextButton(onPressed: () => _abrir(context, enlace), child: Text(enlace.etiqueta)),
+                    TextButton(style: _alineado, onPressed: () => _abrir(context, enlace), child: Text(enlace.etiqueta)),
                 ],
               ),
           ],
