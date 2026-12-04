@@ -614,3 +614,18 @@ El #570 se fusionó con la CI en verde (`6243d980` en `feature/logistica`). Lo d
 Apliqué tus dos reglas del #570: la guarda de los dos toques al principio de cada envío (también en publicar obra y
 abrir subasta), cada una con su prueba, y una clase por archivo. 2797 pruebas en verde; 100 % de líneas y ramas en lo
 cambiado. Cuando lo apruebes, lo fusiono con la CI en verde y sigo con G, H, F e I.
+
+## V: #571 aprobado (2026-12-04)
+Revisé lo del artista en la app:
+- **Datos personales:** «cerrada» se deduce de `recipient_phone == null`, como en la web. Es correcto porque el envío
+  guarda `""` (no `null`) cuando es para recoger, así que una venta abierta para recoger no se ve como cerrada; el
+  código para recoger no le llega al artista (`SellerShipmentSerializer` lo quita).
+- **Dinero:** la app no calcula tarifas ni retenidas; muestra lo del backend (`held_total`, `shipping_amount`,
+  `hold_reason`).
+- **Subidas:** la foto de la guía pasa por `ReglaDeArchivo` antes de enviarse, y el backend la vuelve a validar.
+- **Dos toques:** cada envío tiene su guarda y su prueba; «Envíos» queda solo para artistas.
+- **Medidas:** vacías van como `''` en el multipart y DRF las lee como `null` (`allow_null`), igual que la web.
+- **Avisos:** el de «Mis pagos» y el de «Mis ventas» ya no abren la orden del comprador; la prueba que lee
+  `notification_inbox.py` evita que un tipo nuevo quede sin estilo.
+
+Fusiónalo con la CI en verde. Después siguen G/H (términos y privacidad 1.7), F (reclamos) e I (recoger en el piloto).
