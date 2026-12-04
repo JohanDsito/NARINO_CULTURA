@@ -5,20 +5,15 @@ import { PageShell } from '@/components/layout/page-shell'
 import { conCorreo } from '@/components/legal/con-correo'
 import { PRIVACY_EMAIL } from '@/pages/privacy/privacy-policy-content'
 
-import { COMISION, TERMS } from './terms-content'
+import { conComision, TERMS } from './terms-content'
 
 export const SIN_COMISION = 'No pudimos consultar la comisión de hoy. Recarga la página para verla.'
 
-/** "2.5" → "2,5": el porcentaje como se escribe en español. */
-function porcentaje(valor: string) {
-  return valor.replace('.', ',')
-}
-
 export default function TermsPage() {
   const legal = useQuery({ queryKey: ['legal'], queryFn: getLegalInfo, staleTime: 5 * 60 * 1000 })
-  const comision = legal.data ? porcentaje(legal.data.commission_percent) : '…'
+  const comision = legal.data?.commission_percent ?? null
 
-  const texto = (t: string) => conCorreo(t.replaceAll(COMISION, comision), PRIVACY_EMAIL)
+  const texto = (t: string) => conCorreo(conComision(t, comision), PRIVACY_EMAIL)
 
   return (
     <PageShell

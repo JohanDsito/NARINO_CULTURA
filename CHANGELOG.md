@@ -147,7 +147,8 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
   `seed_demo` deja a la artista lista para vender y al comprador con una dirección en Pasto.
 - **Términos y condiciones 1.0 y Política de privacidad 1.7 (V-0037),** en la web (`/terminos`) y en la app, con el
   mismo texto; se leen con o sin sesión. La comisión que dicen es la que usa el cobro a los artistas
-  (`GET /legal/`, pública).
+  (`GET /legal/`, pública). Con una comisión de 0 dicen «Hoy no cobramos comisión: el artista recibe el precio
+  completo de la obra y lo que cobra de envío…», en vez de un 0 % que se descuenta.
   - **El registro pide dos casillas aparte:** la autorización de datos y los Términos. La cuenta guarda la versión de
     cada uno y la fecha; la orden, la versión de los Términos con la que se pagó.
   - **Con una versión anterior, la cuenta navega pero no compra, puja, publica obras, abre subastas ni da un paso del

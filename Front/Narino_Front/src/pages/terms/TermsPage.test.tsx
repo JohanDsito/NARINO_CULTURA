@@ -11,7 +11,7 @@ const getLegalInfo = vi.hoisted(() => vi.fn())
 vi.mock('@/api/legal.api', () => ({ getLegalInfo }))
 
 import TermsPage, { SIN_COMISION } from './TermsPage'
-import { TERMS } from './terms-content'
+import { conComision, TERMS } from './terms-content'
 
 const info = (commission_percent: string) => ({ terms_version: '1.0', privacy_policy_version: '1.7', commission_percent })
 
@@ -41,6 +41,23 @@ describe('Términos y condiciones (V-0037, G)', () => {
     expect(within(siVendes).getByText(/^Hoy la comisión es de 2,5 %/)).toBeInTheDocument()
     expect(screen.queryByText(/\{comision\}/)).not.toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('con una comisión de 0 no habla de descontarla, en el §2 ni en el §11', async () => {
+    getLegalInfo.mockResolvedValueOnce(info('0'))
+    renderWithProviders(<TermsPage />)
+    const quienVende = screen.getByRole('region', { name: '2. Quién vende y qué hace la plataforma' })
+    expect(await within(quienVende).findByText(TERMS.commission_zero)).toBeInTheDocument()
+    const siVendes = screen.getByRole('region', { name: '11. Si vendes' })
+    expect(within(siVendes).getByText(TERMS.commission_zero)).toBeInTheDocument()
+    expect(TERMS.commission_zero).toMatch(/^Hoy no cobramos comisión: el artista recibe el precio completo de la obra/)
+    expect(screen.queryByText(/0 %/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Se descuenta/)).not.toBeInTheDocument()
+  })
+
+  it('una comisión que no es un número no se toma por 0', () => {
+    expect(conComision('Hoy la comisión es de {comision} %.', 'x')).toBe('Hoy la comisión es de x %.')
+    expect(conComision('Sin cifra.', '0')).toBe('Sin cifra.')
   })
 
   it('mientras la consulta, no inventa un número; si falla, lo dice', async () => {

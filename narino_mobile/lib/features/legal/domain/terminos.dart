@@ -8,6 +8,18 @@ const kTerminosVersion = '1.0';
 const kTerminosFecha = '4 de diciembre de 2026';
 const kComision = '{comision}';
 
+/// Con una comisión de 0, el texto que la nombra se cambia entero por este: descontar un 0 % no se entiende.
+const kComisionCero =
+    'Hoy no cobramos comisión: el artista recibe el precio completo de la obra y lo que cobra de envío. Si eso cambia, avisamos a los artistas antes y aplica solo a las ventas posteriores.';
+
+/// El texto con la comisión de hoy (`"2.5"`): con 0, [kComisionCero]; sin la comisión todavía (`null`), «…», sin
+/// inventar una cifra.
+String conComision(String texto, String? comision) {
+  if (!texto.contains(kComision)) return texto;
+  if (comision != null && double.tryParse(comision) == 0) return kComisionCero;
+  return texto.replaceAll(kComision, comision?.replaceAll('.', ',') ?? '…');
+}
+
 const kTerminosIntro =
     'Estos términos explican cómo funciona comprar y vender en Nariño Cultura. Al crear tu cuenta aceptas la versión vigente y, si los cambiamos, te pedimos aceptar la nueva antes de comprar o vender. Guardamos cuál aceptaste y cuándo.';
 

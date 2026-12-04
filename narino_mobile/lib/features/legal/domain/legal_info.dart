@@ -12,7 +12,4 @@ class LegalInfo {
   final String terminos;
   final String privacidad;
   final String comision;
-
-  /// El porcentaje como se escribe en español: con coma decimal.
-  String get comisionConComa => comision.replaceAll('.', ',');
 }

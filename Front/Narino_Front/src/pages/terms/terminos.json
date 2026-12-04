@@ -2,6 +2,7 @@
   "version": "1.0",
   "date": "4 de diciembre de 2026",
   "intro": "Estos términos explican cómo funciona comprar y vender en Nariño Cultura. Al crear tu cuenta aceptas la versión vigente y, si los cambiamos, te pedimos aceptar la nueva antes de comprar o vender. Guardamos cuál aceptaste y cuándo.",
+  "commission_zero": "Hoy no cobramos comisión: el artista recibe el precio completo de la obra y lo que cobra de envío. Si eso cambia, avisamos a los artistas antes y aplica solo a las ventas posteriores.",
   "sections": [
     {
       "id": "que-es",
