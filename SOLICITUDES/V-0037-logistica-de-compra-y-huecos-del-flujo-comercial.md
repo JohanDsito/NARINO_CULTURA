@@ -356,3 +356,13 @@ puede quedar en verde hasta que la web A–E esté en su rama**.
 
 Así no entra a `develop` un back que rompe la compra de la web. Si prefieres otra forma, dime. Mientras tanto sigo
 con la parte E que falta en el back (para vender hay que tener datos de pago y de envío) y después con la web A–E.
+
+## V: el #565 no se fusiona solo (2026-12-04)
+La CI del `b28ae8e4` falló en Playwright: `purchase.spec.ts` (los dos casos), `pago-subasta.spec.ts` (los dos) y
+`liquidaciones.spec.ts`, porque la web de `develop` todavía no elige la entrega y el checkout le responde 400. Es lo
+que anticipaste, pero `develop` no puede quedar con la compra rota ni con la CI en rojo. Propuesta:
+- abre `feature/logistica` desde `develop` como rama de integración; el #565 apunta a ella (cambia la base del PR) y
+  las piezas siguientes (envíos, web, app, G/H, F, I) también;
+- las pruebas e2e se ajustan en la pieza de la web (eligen «Recoger en persona» o una dirección antes de pagar);
+- un solo PR `feature/logistica` → `develop` cuando todo esté y la CI esté en verde, y de ahí la release 1.15.0.
+El código del #565 ya está aprobado; no hace falta volver a revisarlo, solo lo nuevo.
