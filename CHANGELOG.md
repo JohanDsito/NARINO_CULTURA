@@ -92,8 +92,9 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 - **Los pull requests a `feature/logistica` corren la CI** (backend, web, e2e y app), como los de `develop`.
 
 ### Correcciones
-- **La oferta al segundo postor de una subasta (#508) conserva la entrega elegida** y cobra su puja más ese envío.
-  Antes la orden nueva copiaba el total con el envío como precio de la obra y quedaba sin entrega.
+- **Si al ganador de una subasta le rechazan el pago, la orden con la que reintenta conserva la entrega que eligió** y
+  cobra la puja más ese envío (#511). Antes copiaba el total con el envío como precio de la obra y quedaba sin
+  entrega.
 
 ## [1.14.1] — 2026-12-04
 
