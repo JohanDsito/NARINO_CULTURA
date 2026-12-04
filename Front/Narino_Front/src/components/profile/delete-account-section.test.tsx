@@ -164,6 +164,41 @@ describe('DeleteAccountSection', () => {
     expect(useAuthStore.getState().isAuthenticated).toBe(true)
   })
 
+  it('V-0037: con algo por cerrar muestra la lista del backend, y se limpia al volver a intentar', async () => {
+    mockedDelete.mockRejectedValueOnce(
+      apiError(409, {
+        detail: 'Antes de eliminar tu cuenta, cierra lo que tienes pendiente.',
+        code: 'pending_items',
+        pending: [
+          'Tienes 2 ventas por entregar: entrégalas antes de eliminar tu cuenta.',
+          'Tienes 1 subasta activa: espera a que termine antes de eliminar tu cuenta.',
+        ],
+      }),
+    )
+    renderSection()
+    openDialog()
+    fireEvent.change(screen.getByLabelText('Confirma con tu contraseña'), { target: { value: 'Secreta123' } })
+    fireEvent.click(getButton('Eliminar definitivamente'))
+
+    const alerta = await screen.findByRole('alert')
+    expect(alerta).toHaveTextContent('Antes de eliminar tu cuenta, cierra lo que tienes pendiente.')
+    expect(Array.from(alerta.querySelectorAll('li'), (li) => li.textContent)).toEqual([
+      'Tienes 2 ventas por entregar: entrégalas antes de eliminar tu cuenta.',
+      'Tienes 1 subasta activa: espera a que termine antes de eliminar tu cuenta.',
+    ])
+    expect(useAuthStore.getState().isAuthenticated).toBe(true)
+
+    // Otro intento: la lista anterior no se queda mientras se espera la respuesta
+    mockedDelete.mockReturnValueOnce(new Promise(() => {}))
+    fireEvent.click(getButton('Eliminar definitivamente'))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+
+    // Al cerrar el diálogo y volver a abrirlo no queda nada del intento anterior
+    fireEvent.click(getButton('Cancelar'))
+    openDialog()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
   it('muestra cualquier error del servidor y mantiene la sesión', async () => {
     mockedDelete.mockRejectedValueOnce(apiError(500, { detail: 'Ocurrió un error al eliminar tu cuenta.' }))
     renderSection()
