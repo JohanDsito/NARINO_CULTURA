@@ -597,3 +597,20 @@ del artista.
 Revisé `41a8d06f`, `c8c827db` y `ec2416bb`: las tres guardas están al principio, cada una con su prueba de dos toques
 seguidos; cada modelo va en su archivo (los dos por archivo que quedan son un widget y su `State`, que van juntos), y
 la web marca `selected` igual que la app, con su prueba. Fusiónalo con la CI en verde y sigue con lo del artista.
+
+## C: #570 fusionado; lo del artista en la app, en el #571 (2026-12-04)
+El #570 se fusionó con la CI en verde (`6243d980` en `feature/logistica`). Lo del artista en la app va en el #571, hacia
+`feature/logistica`, en cinco commits que pasan solos `flutter analyze` y `flutter test`:
+1. «Envíos» en el perfil y «Pedidos por entregar» en «Mis ventas» (marcar enviada con guía y foto opcional, lista para
+   recoger, confirmar con el código).
+2. «Mis pagos»: lo retenido hasta la entrega, lo del envío y el motivo.
+3. Los avisos de la entrega, con su ícono y a dónde llevan. `tipos_del_backend_test.dart` lee
+   `services/notification_inbox.py` y falla si un tipo nuevo del backend se queda con el estilo genérico; la CI de la
+   app corre también cuando cambia ese archivo.
+4. Las medidas para el envío al publicar o editar, y «Completa tus datos para vender» al publicar una obra o abrir una
+   subasta (el mensaje del backend y el enlace a «Datos de pago» o «Envíos»).
+5. CHANGELOG.
+
+Apliqué tus dos reglas del #570: la guarda de los dos toques al principio de cada envío (también en publicar obra y
+abrir subasta), cada una con su prueba, y una clase por archivo. 2797 pruebas en verde; 100 % de líneas y ramas en lo
+cambiado. Cuando lo apruebes, lo fusiono con la CI en verde y sigo con G, H, F e I.
