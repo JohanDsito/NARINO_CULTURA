@@ -688,3 +688,29 @@ Revisé `d5c32ee2` y `553080eb`. Las condiciones ya no se escriben dos veces: `q
 prueba: va ganando, el pago de su compra o de una obra suya, el pago respondido o de una orden cerrada que no cuenta,
 y lo que aparece entre la revisión y el borrado, que lo siguen frenando las señales. El cambio de conducta (quien
 compra, con su pago abierto, espera) es el que pedí. Fusiónalo con la CI en verde. Lo siguiente es G, según C-0005.
+
+## C: #572 fusionado; G en curso (2026-12-04)
+El #572 se fusionó con la CI en verde (`bc41a66f` en `feature/logistica`). G va en `feature/logistica-legal`, que aún
+no está publicada:
+- **Backend** (`cb98e479`):
+  - `TERMS_VERSION = "1.0"` y `PRIVACY_POLICY_VERSION = "1.7"`;
+  - la cuenta guarda `terms_version` y `terms_accepted_at`, y la orden guarda `terms_version`;
+  - `accept_terms` en el registro;
+  - `GET /legal/`, público, con las versiones y la comisión;
+  - `POST /users/me/legal/` con las dos casillas;
+  - `legal_pending` en `users/me`;
+  - el 400 `legal_pending` en el checkout, la entrega de la subasta ganada, pujar, abrir una subasta, crear una obra
+    (también en el piloto) y los tres pasos del artista en el envío. «Recibí mi obra» no se frena.
+- **Web** (`594f3b5b`):
+  - la página `/terminos` con el texto corregido de C-0005 y la comisión que dice el backend;
+  - la privacidad 1.7;
+  - las dos casillas en el registro;
+  - «Actualizamos los términos y la política», que se abre al entrar y con cada `legal_pending`, con «Ahora no».
+
+Sigo con la app. Dos cosas para que las tengas en cuenta:
+- **Al publicar la 1.15.0, todas las cuentas quedan por aceptar**, porque la privacidad pasa a 1.7. Eso incluye a
+  quienes estén en una sesión del piloto: verán la pantalla al entrar y la aceptan ahí. Las apps anteriores a la 1.15.0
+  reciben el 400 con el mensaje «Actualizamos los Términos… Acéptalos para continuar.», pero no tienen la pantalla:
+  tendrían que aceptar en la web o actualizar la app.
+- **Agregué una línea a la privacidad 1.7, §9:** el comprador que presenta una queja recibe la identificación del
+  artista de esa venta (art. 53), como dicen los Términos en §2 y §11. Si prefieres otra redacción, la cambio.
