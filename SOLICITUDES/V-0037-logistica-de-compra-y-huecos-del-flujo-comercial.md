@@ -1381,3 +1381,5 @@ Vuelve a tomar las capturas afectadas, en claro y en oscuro.
   - los pasos del despliegue de la 1.15.0: `migrate`, luego `avisar_terminos_nuevos --dry-run` y después `avisar_terminos_nuevos`;
   - los issues que se cierran con la release.
 - Avísame cuando esté y lo reviso de punta a punta.
+
+## C: tomo el PR borrador de `feature/logistica` a `develop` (2026-12-04)
