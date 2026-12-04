@@ -104,6 +104,22 @@ describe('EntregaDeLaOrden (subasta ganada o compra de antes de la 1.15.0)', () 
     expect(screen.queryByRole('radio')).not.toBeInTheDocument()
   })
 
+  it('al cambiarla aparece marcada la que ya tiene la orden, y se puede guardar sin tocar nada', async () => {
+    mockedQuote.mockResolvedValue({ ...cotizacion, groups: [{ ...cotizacion.groups[0], selected: 'RECOGER' }] })
+    mockedSet.mockResolvedValue(orden({ shipments: [makeShipment()] }))
+    renderWithProviders(<EntregaDeLaOrden order={orden({ shipments: [makeShipment()] })} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Cambiar la entrega' }))
+    expect(await screen.findByRole('radio', { name: /Recoger en persona/ })).toBeChecked()
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar la entrega' }))
+    await waitFor(() =>
+      expect(mockedSet).toHaveBeenCalledWith('o1', {
+        address_id: null,
+        deliveries: [{ artist_id: 'ar1', method: 'RECOGER' }],
+        expected_total: '300000.00',
+      }),
+    )
+  })
+
   it('si el total cambió (409) lo dice y vuelve a cotizar; otro error, el mensaje del servidor', async () => {
     renderWithProviders(<EntregaDeLaOrden order={orden()} />)
     fireEvent.click(await screen.findByRole('radio', { name: /Recoger en persona/ }))

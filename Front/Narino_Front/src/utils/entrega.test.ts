@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { lugarDe, totalesDeEntrega } from '@/utils/entrega'
+import { elegida, lugarDe, totalesDeEntrega } from '@/utils/entrega'
 import type { QuoteGroup } from '@/types'
 
 describe('utils/entrega', () => {
@@ -11,6 +11,28 @@ describe('utils/entrega', () => {
       'Bogotá, D.C.',
     )
     expect(lugarDe({ municipality: '99999', place: null })).toBe('99999')
+  })
+
+  it('la entrega elegida: la de la persona; si no, la que ya tiene la orden; si no, la única disponible', () => {
+    const grupo = (selected: QuoteGroup['selected'], envio = true): QuoteGroup => ({
+      artist_id: 'ar1',
+      artist_name: 'Ana',
+      items: [],
+      subtotal: '100.00',
+      dispatch_days: 3,
+      options: [
+        { method: 'ENVIO', available: envio, cost: envio ? '10.00' : null, zone: envio ? 'LOCAL' : '', reason: '' },
+        { method: 'RECOGER', available: true, cost: '0.00', zone: '', reason: '' },
+      ],
+      selected,
+      shipping_cost: null,
+    })
+    expect(elegida(grupo(null), {})).toBeNull()
+    expect(elegida(grupo('RECOGER'), {})).toBe('RECOGER')
+    expect(elegida(grupo('RECOGER'), { ar1: 'ENVIO' })).toBe('ENVIO')
+    // La que tenía ya no está: queda la única disponible
+    expect(elegida(grupo('ENVIO', false), {})).toBe('RECOGER')
+    expect(elegida(grupo(null, false), { ar1: 'ENVIO' })).toBe('RECOGER')
   })
 
   it('suma en centavos: sin errores de coma flotante', () => {
