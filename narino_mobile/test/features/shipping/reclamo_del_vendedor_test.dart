@@ -3,6 +3,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narino_cultura/core/providers/leer_bytes_provider.dart';
 import 'package:narino_cultura/features/shipping/domain/reclamo_model.dart';
@@ -192,6 +193,15 @@ void main() {
       expect(find.text('Le pasamos tu versión a la administración.'), findsOneWidget);
       expect(find.text('Contar tu versión'), findsOneWidget, reason: 'el formulario se cierra');
       expect(cambios, 1);
+    });
+
+    testWidgets('en un teléfono angosto, la ayuda de «Tu versión» se lee completa', (tester) async {
+      await ver(tester, const {});
+      tester.view.physicalSize = const Size(320 * 3, 1800 * 3);
+      await asentar(tester);
+      await tocar(tester, 'Contar tu versión');
+      final ayuda = tester.renderObject<RenderParagraph>(find.textContaining('Por ejemplo, la guía de entrega'));
+      expect(ayuda.didExceedMaxLines, isFalse);
     });
 
     testWidgets('ya contada: se ve con sus fotos; al cambiarla avisa que las nuevas reemplazan', (tester) async {

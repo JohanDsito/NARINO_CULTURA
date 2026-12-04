@@ -189,6 +189,8 @@ class _EnviosFormState extends ConsumerState<EnviosForm> {
               ),
               validator: (v) => (v ?? '').trim().isEmpty ? 'Escribe la dirección o el punto donde entregas.' : null,
             ),
+            // El aire de los datos de pago: la ayuda de un campo no se monta en la etiqueta del siguiente
+            const SizedBox(height: 16),
             TextFormField(
               controller: _horario,
               maxLength: Limites.horarioDeEntrega,
@@ -211,9 +213,10 @@ class _EnviosFormState extends ConsumerState<EnviosForm> {
               labelText: '${TextosReclamo.direccionDeDevolucion} (opcional)',
               helperText: 'Si un comprador devuelve una obra por el derecho de retracto, se la damos. Vacía, le damos '
                   'el punto donde entregas.',
-              helperMaxLines: 3,
+              helperMaxLines: 6,
             ),
           ),
+          const SizedBox(height: 16),
           TextFormField(
             controller: _dias,
             keyboardType: TextInputType.number,
@@ -222,7 +225,7 @@ class _EnviosFormState extends ConsumerState<EnviosForm> {
             decoration: const InputDecoration(
               labelText: '${TextosEntrega.plazoDeDespacho} (días hábiles)',
               helperText: 'Cuánto te demoras en despachar o tener lista la obra después del pago.',
-              helperMaxLines: 2,
+              helperMaxLines: 6,
             ),
             validator: _plazo,
           ),

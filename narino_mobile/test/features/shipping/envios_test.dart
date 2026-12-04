@@ -2,6 +2,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -174,6 +175,30 @@ void main() {
       await guardar(tester);
       final e = repo.enviosGuardados.single;
       expect((e.envia, e.tarifaLocal, e.tarifaDepartamento, e.recoger, e.horario), (false, null, null, true, 'Sábados'));
+    });
+
+    testWidgets('la ayuda de un campo no se monta en la etiqueta del siguiente', (tester) async {
+      repo.envios = EnviosModel.fromJson(enviosJson);
+      await montar(tester, EnviosScreen(key: UniqueKey()), overrides: conRepo(repo));
+      for (final (ayuda, siguiente) in [
+        ('El comprador lo ve solo después de pagar.', 'Horario (opcional)'),
+        ('Si un comprador devuelve una obra por el derecho de retracto, se la damos. Vacía, le damos el punto donde '
+            'entregas.', 'Plazo de despacho (días hábiles)'),
+      ]) {
+        expect(tester.getRect(find.text(ayuda)).bottom, lessThanOrEqualTo(tester.getRect(find.text(siguiente)).top),
+            reason: siguiente);
+      }
+    });
+
+    testWidgets('en un teléfono angosto, las ayudas largas se leen completas', (tester) async {
+      repo.envios = EnviosModel.fromJson(enviosJson);
+      await montar(tester, EnviosScreen(key: UniqueKey()), overrides: conRepo(repo));
+      tester.view.physicalSize = const Size(320 * 3, 1800 * 3);
+      await asentar(tester);
+      for (final ayuda in ['Si un comprador devuelve una obra', 'Cuánto te demoras en despachar']) {
+        expect(tester.renderObject<RenderParagraph>(find.textContaining(ayuda)).didExceedMaxLines, isFalse,
+            reason: ayuda);
+      }
     });
 
     testWidgets('con envío y sin recoger, no manda el punto de entrega', (tester) async {

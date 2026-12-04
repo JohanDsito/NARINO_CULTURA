@@ -117,7 +117,7 @@ class _TuVersionState extends ConsumerState<TuVersion> {
               labelText: 'Tu versión',
               helperText: 'Por ejemplo, la guía de entrega o cómo la empacaste. Solo la ve la administración; si ya '
                   'la contaste, la reemplaza.',
-              helperMaxLines: 3,
+              helperMaxLines: 6,
               errorText: _error,
               errorMaxLines: 2,
             ),
