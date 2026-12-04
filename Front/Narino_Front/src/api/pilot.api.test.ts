@@ -4,6 +4,7 @@ import axiosInstance from './axiosInstance'
 import {
   addPilotIncident,
   createPilotSession,
+  getPilotOptions,
   deletePilotIncident,
   deletePilotSession,
   downloadPilotPdf,
@@ -44,6 +45,13 @@ describe('pilot.api', () => {
     mockedAxios.delete.mockResolvedValue({ data: null })
     await deletePilotSession('9f1c')
     expect(mockedAxios.delete).toHaveBeenCalledWith(`${SESIONES}9f1c/`)
+  })
+
+  it('pide las opciones de la consola para los datos de las tareas (V-0036)', async () => {
+    const opciones = { defaults: { genre: 'Salsa', city: 'Pasto', artwork: null, auction: null }, genres: [], cities: [], auctions: [], artworks: [] }
+    mockedAxios.get.mockResolvedValueOnce({ data: opciones })
+    expect(await getPilotOptions()).toEqual(opciones)
+    expect(mockedAxios.get).toHaveBeenCalledWith('/api/v1/admin/pilot/options/')
   })
 
   it('las notas y los incidentes del observador van a la base', async () => {

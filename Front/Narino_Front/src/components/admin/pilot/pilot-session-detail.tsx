@@ -78,6 +78,13 @@ export function PilotSessionDetail({
           </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
+          {sesion.warnings.length > 0 && (
+            <ul aria-label="Avisos de la sesión" className="flex flex-col gap-1 rounded-md bg-naranja-tint p-3 text-sm text-text-primary">
+              {sesion.warnings.map((aviso) => (
+                <li key={aviso}>{aviso}</li>
+              ))}
+            </ul>
+          )}
           {sesion.link_used ? (
             <p className="text-sm text-text-secondary">El participante ya entró con el enlace.</p>
           ) : conEnlace?.qr_data_uri && conEnlace.link_url ? (

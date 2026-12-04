@@ -45,6 +45,7 @@ class DetailHeader extends StatelessWidget {
             if (artwork.categoria.isNotEmpty)
               pill(artwork.categoria, nc.catalogo),
             pill(estado, estadoAccent, filled: artwork.estado != 'disponible'),
+            if (artwork.esDePrueba) pill('Obra de prueba del piloto', nc.oroA),
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [

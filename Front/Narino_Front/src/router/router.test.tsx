@@ -121,6 +121,7 @@ const ROUTES: [string, string, Access][] = [
   ['/payment/success', 'PaymentSuccessPage', 'usa'],
   ['/payment/pending', 'PaymentPendingPage', 'usa'],
   ['/payment/pending/a1b2c3d4-0000-0000-0000-000000000000?id=01-1531231271-19365', 'PaymentPendingPage', 'usa'],
+  ['/payment/return/a1b2c3d4-0000-0000-0000-000000000000?id=01-1531231271-19365', 'PaymentPendingPage', 'usa'],
   ['/payment/declined', 'PaymentDeclinedPage', 'usa'],
   ['/dashboard', 'ArtistRoleSelectPage', 'artist'],
   ['/dashboard/profile', 'ArtistDashboardPage', 'artist'],

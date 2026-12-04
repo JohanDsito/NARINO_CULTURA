@@ -1,3 +1,5 @@
+import 'pilot_task_data.dart';
+
 /// Una tarea de la prueba piloto guiada (T1 a T7), como la devuelve `GET /api/v1/pilot/<código>/`.
 class PilotTask {
   const PilotTask({
@@ -9,6 +11,7 @@ class PilotTask {
     this.inicio,
     this.resultado = '',
     this.ayudas = 0,
+    this.datos,
   });
 
   final String id;
@@ -26,6 +29,9 @@ class PilotTask {
   final String resultado;
   final int ayudas;
 
+  /// «Datos para esta tarea» (V-0036), o `null` si no necesita (T1 y T2).
+  final PilotTaskData? datos;
+
   bool get enCurso => estado == 'en_curso';
 
   factory PilotTask.fromJson(Map<String, dynamic> json) => PilotTask(
@@ -37,5 +43,6 @@ class PilotTask {
         inicio: DateTime.tryParse(json['started_at']?.toString() ?? ''),
         resultado: (json['result'] ?? '').toString(),
         ayudas: (json['helps'] as num?)?.toInt() ?? 0,
+        datos: PilotTaskData.fromJson(json['data']),
       );
 }

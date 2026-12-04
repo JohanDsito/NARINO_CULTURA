@@ -13,6 +13,7 @@ from apps.marketplace.serializers import (
     OrderSerializer,
     SaleSerializer,
 )
+from services import pilot_purchase
 from services.auction_service import AuctionService
 from services.marketplace_service import MarketplaceService
 from utils.permissions import NotAdmin
@@ -60,6 +61,9 @@ class FavoritesAPIView(APIView):
 
     def get(self, request):
         qs = Favorite.objects.select_related("artwork", "artwork__artist").filter(user=request.user)
+        # Las obras de prueba del piloto (V-0036) solo se ven en favoritos mientras la cuenta está en una sesión
+        if not pilot_purchase.en_sesion_activa(request.user):
+            qs = qs.exclude(artwork__is_pilot_test=True)
         return Response(FavoriteSerializer(qs, many=True, context={"request": request}).data)
 
     def post(self, request):
@@ -143,6 +147,6 @@ class SalesAPIView(generics.ListAPIView):
         return (
             Order.objects.select_related("buyer")
             .prefetch_related(Prefetch("items", queryset=own_items, to_attr="seller_items"))
-            .filter(items__seller=self.request.user, status=Order.Status.PAGADO)
+            .filter(items__seller=self.request.user, status=Order.Status.PAGADO, is_pilot_test=False)
             .distinct()
         )

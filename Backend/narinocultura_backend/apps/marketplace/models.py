@@ -68,6 +68,9 @@ class Order(TimeStampedUUIDModel):
     order_type = models.CharField(max_length=20, choices=Type.choices, default=Type.COMPRA_DIRECTA)
     # Solo para órdenes de subasta: después de esta fecha la orden se cancela y la obra se libera
     payment_due_at = models.DateTimeField(null=True, blank=True)
+    # La compra de una obra de prueba del piloto (V-0036). Se fija al crear la orden, así sigue marcada aunque la obra
+    # se borre: no genera liquidación ni aviso de venta y no cuenta en las cifras
+    is_pilot_test = models.BooleanField(default=False)
     # Recordatorios de pago de una orden de subasta (#508): cada uno se manda una sola vez
     reminder_24h_sent_at = models.DateTimeField(null=True, blank=True)
     reminder_2h_sent_at = models.DateTimeField(null=True, blank=True)

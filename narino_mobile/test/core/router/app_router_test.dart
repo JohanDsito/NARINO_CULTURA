@@ -399,14 +399,14 @@ void main() {
       expect(ruta(r), '/profile');
     });
 
-    testWidgets('V-0033: la barra es Inicio · Catálogo · Artistas · Tienda · Eventos · Perfil, y cada ruta vieja abre su pestaña',
+    testWidgets('V-0033 y V-0036: la barra es Inicio · Catálogo · Creadores · Tienda · Eventos · Perfil, y cada ruta vieja abre su pestaña',
         (tester) async {
       conSesion();
       final r = await abrir(tester);
       final barra = find.byType(NcTabBar);
       expect(
         [for (final t in tester.widget<NcTabBar>(barra).items) t.label],
-        ['Inicio', 'Catálogo', 'Artistas', 'Tienda', 'Eventos', 'Perfil'],
+        ['Inicio', 'Catálogo', 'Creadores', 'Tienda', 'Eventos', 'Perfil'],
       );
       int marcada() => tester.widget<NcTabBar>(barra).currentIndex;
       for (final (ruta, pestana, interna) in [
@@ -436,7 +436,7 @@ void main() {
       await cobdAsentar(tester);
       expect(ruta(r), '/auctions');
 
-      await tester.tap(find.descendant(of: find.byType(NcTabBar), matching: find.text('Artistas')));
+      await tester.tap(find.descendant(of: find.byType(NcTabBar), matching: find.text('Creadores')));
       await cobdAsentar(tester, pasos: 12);
       await tester.tap(find.descendant(of: find.byType(TabBar), matching: find.text('Músicos')));
       await cobdAsentar(tester, pasos: 12);

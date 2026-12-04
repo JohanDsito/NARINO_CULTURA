@@ -15,6 +15,7 @@ Map<String, dynamic> sesionPilotoJson({
   String ahora = '2026-12-02T15:00:00Z',
   String? inicio,
   int ayudas = 0,
+  Map<String, Map<String, dynamic>> datos = const {},
 }) =>
     {
       'code': 'P01',
@@ -37,8 +38,30 @@ Map<String, dynamic> sesionPilotoJson({
             'started_at': estados[id] == 'en_curso' ? (inicio ?? '2026-12-02T14:59:00Z') : null,
             'result': '',
             'helps': id == actual ? ayudas : 0,
+            'data': datos[id],
           },
       ],
+    };
+
+/// Los «Datos para esta tarea» de la T5 (V-0036), como los arma `pilot_task_data.para_tarea`.
+Map<String, dynamic> datosT5Json() => {
+      'items': [
+        {'label': 'Obra', 'value': 'Cuy de barro'},
+      ],
+      'notes': ['Al pagar, Wompi te devuelve a la plataforma. Espera unos segundos hasta que diga «¡Pago confirmado!».'],
+      'payment': {
+        'title': 'Pago de prueba: no se cobra dinero real',
+        'items': [
+          {'label': 'Número de tarjeta', 'value': '4242 4242 4242 4242'},
+          {'label': 'CVC', 'value': 'Cualquiera de 3 dígitos, por ejemplo 123'},
+        ],
+        'notes': [
+          'Wompi se abre en otra página, donde no ves estos datos.',
+          'Si el pago te pide otros datos (documento, correo o teléfono), escribe los tuyos o datos de ejemplo.',
+        ],
+      },
+      'links': [],
+      'page': {'label': 'Ver la obra', 'path': '/artworks/obra-1'},
     };
 
 /// Los textos del consentimiento y del cuestionario, como los manda `GET pilot/questionnaire/`.

@@ -4,6 +4,7 @@ from apps.pilot.views import (
     AdminPilotIncidentAPIView,
     AdminPilotIncidentsAPIView,
     AdminPilotNoteAPIView,
+    AdminPilotOptionsAPIView,
     AdminPilotPdfAPIView,
     AdminPilotPersonalDataAPIView,
     AdminPilotResultsAPIView,
@@ -19,6 +20,7 @@ from apps.pilot.views import (
 
 urlpatterns = [
     path("admin/pilot/sessions/", AdminPilotSessionsAPIView.as_view(), name="admin-pilot-sessions"),
+    path("admin/pilot/options/", AdminPilotOptionsAPIView.as_view(), name="admin-pilot-options"),
     path("admin/pilot/sessions/<uuid:pk>/", AdminPilotSessionDetailAPIView.as_view(), name="admin-pilot-session"),
     path("admin/pilot/sessions/<uuid:pk>/notes/<str:task>/", AdminPilotNoteAPIView.as_view(), name="admin-pilot-note"),
     path(

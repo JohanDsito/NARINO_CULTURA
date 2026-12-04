@@ -42,6 +42,9 @@ El **plural** es el que se usa en las pestañas y los filtros.
 
 - El backend no tiene estado de obra PENDIENTE. Las obras que espera la moderación del administrador están INACTIVAS.
 - La pastilla «EN VIVO» de la app es decorativa y se conserva.
+- **«Creadores»** es la pestaña de la barra (web y app) que reúne **Artistas | Músicos** (V-0036). Antes se llamaba
+  «Artistas», como su primera pestaña interna. Las rutas siguen siendo `/artists` y `/musicians`. El pie de la web y el
+  atajo del catálogo de la app siguen diciendo «Artistas» porque llevan a esa pestaña interna.
 - **«Fotos y videos»** es el portafolio multimedia del artista (#70): imágenes y videos con título y descripción, que
   no están a la venta. Se llama igual en la web y en la app. No se usa «Galería» (ya son las imágenes de una obra y la
   galería del teléfono) ni «Portafolio» (en la web es la pestaña de las obras del perfil). Tipos: IMAGEN se muestra

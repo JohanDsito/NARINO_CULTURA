@@ -11,7 +11,7 @@ export default function PaymentSuccessPage() {
       <div className="max-w-md w-full text-center space-y-6">
         <CheckCircle size={64} className="text-selva mx-auto" />
         <h1 className="font-display font-bold text-text-primary text-[32px]">
-          ¡Pago exitoso!
+          ¡Pago confirmado!
         </h1>
         <p className="font-body text-text-muted">
           Tu orden ha sido procesada correctamente. Recibirás una confirmación pronto.

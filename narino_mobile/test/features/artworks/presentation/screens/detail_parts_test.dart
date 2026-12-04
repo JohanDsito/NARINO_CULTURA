@@ -31,6 +31,7 @@ ArtworkModel _obra({
   String? foto,
   List<String> imagenes = const [],
   String titulo = 'Máscara',
+  bool esDePrueba = false,
 }) =>
     ArtworkModel(
       id: '1',
@@ -49,6 +50,7 @@ ArtworkModel _obra({
       artistaFoto: foto,
       viewsCount: vistas,
       esFavorito: false,
+      esDePrueba: esDePrueba,
       creadoEn: DateTime(2025),
     );
 
@@ -121,6 +123,13 @@ void main() {
       expect(find.text('Sol'), findsOneWidget);
       expect(find.textContaining(r'$2.500.000', findRichText: true),
           findsOneWidget);
+      expect(find.text('Obra de prueba del piloto'), findsNothing);
+    });
+
+    testWidgets('una obra de prueba del piloto lo dice junto al estado (V-0036)',
+        (tester) async {
+      await tester.pumpWidget(_en(DetailHeader(artwork: _obra(esDePrueba: true))));
+      expect(find.text('Obra de prueba del piloto'), findsOneWidget);
     });
 
     testWidgets('sin precio avisa que es de exhibición, vistas en plural',

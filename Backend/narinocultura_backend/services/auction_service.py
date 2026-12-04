@@ -15,6 +15,7 @@ from apps.artworks.models import Artwork
 from apps.auctions.models import Auction, Bid
 from apps.marketplace.models import Order, OrderItem
 from apps.users.models import UNPAID_AUCTION_WINS_LIMIT, User
+from services import pilot_purchase
 from services.notification_service import NotificationService
 from utils.media import public_name
 
@@ -125,6 +126,7 @@ class AuctionService:
             locked = Auction.objects.select_for_update().get(id=auction.id)
             if locked.seller_id == bidder.id:
                 raise ValueError("No puedes pujar en tu propia subasta.")
+            pilot_purchase.revisar_puja(bidder, locked)
             # Se lee de la base, no del usuario de la petición: el bloqueo pudo llegar mientras tanto
             if User.objects.filter(id=bidder.id, unpaid_auction_wins__gte=UNPAID_AUCTION_WINS_LIMIT).exists():
                 raise BidsBlockedError()
@@ -280,6 +282,7 @@ class AuctionService:
             status=Order.Status.PENDIENTE,
             order_type=Order.Type.SUBASTA,
             payment_due_at=due,
+            is_pilot_test=locked.artwork.is_pilot_test,
         )
         OrderItem.objects.create(order=order, artwork=locked.artwork, price=amount)
         return order
@@ -445,6 +448,7 @@ class AuctionService:
             payment_due_at=order.payment_due_at,
             reminder_24h_sent_at=order.reminder_24h_sent_at,
             reminder_2h_sent_at=order.reminder_2h_sent_at,
+            is_pilot_test=order.is_pilot_test,
         )
         OrderItem.objects.create(order=replacement, artwork=auction.artwork, price=order.total_amount)
         if is_offer:

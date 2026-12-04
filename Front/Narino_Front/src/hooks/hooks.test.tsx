@@ -16,6 +16,7 @@ import { useStartPayment } from '@/hooks/useStartPayment'
 import { useUnreadNotifications } from '@/hooks/useUnreadNotifications'
 import { useAuthStore } from '@/store/authStore'
 import { useCartStore } from '@/store/cartStore'
+import { usePilotStore } from '@/store/pilotStore'
 import type { User } from '@/types'
 
 vi.mock('@/api/auth.api', () => ({ authApi: { login: vi.fn(), register: vi.fn(), logout: vi.fn() } }))
@@ -224,14 +225,17 @@ describe('useUnreadNotifications', () => {
 describe('useStartPayment', () => {
   const payment = { transaction_id: 't' } as never
   const assign = vi.fn()
+  const open = vi.fn()
 
   beforeEach(() => {
     vi.clearAllMocks()
+    usePilotStore.setState({ codigo: null })
     vi.stubGlobal('location', { ...window.location, origin: 'https://app.test', assign })
+    vi.stubGlobal('open', open)
   })
   afterEach(() => vi.unstubAllGlobals())
 
-  it('redirige al checkout de Wompi con la URL de retorno a /payment/pending', async () => {
+  it('redirige al checkout de Wompi con la URL de retorno de la orden (no la que abre la app)', async () => {
     vi.mocked(initiatePayment).mockResolvedValue(payment)
     vi.mocked(buildWompiCheckoutUrl).mockReturnValue('https://checkout.wompi.co/p/?x')
     const { result } = renderHook(() => useStartPayment(), { wrapper: setup().wrapper })
@@ -239,8 +243,38 @@ describe('useStartPayment', () => {
       await result.current.mutateAsync('o1')
     })
     expect(initiatePayment).toHaveBeenCalledWith('o1')
-    expect(buildWompiCheckoutUrl).toHaveBeenCalledWith(payment, 'https://app.test/payment/pending')
+    expect(buildWompiCheckoutUrl).toHaveBeenCalledWith(payment, 'https://app.test/payment/return/o1')
     expect(assign).toHaveBeenCalledWith('https://checkout.wompi.co/p/?x')
+    expect(open).not.toHaveBeenCalled()
+  })
+
+  it('en la prueba piloto abre Wompi en otra pestaña, sin acceso a esta, y aquí espera la confirmación', async () => {
+    usePilotStore.setState({ codigo: 'ABC234' })
+    const pestana = { opener: window } as unknown as Window
+    open.mockReturnValue(pestana)
+    vi.mocked(initiatePayment).mockResolvedValue(payment)
+    vi.mocked(buildWompiCheckoutUrl).mockReturnValue('https://checkout.wompi.co/p/?x')
+    const { result } = renderHook(withLocation(useStartPayment), { wrapper: setup().wrapper })
+    await act(async () => {
+      await result.current.value.mutateAsync('o1')
+    })
+    expect(open).toHaveBeenCalledWith('https://checkout.wompi.co/p/?x', '_blank')
+    expect(pestana.opener).toBeNull()
+    expect(result.current.location.pathname).toBe('/payment/return/o1')
+    expect(assign).not.toHaveBeenCalled()
+  })
+
+  it('en la prueba piloto, si el navegador bloquea la pestaña, abre Wompi en esta', async () => {
+    usePilotStore.setState({ codigo: 'ABC234' })
+    open.mockReturnValue(null)
+    vi.mocked(initiatePayment).mockResolvedValue(payment)
+    vi.mocked(buildWompiCheckoutUrl).mockReturnValue('https://checkout.wompi.co/p/?x')
+    const { result } = renderHook(withLocation(useStartPayment), { wrapper: setup().wrapper })
+    await act(async () => {
+      await result.current.value.mutateAsync('o1')
+    })
+    expect(assign).toHaveBeenCalledWith('https://checkout.wompi.co/p/?x')
+    expect(result.current.location.pathname).toBe('/')
   })
 
   it('sin pasarela configurada avisa y lleva a los pedidos con la orden', async () => {

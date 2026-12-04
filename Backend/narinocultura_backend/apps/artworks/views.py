@@ -26,6 +26,7 @@ from apps.events.serializers import EventSerializer
 from apps.musicians.models import MusicianFollower
 from apps.musicians.serializers import RecommendedMusicSerializer
 from apps.notifications.models import NotificationLog
+from apps.users.models import User
 from services.ai_service import AIService
 from services.notification_service import NotificationService
 from services.recommendations import parse_recent_categories, recommend_artworks, recommend_events, recommend_music
@@ -75,7 +76,7 @@ class ArtworkViewSet(PublicListCacheMixin, viewsets.ModelViewSet):
                 user=user, slug=artist_slug
             ).exists():
                 return qs
-            return qs.filter(status__in=public_statuses)
+            return qs.filter(status__in=public_statuses).reales()
 
         if self.request.query_params.get("mine") == "true" and user.is_authenticated:
             profile = ArtistProfile.objects.filter(user=user).first()
@@ -83,7 +84,12 @@ class ArtworkViewSet(PublicListCacheMixin, viewsets.ModelViewSet):
                 return qs.filter(artist=profile)
             return qs.none()
 
-        return qs.filter(status__in=public_statuses)
+        # Las obras de prueba del piloto (V-0036) no salen en el catálogo, pero se abren con el enlace: así llega el
+        # participante. El administrador sí las ve en la lista, para marcarlas y desmarcarlas en «Obras» del panel
+        qs = qs.filter(status__in=public_statuses)
+        if self.action == "list" and getattr(user, "role", None) != User.Role.ADMINISTRADOR:
+            return qs.reales()
+        return qs
 
     @transaction.atomic
     def perform_create(self, serializer):
@@ -138,7 +144,10 @@ class ArtworkViewSet(PublicListCacheMixin, viewsets.ModelViewSet):
         # Una vista por usuario (o por IP si es anónimo) cada ARTWORK_VIEW_WINDOW_SECONDS:
         # recargar la página no infla views_count. cache.add solo escribe si la clave no existe.
         viewer = f"u{request.user.id}" if request.user.is_authenticated else f"ip{client_ip(request)}"
-        if cache.add(f"artwork-view:{instance.id}:{viewer}", 1, timeout=settings.ARTWORK_VIEW_WINDOW_SECONDS):
+        # Las vistas de una obra de prueba del piloto no cuentan (V-0036)
+        if not instance.is_pilot_test and cache.add(
+            f"artwork-view:{instance.id}:{viewer}", 1, timeout=settings.ARTWORK_VIEW_WINDOW_SECONDS
+        ):
             Artwork.objects.filter(id=instance.id).update(views_count=F("views_count") + 1)
             instance.views_count += 1
         return Response(self.get_serializer(instance).data)

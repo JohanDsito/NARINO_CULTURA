@@ -317,10 +317,12 @@ class AdminMetricsAPIView(APIView):
     def get(self, request):
         since = timezone.now() - timedelta(days=30)
         users_total = User.objects.count()
-        artworks_total = Artwork.objects.count()
-        transactions_total = Transaction.objects.count()
+        # Las obras y las compras de prueba del piloto (V-0036) no cuentan
+        artworks_total = Artwork.objects.reales().count()
+        transacciones = Transaction.objects.filter(order__is_pilot_test=False)
+        transactions_total = transacciones.count()
         revenue_last_30_days = (
-            Transaction.objects.filter(status=Transaction.Status.APROBADO, created_at__gte=since)
+            transacciones.filter(status=Transaction.Status.APROBADO, created_at__gte=since)
             .aggregate(total=Sum("amount"))["total"]
             or 0
         )
@@ -336,8 +338,8 @@ class AdminMetricsAPIView(APIView):
                 "users": users_total,
                 "artists": User.objects.filter(role=User.Role.ARTISTA).count(),
                 "artworks_total": artworks_total,
-                "artworks_pending": Artwork.objects.filter(status=Artwork.Status.INACTIVA).count(),
-                "orders_total": Order.objects.count(),
+                "artworks_pending": Artwork.objects.reales().filter(status=Artwork.Status.INACTIVA).count(),
+                "orders_total": Order.objects.filter(is_pilot_test=False).count(),
                 "transactions_total": transactions_total,
                 "auctions_active": Auction.objects.filter(status=Auction.Status.ACTIVA).count(),
                 "events_total": Event.objects.count(),
@@ -345,6 +347,33 @@ class AdminMetricsAPIView(APIView):
             }
         )
 
+
+
+OBRA_RESERVADA = "La obra está reservada en una orden por pagar: espera a que se pague o venza."
+OBRA_CON_PUJAS = "La obra está en una subasta activa con pujas: no se puede cambiar."
+
+
+class PilotTestArtworkAPIView(APIView):
+    """Marca o desmarca una obra de prueba del piloto (V-0036). No se cambia mientras la reserva una orden por pagar
+    (la orden ya quedó marcada como de prueba o como real) ni si su subasta activa ya tiene pujas."""
+
+    permission_classes = [IsAdmin]
+
+    def patch(self, request, pk=None):
+        valor = request.data.get("is_pilot_test")
+        if not isinstance(valor, bool):
+            return Response({"is_pilot_test": "Indica si es una obra de prueba del piloto."}, status=400)
+        with transaction.atomic():
+            artwork = Artwork.objects.select_for_update().filter(id=pk).first()
+            if not artwork:
+                return Response({"detail": "Obra no encontrada."}, status=404)
+            if _is_reserved(artwork):
+                return Response({"detail": OBRA_RESERVADA}, status=status.HTTP_409_CONFLICT)
+            if Auction.objects.filter(artwork=artwork, status=Auction.Status.ACTIVA, bids__isnull=False).exists():
+                return Response({"detail": OBRA_CON_PUJAS}, status=status.HTTP_409_CONFLICT)
+            artwork.is_pilot_test = valor
+            artwork.save(update_fields=["is_pilot_test", "updated_at"])
+        return Response({"id": str(artwork.id), "is_pilot_test": artwork.is_pilot_test})
 
 
 class ArtistEndorsementAPIView(APIView):

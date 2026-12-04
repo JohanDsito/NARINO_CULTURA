@@ -19,6 +19,12 @@ class Category(models.Model):
         return self.name
 
 
+class ArtworkQuerySet(models.QuerySet):
+    def reales(self):
+        """Sin las obras de prueba del piloto (V-0036): no cuentan en el catálogo, las recomendaciones ni las cifras."""
+        return self.filter(is_pilot_test=False)
+
+
 class Artwork(TimeStampedUUIDModel):
     class Status(models.TextChoices):
         DISPONIBLE = "DISPONIBLE", "Disponible"
@@ -44,6 +50,11 @@ class Artwork(TimeStampedUUIDModel):
     ai_tags = models.JSONField(default=dict, blank=True)
     ai_description = models.TextField(blank=True)
     views_count = models.PositiveIntegerField(default=0)
+    # Obra de prueba del piloto (V-0036): la marca el administrador. Solo la compran los participantes en su sesión,
+    # con el pago de prueba de Wompi, y no sale en el catálogo, las recomendaciones, las cifras ni las liquidaciones
+    is_pilot_test = models.BooleanField(default=False)
+
+    objects = ArtworkQuerySet.as_manager()
 
     class Meta:
         ordering = ["-created_at"]

@@ -56,6 +56,7 @@ class ArtworkSerializer(serializers.ModelSerializer):
             "ai_tags",
             "ai_description",
             "views_count",
+            "is_pilot_test",
             "images",
             "created_at",
             "updated_at",
@@ -67,6 +68,7 @@ class ArtworkSerializer(serializers.ModelSerializer):
             "ai_tags",
             "ai_description",
             "views_count",
+            "is_pilot_test",
             "created_at",
             "updated_at",
         )
