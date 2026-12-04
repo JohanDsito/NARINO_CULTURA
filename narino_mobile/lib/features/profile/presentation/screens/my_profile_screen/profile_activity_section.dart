@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../../core/theme/nc_theme.dart';
+import '../../../../../core/utils/glosario.dart';
 import 'profile_option_group.dart';
 import 'profile_option_tile.dart';
 import 'profile_section_title.dart';
 
-/// "Compras y actividad": compras, favoritos, seguidos y subastas.
+/// "Compras y actividad": compras, direcciones, favoritos, seguidos y subastas.
 class ProfileActivitySection extends StatelessWidget {
   const ProfileActivitySection({super.key, required this.favoritos});
 
@@ -27,6 +28,13 @@ class ProfileActivitySection extends StatelessWidget {
             title: 'Mis compras',
             subtitle: 'Órdenes, pagos y comprobantes',
             onTap: () => context.push('/marketplace/purchases'),
+          ),
+          ProfileOptionTile(
+            icon: Icons.location_on_outlined,
+            accent: nc.naranjaA,
+            title: TextosEntrega.misDirecciones,
+            subtitle: 'A dónde te enviamos tus compras',
+            onTap: () => context.push('/profile/addresses'),
           ),
           ProfileOptionTile(
             icon: Icons.favorite_border_rounded,

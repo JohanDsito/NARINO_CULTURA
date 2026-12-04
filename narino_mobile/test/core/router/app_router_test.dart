@@ -281,6 +281,8 @@ void main() {
       '/profile/portfolio',
       '/profile/payouts',
       '/profile/payout-account',
+      '/profile/addresses',
+      '/profile/addresses/form',
       '/profile/stats',
       '/profile/privacy',
       '/artistas/5',

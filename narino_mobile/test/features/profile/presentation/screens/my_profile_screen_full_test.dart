@@ -437,6 +437,7 @@ void main() {
   group('compras y actividad', () {
     final destinos = <String, String>{
       'Mis compras': '/marketplace/purchases',
+      'Mis direcciones': '/profile/addresses',
       'Mis favoritos': '/marketplace/favorites',
       'Siguiendo': '/profile/following',
       'Mis subastas': '/auctions/history',

@@ -31,6 +31,9 @@ import '../../features/marketplace/presentation/screens/order_detail_screen.dart
 import '../../features/marketplace/presentation/screens/payment_result_screen.dart';
 import '../../features/payouts/presentation/screens/my_payouts_screen.dart';
 import '../../features/payouts/presentation/screens/payout_account_screen.dart';
+import '../../features/shipping/domain/direccion_model.dart';
+import '../../features/shipping/presentation/screens/direccion_form_screen.dart';
+import '../../features/shipping/presentation/screens/mis_direcciones_screen.dart';
 import '../../features/marketplace/presentation/screens/purchase_history_screen.dart';
 import '../../features/marketplace/presentation/screens/sales_history_screen.dart';
 import '../../features/profile/presentation/screens/my_profile_screen.dart';
@@ -364,6 +367,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/profile/payout-account',
             builder: (_, __) => const PayoutAccountScreen(),
+          ),
+          GoRoute(
+            path: '/profile/addresses',
+            builder: (_, __) => const MisDireccionesScreen(),
+          ),
+          GoRoute(
+            path: '/profile/addresses/form',
+            builder: (_, state) => DireccionFormScreen(direccion: state.extra as DireccionModel?),
           ),
           GoRoute(
             path: '/profile/stats',
