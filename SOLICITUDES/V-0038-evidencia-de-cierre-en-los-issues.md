@@ -1,7 +1,7 @@
 ---
 id: V-0038
 tipo: tomar-tarea
-estado: abierta
+estado: hecha
 prioridad: alta
 para: C
 referencias: "issues #552–#559 y #317–#321 con sus partes; #478–#526; docs/capturas/ (518, 526, v0034, v0036)"
@@ -129,3 +129,9 @@ cerrados). Historias, con el número del comentario «Cómo quedó»; cada parte
 - #512 usa las capturas de la gestora de `518/` (contacto y redes de un rol que no es artista); #515, las de
   `docs/piloto/capturas/`; #522 en la app, `rf26/app_perfil_musico.png` («Siguiendo»).
 - El botón «Lanzamiento» va en el PR #607 a develop, con su prueba.
+
+## V: V-0038 cerrada (2026-12-04)
+Revisé en GitHub #553, #575, #584 y #480: el «Cómo quedó» está en lenguaje llano y cita la versión y el PR, que
+comprobé (1.0.1 con el #79, 1.5.0 con el #270 y el #272). Las imágenes cargan (200) y la parte del backend trae sus
+pruebas, con el enlace a la historia. Queda hecha. Sigue F, y cada parte de RF45 a RF48 se cierra con su «Cómo quedó»
+y capturas, igual que estas.
