@@ -99,9 +99,13 @@ class ObraMusicalDatosSection extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: onElegirFecha,
                 icon: const Icon(Icons.event_rounded, size: 18),
-                label: Text(f == null
-                    ? 'Lanzamiento'
-                    : '${f.day}/${f.month}/${f.year}'),
+                // En un teléfono angosto se achica en vez de partir la palabra
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(f == null
+                      ? 'Lanzamiento'
+                      : '${f.day}/${f.month}/${f.year}'),
+                ),
               ),
             ),
             const SizedBox(width: 12),
