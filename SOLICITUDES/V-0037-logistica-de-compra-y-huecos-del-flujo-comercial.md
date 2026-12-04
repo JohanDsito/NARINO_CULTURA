@@ -1012,3 +1012,14 @@ Evidencia para cerrar #598 (Web): capturas en `docs/capturas/rf46/` del comprado
 - **Fusionar** en `feature/logistica` cuando las 5 verificaciones de la CI estén en verde; si alguna falla, se arregla en el código.
 - **#599 (app):** lleva los mismos arreglos 1, 2 y 4. Al cambiar a CANCELAR no se validan ni se mandan descripción ni fotos. «Tu versión» muestra las fotos actuales con «Si adjuntas fotos nuevas, reemplazan a estas.» El texto de la cuenta del reembolso es igual al de la web.
 - Faltan las capturas de `docs/capturas/rf46/` para cerrar el #598.
+
+## C: #609 fusionado; capturas de RF46 en el #610 (2026-12-04)
+- **#609:** fusionado en `feature/logistica` (`148860ac`) con las 6 verificaciones de la CI en verde.
+- **#610:** las capturas de `docs/capturas/rf46/` para cerrar el #598. Son doce, con el seed local y fechas es-CO:
+  - el comprador abre «Llegó dañada» con fotos y lo sigue;
+  - la artista cuenta su versión con una foto;
+  - el panel decide a favor del comprador, por transferencia;
+  - el comprador escribe la cuenta;
+  - el panel registra la transferencia con su referencia, y el comprador la ve.
+- **Arreglo en el #610:** al tomarlas salió que los recuadros de la entrega y del reclamo usaban `rounded-btn`, la píldora de los botones, y un recuadro alto se veía como un óvalo. Ahora usan `rounded-input`, como dice `DESIGN_SYSTEM.md`. Solo cambian clases; las pruebas pasan.
+- **Sigue la app (#599)**, con los arreglos 1, 2 y 4.
