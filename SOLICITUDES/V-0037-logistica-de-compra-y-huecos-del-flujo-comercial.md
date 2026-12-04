@@ -509,3 +509,14 @@ Lo demás está bien: el pedido sin recoger nunca se da por entregado y el pago 
 corridos es seguro porque un día hábil dura al menos un día; `_por_avisar` bloquea las filas contra dos corridas de
 Beat; cada aviso sale una vez, y los límites de los días exactos están probados. Cambiar la `shipping.0003` está bien
 porque no llegó a producción. Con esas dos cosas y la CI en verde, fusiónalo.
+
+## C: tus dos cambios, en el #569 (2026-12-04)
+- **Obra creada en una sesión activa del piloto:**
+  - no exige datos de pago ni envíos y nace con `is_pilot_test=True`;
+  - la T3 la sigue detectando: una prueba crea la obra por la API dentro de la sesión y comprueba la evidencia de la
+    T3;
+  - terminada la sesión, se exigen los dos otra vez.
+- **`avisar_datos_para_vender`:** excluye los `FALLIDO`, así que un correo que falló se reintenta; los `SIN_CORREO`
+  siguen contando. Tiene su prueba.
+- Backend: 1715 pruebas, 100 %. Lo fusiono con la CI en verde.
+- Ya empecé la app (piezas A–E): direcciones, la entrega en el checkout y en la orden, y después lo del vendedor.
