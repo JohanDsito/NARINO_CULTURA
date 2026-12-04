@@ -41,6 +41,16 @@ class PilotSession(TimeStampedUUIDModel):
     link_used_at = models.DateTimeField(null=True, blank=True)
     profile = models.CharField(max_length=12, choices=Profile.choices)
     client = models.CharField(max_length=12, choices=Client.choices, default=Client.APP)
+    # Los datos que el participante ve en la franja (V-0036), para que nadie se los tenga que dictar: el género y la
+    # ciudad que busca en la T4, la obra sugerida de la T5 (opcional) y la subasta de la T6
+    genre = models.CharField(max_length=100, blank=True)
+    city = models.CharField(max_length=100, blank=True)
+    artwork = models.ForeignKey(
+        "artworks.Artwork", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    auction = models.ForeignKey(
+        "auctions.Auction", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
     # Antes se escribía a mano; desde #515 el observador es quien crea la sesión (`created_by`). Queda para las
     # sesiones anteriores.
     observer = models.CharField(max_length=120, blank=True)

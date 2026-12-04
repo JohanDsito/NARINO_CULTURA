@@ -15,6 +15,7 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
+from services import pilot_task_data
 from services.pilot_service import PilotService
 
 MAX_AYUDAS = 2
@@ -33,7 +34,8 @@ class DefTarea:
 
 _TODOS = ("Creador", "Comprador", "Gestor", "Más de uno")
 
-# Instrucciones de la tabla 7.2 del protocolo: nombran el objetivo, no los pasos ni los botones
+# Instrucciones de la tabla 7.2 del protocolo: nombran el objetivo, no los pasos ni los botones. Lo que antes dictaba
+# el observador («el género que le indiquen») va en los datos de cada tarea, debajo (V-0036)
 TAREAS = (
     DefTarea(
         "T1",
@@ -60,29 +62,29 @@ TAREAS = (
     DefTarea(
         "T4",
         "Seguir a un artista y buscar un músico en lenguaje natural",
-        "Siga a un artista que le llame la atención. Luego, busque un músico que toque el género que le indiquen en la "
-        "ciudad que le indiquen, escribiéndolo como se lo diría a un amigo.",
+        "Siga a un artista que le llame la atención. Luego, busque un músico del género y la ciudad que aparecen en los "
+        "datos de abajo, escribiéndolo como se lo diría a un amigo.",
         180,
         _TODOS,
     ),
     DefTarea(
         "T5",
         "Comprar una obra: carrito y pago de prueba",
-        "Elija una obra, agréguela al carrito y pague con la tarjeta de prueba que le indiquen.",
+        "Elija una obra, agréguela al carrito y pague con la tarjeta de prueba de los datos de abajo.",
         180,
         ("Comprador", "Más de uno"),
     ),
     DefTarea(
         "T6",
         "Pujar en una subasta activa",
-        "Entre a la subasta que está activa y haga una oferta.",
+        "Entre a la subasta de los datos de abajo y haga una oferta.",
         120,
         ("Comprador", "Más de uno"),
     ),
     DefTarea(
         "T7",
         "Crear un evento a partir de un afiche",
-        "Cree un evento a partir del afiche que le entregaron: súbalo, revise los datos que la aplicación llena sola y "
+        "Cree un evento a partir del afiche de los datos de abajo: súbalo, revise lo que la aplicación llena sola y "
         "envíelo a revisión.",
         180,
         ("Creador", "Gestor", "Más de uno"),
@@ -113,12 +115,20 @@ class PilotGuide:
 
     @staticmethod
     @transaction.atomic
-    def create(*, profile, client, created_by, code=None):
-        """La sesión con sus tareas. El observador es quien la crea; el código, el siguiente libre."""
+    def create(*, profile, client, created_by, code=None, genre="", city="", artwork=None, auction=None):
+        """La sesión con sus tareas y los datos que verá el participante (V-0036). El observador es quien la crea; el
+        código, el siguiente libre."""
         from apps.pilot.models import PilotSession, PilotTask
 
         session = PilotSession.objects.create(
-            code=code or PilotGuide.next_code(), profile=profile, client=client, created_by=created_by
+            code=code or PilotGuide.next_code(),
+            profile=profile,
+            client=client,
+            created_by=created_by,
+            genre=genre,
+            city=city,
+            artwork=artwork,
+            auction=auction,
         )
         PilotTask.objects.bulk_create([PilotTask(session=session, task=d.id) for d in TAREAS if profile in d.perfiles])
         return session
@@ -343,6 +353,7 @@ class PilotGuide:
                     "errors": t.errors,
                     "searched": t.searched_at is not None,
                     "detail": t.detail,
+                    "data": pilot_task_data.para_tarea(session, t.task),
                 }
                 for t in session.tasks.all()
             ],
@@ -359,6 +370,11 @@ class PilotGuide:
                 "observer": PilotGuide.observer_name(session),
                 "participant_email": session.participant.email if session.participant_id else None,
                 "created_at": _iso(session.created_at),
+                "genre": session.genre,
+                "city": session.city,
+                "artwork": str(session.artwork_id) if session.artwork_id else None,
+                "auction": str(session.auction_id) if session.auction_id else None,
+                "warnings": pilot_task_data.avisos(session),
                 "incidents": [
                     {"id": str(i.id), "task": i.task, "module": i.module, "what": i.what, "severity": i.severity}
                     for i in session.incidents.all()

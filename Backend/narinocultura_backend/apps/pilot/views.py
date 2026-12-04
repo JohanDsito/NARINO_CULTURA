@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError, transaction
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
@@ -7,7 +8,10 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.artworks.models import Artwork
+from apps.auctions.models import Auction
 from apps.pilot.models import PilotIncident, PilotSession, PilotTask
+from services import pilot_task_data
 from services.pilot_guide_service import DEF, PilotGuide, PilotStateError
 from services.pilot_report_service import PilotReports, link_url, qr_data_uri
 from services.pilot_response_service import PilotAnswerError, PilotAnswers, PilotPersonalData
@@ -144,17 +148,32 @@ class AdminPilotSessionsAPIView(APIView):
     permission_classes = [IsAdmin]
 
     def get(self, request):
-        sesiones = PilotSession.objects.select_related("participant").prefetch_related("tasks")
+        sesiones = PilotSession.objects.select_related("participant", "artwork", "auction__artwork").prefetch_related(
+            "tasks"
+        )
         return Response([PilotGuide.state(s, admin=True) for s in sesiones])
 
     def post(self, request):
-        """Solo el perfil y el cliente (#515): el código es el siguiente libre y el observador, quien crea la sesión."""
+        """El perfil, el cliente y los datos de las tareas (V-0036). El código es el siguiente libre y el observador,
+        quien crea la sesión. Lo que no venga toma el valor por defecto de la consola."""
         datos = request.data
         errores = {}
         if datos.get("profile") not in PilotSession.Profile.values:
             errores["profile"] = "Elige el perfil del participante."
         if datos.get("client", PilotSession.Client.APP) not in PilotSession.Client.values:
             errores["client"] = "Elige App Android o Web."
+        por_defecto = pilot_task_data.opciones()["defaults"]
+        textos = {}
+        for campo in ("genre", "city"):
+            texto = str(datos.get(campo, por_defecto[campo]) or "").strip()
+            if len(texto) > 100:
+                errores[campo] = "Escribe máximo 100 caracteres."
+            textos[campo] = texto
+        artwork = _elegida(Artwork, datos.get("artwork"), "artwork", pilot_task_data.OBRA_NO_DISPONIBLE, errores)
+        auction = _elegida(
+            Auction, datos.get("auction", por_defecto["auction"]), "auction", pilot_task_data.SUBASTA_NO_ACTIVA, errores
+        )
+        errores = pilot_task_data.validar(artwork=artwork, auction=auction) | errores
         if errores:
             raise ValidationError(errores)
         try:
@@ -162,6 +181,9 @@ class AdminPilotSessionsAPIView(APIView):
                 profile=datos["profile"],
                 client=datos.get("client", PilotSession.Client.APP),
                 created_by=request.user,
+                artwork=artwork,
+                auction=auction,
+                **textos,
             )
         except PilotStateError as exc:
             raise ValidationError({"code": str(exc)}) from exc
@@ -169,6 +191,27 @@ class AdminPilotSessionsAPIView(APIView):
             # Otra consola tomó el mismo código al mismo tiempo: se puede volver a intentar
             raise ValidationError({"code": "Se creó otra sesión al mismo tiempo. Vuelve a intentarlo."}) from exc
         return Response(_con_enlace(session), status=status.HTTP_201_CREATED)
+
+
+class AdminPilotOptionsAPIView(APIView):
+    """Lo que la consola ofrece al crear una sesión (V-0036): géneros, ciudades, subastas activas y obras disponibles,
+    con los valores por defecto."""
+
+    permission_classes = [IsAdmin]
+
+    def get(self, request):
+        return Response(pilot_task_data.opciones())
+
+
+def _elegida(modelo, valor, campo, error, errores):
+    """La obra o la subasta de ese id. Vacío es ninguna; si el id no existe o no es válido, anota `error` en el campo."""
+    if not valor:
+        return None
+    try:
+        return modelo.objects.get(pk=valor)
+    except (modelo.DoesNotExist, DjangoValidationError):
+        errores[campo] = error
+        return None
 
 
 class AdminPilotSessionDetailAPIView(APIView):
