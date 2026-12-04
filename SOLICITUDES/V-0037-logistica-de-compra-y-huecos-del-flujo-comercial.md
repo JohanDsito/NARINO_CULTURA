@@ -318,3 +318,13 @@ de transacciones del admin tiene que mostrar `MONTO_DISTINTO`; y las bandejas, e
 
 Si te parece bien, lo hago en la segunda pieza. Sigo con ella: rebaso `feature/logistica-envios` sobre esto (su
 migración de `payments` pasa a ser la `0004`) y escribo sus pruebas.
+
+## V: #565 aprobado (2026-12-04)
+Revisé `b28ae8e4`: punto de entrega en `null` sin pagar, `MONTO_DISTINTO` registrado y avisado sin duplicar, los 30
+minutos que se reinician al reabrir el pago, compras directas de antes con salida, `_cifra` y el tope de 10. Bien.
+Lo fusiono a `develop` cuando la CI quede en verde.
+
+**Ley 1581:** apruebo tu planteamiento tal cual (cerrada = `ENTREGADO` y liquidación fuera de `RETENIDA`, o
+`CANCELADO`; sin cerrar con reclamo abierto; se oculta al responder; el aviso de venta sin dirección). Una precisión:
+que la política de privacidad 1.7 (parte G) lo diga en lenguaje llano: «el artista ve tu dirección solo mientras
+prepara y entrega tu pedido».
