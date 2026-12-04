@@ -13,10 +13,12 @@ from apps.auctions.models import Auction
 from apps.marketplace.models import CartItem, Order, OrderItem
 from apps.notifications.models import NotificationLog
 from apps.payments.models import Payout, Transaction
-from apps.shipping.models import Shipment
+from apps.shipping.models import Claim, Shipment
+from apps.users.models import User
 from services import pilot_purchase
 from services.auction_service import AuctionService
 from services.marketplace_service import MarketplaceService
+from services.pendientes_de_la_cuenta import pendientes
 from services.pilot_guide_service import PilotGuide
 from services.pilot_service import PilotService
 from tests.envios import CALI, IPIALES, PASTO, direccion, entrega, envios
@@ -353,7 +355,8 @@ class ObrasDePruebaDelPilotoTests(CarritoConEntregaBase):
         self.assertEqual((ana["dispatch_days"], ana["pilot_test"]), (5, False))
         self.assertEqual(self._opcion(ana, "RECOGER")["reason"], "Este artista no ofrece recoger en persona.")
 
-    def test_la_compra_de_prueba_no_pide_direccion_y_al_pagarse_cuenta_para_la_t5(self):
+    def _comprar_y_pagar(self):
+        """La compra de la T5, sin dirección, pagada con el webhook de Wompi."""
         CartItem.objects.filter(artwork=self.vasija).delete()
         envios(self.ana, pickup=False)
         sesion = PilotGuide.create(profile="Comprador", client="Web", created_by=None)
@@ -377,6 +380,10 @@ class ObrasDePruebaDelPilotoTests(CarritoConEntregaBase):
         )
         self.assertEqual(self.client.post(WEBHOOK, evento, format="json").status_code, 200)
         order.refresh_from_db()
+        return order
+
+    def test_la_compra_de_prueba_no_pide_direccion_y_al_pagarse_cuenta_para_la_t5(self):
+        order = self._comprar_y_pagar()
         self.assertEqual(order.status, Order.Status.PAGADO)
         self.assertRegex(order.shipments.get().pickup_code, r"^[A-HJKMNP-Z2-9]{6}$")
         # Nada real: ni liquidación (no sale en «Pagos a artistas») ni aviso de venta al artista
@@ -384,6 +391,34 @@ class ObrasDePruebaDelPilotoTests(CarritoConEntregaBase):
         self.assertFalse(NotificationLog.objects.filter(notification_type="ARTWORK_SOLD").exists())
         t5 = PilotService.evidence_for(email=self.buyer.email, since=order.created_at - timedelta(minutes=1))["tasks"]["T5"]
         self.assertTrue(t5["ok"], t5)
+
+    def test_la_compra_de_prueba_dice_que_es_de_prueba_y_no_tiene_reclamos(self):
+        order = self._comprar_y_pagar()
+        envio = order.shipments.get()
+        r = self.client.get(f"/api/v1/marketplace/orders/{order.id}/")
+        self.assertTrue(r.data["is_pilot_test"])
+        self.assertEqual(r.data["shipments"][0]["claim_reasons"], [])
+        r = self.client.post(f"/api/v1/shipping/shipments/{envio.id}/claim/", {"reason": "CANCELAR"}, format="json")
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(r.data["detail"], "Las compras de prueba del piloto no tienen reclamos.")
+        self.assertFalse(Claim.objects.exists())
+        self.assertEqual(Shipment.objects.get(id=envio.id).status, Shipment.Status.POR_DESPACHAR)
+        # A la artista no le sale en «Mis ventas» ni, por eso, en «Pedidos por entregar»
+        self.client.force_authenticate(self.ana.user)
+        self.assertEqual(self.client.get("/api/v1/marketplace/sales/").data["results"], [])
+
+    def test_la_compra_de_prueba_no_frena_eliminar_la_cuenta(self):
+        # El envío de prueba queda «Por despachar» para siempre: no cuenta como pendiente (Ley 1581, Términos §3)
+        order = self._comprar_y_pagar()
+        artista = self.ana.user
+        self.assertEqual((pendientes(self.buyer), pendientes(artista)), ([], []))
+        r = self.client.delete("/api/v1/auth/delete-account/", {"password": "Test1234!"}, format="json")
+        self.assertEqual(r.status_code, 204, r.data)
+        self.client.force_authenticate(artista)
+        r = self.client.delete("/api/v1/auth/delete-account/", {"password": "Test1234!"}, format="json")
+        self.assertEqual(r.status_code, 204, r.data)
+        self.assertFalse(User.objects.filter(id__in=[self.buyer.id, artista.id]).exists())
+        self.assertTrue(Order.objects.filter(id=order.id).exists())
 
 
 class EntregaDeSubastaTests(APITestCase):

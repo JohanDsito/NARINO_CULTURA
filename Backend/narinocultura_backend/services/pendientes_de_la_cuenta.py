@@ -24,7 +24,8 @@ def pendientes(user) -> list[str]:
     from apps.shipping.models import Claim, Shipment
     from services.marketplace_service import MarketplaceService
 
-    pagadas = Shipment.objects.filter(order__status=Order.Status.PAGADO)
+    # V-0037 (I): una compra de prueba del piloto no se entrega nunca; si contara, nadie del piloto podría irse
+    pagadas = Shipment.objects.filter(order__status=Order.Status.PAGADO, order__is_pilot_test=False)
     ventas = pagadas.filter(seller=user, status__in=_EN_CURSO).count()
     compras = pagadas.filter(order__buyer=user, status__in=_EN_CURSO).count()
     # Las mismas condiciones que frenan el borrado en las señales: su orden por pagar o una obra suya en la de otro
