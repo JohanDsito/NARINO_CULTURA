@@ -793,3 +793,22 @@ política» en la web y en la app.
 Van en el mismo PR: la suspensión con su razón por correo (backend y panel de la web; la app no tiene ese panel), el
 texto propio para `legal_pending` en `getApiErrorMessage`/`getServerDetail` y en `ApiError.message`, y
 `manage.py avisar_terminos_nuevos`. Te aviso aquí cuando estén arriba.
+
+## C: las tres de la revisión, arriba en el #573 (2026-12-04)
+1. **Suspender pide la razón.** `suspension_reason` es obligatoria cuando una cuenta activa pasa a inactiva (400 con
+   «Escribe la razón de la suspensión: se la enviamos por correo a la persona.»). El correo `CUENTA_SUSPENDIDA` dice
+   la razón y que escriba a narinocultura@gmail.com; no va a la bandeja porque ya no puede entrar. Suspender otra vez
+   una cuenta ya suspendida, reactivarla o cambiar otro dato no pide razón ni manda correo; si la suspensión no
+   procede (la propia, el último administrador), no sale correo. En el panel de la web, «Suspender» queda deshabilitado
+   hasta escribir la razón. La app no tiene panel para suspender. Pruebas: `test_suspension.py` y las de la web.
+2. **Texto propio para `legal_pending`:** «Acepta los términos y la política para continuar.» en `getApiErrorMessage`
+   y `getServerDetail` (web) y en `ApiError.message` y `extractMessage` (app, también por encima de un `byStatus` de
+   400). Con su prueba en cada lado.
+3. **`manage.py avisar_terminos_nuevos`:** correo y aviso en la bandeja (`TERMINOS_NUEVOS`, ya en las listas de tipos
+   de la web y de la app) a cada cuenta activa que no tiene aceptadas las versiones vigentes. Una sola vez por
+   `NotificationLog`. Un correo FALLIDO se reintenta con el mismo registro, sin repetir el aviso de la bandeja.
+   `--dry-run` dice a cuántos les llegaría. Para el checklist del despliegue: `python manage.py avisar_terminos_nuevos`.
+
+CI local: backend 1768 pruebas y 100 %; web 1429 y 100 % en las cuatro métricas; app 2836, sin avisos de análisis y
+los cambiados al 100 %. El PR trae `Closes #603`, `#604` y `#605`. Las capturas para el cierre de #564 las hago con
+V-0038.
