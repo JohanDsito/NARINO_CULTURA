@@ -51,7 +51,7 @@ class AuctionService:
         if ends_at <= starts_at:
             raise ValueError("La fecha fin debe ser mayor que la fecha inicio.")
         # V-0037: quien gana paga con el envío, y al artista hay que transferirle
-        datos_para_vender.exigir(artwork.artist)
+        datos_para_vender.exigir(artwork.artist, de_prueba=artwork.is_pilot_test)
 
         auction = Auction.objects.create(
             artwork=artwork,

@@ -67,6 +67,8 @@ export const NOTIFICATION_TYPES = {
   SHIPMENT_DISPATCH_REMINDER: { label: 'Plazo de despacho', icon: AlarmClock },
   SHIPMENT_LATE: { label: 'Envío atrasado', icon: Clock },
   SHIPMENT_CONFIRM_REMINDER: { label: '¿Recibiste tu obra?', icon: PackageCheck },
+  SHIPMENT_PICKUP_REMINDER: { label: 'Tu obra te espera', icon: Store },
+  SHIPMENT_PICKUP_STALE: { label: 'Pedido sin recoger', icon: Clock },
   PAYOUT_RELEASED: { label: 'Pago por recibir', icon: Banknote },
   DATOS_PARA_VENDER: { label: 'Datos para vender', icon: Store },
 } as const satisfies Record<string, NotificationTypeInfo>

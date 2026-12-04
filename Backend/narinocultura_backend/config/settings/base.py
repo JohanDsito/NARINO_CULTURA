@@ -347,7 +347,7 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.artists.tasks.send_profile_reminders",
         "schedule": crontab(hour=10, minute=0),
     },
-    # V-0037: recordatorios de despacho y aviso de atrasos, en horario de oficina
+    # V-0037: recordatorios de despacho, aviso de atrasos y pedidos sin recoger, en horario de oficina
     "send-shipment-reminders": {
         "task": "apps.shipping.tasks.send_shipment_reminders",
         "schedule": crontab(hour=9, minute=0),
@@ -376,6 +376,10 @@ PAYOUT_HOLD_BUSINESS_DAYS = config("PAYOUT_HOLD_BUSINESS_DAYS", default=5, cast=
 SHIPMENT_LATE_BUSINESS_DAYS = config("SHIPMENT_LATE_BUSINESS_DAYS", default=2, cast=int)
 SHIPMENT_CONFIRM_REMINDER_DAYS = config("SHIPMENT_CONFIRM_REMINDER_DAYS", default=5, cast=int)
 SHIPMENT_AUTO_CONFIRM_DAYS = config("SHIPMENT_AUTO_CONFIRM_DAYS", default=7, cast=int)
+# Un pedido listo para recoger que nadie recoge no se da por entregado (sin el código no hay prueba): a los 5 días
+# hábiles se le recuerda al comprador y a los 10 se avisa a la administración para resolverlo
+SHIPMENT_PICKUP_REMINDER_BUSINESS_DAYS = config("SHIPMENT_PICKUP_REMINDER_BUSINESS_DAYS", default=5, cast=int)
+SHIPMENT_PICKUP_STALE_BUSINESS_DAYS = config("SHIPMENT_PICKUP_STALE_BUSINESS_DAYS", default=10, cast=int)
 # RF40: días sin actividad antes de recordarle al artista que actualice su perfil (y entre dos recordatorios)
 PROFILE_REMINDER_DAYS = config("PROFILE_REMINDER_DAYS", default=30, cast=int)
 

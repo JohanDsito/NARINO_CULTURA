@@ -169,6 +169,30 @@ def avisar_atrasados() -> int:
 
 
 @transaction.atomic
+def avisar_sin_recoger() -> int:
+    """Un pedido listo para recoger que nadie recoge no se da por entregado: sin el código no hay prueba. A los 5 días
+    hábiles de quedar listo se le recuerda al comprador; a los 10, se avisa a la administración para resolverlo."""
+    hoy = timezone.localdate()
+    reglas = (
+        ("SHIPMENT_PICKUP_REMINDER", "pickup_reminder_sent_at", settings.SHIPMENT_PICKUP_REMINDER_BUSINESS_DAYS),
+        ("SHIPMENT_PICKUP_STALE", "pickup_stale_notified_at", settings.SHIPMENT_PICKUP_STALE_BUSINESS_DAYS),
+    )
+    avisos = 0
+    for tipo, marca, dias in reglas:
+        # Un día hábil dura al menos un día: los que quedaron listos hace menos de `dias` días ni se miran
+        for envio in _por_avisar(
+            status=S.LISTO_PARA_RECOGER,
+            order__status=Order.Status.PAGADO,
+            ready_at__lte=timezone.now() - timedelta(days=dias),
+            **{marca: None},
+        ):
+            if shipping_service.sumar_dias_habiles(timezone.localdate(envio.ready_at), dias) <= hoy:
+                _avisar(envio, tipo, marca)
+                avisos += 1
+    return avisos
+
+
+@transaction.atomic
 def confirmar_entregas_vencidas() -> int:
     """Envíos sin confirmar: al día 5 de enviados, recordatorio al comprador; al día 7, la entrega se da por hecha
     si no hay reclamo (un envío EN_RECLAMO no está ENVIADO)."""

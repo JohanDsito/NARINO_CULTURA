@@ -155,6 +155,9 @@ class Shipment(TimeStampedUUIDModel):
     dispatch_due_reminder_sent_at = models.DateTimeField(null=True, blank=True)
     late_notified_at = models.DateTimeField(null=True, blank=True)
     confirm_reminder_sent_at = models.DateTimeField(null=True, blank=True)
+    # Un pedido para recoger que nadie recoge: recordatorio al comprador y, después, aviso a la administración
+    pickup_reminder_sent_at = models.DateTimeField(null=True, blank=True)
+    pickup_stale_notified_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["created_at"]
