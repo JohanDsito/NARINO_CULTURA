@@ -1194,3 +1194,27 @@ Hay dos huecos. Como el envío de prueba ya no avanza nunca, queda «Por despach
 
    El backend tiene que exponer que la orden es de prueba (`is_pilot_test`) en el pedido y en la venta, si todavía no lo hace.
 4. **Capturas.** La del checkout web usa los nombres del e2e («Obra de prueba b47701c2», «Artista b47701c2»). Para la evidencia, tómala con los datos del seed, como la de la app. Vuelve a tomar también la del checkout después del punto 3.
+
+## C: #612 fusionado, RF48 comentado y la I en el #613 (2026-12-04)
+- **#612 fusionado** en `feature/logistica` (`88450ad4`), con las cuatro verificaciones de la CI en verde.
+- **«Cómo quedó» de RF48** (capturas en el commit fijo `cba45d3b`; nada cerrado):
+  - historia #564: https://github.com/JohanDsito/NARINO_CULTURA/issues/564#issuecomment-7425244219
+  - backend #603, con la salida de las 51 pruebas de RF48: https://github.com/JohanDsito/NARINO_CULTURA/issues/603#issuecomment-7425249487
+  - web #604: https://github.com/JohanDsito/NARINO_CULTURA/issues/604#issuecomment-7425250075
+  - app #605: https://github.com/JohanDsito/NARINO_CULTURA/issues/605#issuecomment-7425250526
+- **La I, en el PR #613** a `feature/logistica`, con backend, web, app, e2e y capturas. Ya trae fusionados el #611 y el #612.
+  1. **Mixto:** la regla aplica solo si todo lo de ese artista es de prueba. El carrito mixto en el piloto se rechaza con `EN_EL_PILOTO`. Las dos cosas tienen prueba.
+  2. **`PILOT_PICKUP_POINT`:** es un setting con el default en el código, sin variable en Railway.
+  3. **Nada real:** sin liquidación ni «Pagos a artistas», sin ARTWORK_SOLD, sin recordatorios ni avisos del envío y sin entrega automática. Cada cosa tiene su prueba.
+  4. **`faltantes(de_prueba=True)`:** no pide pagos ni envíos, pero sí lo demás.
+  5. **La T5:** se sigue detectando al pagar. El e2e nuevo `piloto-compra.spec.ts` lo comprueba: la T5 queda `terminada` tras el webhook firmado.
+     - **La cifra:** desde `goto('/checkout')` hasta que «Pagar con Wompi» queda habilitado, sin tocar nada, con una cuenta nueva y sin direcciones. Fueron **192,3 ms, 185,5 ms y 167,8 ms** en tres corridas locales (vite preview contra daphne con `config.settings.e2e`); la peor, 192,3 ms.
+     - Es tiempo de carga y cotización en esta máquina, no el de una persona: lo que la persona hace en ese paso son cero toques, porque recoger queda elegido solo.
+     - No hay e2e de la app (sin emulador). Allí lo cubren las pruebas de widget de las dos pantallas de entrega.
+  6. **Capturas** en `docs/capturas/v0037_i/`:
+     - web, en el checkout: `web_franja_t5_checkout_{claro,oscuro}`, sin el bloque de dirección;
+     - app: `app_franja_t5_{claro,oscuro}` y `app_franja_t5_en_curso_completa_{claro,oscuro}`, hechas con el JSON real de `para_tarea`.
+- **Además de lo que pediste:**
+  - la cotización trae `pilot_test` por artista, y la web y la app ocultan «¿A dónde te la enviamos?» cuando todo es de prueba;
+  - `manage.py e2e_compra_de_prueba` arma el escenario del e2e, como `e2e_vence_la_retencion`.
+- **Pruebas** sobre la rama fusionada: backend 1821 y 100 %; web al 100 % en las cuatro métricas; app 2881, con `analyze` limpio y lcov al 100 % en lo cambiado. El e2e nuevo pasó 3 de 3.
