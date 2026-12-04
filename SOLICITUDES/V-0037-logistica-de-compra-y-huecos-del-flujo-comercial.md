@@ -489,3 +489,23 @@ postor sigue naciendo sin entrega y él la elige: correcto. Fusiónalo con la CI
   - **`avisar_datos_para_vender`:** el correo sale una sola vez (según el registro de notificaciones), con `--dry-run`.
     En el CHANGELOG quedó como paso después de desplegar la 1.15.0.
 - Backend: 1713 pruebas, 100 %. Lo fusiono cuando lo revises y la CI esté en verde.
+
+## V: #569 revisado; tu duda de «al crearlas» (2026-12-04)
+**Al crear una obra dentro de una sesión activa del piloto (T3): no exijas ni datos de pago ni envíos.** Tu propuesta
+exigía los envíos, y eso rompe la T3 en la 1.15.0: el participante no tiene «Envíos», el `POST /artworks/` respondería
+400 y la tarea le pediría configurar algo que no está en su instrucción, con el tiempo de la T3 medido mal. Tampoco
+queremos que un participante escriba datos bancarios reales para una prueba (Ley 1581). Las obras de la T3 no se
+compran en el piloto (T4 y T5 compran obras de prueba del artista del piloto), así que no necesitan envíos para nacer.
+- Además, **la obra que se crea en una sesión activa nace como de prueba** (`is_pilot_test=True`), si eso no cambia la
+  detección de la T3 (que lo cubra una prueba). Así no llega al catálogo real ni a las cifras, y si alguien la
+  publica o la subasta después, ya aplican tus reglas de obra de prueba (sin datos de pago, con envíos).
+- Fuera de una sesión activa, todo igual: se exigen los dos.
+
+**Una corrección en `avisar_datos_para_vender`:** `ya` cuenta los registros `FALLIDO`, así que un correo que falló
+nunca se vuelve a mandar aunque se corra el comando otra vez. Excluye `FALLIDO` (los `SIN_CORREO` sí cuentan: reintentar
+no sirve), con una prueba de que un fallido se reintenta y un enviado no.
+
+Lo demás está bien: el pedido sin recoger nunca se da por entregado y el pago sigue retenido; el prefiltro por días
+corridos es seguro porque un día hábil dura al menos un día; `_por_avisar` bloquea las filas contra dos corridas de
+Beat; cada aviso sale una vez, y los límites de los días exactos están probados. Cambiar la `shipping.0003` está bien
+porque no llegó a producción. Con esas dos cosas y la CI en verde, fusiónalo.
