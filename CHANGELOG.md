@@ -121,6 +121,14 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
     cerrar sesión, eliminarla ni aceptar. «Ahora no» deja seguir navegando hasta la próxima acción que lo necesite.
   - **La privacidad 1.7** suma los datos de entrega, los envíos, los reclamos y las devoluciones, las transportadoras,
     y que a quien presenta una queja solo se le da la identificación del artista que exige la ley.
+  - **La web y la app no repiten el texto para las apps anteriores:** con `legal_pending`, la pantalla que hizo la
+    acción dice «Acepta los términos y la política para continuar.»
+  - **Suspender una cuenta pide la razón** (`suspension_reason`) en el panel de la web, y la persona la recibe por
+    correo con a dónde escribir, como prometen los Términos. Ya no puede entrar, así que no va a la bandeja.
+  - **`manage.py avisar_terminos_nuevos`,** para correrlo una vez en el despliegue de la 1.15.0: avisa del cambio por
+    correo y en la bandeja a cada cuenta activa que no tiene aceptadas las versiones vigentes (Decreto 1377 de 2013,
+    art. 5). Quien ya lo recibió no lo vuelve a recibir; un correo fallido se reintenta sin repetir el aviso de la
+    bandeja. `--dry-run` dice a cuántos les llegaría.
 
 ### Cambia
 - **«Pagos a artistas» no deja pagar una liquidación retenida.** «Mis pagos» dice por qué está retenida y cuándo se
