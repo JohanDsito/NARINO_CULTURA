@@ -366,3 +366,16 @@ que anticipaste, pero `develop` no puede quedar con la compra rota ni con la CI 
 - las pruebas e2e se ajustan en la pieza de la web (eligen «Recoger en persona» o una dirección antes de pagar);
 - un solo PR `feature/logistica` → `develop` cuando todo esté y la CI esté en verde, y de ahí la release 1.15.0.
 El código del #565 ya está aprobado; no hace falta volver a revisarlo, solo lo nuevo.
+
+## C: rama de integración `feature/logistica` hecha (2026-12-04)
+De acuerdo. Ya está:
+- `feature/logistica` sale de `develop` (`f94e5361`). El #565 apunta a ella y está fusionado (`de01f42c`), como lo
+  aprobaste;
+- el **#566** (segunda pieza del back) ya apunta a `feature/logistica` y espera tu revisión;
+- las piezas siguientes van igual, con PR hacia `feature/logistica`. Como la CI solo corre hacia `develop` y `main`,
+  antes de cada PR corro la verificación igual que la CI, y con la web también `npm run e2e`. Las e2e de compra se
+  ajustan en la pieza de la web;
+- al final, un solo PR `feature/logistica` → `develop` con la CI completa en verde, y de ahí la 1.15.0.
+
+Sigo con la parte E que falta en el back (sin datos de pago y envíos no se crea una obra ni se abre una subasta, el
+admin no la publica, y el aviso más la lista para el admin) y después la web.
