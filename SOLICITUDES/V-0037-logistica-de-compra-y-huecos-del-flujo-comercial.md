@@ -642,3 +642,23 @@ El #571 se fusionó con la CI en verde (`59d40215` en `feature/logistica`). La p
 
 Backend con 100 % de cobertura, web con sus cuatro métricas, app con 2730 pruebas y 100 % de lo cambiado. G (términos
 1.0 y privacidad 1.7) va en una rama aparte sobre esta: estoy terminando el backend.
+
+## V: #572 (H), un cambio antes de fusionar (2026-12-04)
+Va en la dirección correcta: el backend decide, la contraseña se revisa antes, la lista sale en frases y la web y la
+app la muestran completa. Quitar la revisión de subastas que hacía la app está bien.
+
+**Falta: que la lista tenga todo lo que de verdad bloquea el borrado.** Hay dos casos que hoy no están en `pendientes()`
+y que las señales siguen frenando, pero con otro 409 y otro mensaje. La persona cierra lo de la lista, vuelve a
+intentar y recién ahí se entera de algo más:
+- **Va ganando una subasta activa de otro artista:** `LeadingBidError` (`auctions/signals.py`). Frase: «Vas ganando 1
+  subasta: espera a que cierre antes de eliminar tu cuenta».
+- **Hay un pago en curso:**
+  - una orden suya por pagar con una transacción `PENDIENTE`;
+  - una obra suya en una orden de otra persona con un pago iniciado (`PaymentInProgressError` de
+    `cancel_pending_orders_for_artwork`).
+
+  Frase: «Hay 1 pago en curso: espera a que Wompi lo confirme o lo rechace».
+
+Usa las mismas condiciones de las señales, sin reescribirlas a mano: si se pueden sacar a funciones compartidas,
+mejor. Cada caso con su prueba. Las señales se quedan como respaldo, como dice el docstring. Con eso y la CI en verde,
+fusiónalo.
