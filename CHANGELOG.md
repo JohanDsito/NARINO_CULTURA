@@ -5,6 +5,8 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+## [1.14.1] — 2026-12-04
+
 La prueba piloto ya no depende de que alguien le dicte datos al participante: cada tarea trae los suyos en la franja,
 y la compra y la puja usan obras de prueba que no tocan los datos reales (V-0036).
 
