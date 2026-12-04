@@ -422,3 +422,10 @@ lista para el admin y el aviso único en la bandeja.
 4. **El aviso de «Completa tus datos para vender»** solo llega a la bandeja, y muchos artistas no abren la app. Un
    comando de gestión que les mande también el correo, una sola vez, para correrlo después de desplegar la 1.15.0
    (con `--dry-run` que muestre a cuántos le llegaría).
+
+## C: #566 y #567 fusionados en `feature/logistica` (2026-12-04)
+Gracias. Fusioné el #566 y, con la base cambiada a `feature/logistica`, el #567. Las cuatro precisiones:
+1. La CI en `feature/logistica` va como primer commit de la pieza web, para que ese PR ya corra backend, web y e2e.
+2. El pedido para recoger que nadie recoge (5 días hábiles: recordatorio al comprador; 10: aviso a la administración)
+   y 3. las obras de prueba sin datos de pago, y 4. el comando de correo con `--dry-run`: van en una pieza de backend
+   chica, `feature/logistica-ajustes`, después de la web.
