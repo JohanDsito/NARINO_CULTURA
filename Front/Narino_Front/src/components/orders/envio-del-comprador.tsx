@@ -48,6 +48,8 @@ export function EnvioDelComprador({ shipment: envio }: { shipment: Shipment }) {
   const seguimiento = isHttpUrl(envio.tracking_url) ? envio.tracking_url : ''
   const comprobante = isHttpUrl(envio.proof_image_url) ? envio.proof_image_url : ''
   const puedeConfirmar = envio.status === 'ENVIADO' || envio.status === 'LISTO_PARA_RECOGER'
+  // El código solo sirve mientras el artista la prepara o la tiene lista: no en un reclamo ni cancelada
+  const conCodigo = envio.status === 'POR_DESPACHAR' || envio.status === 'LISTO_PARA_RECOGER'
 
   return (
     <li className="space-y-2 p-4 text-sm">
@@ -55,7 +57,10 @@ export function EnvioDelComprador({ shipment: envio }: { shipment: Shipment }) {
         <p className="font-medium text-text-primary">
           {envio.artist_name} · {porEnvio ? TEXTOS_ENTREGA.envioTransportadora : TEXTOS_ENTREGA.recogerEnPersona} · {costo}
         </p>
-        <span className={`rounded-tag px-2.5 py-0.5 text-[11px] font-medium ${estado.color}`}>{estado.label}</span>
+        {/* Con un reclamo, su insignia dice en qué va: la del envío diría «Cancelado» de una obra que sí recibió */}
+        {!envio.claim && (
+          <span className={`rounded-tag px-2.5 py-0.5 text-[11px] font-medium ${estado.color}`}>{estado.label}</span>
+        )}
       </div>
 
       {porEnvio ? (
@@ -78,8 +83,8 @@ export function EnvioDelComprador({ shipment: envio }: { shipment: Shipment }) {
         </p>
       )}
 
-      {!porEnvio && envio.pickup_code && envio.status !== 'ENTREGADO' && (
-        <p className="rounded-btn bg-bg-subtle p-3 text-text-primary">
+      {!porEnvio && envio.pickup_code && conCodigo && (
+        <p className="rounded-input bg-bg-subtle p-3 text-text-primary">
           {TEXTOS_ENTREGA.codigoDeEntrega}: <strong className="font-mono text-base tracking-widest">{envio.pickup_code}</strong>
           <span className="block text-[13px] text-text-secondary">
             Muéstraselo al artista cuando recojas tu obra. No lo compartas antes.
@@ -110,7 +115,7 @@ export function EnvioDelComprador({ shipment: envio }: { shipment: Shipment }) {
         </p>
       )}
 
-      {envio.status === 'ENTREGADO' && envio.delivered_at && (
+      {envio.delivered_at && (
         <p className="text-text-secondary">
           Entregada el {dia(envio.delivered_at)}. {CONFIRMADA_POR[envio.delivery_confirmed_by] ?? ''}
         </p>

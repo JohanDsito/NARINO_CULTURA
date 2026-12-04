@@ -92,7 +92,7 @@ function Resolver({ claim }: { claim: AdminClaimDetail }) {
 
   const id = `resolver-${claim.id}`
   return (
-    <form onSubmit={enviar} noValidate aria-label="Decidir el reclamo" className="space-y-3 rounded-btn border border-border p-3">
+    <form onSubmit={enviar} noValidate aria-label="Decidir el reclamo" className="space-y-3 rounded-input border border-border p-3">
       <fieldset>
         <legend className="mb-1 text-sm font-medium text-text-primary">Decisión</legend>
         <div className="flex flex-wrap gap-4 text-sm">
@@ -177,7 +177,7 @@ function Reembolsar({ claim }: { claim: AdminClaimDetail }) {
 
   const id = `reembolso-${claim.id}`
   return (
-    <div className="space-y-3 rounded-btn border border-border p-3">
+    <div className="space-y-3 rounded-input border border-border p-3">
       <p className="text-sm font-medium text-text-primary">Reembolsar {formatCurrency(claim.amount)} al comprador</p>
       {claim.refund_method !== 'TRANSFERENCIA' && (
         <div className="flex flex-wrap items-center gap-2 text-[13px] text-text-secondary">

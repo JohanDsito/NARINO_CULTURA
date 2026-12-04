@@ -4,7 +4,7 @@ import { toast } from 'sonner'
 
 import { confirmReceived } from '@/api/shipping.api'
 import { EnvioDelComprador } from '@/components/orders/envio-del-comprador'
-import { makeShipment } from '@/test/fixtures'
+import { makeClaim, makeShipment } from '@/test/fixtures'
 import { renderWithProviders } from '@/test/render'
 import type { Shipment } from '@/types'
 
@@ -87,6 +87,29 @@ describe('EnvioDelComprador', () => {
     expect(screen.getByText('Recoges en Taller')).toBeInTheDocument()
     expect(screen.getByText('Entregada el 10 de diciembre. El artista confirmó la entrega con tu código.')).toBeInTheDocument()
     expect(screen.queryByText('ABC234')).not.toBeInTheDocument()
+  })
+
+  it('con un reclamo: sin la insignia del envío, con la fecha de entrega y sin el código', () => {
+    // Una obra entregada y reembolsada por «Llegó dañada»: el envío queda cancelado, pero sí la recibió
+    mostrar({
+      status: 'CANCELADO',
+      delivered_at: '2026-12-04T10:00:00-05:00',
+      delivery_confirmed_by: 'COMPRADOR',
+      claim: makeClaim({ status: 'REEMBOLSADO', status_display: 'Reembolsado' }),
+    })
+    expect(screen.queryByText('Cancelado')).not.toBeInTheDocument()
+    expect(screen.getByText('Reembolsado')).toBeInTheDocument()
+    expect(screen.getByText('Entregada el 4 de diciembre. Confirmaste que la recibiste.')).toBeInTheDocument()
+  })
+
+  it('el código para recoger solo se muestra por despachar o lista para recoger', () => {
+    const recoger = { method: 'RECOGER' as const, pickup_address: 'Taller', pickup_code: 'ABC234' }
+    for (const status of ['LISTO_PARA_RECOGER', 'EN_RECLAMO', 'CANCELADO'] as const) {
+      const { unmount } = mostrar({ ...recoger, status })
+      if (status === 'LISTO_PARA_RECOGER') expect(screen.getByText('ABC234')).toBeInTheDocument()
+      else expect(screen.queryByText('ABC234'), status).not.toBeInTheDocument()
+      unmount()
+    }
   })
 
   it('un estado que no conoce, o una entrega sin quién, no rompen la tarjeta', () => {

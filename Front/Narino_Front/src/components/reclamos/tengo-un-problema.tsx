@@ -79,7 +79,7 @@ export function TengoUnProblema({ envio }: { envio: Shipment }) {
 
   const id = `reclamo-${envio.id}`
   return (
-    <form onSubmit={enviar} noValidate aria-label={TEXTOS_RECLAMO.tengoUnProblema} className="space-y-3 rounded-btn border border-border p-3">
+    <form onSubmit={enviar} noValidate aria-label={TEXTOS_RECLAMO.tengoUnProblema} className="space-y-3 rounded-input border border-border p-3">
       <fieldset>
         <legend className="mb-1 font-medium text-text-primary">¿Qué pasó?</legend>
         <div className="flex flex-col gap-1">

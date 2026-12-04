@@ -37,7 +37,7 @@ export function ReclamoDelComprador({ envio }: { envio: Shipment }) {
   if (!claim) return null
   const estado = ESTADO_DEL_RECLAMO[claim.status]
   return (
-    <section aria-label="Tu reclamo" className="space-y-2 rounded-btn bg-bg-subtle p-3">
+    <section aria-label="Tu reclamo" className="space-y-2 rounded-input bg-bg-subtle p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-medium text-text-primary">Reportaste: {claim.reason_display}</p>
         <span className={`rounded-tag px-2.5 py-0.5 text-[11px] font-medium ${estado.color}`}>{claim.status_display}</span>

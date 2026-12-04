@@ -9,7 +9,7 @@ export function FotosDelReclamo({ fotos, nombre }: { fotos: string[] | undefined
       {validas.map((url, i) => (
         <li key={url}>
           <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`${nombre}: foto ${i + 1}`}>
-            <img src={url} alt="" className="h-16 w-16 rounded-btn border border-border object-cover" />
+            <img src={url} alt="" className="h-16 w-16 rounded-input border border-border object-cover" />
           </a>
         </li>
       ))}

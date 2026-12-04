@@ -35,7 +35,7 @@ export function CuentaDelReembolso({ claim }: { claim: Claim }) {
 
   return (
     <form
-      className="grid gap-3 rounded-btn border border-border p-3 sm:grid-cols-2"
+      className="grid gap-3 rounded-input border border-border p-3 sm:grid-cols-2"
       aria-label={TEXTOS_RECLAMO.cuentaDelReembolso}
       onSubmit={handleSubmit((valores) => void guardarUnaVez(valores))}
       noValidate

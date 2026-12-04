@@ -141,7 +141,7 @@ function TuVersion({ claim }: { claim: Claim }) {
   }
   const id = `version-${claim.id}`
   return (
-    <form onSubmit={enviar} noValidate aria-label="Tu versión para la administración" className="space-y-3 rounded-btn border border-border p-3">
+    <form onSubmit={enviar} noValidate aria-label="Tu versión para la administración" className="space-y-3 rounded-input border border-border p-3">
       <FormField
         id={`${id}-texto`}
         label="Tu versión"
@@ -185,7 +185,7 @@ export function ReclamoDelVendedor({ envio }: { envio: Shipment }) {
   const estado = ESTADO_DEL_RECLAMO[claim.status]
   const abierto = claim.status === 'ABIERTO'
   return (
-    <section aria-label="Reclamo del comprador" className="space-y-2 rounded-btn bg-bg-subtle p-3">
+    <section aria-label="Reclamo del comprador" className="space-y-2 rounded-input bg-bg-subtle p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-medium text-text-primary">El comprador reportó: {claim.reason_display}</p>
         <span className={`rounded-tag px-2.5 py-0.5 text-[11px] font-medium ${estado.color}`}>{claim.status_display}</span>

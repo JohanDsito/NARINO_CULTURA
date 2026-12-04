@@ -159,7 +159,7 @@ export function EnvioDelVendedor({ sale }: { sale: Sale & { shipment: Shipment }
       </div>
 
       {porEnvio && !cerrada && (
-        <div className="rounded-btn bg-bg-subtle p-3 text-text-primary">
+        <div className="rounded-input bg-bg-subtle p-3 text-text-primary">
           <p>
             {envio.recipient_name} · {envio.recipient_phone}
           </p>

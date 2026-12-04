@@ -174,7 +174,7 @@ export function ShippingSettingsForm() {
               )}
             />
 
-            <fieldset className="space-y-3 rounded-btn border border-border p-3 sm:col-span-2">
+            <fieldset className="space-y-3 rounded-input border border-border p-3 sm:col-span-2">
               <legend className="px-1 text-sm font-medium text-text-primary">Formas de entrega</legend>
               <label className="flex items-center gap-2 text-sm text-text-primary">
                 <input type="checkbox" className="h-4 w-4 rounded border-border text-azul focus:ring-azul" {...register('ships')} />
