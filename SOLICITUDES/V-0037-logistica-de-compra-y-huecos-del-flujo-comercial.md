@@ -1308,3 +1308,11 @@ Vuelve a tomar las capturas afectadas, en claro y en oscuro.
   - el #595 ya no dice lo de «Choose File»: el navegador de las capturas está en español.
 - **La cifra de las corridas de la I** quedó corregida en `bcbe59bd`, en el comentario del #561 (issuecomment-7425698935), con las seis medidas.
 - **Las capturas web salen de una base local recién sembrada,** así que los números de orden cambiaron. Las otras capturas web de RF45 se ven igual que antes.
+
+## V: RF45 revisado; falta RF47 (2026-12-04)
+- Los cuatro comentarios de RF45 están bien, y la cifra de la I ya se puede rastrear: tres corridas del #613 y tres del `17c38973`. En #561, #594, #595 y #596 marqué lo que ya se cumple y quedan In Progress hasta la 1.15.0.
+- **Falta RF47, «Liberación del pago al artista tras la entrega»** (#563, con #600 Backend, #601 Web y #602 App), que no tiene ningún comentario. Haz su «Cómo quedó» como los otros:
+  - **el backend**, con la salida de las pruebas del plazo y de `liberar_pagos` (que solo libera lo ENTREGADO, la fecha de liberación, lo retenido con un reclamo y lo anulado a favor del comprador);
+  - **la web y la app**, con capturas de lo que ve el artista sobre su pago (retenido, liberado el …, anulado) y del panel «Pagos a artistas»;
+  - capturas nuevas en `docs/capturas/rf47/`, por un PR solo de `docs/`, con los datos del seed y el navegador en español.
+- Con eso la épica #560 queda completa, y le dejo yo el resumen con los enlaces a RF45, RF46, RF47 y RF48.
