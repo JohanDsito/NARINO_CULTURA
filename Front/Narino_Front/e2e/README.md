@@ -11,7 +11,7 @@ cualquier petición a `*.railway.app` y `*.wompi.co`.
 |---|---|
 | `auth.spec.ts` | Registro (login bloqueado hasta verificar el correo), login de usuario verificado, contraseña incorrecta y ruta privada |
 | `purchase.spec.ts` | Catálogo, detalle, carrito, la entrega en el checkout (envío local a la dirección sembrada o recoger), `payments/initiate`, webhook de Wompi firmado en Node, orden "Pagado" en "Mis pedidos" y su entrega «Por despachar» |
-| `liquidaciones.spec.ts` | El artista registra sus datos de pago; la compra queda «Retenida» hasta la entrega; el artista la marca «Lista para recoger», confirma con el código del comprador y, vencido el retracto, queda «Por pagar»; el admin la marca pagada y el artista ve el aviso (V-0037) |
+| `liquidaciones.spec.ts` | El artista registra sus datos de pago; la compra queda «Retenida»; el artista la marca «Lista para recoger», confirma con el código del comprador y, vencido el retracto, queda «Por pagar»; el admin la marca pagada y el artista ve el aviso (V-0037) |
 | `auction.spec.ts` | Dos sesiones en la misma subasta: una puja y la otra la ve en vivo por WebSocket |
 | `events-admin.spec.ts` | El artista crea un evento, el admin lo aprueba y aparece en eventos; el admin ve los usuarios |
 | `pago-subasta.spec.ts` | El ganador de una subasta no paga: la artista recibe el aviso y quien hizo la segunda mejor puja ve la oferta en «Mis pedidos» («No me interesa» incluido), elige cómo recibir la obra y la paga (#508, V-0037) |
