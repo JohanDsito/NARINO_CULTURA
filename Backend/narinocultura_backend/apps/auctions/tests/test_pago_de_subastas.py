@@ -15,8 +15,11 @@ from apps.marketplace.models import Order, OrderItem
 from apps.notifications.models import Notification, NotificationLog
 from apps.payments.models import Transaction
 from services.auction_service import BIDS_BLOCKED_MESSAGE, AuctionService
+from services.marketplace_service import MarketplaceService
 from services.notification_emails import auction_not_paid_text, build_notification_email
 from services.notification_inbox import build_inbox_items
+from services.payment_service import PaymentService
+from tests.envios import IPIALES, direccion, listo_para_vender
 from tests.factories import AdminUserFactory, ArtistProfileFactory, ArtistUserFactory, ArtworkFactory, UserFactory
 from tests.wompi import signed_wompi_event
 
@@ -437,6 +440,38 @@ class PagoRechazadoTests(PagoDeSubastaBase):
         self.artwork.refresh_from_db()
         self.assertEqual(nueva.status, Order.Status.PAGADO)
         self.assertEqual(self.artwork.status, Artwork.Status.VENDIDA)
+
+    def test_la_orden_nueva_conserva_la_entrega_y_la_obra_va_por_la_puja(self):
+        """V-0037: el total de la orden ya trae el envío. La orden de reemplazo cobra lo mismo, la obra va por la puja
+        (no por el total) y la entrega elegida se copia: sin ella no se podría pagar."""
+        listo_para_vender(self.profile)
+        order = self._ganar_con_segundo()
+        casa = direccion(self.winner, IPIALES)
+        total = MarketplaceService.quote_order(
+            user=self.winner, order_id=order.id, address_id=casa.id, deliveries={str(self.profile.id): "ENVIO"}
+        )["total"]
+        MarketplaceService.set_order_delivery(
+            user=self.winner,
+            order_id=order.id,
+            address_id=casa.id,
+            deliveries={str(self.profile.id): "ENVIO"},
+            expected_total=Decimal(total),
+        )
+        order.refresh_from_db()
+        self.assertEqual(order.total_amount, Decimal("215000.00"))
+
+        self._rechazar(order)
+
+        nueva = self.auction.payment_order
+        self.assertEqual(nueva.total_amount, Decimal("215000.00"))
+        self.assertEqual(list(nueva.items.values_list("price", flat=True)), [Decimal("200000.00")])
+        envio = nueva.shipments.get()
+        self.assertEqual(
+            (envio.method, envio.cost, envio.municipality, envio.address_line, envio.seller),
+            ("ENVIO", Decimal("15000.00"), IPIALES, casa.address_line, self.seller),
+        )
+        self.assertEqual(order.shipments.count(), 1)
+        self.assertEqual(PaymentService.initiate_payment(order_id=nueva.id, user=self.winner)["amount_in_cents"], 21500000)
 
     def test_el_ganador_rechazado_que_no_reintenta_vence_igual_y_se_ofrece_al_segundo(self):
         order = self._ganar_con_segundo()
