@@ -10,10 +10,11 @@ import { useCartCount } from '@/hooks/useCartCount'
 import { useUnreadNotifications } from '@/hooks/useUnreadNotifications'
 import { useThemeStore } from '@/store/themeStore'
 
-// Artistas | Músicos y Tienda | Subastas comparten lugar en la barra (V-0033): el enlace queda marcado en las dos
+// Artistas | Músicos (bajo «Creadores», V-0036) y Tienda | Subastas comparten lugar en la barra (V-0033): el enlace
+// queda marcado en las dos
 const links = [
   { to: '/artworks', label: 'Catálogo', tambien: [] },
-  { to: '/artists', label: 'Artistas', tambien: ['/musicians'] },
+  { to: '/artists', label: 'Creadores', tambien: ['/musicians'] },
   { to: '/marketplace', label: 'Tienda', tambien: ['/auctions'] },
   { to: '/events', label: 'Eventos', tambien: [] },
 ]

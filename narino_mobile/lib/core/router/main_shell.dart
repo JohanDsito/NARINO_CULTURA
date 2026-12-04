@@ -30,10 +30,10 @@ class MainShell extends ConsumerStatefulWidget {
       iconOutlined: Icons.grid_view_outlined,
       iconFilled: Icons.grid_view,
     ),
-    // Artistas | Músicos y Tienda | Subastas comparten pestaña (V-0033)
+    // Artistas | Músicos (bajo «Creadores», V-0036) y Tienda | Subastas comparten pestaña (V-0033)
     ShellTab(
       path: '/artists',
-      label: 'Artistas',
+      label: 'Creadores',
       iconOutlined: Icons.people_alt_outlined,
       iconFilled: Icons.people_alt,
       tambien: ['/musicians'],
