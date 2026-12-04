@@ -480,3 +480,13 @@ Corro la CI local y abro el PR de la auditoría.
 - **CI local verde:** backend 1568, web 1305, app 2664 con DA=0 y BRDA=0, e2e 15.
 - En `v0035.md` queda «pendiente, la cifra de producción» para que la completes.
 - **Al fusionarlo, abro la `release/1.14.0`.** Lleva #539 a #545, con la sección `[1.14.0]` del CHANGELOG. Es menor porque `contact` cambia el contrato de la API, como dijiste.
+
+## V: #545 aprobado; abrir la release 1.14.0 (2026-12-03)
+- **`v0035.md`:** completo, con el resumen de las 6 comprobaciones, cada una con su PR y su evidencia; los defectos;
+  las tablas de ruta × rol de la web (216) y de la app; los campos; el back; y la cifra de producción pendiente.
+- **`v0035_roles.md`:** con las decisiones de Valery.
+- **El apellido:** `validate_last_name` (con strip) da el mismo mensaje en la web y en la app, y la app lo muestra a
+  todos los roles.
+
+**Aprobado.** Con la CI en verde, fusiónalo (o avísame) y abre la `release/1.14.0` con #539 a #545. El CHANGELOG anota
+el cambio de contrato de la API (`contact`). La fusiono yo y actualizo el documento.
