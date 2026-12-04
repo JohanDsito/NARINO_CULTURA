@@ -218,6 +218,26 @@ void main() {
       expect(find.text('Municipio (opcional)'), findsNothing);
     });
 
+    testWidgets('V-0035: sin apellido, el aviso sale en su campo y no se guarda', (tester) async {
+      await abrir(tester, rol: 'comprador', perfil: _perfil(disciplina: '', cuenta: const ContactoCuenta()));
+      await tester.enterText(campo('Teléfono (opcional)'), '3001234567');
+      await guardar(tester);
+
+      expect(find.text('Escribe tu apellido para guardar los cambios'), findsOneWidget);
+      verifyNever(() => repo.updateMyProfile(
+            nombreArtistico: any(named: 'nombreArtistico'),
+            disciplina: any(named: 'disciplina'),
+            biografia: any(named: 'biografia'),
+            foto: any(named: 'foto'),
+            artistId: any(named: 'artistId'),
+            ciudad: any(named: 'ciudad'),
+            tipoPerfil: any(named: 'tipoPerfil'),
+            servicios: any(named: 'servicios'),
+            colaboradores: any(named: 'colaboradores'),
+            cambiosCuenta: any(named: 'cambiosCuenta'),
+          ));
+    });
+
     testWidgets('una disciplina libre se conserva como opción extra',
         (tester) async {
       await abrir(tester, perfil: _perfil(disciplina: 'Danza folclórica'));
@@ -406,7 +426,7 @@ void main() {
     });
 
     testWidgets('un comprador guarda sin disciplina', (tester) async {
-      await abrir(tester, rol: 'comprador', perfil: _perfil(disciplina: ''));
+      await abrir(tester, rol: 'comprador', perfil: _perfil(disciplina: '', cuenta: const ContactoCuenta(apellido: 'Díaz')));
 
       await guardar(tester);
 
@@ -1087,7 +1107,7 @@ void main() {
     testWidgets('administrador: sin interruptor; un teléfono viejo sin cambiar no se valida ni se manda',
         (tester) async {
       await abrir(tester,
-          rol: 'admin', perfil: _perfil(disciplina: '', cuenta: const ContactoCuenta(telefono: '123')));
+          rol: 'admin', perfil: _perfil(disciplina: '', cuenta: const ContactoCuenta(apellido: 'Díaz', telefono: '123')));
       expect(find.byType(Switch), findsNothing);
       expect(find.text(TextosPerfil.contactoYRedes), findsNothing);
 
@@ -1097,7 +1117,7 @@ void main() {
 
     testWidgets('administrador: un teléfono nuevo fuera de la regla se marca y no se guarda', (tester) async {
       await abrir(tester,
-          rol: 'admin', perfil: _perfil(disciplina: '', cuenta: const ContactoCuenta(telefono: '123')));
+          rol: 'admin', perfil: _perfil(disciplina: '', cuenta: const ContactoCuenta(apellido: 'Díaz', telefono: '123')));
       await escribir(tester, 'Teléfono (opcional)', '45');
       await guardar(tester);
       expect(find.text(mensajeTelefono), findsOneWidget);
@@ -1120,7 +1140,7 @@ void main() {
           rol: 'gestor',
           perfil: _perfil(
             disciplina: '',
-            cuenta: const ContactoCuenta(enlaces: {'instagram': 'https://instagram.com/gestora'}),
+            cuenta: const ContactoCuenta(apellido: 'Díaz', enlaces: {'instagram': 'https://instagram.com/gestora'}),
           ));
 
       expect(tester.widget<TextFormField>(campo('Instagram')).controller!.text, 'https://instagram.com/gestora');

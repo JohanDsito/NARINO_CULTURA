@@ -117,8 +117,28 @@ describe('UserProfilePage', () => {
     fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: ' ' } })
     fireEvent.change(screen.getByLabelText('Apellido'), { target: { value: '' } })
     fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }))
-    expect(await screen.findAllByText('Requerido')).toHaveLength(2)
+    expect(await screen.findByText('Escribe tu nombre para guardar los cambios')).toBeInTheDocument()
+    expect(screen.getByText('Escribe tu apellido para guardar los cambios')).toBeInTheDocument()
     expect(mockedUpdate).not.toHaveBeenCalled()
+  })
+
+  it('V-0035: una cuenta sin apellido que cambia el teléfono ve el aviso en el campo del apellido', async () => {
+    useAuthStore.setState({ user: { ...USER, last_name: '' } })
+    mockedUpdate.mockResolvedValue({ ...USER, phone: '3001234567' })
+    renderWithProviders(<UserProfilePage />)
+    fireEvent.change(screen.getByLabelText('Teléfono (opcional)'), { target: { value: '3001234567' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }))
+
+    const apellido = screen.getByLabelText('Apellido')
+    await waitFor(() => expect(apellido).toHaveAttribute('aria-invalid', 'true'))
+    expect(apellido).toHaveAccessibleDescription('Escribe tu apellido para guardar los cambios')
+    expect(mockedUpdate).not.toHaveBeenCalled()
+
+    // Con el apellido escrito se guarda
+    fireEvent.change(apellido, { target: { value: 'Paz' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }))
+    await waitFor(() => expect(mockedUpdate).toHaveBeenCalledTimes(1))
+    expect(apellido).not.toHaveAttribute('aria-invalid')
   })
 
   it('si guardar falla muestra el error', async () => {

@@ -63,6 +63,10 @@ class EditProfileAboutSection extends StatelessWidget {
               prefixIcon: Icon(Icons.badge_outlined),
               counterText: '',
             ),
+            // V-0035: el mismo aviso que la web; una cuenta vieja puede no tener apellido
+            validator: (v) => (v == null || v.trim().isEmpty)
+                ? 'Escribe tu apellido para guardar los cambios'
+                : null,
           ),
         ],
         if (esArtista) ...[
