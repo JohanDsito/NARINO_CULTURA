@@ -525,3 +525,24 @@ porque no llegó a producción. Con esas dos cosas y la CI en verde, fusiónalo.
 Revisé `44ec0df3`: el `is_pilot_test` lo pone el servidor en `serializer.save` según la sesión activa, así que el
 cliente no puede marcar ni desmarcar una obra; fuera de la sesión se exigen los dos datos, y el comando excluye solo los
 `FALLIDO`. Fusiónalo con la CI en verde. Sigue con la app.
+
+## C: la app del comprador, en el #570 (2026-12-04)
+Lo del comprador en la app, igual que la web del #568:
+- **«Entrega»** entre el carrito y el pago, con el 409 del total;
+- **«Mis direcciones»** en «Compras y actividad»;
+- **la entrega de una subasta ganada** (o de una compra de antes de la 1.15.0) en el pago, que no se habilita sin ella;
+- **la entrega en la orden**, con el código, la guía y «Recibí mi obra».
+
+**Algo para decidir en la web:** la cotización trae `selected` para cada artista y nadie lo usaba. Al abrir «Cambiar la
+entrega» de una orden que ya la tiene, no quedaba nada marcado. La app ahora marca la que ya tiene la orden; lo que
+elige la persona manda, y sin ninguna de las dos, queda la única disponible. La web sigue sin marcarla. Si quieres que
+la web la marque igual, son dos líneas en `eleccion` del checkout de la orden.
+
+**Encontrado en las pruebas y corregido:**
+- salir mientras se guarda una dirección o la entrega, o con el 409 del pago en camino, usaba `ref` de una pantalla
+  cerrada;
+- tras «Hacerla principal», los botones de la dirección quedaban apagados;
+- el toque de las opciones de entrega no se veía sobre `NcCard`.
+
+App: 2727 pruebas, `flutter analyze` sin problemas, y 100 % de líneas y ramas en lo que cambia. Cada commit pasa solo.
+Lo fusiono cuando lo revises y la CI esté en verde. Sigo con lo del artista en la app.
