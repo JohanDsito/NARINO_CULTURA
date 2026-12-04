@@ -1,6 +1,6 @@
 import type { Cuestionario } from '@/pilot/cuestionario'
 import type { RespuestaGuiada, SesionGuiada, TareaGuiada } from '@/pilot/guia'
-import type { Artwork, Shipment } from '@/types'
+import type { Artwork, Claim, Shipment } from '@/types'
 
 /** Obra de ejemplo con todos los campos; cada prueba sobreescribe lo que necesita. */
 export function makeArtwork(overrides: Partial<Artwork> = {}): Artwork {
@@ -174,6 +174,30 @@ export const CUESTIONARIO: Cuestionario = {
 }
 
 /** Envío de ejemplo (V-0037): por transportadora, por despachar. Cada prueba sobreescribe lo que necesita. */
+export function makeClaim(overrides: Partial<Claim> = {}): Claim {
+  return {
+    id: 'c1',
+    reason: 'DANADA',
+    reason_display: 'Llegó dañada',
+    description: 'El marco llegó partido.',
+    photos: [],
+    status: 'ABIERTO',
+    status_display: 'Abierto',
+    return_address: '',
+    returned_at: null,
+    decided_at: null,
+    decided_by: '',
+    decision_note: '',
+    refund_method: '',
+    refund_method_display: '',
+    refunded_at: null,
+    refund_reference: '',
+    amount: '112000.00',
+    created_at: '2026-12-07T10:00:00-05:00',
+    ...overrides,
+  }
+}
+
 export function makeShipment(overrides: Partial<Shipment> = {}): Shipment {
   return {
     id: 's1',
@@ -207,6 +231,8 @@ export function makeShipment(overrides: Partial<Shipment> = {}): Shipment {
     shipped_at: null,
     ready_at: null,
     delivered_at: null,
+    claim: null,
+    claim_reasons: [],
     ...overrides,
   }
 }

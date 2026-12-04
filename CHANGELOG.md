@@ -58,12 +58,13 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
     hasta el 5.º día hábil, que no llegó, llegó dañada, no corresponde a la descripción o que quiere devolverla
     (retracto, sin dar razones). El envío queda «En reclamo», no avanza y el pago al artista sigue retenido. El pedido
     trae el último reclamo y los motivos que se pueden elegir hoy (`claim`, `claim_reasons`);
-  - **pedir cancelar** lo acepta el artista en «Mis ventas» (`accept-cancel/`), o se acepta solo si ya pasó su plazo
-    de despacho; la obra vuelve a estar disponible. Si la administración la rechaza, el artista tiene para despachar
-    los días hábiles que le faltaban al pedirla, desde ese día: no queda atrasado por el tiempo que estuvo congelado;
+  - **pedir cancelar** no lleva fotos («Para cancelar no hacen falta fotos.»). Lo acepta el artista en «Mis ventas»
+    (`accept-cancel/`), o se acepta solo si ya pasó su plazo de despacho; la obra vuelve a estar disponible. Si la
+    administración la rechaza, el artista tiene para despachar los días hábiles que le faltaban al pedirla, desde ese
+    día: no queda atrasado por el tiempo que estuvo congelado;
   - **el artista cuenta su versión** (`artist-response/`) en un reclamo abierto que no sea una cancelación: texto,
     hasta 3 fotos o los dos (la guía de entrega, cómo la empacó). La ven él y la administración, que recibe el aviso
-    en la bandeja; el comprador no;
+    en la bandeja; el comprador no. Cambiarla reemplaza el texto; las fotos anteriores se quedan si no manda nuevas;
   - **el retracto** le da al comprador la dirección de devolución de «Envíos» del artista (`return_address`; sin ella,
     la del punto de entrega; sin ninguna, el artista la escribe en el reclamo). Cuando el artista marca «Recibí la
     devolución», la obra vuelve a estar disponible y falta el reembolso. A los 20 días sin devolución la
@@ -75,6 +76,16 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
     transferencia, quedan solo los últimos 4 dígitos;
   - **la orden pasa a «Reembolsada»** cuando todos sus envíos se cancelaron y ya no queda ningún reembolso por hacer;
   - cada paso avisa por correo y en la bandeja a quien corresponde.
+- **«Tengo un problema» en la web (V-0037, RF46).**
+  - **El comprador,** en su pedido: «Tengo un problema» con los motivos que aplican ese día, qué pasó y hasta 5 fotos
+    (antes del despacho, solo pedir cancelar). Ve su reclamo, en qué va, la razón de la decisión y, si se la piden, el
+    formulario de la cuenta para el reembolso, con las mismas reglas de los datos de pago.
+  - **El artista,** en «Mis ventas»: lo que reportó el comprador, «Aceptar la cancelación», la dirección de devolución
+    si no la tenía, «Recibí la devolución» y su versión para la administración, con hasta 3 fotos. En «Envíos», la
+    dirección de devolución (opcional).
+  - **El panel «Reclamos»** (`/admin/claims`): por estado, con lo que dice cada parte, el envío, los días que quedan en
+    un retracto, la decisión con su razón, pedir la cuenta y registrar el reembolso.
+  - Cada envío se manda una sola vez aunque se toque dos veces el botón.
 
 - **Para vender hay que tener datos de pago y envíos (V-0037).** Sin ellos no se crea una obra
   (`POST /artworks/`) ni se abre una subasta: la respuesta (400) dice qué falta en `missing` (`payout_account`,
@@ -160,6 +171,8 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
   pagar»; las liquidaciones de antes siguen como estaban.
 - **No se paga una orden sin su entrega:** «Elige cómo recibir tu obra antes de pagar.»
 - **«Mis direcciones» guarda hasta 10.**
+- **Las fotos de un reclamo y el comprobante de la guía se borran del almacenamiento** cuando su fila desaparece (las
+  fotos de la versión del artista que se reemplazan, un reclamo o un envío que se borra).
 - **Una app 1.14.x no puede hacer el checkout:** recibe «Elige cómo recibir tus obras antes de pagar. Si usas la app,
   actualízala.»
 - **Una app anterior a la 1.15.0 que intenta comprar o vender sin las versiones vigentes aceptadas** recibe «Actualizamos

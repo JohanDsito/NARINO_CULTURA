@@ -59,6 +59,7 @@ describe('AdminLayout', () => {
       '/admin/auctions',
       '/admin/transactions',
       '/admin/payouts',
+      '/admin/claims',
       '/admin/notifications',
       '/admin/pilot',
     ])

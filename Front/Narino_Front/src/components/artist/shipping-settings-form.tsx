@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { LARGO, MONTO } from '@/constants/limites'
 import { TEXTOS_ENTREGA } from '@/constants/textos-entrega'
+import { TEXTOS_RECLAMO } from '@/constants/textos-reclamo'
 import type { ShippingSettings } from '@/types'
 import { getApiErrorMessage } from '@/utils/apiError'
 import { SHIPPING_SETTINGS_QUERY_KEY } from '@/utils/entrega'
@@ -36,6 +37,7 @@ const schema = z
     pickup: z.boolean(),
     pickup_address: z.string().trim().max(LARGO.puntoDeEntrega),
     pickup_schedule: z.string().trim().max(LARGO.horarioDeEntrega),
+    return_address: z.string().trim().max(LARGO.direccionDeDevolucion),
     dispatch_days: z.coerce
       .number<string>()
       .int('El plazo de despacho va de 1 a 10 días hábiles.')
@@ -70,6 +72,7 @@ const VACIO: Valores = {
   pickup: false,
   pickup_address: '',
   pickup_schedule: '',
+  return_address: '',
   dispatch_days: '5',
 }
 
@@ -87,6 +90,7 @@ function desdeElBackend(s: ShippingSettings): Valores {
     pickup: s.pickup,
     pickup_address: s.pickup_address,
     pickup_schedule: s.pickup_schedule,
+    return_address: s.return_address,
     dispatch_days: String(s.dispatch_days),
   }
 }
@@ -209,6 +213,15 @@ export function ShippingSettingsForm() {
               )}
               {errors.ships?.message && <p className="text-xs text-error">{errors.ships.message}</p>}
             </fieldset>
+
+            <FormField
+              id="return_address"
+              label={`${TEXTOS_RECLAMO.direccionDeDevolucion} (opcional)`}
+              hint="Si un comprador devuelve una obra por el derecho de retracto, se la damos. Vacía, le damos el punto donde entregas."
+              className="sm:col-span-2"
+            >
+              <Input id="return_address" maxLength={LARGO.direccionDeDevolucion} {...register('return_address')} />
+            </FormField>
 
             <FormField
               id="dispatch_days"

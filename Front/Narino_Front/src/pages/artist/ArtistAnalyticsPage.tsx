@@ -39,10 +39,13 @@ export default function ArtistAnalyticsPage() {
   }, [paid])
 
   const recentSales = useMemo(() => [...sales].reverse().slice(0, 10), [sales])
-  // V-0037: lo que falta entregar, lo más antiguo primero (el plazo vence antes)
+  // V-0037: lo que falta entregar, lo más antiguo primero (el plazo vence antes). Con un reclamo abierto (EN_RECLAMO)
+  // también: ahí el artista ve lo que reportó el comprador y lo que le toca hacer
   const porEntregar = sales.filter(
     (s): s is Sale & { shipment: Shipment } =>
-      s.status === 'PAGADO' && !!s.shipment && ['POR_DESPACHAR', 'ENVIADO', 'LISTO_PARA_RECOGER'].includes(s.shipment.status),
+      s.status === 'PAGADO' &&
+      !!s.shipment &&
+      ['POR_DESPACHAR', 'ENVIADO', 'LISTO_PARA_RECOGER', 'EN_RECLAMO'].includes(s.shipment.status),
   )
 
   if (isLoading) {

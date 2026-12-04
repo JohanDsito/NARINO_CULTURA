@@ -61,6 +61,7 @@ export const ROUTES = {
     AUCTIONS: '/admin/auctions',
     TRANSACTIONS: '/admin/transactions',
     PAYOUTS: '/admin/payouts',
+    CLAIMS: '/admin/claims',
     PILOT: '/admin/pilot',
     NOTIFICATIONS: '/admin/notifications',
   },

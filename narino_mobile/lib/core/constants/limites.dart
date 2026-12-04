@@ -97,4 +97,11 @@ abstract final class Limites {
   static const puntoDeEntrega = 255;
   static const horarioDeEntrega = 255;
   static const numeroDeGuia = 80;
+
+  // Reclamos (V-0037, F): los topes de OpenClaimSerializer,
+  // ReturnAddressSerializer y ResolveClaimSerializer
+  static const descripcionReclamo = 1500;
+  static const direccionDeDevolucion = 255;
+  static const razonDeLaDecision = 1000;
+  static const referenciaReembolso = 120;
 }
