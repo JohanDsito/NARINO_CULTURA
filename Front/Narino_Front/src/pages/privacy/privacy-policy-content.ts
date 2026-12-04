@@ -225,7 +225,7 @@ export const PRIVACY_SECTIONS: PolicySectionContent[] = [
           'Pasarela de pagos (Wompi): para procesar transacciones.',
           'Entidad financiera de la transferencia (banco o Nequi): para pagarte lo que te corresponde de tus ventas, recibe el titular, el documento y la cuenta o el celular de destino.',
           'Transportadoras (Servientrega, Interrapidísimo, Coordinadora, Envía, 4-72 u otra): el artista les da el nombre, el teléfono y la dirección de quien recibe para llevar la obra. La Plataforma no se los envía directamente.',
-          'Comprador que presenta una queja: si la necesita para reclamar por una compra (art. 53 de la Ley 1480 de 2011), recibe la identificación del artista de esa venta.',
+          'Comprador que presenta una queja: si la necesita para reclamar por una compra (art. 53 de la Ley 1480 de 2011), recibe del artista de esa venta solo la identificación que exige la ley para esa queja: el nombre o la razón social, el documento y un dato de contacto. Nunca su dirección de despacho ni sus otras ventas.',
           'Proveedor de correo (Resend): envío de verificación, recuperación de contraseña y notificaciones. Recibe tu correo y tu nombre.',
           'Infraestructura en la nube (Railway): alojamiento con garantías de seguridad.',
           'Almacenamiento de archivos (Cloudinary): fotos de perfil, imágenes de obras, afiches de eventos y archivos de músicos (foto, audio y miniaturas). Se borran de allí cuando se borra lo que los contiene.',

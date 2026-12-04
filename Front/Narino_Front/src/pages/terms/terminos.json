@@ -165,7 +165,7 @@
             "Lo que te corresponde de cada venta (el precio, menos la comisión, más el envío que cobraste) queda retenido hasta 5 días hábiles después de la entrega, o mientras haya un reclamo abierto. Después te lo transferimos. En «Mis pagos» ves cada venta, la comisión y cuándo te pagamos.",
             "Hoy la comisión es de {comision} % del precio de la obra; el envío no paga comisión. Si cambia, te avisamos antes y aplica solo a las ventas posteriores.",
             "Ves la dirección y el teléfono del comprador solo mientras preparas y entregas su pedido. Úsalos solo para eso.",
-            "Para una devolución por retracto le damos al comprador la dirección que nos indiques. Si un comprador necesita presentar una queja, le damos tu identificación."
+            "Para una devolución por retracto le damos al comprador la dirección que nos indiques. Si un comprador necesita presentar una queja, le damos solo la identificación que exige la ley: tu nombre o razón social, tu documento y un dato de contacto."
           ]
         }
       ]
