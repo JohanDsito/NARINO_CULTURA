@@ -186,3 +186,21 @@ Producción sigue congelada en la 1.15.0 para el piloto. Nada de esto se desplie
 **Documento:** producción 1.15.1 (`scripts/rev8/av1151.py`). Las cifras siguen siendo de la 1.15.0.
 
 **Para Johan:** él revisa los registros de `send_push` después de la prueba real y la primera corrida de `send-shipment-reminders`, a las 9:00 del 5 de diciembre.
+
+## 1.15.2 (V, 5 de diciembre de 2026, tarde)
+
+Valery pidió tres cosas:
+- que las obras muestren a su artista;
+- arreglar la página «Descarga la app»;
+- instalarle el APK.
+
+Al revisar el push apareció esto: **el APK de la 1.15.0 (adjunto también a la v1.15.1) se compiló sin `google-services.json`**, así que la app no tenía push. Lo confirmé con `aapt2`: no trae `google_app_id`; los APK de la 1.14.1 y la 1.10.0 sí lo traen.
+
+Lo que se hizo:
+- **PR #626:** la web y la app muestran el nombre del artista, se arregló «Descarga la app» y, con la llave de publicación, la compilación release ahora falla si falta `google-services.json`.
+- **PR #627, release 1.15.2:** etiqueta `v1.15.2` (commit 4d5f3f0) y Release Latest con un APK 1.15.2+29 que lleva Firebase `narinocultura-43234`, firmado con la misma llave.
+- **PR #628:** back-merge a develop.
+- **Producción:** responde 1.15.2 y `/health/` da ok.
+- **Celular de Valery:** tiene la 1.15.2, y Firebase arranca (`FirebaseInitProvider: initialization successful`).
+
+**Para Johan:** la prueba real de push tiene que hacerse con la app 1.15.2. Con el APK anterior no podía llegar ningún aviso, aunque `send_push` terminara bien.
