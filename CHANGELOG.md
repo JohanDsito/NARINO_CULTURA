@@ -5,6 +5,16 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+## [1.15.3] — 2026-12-05
+
+Hotfix de la web y de la app. Sin migraciones.
+
+### Correcciones
+
+- **Las tarjetas recortaban la foto de la obra.** Ahora la foto se ve completa, y el espacio que sobra queda con el
+  fondo suave de la tarjeta. En la web: el catálogo, las recomendaciones, la tienda, el perfil del artista y «Mis
+  obras». En la app: el catálogo, las destacadas del inicio, los favoritos, «Mis obras» y las subastas.
+
 ## [1.15.2] — 2026-12-05
 
 Correcciones de la web y de la app, y un APK con las notificaciones push encendidas. Sin migraciones.
