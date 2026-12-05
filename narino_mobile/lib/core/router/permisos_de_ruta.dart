@@ -24,12 +24,16 @@ const permisosDeRuta = <String, Set<String>>{
   '/profile/portfolio': _artista,
   '/profile/payouts': _artista,
   '/profile/payout-account': _artista,
+  '/profile/shipping': _artista,
   '/profile/stats': _artista,
   // Editar una obra: su artista, o el administrador que la modera
   '/artworks/:id/edit': {'artista', 'admin'},
   // Comprar, pujar, seguir y favoritos: todos menos el administrador, que modera
   '/marketplace/cart': _quienUsa,
   '/marketplace/checkout': _quienUsa,
+  '/marketplace/entrega': _quienUsa,
+  '/profile/addresses': _quienUsa,
+  '/profile/addresses/form': _quienUsa,
   '/marketplace/payment-result': _quienUsa,
   '/marketplace/purchases': _quienUsa,
   '/marketplace/favorites': _quienUsa,

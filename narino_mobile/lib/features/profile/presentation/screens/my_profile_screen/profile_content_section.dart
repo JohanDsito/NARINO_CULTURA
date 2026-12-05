@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../../core/theme/nc_theme.dart';
+import '../../../../../core/utils/glosario.dart';
 import '../../../domain/profile_model.dart';
 import 'musician_profile_option.dart';
 import 'profile_option_group.dart';
@@ -64,6 +65,13 @@ class ProfileContentSection extends StatelessWidget {
               title: 'Datos de pago',
               subtitle: 'Tu cuenta bancaria o tu Nequi para recibir los pagos',
               onTap: () => context.push('/profile/payout-account'),
+            ),
+            ProfileOptionTile(
+              icon: Icons.local_shipping_outlined,
+              accent: nc.oroA,
+              title: TextosEntrega.envios,
+              subtitle: 'Cómo entregas tus obras y cuánto cobras',
+              onTap: () => context.push('/profile/shipping'),
             ),
           ],
           if (profile?.disciplina.trim().isNotEmpty == true)

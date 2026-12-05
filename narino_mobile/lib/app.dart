@@ -13,6 +13,7 @@ import 'core/theme/app_theme.dart';
 import 'features/auth/domain/auth_state.dart';
 import 'features/auth/presentation/providers/auth_provider.dart';
 import 'features/auth/presentation/providers/session_reset.dart';
+import 'features/legal/presentation/widgets/vigia_aceptacion_legal.dart';
 import 'features/marketplace/presentation/providers/favorites_provider.dart';
 import 'features/notifications/domain/notification_model.dart';
 import 'features/notifications/presentation/providers/notifications_provider.dart';
@@ -138,7 +139,7 @@ class _NarinoCulturaAppState extends ConsumerState<NarinoCulturaApp> {
       routerConfig: router,
       scaffoldMessengerKey: _messenger,
       debugShowCheckedModeBanner: false,
-      builder: (context, child) => PilotFrame(child: child!),
+      builder: (context, child) => VigiaAceptacionLegal(child: PilotFrame(child: child!)),
     );
   }
 }

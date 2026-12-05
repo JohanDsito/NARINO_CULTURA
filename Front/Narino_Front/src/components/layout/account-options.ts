@@ -1,4 +1,5 @@
 import { ROUTES } from '@/constants/routes'
+import { TEXTOS_ENTREGA } from '@/constants/textos-entrega'
 import { TEXTOS_PERFIL } from '@/constants/textos-perfil'
 import type { User } from '@/types/auth'
 import { getArtistDashboardPath } from '@/utils/artistDiscipline'
@@ -23,6 +24,7 @@ export function opcionesDeLaCuenta(user: User, tienePerfilMusical: boolean): Opc
             ...(tienePerfilMusical ? [{ to: ROUTES.DASHBOARD.MUSICIAN.PROFILE, label: TEXTOS_PERFIL.perfilMusical }] : []),
             { to: ROUTES.DASHBOARD.PAYOUTS, label: 'Mis pagos' },
             { to: `${ROUTES.DASHBOARD.PROFILE}#datos-de-pago`, label: 'Datos de pago' },
+            { to: `${ROUTES.DASHBOARD.PROFILE}#envios`, label: TEXTOS_ENTREGA.envios },
           ]
         : user.role === 'cultural_manager'
           ? [{ to: ROUTES.EVENTS, label: 'Eventos' }]

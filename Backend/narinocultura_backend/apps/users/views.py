@@ -1,5 +1,6 @@
 import logging
 
+from django.conf import settings
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from django.shortcuts import render
@@ -16,6 +17,7 @@ from apps.users.password_reset import INVALID_RESET_TOKEN_MESSAGE, InvalidResetT
 from apps.users.public_contact import ORGANIZER_FIELDS
 from apps.users.serializers import (
     EmailVerificationSerializer,
+    LegalAcceptanceSerializer,
     LoginSerializer,
     LogoutSerializer,
     PasswordChangeSerializer,
@@ -27,8 +29,11 @@ from apps.users.serializers import (
 )
 from apps.users.sessions import revoke_all_sessions
 from apps.users.token_serializers import ActiveUserTokenRefreshSerializer, CustomTokenObtainPairSerializer
+from services import aceptacion_legal
 from services.email_service import EmailService
 from services.notification_service import NotificationService
+from services.payout_service import PayoutService
+from services.pendientes_de_la_cuenta import pendientes
 from utils.exceptions import AuctionInProgressError, PaymentInProgressError
 from utils.list_cache import invalidate_list_cache
 from utils.public_urls import public_web_url
@@ -246,6 +251,30 @@ class MeAPIView(generics.RetrieveUpdateAPIView):
             invalidate_list_cache("artists")
 
 
+class MeLegalAPIView(APIView):
+    """POST /users/me/legal/ (V-0037, G): acepta las versiones vigentes de la Política de privacidad y de los Términos
+    y condiciones. Responde la cuenta, ya sin `legal_pending`."""
+
+    def post(self, request):
+        LegalAcceptanceSerializer(data=request.data).is_valid(raise_exception=True)
+        aceptacion_legal.aceptar(request.user)
+        return Response(UserMeSerializer(request.user, context={"request": request}).data)
+
+
+class LegalInfoAPIView(APIView):
+    """GET /legal/ (V-0037, G), público: las versiones vigentes y la comisión de hoy, para la página de los Términos."""
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def get(self, request):
+        return Response({
+            "terms_version": settings.TERMS_VERSION,
+            "privacy_policy_version": settings.PRIVACY_POLICY_VERSION,
+            "commission_percent": f"{PayoutService.porcentaje_de_comision().normalize():f}",
+        })
+
+
 class MePasswordAPIView(APIView):
     @transaction.atomic
     def patch(self, request):
@@ -276,6 +305,7 @@ class MePasswordAPIView(APIView):
 
 
 UNICO_ADMINISTRADOR = "Eres el único administrador: crea otro antes de eliminar tu cuenta."
+PENDIENTES_AL_ELIMINAR = "Antes de eliminar tu cuenta, cierra lo que tienes pendiente."
 
 
 class DeleteAccountAPIView(APIView):
@@ -331,6 +361,13 @@ class DeleteAccountAPIView(APIView):
             with transaction.atomic():
                 if self._es_el_unico_administrador(request.user):
                     return Response({"detail": UNICO_ADMINISTRADOR, "code": "last_admin"}, status=status.HTTP_409_CONFLICT)
+                # V-0037 (H): ventas o compras sin entregar, reclamos y subastas vivas se cierran antes; no se borra nada
+                faltan = pendientes(request.user)
+                if faltan:
+                    return Response(
+                        {"detail": PENDIENTES_AL_ELIMINAR, "code": "pending_items", "pending": faltan},
+                        status=status.HTTP_409_CONFLICT,
+                    )
                 # El registro de notificaciones se conserva, pero sin el correo ni el nombre de esta persona
                 NotificationService.scrub_person(user_email)
                 # Eliminar el usuario (CASCADE se encarga de los datos relacionados)

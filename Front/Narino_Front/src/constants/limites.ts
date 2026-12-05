@@ -60,6 +60,20 @@ export const LARGO = {
   bancoPago: 80,
   cuentaPago: 20,
   celularNequi: 10,
+  // Entrega de las compras (V-0037): «Mis direcciones» y «Envíos»
+  destinatario: 120,
+  telefonoDestinatario: 25,
+  direccion: 200,
+  barrio: 120,
+  indicaciones: 300,
+  puntoDeEntrega: 255,
+  horarioDeEntrega: 255,
+  numeroDeGuia: 80,
+  // Reclamos (V-0037, F): los topes de OpenClaimSerializer, ReturnAddressSerializer y ResolveClaimSerializer
+  descripcionReclamo: 1500,
+  direccionDeDevolucion: 255,
+  razonDeLaDecision: 1000,
+  referenciaReembolso: 120,
 } as const
 
 /**

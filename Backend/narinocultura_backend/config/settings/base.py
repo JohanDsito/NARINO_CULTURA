@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     "apps.administration.apps.AdministrationConfig",
     "apps.system.apps.SystemConfig",
     "apps.pilot.apps.PilotConfig",
+    "apps.shipping.apps.ShippingConfig",
     "apps.musicians.apps.MusiciansConfig",
     "apps.music_discovery.apps.MusicDiscoveryConfig",
 ]
@@ -168,6 +169,8 @@ REST_FRAMEWORK = {
         "ai": "20/minute",
         # Prueba piloto guiada: cada celular consulta su tarea cada 5 s y el grupo comparte una Wi-Fi
         "pilot": "300/minute",
+        # V-0037: el código de entrega tiene 6 caracteres; los intentos se limitan para que no se adivine
+        "delivery_code": "10/minute",
     },
 }
 
@@ -344,10 +347,22 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.artists.tasks.send_profile_reminders",
         "schedule": crontab(hour=10, minute=0),
     },
+    # V-0037: recordatorios de despacho, aviso de atrasos y pedidos sin recoger, en horario de oficina
+    "send-shipment-reminders": {
+        "task": "apps.shipping.tasks.send_shipment_reminders",
+        "schedule": crontab(hour=9, minute=0),
+    },
+    # V-0037: confirmación automática de entregas y liberación de pagos; cada hora (cada paso se hace una sola vez)
+    "close-shipments-and-release-payouts": {
+        "task": "apps.shipping.tasks.close_shipments_and_release_payouts",
+        "schedule": crontab(minute=15),
+    },
 }
 
-# Versión vigente de la política de privacidad: se guarda en la cuenta cuando la persona la acepta al registrarse
-PRIVACY_POLICY_VERSION = "1.6"
+# Versiones vigentes de la política de privacidad y de los Términos y condiciones (V-0037): la cuenta guarda las que
+# aceptó; si no son estas, no puede comprar, pujar ni vender hasta aceptarlas (services/aceptacion_legal.py)
+PRIVACY_POLICY_VERSION = "1.7"
+TERMS_VERSION = "1.0"
 
 # Plazos de conservación de la política de privacidad: registros de seguridad y de notificaciones, 1 año;
 # órdenes de compra con sus pagos, 10 años (art. 60 del Código de Comercio y art. 28 de la Ley 962 de 2005)
@@ -356,6 +371,21 @@ ORDER_RETENTION_DAYS = config("ORDER_RETENTION_DAYS", default=3650, cast=int)
 
 # Con cuántas horas de anticipación se recuerda un evento a sus inscritos (RF33)
 EVENT_REMINDER_HOURS = config("EVENT_REMINDER_HOURS", default=24, cast=int)
+# V-0037: la liquidación se libera a los 5 días hábiles de la entrega (el plazo del retracto, Ley 1480); un envío
+# atrasado se avisa a los 2 días hábiles del plazo de despacho; uno enviado se recuerda al día 5 y se da por
+# entregado al día 7
+PAYOUT_HOLD_BUSINESS_DAYS = config("PAYOUT_HOLD_BUSINESS_DAYS", default=5, cast=int)
+SHIPMENT_LATE_BUSINESS_DAYS = config("SHIPMENT_LATE_BUSINESS_DAYS", default=2, cast=int)
+SHIPMENT_CONFIRM_REMINDER_DAYS = config("SHIPMENT_CONFIRM_REMINDER_DAYS", default=5, cast=int)
+SHIPMENT_AUTO_CONFIRM_DAYS = config("SHIPMENT_AUTO_CONFIRM_DAYS", default=7, cast=int)
+# Un pedido listo para recoger que nadie recoge no se da por entregado (sin el código no hay prueba): a los 5 días
+# hábiles se le recuerda al comprador y a los 10 se avisa a la administración para resolverlo
+SHIPMENT_PICKUP_REMINDER_BUSINESS_DAYS = config("SHIPMENT_PICKUP_REMINDER_BUSINESS_DAYS", default=5, cast=int)
+SHIPMENT_PICKUP_STALE_BUSINESS_DAYS = config("SHIPMENT_PICKUP_STALE_BUSINESS_DAYS", default=10, cast=int)
+# V-0037 (F): un retracto se reembolsa a más tardar a los 30 días de pedido (Ley 1480, art. 47); a los 20, si el artista
+# no ha confirmado la devolución, se avisa a la administración
+CLAIM_REFUND_DEADLINE_DAYS = 30
+CLAIM_RETURN_ALERT_DAYS = config("CLAIM_RETURN_ALERT_DAYS", default=20, cast=int)
 # RF40: días sin actividad antes de recordarle al artista que actualice su perfil (y entre dos recordatorios)
 PROFILE_REMINDER_DAYS = config("PROFILE_REMINDER_DAYS", default=30, cast=int)
 
@@ -369,6 +399,10 @@ AUCTION_PAYMENT_HOURS = config("AUCTION_PAYMENT_HOURS", default=48, cast=int)
 # bruto, la comisión y el neto que se le transfiere. Con 0 (por defecto), el artista recibe todo.
 # Un valor fuera de 0 a 100 lo rechaza la revisión `payments.E001` al arrancar (`apps/payments/checks.py`).
 PLATFORM_COMMISSION_PERCENT = config("PLATFORM_COMMISSION_PERCENT", default="0", cast=Decimal)
+
+# Dónde se «recogen» las obras de prueba del piloto (V-0037, I): la T5 elige «Recoger en persona» y no pide una
+# dirección real. No se entrega nada: el pago de prueba de Wompi no vende una obra real.
+PILOT_PICKUP_POINT = "Punto de prueba del piloto (no es una dirección real)"
 
 # Ventana en la que varias visitas del mismo usuario (o IP) a una obra cuentan como una sola vista
 ARTWORK_VIEW_WINDOW_SECONDS = config("ARTWORK_VIEW_WINDOW_SECONDS", default=3600, cast=int)

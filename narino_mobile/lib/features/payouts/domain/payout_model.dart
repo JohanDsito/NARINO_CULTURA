@@ -14,6 +14,8 @@ class PayoutModel {
     required this.pagadaEl,
     required this.referenciaTransferencia,
     required this.creadaEl,
+    this.envio = 0,
+    this.motivoRetencion = '',
   });
 
   final String id;
@@ -24,11 +26,17 @@ class PayoutModel {
   final double comision;
   final double neto;
 
-  /// `PENDIENTE`, `PAGADA` o `ANULADA` (`Glosario.liquidacion`).
+  /// `RETENIDA`, `PENDIENTE`, `PAGADA` o `ANULADA` (`Glosario.liquidacion`).
   final String estado;
   final DateTime? pagadaEl;
   final String referenciaTransferencia;
   final DateTime? creadaEl;
+
+  /// Lo que pagó el comprador por el envío (V-0037): va completo al artista, sin comisión, y ya está en [neto].
+  final double envio;
+
+  /// Por qué está retenida y hasta cuándo (`hold_reason`); vacío si no lo está.
+  final String motivoRetencion;
 
   factory PayoutModel.fromJson(Map<String, dynamic> json) => PayoutModel(
         id: json['id']?.toString() ?? '',
@@ -42,5 +50,7 @@ class PayoutModel {
         pagadaEl: DateTime.tryParse(json['paid_at']?.toString() ?? ''),
         referenciaTransferencia: json['transfer_reference']?.toString() ?? '',
         creadaEl: DateTime.tryParse(json['created_at']?.toString() ?? '')?.toLocal(),
+        envio: parseJsonDoubleOr(json['shipping_amount'], 0),
+        motivoRetencion: json['hold_reason']?.toString() ?? '',
       );
 }

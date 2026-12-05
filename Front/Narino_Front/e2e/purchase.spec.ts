@@ -35,9 +35,12 @@ test.describe('Compra con Wompi simulado', () => {
     await page.getByRole('button', { name: 'Agregar al carrito' }).click()
     await expect(page.getByText('Obra agregada al carrito')).toBeVisible()
 
-    // Carrito -> checkout -> pago
+    // Carrito -> entrega -> pago. El comprador sembrado vive en Pasto, como la artista: el envío es local ($8.000)
     await page.goto('/checkout')
-    await expect(page.getByText(obra.title)).toBeVisible()
+    await expect(page.getByText(obra.title, { exact: true })).toBeVisible()
+    await expect(page.getByLabel('¿A dónde te la enviamos?')).toHaveValue(/.+/)
+    await page.getByRole('radio', { name: /Envío por transportadora/ }).check()
+    await expect(page.getByText('Mismo municipio del artista')).toBeVisible()
     // El front navega a Wompi apenas responde initiate: el cuerpo se copia dentro de la ruta, antes de que se pierda
     let pago: IniciarPago | undefined
     await page.route('**/api/v1/payments/initiate/', async (route) => {
@@ -52,7 +55,7 @@ test.describe('Compra con Wompi simulado', () => {
     if (!pago) throw new Error('No se capturó la respuesta de payments/initiate')
     expect(urlCheckout).toContain(`reference=${pago.reference}`)
     expect(urlCheckout).toContain('public-key=pub_test_e2e')
-    expect(pago.amount_in_cents).toBe(25000000)
+    expect(pago.amount_in_cents).toBe(25800000)
 
     // Un webhook con firma falsa se rechaza y la orden sigue pendiente
     const falso = eventoFirmado(
@@ -84,6 +87,12 @@ test.describe('Compra con Wompi simulado', () => {
     // La cuenta sembrada acumula pedidos de corridas anteriores: se mira solo la tarjeta de esta obra
     const pedido = page.locator('div.p-5').filter({ hasText: obra.title })
     await expect(pedido.getByText('Pagado', { exact: true })).toBeVisible()
+
+    // En el detalle, la entrega: por despachar, con la dirección que se eligió
+    await pedido.getByRole('link', { name: 'Ver detalle' }).click()
+    const entrega = page.getByRole('region', { name: 'Entrega' })
+    await expect(entrega.getByText('Por despachar')).toBeVisible()
+    await expect(entrega.getByText(/Calle 18 # 25-30/)).toBeVisible()
   })
 
   test('un pago rechazado devuelve la obra al carrito y lo avisa', async ({ page }) => {
@@ -102,6 +111,7 @@ test.describe('Compra con Wompi simulado', () => {
 
     await iniciarSesion(page, BUYER)
     await page.goto('/checkout')
+    await page.getByRole('radio', { name: /Recoger en persona/ }).check()
     await page.getByRole('button', { name: 'Pagar con Wompi' }).click()
     await expect(page.getByText('Wompi simulado')).toBeVisible()
     if (!pago) throw new Error('No se capturó la respuesta de payments/initiate')
@@ -117,7 +127,7 @@ test.describe('Compra con Wompi simulado', () => {
     expect((await enviarWebhook(rechazado)).status).toBe(200)
 
     await page.goto('/checkout')
-    await expect(page.getByText(obra.title)).toBeVisible()
+    await expect(page.getByText(obra.title, { exact: true })).toBeVisible()
     await page.goto('/notifications')
     await expect(page.getByText('Tu pago no se completó').first()).toBeVisible()
     await expect(page.getByText(new RegExp(`Volvió a tu carrito «${obra.title}»`))).toBeVisible()

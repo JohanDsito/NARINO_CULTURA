@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useAuthStore } from '@/store/authStore'
 import { getApiErrorMessage } from '@/utils/apiError'
+import { pendientesDeLaCuenta } from '@/utils/pendientes-de-la-cuenta'
 
 /** "Zona de peligro" del perfil: eliminar la cuenta con confirmación y contraseña. */
 export function DeleteAccountSection() {
@@ -19,11 +20,14 @@ export function DeleteAccountSection() {
   const [open, setOpen] = useState(false)
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
+  // V-0037: lo que falta cerrar antes de eliminarla, como lo lista el backend
+  const [pendientes, setPendientes] = useState<string[]>([])
 
   const close = () => {
     setOpen(false)
     setPassword('')
     setError(null)
+    setPendientes([])
   }
 
   const mutation = useMutation({
@@ -36,7 +40,10 @@ export function DeleteAccountSection() {
       navigate('/')
     },
     // El 400 (contraseña incorrecta) trae su mensaje en `detail`: se muestra en el diálogo
-    onError: (err) => setError(getApiErrorMessage(err)),
+    onError: (err) => {
+      setError(getApiErrorMessage(err))
+      setPendientes(pendientesDeLaCuenta(err) ?? [])
+    },
   })
 
   return (
@@ -78,6 +85,7 @@ export function DeleteAccountSection() {
         confirmDisabled={!password.trim()}
         onConfirm={() => {
           setError(null)
+          setPendientes([])
           mutation.mutate()
         }}
         onCancel={close}
@@ -94,9 +102,16 @@ export function DeleteAccountSection() {
             aria-describedby={error ? 'delete-account-error' : undefined}
           />
           {error && (
-            <p id="delete-account-error" role="alert" className="font-body text-[12px] text-error">
-              {error}
-            </p>
+            <div id="delete-account-error" role="alert" className="font-body text-[12px] text-error">
+              <p>{error}</p>
+              {pendientes.length > 0 && (
+                <ul className="mt-1 list-disc space-y-0.5 pl-4">
+                  {pendientes.map((p) => (
+                    <li key={p}>{p}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
           )}
         </div>
       </ConfirmDialog>

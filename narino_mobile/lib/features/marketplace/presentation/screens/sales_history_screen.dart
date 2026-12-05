@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/nc_theme.dart';
 import '../../../../shared/widgets/design/design.dart';
+import '../../../shipping/presentation/widgets/envio_del_vendedor.dart';
 import '../../domain/order_model.dart';
 import '../providers/cart_provider.dart';
 import '../widgets/tienda_ui.dart';
@@ -47,6 +48,9 @@ class SalesHistoryScreen extends ConsumerWidget {
               .fold<double>(0, (s, o) => s + o.montoVenta);
           final total = pagadas.fold<double>(0, (s, o) => s + o.montoVenta);
           final obras = pagadas.fold<int>(0, (s, o) => s + o.items.length);
+          // V-0037: lo que falta entregar, lo más antiguo primero (su plazo vence antes)
+          final porEntregar = orders.where((o) => o.porEntregar).toList()
+            ..sort((a, b) => a.creadoEn.compareTo(b.creadoEn));
 
           return RefreshIndicator(
             onRefresh: () async => ref.invalidate(_salesHistoryProvider),
@@ -90,6 +94,24 @@ class SalesHistoryScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 22),
+                if (porEntregar.isNotEmpty) ...[
+                  Semantics(
+                    header: true,
+                    child: Text('Pedidos por entregar (${porEntregar.length})',
+                        style: AppTypography.displaySemiBold(color: nc.textPrimary)),
+                  ),
+                  const SizedBox(height: 12),
+                  for (final v in porEntregar)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: EnvioDelVendedor(
+                        key: ValueKey(v.id),
+                        venta: v,
+                        onCambio: () => ref.invalidate(_salesHistoryProvider),
+                      ),
+                    ),
+                  const SizedBox(height: 10),
+                ],
                 if (orders.isEmpty)
                   NcEmptyState(
                     icon: Icons.trending_up_rounded,

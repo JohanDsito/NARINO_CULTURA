@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useForm } from 'react-hook-form'
+import { FormProvider, useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowLeft, ImagePlus, Save } from 'lucide-react'
@@ -14,8 +14,12 @@ import { Label } from '@/components/ui/label'
 import { Select } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { getApiErrorMessage } from '@/utils/apiError'
+import { missingSaleData } from '@/api/shipping.api'
+import { FaltanDatosParaVender } from '@/components/artist/faltan-datos-para-vender'
 import { LARGO, MONTO, SUBIDA } from '@/constants/limites'
 import { IMAGEN, imagenOpcional } from '@/utils/archivos'
+import { MEDIDAS_VACIAS, medidasPayload, medidasSchema } from '@/utils/medidas'
+import { MedidasDeLaObra } from '@/components/artist/medidas-de-la-obra'
 
 const schema = z.object({
   title: z.string().min(1, 'El título es obligatorio.'),
@@ -26,7 +30,7 @@ const schema = z.object({
   dimensions: z.string().optional(),
   material: z.string().optional(),
   main_image: imagenOpcional,
-})
+}).extend(medidasSchema.shape)
 
 type FormValues = z.infer<typeof schema>
 
@@ -34,11 +38,7 @@ export default function ArtworkCreatePage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<FormValues>({
+  const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
       title: '',
@@ -48,9 +48,15 @@ export default function ArtworkCreatePage() {
       price: undefined,
       dimensions: '',
       material: '',
+      ...MEDIDAS_VACIAS,
     },
     mode: 'onTouched',
   })
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = form
 
   const { data: categories = [], isLoading: isLoadingCategories } = useQuery({
     queryKey: ['artwork-categories'],
@@ -68,14 +74,15 @@ export default function ArtworkCreatePage() {
         dimensions: values.dimensions?.trim() || undefined,
         material: values.material?.trim() || undefined,
         main_image: values.main_image?.[0],
-      }),
+      }, medidasPayload(values)),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['artist-artworks'] })
       toast.success('Obra creada correctamente.')
       navigate('/dashboard/artworks')
     },
     onError: (error) => {
-      toast.error(getApiErrorMessage(error))
+      // Lo que le falta para vender se explica arriba del formulario, con el enlace para completarlo
+      if (!missingSaleData(error)) toast.error(getApiErrorMessage(error))
     },
   })
 
@@ -95,6 +102,8 @@ export default function ArtworkCreatePage() {
           </Button>
         </div>
 
+        <FaltanDatosParaVender error={mutation.error} />
+
         <Card>
           <CardHeader>
             <CardTitle nivel={2} className="flex items-center gap-2 text-lg">
@@ -103,79 +112,83 @@ export default function ArtworkCreatePage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <form
-              className="grid gap-4 md:grid-cols-2"
-              onSubmit={handleSubmit((values) => mutation.mutate(values))}
-            >
-              <div className="space-y-1 md:col-span-2">
-                <Label htmlFor="title">Título *</Label>
-                <Input id="title" maxLength={LARGO.tituloObra} {...register('title')} />
-                {errors.title && <p className="text-xs text-error">{errors.title.message}</p>}
-              </div>
+            <FormProvider {...form}>
+              <form
+                className="grid gap-4 md:grid-cols-2"
+                onSubmit={handleSubmit((values) => mutation.mutate(values))}
+              >
+                <div className="space-y-1 md:col-span-2">
+                  <Label htmlFor="title">Título *</Label>
+                  <Input id="title" maxLength={LARGO.tituloObra} {...register('title')} />
+                  {errors.title && <p className="text-xs text-error">{errors.title.message}</p>}
+                </div>
 
-              <div className="space-y-1 md:col-span-2">
-                <Label htmlFor="description">Descripción *</Label>
-                <Textarea id="description" rows={5} maxLength={LARGO.descripcionObra} {...register('description')} />
-                {errors.description && (
-                  <p className="text-xs text-error">{errors.description.message}</p>
-                )}
-              </div>
+                <div className="space-y-1 md:col-span-2">
+                  <Label htmlFor="description">Descripción *</Label>
+                  <Textarea id="description" rows={5} maxLength={LARGO.descripcionObra} {...register('description')} />
+                  {errors.description && (
+                    <p className="text-xs text-error">{errors.description.message}</p>
+                  )}
+                </div>
 
-              <div className="space-y-1">
-                <Label htmlFor="category">Categoría</Label>
-                <Select id="category" {...register('category')} disabled={isLoadingCategories}>
-                  <option value="">
-                    {isLoadingCategories ? 'Cargando categorías...' : 'Sin categoría'}
-                  </option>
-                  {categories.map((cat) => (
-                    <option key={cat.id} value={cat.id}>
-                      {cat.name}
+                <div className="space-y-1">
+                  <Label htmlFor="category">Categoría</Label>
+                  <Select id="category" {...register('category')} disabled={isLoadingCategories}>
+                    <option value="">
+                      {isLoadingCategories ? 'Cargando categorías...' : 'Sin categoría'}
                     </option>
-                  ))}
-                </Select>
-              </div>
+                    {categories.map((cat) => (
+                      <option key={cat.id} value={cat.id}>
+                        {cat.name}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
 
-              <div className="space-y-1">
-                <Label htmlFor="price">Precio (COP)</Label>
-                <Input id="price" type="number" min="0" step="1000" max={MONTO.maximo} {...register('price', { setValueAs: (v: string) => v === '' ? undefined : Number(v) })} />
-                {errors.price && <p className="text-xs text-error">{errors.price.message}</p>}
-              </div>
+                <div className="space-y-1">
+                  <Label htmlFor="price">Precio (COP)</Label>
+                  <Input id="price" type="number" min="0" step="1000" max={MONTO.maximo} {...register('price', { setValueAs: (v: string) => v === '' ? undefined : Number(v) })} />
+                  {errors.price && <p className="text-xs text-error">{errors.price.message}</p>}
+                </div>
 
-              <div className="space-y-1">
-                <Label htmlFor="technique">Técnica</Label>
-                <Input id="technique" maxLength={LARGO.tecnica} placeholder="Ej: Óleo sobre lienzo" {...register('technique')} />
-              </div>
+                <div className="space-y-1">
+                  <Label htmlFor="technique">Técnica</Label>
+                  <Input id="technique" maxLength={LARGO.tecnica} placeholder="Ej: Óleo sobre lienzo" {...register('technique')} />
+                </div>
 
-              <div className="space-y-1">
-                <Label htmlFor="dimensions">Dimensiones</Label>
-                <Input id="dimensions" maxLength={LARGO.dimensiones} placeholder="Ej: 40 × 60 cm" {...register('dimensions')} />
-              </div>
+                <div className="space-y-1">
+                  <Label htmlFor="dimensions">Dimensiones</Label>
+                  <Input id="dimensions" maxLength={LARGO.dimensiones} placeholder="Ej: 40 × 60 cm" {...register('dimensions')} />
+                </div>
 
-              <div className="space-y-1 md:col-span-2">
-                <Label htmlFor="material">Material</Label>
-                <Input id="material" maxLength={LARGO.material} placeholder="Ej: Lienzo, madera" {...register('material')} />
-              </div>
+                <div className="space-y-1 md:col-span-2">
+                  <Label htmlFor="material">Material</Label>
+                  <Input id="material" maxLength={LARGO.material} placeholder="Ej: Lienzo, madera" {...register('material')} />
+                </div>
 
-              <div className="space-y-1 md:col-span-2">
-                <Label htmlFor="main_image">Imagen principal</Label>
-                <Input
-                  id="main_image"
-                  type="file"
-                  accept={IMAGEN.accept}
-                  aria-describedby="main_image-aviso"
-                  {...register('main_image')}
-                />
-                <p id="main_image-aviso" className="text-xs text-text-secondary">{SUBIDA.avisoImagen}</p>
-                {errors.main_image && <p className="text-xs text-error">{errors.main_image.message}</p>}
-              </div>
+                <MedidasDeLaObra className="md:col-span-2" />
 
-              <div className="md:col-span-2">
-                <Button type="submit" className="gap-2" disabled={mutation.isPending}>
-                  <Save size={16} />
-                  {mutation.isPending ? 'Guardando...' : 'Guardar obra'}
-                </Button>
-              </div>
-            </form>
+                <div className="space-y-1 md:col-span-2">
+                  <Label htmlFor="main_image">Imagen principal</Label>
+                  <Input
+                    id="main_image"
+                    type="file"
+                    accept={IMAGEN.accept}
+                    aria-describedby="main_image-aviso"
+                    {...register('main_image')}
+                  />
+                  <p id="main_image-aviso" className="text-xs text-text-secondary">{SUBIDA.avisoImagen}</p>
+                  {errors.main_image && <p className="text-xs text-error">{errors.main_image.message}</p>}
+                </div>
+
+                <div className="md:col-span-2">
+                  <Button type="submit" className="gap-2" disabled={mutation.isPending}>
+                    <Save size={16} />
+                    {mutation.isPending ? 'Guardando...' : 'Guardar obra'}
+                  </Button>
+                </div>
+              </form>
+            </FormProvider>
           </CardContent>
         </Card>
       </div>

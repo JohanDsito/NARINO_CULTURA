@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:narino_cultura/core/network/api_error.dart';
 import 'package:narino_cultura/features/profile/data/account_security_repository.dart';
+import 'package:narino_cultura/features/profile/domain/pendientes_de_la_cuenta.dart';
 import 'package:narino_cultura/features/profile/data/account_security_service.dart';
 
 class _MockAccountSecurityService extends Mock
@@ -58,6 +59,33 @@ void main() {
           .thenThrow(_httpError(409, data: {'detail': aviso, 'code': 'last_admin'}));
 
       await expectLater(repo.deleteAccount(password: '1234'), throwsA(aviso));
+    });
+
+    test('V-0037: con algo por cerrar (409) trae la lista del servidor', () async {
+      when(() => service.deleteAccount(password: any(named: 'password'))).thenThrow(_httpError(409, data: {
+        'detail': 'Antes de eliminar tu cuenta, cierra lo que tienes pendiente.',
+        'code': 'pending_items',
+        'pending': ['Tienes 1 reclamo abierto: espera a que se resuelva antes de eliminar tu cuenta.'],
+      }));
+
+      await expectLater(
+        repo.deleteAccount(password: '1234'),
+        throwsA(isA<PendientesDeLaCuenta>()
+            .having((e) => e.mensaje, 'mensaje', 'Antes de eliminar tu cuenta, cierra lo que tienes pendiente.')
+            .having((e) => e.pendientes, 'pendientes',
+                ['Tienes 1 reclamo abierto: espera a que se resuelva antes de eliminar tu cuenta.'])),
+      );
+    });
+
+    test('un pending_items sin lista no rompe: queda solo el mensaje', () async {
+      when(() => service.deleteAccount(password: any(named: 'password'))).thenThrow(
+          _httpError(409, data: {'detail': 'Antes de eliminar tu cuenta, cierra lo que tienes pendiente.', 'code': 'pending_items'}));
+
+      await expectLater(
+        repo.deleteAccount(password: '1234'),
+        throwsA(isA<PendientesDeLaCuenta>()
+            .having((e) => e.toString(), 'texto', 'Antes de eliminar tu cuenta, cierra lo que tienes pendiente.')),
+      );
     });
 
     test('con un pago en curso (409) muestra el aviso temporal del servidor', () async {

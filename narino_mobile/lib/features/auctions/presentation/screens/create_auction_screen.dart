@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/network/faltan_datos_para_vender.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/nc_theme.dart';
 import '../../../../shared/widgets/design/design.dart';
 import '../../../artworks/domain/artwork_model.dart';
+import '../../../shipping/presentation/widgets/aviso_faltan_datos_para_vender.dart';
 import '../../domain/auction_model.dart';
 import '../providers/auctions_provider.dart';
 import 'create_auction_screen/obra_subasta_opcion.dart';
@@ -51,6 +53,9 @@ class _CreateAuctionScreenState extends ConsumerState<CreateAuctionScreen> {
   late DateTime _inicio = _manana18();
   bool _isSubmitting = false;
   String? _error;
+
+  /// El backend no dejó abrir la subasta: al artista le faltan datos para vender (V-0037).
+  FaltanDatosParaVender? _faltanDatos;
 
   bool get _editando => widget.subasta != null;
 
@@ -109,6 +114,7 @@ class _CreateAuctionScreenState extends ConsumerState<CreateAuctionScreen> {
   }
 
   Future<void> _submit() async {
+    if (_isSubmitting) return;
     FocusScope.of(context).unfocus();
     final precio = double.tryParse(_precioCtrl.text.trim()) ?? 0;
     final faltan = <String>[
@@ -127,6 +133,7 @@ class _CreateAuctionScreenState extends ConsumerState<CreateAuctionScreen> {
     setState(() {
       _isSubmitting = true;
       _error = null;
+      _faltanDatos = null;
     });
     try {
       if (_editando) {
@@ -158,6 +165,8 @@ class _CreateAuctionScreenState extends ConsumerState<CreateAuctionScreen> {
             'administrador la apruebe.'),
       ));
       context.go('/auctions/${auction.id}');
+    } on FaltanDatosParaVender catch (e) {
+      if (mounted) setState(() => _faltanDatos = e);
     } catch (e) {
       if (mounted) setState(() => _error = e.toString());
     } finally {
@@ -355,6 +364,10 @@ class _CreateAuctionScreenState extends ConsumerState<CreateAuctionScreen> {
           if (_error != null) ...[
             const SizedBox(height: 12),
             NcBanner.error(context, _error!),
+          ],
+          if (_faltanDatos != null) ...[
+            const SizedBox(height: 12),
+            AvisoFaltanDatosParaVender(error: _faltanDatos!),
           ],
         ],
       ),

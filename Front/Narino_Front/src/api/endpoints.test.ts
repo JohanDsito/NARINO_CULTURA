@@ -233,6 +233,16 @@ describe('artworks.api', () => {
     expect([...(http.patch.mock.calls[1][1] as FormData).keys()]).toEqual([])
   })
 
+  it('las medidas para el envío (V-0037): una vacía va como \'\' y la que no viene no se manda', async () => {
+    http.post.mockReturnValue(ok({ id: 'a' }))
+    await artworks.createArtwork({ title: 'T', description: 'D' }, { height_cm: '60', width_cm: null, is_fragile: true })
+    const datos = http.post.mock.calls[0][1] as FormData
+    expect(Object.fromEntries([...datos.entries()])).toEqual({ title: 'T', description: 'D', height_cm: '60', width_cm: '', is_fragile: 'true' })
+    http.patch.mockReturnValue(ok({ id: 'a' }))
+    await artworks.updateArtwork('a1', {}, { weight_kg: '2.35', depth_cm: undefined })
+    expect(Object.fromEntries([...(http.patch.mock.calls[0][1] as FormData).entries()])).toEqual({ weight_kg: '2.35' })
+  })
+
   it('obra por id, borrado propio, IA y categorías', async () => {
     http.get.mockReturnValueOnce(ok({ id: 'a1' }))
     expect(await artworks.getArtworkById('a1')).toEqual({ id: 'a1' })
@@ -573,8 +583,9 @@ describe('marketplace.api', () => {
     expect(http.delete).toHaveBeenLastCalledWith('/api/v1/marketplace/favorites/', { data: { artwork_id: 'a1' } })
 
     http.post.mockReturnValue(ok({ order_id: 'o', total_amount: '1' }))
-    await market.checkout()
-    expect(http.post).toHaveBeenLastCalledWith('/api/v1/marketplace/checkout/', { order_type: 'COMPRA_DIRECTA' })
+    const entrega = { address_id: 'a1', deliveries: [{ artist_id: 'ar1', method: 'ENVIO' as const }], expected_total: '1' }
+    await market.checkout(entrega)
+    expect(http.post).toHaveBeenLastCalledWith('/api/v1/marketplace/checkout/', { order_type: 'COMPRA_DIRECTA', ...entrega })
   })
 
   it('pedidos y ventas en arreglo, paginado o vacío', async () => {

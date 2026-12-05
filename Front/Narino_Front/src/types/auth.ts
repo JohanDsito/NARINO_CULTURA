@@ -51,6 +51,11 @@ export interface User {
   show_public_contact?: boolean
   /** Dos subastas ganadas sin pagar (#508): no puede pujar hasta que un administrador lo habilite */
   bids_blocked?: boolean
+  /** V-0037 (G): las versiones de la Política de privacidad y de los Términos que aceptó ('' si aún no) */
+  privacy_policy_version?: string
+  terms_version?: string
+  /** V-0037 (G): debe aceptar las versiones vigentes antes de comprar, pujar o vender */
+  legal_pending?: boolean
 }
 
 /** Redes de la cuenta (#512), en el orden en que se muestran. */
@@ -82,4 +87,5 @@ export interface RegisterData {
   phone?: string
   avatar_url?: string
   accept_privacy_policy: boolean   // el backend exige true: sin aceptar la política no crea la cuenta
+  accept_terms: boolean            // V-0037 (G): la casilla aparte de los Términos y condiciones
 }

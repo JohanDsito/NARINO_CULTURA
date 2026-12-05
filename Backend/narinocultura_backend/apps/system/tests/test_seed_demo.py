@@ -8,9 +8,11 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import TestCase
 
+from apps.artists.models import ArtistProfile
 from apps.artworks.models import Artwork
 from apps.auctions.models import Auction
 from apps.events.models import Event
+from apps.shipping.models import Address, ShippingSettings
 from apps.system.management.commands.seed_demo import (
     ADMIN_EMAIL,
     ARTIST_EMAIL,
@@ -20,6 +22,7 @@ from apps.system.management.commands.seed_demo import (
     GESTOR_EMAIL,
 )
 from apps.users.models import User
+from services import datos_para_vender, shipping_service
 
 
 def sembrar(ambiente="config.settings.e2e", confirmar=True):
@@ -90,6 +93,13 @@ class SeedDemoTests(TestCase):
         self.assertLess(subasta.starts_at, subasta.ends_at)
         self.assertTrue(Event.objects.get(organizer=admin).is_published)
 
+        # V-0037: la artista puede vender y el comprador tiene a dónde recibir
+        perfil = ArtistProfile.objects.get(user__email=ARTIST_EMAIL)
+        self.assertEqual(datos_para_vender.faltantes(perfil), ())
+        direccion = Address.objects.get(user__email=BUYER_EMAIL)
+        self.assertTrue(direccion.is_default)
+        self.assertEqual(shipping_service.zona(perfil.shipping_settings.origin_municipality, direccion.municipality), "LOCAL")
+
     def test_es_idempotente_y_reabre_la_subasta(self):
         sembrar()
         subasta = Auction.objects.get()
@@ -102,6 +112,8 @@ class SeedDemoTests(TestCase):
         self.assertEqual(Artwork.objects.count(), 5)
         self.assertEqual(Auction.objects.count(), 1)
         self.assertEqual(Event.objects.count(), 2)
+        self.assertEqual(Address.objects.count(), 1)
+        self.assertEqual(ShippingSettings.objects.count(), 1)
         self.assertGreater(Auction.objects.get().ends_at, subasta.starts_at)
         self.assertTrue(User.objects.get(email=BUYER_EMAIL).is_verified)
 

@@ -6,8 +6,10 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGri
 import { TrendingUp, ShoppingBag, DollarSign } from 'lucide-react'
 
 import { getSales } from '@/api/marketplace.api'
+import { EnvioDelVendedor } from '@/components/artist/envio-del-vendedor'
 import { PageShell } from '@/components/layout/page-shell'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import type { Sale, Shipment } from '@/types'
 import { formatCurrency } from '@/utils'
 import { TableHeaderCells } from '@/components/data'
 
@@ -37,6 +39,14 @@ export default function ArtistAnalyticsPage() {
   }, [paid])
 
   const recentSales = useMemo(() => [...sales].reverse().slice(0, 10), [sales])
+  // V-0037: lo que falta entregar, lo más antiguo primero (el plazo vence antes). Con un reclamo abierto (EN_RECLAMO)
+  // también: ahí el artista ve lo que reportó el comprador y lo que le toca hacer
+  const porEntregar = sales.filter(
+    (s): s is Sale & { shipment: Shipment } =>
+      s.status === 'PAGADO' &&
+      !!s.shipment &&
+      ['POR_DESPACHAR', 'ENVIADO', 'LISTO_PARA_RECOGER', 'EN_RECLAMO'].includes(s.shipment.status),
+  )
 
   if (isLoading) {
     return (
@@ -154,6 +164,19 @@ export default function ArtistAnalyticsPage() {
             )}
           </CardContent>
         </Card>
+
+        {porEntregar.length > 0 && (
+          <section aria-labelledby="por-entregar" className="space-y-3">
+            <h2 id="por-entregar" className="font-display text-[18px] font-bold text-text-primary">
+              Pedidos por entregar ({porEntregar.length})
+            </h2>
+            <ul className="flex flex-col gap-3">
+              {porEntregar.map((sale) => (
+                <EnvioDelVendedor key={sale.id} sale={sale} />
+              ))}
+            </ul>
+          </section>
+        )}
 
         {/* Recent sales table */}
         <Card>

@@ -37,6 +37,8 @@ Future<void> aucPumpApp(
       GoRoute(path: '/auctions/:id', builder: (_, s) => stub(s)),
       GoRoute(path: '/artworks/:id', builder: (_, s) => stub(s)),
       GoRoute(path: '/marketplace/checkout', builder: (_, s) => stub(s)),
+      // V-0037: a dónde lleva «Completa tus datos para vender»
+      GoRoute(path: '/profile/payout-account', builder: (_, s) => stub(s)),
     ],
   );
   addTearDown(router.dispose);

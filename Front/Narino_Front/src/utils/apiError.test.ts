@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 
+import { ACEPTA_PARA_CONTINUAR } from '@/components/legal/textos-legales'
 import { getApiErrorMessage, getApiFieldErrors, getServerDetail, isEmailNotVerifiedError } from '@/utils/apiError'
 
 function axiosError(data: unknown) {
@@ -75,6 +76,25 @@ describe('getServerDetail', () => {
     expect(getServerDetail(axiosError('texto'))).toBeNull()
     expect(getServerDetail({ isAxiosError: true })).toBeNull()
     expect(getServerDetail(new Error('x'))).toBeNull()
+  })
+})
+
+describe('V-0037 (G): con legal_pending', () => {
+  const porAceptar = axiosError({
+    detail: 'Actualizamos los Términos y condiciones y la Política de privacidad. Acéptalos para continuar: si no ves cómo, entra en la web o actualiza la app.',
+    code: 'legal_pending',
+  })
+
+  it('no repite el texto para las apps anteriores: la web ya abrió su ventana para aceptar', () => {
+    expect(getApiErrorMessage(porAceptar)).toBe(ACEPTA_PARA_CONTINUAR)
+    expect(getServerDetail(porAceptar)).toBe(ACEPTA_PARA_CONTINUAR)
+    expect(ACEPTA_PARA_CONTINUAR).toBe('Acepta los términos y la política para continuar.')
+  })
+
+  it('otro código sigue con el detail del servidor', () => {
+    const otro = axiosError({ detail: 'Elige cómo recibir tu obra antes de pagar.', code: 'delivery_required' })
+    expect(getApiErrorMessage(otro)).toBe('Elige cómo recibir tu obra antes de pagar.')
+    expect(getServerDetail(otro)).toBe('Elige cómo recibir tu obra antes de pagar.')
   })
 })
 

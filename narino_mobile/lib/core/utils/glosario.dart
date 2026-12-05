@@ -38,15 +38,29 @@ abstract final class Glosario {
     'INACTIVA': EtiquetaGlosario('Inactiva', 'Inactivas'),
   };
 
-  /// Liquidación al artista (`Payout.Status`, #480).
+  /// Liquidación al artista (`Payout.Status`, #480). RETENIDA (V-0037): la venta espera la entrega y el retracto.
   static const Map<String, EtiquetaGlosario> liquidacion = {
-    'PENDIENTE': EtiquetaGlosario('Pendiente', 'Pendientes'),
+    'RETENIDA': EtiquetaGlosario('Retenida', 'Retenidas'),
+    'PENDIENTE': EtiquetaGlosario('Por pagar', 'Por pagar'),
     'PAGADA': EtiquetaGlosario('Pagada', 'Pagadas'),
     'ANULADA': EtiquetaGlosario('Anulada', 'Anuladas'),
   };
 
-  /// Etiqueta de una liquidación; un estado que la app no conoce se muestra como «Pendiente».
+  /// Etiqueta de una liquidación; un estado que la app no conoce se muestra como «Por pagar».
   static String liquidacionEtiqueta(String valor) => (liquidacion[valor] ?? liquidacion['PENDIENTE']!).etiqueta;
+
+  /// Envío o entrega de las obras de un artista en un pedido (`Shipment.Status`, V-0037).
+  static const Map<String, EtiquetaGlosario> envio = {
+    'POR_DESPACHAR': EtiquetaGlosario('Por despachar', 'Por despachar'),
+    'ENVIADO': EtiquetaGlosario('Enviado', 'Enviados'),
+    'LISTO_PARA_RECOGER': EtiquetaGlosario('Listo para recoger', 'Listos para recoger'),
+    'ENTREGADO': EtiquetaGlosario('Entregado', 'Entregados'),
+    'EN_RECLAMO': EtiquetaGlosario('En reclamo', 'En reclamo'),
+    'CANCELADO': EtiquetaGlosario('Cancelado', 'Cancelados'),
+  };
+
+  /// Etiqueta de un envío; un estado que esta versión no conoce se muestra tal cual, como en la web.
+  static String envioEtiqueta(String valor) => envio[valor]?.etiqueta ?? valor;
 
   static const Map<String, EtiquetaGlosario> subasta = {
     'PENDIENTE': EtiquetaGlosario('En revisión', 'En revisión'),
@@ -170,5 +184,75 @@ abstract final class TextosPerfil {
     'perfilMusical': perfilMusical,
     'enlacesMusica': enlacesMusica,
     'organiza': organiza,
+  };
+}
+
+/// Textos de la entrega de las compras (V-0037): los de `docs/GLOSARIO.md` («Textos de la entrega»), con una prueba
+/// que los compara; la web usa los mismos en `src/constants/textos-entrega.ts`.
+abstract final class TextosEntrega {
+  static const envios = 'Envíos';
+  static const misDirecciones = 'Mis direcciones';
+  static const envioTransportadora = 'Envío por transportadora';
+  static const recogerEnPersona = 'Recoger en persona';
+  static const gratis = 'Gratis';
+  static const noEnvioAEstaZona = 'No envío a esta zona';
+  static const plazoDeDespacho = 'Plazo de despacho';
+  static const eligeComoRecibir = 'Elige cómo recibir tu obra';
+  static const marcarEnviada = 'Marcar como enviada';
+  static const listaParaRecoger = 'Lista para recoger';
+  static const confirmarEntrega = 'Confirmar entrega';
+  static const recibiMiObra = 'Recibí mi obra';
+  static const codigoDeEntrega = 'Código de entrega';
+  static const completarDatosParaVender = 'Completa tus datos para vender';
+  static const obraDePrueba = 'Obra de prueba del piloto: no se entrega nada.';
+
+  /// Todos, con la clave del glosario, para compararlos con el documento.
+  static const todos = {
+    'envios': envios,
+    'misDirecciones': misDirecciones,
+    'envioTransportadora': envioTransportadora,
+    'recogerEnPersona': recogerEnPersona,
+    'gratis': gratis,
+    'noEnvioAEstaZona': noEnvioAEstaZona,
+    'plazoDeDespacho': plazoDeDespacho,
+    'eligeComoRecibir': eligeComoRecibir,
+    'marcarEnviada': marcarEnviada,
+    'listaParaRecoger': listaParaRecoger,
+    'confirmarEntrega': confirmarEntrega,
+    'recibiMiObra': recibiMiObra,
+    'codigoDeEntrega': codigoDeEntrega,
+    'completarDatosParaVender': completarDatosParaVender,
+    'obraDePrueba': obraDePrueba,
+  };
+
+  /// «Envío por transportadora» o «Recoger en persona».
+  static String metodo(String metodo) => metodo == 'RECOGER' ? recogerEnPersona : envioTransportadora;
+
+  /// La zona de un envío, como la dice la web (`ZONE_LABELS`).
+  static String zona(String zona) => switch (zona) {
+        'LOCAL' => 'Mismo municipio del artista',
+        'DEPARTAMENTO' => 'Resto del departamento',
+        _ => 'Resto de Colombia',
+      };
+}
+
+/// Textos de los reclamos (V-0037, F, RF46): los de `docs/GLOSARIO.md` («Textos de los reclamos»), con una prueba que
+/// los compara; la web usa los mismos en `src/constants/textos-reclamo.ts`.
+abstract final class TextosReclamo {
+  static const tengoUnProblema = 'Tengo un problema';
+  static const aceptarCancelacion = 'Aceptar la cancelación';
+  static const direccionDeDevolucion = 'Dirección de devolución';
+  static const recibiLaDevolucion = 'Recibí la devolución';
+  static const cuentaDelReembolso = 'Cuenta para el reembolso';
+  static const reclamos = 'Reclamos';
+
+  /// Todos, con la clave del glosario, para compararlos con el documento.
+  static const todos = {
+    'tengoUnProblema': tengoUnProblema,
+    'aceptarCancelacion': aceptarCancelacion,
+    'direccionDeDevolucion': direccionDeDevolucion,
+    'recibiLaDevolucion': recibiLaDevolucion,
+    'cuentaDelReembolso': cuentaDelReembolso,
+    'reclamos': reclamos,
   };
 }

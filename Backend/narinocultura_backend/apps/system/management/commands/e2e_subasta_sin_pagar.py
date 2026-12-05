@@ -28,8 +28,10 @@ from apps.artworks.models import Artwork, Category
 from apps.auctions.models import Auction
 from apps.auctions.tasks import close_expired_auctions, expire_unpaid_auction_orders
 from apps.marketplace.models import Order
+from apps.shipping.models import ShippingSettings
 from apps.system.management.commands.seed_demo import exigir_ambiente_de_pruebas
 from apps.users.models import User
+from services import aceptacion_legal
 from services.auction_service import AuctionService
 
 PUJA_SEGUNDA = Decimal("150000")
@@ -60,6 +62,13 @@ class Command(BaseCommand):
             discipline="Pintor",
             city="Pasto",
             is_public=True,
+        )
+        # V-0037: el comprador elige la entrega antes de pagar; la artista deja recogerla en su taller
+        ShippingSettings.objects.create(
+            artist=perfil,
+            origin_municipality="52001",
+            pickup=True,
+            pickup_address="Taller de la prueba, Pasto",
         )
         categoria, _ = Category.objects.get_or_create(slug="pintura", defaults={"name": "Pintura"})
         obra = Artwork.objects.create(
@@ -105,7 +114,10 @@ class Command(BaseCommand):
 
     @staticmethod
     def _usuario(email, nombre, rol, clave):
-        usuario = User(email=email, first_name=nombre, last_name="E2E", role=rol, is_verified=True)
+        usuario = User(
+            email=email, first_name=nombre, last_name="E2E", role=rol, is_verified=True,
+            **aceptacion_legal.campos(privacidad=True, terminos=True),
+        )
         usuario.set_password(clave)
         usuario.save()
         return usuario

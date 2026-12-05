@@ -38,6 +38,8 @@ OTROS_DATOS = (
 TRAS_PAGAR = (
     "Al pagar, Wompi te devuelve a la plataforma. Espera unos segundos hasta que diga «¡Pago confirmado!»."
 )
+# La obra de prueba solo se puede recoger en persona, en un punto de prueba (V-0037, I): no se pide una dirección real
+ENTREGA_DE_PRUEBA = "Recoger en persona (es de prueba: no se entrega nada)"
 PUJA = "Puja más que la oferta actual."
 
 SUBASTA_NO_ACTIVA = "Esa subasta ya no está activa: elige otra."
@@ -201,6 +203,7 @@ def para_tarea(session, tarea: str) -> dict | None:
     elif tarea == "T5":
         if session.artwork is not None:
             datos["items"].append(_dato("Obra", session.artwork.title))
+            datos["items"].append(_dato("Entrega", ENTREGA_DE_PRUEBA))
             datos["page"] = {"label": "Ver la obra", "path": f"/artworks/{session.artwork_id}"}
         datos["payment"] = {
             "title": TITULO_PAGO,

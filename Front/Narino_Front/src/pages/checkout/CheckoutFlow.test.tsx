@@ -9,6 +9,32 @@ import { renderWithProviders } from '@/test/render'
 const startPayment = vi.hoisted(() => ({ mutate: vi.fn(), isPending: false }))
 
 vi.mock('@/api/marketplace.api', () => ({ getServerCart: vi.fn(), removeCartItem: vi.fn(), checkout: vi.fn() }))
+vi.mock('@/api/shipping.api', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/api/shipping.api')>()),
+  getAddresses: vi.fn().mockResolvedValue([]),
+  // Un solo artista que solo ofrece «Recoger en persona»: queda elegida sola y se puede pagar
+  quoteCart: vi.fn().mockResolvedValue({
+    groups: [
+      {
+        artist_id: 'ar1',
+        artist_name: 'Ana',
+        items: [],
+        subtotal: '100000.00',
+        dispatch_days: 5,
+        options: [
+          { method: 'ENVIO', available: false, cost: null, zone: '', reason: 'Este artista no envía por transportadora.' },
+          { method: 'RECOGER', available: true, cost: '0.00', zone: '', reason: '' },
+        ],
+        selected: null,
+        shipping_cost: null,
+        pilot_test: false,
+      },
+    ],
+    items_total: '100000.00',
+    shipping_total: null,
+    total: null,
+  }),
+}))
 vi.mock('@/hooks/useStartPayment', () => ({ useStartPayment: () => startPayment }))
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
@@ -65,9 +91,15 @@ describe('CheckoutPage: flujo de pago y estados', () => {
     mockedCart.mockResolvedValue(cart([{ id: 'c1', artwork: 'w1', artwork_title: 'Volcán', artwork_price: '100000', created_at: '' }]))
     mockedCheckout.mockResolvedValue({ order_id: 'abcdef12-3456', total_amount: '100000' })
     renderWithProviders(<CheckoutPage />)
-    fireEvent.click(await screen.findByRole('button', { name: /Pagar con Wompi/ }))
+    const pagar = await screen.findByRole('button', { name: /Pagar con Wompi/ })
+    await waitFor(() => expect(pagar).toBeEnabled())
+    fireEvent.click(pagar)
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Orden #ABCDEF12 creada'))
-    expect(mockedCheckout).toHaveBeenCalledWith('COMPRA_DIRECTA')
+    expect(mockedCheckout).toHaveBeenCalledWith({
+      address_id: null,
+      deliveries: [{ artist_id: 'ar1', method: 'RECOGER' }],
+      expected_total: '100000.00',
+    })
     expect(startPayment.mutate).toHaveBeenCalledWith('abcdef12-3456')
   })
 
@@ -75,7 +107,9 @@ describe('CheckoutPage: flujo de pago y estados', () => {
     mockedCart.mockResolvedValue(cart([{ id: 'c1', artwork: 'w1', artwork_price: '1', created_at: '' }]))
     mockedCheckout.mockRejectedValue(new Error('Obra ya vendida'))
     renderWithProviders(<CheckoutPage />)
-    fireEvent.click(await screen.findByRole('button', { name: /Pagar con Wompi/ }))
+    const pagar = await screen.findByRole('button', { name: /Pagar con Wompi/ })
+    await waitFor(() => expect(pagar).toBeEnabled())
+    fireEvent.click(pagar)
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Obra ya vendida'))
     expect(startPayment.mutate).not.toHaveBeenCalled()
   })

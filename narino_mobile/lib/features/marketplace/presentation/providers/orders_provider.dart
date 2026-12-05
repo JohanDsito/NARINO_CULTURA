@@ -7,6 +7,7 @@ import '../../domain/marketplace_state.dart';
 import '../../domain/order_model.dart';
 import 'cart_provider.dart';
 import '../../../../core/providers/sin_estado_tras_desechar.dart';
+import '../../../shipping/data/shipping_repository.dart' show TotalCambiado;
 
 final ordersProvider = StateNotifierProvider<OrdersNotifier, OrdersState>(
   (ref) => OrdersNotifier(ref.read(marketplaceRepositoryProvider)),
@@ -44,11 +45,15 @@ class OrdersNotifier extends StateNotifier<OrdersState>
     }
   }
 
-  Future<OrderModel?> createOrder() async {
+  /// Crea la orden con la entrega elegida (V-0037). Si el total cambió, lanza [TotalCambiado] para que la pantalla
+  /// lo diga y vuelva a cotizar.
+  Future<OrderModel?> createOrder(Map<String, dynamic> entrega) async {
     try {
-      final order = await _repo.createOrder();
+      final order = await _repo.createOrder(entrega);
       state = state.copyWith(orders: [order, ...state.orders]);
       return order;
+    } on TotalCambiado {
+      rethrow;
     } catch (e) {
       state = state.copyWith(errorMessage: e.toString());
       return null;

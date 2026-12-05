@@ -1,6 +1,6 @@
 import type { Cuestionario } from '@/pilot/cuestionario'
 import type { RespuestaGuiada, SesionGuiada, TareaGuiada } from '@/pilot/guia'
-import type { Artwork } from '@/types'
+import type { Artwork, Claim, Shipment } from '@/types'
 
 /** Obra de ejemplo con todos los campos; cada prueba sobreescribe lo que necesita. */
 export function makeArtwork(overrides: Partial<Artwork> = {}): Artwork {
@@ -171,4 +171,68 @@ export const CUESTIONARIO: Cuestionario = {
     Gestor: ['minEvento', 'minMusico'],
     'Más de uno': ['minObra', 'minEvento', 'minMusico', 'minVenta'],
   },
+}
+
+/** Envío de ejemplo (V-0037): por transportadora, por despachar. Cada prueba sobreescribe lo que necesita. */
+export function makeClaim(overrides: Partial<Claim> = {}): Claim {
+  return {
+    id: 'c1',
+    reason: 'DANADA',
+    reason_display: 'Llegó dañada',
+    description: 'El marco llegó partido.',
+    photos: [],
+    status: 'ABIERTO',
+    status_display: 'Abierto',
+    return_address: '',
+    returned_at: null,
+    decided_at: null,
+    decided_by: '',
+    decision_note: '',
+    refund_method: '',
+    refund_method_display: '',
+    refunded_at: null,
+    refund_reference: '',
+    amount: '112000.00',
+    created_at: '2026-12-07T10:00:00-05:00',
+    ...overrides,
+  }
+}
+
+export function makeShipment(overrides: Partial<Shipment> = {}): Shipment {
+  return {
+    id: 's1',
+    seller_id: 'u9',
+    artist_name: 'Ana Barniz',
+    method: 'ENVIO',
+    method_display: 'Envío por transportadora',
+    zone: 'DEPARTAMENTO',
+    cost: '12000.00',
+    recipient_name: 'Carmen',
+    recipient_phone: '3001234567',
+    municipality: '52356',
+    municipality_name: 'Ipiales',
+    department_name: 'Nariño',
+    address_line: 'Carrera 6 # 12-40',
+    neighborhood: '',
+    instructions: '',
+    pickup_address: null,
+    pickup_schedule: null,
+    pickup_code: '',
+    dispatch_days: 5,
+    dispatch_due_date: null,
+    status: 'POR_DESPACHAR',
+    status_display: 'Por despachar',
+    carrier: '',
+    carrier_display: '',
+    tracking_number: '',
+    tracking_url: '',
+    proof_image_url: '',
+    delivery_confirmed_by: '',
+    shipped_at: null,
+    ready_at: null,
+    delivered_at: null,
+    claim: null,
+    claim_reasons: [],
+    ...overrides,
+  }
 }

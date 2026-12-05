@@ -49,7 +49,7 @@ void main() {
     // Construida al correr la prueba, no como constante: así el constructor se ejecuta siempre (con `const` lo evalúa
     // el compilador, y la suite completa a veces no lo registra en la cobertura)
     await pumpProfileRouted(tester, PrivacyPolicyScreen(key: UniqueKey()),
-        size: const Size(800, 6000));
+        size: const Size(800, 9000));
     await tester.pumpAndSettle();
   }
 
@@ -71,15 +71,15 @@ void main() {
         findsOneWidget);
   });
 
-  testWidgets('muestra la versión 1.6 con su fecha, sin rastro de las anteriores',
+  testWidgets('muestra la versión 1.7 con su fecha, sin rastro de las anteriores',
       (tester) async {
     await abrir(tester);
 
-    expect(find.textContaining('Versión 1.6 · 3 de diciembre de 2026'),
+    expect(find.textContaining('Versión 1.7 · 4 de diciembre de 2026'),
         findsOneWidget);
     expect(
-        find.textContaining('Versión 1.6 · San Juan de Pasto'), findsOneWidget);
-    for (final vieja in ['Versión 1.1', 'Versión 1.2', 'Versión 1.3', 'Versión 1.4', 'Versión 1.5']) {
+        find.textContaining('Versión 1.7 · San Juan de Pasto'), findsOneWidget);
+    for (final vieja in ['Versión 1.1', 'Versión 1.2', 'Versión 1.3', 'Versión 1.4', 'Versión 1.5', 'Versión 1.6']) {
       expect(find.textContaining(vieja), findsNothing);
     }
   });
@@ -120,6 +120,44 @@ void main() {
       final texto = RegExp("'(${RegExp.escape(inicio)}[^']*)'").firstMatch(web)![1]!;
       expect(find.text(texto), findsOneWidget, reason: inicio);
     }
+  });
+
+  testWidgets('V-0037 (G): lo nuevo de la 1.7, con el texto de la web', (tester) async {
+    await abrir(tester);
+    for (final seccion in [
+      'Autorización para el Tratamiento',
+      'Datos Recolectados y Finalidades',
+      'Tiempo de Conservación',
+      'Transferencia a Terceros',
+      'Eliminación de la Cuenta',
+    ]) {
+      await tester.tap(find.text(seccion));
+      await tester.pumpAndSettle();
+    }
+    final web = File('../Front/Narino_Front/src/pages/privacy/privacy-policy-content.ts').readAsStringSync();
+    for (final inicio in [
+      'El consentimiento expreso se recoge',
+      'Si publicamos una versión nueva',
+      'Compradores: «Mis direcciones»',
+      'Artistas: «Envíos»',
+      'Envío de una orden:',
+      'Quién ve tu dirección de entrega:',
+      'Reclamos: si usas',
+      'Devoluciones: en un retracto',
+      'La copia de la dirección, el envío',
+      '«Mis direcciones» y tus «Envíos» se borran',
+      'Transportadoras (Servientrega',
+      'Comprador que presenta una queja',
+      '«Mis direcciones» y tus «Envíos».',
+      'Puedes eliminar tu cuenta aunque tengas obras vendidas.',
+    ]) {
+      final texto = RegExp("'(${RegExp.escape(inicio)}[^']*)'").firstMatch(web)![1]!;
+      expect(find.text(texto), findsOneWidget, reason: inicio);
+    }
+    expect(find.text('Datos de Entrega'), findsOneWidget);
+    // §9: a quien presenta una queja solo se le da la identificación que exige la ley, nunca la dirección
+    expect(find.textContaining('el nombre o la razón social, el documento y un dato de contacto. Nunca su dirección'),
+        findsOneWidget);
   });
 
   test('#520: no expone detalles técnicos de la configuración (algoritmos, framework, protocolos ni cifras de límites)',
@@ -181,7 +219,7 @@ void main() {
     final lista = find.byType(Scrollable).first;
     for (final e in secciones.entries) {
       // La lista se construye a medida: con las secciones anteriores abiertas, se baja hasta cada una
-      await tester.ensureVisible(find.text(e.key));
+      await tester.scrollUntilVisible(find.text(e.key), 200, scrollable: lista);
       await tester.pumpAndSettle();
       await tester.tap(find.text(e.key));
       await tester.pumpAndSettle();
@@ -263,7 +301,7 @@ void main() {
     expect(find.textContaining('Puedes eliminar tu cuenta aunque tengas obras vendidas'),
         findsOneWidget);
     expect(find.textContaining('desactivaremos'), findsNothing);
-    expect(find.textContaining('Si alguien está pagando ahora una de tus obras'),
+    expect(find.textContaining('La eliminación se rechaza mientras tengas ventas o compras sin entregar'),
         findsOneWidget);
     expect(find.text('Si no puedes entrar a tu cuenta'), findsOneWidget);
     expect(
@@ -320,7 +358,7 @@ void main() {
       expect(tester.takeException(), isNull, reason: titulo);
     }
     await tester.scrollUntilVisible(
-        find.textContaining('Versión 1.6 · San'), 300,
+        find.textContaining('Versión 1.7 · San'), 300,
         scrollable: find.byType(Scrollable).first);
     expect(tester.takeException(), isNull);
   });

@@ -80,7 +80,7 @@ void main() {
       expect(find.text('Te pagamos el 1 de diciembre de 2026 · referencia TRF-9'), findsOneWidget);
       expect(find.textContaining('menos 10.00 % de comisión'), findsOneWidget);
       expect(find.text('Pagada'), findsOneWidget);
-      expect(find.text('Pendiente'), findsOneWidget);
+      expect(find.text('Por pagar'), findsOneWidget);
       await tester.tap(find.text('Cambiar datos de pago'));
       await tester.pumpAndSettle();
       expect(find.text('ruta:datos'), findsOneWidget);
@@ -91,6 +91,31 @@ void main() {
       expect(find.textContaining('Todavía no registras tus datos de pago'), findsOneWidget);
       expect(find.text('Registrar datos de pago'), findsOneWidget);
       expect(find.text('Aún no tienes pagos'), findsOneWidget);
+    });
+
+    testWidgets('V-0037: lo retenido hasta la entrega, con el envío y el motivo', (tester) async {
+      repo.pagos = MisPagosModel.fromJson({
+        'held_total': '147000.00',
+        'pending_total': '0',
+        'paid_total': '0',
+        'results': [
+          {
+            ...liquidacionJson,
+            'status': 'RETENIDA',
+            'net_amount': '147000.00',
+            'shipping_amount': '12000.00',
+            'paid_at': null,
+            'hold_reason': 'Se libera cuando se confirme la entrega.',
+          },
+        ],
+      });
+      await abrir(tester, MyPayoutsScreen(key: UniqueKey()));
+      expect(find.text('Retenido'), findsOneWidget);
+      expect(find.textContaining('hasta la entrega'), findsNothing);
+      expect(find.text('\$147.000'), findsNWidgets(2));
+      expect(find.textContaining('incluye \$12.000 del envío'), findsOneWidget);
+      expect(find.text('Se libera cuando se confirme la entrega.'), findsOneWidget);
+      expect(find.text('Retenida'), findsOneWidget);
     });
 
     testWidgets('una liquidación anulada', (tester) async {
@@ -215,6 +240,19 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('No tienes perfil de artista.'), findsOneWidget);
       expect(find.text('Guardar datos de pago'), findsOneWidget);
+    });
+
+    testWidgets('dos toques seguidos guardan una sola vez', (tester) async {
+      repo
+        ..datos = DatosDePagoModel.fromJson(bancoJson)
+        ..puertaGuardar = Completer<void>();
+      await abrir(tester, PayoutAccountScreen(key: UniqueKey()));
+      await tester.tap(find.text('Guardar datos de pago'));
+      await tester.tap(find.text('Guardar datos de pago'));
+      repo.puertaGuardar!.complete();
+      await tester.pumpAndSettle();
+      expect(repo.guardados, hasLength(1));
+      expect(find.text('inicio'), findsOneWidget);
     });
 
     testWidgets('si no se pueden cargar, lo dice y se puede reintentar', (tester) async {

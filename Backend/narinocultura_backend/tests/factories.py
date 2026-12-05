@@ -5,6 +5,7 @@ Import these in any test module instead of manually building objects.
 from datetime import timedelta
 
 import factory
+from django.conf import settings
 from django.utils import timezone
 from factory.django import DjangoModelFactory
 
@@ -21,6 +22,11 @@ class UserFactory(DjangoModelFactory):
     role = User.Role.COMPRADOR
     is_active = True
     is_verified = True
+    # Las cuentas de prueba ya aceptaron las versiones vigentes (V-0037, G); la que no, se pide con `terms_version=""`
+    privacy_policy_version = factory.LazyFunction(lambda: settings.PRIVACY_POLICY_VERSION)
+    privacy_accepted_at = factory.LazyFunction(timezone.now)
+    terms_version = factory.LazyFunction(lambda: settings.TERMS_VERSION)
+    terms_accepted_at = factory.LazyFunction(timezone.now)
     password = factory.PostGenerationMethodCall("set_password", "Test1234!")
 
 

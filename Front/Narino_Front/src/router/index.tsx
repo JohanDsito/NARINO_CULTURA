@@ -71,6 +71,10 @@ export const routes: RouteObject[] = [
             path: 'privacidad',
             lazy: ruta(() => import('@/pages/privacy/PrivacyPage')),
           },
+          {
+            path: 'terminos',
+            lazy: ruta(() => import('@/pages/terms/TermsPage')),
+          },
 
           // ── Prueba piloto (#515): sin cuenta; el participante entra con el QR o el código ──
           {
@@ -353,6 +357,7 @@ export const routes: RouteObject[] = [
               { path: 'auctions', lazy: ruta(() => import('@/pages/admin/AdminAuctionsPage')) },
               { path: 'transactions', lazy: ruta(() => import('@/pages/admin/AdminTransactionsPage')) },
               { path: 'payouts', lazy: ruta(() => import('@/pages/admin/AdminPayoutsPage')) },
+              { path: 'claims', lazy: ruta(() => import('@/pages/admin/AdminClaimsPage')) },
               { path: 'pilot', lazy: ruta(() => import('@/pages/admin/AdminPilotPage')) },
             ],
           },

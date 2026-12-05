@@ -17,6 +17,8 @@ import { AdminUserRow } from '@/components/admin/admin-user-row'
 import { AdminPageHeader } from '@/components/admin/admin-page-header'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
 import { ROLE_LABELS } from '@/constants/labels'
 import { TEXTOS_SUBASTA } from '@/constants/textos-subasta'
 import { useAuthStore } from '@/store/authStore'
@@ -89,7 +91,7 @@ function dialogFor(change: PendingChange) {
             description: (
               <p>
                 ¿Suspender la cuenta de {name}? No podrá iniciar sesión hasta que la restaures. Sus datos y compras se
-                conservan.
+                conservan. Le enviamos por correo esta razón y a dónde escribir:
               </p>
             ),
           }
@@ -105,6 +107,8 @@ export default function AdminUsersPage() {
   // 20 usuarios por página (#152); cambiar un filtro vuelve a la primera
   const [page, setPage] = useState(1)
   const [pending, setPending] = useState<PendingChange | null>(null)
+  // V-0037 (G): los Términos prometen que al suspender una cuenta se le avisa la razón
+  const [razon, setRazon] = useState('')
   const [creating, setCreating] = useState(false)
   const [createErrors, setCreateErrors] = useState<Record<string, string>>({})
 
@@ -161,8 +165,13 @@ export default function AdminUsersPage() {
   })
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, payload }: { id: string; payload: { role?: UserRole; is_active?: boolean } }) =>
-      updateAdminUser(id, payload),
+    mutationFn: ({
+      id,
+      payload,
+    }: {
+      id: string
+      payload: { role?: UserRole; is_active?: boolean; suspension_reason?: string }
+    }) => updateAdminUser(id, payload),
     onSuccess: async (_data, { payload }) => {
       await refresh()
       toast.success(
@@ -170,11 +179,14 @@ export default function AdminUsersPage() {
           ? 'Rol actualizado.'
           : payload.is_active
             ? 'Cuenta restaurada.'
-            : 'Cuenta suspendida.',
+            : 'Cuenta suspendida. Le enviamos la razón por correo.',
       )
     },
     onError: (error) => toast.error(getApiErrorMessage(error)),
-    onSettled: () => setPending(null),
+    onSettled: () => {
+      setPending(null)
+      setRazon('')
+    },
   })
 
   const enableBidsMutation = useMutation({
@@ -217,13 +229,19 @@ export default function AdminUsersPage() {
     }
     updateMutation.mutate({
       id: change.user.id,
-      payload: change.kind === 'role' ? { role: change.role } : { is_active: change.active },
+      payload:
+        change.kind === 'role'
+          ? { role: change.role }
+          : change.active
+            ? { is_active: true }
+            : { is_active: false, suspension_reason: razon.trim() },
     })
   }
 
   const hasFilters = Boolean(debouncedSearch || role || status !== 'all')
   const busy = updateMutation.isPending || deleteMutation.isPending || enableBidsMutation.isPending
   const dialog = pending ? dialogFor(pending) : null
+  const suspende = pending?.kind === 'active' && !pending.active
 
   return (
     <>
@@ -323,10 +341,27 @@ export default function AdminUsersPage() {
         confirmLabel={busy ? 'Guardando…' : (dialog?.confirmLabel ?? '')}
         tone={dialog?.tone}
         isPending={busy}
+        confirmDisabled={suspende && !razon.trim()}
         // El diálogo solo se abre (y por lo tanto solo confirma) cuando hay un cambio pendiente
         onConfirm={() => confirmPending(pending!)}
-        onCancel={() => setPending(null)}
-      />
+        onCancel={() => {
+          setPending(null)
+          setRazon('')
+        }}
+      >
+        {suspende && (
+          <div className="space-y-1.5">
+            <Label htmlFor="razon-suspension">Razón de la suspensión</Label>
+            <Textarea
+              id="razon-suspension"
+              rows={3}
+              maxLength={500}
+              value={razon}
+              onChange={(e) => setRazon(e.target.value)}
+            />
+          </div>
+        )}
+      </ConfirmDialog>
     </>
   )
 }

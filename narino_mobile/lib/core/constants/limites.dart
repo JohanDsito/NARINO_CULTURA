@@ -87,4 +87,21 @@ abstract final class Limites {
   static const bancoPago = 80;
   static const cuentaPago = 20;
   static const celularNequi = 10;
+
+  // Entrega de las compras (V-0037): «Mis direcciones» y «Envíos»
+  static const destinatario = 120;
+  static const telefonoDestinatario = 25;
+  static const direccion = 200;
+  static const barrio = 120;
+  static const indicaciones = 300;
+  static const puntoDeEntrega = 255;
+  static const horarioDeEntrega = 255;
+  static const numeroDeGuia = 80;
+
+  // Reclamos (V-0037, F): los topes de OpenClaimSerializer,
+  // ReturnAddressSerializer y ResolveClaimSerializer
+  static const descripcionReclamo = 1500;
+  static const direccionDeDevolucion = 255;
+  static const razonDeLaDecision = 1000;
+  static const referenciaReembolso = 120;
 }

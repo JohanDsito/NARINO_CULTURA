@@ -37,6 +37,15 @@ class ArtworkModel {
   /// Obra de prueba del piloto (`is_pilot_test`, V-0036): solo se compra dentro de una sesión del piloto.
   final bool esDePrueba;
 
+  /// Medidas para el envío (V-0037): centímetros y kilos; `null` si el artista no las escribió.
+  final double? altoCm;
+  final double? anchoCm;
+  final double? fondoCm;
+  final double? pesoKg;
+
+  /// Se quiebra (vidrio, cerámica): pide un empaque con cuidado.
+  final bool esFragil;
+
   const ArtworkModel({
     required this.id,
     required this.titulo,
@@ -59,6 +68,11 @@ class ArtworkModel {
     this.aiDescription = '',
     this.aiTags = const [],
     this.esDePrueba = false,
+    this.altoCm,
+    this.anchoCm,
+    this.fondoCm,
+    this.pesoKg,
+    this.esFragil = false,
   });
 
   factory ArtworkModel.fromJson(Map<String, dynamic> json) {
@@ -188,8 +202,16 @@ class ArtworkModel {
       aiDescription: json['ai_description'] as String? ?? '',
       aiTags: aiTags,
       esDePrueba: json['is_pilot_test'] == true,
+      altoCm: _decimal(json['height_cm']),
+      anchoCm: _decimal(json['width_cm']),
+      fondoCm: _decimal(json['depth_cm']),
+      pesoKg: _decimal(json['weight_kg']),
+      esFragil: json['is_fragile'] == true,
     );
   }
+
+  /// Los `DecimalField` llegan como texto («60.0»).
+  static double? _decimal(Object? valor) => double.tryParse(valor?.toString() ?? '');
 
   /// Etiquetas de la IA (`ai_tags`): solo textos no vacíos.
   static List<String> tagsDesde(Object? raw) => raw is List
@@ -223,6 +245,11 @@ class ArtworkModel {
         aiDescription: aiDescription ?? this.aiDescription,
         aiTags: aiTags ?? this.aiTags,
         esDePrueba: esDePrueba,
+        altoCm: altoCm,
+        anchoCm: anchoCm,
+        fondoCm: fondoCm,
+        pesoKg: pesoKg,
+        esFragil: esFragil,
       );
 
   /// Descripción que se muestra: la de la IA si existe, si no la original.

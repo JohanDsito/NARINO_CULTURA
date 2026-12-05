@@ -8,6 +8,7 @@ from apps.marketplace.models import Order, OrderItem
 from apps.notifications.models import NotificationLog
 from apps.payments.models import Transaction
 from services.payment_service import PaymentService
+from tests.envios import con_entrega
 from tests.factories import ArtistProfileFactory, ArtworkFactory, UserFactory
 from tests.wompi import signed_wompi_event
 
@@ -21,7 +22,7 @@ class InitiatePaymentRulesTests(TestCase):
     def setUp(self):
         self.client = APIClient()
         self.buyer = UserFactory()
-        self.order = Order.objects.create(buyer=self.buyer, total_amount="80000.00")
+        self.order = con_entrega(Order.objects.create(buyer=self.buyer, total_amount="80000.00"))
         self.client.force_authenticate(user=self.buyer)
 
     def test_unknown_order_returns_400(self):
@@ -109,11 +110,17 @@ class WompiWebhookEdgeCaseTests(TestCase):
         self.assertEqual(r.status_code, 400)
         self.assertFalse(Transaction.objects.exists())
 
-    def test_currency_mismatch_returns_400(self):
-        r = self._post(signed_wompi_event(self._transaction(currency="USD")))
+    def test_currency_mismatch_does_not_pay_the_order(self):
+        # Rechazado en otra moneda: no hay nada que registrar
+        r = self._post(signed_wompi_event(self._transaction("DECLINED", currency="USD")))
         self.assertEqual(r.status_code, 400)
+        # Aprobado en otra moneda: se registra para reembolsarlo, sin pagar la orden
+        r = self._post(signed_wompi_event(self._transaction(currency="USD")))
+        self.assertEqual(r.status_code, 200)
         self._refresh()
         self.assertEqual(self.order.status, Order.Status.PENDIENTE)
+        tx = Transaction.objects.get(order=self.order, status=Transaction.Status.MONTO_DISTINTO)
+        self.assertEqual(tx.currency, "USD")
 
     def test_pending_event_records_transaction_without_touching_order(self):
         r = self._post(signed_wompi_event(self._transaction("PENDING")))
