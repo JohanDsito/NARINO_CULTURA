@@ -108,8 +108,10 @@ class ArtworkModel {
     }
 
     // ── artist name ─────────────────────────────────────────────────────────
-    // Prefer explicit name; derive from slug when absent.
-    String artistaNombre = json['artista_nombre'] as String? ?? '';
+    // El nombre artístico viene en artist_name; el slug es solo el último recurso.
+    String artistaNombre = json['artist_name'] as String? ??
+        json['artista_nombre'] as String? ??
+        '';
     if (artistaNombre.isEmpty) {
       final slug = json['artist_slug'] as String? ?? '';
       if (slug.isNotEmpty) {

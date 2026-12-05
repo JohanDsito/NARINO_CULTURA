@@ -1,19 +1,24 @@
 # Monitor de disponibilidad de producción (RNF12: disponibilidad de al menos 99 % mensual).
-# Cada 15 minutos consulta la salud de la API y la portada de la web. Si algo falla, la corrida falla: el historial de
-# corridas es el registro de disponibilidad. tools/disponibilidad/disponibilidad.py calcula el porcentaje.
-# Solo hace dos GET, no usa secretos y no escribe en el repositorio.
+# Cada corrida comprueba cada 15 minutos, durante 5 h 30 min, la salud de la API y la portada de la web
+# (tools/disponibilidad/comprobar.py), sube las comprobaciones como artefacto y, al terminar, lanza la siguiente
+# corrida, para que el monitoreo sea continuo. tools/disponibilidad/disponibilidad.py calcula el porcentaje.
+# Solo hace GET a producción, no usa secretos y no escribe en el repositorio.
+#
+# Por qué no un cron cada 15 minutos: GitHub no garantiza los `schedule` y los descarta con carga. Con
+# "7,22,37,52 * * * *" disparó 7 corridas entre el 30 de noviembre y el 5 de diciembre de 2026, de unas 550. El cron
+# que queda solo vuelve a arrancar la cadena si se corta (por ejemplo, si GitHub falla al lanzar la siguiente).
 name: Disponibilidad de producción
 
 on:
   schedule:
-    # Cada 15 minutos, pero fuera del minuto :00: GitHub retrasa o descarta los cron de la hora en punto cuando hay
-    # carga. Con "*/15" no se disparó ninguna corrida programada en las primeras 3 horas (30-nov).
-    - cron: "7,22,37,52 * * * *"
+    - cron: "13 */6 * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: write # para lanzar la siguiente corrida con workflow_dispatch
 
+# Una sola corrida a la vez: la que llega mientras otra comprueba queda en espera, y solo la última en espera se conserva
 concurrency:
   group: disponibilidad
   cancel-in-progress: false
@@ -22,28 +27,29 @@ jobs:
   comprobar:
     name: API y web en línea
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 350
     env:
       API_HEALTH: https://narinocultura-production.up.railway.app/health/
       WEB: https://narinocultura.uk/
+      VENTANA_MIN: 330
+      CADA_SEG: 900
     steps:
-      # Sin reintentos: una falla cuenta como una comprobación caída, para no inflar el porcentaje
-      - name: Salud de la API (base de datos y caché)
-        run: |
-          set -euo pipefail
-          curl --fail --silent --show-error --max-time 30 "$API_HEALTH" -o salud.json
-          cat salud.json
-          python3 - <<'EOF'
-          import json
-          datos = json.load(open("salud.json"))
-          assert datos.get("status") == "ok", datos
-          assert datos.get("checks") and all(v == "ok" for v in datos["checks"].values()), datos
-          print("API en línea:", datos["checks"])
-          EOF
-      - name: Portada de la web
-        run: |
-          set -euo pipefail
-          codigo=$(curl --silent --show-error --max-time 30 -o portada.html -w "%{http_code}" "$WEB")
-          echo "HTTP $codigo"
-          test "$codigo" = "200"
-          grep -q '<div id="root">' portada.html
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/disponibilidad
+      - name: Comprobar cada 15 minutos
+        run: python3 tools/disponibilidad/comprobar.py
+      - name: Guardar las comprobaciones
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: comprobaciones
+          path: comprobaciones.jsonl
+          retention-days: 90
+          if-no-files-found: ignore
+      # Aunque haya caídas, la cadena sigue; si alguien cancela la corrida, se detiene (el cron la vuelve a arrancar)
+      - name: Lanzar la siguiente corrida
+        if: ${{ !cancelled() && github.ref_name == github.event.repository.default_branch }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run disponibilidad.yml --ref "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY"

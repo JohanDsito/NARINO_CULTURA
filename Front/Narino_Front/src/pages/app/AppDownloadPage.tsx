@@ -14,12 +14,12 @@ const PASOS = [
 /** «Descarga la app» (V-0010): la app es solo para Android y se instala como APK; no está en Google Play ni en iOS. */
 export default function AppDownloadPage() {
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen pt-16">
       <PageShell
         title="Descarga la app"
         subtitle="Nariño Cultura en tu teléfono Android: el catálogo, las subastas, los eventos y la música."
       >
-        <div className="grid gap-5 md:grid-cols-[1.2fr_1fr]">
+        <div className="grid items-start gap-5 md:grid-cols-[1.2fr_1fr]">
           <Card className="flex flex-col gap-4 p-6">
             <div className="flex items-center gap-3">
               <Smartphone size={28} className="text-azul" aria-hidden />
@@ -30,7 +30,7 @@ export default function AppDownloadPage() {
                 </p>
               </div>
             </div>
-            <Button asChild className="w-full gap-2 sm:w-auto">
+            <Button asChild className="w-full gap-2 sm:w-auto sm:self-start">
               <a href={APK_URL}>
                 <Download size={16} aria-hidden />
                 Descargar APK

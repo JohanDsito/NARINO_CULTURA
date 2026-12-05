@@ -1,5 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+/// Ruta de una foto falsa con el separador del sistema: así `XFile.name` da solo el nombre también en Windows.
+String fotoFalsa(String nombre) => ['', 'fotos', nombre].join(Platform.pathSeparator);
 
 const _channel = MethodChannel('plugins.flutter.io/image_picker');
 

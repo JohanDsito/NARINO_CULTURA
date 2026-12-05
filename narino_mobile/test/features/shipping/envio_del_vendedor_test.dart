@@ -160,7 +160,7 @@ void main() {
     });
 
     testWidgets('la foto de la guía: se revisa, se puede quitar y va con la guía', (tester) async {
-      installProfileFakeImagePicker(imagePath: '/fotos/guia.png');
+      installProfileFakeImagePicker(imagePath: fotoFalsa('guia.png'));
       var bytes = archivoCon(firmaGif);
       await abrir(tester, [venta({'status': 'POR_DESPACHAR', 'carrier_display': ''})], mas: [
         leerBytesProvider.overrideWithValue((_) async => bytes),
@@ -196,7 +196,7 @@ void main() {
     });
 
     testWidgets('salir mientras se revisa la foto no rompe nada', (tester) async {
-      installProfileFakeImagePicker(imagePath: '/fotos/guia.png');
+      installProfileFakeImagePicker(imagePath: fotoFalsa('guia.png'));
       final lectura = Completer<Uint8List>();
       final router = await abrir(tester, [venta({'status': 'POR_DESPACHAR', 'carrier_display': ''})], mas: [
         leerBytesProvider.overrideWithValue((_) => lectura.future),

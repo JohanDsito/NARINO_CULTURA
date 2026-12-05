@@ -27,8 +27,6 @@ interface ArtworkImageProps {
   priority?: boolean
   /** Ancho que ocupa en pantalla (atributo `sizes`): con él se ofrecen varios tamaños y el teléfono baja uno chico. */
   sizes?: string
-  /** Avisa cuando la foto terminó de cargar o falló (para pedir lo secundario después del LCP). */
-  onSettled?: () => void
 }
 
 /**
@@ -44,7 +42,6 @@ export function ArtworkImage({
   width = 600,
   priority = false,
   sizes,
-  onSettled,
 }: ArtworkImageProps) {
   const [failed, setFailed] = useState(false)
 
@@ -57,11 +54,7 @@ export function ArtworkImage({
         alt={alt}
         loading={priority ? 'eager' : 'lazy'}
         fetchPriority={priority ? 'high' : 'auto'}
-        onLoad={onSettled}
-        onError={() => {
-          setFailed(true)
-          onSettled?.()
-        }}
+        onError={() => setFailed(true)}
         className={cn('h-full w-full object-cover', className)}
       />
     )

@@ -49,7 +49,8 @@ class MarketplaceService {
       final base = Map<String, dynamic>.from(item);
       final obra = obras[base['artwork']?.toString()];
       if (obra != null) {
-        base['artista_nombre'] = obra['artista_nombre']?.toString() ??
+        base['artista_nombre'] = obra['artist_name']?.toString() ??
+            obra['artista_nombre']?.toString() ??
             _nameFromSlug(obra['artist_slug']?.toString());
         base['imagen_url'] = obra['main_image_url']?.toString() ?? '';
       }

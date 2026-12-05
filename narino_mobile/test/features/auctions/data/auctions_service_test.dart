@@ -81,7 +81,7 @@ void main() {
                   'id': 'oB',
                   'title': 'Obra B',
                   'main_image_url': 'https://img/b.png',
-                  'artista_nombre': 'Ana Gómez',
+                  'artist_name': 'Ana Gómez',
                 },
               ],
               'next': '',
@@ -109,7 +109,7 @@ void main() {
 
       expect(r[0]['obra_titulo'], 'Obra A');
       expect(r[0]['imagen_url'], 'https://img/a.png');
-      // Sin `artista_nombre` en la obra, el nombre sale del slug.
+      // Sin `artist_name` en la obra, el nombre sale del slug.
       expect(r[0]['artista_nombre'], 'Maria Torres');
       expect(r[1]['obra_titulo'], 'Obra B');
       expect(r[1]['artista_nombre'], 'Ana Gómez');

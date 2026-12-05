@@ -6,7 +6,7 @@ import axios from 'axios'
 import { toast } from 'sonner'
 import { getArtworkById, aiEnhanceArtwork } from '@/api/artworks.api'
 import { addCartItem } from '@/api/marketplace.api'
-import { getArtistBySlug, getMyArtistProfile } from '@/api/artists.api'
+import { getMyArtistProfile } from '@/api/artists.api'
 import { ArtworkImage } from '@/components/artworks/artwork-image'
 import { FavoriteButton } from '@/components/artworks/favorite-button'
 import { ShareArtworkButton } from '@/components/artworks/share-artwork-button'
@@ -19,7 +19,6 @@ import { OBRA_DE_PRUEBA } from '@/constants/labels'
 import { ROUTES } from '@/constants/routes'
 import { formatCurrency } from '@/utils'
 import { getApiErrorMessage } from '@/utils/apiError'
-import { useTrasPintar } from '@/hooks/useTrasPintar'
 import { optimizeImage } from '@/utils/cloudinary'
 import { rememberCategory } from '@/utils/recentCategories'
 import { artworkStatus } from '@/constants/labels'
@@ -55,18 +54,6 @@ export default function ArtworkDetailPage() {
       void queryClient.invalidateQueries({ queryKey: ['server-cart'] })
     },
     onError: (error) => toast.error(getApiErrorMessage(error)),
-  })
-
-  // Nombre artístico para el texto de compartir (la obra solo trae el slug del artista). Es secundario: se pide
-  // después de pintar la obra y, si tiene foto, después de que la foto (el LCP) cargue. Pedido antes, Lighthouse lo
-  // sumaba al LCP del detalle (RNF08).
-  const [fotoLista, setFotoLista] = useState(false)
-  const tieneFoto = Boolean(artwork?.main_image_url || artwork?.images?.length)
-  const obraPintada = useTrasPintar(Boolean(artwork) && (!tieneFoto || fotoLista))
-  const { data: artistProfile } = useQuery({
-    queryKey: ['artist', artwork?.artist_slug],
-    queryFn: () => getArtistBySlug(artwork!.artist_slug!),
-    enabled: obraPintada && Boolean(artwork?.artist_slug),
   })
 
   // Solo la dueña o el dueño de la obra puede mejorarla con IA (el backend responde 403 a cualquier otra cuenta):
@@ -117,7 +104,7 @@ export default function ArtworkDetailPage() {
         id: artwork.id,
         artwork_id: artwork.id,
         title: artwork.title,
-        artist_name: artwork.artist_slug ?? '',
+        artist_name: artwork.artist_name ?? '',
         price: parseFloat(artwork.price),
         image: mainImage,
       })
@@ -148,7 +135,7 @@ export default function ArtworkDetailPage() {
           {/* Galería */}
           <div className="space-y-3">
             <div className="aspect-[4/3] overflow-hidden rounded-card bg-bg-card">
-              <ArtworkImage src={images[selectedImage]} alt={artwork.title} accent="magenta" iconSize={56} width={1000} priority sizes="(min-width: 1024px) 50vw, 100vw" onSettled={() => setFotoLista(true)} />
+              <ArtworkImage src={images[selectedImage]} alt={artwork.title} accent="magenta" iconSize={56} width={1000} priority sizes="(min-width: 1024px) 50vw, 100vw" />
             </div>
             {images.length > 1 && (
               <div className="flex gap-2 overflow-x-auto pb-1">
@@ -182,6 +169,18 @@ export default function ArtworkDetailPage() {
               <h1 className="font-display font-bold text-text-primary text-[32px] leading-tight mb-2">
                 {artwork.title}
               </h1>
+              {artwork.artist_name && (
+                <p className="font-body text-text-secondary text-[15px] mb-1">
+                  de{' '}
+                  {artwork.artist_slug ? (
+                    <Link to={ROUTES.ARTIST_DETAIL(artwork.artist_slug)} className="font-semibold text-magenta hover:underline">
+                      {artwork.artist_name}
+                    </Link>
+                  ) : (
+                    <span className="font-semibold text-text-primary">{artwork.artist_name}</span>
+                  )}
+                </p>
+              )}
               {artwork.category_detail && (
                 <p className="font-body text-text-muted text-sm mb-1">{artwork.category_detail.name}</p>
               )}
@@ -250,7 +249,7 @@ export default function ArtworkDetailPage() {
               <ShareArtworkButton
                 artworkId={artwork.id}
                 title={artwork.title}
-                artistName={artistProfile?.artistic_name}
+                artistName={artwork.artist_name}
               />
               {myArtistProfile?.id === artwork.artist && artwork.status === 'DISPONIBLE' && (
                 <Button

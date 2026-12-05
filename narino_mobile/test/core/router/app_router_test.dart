@@ -100,6 +100,11 @@ void main() {
       expect(find.text('Política de Privacidad'), findsOneWidget);
     });
 
+    testWidgets('V-0037: los Términos y condiciones se leen sin sesión', (tester) async {
+      final r = await abrir(tester);
+      expect(await ir(tester, r, '/terminos'), '/terminos');
+    });
+
     testWidgets('la política de privacidad se lee con sesión sin ir al inicio',
         (tester) async {
       conSesion();
@@ -287,6 +292,8 @@ void main() {
       '/profile/addresses/form',
       '/profile/stats',
       '/profile/privacy',
+      '/terminos',
+      '/aceptar-terminos',
       '/artistas/5',
       '/artists',
     ];
