@@ -5,6 +5,12 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+## [1.15.0] — 2026-12-04
+
+La compra trae su entrega: el artista define a dónde envía y si deja recoger, el comprador elige la dirección y la
+forma de entrega, y el pago al artista se libera cuando pasa el plazo para reclamar sin reclamos. La cuenta acepta los
+Términos y condiciones 1.0 y la política de privacidad 1.7, y no se puede eliminar con algo por cerrar.
+
 ### Nuevo
 - **La compra trae su entrega (V-0037, RF45), en el backend.** Antes la plataforma cobraba sin pedir dirección ni forma
   de entrega.
