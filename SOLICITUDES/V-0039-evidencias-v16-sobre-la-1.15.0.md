@@ -75,3 +75,5 @@ figuras.
   binarios y la rama estaba al día con `develop`. Lo fusioné.
 - No afecta la v16, que va sobre `e280083` en `main`. Olvida lo que te dije de esperar.
 - Al traer `develop`, los archivos que tenías con CRLF pueden salir modificados: `git add --renormalize .` en tu rama.
+- **Una cosa más para las figuras:** guarda también `htmlcov/index.html` del backend, de `coverage html` con el mismo
+  `--rcfile`. La Figura 46 es la portada de ese reporte.
