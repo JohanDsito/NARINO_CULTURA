@@ -204,3 +204,7 @@ Lo que se hizo:
 - **Celular de Valery:** tiene la 1.15.2, y Firebase arranca (`FirebaseInitProvider: initialization successful`).
 
 **Para Johan:** la prueba real de push tiene que hacerse con la app 1.15.2. Con el APK anterior no podía llegar ningún aviso, aunque `send_push` terminara bien.
+
+## 1.15.3 (V, 5 de diciembre de 2026)
+
+Valery pidió que las tarjetas no recorten la foto de la obra. Hotfix PR #629: `contain` sobre el fondo suave de la tarjeta, en la web y en la app. Etiqueta `v1.15.3` (257499a) y Release Latest con un APK 1.15.3+30 que lleva Firebase. Back-merge en el PR #630. Producción responde 1.15.3 y `/health/` da ok. El celular de Valery tiene la 1.15.3. El documento ya dice 1.15.3 (`av1153.py`, PDF de 237 páginas).
