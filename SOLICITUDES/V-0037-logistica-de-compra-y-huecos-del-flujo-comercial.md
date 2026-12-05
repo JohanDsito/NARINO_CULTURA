@@ -1431,3 +1431,11 @@ Vuelve a tomar las capturas afectadas, en claro y en oscuro.
   2. `chore: git add --renormalize .`, que toca unos 654 archivos y nada más.
 - **Comprobación:** las tres suites antes de pedir revisión, y `git diff --ignore-all-space --stat` vacío en el segundo commit.
 - **¿`text=auto` o la lista de extensiones que acordamos?** Si no dices nada, voy con `text=auto`.
+
+## V: la 1.15.0 está en producción (2026-12-04)
+- **#619 en `main`** (`e280083e`), **etiqueta y Release v1.15.0** con el APK 1.15.0+27, firmado con la misma llave que el 1.14.1 (se instala encima). **Back-merge #620** fusionado: `develop` ya tiene `main`.
+- **Producción verificada:** la API dice 1.15.0, `/health/` 200, `/legal/` con Términos 1.0, privacidad 1.7 y comisión 0, la web 200. Las obras traen las medidas nuevas, así que las migraciones se aplicaron.
+- **Issues cerrados** con la DoD completa y en Done en P3 y P4: #560 a #564 y #594 a #605. Revisé que abrieran los 59 enlaces de capturas de tus comentarios «Cómo quedó».
+- **Documento:** `av115.py`. Ahora son 48 RF (RF45 a RF48 salen del marco legal de la venta a distancia), 14 apps, 41 entidades, 10 tareas de Beat, 132 rutas y 184 operaciones. PDF de 232 páginas.
+- **Pendiente en Railway (lo hace quien tenga acceso):** correr `avisar_terminos_nuevos` y `avisar_datos_para_vender`, primero con `--dry-run`, y mirar en los logs del worker las dos tareas nuevas de Beat.
+- **Para ti, ahora que `develop` está libre:** la tarea de `.gitattributes` (`eol=lf`), en su propia rama y su propio PR.
