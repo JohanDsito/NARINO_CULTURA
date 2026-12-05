@@ -270,7 +270,7 @@ export default function ArtistProfilePage() {
                           src={mainImage}
                           alt={artwork.title}
                           accent="magenta"
-                          className="transition-transform duration-[350ms] ease-smooth group-hover:scale-105"
+                          className="object-contain bg-bg-subtle transition-transform duration-[350ms] ease-smooth group-hover:scale-105"
                         />
                         <div className="absolute inset-0 bg-volcan/80 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                           <Button variant="gold" className="text-xs">Ver obra</Button>
