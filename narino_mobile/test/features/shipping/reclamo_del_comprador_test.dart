@@ -155,7 +155,7 @@ void main() {
 
   group('«Tengo un problema»', () {
     testWidgets('pide el motivo y qué pasó, revisa las fotos y lo manda con ellas', (tester) async {
-      installProfileFakeImagePicker(imagePath: '/fotos/marco.png');
+      installProfileFakeImagePicker(imagePath: fotoFalsa('marco.png'));
       await ver(tester, {'status': 'ENTREGADO', 'claim_reasons': _motivos.sublist(1, 3)});
       await tocar(tester, 'Tengo un problema');
       await tocar(tester, 'Enviar');
@@ -196,7 +196,7 @@ void main() {
     });
 
     testWidgets('hasta 5 fotos: con 5 ya no deja agregar', (tester) async {
-      installProfileFakeImagePicker(imagePath: '/fotos/marco.png');
+      installProfileFakeImagePicker(imagePath: fotoFalsa('marco.png'));
       await ver(tester, {'status': 'ENTREGADO', 'claim_reasons': _motivos.sublist(1, 2)});
       await tocar(tester, 'Tengo un problema');
       for (var i = 0; i < 5; i++) {
@@ -216,7 +216,7 @@ void main() {
     });
 
     testWidgets('salir mientras se revisa la foto no rompe nada', (tester) async {
-      installProfileFakeImagePicker(imagePath: '/fotos/marco.png');
+      installProfileFakeImagePicker(imagePath: fotoFalsa('marco.png'));
       final lectura = Completer<Uint8List>();
       final router = await ver(tester, {'status': 'ENTREGADO', 'claim_reasons': _motivos.sublist(1, 2)},
           leer: (_) => lectura.future);
@@ -230,7 +230,7 @@ void main() {
     });
 
     testWidgets('al cambiar a cancelar no revisa ni manda lo escrito ni las fotos, que ya no se ven', (tester) async {
-      installProfileFakeImagePicker(imagePath: '/fotos/marco.png');
+      installProfileFakeImagePicker(imagePath: fotoFalsa('marco.png'));
       await ver(tester, {'status': 'POR_DESPACHAR', 'claim_reasons': [_motivos.first, _motivos.last]});
       await tocar(tester, 'Tengo un problema');
       await tocar(tester, 'No ha llegado');
