@@ -141,20 +141,39 @@ for (const id of creadas) {
   }
 }
 
-// CP-015: checkout del marketplace (40 compras en serie: agregar al carrito y confirmar)
+// CP-015: checkout del marketplace con la entrega (40 compras en serie de una obra), como lo hace la web desde la
+// 1.15.0: agregar al carrito, cotizar la entrega con la dirección del comprador y ENVIO, y pagar con el total cotizado.
+// Sin la entrega, el checkout responde 400.
 const tComprador = await login('comprador@demo.test')
 {
-  const ms = [], msCarrito = [], estados = []
+  const carrito = (await pedir(`${API}/marketplace/cart/`, { token: tComprador })).json
+  for (const item of carrito.items ?? []) { // el carrito empieza vacío: cada compra es de una sola obra
+    const artwork_id = typeof item.artwork === 'string' ? item.artwork : item.artwork.id
+    await pedir(`${API}/marketplace/cart/items/`, { metodo: 'DELETE', token: tComprador, cuerpo: { artwork_id } })
+  }
+  const direcciones = (await pedir(`${API}/shipping/addresses/`, { token: tComprador })).json
+  const address_id = (direcciones.results ?? direcciones)[0]?.id
+  if (!address_id) throw new Error('el comprador de seed_demo no tiene una dirección en «Mis direcciones»')
+  const ms = [], msCarrito = [], msCotizacion = [], estados = [], estadosCotizacion = []
   for (const id of creadas.slice(0, 40)) {
     const c = await pedir(`${API}/marketplace/cart/items/`, { metodo: 'POST', token: tComprador, cuerpo: { artwork_id: id } })
     msCarrito.push(c.ms)
-    const r = await pedir(`${API}/marketplace/checkout/`, { metodo: 'POST', token: tComprador, cuerpo: {} })
+    const previa = await pedir(`${API}/marketplace/quote/`, { metodo: 'POST', token: tComprador, cuerpo: {} })
+    const entrega = { address_id, deliveries: [{ artist_id: previa.json.groups[0].artist_id, method: 'ENVIO' }] }
+    const q = await pedir(`${API}/marketplace/quote/`, { metodo: 'POST', token: tComprador, cuerpo: entrega })
+    msCotizacion.push(q.ms)
+    estadosCotizacion.push({ estado: q.estado })
+    const r = await pedir(`${API}/marketplace/checkout/`, {
+      metodo: 'POST', token: tComprador, cuerpo: { ...entrega, expected_total: q.json?.total },
+    })
     estados.push({ estado: r.estado })
     ms.push(r.ms)
   }
   resultado.casos['CP-015'] = resumen(ms, {
-    descripcion: 'POST /marketplace/checkout/ en serie, 40 compras de una obra (crea la orden y reserva la obra)',
+    descripcion: 'POST /marketplace/checkout/ en serie con la dirección, ENVIO y expected_total; 40 compras de una obra '
+      + '(crea la orden y el envío y reserva la obra)',
     estados: cuentaEstados(estados), carrito_agregar: resumen(msCarrito),
+    cotizacion: resumen(msCotizacion, { estados: cuentaEstados(estadosCotizacion) }),
   })
 }
 

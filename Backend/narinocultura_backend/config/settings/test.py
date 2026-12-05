@@ -68,5 +68,9 @@ WOMPI_PUBLIC_KEY = ""
 WOMPI_PRIVATE_KEY = ""
 WOMPI_INTEGRITY_KEY = ""
 STORAGES = {**STORAGES, "default": {"BACKEND": "django.core.files.storage.InMemoryStorage"}}  # noqa: F405
+# Las subidas de las pruebas también quedan en memoria, aunque pasen de 2,5 MB. Si no, las grandes van a un archivo
+# temporal que InMemoryStorage borra mientras sigue abierto: en Linux se puede, pero Windows no lo deja (WinError 32) y
+# las pruebas del tope de tamaño fallaban solo ahí. 64 MB cubre el tope más grande (el video, 50 MB) con su excedente.
+FILE_UPLOAD_MAX_MEMORY_SIZE = 64 * 1024 * 1024
 # Estáticos sin manifiesto: las páginas del admin de Django (que usan CSS/JS estáticos) se pueden renderizar en pruebas
 STORAGES["staticfiles"] = {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}

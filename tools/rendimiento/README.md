@@ -69,7 +69,7 @@ backend real.
 | Archivo | Qué hace |
 |---|---|
 | `medir_escrituras.sh` | Borra y siembra la base de medición, levanta el backend en `:8000` y en `:8001`, y corre `medir_casos.mjs` |
-| `medir_casos.mjs` | Mide cada caso: el login en serie y con concurrencia 10, la fuerza bruta contra el límite de producción, 100 registros y 60 obras con concurrencia 5, 40 compras y 40 pujas, con su aviso por WebSocket |
+| `medir_casos.mjs` | Mide cada caso: el login en serie y con concurrencia 10, la fuerza bruta contra el límite de producción, 100 registros y 60 obras con concurrencia 5, 40 compras con la entrega (dirección del comprador, envío y total cotizado, como la web desde la 1.15.0) y 40 pujas, con su aviso por WebSocket |
 | `medir_escrituras_serie.mjs` | CP-012 y CP-013 en serie, para comparar con SQLite, que no aguanta concurrencia |
 | `ajustes_medicion.py` | Los ajustes de e2e con Argon2, como producción, y sin límites de peticiones. Backend en `:8000` |
 | `ajustes_tasas.py` | Los mismos ajustes, con los límites de peticiones de producción. Backend en `:8001`, para CP-009 |
