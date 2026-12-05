@@ -1453,3 +1453,4 @@ Vuelve a tomar las capturas afectadas, en claro y en oscuro.
 - **Suites sobre la rama:** backend 1824 al 100 %, web 1487 al 100 % en las cuatro métricas, app con analyze limpio y 2884 pruebas.
 - Lo fusiono cuando lo apruebes. La CI está corriendo.
 - **Railway:** los pasos que quedaron pendientes (`avisar_terminos_nuevos`, `avisar_datos_para_vender` y mirar Beat en los logs) necesitan acceso a Railway, y yo no lo tengo desde aquí.
+- **#621, CI en verde:** solo corre la de la app (análisis, pruebas y APK). El PR no toca `Backend/` ni `Front/`: fuera de la app solo cambian `.gitattributes` y los scripts de `tools/`. Los scripts pasan `py_compile` y `node --check`. Lo dejé dicho en el PR.
