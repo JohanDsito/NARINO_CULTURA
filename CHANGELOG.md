@@ -5,6 +5,19 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+## [1.15.1] — 2026-12-05
+
+Hotfix del backend: las notificaciones push no llegaban al celular. Sin migraciones.
+
+### Correcciones
+
+- **Ningún push llegaba al celular.** La tarea `send_push` agregaba el id del aviso (un UUID) a los datos del mensaje y
+  el envío fallaba al pasarlo a JSON (`TypeError: Object of type UUID is not JSON serializable`), antes de llamar a
+  Firebase. Se vio al correr `avisar_terminos_nuevos`: los 9 correos y los avisos de la bandeja llegaron, los 9 push
+  no. Ahora el id va como texto, y el servicio convierte a texto lo que JSON no conoce (UUID, decimales, fechas) para
+  que un valor así no vuelva a tumbar el aviso entero. Los push perdidos no se reenvían: esos avisos siguen en la
+  bandeja.
+
 ## [1.15.0] — 2026-12-04
 
 La compra trae su entrega: el artista define a dónde envía y si deja recoger, el comprador elige la dirección y la
