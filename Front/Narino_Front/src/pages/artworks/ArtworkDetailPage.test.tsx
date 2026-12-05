@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { act, fireEvent, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import type { QueryClient } from '@tanstack/react-query'
 import { AxiosError, type AxiosResponse } from 'axios'
 import { toast } from 'sonner'
@@ -46,7 +46,6 @@ describe('ArtworkDetailPage', () => {
     useAuthStore.setState({ isAuthenticated: false, accessToken: null, refreshToken: null, user: null })
     useCartStore.setState({ items: [] })
     mockedGet.mockResolvedValue(makeArtwork())
-    mockedArtistBySlug.mockResolvedValue({ artistic_name: 'Ana Barniz' } as never)
   })
 
   it('muestra el detalle: título, precio, categoría, descripción y datos técnicos', async () => {
@@ -126,7 +125,7 @@ describe('ArtworkDetailPage', () => {
     renderPage()
     fireEvent.click(await screen.findByRole('button', { name: /Agregar al carrito/ }))
     expect(useCartStore.getState().items).toEqual([
-      expect.objectContaining({ artwork_id: 'art-1', title: 'Volcán Galeras', price: 350000, image: 'https://img.test/volcan.jpg', artist_name: 'ana-barniz' }),
+      expect.objectContaining({ artwork_id: 'art-1', title: 'Volcán Galeras', price: 350000, image: 'https://img.test/volcan.jpg', artist_name: 'Ana Barniz' }),
     ])
     expect(toast.success).toHaveBeenCalledWith('Obra agregada al carrito')
     expect(mockedAdd).not.toHaveBeenCalled()
@@ -135,7 +134,7 @@ describe('ArtworkDetailPage', () => {
 
   it('invitado: sin imagen principal usa la de la galería, o vacío, y sin artista deja el nombre vacío', async () => {
     mockedGet.mockResolvedValue(
-      makeArtwork({ main_image_url: '', artist_slug: undefined, images: [{ id: 'a', image_url: 'https://img.test/a.jpg', order: 0 }] }),
+      makeArtwork({ main_image_url: '', artist_name: undefined, images: [{ id: 'a', image_url: 'https://img.test/a.jpg', order: 0 }] }),
     )
     renderPage()
     fireEvent.click(await screen.findByRole('button', { name: /Agregar al carrito/ }))
@@ -242,53 +241,29 @@ describe('ArtworkDetailPage', () => {
     expect(screen.queryByRole('button', { name: /Ver subastas activas/ })).not.toBeInTheDocument()
   })
 
-  // RNF08: el artista es secundario. Se pide después de pintar la obra y, si tiene foto (el LCP), después de que cargue
-  async function retenerCuadros() {
-    let pintar: FrameRequestCallback = () => {}
-    const cuadro = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
-      pintar = cb
-      return 1
-    })
-    return { pintar: () => act(() => pintar(0)), restaurar: () => cuadro.mockRestore() }
-  }
-
-  it('con foto, pide el artista recién cuando la foto carga y se pinta', async () => {
-    const cuadros = await retenerCuadros()
-    renderWithProviders(<ArtworkDetailPage />, { route: '/artworks/art-1', path: '/artworks/:id' })
-    const foto = await screen.findByRole('img', { name: 'Volcán Galeras' })
-    cuadros.pintar()
-    await new Promise((r) => setTimeout(r, 10))
+  it('muestra el artista de la obra con enlace a su perfil, sin pedir el perfil aparte', async () => {
+    renderPage()
+    const enlace = await screen.findByRole('link', { name: 'Ana Barniz' })
+    expect(enlace).toHaveAttribute('href', '/artists/ana-barniz')
+    expect(enlace.closest('p')).toHaveTextContent('de Ana Barniz')
     expect(mockedArtistBySlug).not.toHaveBeenCalled()
-
-    fireEvent.load(foto)
-    cuadros.pintar()
-    await waitFor(() => expect(mockedArtistBySlug).toHaveBeenCalledWith('ana-barniz'))
-    cuadros.restaurar()
   })
 
-  it('con foto que falla al cargar, también pide el artista', async () => {
-    renderWithProviders(<ArtworkDetailPage />, { route: '/artworks/art-1', path: '/artworks/:id' })
-    fireEvent.error(await screen.findByRole('img', { name: 'Volcán Galeras' }))
-    await waitFor(() => expect(mockedArtistBySlug).toHaveBeenCalledWith('ana-barniz'))
-  })
-
-  it('sin foto, pide el artista apenas se pinta la obra', async () => {
-    mockedGet.mockResolvedValue(makeArtwork({ main_image_url: '', images: [] }))
-    const cuadros = await retenerCuadros()
-    renderWithProviders(<ArtworkDetailPage />, { route: '/artworks/art-1', path: '/artworks/:id' })
-    expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument()
-    expect(mockedArtistBySlug).not.toHaveBeenCalled()
-    cuadros.pintar()
-    await waitFor(() => expect(mockedArtistBySlug).toHaveBeenCalledWith('ana-barniz'))
-    cuadros.restaurar()
+  it('sin slug muestra el nombre sin enlace, y sin nombre no muestra la línea del artista', async () => {
+    mockedGet.mockResolvedValue(makeArtwork({ artist_slug: undefined }))
+    const { unmount } = renderPage()
+    expect(await screen.findByText('Ana Barniz')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Ana Barniz' })).not.toBeInTheDocument()
+    unmount()
+    mockedGet.mockResolvedValue(makeArtwork({ artist_name: undefined }))
+    renderPage()
+    expect(await screen.findByRole('heading', { name: 'Volcán Galeras' })).toBeInTheDocument()
+    expect(screen.queryByText('Ana Barniz')).not.toBeInTheDocument()
   })
 
   it('muestra el botón Compartir con el nombre del artista en el texto', async () => {
-    renderWithProviders(<ArtworkDetailPage />, { route: '/artworks/art-1', path: '/artworks/:id' })
-    expect(await screen.findByRole('button', { name: 'Compartir' })).toBeInTheDocument()
-    fireEvent.load(screen.getByRole('img', { name: 'Volcán Galeras' }))
-    await waitFor(() => expect(mockedArtistBySlug).toHaveBeenCalledWith('ana-barniz'))
-    fireEvent.click(screen.getByRole('button', { name: 'Compartir' }))
+    renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: 'Compartir' }))
     await waitFor(() =>
       expect(screen.getByRole('link', { name: 'WhatsApp' }).getAttribute('href')).toContain(
         encodeURIComponent('por Ana Barniz'),

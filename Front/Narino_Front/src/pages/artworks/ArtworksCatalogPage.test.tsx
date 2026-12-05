@@ -25,7 +25,7 @@ describe('ArtworksCatalogPage', () => {
         makeArtwork({ id: 'a1', title: 'Disponible' }),
         makeArtwork({ id: 'a2', title: 'En remate', status: 'EN_SUBASTA', category_detail: null }),
         makeArtwork({ id: 'a3', title: 'Ya vendida', status: 'VENDIDA', main_image_url: '', images: [{ id: 'i', image_url: 'https://img.test/x.jpg', order: 0 }] }),
-        makeArtwork({ id: 'a4', title: 'Sin foto', main_image_url: '', images: [] }),
+        makeArtwork({ id: 'a4', title: 'Sin foto', main_image_url: '', images: [], artist_name: undefined }),
       ]),
     )
     renderWithProviders(<ArtworksCatalogPage />)
@@ -35,6 +35,8 @@ describe('ArtworksCatalogPage', () => {
     expect(screen.getByText('Vendida')).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'Ya vendida' })).toHaveAttribute('src', 'https://img.test/x.jpg')
     expect(screen.getByRole('option', { name: 'Pintura' })).toBeInTheDocument()
+    // Cada tarjeta dice de quién es la obra; sin nombre del artista, la línea no aparece
+    expect(screen.getAllByText('de Ana Barniz')).toHaveLength(3)
   })
 
   it('usa el singular con una sola obra', async () => {
