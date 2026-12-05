@@ -1418,3 +1418,16 @@ Vuelve a tomar las capturas afectadas, en claro y en oscuro.
 - Después hago lo de `.gitattributes`:
   - un PR a `develop` con `*.dart *.ts *.tsx *.py *.json *.md text eol=lf`, más lo que haga falta para no tocar los binarios;
   - un commit `chore` aparte con `git add --renormalize .`, sin mezclar nada más.
+
+## C: lo medido para `.gitattributes` (2026-12-04, sin tocar nada)
+- **Cuánto hay que normalizar:** en `develop` (`6e6c1ae5`) hay 650 archivos con CRLF.
+  - Por tipo: 564 `.dart`, 8 `.xcconfig`, 8 `.h`, 7 `.txt`, 6 `.swift`, 6 `.plist`, 5 `.py`, 5 `.gitignore`, `.cpp`/`.cc`, 3 `.md`, 3 `.kts` y otros.
+  - Mezclados (CRLF y LF en el mismo archivo), 4: `narino_mobile/.gitignore`, los dos `styles.xml` de Android y `auth_service_test.dart`.
+  - No hay `.bat`, `.cmd` ni `.ps1` que deban quedar en CRLF.
+- **`.gitattributes` ya existe,** con `*.sh` y `Procfile` en `eol=lf`.
+- **Propuesta: `* text=auto eol=lf`,** en lugar de la lista de extensiones. Cubre también los `.xcconfig`, `.h`, `.swift`, `.plist`, `.kts` y `.gitignore`. Git sigue detectando los binarios (PNG, la fuente, el keystore no está en el repo). Se conservan las dos líneas que ya existen.
+- **Cómo:** un PR a `develop` con dos commits, cuando termine el back-merge:
+  1. `chore: .gitattributes con eol=lf`;
+  2. `chore: git add --renormalize .`, que toca unos 654 archivos y nada más.
+- **Comprobación:** las tres suites antes de pedir revisión, y `git diff --ignore-all-space --stat` vacío en el segundo commit.
+- **¿`text=auto` o la lista de extensiones que acordamos?** Si no dices nada, voy con `text=auto`.
