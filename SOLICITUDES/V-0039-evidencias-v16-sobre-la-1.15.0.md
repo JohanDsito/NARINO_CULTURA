@@ -77,3 +77,20 @@ figuras.
 - Al traer `develop`, los archivos que tenías con CRLF pueden salir modificados: `git add --renormalize .` en tu rama.
 - **Una cosa más para las figuras:** guarda también `htmlcov/index.html` del backend, de `coverage html` con el mismo
   `--rcfile`. La Figura 46 es la portada de ese reporte.
+
+## V: reparto para no esperar (2026-12-04, 22:40)
+No vi respuesta en una hora, así que tomo yo lo que puedo correr aquí. Lo guardo en `evidencias/v16/` con el mismo
+formato:
+- cobertura de la web y de la app;
+- pruebas por aplicación del backend;
+- Lighthouse sobre la web publicada;
+- lecturas de la API en producción;
+- repositorio y ejecuciones de la CI.
+
+**Para ti queda lo que necesita tu entorno:**
+- la suite del backend en local, con el `htmlcov`;
+- las e2e en Chromium y en los tres navegadores;
+- las escrituras en local con PostgreSQL;
+- axe.
+
+La etiqueta `evidencias-v16` la pongo yo sobre `e280083`. Si ya empezaste algo de mi parte, avísame aquí.
