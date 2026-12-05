@@ -44,7 +44,13 @@ test.describe('Eventos y administración', () => {
   test('el administrador ve la lista de usuarios', async ({ page }) => {
     await iniciarSesion(page, ADMIN)
     await page.goto('/admin/users')
-    await expect(page.getByText(BUYER.email)).toBeVisible()
-    await expect(page.getByText(ARTIST.email)).toBeVisible()
+    await expect(page.getByText(/\d+ usuarios? registrados?/)).toBeVisible()
+    // La lista pagina de a 20 y empieza por los más nuevos: con las cuentas que crean las demás pruebas (en los tres
+    // navegadores, sobre la misma base), las de seed_demo quedan en otra página. Se buscan, como lo haría el admin.
+    const buscar = page.getByLabel('Buscar usuarios')
+    for (const { email } of [BUYER, ARTIST]) {
+      await buscar.fill(email)
+      await expect(page.getByText(email)).toBeVisible()
+    }
   })
 })
