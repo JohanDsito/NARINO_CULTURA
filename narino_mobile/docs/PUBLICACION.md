@@ -29,6 +29,8 @@ Los avisos llegan al celular con Firebase Cloud Messaging. Hay dos piezas, y **n
 - **`android/app/google-services.json`:** la configuración de la app Android del proyecto de Firebase (Configuración del
   proyecto → Tus apps → `uk.narinocultura.app`). Se copia a esa carpeta antes de compilar; está en `android/.gitignore`.
   - Sin ese archivo, como pasa en el CI, la app compila igual y el push queda apagado: los avisos siguen en la bandeja.
+  - Con la llave de publicación (`android/key.properties`), la compilación release **falla** si falta el archivo, para
+    que un APK firmado no salga con el push apagado (le pasó al APK de la 1.15.0).
   - Para comprobar que entró en el APK: al compilar, Gradle corre la tarea `processReleaseGoogleServices`.
 - **La cuenta de servicio** (Configuración del proyecto → Cuentas de servicio → Generar nueva clave privada): el
   contenido del `.json` va en la variable `FIREBASE_CREDENTIALS_JSON` de Railway, en el servicio **web** y en el

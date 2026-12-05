@@ -44,7 +44,7 @@ void main() {
             'main_image_url': 'https://img/a.png',
             'artist_slug': 'maria-torres',
           },
-          {'id': 'oB', 'artista_nombre': 'Ana Gómez'},
+          {'id': 'oB', 'artist_name': 'Ana Gómez', 'artist_slug': 'hypertitanfuzz'},
         ],
       });
 

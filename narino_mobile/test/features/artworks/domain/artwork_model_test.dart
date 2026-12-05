@@ -131,6 +131,18 @@ void main() {
       expect(artwork.imagenes.length, 3);
     });
 
+    test('usa artist_name de la API aunque el slug sea distinto', () {
+      final json = {
+        ...baseJson(),
+        'artist_name': 'Artesanias Jaramillo',
+        'artist_slug': 'hypertitanfuzz',
+      }..remove('artista_nombre');
+
+      final artwork = ArtworkModel.fromJson(json);
+
+      expect(artwork.artistaNombre, 'Artesanias Jaramillo');
+    });
+
     test('deriva el nombre del artista desde el slug si no viene explícito',
         () {
       final json = {

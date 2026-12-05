@@ -73,3 +73,16 @@ android {
 flutter {
     source = "../.."
 }
+
+// Un APK de publicación (firmado con key.properties) sin google-services.json sale con el push apagado y nadie se
+// entera: le pasó al APK de la 1.15.0. Por eso, con la llave de publicación, la compilación release exige el archivo.
+// En el CI (sin key.properties) y en depuración no cambia nada.
+gradle.taskGraph.whenReady {
+    val esRelease = allTasks.any { it.name.contains("Release") }
+    if (esRelease && keystorePropertiesFile.exists() && !file("google-services.json").exists()) {
+        throw GradleException(
+            "Falta android/app/google-services.json: sin él, el APK firmado sale sin notificaciones push. " +
+                "Ver docs/PUBLICACION.md, sección 1.1."
+        )
+    }
+}

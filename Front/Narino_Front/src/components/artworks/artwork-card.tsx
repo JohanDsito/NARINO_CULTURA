@@ -40,6 +40,9 @@ export function ArtworkCard({ artwork, footer }: ArtworkCardProps) {
           <h2 className="font-display font-bold text-text-primary text-[14px] mb-1 line-clamp-1 group-hover:text-magenta transition-colors">
             {artwork.title}
           </h2>
+          {artwork.artist_name && (
+            <p className="font-body text-text-secondary text-[13px] mb-1 line-clamp-1">de {artwork.artist_name}</p>
+          )}
           {artwork.category_detail && (
             <p className="font-body text-text-muted text-[12px] mb-2">{artwork.category_detail.name}</p>
           )}

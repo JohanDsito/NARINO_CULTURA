@@ -42,6 +42,8 @@ export interface Artwork {
   images: ArtworkImage[]
   artist: string                          // ArtistProfile UUID FK
   artist_slug?: string
+  /** Nombre artístico del artista de la obra (solo lectura). */
+  artist_name?: string
   created_at: string
   updated_at: string
 }

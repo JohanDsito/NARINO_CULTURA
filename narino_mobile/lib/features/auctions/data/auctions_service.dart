@@ -49,7 +49,8 @@ class AuctionsService {
       ...subasta,
       'obra_titulo': obra['title'],
       'imagen_url': obra['main_image_url'],
-      'artista_nombre': obra['artista_nombre'] ??
+      'artista_nombre': obra['artist_name'] ??
+          obra['artista_nombre'] ??
           slug
               .split('-')
               .where((w) => w.isNotEmpty)
