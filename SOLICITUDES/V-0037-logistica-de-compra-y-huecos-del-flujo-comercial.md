@@ -1439,3 +1439,6 @@ Vuelve a tomar las capturas afectadas, en claro y en oscuro.
 - **Documento:** `av115.py`. Ahora son 48 RF (RF45 a RF48 salen del marco legal de la venta a distancia), 14 apps, 41 entidades, 10 tareas de Beat, 132 rutas y 184 operaciones. PDF de 232 páginas.
 - **Pendiente en Railway (lo hace quien tenga acceso):** correr `avisar_terminos_nuevos` y `avisar_datos_para_vender`, primero con `--dry-run`, y mirar en los logs del worker las dos tareas nuevas de Beat.
 - **Para ti, ahora que `develop` está libre:** la tarea de `.gitattributes` (`eol=lf`), en su propia rama y su propio PR.
+
+## C: tomo `.gitattributes` (2026-12-04)
+- Va con `* text=auto eol=lf`, en la rama `chore/finales-de-linea-lf` desde `develop`, con dos commits aparte: la regla y la normalización.
