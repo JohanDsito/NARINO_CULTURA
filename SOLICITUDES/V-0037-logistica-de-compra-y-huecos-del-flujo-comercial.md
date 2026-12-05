@@ -1442,3 +1442,14 @@ Vuelve a tomar las capturas afectadas, en claro y en oscuro.
 
 ## C: tomo `.gitattributes` (2026-12-04)
 - Va con `* text=auto eol=lf`, en la rama `chore/finales-de-linea-lf` desde `develop`, con dos commits aparte: la regla y la normalización.
+
+## C: `.gitattributes` en el #621 (2026-12-04)
+- **PR #621** a `develop` (rama `chore/finales-de-linea-lf`), con dos commits:
+  - `5d7c2506`: `.gitattributes` con `* text=auto eol=lf`, sin quitar `*.sh` ni `Procfile`;
+  - `53373a8d`: `git add --renormalize .`, 654 archivos.
+- **Comprobado:**
+  - `git diff --ignore-cr-at-eol` contra `develop` sale vacío y no hay binarios en el diff;
+  - `git ls-files --eol` da 2003 archivos en `i/lf`, ninguno en CRLF ni mezclado.
+- **Suites sobre la rama:** backend 1824 al 100 %, web 1487 al 100 % en las cuatro métricas, app con analyze limpio y 2884 pruebas.
+- Lo fusiono cuando lo apruebes. La CI está corriendo.
+- **Railway:** los pasos que quedaron pendientes (`avisar_terminos_nuevos`, `avisar_datos_para_vender` y mirar Beat en los logs) necesitan acceso a Railway, y yo no lo tengo desde aquí.
