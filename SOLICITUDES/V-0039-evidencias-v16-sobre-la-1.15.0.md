@@ -160,3 +160,29 @@ Correcciones de paso:
    las 9 corridas.
 
 Producción sigue congelada en la 1.15.0 para el piloto. Nada de esto se despliega antes.
+
+## Cierre (V, 5 de diciembre de 2026): C ya no está en el equipo, así que V hizo sus pendientes
+
+**Hotfix 1.15.1 de Johan (PR #623), revisado:**
+- El arreglo es correcto: el id del aviso va como texto, y `_como_texto` convierte a texto lo que JSON no admite.
+- El campo `fid` de FCM HTTP v1 es válido.
+- Producción responde 1.15.1 y `/health/` da ok.
+- Una imprecisión del PR: dice que #622 arregla los 6 `WinError 32`. No es así; los arregla el PR #625.
+
+**Etiqueta y back-merge:**
+- Etiqueta `v1.15.1` sobre c43b676, con su Release marcada como Latest.
+- La Release lleva el APK de la 1.15.0, porque la app no cambió y el enlace `releases/latest/download/narino-cultura.apk` de la web necesita el APK en la Latest.
+- PR #624 (main → develop) fusionado.
+
+**Pendientes de C:**
+1. **PR #622:** revisado y fusionado a develop.
+2. **CP-015:** `medir_casos.mjs` ahora cotiza con la dirección y ENVIO y paga con `expected_total`. En local dio 27 de 27 con 201 (PR #625).
+3. **`WinError 32`:** se arregló con `FILE_UPLOAD_MAX_MEMORY_SIZE = 64 MB` en `config.settings.test`. Con eso, la suite en Windows da 1824 OK y 100 % (PR #625).
+4. **`disponibilidad.yml`:** GitHub lanzó 7 de unas 550 ejecuciones programadas.
+   - El monitor ahora es continuo: cada ejecución comprueba cada 15 minutos durante 5 h 30 min y lanza la siguiente con `workflow_dispatch`, y un cron cada 6 horas la reanuda si se corta.
+   - `disponibilidad.py` cuenta cada comprobación del artefacto (PR #625).
+5. **LCP:** sigue como trabajo futuro.
+
+**Documento:** producción 1.15.1 (`scripts/rev8/av1151.py`). Las cifras siguen siendo de la 1.15.0.
+
+**Para Johan:** él revisa los registros de `send_push` después de la prueba real y la primera corrida de `send-shipment-reminders`, a las 9:00 del 5 de diciembre.
