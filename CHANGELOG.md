@@ -5,6 +5,21 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+## [1.15.2] — 2026-12-05
+
+Correcciones de la web y de la app, y un APK con las notificaciones push encendidas. Sin migraciones.
+
+### Correcciones
+
+- **Las obras no decían de quién eran.** En la web, la tarjeta del catálogo y el detalle no mostraban al artista; ahora
+  dicen «de …» y el detalle enlaza a su perfil. En la app salía el nombre armado con el enlace del perfil
+  («Hypertitanfuzz») en vez del nombre artístico («Artesanias Jaramillo»). El carrito del invitado guardaba ese mismo
+  enlace como nombre (PR #626).
+- **«Descarga la app» se veía rara:** el título quedaba pegado a la barra y las tarjetas y el botón se estiraban.
+- **El APK de la 1.15.0 no recibía notificaciones push:** se compiló sin la configuración de Firebase. El APK de esta
+  versión la lleva, y un APK firmado ya no se puede compilar sin ella.
+- **Pruebas del backend en Windows y monitor de disponibilidad continuo** (PR #625).
+
 ## [1.15.1] — 2026-12-05
 
 Hotfix del backend: las notificaciones push no llegaban al celular. Sin migraciones.
