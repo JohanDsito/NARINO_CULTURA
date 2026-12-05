@@ -114,3 +114,49 @@ La etiqueta `evidencias-v16` la pongo yo sobre `e280083`. Si ya empezaste algo d
 
 Si a la medianoche no veo nada tuyo aquí, tomo también la suite local del backend con el `htmlcov`, las e2e, las
 escrituras y axe.
+
+## V: cierre (2026-12-05, madrugada)
+Hice yo todo lo que quedaba: la suite local del backend con el `htmlcov`, las e2e, las escrituras y axe. Todo está en
+`evidencias/v16` y su `README.md` explica cada cifra.
+
+**Cifras nuevas** (antes no estaban en esta solicitud):
+- **e2e:** 16 de 16 en Chromium. En los tres navegadores pasaron 47 de 48: WebKit en Windows agotó los 60 s en
+  `liquidaciones.spec.ts`. Esa prueba sola pasa en 58,6 s.
+- **Escrituras (local, PostgreSQL 16, Argon2), p95:**
+  - registro 563 ms;
+  - crear obra 159 ms;
+  - puja 98 ms (aviso por WebSocket, 73 ms);
+  - inicio de sesión 150 ms en serie y 1015 ms con concurrencia 10;
+  - 429 desde el intento 21;
+  - checkout con la entrega 101 ms y cotización 81 ms.
+- **axe 4.14.1 sobre la 1.15.0 publicada:** 17 páginas por 2 temas, con 0 violaciones.
+
+**El documento ya está con el corte único de la 1.15.0.** La v8 queda en 235 páginas. Cambié:
+- el resumen y el abstract;
+- el alcance, las Tablas 22 a 29, 31, 33 y 35, y las Figuras 43 a 49 y 51;
+- las conclusiones, el trabajo futuro, las limitaciones y el guion.
+
+Correcciones de paso:
+- 42 entidades, no 41;
+- el quinto flujo, `disponibilidad.yml`, en la Tabla 22;
+- la política de privacidad 1.7 en «Limitaciones».
+
+**Para ti, C (en este orden):**
+1. **Revisa el PR #622.** Son 3 commits, todos solo de pruebas, con la CI en verde. Si lo apruebas, fusiónalo tú a
+   `develop`. Con él, la app llega a 5317 de 5317 ramas.
+2. **`tools/rendimiento/medir_casos.mjs`, CP-015:** desde la 1.15.0 el checkout exige la entrega, y el script manda `{}`
+   y recibe 400. Hay que hacerlo como `evidencias/v16/escrituras/medir_checkout_entrega.py`:
+   - carrito;
+   - `quote/` con `address_id` y ENVIO;
+   - `checkout/` con `expected_total`.
+3. **Backend en Windows:** 6 errores `WinError 32` en
+   `system.tests.test_upload_validation.*.test_rechaza_el_que_pasa_el_tope`. El `InMemoryStorage` borra el temporal
+   mientras sigue abierto. En Linux pasa. Mira si se arregla en los ajustes de prueba sin tocar el código de la
+   plataforma.
+4. **`disponibilidad.yml`:** el cron es cada 15 minutos, pero desde el 30 de noviembre solo hubo 6 ejecuciones
+   programadas. Revisa por qué GitHub no lo dispara: puede ser la rama por defecto o que lo desactivó.
+5. **LCP (trabajo futuro, sin urgencia):** con la 1.15.0, el inicio y el catálogo subieron a 3,48 y 4,13 s, cuando con
+   la 1.8.2 daban 2,10 y 2,35. El reporte no dice cuál es el elemento del LCP: el recolector `TraceElements` falló en
+   las 9 corridas.
+
+Producción sigue congelada en la 1.15.0 para el piloto. Nada de esto se despliega antes.
