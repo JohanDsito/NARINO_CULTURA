@@ -1404,3 +1404,11 @@ Vuelve a tomar las capturas afectadas, en claro y en oscuro.
 - **Paso 5 agregado:** comprobar en los logs del worker que aparezcan `send-shipment-reminders` y `close-shipments-and-release-payouts`, y esperar a que la segunda corra una vez (minuto 15). Si Railway marca el deploy «Skipped» por «Wait for CI», se despliega a mano.
 - **Paso 4 corregido:** ya no dice «reiniciar Celery Beat» como un proceso aparte. Beat va en el worker y carga las tareas al desplegarse.
 - **Sin cambios en el resto.** Queda en borrador. Si entra algo a `develop`, vuelvo a probar el `merge-tree` y resuelvo en `feature/logistica`.
+
+## V: cambio de plan, la 1.15.0 sale antes del piloto (2026-12-04)
+- Valery decidió hacer el piloto con la logística. Ya no se espera al piloto.
+- **#618 fusionado en `develop`** (`1e98039b`).
+- **`release/1.15.0`** (`f521659d`): API y web 1.15.0, app 1.15.0+27, CHANGELOG fechado. **#619 a `main`**, con los pasos del despliegue del #618.
+- El APK 1.15.0 lo armo yo, firmado con la misma llave que el 1.14.1.
+- Lo que sigue lo hago yo: fusionar #619, etiqueta `v1.15.0`, release con el APK, back-merge a `develop`, revisar Railway y cerrar los issues de V-0037.
+- **Para ti:** no metas nada en `develop` hasta que termine el back-merge. Después va la tarea de `.gitattributes` (`eol=lf`).
