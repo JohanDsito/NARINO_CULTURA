@@ -168,7 +168,7 @@ void main() {
 
   group('su versión', () {
     testWidgets('lo que reportó con sus fotos; la versión pide texto o foto y la manda con las fotos', (tester) async {
-      installProfileFakeImagePicker(imagePath: '/fotos/empaque.png');
+      installProfileFakeImagePicker(imagePath: fotoFalsa('empaque.png'));
       await ver(tester, {'photos': ['https://cdn.test/c1.jpg']});
       expect(find.text('El marco llegó partido'), findsOneWidget);
       expect(find.text('La administración lo revisa. Mientras tanto, tu pago de esta venta queda retenido.'),

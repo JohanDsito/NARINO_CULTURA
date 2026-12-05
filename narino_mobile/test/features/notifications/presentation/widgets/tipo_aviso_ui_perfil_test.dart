@@ -29,4 +29,26 @@ void main() {
     expect(ui.icono, Icons.privacy_tip_outlined);
     expect(ui.acento(NcColors.light), NcColors.light.catalogo);
   });
+
+  test('V-0037: el aviso de los Términos nuevos y los del reclamo tienen ícono y acento propios', () {
+    const nc = NcColors.light;
+    final esperados = {
+      'TERMINOS_NUEVOS': (Icons.gavel_rounded, nc.azulA),
+      'RECLAMO_ABIERTO': (Icons.report_problem_outlined, nc.tomateA),
+      'RESPUESTA_DEL_ARTISTA': (Icons.reply_rounded, nc.azulA),
+      'CANCELACION_ACEPTADA': (Icons.remove_shopping_cart_outlined, nc.tomateA),
+      'DIRECCION_DE_DEVOLUCION': (Icons.place_outlined, nc.tienda),
+      'DEVOLUCION_RECIBIDA': (Icons.assignment_return_outlined, nc.tienda),
+      'RECLAMO_RESUELTO': (Icons.balance_rounded, nc.azulA),
+      'CUENTA_PARA_REEMBOLSO': (Icons.account_balance_outlined, nc.oroA),
+      'REEMBOLSO_HECHO': (Icons.payments_outlined, nc.successA),
+      'RETRACTO_SIN_DEVOLUCION': (Icons.assignment_return_outlined, nc.tomateA),
+    };
+    for (final MapEntry(key: tipo, value: (icono, acento)) in esperados.entries) {
+      final ui = TipoAvisoUi.de(tipo.toLowerCase());
+      expect(ui.icono, icono, reason: tipo);
+      final a = ui.acento(nc); // azulA se arma en cada llamada: se comparan sus colores
+      expect((a.fill, a.onFill, a.ink, a.tint), (acento.fill, acento.onFill, acento.ink, acento.tint), reason: tipo);
+    }
+  });
 }
