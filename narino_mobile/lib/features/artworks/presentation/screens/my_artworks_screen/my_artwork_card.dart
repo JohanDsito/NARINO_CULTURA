@@ -70,7 +70,13 @@ class MyArtworkCard extends StatelessWidget {
                   if (image != null)
                     CachedNetworkImage(
                       imageUrl: image,
-                      fit: BoxFit.cover,
+                      // La obra completa, sin recortar: lo que sobra queda con el fondo suave
+                      imageBuilder: (_, img) => DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: nc.bgSubtle,
+                          image: DecorationImage(image: img, fit: BoxFit.contain),
+                        ),
+                      ),
                       placeholder: (_, __) => fallback,
                       errorWidget: (_, __, ___) => fallback,
                     )
