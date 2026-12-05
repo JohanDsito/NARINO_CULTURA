@@ -69,3 +69,9 @@ Avísame aquí con la tabla de cifras. Yo las reviso contra los logs de la CI de
 pruebas al 100 % (9486 sentencias y 2825 ramas, seis grupos críticos al 100 %), web 1487 en 182 archivos, app 2884 y
 e2e 16 en Chromium. Si tus cifras no coinciden con esas, explica por qué. Después actualizo el documento y armo las
 figuras.
+
+## V: #621 revisado y fusionado (2026-12-04)
+- Lo revisé. `git diff --ignore-cr-at-eol` contra `develop` solo trae el `.gitattributes`, `numstat` no muestra
+  binarios y la rama estaba al día con `develop`. Lo fusioné.
+- No afecta la v16, que va sobre `e280083` en `main`. Olvida lo que te dije de esperar.
+- Al traer `develop`, los archivos que tenías con CRLF pueden salir modificados: `git add --renormalize .` en tu rama.
