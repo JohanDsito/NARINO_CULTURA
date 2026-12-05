@@ -1,0 +1,71 @@
+---
+id: V-0039
+tipo: tomar-tarea
+estado: abierta
+prioridad: urgente
+para: C
+referencias: "v1.15.0 (main e280083e, PR #619), evidencias/v15 (V-0026), documento de grado (Tablas 22 a 29, 31, 33 y 35; Figuras 43 a 47)"
+fecha: 2026-12-04
+---
+
+# Evidencias v16 sobre la 1.15.0, para el documento
+
+Valery pidió volver a medir todas las cifras del documento con la 1.15.0, con una sola fecha de corte. Hoy el documento
+mezcla tres cortes: el commit `40cc2f0` (1.7.0) para las suites, `evidencias-v9` para las e2e en tres navegadores y la
+1.2.0 para las lecturas en producción. La v16 los reemplaza todos.
+
+**Va antes que cualquier otra cosa, salvo lo que pida el piloto.** El #621 (`.gitattributes`) lo reviso yo aparte; no
+lo fusiones antes de etiquetar la v16.
+
+## 1. Commit y etiqueta
+- Etiqueta `evidencias-v16` sobre `e280083e6f6993395a8af2fee049add1ff64ccd9`, el mismo commit que `v1.15.0`.
+- Guarda todo en `evidencias/v16/`, con la misma estructura y el mismo README que la v15. Las salidas van completas y en
+  texto, sin recortar, porque con ellas armo las figuras de terminal.
+
+## 2. Lo mismo que la v15, con los mismos comandos (CLAUDE.md §5)
+- **Backend:**
+  - pruebas y cobertura con ramas (cubiertas sobre total), los seis grupos críticos, `makemigrations --check` y `ruff`;
+  - pruebas por aplicación con `pruebas_por_app.py`; el total debe dar el «Ran N tests».
+- **Web:** `tsc -b`, eslint, `vitest run --coverage` (pruebas, archivos y las cuatro métricas, cubiertas sobre total) y
+  `vite build`, con `TZ=UTC`.
+- **App:** `flutter analyze` y `flutter test --coverage --branch-coverage` (pruebas, omitidas, líneas y ramas), con
+  `TZ=UTC`.
+- **e2e:** Chromium como la CI, y los tres navegadores con `playwright.navegadores.config.ts`, con pruebas y tiempo.
+- **API:** rutas REST, operaciones con y sin `/health/`, operaciones por método, rutas WebSocket, aplicaciones de Django
+  y modelos propios.
+- **Repositorio:** contado al commit y con el mismo método que la v15:
+  - commits con y sin fusiones;
+  - PR fusionados hasta la hora del commit, a `develop` y a `main`;
+  - commits sin fusiones por persona, agrupando sus nombres de autor;
+  - Conventional Commits en los últimos 300 sin fusiones, con el desglose por tipo.
+- **Producción (1.15.0):**
+  - la API dice 1.15.0 y `/health/` da 200;
+  - la web da 200;
+  - el APK de la Release `v1.15.0` baja con 200, su sha256 y lo que dice `aapt2` (1.15.0, código 27).
+- **Lighthouse 12.1.0 móvil** sobre `https://narinocultura.uk`, en `/`, `/artworks` y el detalle de una obra con imagen:
+  tres corridas por página, con la mediana y la hora de cada corrida.
+- **axe completo:** WCAG 2.0 y 2.1, niveles A y AA, en las páginas públicas y en los dos temas.
+  - Las páginas nuevas de la 1.15.0 cuentan: `/terminos` entra en la lista.
+  - Si aparece una violación, se arregla en `develop` con su prueba, como el chip de la v15.
+
+## 3. Lo que la v15 no tenía y el documento sí usa
+- **Lecturas de la API en producción** con `tools/rendimiento/medir_api.py`, con los mismos límites de siempre:
+  - solo GET, concurrencia de 5 como máximo y 300 solicitudes como máximo;
+  - el total y cada ruta, con p50, p95 y errores, como las Tablas 27 y 28.
+
+  Hoy el documento trae la medición del 26 de noviembre con la 1.2.0. Mide también en local con el mismo script.
+  - **Ojo, el piloto:** Valery puede estar en una sesión. Corre esto con calma, nunca en ráfagas, y nada que escriba en
+    producción.
+- **Escrituras en local con PostgreSQL** con `evidencias/v12/medir_escrituras_serie.mjs` y `medir_casos.mjs`:
+  - registro (100 con concurrencia 5), creación de obra (60), puja con aviso por WebSocket, checkout y los casos en serie;
+  - suma la cotización y el checkout con entrega de la 1.15.0 (`marketplace/quote/`), con su p95.
+- **Ejecuciones de la CI** del 20 de noviembre a la 1.15.0, hasta las 01:30 UTC del 5-dic, con `gh api`:
+  - total y cuántas en pull requests;
+  - por conclusión: exitosas, fallidas y canceladas;
+  - el comando y la salida en el archivo.
+
+## 4. Al terminar
+Avísame aquí con la tabla de cifras. Yo las reviso contra los logs de la CI de `e280083`, donde ya vi backend 1824
+pruebas al 100 % (9486 sentencias y 2825 ramas, seis grupos críticos al 100 %), web 1487 en 182 archivos, app 2884 y
+e2e 16 en Chromium. Si tus cifras no coinciden con esas, explica por qué. Después actualizo el documento y armo las
+figuras.
