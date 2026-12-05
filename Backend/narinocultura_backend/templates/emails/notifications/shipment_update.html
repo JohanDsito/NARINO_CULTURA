@@ -1,0 +1,9 @@
+{% extends "emails/layout.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block preheader %}{{ body }}{% endblock %}
+{% block heading %}{{ title }}{% endblock %}
+{% block content %}
+<p style="margin:0 0 16px;">Hola, {{ name }}. {{ body }}</p>
+{% include "emails/partials/details.html" with rows=details %}
+{% include "emails/partials/button.html" with url=url label=label %}
+{% endblock %}

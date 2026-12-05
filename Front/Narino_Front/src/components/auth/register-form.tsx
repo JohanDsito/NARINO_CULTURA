@@ -24,6 +24,8 @@ import { PHONE_MESSAGE, isValidPhone } from '@/utils/phone'
 import { setPendingArtistProfile } from '@/utils/pendingArtistProfile'
 import { FormField } from '@/components/forms'
 import { LARGO } from '@/constants/limites'
+import { CasillasLegales } from '@/components/legal/casillas-legales'
+import { ACEPTAR_PRIVACIDAD, ACEPTAR_TERMINOS } from '@/components/legal/textos-legales'
 
 
 // Nombre y apellido: los dos obligatorios y de 2 caracteres como mínimo (igual que en la app)
@@ -45,9 +47,9 @@ const schema = z
     artisticName: z.string().optional(),
     discipline: z.string().optional(),
     city: z.string().optional(),
-    termsAccepted: z.boolean().refine((value) => value, {
-      message: 'Debes aceptar los términos y la política de privacidad.',
-    }),
+    // V-0037 (G): dos casillas aparte; la autorización de datos (Ley 1581) tiene que ser expresa
+    privacyAccepted: z.boolean().refine((value) => value, { message: ACEPTAR_PRIVACIDAD }),
+    termsAccepted: z.boolean().refine((value) => value, { message: ACEPTAR_TERMINOS }),
   })
   .superRefine((values, ctx) => {
     if (values.password !== values.confirmPassword) {
@@ -96,6 +98,7 @@ export function RegisterForm() {
       artisticName: '',
       discipline: '',
       city: '',
+      privacyAccepted: false,
       termsAccepted: false,
     },
     mode: 'onTouched',
@@ -120,7 +123,8 @@ export function RegisterForm() {
         last_name: values.lastName,
         phone: values.phone?.trim() || undefined,
         role: mapRoleToBackendRole(values.role),
-        accept_privacy_policy: values.termsAccepted,
+        accept_privacy_policy: values.privacyAccepted,
+        accept_terms: values.termsAccepted,
       })
     },
     onSuccess: (data, values) => {
@@ -237,26 +241,12 @@ export function RegisterForm() {
         </div>
       ) : null}
 
-      <div className="space-y-1">
-        <label className="flex items-start gap-2 text-xs leading-5 text-text-secondary">
-          <input
-            type="checkbox"
-            className="mt-1 h-4 w-4 rounded border-border text-tierra focus:ring-tierra"
-            {...register('termsAccepted')}
-          />
-          <span>
-            Acepto los términos y la{' '}
-            <Link to="/privacidad" target="_blank" rel="noreferrer" className="underline hover:text-text-primary">
-              política de privacidad
-              <span className="sr-only"> (se abre en otra pestaña)</span>
-            </Link>
-            .
-          </span>
-        </label>
-        {errors.termsAccepted ? (
-          <p className="text-xs text-error">{errors.termsAccepted.message}</p>
-        ) : null}
-      </div>
+      <CasillasLegales
+        privacidad={register('privacyAccepted')}
+        terminos={register('termsAccepted')}
+        errorPrivacidad={errors.privacyAccepted?.message}
+        errorTerminos={errors.termsAccepted?.message}
+      />
 
       <Button type="submit" className="w-full mt-4" disabled={mutation.isPending} aria-label="Crear cuenta">
         {mutation.isPending ? 'Creando…' : 'Crear cuenta'}

@@ -12,6 +12,8 @@ from django.utils import formats, timezone
 from django.utils.dateparse import parse_date, parse_datetime
 
 from services.email_service import first_name
+from services.notification_envios import TIPOS as TIPOS_DE_ENVIO
+from services.notification_reclamos import TIPOS as TIPOS_DE_RECLAMO
 from utils.money import format_price
 
 
@@ -299,6 +301,119 @@ def _payout_paid(payload, log):
     )
 
 
+_BOTON_ENVIO = {
+    "/orders": "Ver mi pedido",
+    "/dashboard/sales": "Ver mis ventas",
+    "/dashboard/payouts": "Ver mis pagos",
+    "/admin/claims": "Ver los reclamos",
+}
+
+
+def _envio(tipo, modulo="notification_envios"):
+    """V-0037: el correo de un paso de la entrega o de un reclamo va a la persona principal (el primer aviso de la
+    lista de `notification_envios` o `notification_reclamos`)."""
+
+    def construir(payload, log):
+        from importlib import import_module
+
+        lista = import_module(f"services.{modulo}").avisos(tipo, payload)
+        if not lista:
+            return None
+        aviso = lista[0]
+        return NotificationEmail(
+            to=aviso.email,
+            subject=f"{aviso.title} — Nariño Cultura",
+            template="emails/notifications/shipment_update.html",
+            context={
+                "name": first_name(aviso.name),
+                "title": aviso.title,
+                "body": aviso.body,
+                "details": aviso.details,
+                "url": _frontend(aviso.url),
+                "label": _BOTON_ENVIO[aviso.url],
+            },
+        )
+
+    return construir
+
+
+def _datos_para_vender(payload, log):
+    """V-0037: el correo de «Completa tus datos para vender» (`manage.py avisar_datos_para_vender`). La bandeja ya
+    trae el aviso desde la migración, así que este tipo no tiene constructor allí."""
+    from services import datos_para_vender
+
+    faltan = tuple(payload.get("missing", ()))
+    titulo = "Completa tus datos para vender"
+    cuerpo = (
+        "Desde ahora, para vender hay que tener datos de pago y envíos. Completa "
+        f"{datos_para_vender.texto_para_el_artista(faltan)} en tu perfil: mientras tanto, nadie puede pagar tus obras."
+    )
+    return NotificationEmail(
+        to=payload.get("artist_email", ""),
+        subject=f"{titulo} — Nariño Cultura",
+        template="emails/notifications/shipment_update.html",
+        context={
+            "name": first_name(payload.get("artist_name")),
+            "title": titulo,
+            "body": cuerpo,
+            "details": [("Obras a la venta", payload.get("for_sale_count", ""))],
+            "url": _frontend(datos_para_vender.seccion_del_perfil(faltan)),
+            "label": "Completar mis datos",
+        },
+    )
+
+
+CORREO_DEL_EQUIPO = "narinocultura@gmail.com"
+
+
+def _cuenta_suspendida(payload, log):
+    """V-0037 (G): la administración suspendió la cuenta. Va solo por correo: la persona ya no puede entrar a ver la
+    bandeja. Dice la razón que escribió el administrador y a dónde escribir."""
+    return NotificationEmail(
+        to=payload.get("user_email", ""),
+        subject="Suspendimos tu cuenta de Nariño Cultura",
+        template="emails/notifications/shipment_update.html",
+        context={
+            "name": first_name(payload.get("user_name")),
+            "title": "Suspendimos tu cuenta",
+            "body": (
+                "La administración de Nariño Cultura suspendió tu cuenta, así que por ahora no puedes entrar. Abajo "
+                f"está la razón. Si quieres aclararlo o crees que es un error, escríbenos a {CORREO_DEL_EQUIPO}."
+            ),
+            "details": [("Razón", payload.get("reason", ""))],
+            "url": f"mailto:{CORREO_DEL_EQUIPO}",
+            "label": "Escribir al equipo",
+        },
+    )
+
+
+def _terminos_nuevos(payload, log):
+    """V-0037 (G): el aviso del cambio de los Términos y de la privacidad a las cuentas que ya existían
+    (`manage.py avisar_terminos_nuevos`, Decreto 1377 de 2013, art. 5)."""
+    return NotificationEmail(
+        to=payload.get("user_email", ""),
+        subject="Actualizamos los Términos y la Política de privacidad — Nariño Cultura",
+        template="emails/notifications/shipment_update.html",
+        context={
+            "name": first_name(payload.get("user_name")),
+            "title": "Actualizamos los Términos y la Política de privacidad",
+            "body": (
+                "Nariño Cultura ahora trae la entrega de las compras (por transportadora o para recoger en persona) y "
+                "los reclamos con «Tengo un problema». Por eso hay unos Términos y condiciones nuevos, que explican "
+                "cómo funciona comprar y vender, y la Política de privacidad pasa a la versión 1.7, con los datos de "
+                "entrega, los envíos y los reclamos. La próxima vez que entres te pediremos aceptarlos antes de "
+                "comprar, pujar o vender. Puedes leerlos antes en estos enlaces."
+            ),
+            "details": [
+                ("Términos y condiciones", _frontend("/terminos")),
+                ("Política de privacidad", _frontend("/privacidad")),
+            ],
+            "url": _frontend("/terminos"),
+            "label": "Leer los Términos",
+        },
+    )
+
+
 BUILDERS = {
     "AUCTION_OPENED": _auction_opened,
     "AUCTION_REJECTED": _auction_rejected,
@@ -315,6 +430,11 @@ BUILDERS = {
     "PROFILE_REMINDER": _profile_reminder,
     "ARTWORK_SOLD": _artwork_sold,
     "PAYOUT_PAID": _payout_paid,
+    **{tipo: _envio(tipo) for tipo in TIPOS_DE_ENVIO},
+    **{tipo: _envio(tipo, "notification_reclamos") for tipo in TIPOS_DE_RECLAMO},
+    "DATOS_PARA_VENDER": _datos_para_vender,
+    "CUENTA_SUSPENDIDA": _cuenta_suspendida,
+    "TERMINOS_NUEVOS": _terminos_nuevos,
 }
 
 

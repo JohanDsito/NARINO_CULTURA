@@ -17,6 +17,7 @@ from services.notification_emails import BUILDERS as EMAIL_BUILDERS
 from services.notification_inbox import BUILDERS as INBOX_BUILDERS
 from services.notification_inbox import build_inbox_items
 from services.notification_service import NotificationService
+from tests.envios import listo_para_vender
 from tests.factories import AdminUserFactory, ArtistProfileFactory, ArtworkFactory, UserFactory
 
 NEW_TYPES = ("ARTWORK_APPROVED", "ARTWORK_PRICE_DROP")
@@ -58,7 +59,7 @@ class ChannelTests(TestCase):
 class ArtworkApprovedTests(APITestCase):
     def setUp(self):
         self.admin = AdminUserFactory()
-        self.profile = ArtistProfileFactory()
+        self.profile = listo_para_vender(ArtistProfileFactory())
         self.fan = UserFactory()
         self.other_fan = UserFactory()
         self.stranger = UserFactory()
@@ -170,6 +171,7 @@ class ModerationTransitionTests(APITestCase):
 
     def test_inactive_to_available_and_back_are_allowed(self):
         artwork = ArtworkFactory(status=Artwork.Status.INACTIVA)
+        listo_para_vender(artwork.artist)
         self.assertEqual(self.patch_status(artwork, "DISPONIBLE").status_code, 200)
         self.assertEqual(self.patch_status(artwork, "INACTIVA").status_code, 200)
         artwork.refresh_from_db()
@@ -182,7 +184,7 @@ class ReservedArtworkTests(APITestCase):
     def setUp(self):
         self.admin = AdminUserFactory()
         self.client.force_authenticate(user=self.admin)
-        self.profile = ArtistProfileFactory()
+        self.profile = listo_para_vender(ArtistProfileFactory())
         Follow.objects.create(follower=UserFactory(), artist=self.profile)
 
     def assert_blocked(self, artwork):
@@ -336,7 +338,7 @@ class PriceDropTests(APITestCase):
 class AuctionAlertsTests(TestCase):
     def setUp(self):
         self.admin = AdminUserFactory()
-        self.profile = ArtistProfileFactory()
+        self.profile = listo_para_vender(ArtistProfileFactory())
         self.seller = self.profile.user
         self.fan = UserFactory()
         Follow.objects.create(follower=self.fan, artist=self.profile)
@@ -415,7 +417,7 @@ class PendingAuctionLinkTests(TestCase):
 
 class AccountDeletionTests(APITestCase):
     def test_deleting_a_follower_account_leaves_none_of_their_alerts(self):
-        profile = ArtistProfileFactory()
+        profile = listo_para_vender(ArtistProfileFactory())
         fan = UserFactory()
         Follow.objects.create(follower=fan, artist=profile)
         artwork = ArtworkFactory(artist=profile, status=Artwork.Status.INACTIVA)

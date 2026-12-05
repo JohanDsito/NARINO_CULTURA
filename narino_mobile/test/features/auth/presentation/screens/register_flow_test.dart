@@ -8,6 +8,7 @@ import 'package:narino_cultura/core/network/campo_invalido.dart';
 import 'package:narino_cultura/shared/widgets/design/design.dart';
 import 'package:narino_cultura/features/auth/presentation/providers/auth_provider.dart';
 import 'package:narino_cultura/features/auth/presentation/screens/register_screen.dart';
+import 'package:narino_cultura/features/legal/domain/textos_legales.dart';
 
 import '../../../../support/cobd_auth.dart';
 import '../../../../support/cobd_harness.dart';
@@ -51,6 +52,13 @@ void main() {
     await tester.pump();
   }
 
+  /// Marca (o desmarca) las dos casillas: la de la privacidad y la de los Términos (V-0037, G).
+  Future<void> casillas(WidgetTester tester) async {
+    await tester.tap(find.byType(Checkbox).first);
+    await tester.tap(find.byType(Checkbox).last);
+    await tester.pump();
+  }
+
   Future<void> crear(WidgetTester tester) async {
     await tester.tap(find.text('Crear cuenta').last);
     await cobdAsentar(tester);
@@ -67,8 +75,8 @@ void main() {
     await abrir(tester);
     await crear(tester);
     expect(find.text('Elige una opción para continuar'), findsOneWidget);
-    expect(find.text('Debes aceptar los términos para registrarte'),
-        findsOneWidget);
+    expect(find.text(kAceptarPrivacidad), findsOneWidget);
+    expect(find.text(kAceptarTerminos), findsOneWidget);
     expect(find.text('Ingresa tu nombre'), findsOneWidget);
     expect(find.text('Ingresa tu apellido'), findsOneWidget);
     expect(find.text('Ingresa tu correo'), findsOneWidget);
@@ -113,8 +121,7 @@ void main() {
     await tester.tap(find.text('Crear y vender'));
     await tester.pump();
     await llenar(tester, correo: ' ana@correo.co ');
-    await tester.tap(find.byType(Checkbox));
-    await tester.pump();
+    await casillas(tester);
     await crear(tester);
 
     expect(repo.registros.single, {
@@ -134,8 +141,7 @@ void main() {
     await abrir(tester);
     await tester.tap(find.text('Crear y vender'));
     await llenar(tester, telefono: ' 3001234567 ');
-    await tester.tap(find.byType(Checkbox));
-    await tester.pump();
+    await casillas(tester);
     await crear(tester);
     expect(repo.registros.single['telefono'], '3001234567');
   });
@@ -144,8 +150,7 @@ void main() {
       (tester) async {
     await abrir(tester);
     await tester.tap(find.text('Crear y vender'));
-    await tester.tap(find.byType(Checkbox));
-    await tester.pump();
+    await casillas(tester);
     const mensaje = 'Escribe un teléfono válido (7 a 15 dígitos)';
     for (final malo in [
       '123456',
@@ -177,8 +182,7 @@ void main() {
     await tester.tap(find.text('Descubrir y comprar'));
     await tester.pump();
     await llenar(tester);
-    await tester.tap(find.byType(Checkbox));
-    await tester.pump();
+    await casillas(tester);
     await crear(tester);
     expect(repo.registros.single['rol'], 'COMPRADOR');
   });
@@ -187,19 +191,42 @@ void main() {
       (tester) async {
     await abrir(tester);
     await llenar(tester);
-    await tester.tap(find.byType(Checkbox));
-    await tester.pump();
+    await casillas(tester);
     await crear(tester);
     expect(find.text('Elige una opción para continuar'), findsOneWidget);
     expect(repo.registros, isEmpty);
 
     await tester.tap(find.text('Crear y vender'));
-    await tester.tap(find.byType(Checkbox));
+    await casillas(tester);
+    await crear(tester);
+    expect(find.text(kAceptarPrivacidad), findsOneWidget);
+    expect(find.text(kAceptarTerminos), findsOneWidget);
+    expect(repo.registros, isEmpty);
+  });
+
+  testWidgets('V-0037 (G): con una sola de las dos casillas no se envía y dice cuál falta', (tester) async {
+    await abrir(tester);
+    await llenar(tester);
+    await tester.tap(find.text('Descubrir y comprar'));
+    await tester.tap(find.byType(Checkbox).first);
     await tester.pump();
     await crear(tester);
-    expect(
-        find.text('Debes aceptar los términos para registrarte'), findsWidgets);
+    expect(find.text(kAceptarPrivacidad), findsNothing);
+    expect(find.text(kAceptarTerminos), findsOneWidget);
     expect(repo.registros, isEmpty);
+
+    await tester.tap(find.byType(Checkbox).first);
+    await tester.tap(find.byType(Checkbox).last);
+    await tester.pump();
+    await crear(tester);
+    expect(find.text(kAceptarPrivacidad), findsOneWidget);
+    expect(find.text(kAceptarTerminos), findsNothing);
+    expect(repo.registros, isEmpty);
+
+    await tester.tap(find.byType(Checkbox).first);
+    await tester.pump();
+    await crear(tester);
+    expect(repo.registros, hasLength(1));
   });
 
   testWidgets('un error del servidor se muestra y se borra al escribir',
@@ -208,8 +235,7 @@ void main() {
     await abrir(tester);
     await tester.tap(find.text('Crear y vender'));
     await llenar(tester);
-    await tester.tap(find.byType(Checkbox));
-    await tester.pump();
+    await casillas(tester);
     await crear(tester);
     expect(find.text('Ya existe una cuenta con este correo.'), findsOneWidget);
 
@@ -225,8 +251,7 @@ void main() {
     await abrir(tester);
     await tester.tap(find.text('Crear y vender'));
     await llenar(tester, clave: 'password1');
-    await tester.tap(find.byType(Checkbox));
-    await tester.pump();
+    await casillas(tester);
     await crear(tester);
 
     expect(find.text('Esta contraseña es demasiado común.'), findsOneWidget);
@@ -244,8 +269,7 @@ void main() {
     await abrir(tester);
     await tester.tap(find.text('Crear y vender'));
     await llenar(tester);
-    await tester.tap(find.byType(Checkbox));
-    await tester.pump();
+    await casillas(tester);
     await tester.tap(find.text('Crear cuenta').last);
     await tester.pump();
     await tester.pump();
@@ -279,8 +303,7 @@ void main() {
 
     await llenar(tester);
     await tester.tap(find.text('Crear y vender'));
-    await tester.tap(find.byType(Checkbox));
-    await tester.pump();
+    await casillas(tester);
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await cobdAsentar(tester);
     expect(repo.registros, hasLength(1));
@@ -310,7 +333,7 @@ void main() {
       await abrir(tester);
       await tester.tap(find.text('Crear y vender'));
       await llenar(tester);
-      await tester.tap(find.byType(Checkbox));
+      await casillas(tester);
       await tester.pump();
       await crear(tester);
 
@@ -333,8 +356,7 @@ void main() {
     await abrir(tester);
     await tester.tap(find.text('Crear y vender'));
     await llenar(tester);
-    await tester.tap(find.byType(Checkbox));
-    await tester.pump();
+    await casillas(tester);
     await crear(tester);
 
     expect(find.text('Ya existe un usuario con este correo.'), findsOneWidget);
@@ -358,8 +380,7 @@ void main() {
     await abrir(tester);
     await tester.tap(find.text('Crear y vender'));
     await llenar(tester);
-    await tester.tap(find.byType(Checkbox));
-    await tester.pump();
+    await casillas(tester);
     await crear(tester);
 
     expect(find.text('Ya existe un usuario con este correo.'), findsOneWidget);

@@ -21,6 +21,7 @@ from apps.marketplace.models import Order
 from apps.notifications.models import NotificationLog
 from apps.payments.models import Transaction
 from apps.users.models import UNPAID_AUCTION_WINS_LIMIT, User
+from services import datos_para_vender
 from services.auction_service import AuctionService
 from services.email_service import EmailService
 from services.notification_service import NotificationService
@@ -167,7 +168,17 @@ class AdminUserDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
             serializer.instance = target
             # Quien deja de ser administrador pierde también el acceso al panel de Django
             permisos = {} if nuevo_rol == User.Role.ADMINISTRADOR else {"is_staff": False, "is_superuser": False}
+            # Con la fila bloqueada: dos suspensiones a la vez mandan un solo correo
+            suspende = serializer.suspende(data)
+            razon = data.pop("suspension_reason")
             serializer.save(**permisos)
+            if suspende:
+                # V-0037 (G): por correo, porque la persona ya no puede entrar a ver la bandeja
+                NotificationService.send(
+                    "CUENTA_SUSPENDIDA",
+                    {"user_email": target.email, "user_name": target.first_name, "reason": razon},
+                    user=target,
+                )
 
     def perform_destroy(self, instance):
         with transaction.atomic():
@@ -175,6 +186,26 @@ class AdminUserDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
             self._check_safety(target, admins, target.role, target.is_active, deleting=True)
             target.delete()
 
+
+
+class SellersMissingDataAPIView(APIView):
+    """GET /admin/sellers/missing-data/ (V-0037): los artistas con obras a la venta o en subasta a los que les faltan
+    los datos de pago o los envíos. Sus compradores no pueden pagarles hasta que los completen."""
+
+    permission_classes = [IsAdmin]
+
+    def get(self, request):
+        return Response([
+            {
+                "artist_id": str(p.id),
+                "slug": p.slug,
+                "artistic_name": p.artistic_name,
+                "email": p.user.email,
+                "for_sale_count": p.for_sale,
+                "missing": list(p.faltan),
+            }
+            for p in datos_para_vender.vendedores_sin_datos()
+        ])
 
 
 class PendingArtworksAPIView(generics.ListAPIView):
@@ -246,6 +277,18 @@ class ModerateArtworkAPIView(APIView):
                     {"detail": f"No se puede pasar una obra de {artwork.get_status_display()} a "
                                f"{Artwork.Status(new_status).label}. La moderación solo alterna entre Inactiva y Disponible."},
                     status=status.HTTP_400_BAD_REQUEST,
+                )
+            # V-0037: una obra a la venta de un artista sin datos de pago o sin envíos no se podría comprar
+            faltan = (
+                datos_para_vender.faltantes(artwork.artist, de_prueba=artwork.is_pilot_test)
+                if new_status == Artwork.Status.DISPONIBLE else ()
+            )
+            if faltan:
+                raise datos_para_vender.FaltanDatosParaVender(
+                    faltan,
+                    detail=f"{artwork.artist.artistic_name} aún no completa {datos_para_vender.texto_para_el_admin(faltan)}: "
+                           "su obra no se puede publicar a la venta. Ya le avisamos qué le falta.",
+                    status_code=status.HTTP_409_CONFLICT,
                 )
             artwork.status = new_status
             artwork.save(update_fields=["status", "updated_at"])

@@ -31,6 +31,11 @@ import '../../features/marketplace/presentation/screens/order_detail_screen.dart
 import '../../features/marketplace/presentation/screens/payment_result_screen.dart';
 import '../../features/payouts/presentation/screens/my_payouts_screen.dart';
 import '../../features/payouts/presentation/screens/payout_account_screen.dart';
+import '../../features/shipping/domain/direccion_model.dart';
+import '../../features/shipping/presentation/screens/direccion_form_screen.dart';
+import '../../features/shipping/presentation/screens/entrega_screen.dart';
+import '../../features/shipping/presentation/screens/envios_screen.dart';
+import '../../features/shipping/presentation/screens/mis_direcciones_screen.dart';
 import '../../features/marketplace/presentation/screens/purchase_history_screen.dart';
 import '../../features/marketplace/presentation/screens/sales_history_screen.dart';
 import '../../features/profile/presentation/screens/my_profile_screen.dart';
@@ -41,6 +46,8 @@ import '../../features/profile/presentation/screens/change_password_screen.dart'
 import '../../features/profile/presentation/screens/delete_account_screen.dart';
 import '../../features/profile/presentation/screens/artist_stats_screen.dart';
 import '../../features/profile/presentation/screens/privacy_policy_screen.dart';
+import '../../features/legal/presentation/screens/aceptacion_legal_screen.dart';
+import '../../features/legal/presentation/screens/terminos_screen.dart';
 import '../../features/artworks/presentation/screens/catalog_screen.dart';
 import '../../features/artworks/domain/artwork_model.dart';
 import '../../features/artworks/presentation/screens/artwork_detail_screen.dart';
@@ -157,6 +164,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: kRutaPoliticaPrivacidad,
         builder: (_, __) => const PrivacyPolicyScreen(),
       ),
+      // V-0037 (G): los Términos se leen con o sin sesión; aceptarlos, solo con sesión
+      GoRoute(path: kRutaTerminos, builder: (_, __) => const TerminosScreen()),
+      GoRoute(path: kRutaAceptacionLegal, builder: (_, __) => const AceptacionLegalScreen()),
       // Retorno del pago desde Wompi (App Link a la web): la app espera la confirmación de esa orden y, al llegar,
       // muestra el resultado
       GoRoute(
@@ -219,6 +229,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/marketplace/cart',
             builder: (_, __) => const CartScreen(),
+          ),
+          GoRoute(
+            path: '/marketplace/entrega',
+            builder: (_, __) => const EntregaScreen(),
           ),
           GoRoute(
             path: '/marketplace/checkout',
@@ -364,6 +378,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/profile/payout-account',
             builder: (_, __) => const PayoutAccountScreen(),
+          ),
+          GoRoute(
+            path: '/profile/shipping',
+            builder: (_, __) => const EnviosScreen(),
+          ),
+          GoRoute(
+            path: '/profile/addresses',
+            builder: (_, __) => const MisDireccionesScreen(),
+          ),
+          GoRoute(
+            path: '/profile/addresses/form',
+            builder: (_, state) => DireccionFormScreen(direccion: state.extra as DireccionModel?),
           ),
           GoRoute(
             path: '/profile/stats',

@@ -6,6 +6,7 @@ import { getSales } from '@/api/marketplace.api'
 import ArtistAnalyticsPage from '@/pages/artist/ArtistAnalyticsPage'
 import { renderWithProviders } from '@/test/render'
 import type { Sale } from '@/types'
+import { makeShipment } from '@/test/fixtures'
 
 vi.mock('@/api/marketplace.api', () => ({ getSales: vi.fn() }))
 
@@ -97,6 +98,26 @@ describe('ArtistAnalyticsPage', () => {
     await screen.findByText('Ventas recientes')
     expect(screen.getAllByRole('row')).toHaveLength(11) // encabezado + 10
     expect(screen.queryByText(/ene 2026=/)).not.toBeInTheDocument()
+  })
+
+  it('«Pedidos por entregar»: solo las pagadas con un envío que falta entregar o en reclamo (V-0037)', async () => {
+    const conEnvio = (id: string, status: string, extra: Record<string, unknown> = {}) =>
+      ({ ...sale(id, extra as Record<string, string>), items: [], shipment: makeShipment({ id: `s-${id}`, status } as never) }) as Sale
+    mockedSales.mockResolvedValue([
+      conEnvio('p1000000', 'POR_DESPACHAR'),
+      conEnvio('p2000000', 'LISTO_PARA_RECOGER'),
+      conEnvio('p3000000', 'ENVIADO'),
+      conEnvio('p4000000', 'ENTREGADO'),
+      conEnvio('p7000000', 'EN_RECLAMO'),
+      conEnvio('p5000000', 'POR_DESPACHAR', { status: 'CANCELADO' }),
+      { ...sale('p6000000'), shipment: null },
+    ])
+    renderWithProviders(<ArtistAnalyticsPage />)
+    expect(await screen.findByRole('heading', { name: 'Pedidos por entregar (4)' })).toBeInTheDocument()
+    expect(screen.getByText(/Orden #P1000000/)).toBeInTheDocument()
+    // Con un reclamo abierto el artista tiene que verlo para responder
+    expect(screen.getByText(/Orden #P7000000/)).toBeInTheDocument()
+    expect(screen.queryByText(/Orden #P4000000/)).not.toBeInTheDocument()
   })
 
   it('sin ventas: promedio con guion y mensajes de vacío', async () => {

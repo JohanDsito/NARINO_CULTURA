@@ -10,6 +10,7 @@ from apps.artworks.models import Artwork
 from apps.marketplace.models import Order, OrderItem
 from apps.users.models import User
 from tests import llm_fakes
+from tests.envios import listo_para_vender
 from tests.factories import (
     AdminUserFactory,
     ArtistProfileFactory,
@@ -30,7 +31,7 @@ class ArtistCatalogTests(APITestCase):
     """?artist=<slug> y ?mine=true: el dueño ve sus obras inactivas, el resto solo las públicas."""
 
     def setUp(self):
-        self.profile = ArtistProfileFactory()
+        self.profile = listo_para_vender(ArtistProfileFactory())
         self.public = ArtworkFactory(artist=self.profile, status=Artwork.Status.DISPONIBLE)
         self.hidden = ArtworkFactory(artist=self.profile, status=Artwork.Status.INACTIVA)
         self.foreign = ArtworkFactory(status=Artwork.Status.DISPONIBLE)

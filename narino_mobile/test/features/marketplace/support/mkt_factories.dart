@@ -2,6 +2,7 @@ import 'package:narino_cultura/features/artworks/domain/artwork_model.dart';
 import 'package:narino_cultura/features/marketplace/domain/cart_item_model.dart';
 import 'package:narino_cultura/features/marketplace/domain/favorite_model.dart';
 import 'package:narino_cultura/features/marketplace/domain/order_model.dart';
+import 'package:narino_cultura/features/shipping/domain/envio_model.dart';
 
 CartItemModel mktCartItem({
   String id = 'c1',
@@ -48,8 +49,13 @@ OrderModel mktOrder({
   bool segundaOferta = false,
   bool subasta = false,
   DateTime? pagarAntesDe,
+  List<EnvioModel>? envios,
+  bool dePrueba = false,
 }) =>
     OrderModel(
+      esDePrueba: dePrueba,
+      // V-0037: con la entrega ya elegida (recoger, gratis), la orden se puede pagar
+      envios: envios ?? [mktEnvio()],
       esSegundaOferta: segundaOferta,
       esSubasta: subasta,
       pagarAntesDe: pagarAntesDe,
@@ -73,6 +79,15 @@ OrderModel mktOrder({
       comprobantePdfUrl: comprobante,
       montoVendedor: montoVendedor,
     );
+
+/// Un envío para recoger, gratis y por despachar (V-0037).
+EnvioModel mktEnvio({
+  String id = 's1',
+  String metodo = 'RECOGER',
+  int costo = 0,
+  String estado = 'POR_DESPACHAR',
+}) =>
+    EnvioModel(id: id, artista: 'María Torres', metodo: metodo, costo: costo, estado: estado);
 
 ArtworkModel mktArtwork({
   String id = 'a1',

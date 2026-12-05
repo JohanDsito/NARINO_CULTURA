@@ -11,6 +11,7 @@ import {
 } from '@/api/artists.api'
 import { ArtistProfileForm } from '@/components/artist/artist-profile-form'
 import { PayoutAccountForm } from '@/components/artist/payout-account-form'
+import { ShippingSettingsForm } from '@/components/artist/shipping-settings-form'
 import { FollowStatsCard } from '@/components/profile/follow-stats-card'
 import { ProfileImageUpload } from '@/components/profile/profile-image-upload'
 import { Button } from '@/components/ui/button'
@@ -103,6 +104,11 @@ export default function ArtistDashboardPage() {
             {profile && (
               <div id="datos-de-pago" className="scroll-mt-20">
                 <PayoutAccountForm />
+              </div>
+            )}
+            {profile && (
+              <div id="envios" className="scroll-mt-20">
+                <ShippingSettingsForm />
               </div>
             )}
           </div>

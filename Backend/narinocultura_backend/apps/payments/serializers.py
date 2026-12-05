@@ -1,4 +1,5 @@
-from django.utils import timezone
+from django.conf import settings
+from django.utils import formats, timezone
 from rest_framework import serializers
 
 from apps.payments.models import Payout, Transaction
@@ -32,6 +33,8 @@ class PayoutSerializer(serializers.ModelSerializer):
     order_reference = serializers.SerializerMethodField()
     order_type = serializers.CharField(source="order.order_type", read_only=True)
     artworks = serializers.SerializerMethodField()
+    status_display = serializers.CharField(source="get_status_display", read_only=True)
+    hold_reason = serializers.SerializerMethodField()
 
     class Meta:
         model = Payout
@@ -44,13 +47,26 @@ class PayoutSerializer(serializers.ModelSerializer):
             "gross_amount",
             "commission_percent",
             "commission_amount",
+            "shipping_amount",
             "net_amount",
             "status",
+            "status_display",
+            "release_at",
+            "hold_reason",
             "paid_at",
             "transfer_reference",
             "created_at",
         )
         read_only_fields = fields
+
+    def get_hold_reason(self, obj) -> str:
+        """Por qué una liquidación sigue retenida, en palabras del artista («Mis pagos»)."""
+        if obj.status != Payout.Status.RETENIDA:
+            return ""
+        if obj.release_at is None:
+            return f"Se libera {settings.PAYOUT_HOLD_BUSINESS_DAYS} días hábiles después de que el comprador reciba la obra."
+        fecha = formats.date_format(obj.release_at, r"j \d\e F").lower()
+        return f"Se libera el {fecha}, si no hay reclamos."
 
     def get_order_reference(self, obj) -> str:
         return str(obj.order_id)[:8].upper()

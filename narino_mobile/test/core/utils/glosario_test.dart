@@ -14,12 +14,13 @@ void main() {
     'Subasta': Glosario.subasta,
     'Pedido': Glosario.pedido,
     'Liquidación': Glosario.liquidacion,
+    'Envío': Glosario.envio,
     'Rol': Glosario.rol,
     'Recomendación': Glosario.recomendacion,
     'Perfil': Glosario.perfil,
   };
 
-  test('el documento trae las siete tablas y ninguna más', () {
+  test('el documento trae las ocho tablas y ninguna más', () {
     expect(filas.map((f) => f['Objeto']).toSet(), tablas.keys.toSet());
   });
 
@@ -139,8 +140,9 @@ void main() {
     });
   });
 
-  test('una liquidación con un estado desconocido se muestra como pendiente', () {
+  test('una liquidación con un estado desconocido se muestra como «Por pagar»', () {
     expect(Glosario.liquidacionEtiqueta('PAGADA'), 'Pagada');
-    expect(Glosario.liquidacionEtiqueta('OTRO'), 'Pendiente');
+    expect(Glosario.liquidacionEtiqueta('RETENIDA'), 'Retenida');
+    expect(Glosario.liquidacionEtiqueta('OTRO'), 'Por pagar');
   });
 }

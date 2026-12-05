@@ -10,10 +10,11 @@ cualquier petición a `*.railway.app` y `*.wompi.co`.
 | Archivo | Flujo |
 |---|---|
 | `auth.spec.ts` | Registro (login bloqueado hasta verificar el correo), login de usuario verificado, contraseña incorrecta y ruta privada |
-| `purchase.spec.ts` | Catálogo, detalle, carrito, checkout, `payments/initiate`, webhook de Wompi firmado en Node y orden "Pagado" en "Mis pedidos" |
+| `purchase.spec.ts` | Catálogo, detalle, carrito, la entrega en el checkout (envío local a la dirección sembrada o recoger), `payments/initiate`, webhook de Wompi firmado en Node, orden "Pagado" en "Mis pedidos" y su entrega «Por despachar» |
+| `liquidaciones.spec.ts` | El artista registra sus datos de pago; la compra queda «Retenida»; el artista la marca «Lista para recoger», confirma con el código del comprador y, vencido el retracto, queda «Por pagar»; el admin la marca pagada y el artista ve el aviso (V-0037) |
 | `auction.spec.ts` | Dos sesiones en la misma subasta: una puja y la otra la ve en vivo por WebSocket |
 | `events-admin.spec.ts` | El artista crea un evento, el admin lo aprueba y aparece en eventos; el admin ve los usuarios |
-| `pago-subasta.spec.ts` | El ganador de una subasta no paga: la artista recibe el aviso y quien hizo la segunda mejor puja ve la oferta en «Mis pedidos» («No me interesa» incluido) y la paga (#508) |
+| `pago-subasta.spec.ts` | El ganador de una subasta no paga: la artista recibe el aviso y quien hizo la segunda mejor puja ve la oferta en «Mis pedidos» («No me interesa» incluido), elige cómo recibir la obra y la paga (#508, V-0037) |
 
 Wompi se simula así: el back usa llaves falsas (`config/settings/e2e.py`), Playwright intercepta
 `https://checkout.wompi.co/**` y la prueba firma el webhook con el secreto falso `e2e_events_secret`
@@ -58,4 +59,8 @@ Notas:
   de Playwright necesita el Python del backend (`E2E_PYTHON` si no es `python`) y las mismas
   `DJANGO_SETTINGS_MODULE` y `DATABASE_URL` que daphne. Como `seed_demo`, el comando se niega fuera de e2e o
   development.
+- `liquidaciones.spec.ts` tampoco espera los días del retracto: `manage.py e2e_vence_la_retencion --orden <id>`
+  adelanta la fecha de liberación a hoy y corre la tarea programada que la libera. Necesita el mismo entorno.
+- `seed_demo` deja a la artista lista para vender (datos de pago y envíos desde Pasto) y al comprador con una
+  dirección principal en Pasto: por eso el envío de `purchase.spec.ts` es local.
 - `npm run e2e:typecheck` revisa los tipos de estas pruebas.

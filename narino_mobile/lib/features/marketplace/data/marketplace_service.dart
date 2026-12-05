@@ -105,8 +105,9 @@ class MarketplaceService {
     }
   }
 
-  Future<Map<String, dynamic>> createOrder() async {
-    final r = await _dio.post(ApiConstants.checkout);
+  /// [entrega]: `address_id`, `deliveries` y `expected_total` (V-0037).
+  Future<Map<String, dynamic>> createOrder(Map<String, dynamic> entrega) async {
+    final r = await _dio.post(ApiConstants.checkout, data: entrega);
     return (r.data as Map).cast<String, dynamic>();
   }
 

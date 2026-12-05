@@ -25,7 +25,7 @@ import 'package:narino_cultura/features/artworks/presentation/screens/catalog_sc
 import 'package:narino_cultura/features/auctions/presentation/screens/auctions_screen.dart';
 import 'package:narino_cultura/features/auth/presentation/screens/login_screen.dart';
 import 'package:narino_cultura/features/auth/presentation/screens/register_screen.dart';
-import 'package:narino_cultura/features/auth/presentation/widgets/auth_fields/terms_check.dart';
+import 'package:narino_cultura/features/legal/presentation/widgets/casilla_legal.dart';
 import 'package:narino_cultura/features/auth/presentation/screens/verify_email_pending_screen.dart';
 import 'package:narino_cultura/features/events/presentation/screens/event_detail_screen.dart';
 import 'package:narino_cultura/features/events/presentation/screens/events_screen.dart';
@@ -162,7 +162,9 @@ void main() {
             _campo(registro, 'Contraseña'), 'Narino#2026Prueba');
         await tester.enterText(
             _campo(registro, 'Confirmar contraseña'), 'Narino#2026Prueba');
-        await AppDePrueba.tocar(tester, find.byType(TermsCheck));
+        // V-0037 (G): la privacidad y los Términos, cada uno con su casilla
+        await AppDePrueba.tocar(tester, find.descendant(of: find.byType(CasillaLegal).first, matching: find.byType(Checkbox)));
+        await AppDePrueba.tocar(tester, find.descendant(of: find.byType(CasillaLegal).last, matching: find.byType(Checkbox)));
         await AppDePrueba.tocar(
             tester, find.widgetWithText(NcPrimaryButton, 'Crear cuenta'));
 

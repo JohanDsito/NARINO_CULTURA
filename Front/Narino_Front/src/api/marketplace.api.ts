@@ -2,7 +2,7 @@ import axios from 'axios'
 import { listFrom } from './paginated'
 
 import axiosInstance from './axiosInstance'
-import type { Order, PaginatedResponse, Sale } from '@/types'
+import type { DeliveryChoice, Order, PaginatedResponse, Sale } from '@/types'
 
 // ─── Cart ─────────────────────────────────────────────────────────────────────
 // Backend: GET /api/v1/marketplace/cart/ → { id, user, items: [], created_at, updated_at }
@@ -88,13 +88,18 @@ export async function removeFavorite(artworkId: string): Promise<{ detail: strin
 }
 
 // ─── Checkout ─────────────────────────────────────────────────────────────────
-// Backend: POST /api/v1/marketplace/checkout/ → { order_id, total_amount }
-export async function checkout(
-  orderType: 'COMPRA_DIRECTA' = 'COMPRA_DIRECTA',
-): Promise<{ order_id: string; total_amount: string }> {
+/**
+ * Compra el carrito con la entrega elegida para cada artista y el total que vio el comprador (V-0037). Si el total
+ * cambió desde la cotización, el backend responde 409 con el nuevo (`changedTotal`).
+ */
+export async function checkout(input: {
+  address_id: string | null
+  deliveries: DeliveryChoice[]
+  expected_total: string
+}): Promise<{ order_id: string; total_amount: string }> {
   const { data } = await axiosInstance.post<{ order_id: string; total_amount: string }>(
     '/api/v1/marketplace/checkout/',
-    { order_type: orderType },
+    { order_type: 'COMPRA_DIRECTA', ...input },
   )
   return data
 }

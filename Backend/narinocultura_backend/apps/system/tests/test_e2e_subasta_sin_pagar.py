@@ -12,6 +12,7 @@ from apps.artworks.models import Artwork
 from apps.auctions.models import Auction
 from apps.marketplace.models import Order
 from apps.users.models import User
+from services.marketplace_service import MarketplaceService
 
 
 def escenario(ambiente="config.settings.e2e", *extra):
@@ -62,6 +63,10 @@ class EscenarioSubastaSinPagarTests(TestCase):
         self.assertGreater(orden.payment_due_at, timezone.now())
         self.assertIsNone(subasta.second_offer_to)
         self.assertEqual(subasta.artwork.status, Artwork.Status.INACTIVA)
+        # V-0037: sin entrega elegida, todavía no se puede pagar; la artista ofrece recoger en su taller
+        self.assertFalse(orden.shipments.exists())
+        opciones = MarketplaceService.quote_order(user=orden.buyer, order_id=orden.id)["groups"][0]["options"]
+        self.assertEqual([(o["method"], o["available"]) for o in opciones], [("ENVIO", False), ("RECOGER", True)])
 
     def test_cada_corrida_usa_cuentas_nuevas(self):
         primera, segunda = escenario(), escenario()

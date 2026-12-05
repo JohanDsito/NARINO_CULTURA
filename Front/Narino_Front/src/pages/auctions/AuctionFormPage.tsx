@@ -12,6 +12,8 @@ import { ROUTES } from '@/constants/routes'
 import { useAuthStore } from '@/store/authStore'
 import { buildCreatePayload, buildUpdatePayload, type AuctionFormValues } from '@/utils/auctionSchedule'
 import { getApiErrorMessage } from '@/utils/apiError'
+import { missingSaleData } from '@/api/shipping.api'
+import { FaltanDatosParaVender } from '@/components/artist/faltan-datos-para-vender'
 
 /** Mensaje y enlace cuando el formulario no se puede mostrar. */
 function Notice({ text, to, label }: { text: string; to: string; label: string }) {
@@ -122,12 +124,15 @@ export default function AuctionFormPage() {
           label="Publicar una obra"
         />
       ) : (
-        <AuctionForm
-          artworks={available}
-          isPending={mutation.isPending}
-          serverError={mutation.isError ? getApiErrorMessage(mutation.error) : null}
-          onSubmit={(values, artwork) => mutation.mutate({ values, artwork })}
-        />
+        <div className="space-y-4">
+          <FaltanDatosParaVender error={mutation.error} />
+          <AuctionForm
+            artworks={available}
+            isPending={mutation.isPending}
+            serverError={mutation.isError && !missingSaleData(mutation.error) ? getApiErrorMessage(mutation.error) : null}
+            onSubmit={(values, artwork) => mutation.mutate({ values, artwork })}
+          />
+        </div>
       )
   }
 

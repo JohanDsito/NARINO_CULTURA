@@ -31,3 +31,38 @@ export function subastaSinPagar(clave: string, { sinVencer = false } = {}): Suba
   if (!json) throw new Error(`e2e_subasta_sin_pagar no devolvió el escenario:\n${salida}`)
   return JSON.parse(json) as SubastaSinPagar
 }
+
+/**
+ * V-0037: el pago de una orden entregada queda retenido unos días hábiles (el retracto). No se esperan:
+ * `manage.py e2e_vence_la_retencion` pone hoy la fecha en que se libera y corre la tarea programada que lo libera.
+ */
+export function venceLaRetencion(orden: string): number {
+  const salida = execFileSync(PYTHON, ['manage.py', 'e2e_vence_la_retencion', '--orden', orden], {
+    cwd: BACKEND,
+    encoding: 'utf8',
+  })
+  const json = salida.split('\n').find((linea) => linea.startsWith('{"por_pagar"'))
+  if (!json) throw new Error(`e2e_vence_la_retencion no respondió:\n${salida}`)
+  return (JSON.parse(json) as { por_pagar: number }).por_pagar
+}
+
+export interface CompraDePrueba {
+  participante: string
+  /** Código de ingreso de la sesión del piloto. */
+  codigo: string
+  obra: { id: string; title: string }
+}
+
+/**
+ * V-0037, I: una sesión del piloto en la web con la T5 en curso y su obra de prueba. `manage.py e2e_compra_de_prueba`
+ * crea la sesión como lo hace la consola y la enlaza a una cuenta nueva que usa [clave].
+ */
+export function compraDePrueba(clave: string): CompraDePrueba {
+  const salida = execFileSync(PYTHON, ['manage.py', 'e2e_compra_de_prueba', '--clave', clave], {
+    cwd: BACKEND,
+    encoding: 'utf8',
+  })
+  const json = salida.split('\n').find((linea) => linea.startsWith('{"participante"'))
+  if (!json) throw new Error(`e2e_compra_de_prueba no devolvió el escenario:\n${salida}`)
+  return JSON.parse(json) as CompraDePrueba
+}

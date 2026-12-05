@@ -16,8 +16,10 @@ import { formatCurrency } from '@/utils'
 const fecha = (iso: string) => format(new Date(`${iso.slice(0, 10)}T12:00:00`), "d 'de' MMMM 'de' yyyy", { locale: es })
 
 function Liquidacion({ payout }: { payout: Payout }) {
-  const estado = PAYOUT_STATUS[payout.status]
+  // Un estado que esta versión no conoce se muestra con la etiqueta del backend, sin romper la página
+  const estado = PAYOUT_STATUS[payout.status] ?? { label: payout.status_display, color: 'bg-bg-subtle text-text-muted' }
   const conComision = Number(payout.commission_amount) > 0
+  const conEnvio = Number(payout.shipping_amount) > 0
   return (
     <li className="flex flex-col gap-2 rounded-card border border-border bg-bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
@@ -26,7 +28,9 @@ function Liquidacion({ payout }: { payout: Payout }) {
           Orden #{payout.order_reference} · vendida el {fecha(payout.created_at)}
           {conComision &&
             ` · ${formatCurrency(Number(payout.gross_amount))} menos ${payout.commission_percent} % de comisión`}
+          {conEnvio && ` · incluye ${formatCurrency(Number(payout.shipping_amount))} del envío`}
         </p>
+        {payout.hold_reason && <p className="text-sm text-text-secondary">{payout.hold_reason}</p>}
         {payout.status === 'PAGADA' && (
           <p className="text-sm text-text-secondary">
             Te pagamos el {fecha(payout.paid_at!)} · referencia {payout.transfer_reference}
@@ -53,7 +57,13 @@ export default function ArtistPayoutsPage() {
           <Skeleton className="h-40 w-full" />
         ) : (
           <>
-            <section className="grid gap-4 sm:grid-cols-2" aria-label="Totales">
+            <section className="grid gap-4 sm:grid-cols-3" aria-label="Totales">
+              <Card>
+                <CardContent className="p-5">
+                  <p className="text-xs font-medium uppercase tracking-wide text-text-secondary">Retenido</p>
+                  <p className="text-2xl font-semibold text-text-primary">{formatCurrency(Number(data.held_total))}</p>
+                </CardContent>
+              </Card>
               <Card>
                 <CardContent className="p-5">
                   <p className="text-xs font-medium uppercase tracking-wide text-text-secondary">Por pagarte</p>

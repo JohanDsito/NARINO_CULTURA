@@ -15,5 +15,7 @@ urlpatterns = [
     path("auth/delete-account/", views.DeleteAccountAPIView.as_view()),
     path("users/me/", views.MeAPIView.as_view()),
     path("users/me/password/", views.MePasswordAPIView.as_view()),
+    path("users/me/legal/", views.MeLegalAPIView.as_view()),
+    path("legal/", views.LegalInfoAPIView.as_view()),
 ]
 

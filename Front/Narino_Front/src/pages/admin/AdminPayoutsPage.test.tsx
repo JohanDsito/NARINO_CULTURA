@@ -21,8 +21,12 @@ function liquidacion(overrides: Partial<AdminPayout> = {}): AdminPayout {
     gross_amount: '100000.00',
     commission_percent: '0.00',
     commission_amount: '0.00',
+    shipping_amount: '0.00',
     net_amount: '100000.00',
     status: 'PENDIENTE',
+    status_display: 'Por pagar',
+    release_at: null,
+    hold_reason: '',
     paid_at: null,
     transfer_reference: '',
     created_at: '2026-11-30T15:00:00Z',
@@ -42,12 +46,17 @@ function liquidacion(overrides: Partial<AdminPayout> = {}): AdminPayout {
   }
 }
 
-const lista = (results: AdminPayout[]): AdminPayouts => ({ pending_total: '100000.00', paid_total: '0.00', results })
+const lista = (results: AdminPayout[]): AdminPayouts => ({
+  held_total: '0.00',
+  pending_total: '100000.00',
+  paid_total: '0.00',
+  results,
+})
 
 describe('AdminPayoutsPage («Pagos a artistas»)', () => {
   beforeEach(() => vi.clearAllMocks())
 
-  it('empieza por las pendientes, con los datos de pago completos', async () => {
+  it('empieza por las por pagar, con los datos de pago completos', async () => {
     mockedGet.mockResolvedValue(
       lista([
         liquidacion(),
@@ -64,13 +73,15 @@ describe('AdminPayoutsPage («Pagos a artistas»)', () => {
     expect(screen.getByText('Luis · Pasaporte 1085123456 · Nequi 3001234567')).toBeInTheDocument()
     expect(screen.getByText('Sin datos de pago: pídeselos al artista antes de pagarle.')).toBeInTheDocument()
     expect(mockedGet).toHaveBeenCalledWith('PENDIENTE')
-    expect(screen.getByRole('button', { name: 'Pendientes' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Por pagar' })).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('filtra por estado; «Todas» no manda filtro, y una lista vacía lo dice', async () => {
     mockedGet.mockResolvedValue(lista([]))
     renderWithProviders(<AdminPayoutsPage />)
     expect(await screen.findByText('No hay liquidaciones en esta lista.')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Retenidas' }))
+    await waitFor(() => expect(mockedGet).toHaveBeenLastCalledWith('RETENIDA'))
     fireEvent.click(screen.getByRole('button', { name: 'Pagadas' }))
     await waitFor(() => expect(mockedGet).toHaveBeenLastCalledWith('PAGADA'))
     fireEvent.click(screen.getByRole('button', { name: 'Todas' }))
@@ -91,6 +102,31 @@ describe('AdminPayoutsPage («Pagos a artistas»)', () => {
     renderWithProviders(<AdminPayoutsPage />)
     expect(await screen.findByText('Pagada el 2026-12-01 · referencia TRF-1')).toBeInTheDocument()
     expect(screen.getByText(/Corriente 0012345678/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Marcar pagada' })).not.toBeInTheDocument()
+  })
+
+  it('una retenida muestra el envío que incluye y por qué sigue retenida, sin «Marcar pagada»', async () => {
+    mockedGet.mockResolvedValue({
+      ...lista([
+        liquidacion({
+          status: 'RETENIDA',
+          status_display: 'Retenida',
+          shipping_amount: '12000.00',
+          net_amount: '112000.00',
+          hold_reason: 'Se libera 5 días hábiles después de entregar la obra.',
+        }),
+        liquidacion({ id: 'p9', status: 'EN_DISPUTA' as AdminPayout['status'], status_display: 'En disputa' }),
+      ]),
+      held_total: '112000.00',
+    })
+    renderWithProviders(<AdminPayoutsPage />)
+    expect(await screen.findByText(/incluye \$\s?12\.000 del envío/)).toBeInTheDocument()
+    expect(screen.getByText('Se libera 5 días hábiles después de entregar la obra.')).toBeInTheDocument()
+    // «Retenido» a secas: incluye lo ya entregado que espera el plazo de reclamo (cada renglón dice hasta cuándo)
+    expect(screen.getByText(/Retenido:/).textContent).toMatch(/^Retenido: \$\s?112\.000/)
+    expect(screen.queryByText(/hasta la entrega/)).not.toBeInTheDocument()
+    expect(screen.getByText('Retenida')).toBeInTheDocument()
+    expect(screen.getByText('En disputa')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Marcar pagada' })).not.toBeInTheDocument()
   })
 

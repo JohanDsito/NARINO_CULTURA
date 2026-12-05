@@ -90,6 +90,7 @@ describe('AccountMenu (#512)', () => {
       ['Perfil artístico', '/dashboard/profile'],
       ['Mis pagos', '/dashboard/payouts'],
       ['Datos de pago', '/dashboard/profile#datos-de-pago'],
+      ['Envíos', '/dashboard/profile#envios'],
     ])
   })
 

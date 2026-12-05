@@ -71,25 +71,6 @@ void main() {
 
       expect(tester.takeException(), isNull);
     });
-
-    testWidgets('al crear la orden', (tester) async {
-      final gate = Completer<void>();
-      when(() => repo.createOrder()).thenAnswer((_) async {
-        await gate.future;
-        return mktOrder(id: 'orden-9');
-      });
-      await abrirCarrito(tester);
-      await tester.tap(find.text('Continuar al pago'));
-      await tester.pump();
-
-      await _salir(tester, CartScreen);
-      gate.complete();
-      await mktSettle(tester);
-
-      expect(tester.takeException(), isNull);
-      expect(find.text('ruta:/marketplace/checkout?orderId=orden-9'),
-          findsNothing);
-    });
   });
 
   testWidgets('checkout: salir mientras se inicia el pago no abre Wompi',

@@ -7,6 +7,7 @@ import { getOrders } from '@/api/marketplace.api'
 import OrdersPage from '@/pages/user/OrdersPage'
 import type { Order } from '@/types'
 import { getButton, getLink } from '@/test/queries'
+import { makeShipment } from '@/test/fixtures'
 
 vi.mock('@/api/marketplace.api', () => ({ getOrders: vi.fn(), declineAuctionOffer: vi.fn() }))
 vi.mock('@/hooks/useStartPayment', () => ({
@@ -26,6 +27,7 @@ function order(overrides: Partial<Order>): Order {
     payment_due_at: null,
     items: [{ id: 'i1', artwork: 'w1', artwork_title: 'Volcán Galeras', price: '150000.00' }],
     payment: null,
+    shipments: [makeShipment()],
     created_at: '2026-11-21T10:00:00-05:00',
     ...overrides,
   }
@@ -125,6 +127,16 @@ describe('OrdersPage', () => {
     expect(link).toHaveAttribute('href', 'https://comprobantes.wompi.test/r/1')
     expect(link).toHaveAttribute('target', '_blank')
     expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+  })
+
+  it('una orden sin entrega elegida no deja pagar: lleva al detalle a elegirla (V-0037)', async () => {
+    mockedGetOrders.mockResolvedValue([order({ order_type: 'SUBASTA', shipments: [] })])
+    renderPage()
+    expect(await screen.findByRole('link', { name: /Elige cómo recibir tu obra/ })).toHaveAttribute(
+      'href',
+      '/orders/a1b2c3d4-0000-0000-0000-000000000000',
+    )
+    expect(screen.queryByRole('button', { name: /Pagar ahora/ })).not.toBeInTheDocument()
   })
 
   it('cada orden enlaza a su detalle', async () => {

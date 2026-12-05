@@ -18,6 +18,9 @@ abstract final class ApiConstants {
   // Perfil de usuario
   static const String profile = '/api/v1/users/me/';
   static const String myProfile = '/api/v1/users/me/';
+  /// V-0037 (G): aceptar los Términos y la privacidad vigentes, y sus versiones con la comisión de hoy (pública).
+  static const String meLegal = '/api/v1/users/me/legal/';
+  static const String legal = '/api/v1/legal/';
   /// Artistas y músicos que sigue el usuario (no existe `users/me/following/`).
   static const String artistsFollowing = '/api/v1/artists/following/';
   static const String musiciansFollowing = '/api/v1/musicians/following/';
@@ -52,6 +55,26 @@ abstract final class ApiConstants {
   static const String favorites = '/api/v1/marketplace/favorites/';
   static const String checkout = '/api/v1/marketplace/checkout/';
   static const String salesHistory = '/api/v1/marketplace/sales/';
+
+  // La entrega de las compras (V-0037)
+  static const String divipola = '/api/v1/shipping/divipola/';
+  static const String myShipping = '/api/v1/artists/me/shipping/';
+  static const String addresses = '/api/v1/shipping/addresses/';
+  static const String address = '/api/v1/shipping/addresses/{id}/';
+  static const String cartQuote = '/api/v1/marketplace/quote/';
+  static const String orderQuote = '/api/v1/marketplace/orders/{id}/quote/';
+  static const String orderDelivery = '/api/v1/marketplace/orders/{id}/delivery/';
+  static const String shipmentReceived = '/api/v1/shipping/shipments/{id}/received/';
+  static const String shipmentShip = '/api/v1/shipping/shipments/{id}/ship/';
+  static const String shipmentReady = '/api/v1/shipping/shipments/{id}/ready/';
+  static const String shipmentDeliver = '/api/v1/shipping/shipments/{id}/deliver/';
+  // «Tengo un problema» (V-0037, F, RF46)
+  static const String shipmentClaim = '/api/v1/shipping/shipments/{id}/claim/';
+  static const String claimAcceptCancel = '/api/v1/shipping/claims/{id}/accept-cancel/';
+  static const String claimArtistResponse = '/api/v1/shipping/claims/{id}/artist-response/';
+  static const String claimReturnAddress = '/api/v1/shipping/claims/{id}/return-address/';
+  static const String claimReturnReceived = '/api/v1/shipping/claims/{id}/return-received/';
+  static const String claimRefundAccount = '/api/v1/shipping/claims/{id}/refund-account/';
 
   // Pagos
   static const String initiatePayment = '/api/v1/payments/initiate/';

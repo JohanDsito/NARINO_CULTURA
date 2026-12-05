@@ -9,6 +9,7 @@ import { PageShell } from '@/components/layout/page-shell'
 import { ChangePasswordSection } from '@/components/profile/change-password-section'
 import { ContactSection } from '@/components/profile/contact-section'
 import { DeleteAccountSection } from '@/components/profile/delete-account-section'
+import { AddressesSection } from '@/components/shipping/addresses-section'
 import { ProfileImageUpload } from '@/components/profile/profile-image-upload'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -155,6 +156,7 @@ export default function UserProfilePage() {
           </form>
 
           {publicaContacto(user.role) && <ContactSection user={user} />}
+          {user.role !== 'admin' && <AddressesSection />}
 
           <ChangePasswordSection />
 

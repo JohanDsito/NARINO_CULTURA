@@ -7,6 +7,7 @@ from rest_framework.test import APITestCase
 
 from apps.artworks.serializers import ArtworkImageSerializer
 from apps.musicians.models import MusicalWork
+from tests.envios import listo_para_vender
 from tests.factories import ArtistProfileFactory, MusicianProfileFactory, UserFactory
 from utils.media import (
     AUDIO_UPLOAD,
@@ -151,7 +152,7 @@ class ImagenPrincipalDeLaObraTests(CampoDeSubida, APITestCase):
     campo = "main_image"
 
     def setUp(self):
-        self.perfil = ArtistProfileFactory()
+        self.perfil = listo_para_vender(ArtistProfileFactory())
         self.client.force_authenticate(user=self.perfil.user)
 
     def subir(self, subida):

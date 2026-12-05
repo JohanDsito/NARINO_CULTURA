@@ -5,6 +5,8 @@ from django.core.exceptions import ObjectDoesNotExist
 from rest_framework import serializers
 
 from apps.marketplace.models import Cart, CartItem, Favorite, Order, OrderItem
+from apps.shipping.models import DeliveryMethod
+from apps.shipping.serializers import SellerShipmentSerializer, ShipmentSerializer
 from utils.media import artwork_image_url
 
 
@@ -88,14 +90,16 @@ class OrderItemSerializer(serializers.ModelSerializer):
 
 class OrderSerializer(serializers.ModelSerializer):
     items = OrderItemSerializer(many=True, read_only=True)
+    # V-0037: la entrega de cada artista. Vacía en las órdenes de antes de la 1.15.0 y en una subasta sin entrega
+    shipments = ShipmentSerializer(many=True, read_only=True)
     payment = serializers.SerializerMethodField()
     is_second_offer = serializers.SerializerMethodField()
 
     class Meta:
         model = Order
         fields = (
-            "id", "buyer", "total_amount", "status", "order_type", "payment_due_at", "items", "payment",
-            "is_second_offer", "created_at",
+            "id", "buyer", "total_amount", "status", "order_type", "payment_due_at", "items", "shipments", "payment",
+            "is_second_offer", "is_pilot_test", "created_at",
         )
         read_only_fields = fields
 
@@ -131,19 +135,54 @@ class SaleSerializer(serializers.ModelSerializer):
 
     items = OrderItemSerializer(source="seller_items", many=True, read_only=True)
     seller_amount = serializers.SerializerMethodField()
+    # V-0037: a quién y a dónde enviar lo de este artista (prefetch `seller_shipments`); null en las ventas viejas
+    shipment = serializers.SerializerMethodField()
 
     class Meta:
         model = Order
-        fields = ("id", "buyer", "total_amount", "seller_amount", "status", "order_type", "items", "created_at")
+        fields = ("id", "buyer", "total_amount", "seller_amount", "status", "order_type", "items", "shipment", "created_at")
         read_only_fields = fields
+
+    def get_shipment(self, obj) -> dict | None:
+        return SellerShipmentSerializer(obj.seller_shipments[0]).data if obj.seller_shipments else None
 
     def get_seller_amount(self, obj) -> str:
         return str(sum((item.price for item in obj.seller_items), Decimal("0.00")))
 
 
-class CheckoutSerializer(serializers.Serializer):
+class DeliveryChoiceSerializer(serializers.Serializer):
+    artist_id = serializers.UUIDField()
+    method = serializers.ChoiceField(choices=DeliveryMethod.choices)
+
+
+class DeliveriesField(serializers.ListField):
+    """La forma de entrega por artista, como lista en la API y como `{artist_id: método}` dentro del servicio."""
+
+    child = DeliveryChoiceSerializer()
+
+    def to_internal_value(self, data):
+        elegidas = super().to_internal_value(data)
+        artistas = [str(e["artist_id"]) for e in elegidas]
+        if len(set(artistas)) != len(artistas):
+            raise serializers.ValidationError("Elige una sola forma de entrega por artista.")
+        return {str(e["artist_id"]): e["method"] for e in elegidas}
+
+
+class QuoteSerializer(serializers.Serializer):
+    address_id = serializers.UUIDField(required=False, allow_null=True)
+    deliveries = DeliveriesField(required=False)
+
+
+class OrderDeliverySerializer(QuoteSerializer):
+    deliveries = DeliveriesField()
+    expected_total = serializers.DecimalField(max_digits=12, decimal_places=2)
+
+
+class CheckoutSerializer(QuoteSerializer):
     # El carrito solo compra directo: las órdenes de subasta las crea el cierre de la subasta, con su plazo de pago
     order_type = serializers.ChoiceField(choices=[Order.Type.COMPRA_DIRECTA], default=Order.Type.COMPRA_DIRECTA)
+    # El total que vio el comprador en el resumen: si ya no es el que cobra la plataforma, 409 con el nuevo
+    expected_total = serializers.DecimalField(max_digits=12, decimal_places=2, required=False)
 
 
 class CheckoutResultSerializer(serializers.Serializer):

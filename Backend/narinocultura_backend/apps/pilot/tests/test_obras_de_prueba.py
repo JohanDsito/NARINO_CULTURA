@@ -25,6 +25,7 @@ from services.auction_service import AuctionService
 from services.notification_service import NotificationService
 from services.pilot_guide_service import PilotGuide
 from services.recommendations import recommend_artworks
+from tests.envios import con_entrega, entrega, envios
 from tests.factories import AdminUserFactory, ArtistProfileFactory, ArtworkFactory, UserFactory
 from tests.wompi import signed_wompi_event
 
@@ -76,6 +77,13 @@ class CompraTests(APITestCase):
     def setUp(self):
         self.prueba = ArtworkFactory(title="Cuy de barro", is_pilot_test=True)
         self.real = ArtworkFactory(title="Volcán Galeras")
+        envios(self.prueba.artist)
+        envios(self.real.artist)
+
+    def pagar_compra(self, obra):
+        return self.client.post(
+            CHECKOUT, {"order_type": "COMPRA_DIRECTA", **entrega([obra.artist], total=obra.price)}, format="json"
+        )
 
     def agregar(self, user, obra):
         self.client.force_authenticate(user)
@@ -87,7 +95,7 @@ class CompraTests(APITestCase):
         self.assertEqual(r.status_code, 400)
         self.assertEqual(r.data["detail"], "En la prueba piloto, compra la obra de los datos de la tarea.")
         self.assertEqual(self.agregar(user, self.prueba).status_code, 201)
-        r = self.client.post(CHECKOUT, {"order_type": "COMPRA_DIRECTA"}, format="json")
+        r = self.pagar_compra(self.prueba)
         self.assertEqual(r.status_code, 201, r.data)
         self.assertTrue(Order.objects.get(buyer=user).is_pilot_test)
 
@@ -99,7 +107,7 @@ class CompraTests(APITestCase):
     def test_una_compra_real_queda_como_real(self):
         user = UserFactory()
         self.assertEqual(self.agregar(user, self.real).status_code, 201)
-        self.assertEqual(self.client.post(CHECKOUT, {"order_type": "COMPRA_DIRECTA"}, format="json").status_code, 201)
+        self.assertEqual(self.pagar_compra(self.real).status_code, 201)
         self.assertFalse(Order.objects.get(buyer=user).is_pilot_test)
 
     def test_el_carrito_con_una_obra_real_no_se_paga_si_despues_entra_al_piloto(self):
@@ -118,6 +126,7 @@ class CompraTests(APITestCase):
         user = UserFactory()
         orden = Order.objects.create(buyer=user, total_amount=self.real.price)
         OrderItem.objects.create(order=orden, artwork=self.real, price=self.real.price)
+        con_entrega(orden)
         session = PilotGuide.create(profile="Comprador", client="Web", created_by=None)
         session.participant = user
         session.save(update_fields=["participant"])

@@ -2,7 +2,8 @@
 Siembra datos de demostración para las pruebas end-to-end y el desarrollo local.
 
 Crea usuarios @demo.test (administrador, artista, comprador y gestora cultural), una categoría, obras disponibles,
-una subasta activa y un evento publicado. Es idempotente: se puede correr varias veces.
+una subasta activa y un evento publicado. La artista queda lista para vender (datos de pago y «Envíos») y el
+comprador con una dirección en Pasto (V-0037). Es idempotente: se puede correr varias veces.
 
 Por seguridad NUNCA debe correr en producción: solo se ejecuta con config.settings.e2e o
 config.settings.development y con la bandera explícita --confirmar. No forma parte del Procfile
@@ -18,11 +19,13 @@ from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 
-from apps.artists.models import ArtistProfile
+from apps.artists.models import ArtistProfile, PayoutAccount
 from apps.artworks.models import Artwork, Category
 from apps.auctions.models import Auction
 from apps.events.models import Event
+from apps.shipping.models import Address, ShippingSettings
 from apps.users.models import User
+from services import aceptacion_legal
 
 AMBIENTES_PERMITIDOS = ("config.settings.e2e", "config.settings.development")
 # Hosts de la base de producción (Railway): *.railway.internal, *.proxy.rlwy.net, *.railway.app
@@ -77,7 +80,7 @@ class Command(BaseCommand):
 
         admin = self._usuario(ADMIN_EMAIL, "Laura", "Admin", User.Role.ADMINISTRADOR, is_staff=True)
         artista_user = self._usuario(ARTIST_EMAIL, "Ana", "Benavides", User.Role.ARTISTA)
-        self._usuario(BUYER_EMAIL, "Carlos", "Díaz", User.Role.COMPRADOR)
+        comprador = self._usuario(BUYER_EMAIL, "Carlos", "Díaz", User.Role.COMPRADOR)
         gestora = self._usuario(GESTOR_EMAIL, "Lucía", "Paz", User.Role.GESTOR_CULTURAL)
 
         perfil, _ = ArtistProfile.objects.get_or_create(
@@ -89,6 +92,19 @@ class Command(BaseCommand):
                 "city": "Pasto",
                 "bio": "Pintora de barniz de Pasto de datos de demostración.",
                 "is_public": True,
+            },
+        )
+        self._lista_para_vender(perfil)
+        # Pasto → Pasto: el envío es LOCAL ($8.000)
+        Address.objects.get_or_create(
+            user=comprador,
+            recipient_name="Carlos Díaz",
+            defaults={
+                "recipient_phone": "3001234567",
+                "municipality": "52001",
+                "address_line": "Calle 18 # 25-30",
+                "neighborhood": "Centro",
+                "is_default": True,
             },
         )
         categoria, _ = Category.objects.get_or_create(slug="pintura", defaults={"name": "Pintura"})
@@ -166,6 +182,36 @@ class Command(BaseCommand):
         ))
 
     @staticmethod
+    def _lista_para_vender(perfil):
+        """Sin datos de pago ni «Envíos» la artista no puede crear obras a la venta ni recibir compras (V-0037)."""
+        PayoutAccount.objects.get_or_create(
+            artist=perfil,
+            defaults={
+                "holder_name": "Ana Benavides",
+                "document_type": PayoutAccount.DocumentType.CC,
+                "document_number": "1085123456",
+                "method": PayoutAccount.Method.BANCO,
+                "bank_name": "Banco de demostración",
+                "account_type": PayoutAccount.AccountType.AHORROS,
+                "account_number": "0012345678",
+            },
+        )
+        ShippingSettings.objects.get_or_create(
+            artist=perfil,
+            defaults={
+                "origin_municipality": "52001",
+                "ships": True,
+                "rate_local": Decimal("8000"),
+                "rate_department": Decimal("15000"),
+                "rate_national": Decimal("25000"),
+                "pickup": True,
+                "pickup_address": "Taller de barniz, Carrera 27 # 19-40, Pasto",
+                "pickup_schedule": "Lunes a sábado, 9 a. m. a 5 p. m.",
+                "dispatch_days": 3,
+            },
+        )
+
+    @staticmethod
     def _usuario(email, nombre, apellido, rol, is_staff=False):
         """Crea el usuario si no existe; si existe lo deja verificado, activo y con la clave de demo."""
         usuario, _ = User.objects.get_or_create(
@@ -176,6 +222,9 @@ class Command(BaseCommand):
         usuario.is_staff = is_staff
         usuario.is_active = True
         usuario.is_verified = True
+        # Las cuentas de demostración llegan con los Términos y la privacidad vigentes aceptados (V-0037, G)
+        for campo, valor in aceptacion_legal.campos(privacidad=True, terminos=True).items():
+            setattr(usuario, campo, valor)
         usuario.set_password(DEMO_PASSWORD)
         usuario.save()
         return usuario

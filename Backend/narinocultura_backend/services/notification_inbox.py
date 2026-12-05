@@ -263,6 +263,15 @@ def _bids_blocked(payload):
     return [InboxItem(payload.get("user_id"), "Tus pujas están bloqueadas", body, {"url": "/auctions"})]
 
 
+def _terminos_nuevos(payload):
+    """V-0037 (G): el aviso del cambio de los Términos y de la privacidad (`manage.py avisar_terminos_nuevos`)."""
+    body = (
+        "Hay Términos y condiciones nuevos y la Política de privacidad pasa a la versión 1.7: suman la entrega de las "
+        "compras y los reclamos. Léelos y acéptalos para seguir comprando, pujando y vendiendo."
+    )
+    return [InboxItem(payload.get("user_id"), "Actualizamos los términos y la política", body, {"url": "/terminos"})]
+
+
 def _titles(titles) -> str:
     """«A», «B» y «C»."""
     quoted = [f"«{title}»" for title in titles]
@@ -299,6 +308,35 @@ def _order_reservation_expired(payload):
         return [InboxItem(order.buyer_id, "Tu reserva venció", f"No se completó el pago a tiempo. {text}", data)]
     body = "No se completó el pago a tiempo y las obras de tu pedido volvieron al catálogo."
     return [InboxItem(order.buyer_id, "Tu reserva venció", body, {"order_id": str(order.id), "url": "/orders"})]
+
+
+def _payment_amount_mismatch(payload):
+    """Wompi aprobó un monto que no es el total de la orden (V-0037): la administración lo reembolsa y el comprador
+    sabe que su pedido sigue por pagar."""
+    from apps.marketplace.models import Order
+
+    order = _get(Order.objects.all(), payload.get("order_id"))
+    if not order:
+        return []
+    referencia = str(order.id)[:8].upper()
+    cobro = format_price(payload.get("amount"))
+    total = format_price(payload.get("order_total"))
+    texto_admin = (
+        f"Wompi aprobó {cobro} (transacción {payload.get('wompi_transaction_id') or 'sin id'}) para el pedido "
+        f"{referencia}, que cuesta {total}. La orden no quedó pagada: reembolsa ese cobro."
+    )
+    admins = get_user_model().objects.filter(role="ADMINISTRADOR", is_active=True).values_list("id", flat=True)
+    data_admin = {"order_id": str(order.id), "url": "/admin/transactions"}
+    return [
+        InboxItem(
+            order.buyer_id,
+            "Tu pago no coincide con tu pedido",
+            f"Wompi te cobró {cobro}, pero tu pedido {referencia} cuesta {total}. "
+            "Te devolvemos ese cobro y el pedido sigue por pagar.",
+            {"order_id": str(order.id), "url": "/orders"},
+        ),
+        *(InboxItem(admin_id, "Un pago no coincide con su pedido", texto_admin, data_admin) for admin_id in admins),
+    ]
 
 
 def _payment_webhook(payload):
@@ -388,6 +426,22 @@ def _payout_paid(payload):
     return [InboxItem(payout.artist_id, "Te pagamos una venta", body, {"url": "/dashboard/payouts"})]
 
 
+def _envio(tipo, modulo="notification_envios"):
+    """V-0037: los avisos de la entrega y de los reclamos salen de `notification_envios` y `notification_reclamos`,
+    que comparten los textos con el correo."""
+
+    def construir(payload):
+        from importlib import import_module
+
+        avisos = import_module(f"services.{modulo}").avisos
+        return [
+            InboxItem(a.user_id, a.title, a.body, {"url": a.url, "order_id": payload.get("order_id", "")})
+            for a in avisos(tipo, payload)
+        ]
+
+    return construir
+
+
 BUILDERS = {
     "ARTWORK_APPROVED": _artwork_approved,
     "ARTWORK_REJECTED": _artwork_rejected,
@@ -404,18 +458,41 @@ BUILDERS = {
     "AUCTION_NOT_PAID": _auction_not_paid,
     "BIDS_BLOCKED": _bids_blocked,
     "PAYMENT_WEBHOOK": _payment_webhook,
+    "PAYMENT_AMOUNT_MISMATCH": _payment_amount_mismatch,
     "EVENT_REGISTRATION": _event_registration,
     "EVENT_REMINDER": _event_reminder,
     "ORDER_RESERVATION_EXPIRED": _order_reservation_expired,
     "EVENT_PUBLISHED": _event_published,
     "PROFILE_REMINDER": _profile_reminder,
     "PAYOUT_PAID": _payout_paid,
+    # V-0037: uno por línea, como los demás: la web y la app leen esta lista para conocer cada tipo
+    "SHIPMENT_SHIPPED": _envio("SHIPMENT_SHIPPED"),
+    "SHIPMENT_READY": _envio("SHIPMENT_READY"),
+    "SHIPMENT_DELIVERED": _envio("SHIPMENT_DELIVERED"),
+    "SHIPMENT_DISPATCH_REMINDER": _envio("SHIPMENT_DISPATCH_REMINDER"),
+    "SHIPMENT_LATE": _envio("SHIPMENT_LATE"),
+    "SHIPMENT_CONFIRM_REMINDER": _envio("SHIPMENT_CONFIRM_REMINDER"),
+    "SHIPMENT_PICKUP_REMINDER": _envio("SHIPMENT_PICKUP_REMINDER"),
+    "SHIPMENT_PICKUP_STALE": _envio("SHIPMENT_PICKUP_STALE"),
+    # V-0037 (F): los reclamos
+    "RECLAMO_ABIERTO": _envio("RECLAMO_ABIERTO", "notification_reclamos"),
+    "CANCELACION_ACEPTADA": _envio("CANCELACION_ACEPTADA", "notification_reclamos"),
+    "RESPUESTA_DEL_ARTISTA": _envio("RESPUESTA_DEL_ARTISTA", "notification_reclamos"),
+    "DIRECCION_DE_DEVOLUCION": _envio("DIRECCION_DE_DEVOLUCION", "notification_reclamos"),
+    "DEVOLUCION_RECIBIDA": _envio("DEVOLUCION_RECIBIDA", "notification_reclamos"),
+    "RECLAMO_RESUELTO": _envio("RECLAMO_RESUELTO", "notification_reclamos"),
+    "CUENTA_PARA_REEMBOLSO": _envio("CUENTA_PARA_REEMBOLSO", "notification_reclamos"),
+    "REEMBOLSO_HECHO": _envio("REEMBOLSO_HECHO", "notification_reclamos"),
+    "RETRACTO_SIN_DEVOLUCION": _envio("RETRACTO_SIN_DEVOLUCION", "notification_reclamos"),
+    "PAYOUT_RELEASED": _envio("PAYOUT_RELEASED"),
+    "TERMINOS_NUEVOS": _terminos_nuevos,
 }
 
 # Tipos que llegan a la bandeja sin un builder: los crea una migración, una sola vez. Las bandejas de la web y de la
 # app también los conocen (V-0035: el aviso de que el contacto ahora se publica solo con el interruptor)
 TIPOS_SIN_BUILDER = (
     "CONTACTO_PUBLICO",
+    "DATOS_PARA_VENDER",
 )
 
 

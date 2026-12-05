@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../../../core/network/api_error.dart';
 import '../../../core/network/campo_invalido.dart';
 import '../../../core/utils/storage_utils.dart';
+import '../domain/pendientes_de_la_cuenta.dart';
 import 'account_security_service.dart';
 
 /// Repositorio de seguridad de cuenta: cambio de contraseña y eliminación de cuenta.
@@ -39,7 +40,8 @@ class AccountSecurityRepository {
     try {
       await _service.deleteAccount(password: password);
     } on DioException catch (e) {
-      throw _parseDioError(e);
+      // V-0037: lo que falta cerrar viene en una lista; la pantalla la muestra completa
+      throw PendientesDeLaCuenta.de(e) ?? _parseDioError(e);
     }
   }
 

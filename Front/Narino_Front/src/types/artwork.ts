@@ -25,6 +25,13 @@ export interface Artwork {
   technique: string
   dimensions: string
   material: string
+  /** Medidas para cotizar el envío (V-0037), opcionales: DecimalField → string. Con alto y ancho, el backend arma
+   * `dimensions` («60 × 40 × 3 cm») */
+  height_cm?: string | null
+  width_cm?: string | null
+  depth_cm?: string | null
+  weight_kg?: string | null
+  is_fragile?: boolean
   status: ArtworkStatus
   main_image_url: string
   ai_tags: Record<string, unknown>

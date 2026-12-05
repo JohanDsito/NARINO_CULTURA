@@ -8,6 +8,7 @@ import { BarraProgreso } from '@/components/layout/barra-progreso'
 import { TransicionRuta } from '@/components/layout/transicion-ruta'
 import { usePrecargaAlIntentar } from '@/components/layout/precarga-al-intentar'
 import { PilotBanner } from '@/components/pilot/pilot-banner'
+import { AceptacionLegal } from '@/components/legal/aceptacion-legal'
 
 export function AppLayout() {
   usePrecargaAlIntentar()
@@ -31,6 +32,8 @@ export function AppLayout() {
       {/* Prueba piloto guiada: la franja queda pegada abajo en todas las páginas */}
       <PilotBanner />
       <ChatbotWidget />
+      {/* V-0037 (G): «Actualizamos los términos y la política», en cualquier página */}
+      <AceptacionLegal />
     </div>
   )
 }

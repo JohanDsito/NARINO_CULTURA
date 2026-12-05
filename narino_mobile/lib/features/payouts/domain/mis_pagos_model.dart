@@ -4,12 +4,15 @@ import 'payout_model.dart';
 /// «Mis pagos» (#480): lo que falta por pagarle al artista, lo ya pagado, adónde se le transfiere y cada liquidación.
 class MisPagosModel {
   const MisPagosModel({
+    this.retenido = 0,
     required this.porPagar,
     required this.pagado,
     required this.destino,
     required this.liquidaciones,
   });
 
+  /// Lo de las ventas cuya entrega todavía no se confirma (V-0037): se libera al entregarse.
+  final double retenido;
   final double porPagar;
   final double pagado;
 
@@ -25,6 +28,7 @@ class MisPagosModel {
       destino = '$banco ${cuenta['account']}, a nombre de ${cuenta['holder_name']}';
     }
     return MisPagosModel(
+      retenido: parseJsonDoubleOr(json['held_total'], 0),
       porPagar: parseJsonDoubleOr(json['pending_total'], 0),
       pagado: parseJsonDoubleOr(json['paid_total'], 0),
       destino: destino,

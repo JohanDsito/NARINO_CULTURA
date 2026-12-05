@@ -4,4 +4,3 @@ library;
 export 'auth_fields/password_field.dart';
 export 'auth_fields/password_hint.dart';
 export 'auth_fields/role_option.dart';
-export 'auth_fields/terms_check.dart';

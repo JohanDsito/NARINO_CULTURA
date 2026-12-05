@@ -13,6 +13,7 @@ from apps.marketplace.models import Order, OrderItem
 from apps.notifications.models import Notification
 from services.auction_service import AuctionService
 from services.notification_service import NotificationService
+from tests.envios import listo_para_vender
 from tests.factories import (
     AdminUserFactory,
     ArtistProfileFactory,
@@ -102,7 +103,7 @@ class InboxRecipientsTests(TestCase):
 
     def setUp(self):
         self.seller = ArtistUserFactory()
-        self.profile = ArtistProfileFactory(user=self.seller)
+        self.profile = listo_para_vender(ArtistProfileFactory(user=self.seller))
         self.admin = AdminUserFactory()
         now = timezone.now()
         self.artwork = ArtworkFactory(artist=self.profile, title="Carnaval", status="EN_SUBASTA")

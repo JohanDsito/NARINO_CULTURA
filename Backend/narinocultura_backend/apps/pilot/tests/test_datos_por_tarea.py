@@ -317,7 +317,13 @@ class DatosEnLaFranjaTests(APITestCase):
 
     def test_t5_trae_la_obra_con_su_enlace_el_pago_de_prueba_y_que_pasa_al_volver(self):
         datos = self.datos(artwork=self.obra)["T5"]
-        self.assertEqual(datos["items"], [{"label": "Obra", "value": "Cuy de barro"}])
+        self.assertEqual(
+            datos["items"],
+            [
+                {"label": "Obra", "value": "Cuy de barro"},
+                {"label": "Entrega", "value": "Recoger en persona (es de prueba: no se entrega nada)"},
+            ],
+        )
         self.assertEqual(datos["page"], {"label": "Ver la obra", "path": f"/artworks/{self.obra.id}"})
         self.assertEqual(
             datos["payment"],

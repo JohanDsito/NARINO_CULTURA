@@ -131,6 +131,11 @@ PUBLICAS = {
     ("pilot/link/<token>/", "post"), ("pilot/questionnaire/", "get"),
     # Las opciones de los filtros de los directorios (V-0034): solo valores de perfiles públicos o activos
     ("artists/filter-options/", "get"), ("musicians/filter-options/", "get"),
+    # Departamentos y municipios del DANE para los selectores de dirección (V-0037): datos abiertos, de nadie
+    ("shipping/divipola/", "get"),
+    # Las versiones vigentes de los Términos y la privacidad y la comisión de hoy (V-0037, G): lo que dice la página
+    # pública de los Términos
+    ("legal/", "get"),
 }
 
 

@@ -437,6 +437,7 @@ void main() {
   group('compras y actividad', () {
     final destinos = <String, String>{
       'Mis compras': '/marketplace/purchases',
+      'Mis direcciones': '/profile/addresses',
       'Mis favoritos': '/marketplace/favorites',
       'Siguiendo': '/profile/following',
       'Mis subastas': '/auctions/history',
@@ -455,6 +456,8 @@ void main() {
   group('configuración', () {
     final destinos = <String, String>{
       'Privacidad': '/profile/privacy',
+      // V-0037 (G)
+      'Términos y condiciones': '/terminos',
       'Cambiar contraseña': '/profile/password',
       'Eliminar cuenta': '/profile/delete-account',
     };

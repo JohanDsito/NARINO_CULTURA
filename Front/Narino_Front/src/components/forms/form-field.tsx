@@ -27,7 +27,8 @@ export function FormField({
 }) {
   return (
     <div className={cn('space-y-1', className)}>
-      <Label htmlFor={id} className="text-xs font-medium">
+      {/* En bloque: arriba del control aunque este sea angosto (el código de entrega, por ejemplo) */}
+      <Label htmlFor={id} className="block text-xs font-medium">
         {label}
       </Label>
       {children}

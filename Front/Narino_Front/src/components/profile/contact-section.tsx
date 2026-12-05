@@ -97,7 +97,7 @@ export function ContactSection({ user }: { user: User }) {
           </div>
         ))}
 
-        <label className="flex items-start gap-3 rounded-btn border border-border p-3">
+        <label className="flex items-start gap-3 rounded-input border border-border p-3">
           <input
             type="checkbox"
             role="switch"

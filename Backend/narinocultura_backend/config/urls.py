@@ -13,7 +13,7 @@ def api_root(request):
     return JsonResponse(
         {
             "message": "Bienvenido a Narino Cultura API",
-            "version": "1.14.1",
+            "version": "1.15.0",
             "docs": "/api/docs/",
             "health": "/health/",
             "endpoints": {
@@ -49,4 +49,5 @@ urlpatterns = [
     path("api/v1/", include("apps.music_discovery.urls")),
     path("api/v1/", include("apps.notifications.urls")),
     path("api/v1/", include("apps.pilot.urls")),
+    path("api/v1/", include("apps.shipping.urls")),
 ] + static(settings.MEDIA_URL, document_root=getattr(settings, "MEDIA_ROOT", None))

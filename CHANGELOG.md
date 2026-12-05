@@ -5,6 +5,228 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+## [1.15.0] — 2026-12-04
+
+La compra trae su entrega: el artista define a dónde envía y si deja recoger, el comprador elige la dirección y la
+forma de entrega, y el pago al artista se libera cuando pasa el plazo para reclamar sin reclamos. La cuenta acepta los
+Términos y condiciones 1.0 y la política de privacidad 1.7, y no se puede eliminar con algo por cerrar.
+
+### Nuevo
+- **La compra trae su entrega (V-0037, RF45), en el backend.** Antes la plataforma cobraba sin pedir dirección ni forma
+  de entrega.
+  - **«Envíos» del artista** (`GET/PUT /artists/me/shipping/`):
+    - el municipio de origen;
+    - la tarifa en COP para su municipio, el resto del departamento y el resto de Colombia. Vacía, no envía a esa zona;
+      0, envío gratis;
+    - si deja recoger en persona, con el punto y el horario;
+    - el plazo de despacho, de 1 a 10 días hábiles.
+  - **«Mis direcciones»** del comprador (`/shipping/addresses/`): quién recibe y su teléfono, el municipio, la
+    dirección, el barrio y las indicaciones. Siempre hay una predeterminada.
+  - **Departamentos y municipios del DANE** (`GET /shipping/divipola/`, pública), con su fuente y licencia en
+    [docs/DIVIPOLA.md](docs/DIVIPOLA.md) y el comando `actualizar_divipola`.
+  - **Cotización del carrito por artista** (`POST /marketplace/quote/`): qué formas de entrega ofrece cada uno para la
+    dirección elegida, cuánto cuestan y, si una no está, por qué. El servidor calcula la zona y el costo.
+  - **El checkout pide la entrega de cada artista y el total que vio el comprador.** El total ya incluye el envío y es
+    el que va a Wompi. Si cambió desde la cotización, responde 409 con el total nuevo.
+  - **Un envío por orden y artista**, con una copia de la dirección o del punto de entrega que no cambia después. Al
+    pagarse la orden corre el plazo de despacho (días hábiles, sin festivos de Colombia) y se genera el código de 6
+    caracteres para recoger en persona. El comprador lo ve en su orden, con el punto de entrega del artista, que solo
+    aparece con la orden pagada. El artista ve en «Mis ventas» a quién y a dónde enviar, sin ese código.
+  - **La subasta ganada elige su entrega antes de pagar** (`POST /marketplace/orders/{id}/quote/` y
+    `PUT /marketplace/orders/{id}/delivery/`): la puja ganadora más el envío, dentro del mismo plazo de 48 horas. Una
+    compra directa hecha antes de la 1.15.0 y todavía por pagar elige su entrega por las mismas rutas.
+  - **La entrega no cambia durante 30 minutos después de abrir el pago**, ni con un pago en curso en Wompi: la ventana
+    de pago abierta cobraría el total anterior.
+  - **Un pago que Wompi aprueba por otro monto no se pierde:** queda registrado con su monto real y el estado «Monto
+    distinto: por reembolsar», la orden sigue por pagar y la administración y el comprador reciben el aviso. Antes solo
+    quedaba en el registro del servidor.
+  - **La obra guarda alto, ancho, profundidad, peso y si es frágil.** Son opcionales y `dimensions` se arma con ellos.
+- **El envío después del pago (V-0037, RF45),** en el backend (`/shipping/shipments/{id}/…`):
+  - el artista lo **despacha** con la transportadora y el número de guía (`ship/`), con el enlace de rastreo y la foto
+    del comprobante opcionales; o lo deja **listo para recoger** (`ready/`) y entrega escribiendo el código del
+    comprador (`deliver/`, con un máximo de 10 intentos por minuto);
+  - el comprador confirma **«Recibí mi obra»** (`received/`);
+  - solo se dan los pasos válidos, solo quien puede darlos y solo con la orden pagada;
+  - **avisos** en la bandeja, con push, y por correo en cada paso, a quien corresponde;
+  - **Celery Beat:** recuerda el plazo de despacho al artista un día hábil antes y el mismo día; a los 2 días hábiles
+    de atraso avisa al comprador y a la administración; recuerda confirmar al comprador al día 5 de enviado y da la
+    entrega por hecha al día 7.
+  - Cerrada la venta (entregada y pasado el plazo del retracto, o cancelada), el artista deja de ver el teléfono y la
+    dirección de quien recibió; le quedan el nombre y el municipio (Ley 1581).
+- **El pago al artista se libera con la entrega (V-0037, RF47).** La liquidación nace **retenida**. Cuando la obra se
+  entrega, se fija su fecha de liberación (`release_at`): el día siguiente al 5.º día hábil después de la entrega,
+  con los festivos de Colombia, que es el último día para reclamar. Si para entonces no hay reclamo, queda **«Por
+  pagar»** y el artista recibe el aviso. El envío que pagó el comprador se
+  suma completo al neto del artista, sin comisión (`shipping_amount`).
+- **«Tengo un problema» (V-0037, RF46), en el backend,** como lo dicen los Términos:
+  - **el comprador reporta un problema** (`POST /shipping/shipments/{id}/claim/`) con el motivo, qué pasó y hasta 5
+    fotos. Antes del despacho solo puede pedir cancelar; en camino o listo para recoger, que no ha llegado; entregado,
+    hasta el 5.º día hábil, que no llegó, llegó dañada, no corresponde a la descripción o que quiere devolverla
+    (retracto, sin dar razones). El envío queda «En reclamo», no avanza y el pago al artista sigue retenido. El pedido
+    trae el último reclamo y los motivos que se pueden elegir hoy (`claim`, `claim_reasons`);
+  - **pedir cancelar** no lleva fotos («Para cancelar no hacen falta fotos.»). Lo acepta el artista en «Mis ventas»
+    (`accept-cancel/`), o se acepta solo si ya pasó su plazo de despacho; la obra vuelve a estar disponible. Si la
+    administración la rechaza, el artista tiene para despachar los días hábiles que le faltaban al pedirla, desde ese
+    día: no queda atrasado por el tiempo que estuvo congelado;
+  - **el artista cuenta su versión** (`artist-response/`) en un reclamo abierto que no sea una cancelación: texto,
+    hasta 3 fotos o los dos (la guía de entrega, cómo la empacó). La ven él y la administración, que recibe el aviso
+    en la bandeja; el comprador no. Cambiarla reemplaza el texto; las fotos anteriores se quedan si no manda nuevas;
+  - **el retracto** le da al comprador la dirección de devolución de «Envíos» del artista (`return_address`; sin ella,
+    la del punto de entrega; sin ninguna, el artista la escribe en el reclamo). Cuando el artista marca «Recibí la
+    devolución», la obra vuelve a estar disponible y falta el reembolso. A los 20 días sin devolución la
+    administración recibe el aviso, con la fecha límite de los 30 días para reembolsar;
+  - **el panel «Reclamos»** (`/admin/claims/`) decide a favor del comprador o del artista, siempre con la razón, que
+    les llega a los dos. A favor del artista, el envío vuelve a como estaba y el plazo del pago sigue con los días
+    hábiles que le faltaban. A favor del comprador, la liquidación del artista se anula y se reembolsa por Wompi, con
+    su referencia, o por transferencia: se le pide al comprador la cuenta, la escribe en su pedido y, hecha la
+    transferencia, quedan solo los últimos 4 dígitos;
+  - **la orden pasa a «Reembolsada»** cuando todos sus envíos se cancelaron y ya no queda ningún reembolso por hacer;
+  - cada paso avisa por correo y en la bandeja a quien corresponde.
+- **«Tengo un problema» en la web (V-0037, RF46).**
+  - **El comprador,** en su pedido: «Tengo un problema» con los motivos que aplican ese día, qué pasó y hasta 5 fotos
+    (antes del despacho, solo pedir cancelar). Ve su reclamo, en qué va, la razón de la decisión y, si se la piden, el
+    formulario de la cuenta para el reembolso, con las mismas reglas de los datos de pago.
+  - **El artista,** en «Mis ventas»: lo que reportó el comprador, «Aceptar la cancelación», la dirección de devolución
+    si no la tenía, «Recibí la devolución» y su versión para la administración, con hasta 3 fotos. En «Envíos», la
+    dirección de devolución (opcional).
+  - **El panel «Reclamos»** (`/admin/claims`): por estado, con lo que dice cada parte, el envío, los días que quedan en
+    un retracto, la decisión con su razón, pedir la cuenta y registrar el reembolso.
+  - Cada envío se manda una sola vez aunque se toque dos veces el botón.
+- **«Tengo un problema» en la app (V-0037, RF46),** con los mismos textos y reglas de la web:
+  - **el comprador,** en su pedido: «Tengo un problema» con los motivos que aplican ese día, qué pasó y hasta 5 fotos
+    (pedir cancelar no lleva ni texto ni fotos); su reclamo, en qué va y la cuenta para el reembolso si se la piden.
+    Con un reclamo, el pedido no muestra la insignia del envío y sigue diciendo cuándo se entregó;
+  - **el artista,** en «Mis ventas»: «Aceptar la cancelación», la dirección de devolución, «Recibí la devolución» y
+    su versión con hasta 3 fotos (las nuevas reemplazan a las anteriores). En «Envíos», la dirección de devolución;
+  - una venta en reclamo sigue en «Pedidos por entregar». El panel «Reclamos» está solo en la web.
+
+- **Para vender hay que tener datos de pago y envíos (V-0037).** Sin ellos no se crea una obra
+  (`POST /artworks/`) ni se abre una subasta: la respuesta (400) dice qué falta en `missing` (`payout_account`,
+  `shipping`) para que la web y la app lleven a completarlo. Por la misma razón, el administrador no puede publicar
+  la obra (409, con lo que le falta al artista). Los artistas que ya tenían obras a la venta sin esos datos reciben
+  un aviso en la bandeja, y el administrador los ve en `GET /admin/sellers/missing-data/`. Las obras de prueba del
+  piloto no generan liquidaciones ni se envían: no piden datos de pago ni envíos (al publicarlas, al abrir su
+  subasta, en la lista del administrador ni en el aviso).
+  Una obra creada dentro de una sesión activa del piloto (la T3) no pide nada y nace como obra de prueba: no llega
+  al catálogo real ni a las cifras.
+- **La compra de prueba del piloto se recoge en un punto de prueba (V-0037, I).** Si todas las obras de un artista
+  en la compra son de prueba, la entrega ofrece solo «Recoger en persona», gratis y lista al día hábil siguiente, en
+  «Punto de prueba del piloto (no es una dirección real)»; «Envío por transportadora» dice «Las obras de prueba del
+  piloto se recogen en persona.». Así la T5 no pide una dirección real y marcar la obra como de prueba basta para
+  comprarla, aunque el artista no tenga «Envíos». Una compra de prueba no recuerda el despacho, no avisa atrasos ni
+  pedidos sin recoger y no se da por entregada sola. La franja de la T5 suma «Entrega: Recoger en persona (es de
+  prueba: no se entrega nada)», y la T5 se sigue cumpliendo al quedar pagada la orden. Si todo el carrito es de
+  prueba, la web y la app no muestran «¿A dónde te la enviamos?»: la cotización trae `pilot_test` por artista. Un
+  e2e nuevo (`piloto-compra.spec.ts`, con `manage.py e2e_compra_de_prueba`) hace la compra de la T5 con una cuenta sin
+  direcciones y mide el paso de entrega: se puede pagar sin tocar nada.
+  Como un envío de prueba queda «Por despachar» para siempre, no cuenta como pendiente al eliminar la cuenta (ni para
+  el comprador ni para el artista), no admite reclamos («Las compras de prueba del piloto no tienen reclamos.») y el
+  pedido (`is_pilot_test`) solo dice «Obra de prueba del piloto: no se entrega nada.», sin plazo, código, «Recibí mi
+  obra» ni «Tengo un problema»; el checkout dice lo mismo en vez del plazo. «Mis ventas» ya no mostraba las órdenes de
+  prueba (V-0036).
+- **El correo «Completa tus datos para vender»** (`manage.py avisar_datos_para_vender`): el mismo aviso de la bandeja,
+  por correo, a cada artista con obras a la venta al que le falta algo. Llega una sola vez aunque el comando se corra
+  de nuevo; si el correo falló, la siguiente corrida lo reintenta. **Después de desplegar la 1.15.0:** correrlo primero con `--dry-run`, que dice a cuántos les llegaría sin
+  enviar nada, y después sin él.
+- **Un pedido para recoger que nadie recoge** no se da por entregado (sin el código no hay prueba) y el pago del
+  artista sigue retenido. A los 5 días hábiles de quedar listo, Celery Beat le recuerda al comprador dónde recogerlo;
+  a los 10, avisa a la administración, y al comprador que ya la avisó, para resolverlo.
+- **La entrega en la web (V-0037).**
+  - **Checkout:** la dirección de envío (de «Mis direcciones»), cómo recibir las obras de cada artista (envío por
+    transportadora o recoger en persona, con su costo o por qué no está) y el resumen Obras / Envío / Total. Si solo
+    hay una forma, queda elegida. Si el total cambió, lo dice y vuelve a cotizar.
+  - **«Mis direcciones»** en «Mi perfil» del comprador, del artista y de la gestora: agregar, editar, borrar y hacer
+    principal, con el departamento y el municipio del DANE.
+  - **«Envíos»** en el perfil del artista (también en el menú de su foto): origen, tarifas por zona, recoger en
+    persona y plazo de despacho.
+  - **Medidas de la obra** al crearla y editarla: alto, ancho, profundidad, peso y si es frágil.
+  - **«Pedidos por entregar»** en «Mis ventas»: a quién y a dónde, el plazo, «Marcar como enviada» con la guía,
+    «Marcar como «Lista para recoger»» y «Confirmar entrega» con el código del comprador.
+  - **La orden del comprador** muestra su entrega: el estado, la dirección o el punto de entrega, el plazo, el código
+    para recoger, la guía y «Recibí mi obra». Una subasta ganada, o una compra de antes de la 1.15.0, elige allí su
+    entrega antes de pagar.
+  - **«Completa tus datos para vender»** al crear una obra o abrir una subasta sin datos de pago o envíos, con el
+    enlace a lo que falta; el administrador ve en «Obras» a los artistas con obras a la venta a los que les faltan.
+  - **«Pagos a artistas» y «Mis pagos»** muestran las retenidas, lo que se suma del envío y por qué se retiene.
+- **La entrega al comprar, en la app (V-0037).**
+  - **«Entrega»**, entre el carrito y el pago: la dirección (de «Mis direcciones», o una nueva sin salir de ahí), cómo
+    recibir lo de cada artista, con su costo o por qué no está, y el resumen Obras / Envío / Total. Si solo hay una
+    forma, queda elegida. Si el total cambió, lo dice y vuelve a cotizar.
+  - **«Mis direcciones»** en «Compras y actividad» del perfil: agregar, editar, borrar y hacer principal, con el
+    departamento y el municipio del DANE.
+  - **La orden** muestra la entrega de cada artista: el estado, la dirección o el punto de entrega, el plazo, el código
+    para recoger, la guía con su seguimiento y «Recibí mi obra». Una subasta ganada, o una compra de antes de la
+    1.15.0, elige su entrega en el pago, que no se habilita sin ella. Si ya la tiene, al cambiarla aparece marcada.
+- **Lo del artista, en la app (V-0037).**
+  - **«Envíos»** en el perfil: desde dónde despacha, quién lleva la obra, cuánto cobra en su municipio, en su
+    departamento y en el resto del país (o que ahí no envía), si se puede recoger, dónde y cuándo, y en cuántos días
+    despacha.
+  - **«Pedidos por entregar»** en «Mis ventas», el más antiguo primero: a quién y a dónde, el plazo, «Marcar como
+    enviada» (transportadora, guía, seguimiento y una foto opcional), «Lista para recoger» y el código de entrega.
+  - **Medidas para el envío** al publicar o editar una obra: alto, ancho, fondo, peso y si es frágil.
+  - **«Completa tus datos para vender»** al publicar una obra o abrir una subasta sin datos de pago o envíos, con el
+    enlace a lo que falta. Dos toques seguidos publican la obra o abren la subasta una sola vez.
+  - **«Mis pagos»** muestra lo retenido, lo que se suma del envío y por qué se retiene. Los avisos de
+    la entrega llevan a la venta, a la orden o a «Mis pagos».
+- **El glosario de la app** trae la tabla «Envío» y los estados «Retenida» y «Por pagar» de la liquidación, para
+  que coincida con `docs/GLOSARIO.md`.
+- **Pruebas e2e:** la compra elige su entrega; la liquidación pasa por retenida, «Lista para recoger», el código de
+  entrega y «Por pagar» (`manage.py e2e_vence_la_retencion`); el pago de subastas elige su entrega antes de pagar.
+  `seed_demo` deja a la artista lista para vender y al comprador con una dirección en Pasto.
+- **Términos y condiciones 1.0 y Política de privacidad 1.7 (V-0037),** en la web (`/terminos`) y en la app, con el
+  mismo texto; se leen con o sin sesión. La comisión que dicen es la que usa el cobro a los artistas
+  (`GET /legal/`, pública). Con una comisión de 0 dicen «Hoy no cobramos comisión: el artista recibe el precio
+  completo de la obra y lo que cobra de envío…», en vez de un 0 % que se descuenta.
+  - **El registro pide dos casillas aparte:** la autorización de datos y los Términos. La cuenta guarda la versión de
+    cada uno y la fecha; la orden, la versión de los Términos con la que se pagó.
+  - **Con una versión anterior, la cuenta navega pero no compra, puja, publica obras, abre subastas ni da un paso del
+    envío como artista:** la API responde 400 (`code: legal_pending`) y la web y la app abren «Actualizamos los
+    términos y la política» (`POST /users/me/legal/`). Nunca se frena «Recibí mi obra», ver o cambiar la cuenta,
+    cerrar sesión, eliminarla ni aceptar. «Ahora no» deja seguir navegando hasta la próxima acción que lo necesite.
+  - **La privacidad 1.7** suma los datos de entrega, los envíos, los reclamos y las devoluciones, las transportadoras,
+    y que a quien presenta una queja solo se le da la identificación del artista que exige la ley.
+  - **La web y la app no repiten el texto para las apps anteriores:** con `legal_pending`, la pantalla que hizo la
+    acción dice «Acepta los términos y la política para continuar.»
+  - **Suspender una cuenta pide la razón** (`suspension_reason`) en el panel de la web, y la persona la recibe por
+    correo con a dónde escribir, como prometen los Términos. Ya no puede entrar, así que no va a la bandeja.
+  - **`manage.py avisar_terminos_nuevos`,** para correrlo una vez en el despliegue de la 1.15.0: avisa del cambio por
+    correo y en la bandeja a cada cuenta activa que no tiene aceptadas las versiones vigentes (Decreto 1377 de 2013,
+    art. 5). Quien ya lo recibió no lo vuelve a recibir; un correo fallido se reintenta sin repetir el aviso de la
+    bandeja. `--dry-run` dice a cuántos les llegaría.
+
+### Cambia
+- **«Pagos a artistas» no deja pagar una liquidación retenida.** «Mis pagos» dice por qué está retenida y cuándo se
+  libera (`hold_reason`), y los totales traen lo retenido (`held_total`). El estado `PENDIENTE` se llama ahora «Por
+  pagar»; las liquidaciones de antes siguen como estaban.
+- **No se paga una orden sin su entrega:** «Elige cómo recibir tu obra antes de pagar.»
+- **«Mis direcciones» guarda hasta 10.**
+- **Las fotos de un reclamo y el comprobante de la guía se borran del almacenamiento** cuando su fila desaparece (las
+  fotos de la versión del artista que se reemplazan, un reclamo o un envío que se borra).
+- **Una app 1.14.x no puede hacer el checkout:** recibe «Elige cómo recibir tus obras antes de pagar. Si usas la app,
+  actualízala.»
+- **Una app anterior a la 1.15.0 que intenta comprar o vender sin las versiones vigentes aceptadas** recibe «Actualizamos
+  los Términos y condiciones y la Política de privacidad. Acéptalos para continuar: si no ves cómo, entra en la web o
+  actualiza la app.»
+- **Los pull requests a `feature/logistica` corren la CI** (backend, web, e2e y app), como los de `develop`.
+- **La cuenta no se elimina con algo por cerrar (V-0037).** Antes de borrar nada, la eliminación responde 409
+  (`code: pending_items`) con la lista de lo que falta, en frases para la persona, y la web y la app la muestran
+  completa:
+  - ventas por entregar;
+  - compras sin entregar;
+  - pagos en curso en Wompi, de una compra suya o de una obra suya;
+  - reclamos abiertos;
+  - reembolsos por recibir;
+  - subastas propias activas o que esperan el pago;
+  - subastas de otros que va ganando;
+  - subastas ganadas u ofertas por pagar.
+
+  La app ya no revisa por su cuenta las subastas activas: lo dice el backend, igual que en la web.
+
+### Correcciones
+- **Si al ganador de una subasta le rechazan el pago, la orden con la que reintenta conserva la entrega que eligió** y
+  cobra la puja más ese envío (#511). Antes copiaba el total con el envío como precio de la obra y quedaba sin
+  entrega.
+
 ## [1.14.1] — 2026-12-04
 
 La prueba piloto ya no depende de que alguien le dicte datos al participante: cada tarea trae los suyos en la franja,

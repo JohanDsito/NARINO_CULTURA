@@ -11,10 +11,15 @@ import {
   PROFILE_TYPES,
   RECOMMENDATION_REASONS,
   ROLE_LABELS,
+  SHIPMENT_STATUS,
+  ZONE_LABELS,
   profileType,
   recommendationReason,
+  shipmentStatus,
 } from '@/constants/labels'
 import { TEXTOS_CUENTA } from '@/constants/textos-cuenta'
+import { TEXTOS_ENTREGA } from '@/constants/textos-entrega'
+import { TEXTOS_RECLAMO } from '@/constants/textos-reclamo'
 import { TEXTOS_PERFIL } from '@/constants/textos-perfil'
 import { TEXTOS_SUBASTA } from '@/constants/textos-subasta'
 import { normalizeUserRole } from '@/types'
@@ -30,8 +35,8 @@ const filas = doc
 const porObjeto = (objeto: string) => filas.filter(([o]) => o === objeto)
 
 describe('glosario de estados (docs/GLOSARIO.md)', () => {
-  it('el documento trae los 30 valores', () => {
-    expect(filas).toHaveLength(30)
+  it('el documento trae los 37 valores', () => {
+    expect(filas).toHaveLength(37)
   })
 
   it('las obras usan la etiqueta y el plural del glosario', () => {
@@ -64,6 +69,36 @@ describe('glosario de estados (docs/GLOSARIO.md)', () => {
     for (const [, valor, etiqueta, plural] of filasLiquidacion) {
       expect(PAYOUT_STATUS[valor]).toMatchObject({ label: etiqueta, plural })
     }
+  })
+
+  it('los envíos usan la etiqueta y el plural del glosario, y uno desconocido se muestra tal cual (V-0037)', () => {
+    const filasEnvio = porObjeto('Envío')
+    expect(Object.keys(SHIPMENT_STATUS).sort()).toEqual(filasEnvio.map(([, valor]) => valor).sort())
+    for (const [, valor, etiqueta, plural] of filasEnvio) {
+      expect(shipmentStatus(valor)).toMatchObject({ label: etiqueta, plural })
+    }
+    expect(shipmentStatus('INVENTADO')).toMatchObject({ label: 'INVENTADO', plural: 'INVENTADO' })
+  })
+
+  it('los textos de la entrega son los de su sección (V-0037)', () => {
+    const inicio = doc.indexOf('## Textos de la entrega')
+    const seccion = doc.slice(inicio, doc.indexOf('\n## ', inicio))
+    const textos = Object.fromEntries([...seccion.matchAll(/^- `(\w+)`: «(.+)»$/gm)].map(([, clave, texto]) => [clave, texto]))
+    expect(textos).toEqual(TEXTOS_ENTREGA)
+  })
+
+  it('las zonas de envío son las de su sección (V-0037)', () => {
+    const inicio = doc.indexOf('## Zonas de envío')
+    const seccion = doc.slice(inicio, doc.indexOf('\n## ', inicio))
+    const zonas = Object.fromEntries([...seccion.matchAll(/^- `(\w+)`: «(.+)»$/gm)].map(([, clave, texto]) => [clave, texto]))
+    expect(zonas).toEqual(ZONE_LABELS)
+  })
+
+  it('los textos de los reclamos son los de su sección (V-0037, F)', () => {
+    const inicio = doc.indexOf('## Textos de los reclamos')
+    const seccion = doc.slice(inicio, doc.indexOf('\n## ', inicio))
+    const textos = Object.fromEntries([...seccion.matchAll(/^- `(\w+)`: «(.+)»$/gm)].map(([, clave, texto]) => [clave, texto]))
+    expect(textos).toEqual(TEXTOS_RECLAMO)
   })
 
   it('los tipos de perfil usan la etiqueta del glosario y uno desconocido es «Creador individual»', () => {

@@ -1,4 +1,6 @@
 // Matches backend apps.marketplace.models.Order/OrderItem exactly.
+import type { Shipment } from './shipping'
+
 export type OrderStatus = 'PENDIENTE' | 'PAGADO' | 'CANCELADO' | 'REEMBOLSADO'
 export type OrderType = 'COMPRA_DIRECTA' | 'SUBASTA'
 
@@ -33,15 +35,22 @@ export interface Order {
   payment?: OrderPayment | null
   /** La obra de una subasta ofrecida al segundo postor (#508): lleva «No me interesa» */
   is_second_offer?: boolean
+  /** Una compra de prueba del piloto (V-0037, I): no se entrega nada */
+  is_pilot_test?: boolean
+  /** La entrega de cada artista (V-0037). Vacía en las órdenes de antes de la 1.15.0 */
+  shipments: Shipment[]
   created_at: string
 }
 
 /** Venta vista por el artista: solo sus obras de la orden y su parte (`seller_amount`). */
 export interface Sale extends Order {
   seller_amount: string
+  /** A quién y a dónde enviar lo de este artista; null en las ventas de antes de la 1.15.0 */
+  shipment: Shipment | null
 }
 
-export type TransactionStatus = 'PENDIENTE' | 'APROBADO' | 'RECHAZADO' | 'REEMBOLSADO'
+/** MONTO_DISTINTO: Wompi aprobó un monto que no es el total de la orden; se reembolsa (V-0037) */
+export type TransactionStatus = 'PENDIENTE' | 'APROBADO' | 'RECHAZADO' | 'REEMBOLSADO' | 'MONTO_DISTINTO'
 
 export interface Transaction {
   id: string

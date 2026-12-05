@@ -2,8 +2,8 @@ import axios from 'axios'
 
 import axiosInstance from './axiosInstance'
 
-/** Estado de una liquidación (`Payout.Status` del backend). */
-export type PayoutStatus = 'PENDIENTE' | 'PAGADA' | 'ANULADA'
+/** Estado de una liquidación (`Payout.Status` del backend). V-0037: nace RETENIDA; PENDIENTE es «Por pagar». */
+export type PayoutStatus = 'RETENIDA' | 'PENDIENTE' | 'PAGADA' | 'ANULADA'
 
 /** Una liquidación: lo que la plataforma le debe a un artista por una orden pagada (#480). */
 export interface Payout {
@@ -15,8 +15,15 @@ export interface Payout {
   gross_amount: string
   commission_percent: string
   commission_amount: string
+  /** El envío que pagó el comprador: va completo al artista, ya sumado en `net_amount` (V-0037) */
+  shipping_amount: string
   net_amount: string
   status: PayoutStatus
+  status_display: string
+  /** Cuándo se libera una retenida: vacía mientras la obra no se entrega */
+  release_at: string | null
+  /** Por qué sigue retenida, en palabras del artista; vacío si no lo está */
+  hold_reason: string
   paid_at: string | null
   transfer_reference: string
   created_at: string
@@ -43,6 +50,7 @@ export interface MaskedPayoutAccount {
 }
 
 interface Totales {
+  held_total: string
   pending_total: string
   paid_total: string
 }

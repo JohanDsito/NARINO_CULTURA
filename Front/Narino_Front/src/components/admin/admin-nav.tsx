@@ -8,6 +8,7 @@ import {
   Gavel,
   Image,
   LayoutDashboard,
+  MessageSquareWarning,
   Receipt,
   Users,
   type LucideIcon,
@@ -50,6 +51,7 @@ const GRUPOS: { titulo: string; secciones: Seccion[] }[] = [
     secciones: [
       { to: '/admin/transactions', etiqueta: 'Transacciones', icono: Receipt },
       { to: '/admin/payouts', etiqueta: 'Pagos a artistas', icono: Banknote },
+      { to: '/admin/claims', etiqueta: 'Reclamos', icono: MessageSquareWarning },
     ],
   },
   {

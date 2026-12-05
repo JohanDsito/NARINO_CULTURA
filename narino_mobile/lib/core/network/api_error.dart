@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 
+import '../../features/legal/domain/textos_legales.dart';
+
 /// Traduce los errores de red y HTTP a mensajes para el usuario.
 ///
 /// Reglas comunes a toda la app:
@@ -64,6 +66,8 @@ abstract final class ApiError {
         break;
     }
 
+    // V-0037 (G): la app ya abrió «Actualizamos los términos y la política»; el texto es el propio
+    if (_porAceptar(e.response?.data)) return kAceptaParaContinuar;
     final code = e.response?.statusCode;
     if (code != null && byStatus.containsKey(code)) return byStatus[code]!;
     if (code != null && code >= 500) return errorServidor;
@@ -80,6 +84,8 @@ abstract final class ApiError {
     }
     return extractMessage(e.response?.data) ?? fallback;
   }
+
+  static bool _porAceptar(Object? data) => data is Map && data['code'] == kCodigoPorAceptar;
 
   static String? _clean(Object? value) {
     final text = value?.toString().trim();
@@ -112,6 +118,7 @@ abstract final class ApiError {
   /// Primer mensaje legible de una respuesta de error de DRF, o `null`.
   static String? extractMessage(Object? data) {
     if (data is! Map) return null;
+    if (_porAceptar(data)) return kAceptaParaContinuar;
 
     return _first(data['detail']) ??
         _first(data['non_field_errors']) ??

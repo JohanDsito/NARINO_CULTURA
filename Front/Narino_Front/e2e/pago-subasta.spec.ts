@@ -50,7 +50,13 @@ test.describe('Pago de subastas (#508)', () => {
     const pedido = page.locator('div.p-5').filter({ hasText: escenario.obra })
     await expect(pedido.getByText('Oferta por tu puja')).toBeVisible()
     await expect(pedido.getByRole('button', { name: 'No me interesa' })).toBeVisible()
-    await pedido.getByRole('button', { name: 'Pagar ahora' }).click()
+
+    // V-0037: antes de pagar elige cómo recibirla. La artista solo deja recogerla: queda elegida sola y no suma envío
+    await pedido.getByRole('link', { name: 'Elige cómo recibir tu obra' }).click()
+    await expect(page.getByRole('radio', { name: /Recoger en persona/ })).toBeChecked()
+    await page.getByRole('button', { name: 'Guardar la entrega' }).click()
+    await expect(page.getByText('Guardamos la entrega. Ya puedes pagar.')).toBeVisible()
+    await page.getByRole('button', { name: 'Pagar ahora' }).click()
     await expect(page.getByText('Wompi simulado')).toBeVisible()
     const pago = ultimoPago()
     expect(pago.amount_in_cents).toBe(15000000)
@@ -76,14 +82,15 @@ test.describe('Pago de subastas (#508)', () => {
 
     await iniciarSesion(page, { email: escenario.ganador, password: DEMO_PASSWORD })
     await page.goto('/orders')
-    const porPagar = page
-      .locator('div.p-5')
-      .filter({ hasText: escenario.obra })
-      .filter({ has: page.getByRole('button', { name: 'Pagar ahora' }) })
-    await expect(porPagar).toHaveCount(1)
-    await expect(porPagar.getByText(/^Paga antes del /)).toBeVisible()
-    const plazo = await porPagar.getByText(/^Paga antes del /).textContent()
-    await porPagar.getByRole('button', { name: 'Pagar ahora' }).click()
+    const pedido = page.locator('div.p-5').filter({ hasText: escenario.obra })
+    await expect(pedido.getByText(/^Paga antes del /)).toBeVisible()
+    const plazo = await pedido.getByText(/^Paga antes del /).textContent()
+
+    // V-0037: elige la entrega antes de pagar
+    await pedido.getByRole('link', { name: 'Elige cómo recibir tu obra' }).click()
+    await page.getByRole('button', { name: 'Guardar la entrega' }).click()
+    await expect(page.getByText('Guardamos la entrega. Ya puedes pagar.')).toBeVisible()
+    await page.getByRole('button', { name: 'Pagar ahora' }).click()
     await expect(page.getByText('Wompi simulado')).toBeVisible()
     const primero = ultimoPago()
     expect(primero.amount_in_cents).toBe(20000000)
@@ -100,8 +107,12 @@ test.describe('Pago de subastas (#508)', () => {
     await page.goto('/notifications')
     await expect(page.getByText('Tu pago fue rechazado. Puedes intentarlo de nuevo antes del').first()).toBeVisible()
 
-    // …y en sus pedidos hay una orden nueva, por el mismo monto y con el mismo plazo
+    // …y en sus pedidos hay una orden nueva, por el mismo monto, con el mismo plazo y la entrega que ya eligió
     await page.goto('/orders')
+    const porPagar = page
+      .locator('div.p-5')
+      .filter({ hasText: escenario.obra })
+      .filter({ has: page.getByRole('button', { name: 'Pagar ahora' }) })
     await expect(porPagar).toHaveCount(1)
     await expect(porPagar.getByText(/^Paga antes del /)).toHaveText(plazo ?? '')
     await porPagar.getByRole('button', { name: 'Pagar ahora' }).click()

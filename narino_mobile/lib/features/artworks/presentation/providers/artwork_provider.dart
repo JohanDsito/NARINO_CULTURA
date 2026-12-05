@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/network/faltan_datos_para_vender.dart';
 import '../../../../core/utils/categorias_recientes.dart';
 import '../../data/artwork_repository.dart';
 import '../../domain/artwork_model.dart';
@@ -222,6 +223,9 @@ class ArtworkNotifier extends StateNotifier<ArtworkState>
         totalResultados: state.totalResultados + 1,
       );
       return artwork;
+    } on FaltanDatosParaVender {
+      // No es un error del formulario: la pantalla muestra qué falta y a dónde ir a completarlo
+      rethrow;
     } catch (e) {
       state = state.copyWith(errorMessage: e.toString());
       return null;

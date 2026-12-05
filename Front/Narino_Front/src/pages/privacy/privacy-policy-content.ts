@@ -1,8 +1,11 @@
 /**
- * Texto de la política de privacidad (v1.6). Debe coincidir con el de la app móvil, con PRIVACY_POLICY_VERSION del
- * backend (la versión que se guarda al registrarse) y con PUBLICACION_PLAY/politica_privacidad.html.
+ * Texto de la política de privacidad (v1.7). Debe coincidir con el de la app móvil y con PRIVACY_POLICY_VERSION del
+ * backend (la versión que se guarda al aceptarla).
  *
  * Historial:
+ * - 1.7 (4 dic 2026): la logística de compra (V-0037): datos de entrega, envíos, reclamos y devoluciones, las
+ *   transportadoras y la identificación del artista para una queja; la aceptación aparte de los Términos y
+ *   condiciones, y lo que hay que cerrar antes de eliminar la cuenta.
  * - 1.6 (3 dic 2026): solo el gestor cultural y el artista agregan contacto y redes; los demás roles no (#518).
  *   Las medidas de seguridad y los terceros, sin detalles técnicos de la configuración (#520).
  * - 1.5 (3 dic 2026): contacto y redes de la cuenta de cualquier rol, y cuándo se muestran en público (#512).
@@ -12,8 +15,8 @@
  *   ventas se pueden eliminar, constancia de aceptación al registrarse, YouTube, OpenStreetMap y Google Fonts.
  * - 1.2 (28 nov 2026): primera versión publicada con los terceros, la eliminación de cuenta y el contacto.
  */
-export const PRIVACY_VERSION = '1.6'
-export const PRIVACY_DATE = '3 de diciembre de 2026'
+export const PRIVACY_VERSION = '1.7'
+export const PRIVACY_DATE = '4 de diciembre de 2026'
 // El mismo de la app (`kCorreoPrivacidad`)
 export const PRIVACY_EMAIL = 'narinocultura@gmail.com'
 
@@ -78,7 +81,11 @@ export const PRIVACY_SECTIONS: PolicySectionContent[] = [
     blocks: [
       {
         paragraph:
-          'El consentimiento expreso se recoge mediante una casilla obligatoria en el formulario de registro, y el servidor no crea la cuenta si no recibe esa aceptación. Al registrarte se guardan la versión de la política que aceptaste y la fecha y hora de la aceptación, mientras tu cuenta exista. Las cuentas creadas antes de que se guardara este registro, o por un administrador, no lo tienen.',
+          'El consentimiento expreso se recoge mediante una casilla obligatoria en el formulario de registro, aparte de la de los Términos y condiciones, y el servidor no crea la cuenta si no recibe esa aceptación. Se guardan la versión de cada documento que aceptaste y la fecha y hora de la aceptación, mientras tu cuenta exista. Al pagar, la orden guarda la versión de los Términos que aceptaste.',
+      },
+      {
+        paragraph:
+          'Si publicamos una versión nueva, al entrar te pedimos aceptarla, con los dos documentos y las dos casillas. Puedes seguir navegando sin aceptarla, pero no comprar, pujar, publicar obras ni entregar tus ventas hasta hacerlo.',
       },
     ],
   },
@@ -115,6 +122,17 @@ export const PRIVACY_SECTIONS: PolicySectionContent[] = [
         ],
       },
       {
+        subtitle: 'Datos de Entrega',
+        bullets: [
+          'Compradores: «Mis direcciones» guarda, para cada dirección, el nombre de quien recibe, el teléfono, el departamento y el municipio, la dirección, el barrio y las indicaciones. Al pagar, la orden guarda una copia de la dirección elegida.',
+          'Artistas: «Envíos» guarda el municipio desde donde despachas, el punto donde se recoge y su horario, y tus tarifas. El punto de entrega lo ve solo quien ya pagó una obra tuya para recogerla.',
+          'Envío de una orden: se guardan la transportadora, la guía, el enlace de seguimiento, la foto de la guía (si la subes) y las fechas de cada paso.',
+          'Quién ve tu dirección de entrega: tú; el artista de esa venta, solo mientras prepara y entrega tu pedido (después ve únicamente el nombre de quien recibe y el municipio); la administración, para soporte y reclamos; y la transportadora que el artista elija, que la recibe del artista para llevar la obra.',
+          'Reclamos: si usas «Tengo un problema», se guardan el motivo, lo que cuentas y las fotos que adjuntas. Los ven tú, el artista de esa venta y la administración, y se conservan con la orden.',
+          'Devoluciones: en un retracto, el comprador recibe la dirección que el artista indique para devolver la obra.',
+        ],
+      },
+      {
         subtitle: 'Datos de Navegación',
         bullets: [
           'Visualizaciones de obras: se cuenta el total de vistas de cada obra para ordenar el catálogo y mostrar estadísticas al artista. Para no contar dos veces la misma visita, se recuerda durante una hora que ya viste esa obra; no queda guardado en la base de datos.',
@@ -136,6 +154,8 @@ export const PRIVACY_SECTIONS: PolicySectionContent[] = [
           'Tus datos de pago se conservan mientras tengas la cuenta y se borran al eliminarla. Las liquidaciones de tus ventas se conservan hasta 10 años junto con las órdenes, como soporte contable, solo con tu nombre artístico si eliminas tu cuenta.',
           'El registro de seguridad (acción realizada, fecha, IP y, si habías iniciado sesión, tu cuenta) se conserva 1 año; si eliminas tu cuenta, queda sin asociarse a ella.',
           'El registro técnico de envíos de notificaciones se conserva 1 año.',
+          'La copia de la dirección, el envío y los reclamos se conservan con la orden, hasta 10 años, como soporte de la venta.',
+          '«Mis direcciones» y tus «Envíos» se borran al eliminar tu cuenta.',
           'La Plataforma conserva temporalmente el historial del asistente hasta una hora para dar continuidad a las respuestas. Los proveedores externos pueden aplicar sus propios plazos de retención al contenido recibido, según el servicio, el plan y sus condiciones.',
         ],
       },
@@ -204,6 +224,8 @@ export const PRIVACY_SECTIONS: PolicySectionContent[] = [
         bullets: [
           'Pasarela de pagos (Wompi): para procesar transacciones.',
           'Entidad financiera de la transferencia (banco o Nequi): para pagarte lo que te corresponde de tus ventas, recibe el titular, el documento y la cuenta o el celular de destino.',
+          'Transportadoras (Servientrega, Interrapidísimo, Coordinadora, Envía, 4-72 u otra): el artista les da el nombre, el teléfono y la dirección de quien recibe para llevar la obra. La Plataforma no se los envía directamente.',
+          'Comprador que presenta una queja: si la necesita para reclamar por una compra (art. 53 de la Ley 1480 de 2011), recibe del artista de esa venta solo la identificación que exige la ley para esa queja: el nombre o la razón social, el documento y un dato de contacto. Nunca su dirección de despacho ni sus otras ventas.',
           'Proveedor de correo (Resend): envío de verificación, recuperación de contraseña y notificaciones. Recibe tu correo y tu nombre.',
           'Infraestructura en la nube (Railway): alojamiento con garantías de seguridad.',
           'Almacenamiento de archivos (Cloudinary): fotos de perfil, imágenes de obras, afiches de eventos y archivos de músicos (foto, audio y miniaturas). Se borran de allí cuando se borra lo que los contiene.',
@@ -245,6 +267,7 @@ export const PRIVACY_SECTIONS: PolicySectionContent[] = [
           'Tu perfil de músico, con sus obras musicales (audio y miniaturas), seguidores y reseñas; los artistas y músicos que sigues y las reseñas que escribiste.',
           'Tus favoritos, tu carrito y tus notificaciones.',
           'Tus datos de pago (titular, documento y cuenta o celular de Nequi).',
+          '«Mis direcciones» y tus «Envíos».',
           'Los archivos que subiste (fotos, imágenes de obras, afiches, audio y miniaturas) también se borran del almacenamiento de archivos.',
         ],
       },
@@ -261,7 +284,7 @@ export const PRIVACY_SECTIONS: PolicySectionContent[] = [
       {
         subtitle: 'Cuentas con obras vendidas',
         paragraph:
-          'Puedes eliminar tu cuenta aunque tengas obras vendidas. Las órdenes de esas ventas se conservan hasta 10 años, porque son el soporte contable y la prueba de la compra de quien te compró, solo con el título de la obra, su precio y tu nombre artístico. No conservan tu correo, tu teléfono ni otros datos tuyos, y ya no quedan unidas a tu cuenta. Si alguien está pagando ahora una de tus obras, la eliminación se rechaza con un aviso y no se borra nada: inténtalo de nuevo unas horas después, cuando el pago se confirme o venza el plazo para pagar.',
+          'Puedes eliminar tu cuenta aunque tengas obras vendidas. Las órdenes de esas ventas se conservan hasta 10 años, porque son el soporte contable y la prueba de la compra de quien te compró, solo con el título de la obra, su precio y tu nombre artístico. No conservan tu correo, tu teléfono ni otros datos tuyos, y ya no quedan unidas a tu cuenta. La eliminación se rechaza mientras tengas ventas o compras sin entregar, un pago en curso, un reclamo abierto, una subasta activa o que vas ganando, o una subasta ganada sin pagar. Te decimos qué te falta cerrar y no se borra nada.',
       },
       {
         subtitle: 'Si no puedes entrar a tu cuenta',

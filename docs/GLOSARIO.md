@@ -19,9 +19,16 @@ El **plural** es el que se usa en las pestañas y los filtros.
 | Pedido | PAGADO | Pagado | Pagados |
 | Pedido | CANCELADO | Cancelado | Cancelados |
 | Pedido | REEMBOLSADO | Reembolsado | Reembolsados |
-| Liquidación | PENDIENTE | Pendiente | Pendientes |
+| Liquidación | RETENIDA | Retenida | Retenidas |
+| Liquidación | PENDIENTE | Por pagar | Por pagar |
 | Liquidación | PAGADA | Pagada | Pagadas |
 | Liquidación | ANULADA | Anulada | Anuladas |
+| Envío | POR_DESPACHAR | Por despachar | Por despachar |
+| Envío | ENVIADO | Enviado | Enviados |
+| Envío | LISTO_PARA_RECOGER | Listo para recoger | Listos para recoger |
+| Envío | ENTREGADO | Entregado | Entregados |
+| Envío | EN_RECLAMO | En reclamo | En reclamo |
+| Envío | CANCELADO | Cancelado | Cancelados |
 | Rol | ARTISTA | Artista | — |
 | Rol | COMPRADOR | Comprador | — |
 | Rol | GESTOR_CULTURAL | Gestor cultural | — |
@@ -67,8 +74,59 @@ El **plural** es el que se usa en las pestañas y los filtros.
   - Una **liquidación** es lo de un artista en una orden pagada: el valor bruto, la comisión de la plataforma y el
     neto que se le transfiere. Si el pago se reembolsa antes de transferirle, queda «Anulada». Al marcarla pagada,
     el artista recibe el aviso «Te pagamos una venta».
+- **La entrega de las compras** (V-0037, RF45 y RF47):
+  - **«Envíos»:** la sección del perfil artístico con el municipio de origen, la tarifa de cada zona («Gratis» o «No
+    envío a esta zona»), si deja recoger en persona (el punto y el horario) y el plazo de despacho en días hábiles.
+  - **«Mis direcciones»:** las direcciones del comprador, con una predeterminada.
+  - **Formas de entrega:** «Envío por transportadora» y «Recoger en persona».
+  - Un **envío** es lo de un artista en una orden: la forma de entrega, la copia de la dirección y su estado. El
+    estado del **pago** de la orden («Pedido») no se mezcla con el de la **entrega** («Envío»).
+  - La **liquidación** nace «Retenida» y queda «Por pagar» cuando la obra se entregó y pasaron 5 días hábiles sin
+    reclamo. El valor del backend sigue siendo PENDIENTE, para que una app vieja no reciba un estado desconocido.
+  - Un estado de envío que el cliente no conoce se muestra con el valor tal cual, sin romper la pantalla.
 - **«Mantén tu perfil al día»** (RF40): el aviso que llega cuando el perfil lleva 30 días sin novedades. En la lista
   de avisos su tipo se llama «Recordatorio de perfil».
+
+## Textos de la entrega
+
+Los textos de la entrega de las compras (V-0037), iguales en la web y en la app.
+
+- `envios`: «Envíos»
+- `misDirecciones`: «Mis direcciones»
+- `envioTransportadora`: «Envío por transportadora»
+- `recogerEnPersona`: «Recoger en persona»
+- `gratis`: «Gratis»
+- `noEnvioAEstaZona`: «No envío a esta zona»
+- `plazoDeDespacho`: «Plazo de despacho»
+- `eligeComoRecibir`: «Elige cómo recibir tu obra»
+- `marcarEnviada`: «Marcar como enviada»
+- `listaParaRecoger`: «Lista para recoger»
+- `confirmarEntrega`: «Confirmar entrega»
+- `recibiMiObra`: «Recibí mi obra»
+- `codigoDeEntrega`: «Código de entrega»
+- `completarDatosParaVender`: «Completa tus datos para vender»
+- `obraDePrueba`: «Obra de prueba del piloto: no se entrega nada.»
+
+## Zonas de envío
+
+La zona de un envío por transportadora (`Zone` del backend): compara el municipio de la dirección con el de origen del
+artista. La misma etiqueta en el backend, la web (`ZONE_LABELS`) y la app (`TextosEntrega.zona`).
+
+- `LOCAL`: «Mismo municipio del artista»
+- `DEPARTAMENTO`: «Resto del departamento»
+- `NACIONAL`: «Resto de Colombia»
+
+## Textos de los reclamos
+
+Los textos de «Tengo un problema» (V-0037, F, RF46): el reclamo, la cancelación antes del despacho, el retracto y el
+reembolso. Iguales en la web y en la app.
+
+- `tengoUnProblema`: «Tengo un problema»
+- `aceptarCancelacion`: «Aceptar la cancelación»
+- `direccionDeDevolucion`: «Dirección de devolución»
+- `recibiLaDevolucion`: «Recibí la devolución»
+- `cuentaDelReembolso`: «Cuenta para el reembolso»
+- `reclamos`: «Reclamos»
 
 ## Textos del pago de subastas
 

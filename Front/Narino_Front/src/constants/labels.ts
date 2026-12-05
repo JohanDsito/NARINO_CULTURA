@@ -62,9 +62,13 @@ export const ORDER_STATUS_LABELS: Record<string, { label: string; plural: string
   REEMBOLSADO: { label: 'Reembolsado', plural: 'Reembolsados', color: 'bg-indigo-pale text-indigo' },
 }
 
-/** Estado de una liquidación al artista (`Payout.Status`, #480). */
+/**
+ * Estado de una liquidación al artista (`Payout.Status`, #480). V-0037: nace RETENIDA y queda PENDIENTE («Por pagar»)
+ * cuando la obra se entregó y pasó el plazo del retracto.
+ */
 export const PAYOUT_STATUS: Record<string, { label: string; plural: string; color: string }> = {
-  PENDIENTE: { label: 'Pendiente', plural: 'Pendientes', color: 'bg-oro-pale text-oro' },
+  RETENIDA: { label: 'Retenida', plural: 'Retenidas', color: 'bg-indigo-pale text-indigo' },
+  PENDIENTE: { label: 'Por pagar', plural: 'Por pagar', color: 'bg-oro-pale text-oro' },
   PAGADA: { label: 'Pagada', plural: 'Pagadas', color: 'bg-selva-pale text-selva' },
   ANULADA: { label: 'Anulada', plural: 'Anuladas', color: 'bg-error/10 text-error' },
 }
@@ -79,6 +83,39 @@ export const TRANSACTION_STATUS_LABELS: Record<string, { label: string; color: s
   APROBADO: { label: 'Aprobado', color: 'bg-selva-pale text-selva' },
   RECHAZADO: { label: 'Rechazado', color: 'bg-error/10 text-error' },
   REEMBOLSADO: { label: 'Reembolsado', color: 'bg-indigo-pale text-indigo' },
+  MONTO_DISTINTO: { label: 'Monto distinto: por reembolsar', color: 'bg-error/10 text-error' },
+}
+
+/** Estado del envío de una compra (`Shipment.Status`, V-0037): etiqueta, plural y color. */
+export const SHIPMENT_STATUS: Record<string, { label: string; plural: string; color: string }> = {
+  POR_DESPACHAR: { label: 'Por despachar', plural: 'Por despachar', color: 'bg-oro-pale text-oro' },
+  ENVIADO: { label: 'Enviado', plural: 'Enviados', color: 'bg-azul-tint text-azul' },
+  LISTO_PARA_RECOGER: { label: 'Listo para recoger', plural: 'Listos para recoger', color: 'bg-azul-tint text-azul' },
+  ENTREGADO: { label: 'Entregado', plural: 'Entregados', color: 'bg-selva-pale text-selva' },
+  EN_RECLAMO: { label: 'En reclamo', plural: 'En reclamo', color: 'bg-error/10 text-error' },
+  CANCELADO: { label: 'Cancelado', plural: 'Cancelados', color: 'bg-bg-subtle text-text-muted' },
+}
+
+/** Etiqueta y color de un envío; uno que esta versión no conoce se muestra con su valor, sin romper la pantalla. */
+export function shipmentStatus(status: string) {
+  return SHIPMENT_STATUS[status] ?? { label: status, plural: status, color: 'bg-bg-subtle text-text-muted' }
+}
+
+/** Transportadoras de «Marcar como enviada» (`Shipment.Carrier`), en el orden del backend. */
+export const CARRIERS = [
+  { value: 'SERVIENTREGA', label: 'Servientrega' },
+  { value: 'INTERRAPIDISIMO', label: 'Interrapidísimo' },
+  { value: 'COORDINADORA', label: 'Coordinadora' },
+  { value: 'ENVIA', label: 'Envía' },
+  { value: '472', label: '4-72' },
+  { value: 'OTRA', label: 'Otra' },
+] as const
+
+/** Zona de un envío vista por el comprador (`Zone` del backend). */
+export const ZONE_LABELS: Record<string, string> = {
+  LOCAL: 'Mismo municipio del artista',
+  DEPARTAMENTO: 'Resto del departamento',
+  NACIONAL: 'Resto de Colombia',
 }
 
 /** Estado del envío de un aviso (NotificationLog.Status del backend, con sus mismas etiquetas). */

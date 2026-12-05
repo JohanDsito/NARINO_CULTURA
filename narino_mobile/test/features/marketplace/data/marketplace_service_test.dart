@@ -238,9 +238,11 @@ void main() {
   });
 
   group('órdenes', () {
-    test('createOrder hace POST al checkout', () async {
+    test('createOrder hace POST al checkout con la entrega (V-0037)', () async {
       adapter.reply('POST', '/api/v1/marketplace/checkout/', 201, {'id': 'x'});
-      expect((await service.createOrder())['id'], 'x');
+      final entrega = {'address_id': null, 'deliveries': [], 'expected_total': '1.00'};
+      expect((await service.createOrder(entrega))['id'], 'x');
+      expect(adapter.requests.single.data, entrega);
     });
 
     test('getOrders acepta lista y paginado', () async {

@@ -15,6 +15,7 @@ vi.mock('@/api/admin.api', () => ({
   deleteAdminArtwork: vi.fn(),
   markPilotTestArtwork: vi.fn(),
 }))
+vi.mock('@/api/shipping.api', () => ({ getSellersMissingData: vi.fn().mockResolvedValue([]) }))
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }))
 
 const mockedPending = vi.mocked(getPendingArtworks)

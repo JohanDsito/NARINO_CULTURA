@@ -66,10 +66,12 @@ class RegisterTests(APITestCase):
         self.assertGreater(user.privacy_accepted_at.year, 2000)
 
     def test_accounts_created_outside_the_registration_form_have_no_acceptance_record(self):
-        user = UserFactory()
+        user = User.objects.create_user(email="otra@test.com", password="StrongPass123!")
 
         self.assertEqual(user.privacy_policy_version, "")
         self.assertIsNone(user.privacy_accepted_at)
+        self.assertEqual(user.terms_version, "")
+        self.assertIsNone(user.terms_accepted_at)
 
     def test_register_duplicate_email_fails(self):
         UserFactory(email="dup@test.com")

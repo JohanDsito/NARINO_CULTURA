@@ -64,7 +64,8 @@ describe('RegisterForm', () => {
 
     fireEvent.change(screen.getByLabelText(/confirmar contraseña/i), { target: { value: 'secret1234' } })
 
-    fireEvent.click(screen.getByLabelText(/acepto los términos/i))
+    fireEvent.click(screen.getByRole('checkbox', { name: /Autorizo el tratamiento de mis datos/ }))
+    fireEvent.click(screen.getByRole('checkbox', { name: /Acepto los Términos y condiciones/ }))
 
     fireEvent.change(screen.getByLabelText(/tipo de usuario/i), { target: { value: 'artist' } })
 
@@ -102,7 +103,8 @@ describe('RegisterForm', () => {
 
     fireEvent.change(screen.getByLabelText(/confirmar contraseña/i), { target: { value: 'secret1234' } })
 
-    fireEvent.click(screen.getByLabelText(/acepto los términos/i))
+    fireEvent.click(screen.getByRole('checkbox', { name: /Autorizo el tratamiento de mis datos/ }))
+    fireEvent.click(screen.getByRole('checkbox', { name: /Acepto los Términos y condiciones/ }))
 
     fireEvent.click(screen.getByRole('button', {
         name: /crear cuenta/i,
@@ -116,6 +118,7 @@ describe('RegisterForm', () => {
           last_name: 'Rios',
           role: 'COMPRADOR',
           accept_privacy_policy: true,
+          accept_terms: true,
         }),
       )
     })
@@ -141,7 +144,7 @@ describe('RegisterForm', () => {
     expect(await screen.findByText('La contraseña debe tener entre 8 y 128 caracteres.')).toHaveClass('text-error')
   })
 
-  it('requires accepting terms before registering', async () => {
+  it('pide las dos casillas, cada una con su mensaje, antes de registrar', async () => {
     renderRegisterForm()
 
     fireEvent.change(screen.getByLabelText(/nombre$/i), { target: { value: 'Bea' } })
@@ -153,8 +156,9 @@ describe('RegisterForm', () => {
     fireEvent.click(screen.getByRole('button', { name: /crear cuenta/i }))
 
     expect(
-      await screen.findByText(/debes aceptar los términos/i),
+      await screen.findByText('Marca la casilla de la Política de privacidad para continuar.'),
     ).toBeInTheDocument()
+    expect(screen.getByText('Marca la casilla de los Términos y condiciones para continuar.')).toBeInTheDocument()
     expect(mockedRegister).not.toHaveBeenCalled()
   })
 
@@ -166,7 +170,8 @@ describe('RegisterForm', () => {
     fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'buyer@test.com' } })
     fireEvent.change(screen.getByLabelText(/^contraseña$/i), { target: { value: 'secret1234' } })
     fireEvent.change(screen.getByLabelText(/confirmar contraseña/i), { target: { value: 'secret1235' } })
-    fireEvent.click(screen.getByLabelText(/acepto los términos/i))
+    fireEvent.click(screen.getByRole('checkbox', { name: /Autorizo el tratamiento de mis datos/ }))
+    fireEvent.click(screen.getByRole('checkbox', { name: /Acepto los Términos y condiciones/ }))
 
     fireEvent.click(screen.getByRole('button', { name: /crear cuenta/i }))
 
@@ -210,7 +215,8 @@ describe('RegisterForm', () => {
     fireEvent.change(screen.getByLabelText(/teléfono/i), { target: { value: ' 3001234567 ' } })
     fireEvent.change(screen.getByLabelText(/^contraseña$/i), { target: { value: 'una clave larga' } })
     fireEvent.change(screen.getByLabelText(/confirmar contraseña/i), { target: { value: 'una clave larga' } })
-    fireEvent.click(screen.getByLabelText(/acepto los términos/i))
+    fireEvent.click(screen.getByRole('checkbox', { name: /Autorizo el tratamiento de mis datos/ }))
+    fireEvent.click(screen.getByRole('checkbox', { name: /Acepto los Términos y condiciones/ }))
     fireEvent.click(screen.getByRole('button', { name: /crear cuenta/i }))
 
     await waitFor(() => expect(mockedRegister).toHaveBeenCalledWith(expect.objectContaining({ phone: '3001234567' })))
@@ -255,7 +261,8 @@ describe('RegisterForm', () => {
     fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'buyer@test.com' } })
     fireEvent.change(screen.getByLabelText(/^contraseña$/i), { target: { value: 'una clave larga' } })
     fireEvent.change(screen.getByLabelText(/confirmar contraseña/i), { target: { value: 'una clave larga' } })
-    fireEvent.click(screen.getByLabelText(/acepto los términos/i))
+    fireEvent.click(screen.getByRole('checkbox', { name: /Autorizo el tratamiento de mis datos/ }))
+    fireEvent.click(screen.getByRole('checkbox', { name: /Acepto los Términos y condiciones/ }))
     fireEvent.click(screen.getByRole('button', { name: /crear cuenta/i }))
 
     await waitFor(() => expect(mockedRegister).toHaveBeenCalled())
