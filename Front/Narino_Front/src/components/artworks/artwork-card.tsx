@@ -26,7 +26,7 @@ export function ArtworkCard({ artwork, footer }: ArtworkCardProps) {
             src={mainImage}
             alt={artwork.title}
             accent="magenta"
-            className="transition-transform duration-[350ms] group-hover:scale-105"
+            className="object-contain bg-bg-subtle transition-transform duration-[350ms] group-hover:scale-105"
           />
           {artwork.status !== 'DISPONIBLE' && (
             <div className="absolute top-2 right-2">

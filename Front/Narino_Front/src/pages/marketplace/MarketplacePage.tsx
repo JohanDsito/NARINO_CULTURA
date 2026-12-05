@@ -99,7 +99,7 @@ export default function MarketplacePage() {
                   <Card className="p-0 overflow-hidden group hover:shadow-card transition-shadow">
                     <div className="aspect-[4/3] overflow-hidden rounded-t-card">
                       <ArtworkImage src={mainImage} alt={artwork.title} accent="naranja"
-                        className="transition-transform duration-350 group-hover:scale-105" />
+                        className="object-contain bg-bg-subtle transition-transform duration-350 group-hover:scale-105" />
                     </div>
                     <div className="p-4">
                       <h3 className="font-display font-bold text-text-primary text-[14px] line-clamp-1 group-hover:text-naranja transition-colors">

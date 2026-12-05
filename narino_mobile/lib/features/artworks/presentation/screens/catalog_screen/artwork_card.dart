@@ -67,7 +67,13 @@ class CatalogArtworkCard extends ConsumerWidget {
                   if (image != null)
                     CachedNetworkImage(
                       imageUrl: image,
-                      fit: BoxFit.cover,
+                      // La obra completa, sin recortar: lo que sobra queda con el fondo suave
+                      imageBuilder: (_, img) => DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: nc.bgSubtle,
+                          image: DecorationImage(image: img, fit: BoxFit.contain),
+                        ),
+                      ),
                       // Decodifica a tamaño de tarjeta, no la foto completa:
                       // con cientos de obras la memoria no se dispara.
                       memCacheWidth: 480,

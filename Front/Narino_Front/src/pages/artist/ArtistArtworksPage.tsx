@@ -30,7 +30,7 @@ function ArtworkCard({
   return (
     <Card className="overflow-hidden">
       <div className="relative aspect-[4/3] bg-bg-subtle">
-        <ArtworkImage src={image} alt={artwork.title} accent="magenta" />
+        <ArtworkImage src={image} alt={artwork.title} accent="magenta" className="object-contain" />
         <div className="absolute left-3 top-3">
           <Badge variant="magenta">{categoryName}</Badge>
         </div>

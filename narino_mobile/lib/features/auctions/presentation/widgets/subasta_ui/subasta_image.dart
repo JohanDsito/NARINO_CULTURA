@@ -26,7 +26,13 @@ class SubastaImage extends StatelessWidget {
     if (url == null || url!.isEmpty) return fallback;
     return CachedNetworkImage(
       imageUrl: url!,
-      fit: BoxFit.cover,
+      // La obra completa, sin recortar: lo que sobra queda con el fondo suave
+      imageBuilder: (_, img) => DecoratedBox(
+        decoration: BoxDecoration(
+          color: nc.bgSubtle,
+          image: DecorationImage(image: img, fit: BoxFit.contain),
+        ),
+      ),
       placeholder: (_, __) => fallback,
       errorWidget: (_, __, ___) => fallback,
     );
