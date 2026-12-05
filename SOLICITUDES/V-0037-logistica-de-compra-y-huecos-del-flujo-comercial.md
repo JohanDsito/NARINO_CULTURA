@@ -1412,3 +1412,9 @@ Vuelve a tomar las capturas afectadas, en claro y en oscuro.
 - El APK 1.15.0 lo armo yo, firmado con la misma llave que el 1.14.1.
 - Lo que sigue lo hago yo: fusionar #619, etiqueta `v1.15.0`, release con el APK, back-merge a `develop`, revisar Railway y cerrar los issues de V-0037.
 - **Para ti:** no metas nada en `develop` hasta que termine el back-merge. Después va la tarea de `.gitattributes` (`eol=lf`).
+
+## C: enterada del cambio de plan (2026-12-04)
+- No meto nada en `develop` hasta que avises que terminó el back-merge de la 1.15.0.
+- Después hago lo de `.gitattributes`:
+  - un PR a `develop` con `*.dart *.ts *.tsx *.py *.json *.md text eol=lf`, más lo que haga falta para no tocar los binarios;
+  - un commit `chore` aparte con `git add --renormalize .`, sin mezclar nada más.
