@@ -1,0 +1,1220 @@
+44685375466	Backend CI	pull_request	success	2026-11-20T06:05:44Z
+44685723047	Backend CI	pull_request	success	2026-11-20T06:08:44Z
+44686066545	Backend CI	push	success	2026-11-20T06:11:38Z
+44686631820	Backend CI	pull_request	success	2026-11-20T06:16:24Z
+44687488453	Backend CI	pull_request	success	2026-11-20T06:23:45Z
+44687815230	Backend CI	pull_request	success	2026-11-20T06:26:29Z
+44688133829	Backend CI	push	success	2026-11-20T06:29:18Z
+44688323443	Backend CI	push	success	2026-11-20T06:30:49Z
+44688460560	Backend CI	pull_request	success	2026-11-20T06:31:59Z
+44688741974	Backend CI	pull_request	success	2026-11-20T06:34:19Z
+44688890068	Backend CI	push	success	2026-11-20T06:35:34Z
+44692453629	Backend CI	pull_request	success	2026-11-20T07:05:57Z
+44692816622	Frontend CI	pull_request	success	2026-11-20T07:08:54Z
+44693384262	Backend CI	push	success	2026-11-20T07:13:32Z
+44693401766	Frontend CI	push	success	2026-11-20T07:13:41Z
+44693847842	Backend CI	pull_request	success	2026-11-20T07:17:15Z
+44694114913	Backend CI	push	success	2026-11-20T07:19:27Z
+44694641323	Mobile CI	pull_request	failure	2026-11-20T07:23:44Z
+44695388392	Backend CI	pull_request	success	2026-11-20T07:29:55Z
+44696547805	Mobile CI	pull_request	success	2026-11-20T07:39:14Z
+44699362872	Mobile CI	push	success	2026-11-20T08:02:10Z
+44788344143	Backend CI	pull_request	success	2026-11-20T17:58:28Z
+44789170598	Backend CI	push	success	2026-11-20T18:03:39Z
+44789834777	Backend CI	pull_request	success	2026-11-20T18:07:50Z
+44791347807	Backend CI	pull_request	success	2026-11-20T18:17:23Z
+44792219316	Backend CI	push	success	2026-11-20T18:22:58Z
+44795744035	Backend CI	pull_request	success	2026-11-20T18:45:18Z
+44796289619	Backend CI	push	success	2026-11-20T18:48:49Z
+44824047406	Backend CI	push	success	2026-11-20T21:51:57Z
+44936854417	Backend CI	pull_request	success	2026-11-21T18:41:01Z
+44936947249	Backend CI	push	success	2026-11-21T18:42:05Z
+44937100671	Backend CI	pull_request	success	2026-11-21T18:43:51Z
+44937408453	Backend CI	push	success	2026-11-21T18:47:11Z
+44938343284	Frontend CI	pull_request	success	2026-11-21T18:57:51Z
+44942481082	Frontend CI	pull_request	success	2026-11-21T19:43:46Z
+44942908485	Frontend CI	push	cancelled	2026-11-21T19:48:34Z
+44942944014	Frontend CI	push	success	2026-11-21T19:48:58Z
+44943694149	Backend CI	pull_request	success	2026-11-21T19:57:37Z
+44943822424	Backend CI	push	success	2026-11-21T19:59:14Z
+44944370970	Frontend CI	pull_request	success	2026-11-21T20:05:09Z
+44944631947	Frontend CI	push	success	2026-11-21T20:08:03Z
+44945390508	Backend CI	pull_request	success	2026-11-21T20:16:21Z
+44945390532	Mobile CI	pull_request	success	2026-11-21T20:16:21Z
+44945390602	Frontend CI	pull_request	success	2026-11-21T20:16:21Z
+44946089912	Mobile CI	push	success	2026-11-21T20:24:10Z
+44946089926	Backend CI	push	success	2026-11-21T20:24:10Z
+44946089967	Frontend CI	push	success	2026-11-21T20:24:10Z
+44946236096	Mobile CI	pull_request	success	2026-11-21T20:25:50Z
+44946236111	Frontend CI	pull_request	success	2026-11-21T20:25:50Z
+44946236159	Backend CI	pull_request	success	2026-11-21T20:25:50Z
+44946959074	Frontend CI	push	success	2026-11-21T20:34:04Z
+44946959138	Backend CI	push	success	2026-11-21T20:34:04Z
+44946959175	Mobile CI	push	success	2026-11-21T20:34:04Z
+44949730353	Frontend CI	pull_request	success	2026-11-21T21:05:48Z
+44951133843	Frontend CI	push	success	2026-11-21T21:21:41Z
+44995526915	Frontend CI	pull_request	success	2026-11-22T06:50:26Z
+44996360990	Frontend CI	push	success	2026-11-22T07:01:57Z
+44997570794	Frontend CI	pull_request	success	2026-11-22T07:17:44Z
+44997839728	Frontend CI	push	success	2026-11-22T07:21:12Z
+44999145371	Mobile CI	pull_request	success	2026-11-22T07:38:22Z
+44999993812	Mobile CI	push	success	2026-11-22T07:49:49Z
+45943964364	Mobile CI	pull_request	success	2026-11-27T05:08:11Z
+45943970739	Frontend CI	pull_request	success	2026-11-27T05:08:15Z
+45944212948	Backend CI	pull_request	success	2026-11-27T05:10:37Z
+45944212978	Frontend CI	pull_request	success	2026-11-27T05:10:37Z
+45944213021	E2E y Lighthouse	pull_request	success	2026-11-27T05:10:37Z
+45945079030	Backend CI	pull_request	success	2026-11-27T05:19:06Z
+45945079034	Frontend CI	pull_request	success	2026-11-27T05:19:06Z
+45945079053	E2E y Lighthouse	pull_request	success	2026-11-27T05:19:06Z
+46030313485	Mobile CI	push	success	2026-11-27T16:03:32Z
+46030398622	Frontend CI	push	cancelled	2026-11-27T16:04:08Z
+46030456550	Frontend CI	push	success	2026-11-27T16:04:32Z
+46030456700	Backend CI	push	success	2026-11-27T16:04:33Z
+46032668535	Backend CI	pull_request	success	2026-11-27T16:19:46Z
+46032668580	E2E y Lighthouse	pull_request	success	2026-11-27T16:19:46Z
+46032832352	Mobile CI	pull_request	success	2026-11-27T16:20:53Z
+46034058850	Backend CI	push	success	2026-11-27T16:29:34Z
+46034082970	Mobile CI	push	success	2026-11-27T16:29:45Z
+46036773947	E2E y Lighthouse	pull_request	success	2026-11-27T16:49:04Z
+46036774134	Backend CI	pull_request	success	2026-11-27T16:49:04Z
+46037330895	Backend CI	push	success	2026-11-27T16:53:09Z
+46039046182	E2E y Lighthouse	pull_request	success	2026-11-27T17:05:42Z
+46039046190	Backend CI	pull_request	success	2026-11-27T17:05:42Z
+46042160807	Backend CI	push	success	2026-11-27T17:28:53Z
+46054963184	Mobile CI	pull_request	success	2026-11-27T19:11:45Z
+46054963251	E2E y Lighthouse	pull_request	success	2026-11-27T19:11:45Z
+46054963277	Backend CI	pull_request	success	2026-11-27T19:11:45Z
+46054963309	Frontend CI	pull_request	success	2026-11-27T19:11:45Z
+46055839158	Backend CI	push	success	2026-11-27T19:19:08Z
+46055839209	Frontend CI	push	success	2026-11-27T19:19:08Z
+46055839327	Mobile CI	push	failure	2026-11-27T19:19:08Z
+46112040458	Mobile CI	pull_request	success	2026-11-28T05:25:26Z
+46112040505	E2E y Lighthouse	pull_request	success	2026-11-28T05:25:26Z
+46112040514	Frontend CI	pull_request	success	2026-11-28T05:25:26Z
+46112040523	Backend CI	pull_request	success	2026-11-28T05:25:26Z
+46130789836	Mobile CI	push	success	2026-11-28T09:30:32Z
+46130789853	Frontend CI	push	success	2026-11-28T09:30:32Z
+46130789874	Backend CI	push	success	2026-11-28T09:30:32Z
+46130821157	Mobile CI	pull_request	success	2026-11-28T09:30:53Z
+46130821166	E2E y Lighthouse	pull_request	success	2026-11-28T09:30:53Z
+46130821216	Frontend CI	pull_request	success	2026-11-28T09:30:53Z
+46130821270	Backend CI	pull_request	success	2026-11-28T09:30:53Z
+46131506018	Backend CI	push	success	2026-11-28T09:39:42Z
+46131506064	Mobile CI	push	success	2026-11-28T09:39:42Z
+46131506089	Frontend CI	push	success	2026-11-28T09:39:42Z
+46139874027	Mobile CI	pull_request	success	2026-11-28T11:26:11Z
+46145356761	Frontend CI	pull_request	success	2026-11-28T12:34:47Z
+46145357006	E2E y Lighthouse	pull_request	success	2026-11-28T12:34:47Z
+46179242162	Frontend CI	pull_request	success	2026-11-28T19:04:36Z
+46179242225	E2E y Lighthouse	pull_request	success	2026-11-28T19:04:36Z
+46179596748	Frontend CI	push	success	2026-11-28T19:08:31Z
+46179799026	Mobile CI	push	success	2026-11-28T19:10:44Z
+46181168948	Frontend CI	pull_request	success	2026-11-28T19:26:18Z
+46181168957	E2E y Lighthouse	pull_request	success	2026-11-28T19:26:18Z
+46181414186	Frontend CI	push	success	2026-11-28T19:29:16Z
+46190377932	Frontend CI	pull_request	success	2026-11-28T21:12:21Z
+46190377996	E2E y Lighthouse	pull_request	success	2026-11-28T21:12:21Z
+46190689727	Frontend CI	push	success	2026-11-28T21:15:56Z
+46198261308	E2E y Lighthouse	pull_request	success	2026-11-28T22:45:45Z
+46198261371	Frontend CI	pull_request	success	2026-11-28T22:45:45Z
+46198834656	Frontend CI	pull_request	success	2026-11-28T22:52:46Z
+46198834661	E2E y Lighthouse	pull_request	success	2026-11-28T22:52:46Z
+46199082041	Frontend CI	push	success	2026-11-28T22:55:53Z
+46210863433	Mobile CI	pull_request	success	2026-11-29T01:22:16Z
+46211751777	Mobile CI	push	success	2026-11-29T01:33:45Z
+46226969108	Backend CI	pull_request	success	2026-11-29T04:56:39Z
+46226969122	Frontend CI	pull_request	success	2026-11-29T04:56:39Z
+46226969129	Mobile CI	pull_request	success	2026-11-29T04:56:39Z
+46226969134	E2E y Lighthouse	pull_request	success	2026-11-29T04:56:39Z
+46227816288	Backend CI	push	success	2026-11-29T05:08:16Z
+46227816296	Mobile CI	push	success	2026-11-29T05:08:16Z
+46227816309	Frontend CI	push	success	2026-11-29T05:08:16Z
+46227896086	Backend CI	pull_request	success	2026-11-29T05:09:25Z
+46227896087	Mobile CI	pull_request	success	2026-11-29T05:09:25Z
+46227896094	Frontend CI	pull_request	success	2026-11-29T05:09:25Z
+46227896148	E2E y Lighthouse	pull_request	success	2026-11-29T05:09:25Z
+46228649645	Frontend CI	push	success	2026-11-29T05:19:31Z
+46228649661	Mobile CI	push	success	2026-11-29T05:19:31Z
+46228649728	Backend CI	push	success	2026-11-29T05:19:31Z
+46228679748	E2E y Lighthouse	pull_request	success	2026-11-29T05:19:59Z
+46228679758	Frontend CI	pull_request	success	2026-11-29T05:19:59Z
+46228679816	Mobile CI	pull_request	success	2026-11-29T05:19:59Z
+46228679833	Backend CI	pull_request	success	2026-11-29T05:19:59Z
+46229648035	Mobile CI	push	success	2026-11-29T05:33:13Z
+46229648044	Backend CI	push	success	2026-11-29T05:33:13Z
+46229648115	Frontend CI	push	success	2026-11-29T05:33:13Z
+46243940625	E2E y Lighthouse	pull_request	success	2026-11-29T08:43:20Z
+46243940679	Frontend CI	pull_request	success	2026-11-29T08:43:20Z
+46243940692	Backend CI	pull_request	success	2026-11-29T08:43:20Z
+46243940719	Mobile CI	pull_request	success	2026-11-29T08:43:20Z
+46244762004	Frontend CI	push	success	2026-11-29T08:53:50Z
+46244762023	Mobile CI	push	success	2026-11-29T08:53:50Z
+46244762042	Backend CI	push	success	2026-11-29T08:53:50Z
+46244825784	Backend CI	pull_request	success	2026-11-29T08:54:43Z
+46244825837	Mobile CI	pull_request	success	2026-11-29T08:54:43Z
+46244825841	Frontend CI	pull_request	success	2026-11-29T08:54:43Z
+46244825860	E2E y Lighthouse	pull_request	success	2026-11-29T08:54:43Z
+46263252530	Mobile CI	push	success	2026-11-29T12:37:31Z
+46263252563	Backend CI	push	success	2026-11-29T12:37:31Z
+46263252564	Frontend CI	push	success	2026-11-29T12:37:31Z
+46263290763	E2E y Lighthouse	pull_request	success	2026-11-29T12:37:59Z
+46263290769	Mobile CI	pull_request	success	2026-11-29T12:37:59Z
+46263290777	Frontend CI	pull_request	success	2026-11-29T12:37:59Z
+46263290790	Backend CI	pull_request	success	2026-11-29T12:37:59Z
+46265198428	Mobile CI	pull_request	success	2026-11-29T13:00:48Z
+46265198446	Backend CI	pull_request	success	2026-11-29T13:00:48Z
+46265198549	Frontend CI	pull_request	success	2026-11-29T13:00:48Z
+46265198551	E2E y Lighthouse	pull_request	success	2026-11-29T13:00:48Z
+46267167874	Frontend CI	pull_request	success	2026-11-29T13:23:03Z
+46267167882	E2E y Lighthouse	pull_request	success	2026-11-29T13:23:03Z
+46268188816	Mobile CI	push	success	2026-11-29T13:34:37Z
+46268188822	Backend CI	push	success	2026-11-29T13:34:37Z
+46268189023	Frontend CI	push	success	2026-11-29T13:34:37Z
+46270487827	E2E y Lighthouse	pull_request	success	2026-11-29T14:00:58Z
+46270487838	Backend CI	pull_request	success	2026-11-29T14:00:58Z
+46270487857	Mobile CI	pull_request	cancelled	2026-11-29T14:00:58Z
+46270487904	Frontend CI	pull_request	success	2026-11-29T14:00:58Z
+46270991749	Mobile CI	pull_request	success	2026-11-29T14:06:29Z
+46270991753	E2E y Lighthouse	pull_request	success	2026-11-29T14:06:29Z
+46270991761	Frontend CI	pull_request	success	2026-11-29T14:06:29Z
+46270991774	Backend CI	pull_request	success	2026-11-29T14:06:29Z
+46271003844	E2E y Lighthouse	pull_request	success	2026-11-29T14:06:37Z
+46271003849	Frontend CI	pull_request	success	2026-11-29T14:06:37Z
+46272336394	Frontend CI	push	success	2026-11-29T14:21:02Z
+46272343961	Mobile CI	push	success	2026-11-29T14:21:07Z
+46272343975	Frontend CI	push	success	2026-11-29T14:21:07Z
+46272343980	Backend CI	push	success	2026-11-29T14:21:07Z
+46276785985	Frontend CI	pull_request	success	2026-11-29T15:09:20Z
+46276786044	E2E y Lighthouse	pull_request	success	2026-11-29T15:09:20Z
+46277027200	Frontend CI	push	success	2026-11-29T15:11:49Z
+46290248210	Frontend CI	pull_request	success	2026-11-29T17:33:20Z
+46290248277	E2E y Lighthouse	pull_request	success	2026-11-29T17:33:20Z
+46290724097	Frontend CI	pull_request	success	2026-11-29T17:38:26Z
+46290724112	E2E y Lighthouse	pull_request	success	2026-11-29T17:38:26Z
+46291013377	Frontend CI	push	success	2026-11-29T17:41:33Z
+46295557614	Backend CI	pull_request	success	2026-11-29T18:29:54Z
+46295557633	E2E y Lighthouse	pull_request	success	2026-11-29T18:29:54Z
+46296404365	Backend CI	push	success	2026-11-29T18:38:40Z
+46303702514	E2E y Lighthouse	pull_request	success	2026-11-29T19:56:50Z
+46303702548	Backend CI	pull_request	success	2026-11-29T19:56:50Z
+46303994566	Backend CI	push	success	2026-11-29T20:00:13Z
+46308362396	E2E y Lighthouse	pull_request	success	2026-11-29T20:46:12Z
+46308362426	Backend CI	pull_request	success	2026-11-29T20:46:12Z
+46308656671	Backend CI	push	success	2026-11-29T20:49:22Z
+46319234088	Backend CI	pull_request	success	2026-11-29T22:42:01Z
+46319234136	E2E y Lighthouse	pull_request	success	2026-11-29T22:42:01Z
+46319640479	Backend CI	push	success	2026-11-29T22:46:30Z
+46348255171	Frontend CI	pull_request	success	2026-11-30T03:37:45Z
+46348255263	E2E y Lighthouse	pull_request	success	2026-11-30T03:37:45Z
+46348255285	Backend CI	pull_request	success	2026-11-30T03:37:45Z
+46348589623	Backend CI	push	success	2026-11-30T03:41:01Z
+46348589735	Frontend CI	push	success	2026-11-30T03:41:01Z
+46353683290	Frontend CI	pull_request	success	2026-11-30T04:30:24Z
+46353683311	E2E y Lighthouse	pull_request	failure	2026-11-30T04:30:24Z
+46355809067	Frontend CI	pull_request	success	2026-11-30T04:50:50Z
+46355809123	E2E y Lighthouse	pull_request	success	2026-11-30T04:50:50Z
+46356121320	Frontend CI	push	success	2026-11-30T04:54:01Z
+46356350282	Frontend CI	pull_request	success	2026-11-30T04:56:18Z
+46356350290	E2E y Lighthouse	pull_request	success	2026-11-30T04:56:18Z
+46356668259	Frontend CI	push	success	2026-11-30T04:59:39Z
+46356742475	Mobile CI	pull_request	success	2026-11-30T05:00:21Z
+46356953055	Frontend CI	pull_request	success	2026-11-30T05:02:16Z
+46356953097	E2E y Lighthouse	pull_request	success	2026-11-30T05:02:16Z
+46357297147	Frontend CI	push	success	2026-11-30T05:05:35Z
+46357404952	Backend CI	pull_request	success	2026-11-30T05:06:38Z
+46357405012	E2E y Lighthouse	pull_request	success	2026-11-30T05:06:38Z
+46357719288	Backend CI	push	success	2026-11-30T05:09:40Z
+46357797134	Mobile CI	push	success	2026-11-30T05:10:21Z
+46357992056	Frontend CI	pull_request	success	2026-11-30T05:12:10Z
+46357992135	E2E y Lighthouse	pull_request	success	2026-11-30T05:12:10Z
+46358300306	Frontend CI	push	success	2026-11-30T05:14:59Z
+46358617275	E2E y Lighthouse	pull_request	success	2026-11-30T05:17:44Z
+46358617284	Frontend CI	pull_request	success	2026-11-30T05:17:44Z
+46358663907	Mobile CI	pull_request	success	2026-11-30T05:18:08Z
+46358990122	Frontend CI	push	success	2026-11-30T05:21:03Z
+46359787163	Mobile CI	push	success	2026-11-30T05:28:12Z
+46359812889	Mobile CI	pull_request	success	2026-11-30T05:28:26Z
+46360061373	Mobile CI	pull_request	success	2026-11-30T05:30:36Z
+46360061374	Frontend CI	pull_request	success	2026-11-30T05:30:36Z
+46360104208	Frontend CI	pull_request	success	2026-11-30T05:30:58Z
+46360104216	Backend CI	pull_request	success	2026-11-30T05:30:58Z
+46360104223	E2E y Lighthouse	pull_request	success	2026-11-30T05:30:58Z
+46360418212	Backend CI	push	success	2026-11-30T05:33:46Z
+46360418233	Frontend CI	push	success	2026-11-30T05:33:46Z
+46361047012	Mobile CI	push	success	2026-11-30T05:39:27Z
+46361060306	Mobile CI	pull_request	success	2026-11-30T05:39:34Z
+46361061702	Frontend CI	push	success	2026-11-30T05:39:35Z
+46361061765	Mobile CI	push	success	2026-11-30T05:39:35Z
+46361270529	Frontend CI	pull_request	success	2026-11-30T05:41:24Z
+46361270639	Backend CI	pull_request	success	2026-11-30T05:41:24Z
+46361270669	E2E y Lighthouse	pull_request	success	2026-11-30T05:41:24Z
+46361632799	Frontend CI	push	success	2026-11-30T05:44:46Z
+46361632895	Backend CI	push	success	2026-11-30T05:44:47Z
+46362107120	E2E y Lighthouse	pull_request	success	2026-11-30T05:49:04Z
+46362107169	Frontend CI	pull_request	success	2026-11-30T05:49:04Z
+46362218580	Mobile CI	push	success	2026-11-30T05:50:03Z
+46362233213	Mobile CI	pull_request	success	2026-11-30T05:50:10Z
+46362494212	Frontend CI	push	success	2026-11-30T05:52:33Z
+46362600487	Backend CI	pull_request	success	2026-11-30T05:53:33Z
+46362600556	E2E y Lighthouse	pull_request	success	2026-11-30T05:53:33Z
+46362962704	E2E y Lighthouse	pull_request	success	2026-11-30T05:56:56Z
+46362962735	Frontend CI	pull_request	success	2026-11-30T05:56:56Z
+46363002092	Backend CI	push	success	2026-11-30T05:57:19Z
+46363332403	E2E y Lighthouse	pull_request	success	2026-11-30T06:00:25Z
+46363332422	Frontend CI	pull_request	success	2026-11-30T06:00:25Z
+46363365040	Mobile CI	push	success	2026-11-30T06:00:40Z
+46363379106	Mobile CI	pull_request	success	2026-11-30T06:00:46Z
+46363436461	Frontend CI	push	success	2026-11-30T06:01:13Z
+46363719563	Frontend CI	push	success	2026-11-30T06:03:46Z
+46363759542	E2E y Lighthouse	pull_request	success	2026-11-30T06:04:07Z
+46363759629	Frontend CI	pull_request	failure	2026-11-30T06:04:07Z
+46363850044	E2E y Lighthouse	pull_request	success	2026-11-30T06:04:57Z
+46363850093	Frontend CI	pull_request	success	2026-11-30T06:04:57Z
+46363850128	Backend CI	pull_request	success	2026-11-30T06:04:57Z
+46364245956	E2E y Lighthouse	pull_request	success	2026-11-30T06:08:24Z
+46364246217	Frontend CI	pull_request	success	2026-11-30T06:08:24Z
+46364256112	Backend CI	push	success	2026-11-30T06:08:29Z
+46364256130	Frontend CI	push	success	2026-11-30T06:08:29Z
+46364303776	E2E y Lighthouse	pull_request	success	2026-11-30T06:08:56Z
+46364303889	Frontend CI	pull_request	success	2026-11-30T06:08:56Z
+46364341034	Backend CI	pull_request	success	2026-11-30T06:09:16Z
+46364341100	E2E y Lighthouse	pull_request	success	2026-11-30T06:09:17Z
+46364341161	Frontend CI	pull_request	success	2026-11-30T06:09:17Z
+46364512512	Mobile CI	push	success	2026-11-30T06:10:44Z
+46364525683	Mobile CI	pull_request	success	2026-11-30T06:10:51Z
+46364603281	Frontend CI	push	success	2026-11-30T06:11:31Z
+46364685311	Frontend CI	push	success	2026-11-30T06:12:15Z
+46364721923	Frontend CI	push	success	2026-11-30T06:12:34Z
+46364722040	Backend CI	push	success	2026-11-30T06:12:34Z
+46365597234	Mobile CI	push	success	2026-11-30T06:20:16Z
+46365882558	Mobile CI	pull_request	success	2026-11-30T06:22:40Z
+46366191362	Frontend CI	pull_request	success	2026-11-30T06:25:16Z
+46366191390	E2E y Lighthouse	pull_request	success	2026-11-30T06:25:16Z
+46366281974	Mobile CI	pull_request	success	2026-11-30T06:26:01Z
+46366549832	Frontend CI	push	success	2026-11-30T06:28:17Z
+46366598256	Mobile CI	pull_request	success	2026-11-30T06:28:42Z
+46366702119	Frontend CI	pull_request	success	2026-11-30T06:29:37Z
+46366702146	E2E y Lighthouse	pull_request	success	2026-11-30T06:29:37Z
+46367102094	Mobile CI	push	success	2026-11-30T06:32:50Z
+46367147044	Frontend CI	push	success	2026-11-30T06:33:13Z
+46367187330	Mobile CI	pull_request	success	2026-11-30T06:33:33Z
+46367311726	E2E y Lighthouse	pull_request	success	2026-11-30T06:34:37Z
+46367311736	Frontend CI	pull_request	success	2026-11-30T06:34:37Z
+46367367063	Mobile CI	push	success	2026-11-30T06:35:05Z
+46367537522	Mobile CI	pull_request	success	2026-11-30T06:36:27Z
+46367885923	Mobile CI	pull_request	success	2026-11-30T06:39:25Z
+46367936931	Frontend CI	push	success	2026-11-30T06:39:51Z
+46368280458	Mobile CI	push	success	2026-11-30T06:42:39Z
+46368506541	Mobile CI	pull_request	success	2026-11-30T06:44:33Z
+46368824604	Mobile CI	push	success	2026-11-30T06:47:06Z
+46368840536	E2E y Lighthouse	pull_request	success	2026-11-30T06:47:14Z
+46368840630	Frontend CI	pull_request	success	2026-11-30T06:47:15Z
+46368980460	Mobile CI	push	success	2026-11-30T06:48:24Z
+46369234586	Frontend CI	push	success	2026-11-30T06:50:28Z
+46369968779	Frontend CI	pull_request	success	2026-11-30T06:56:30Z
+46369968913	E2E y Lighthouse	pull_request	success	2026-11-30T06:56:30Z
+46369978064	Frontend CI	pull_request	success	2026-11-30T06:56:34Z
+46369978159	E2E y Lighthouse	pull_request	success	2026-11-30T06:56:34Z
+46369987447	E2E y Lighthouse	pull_request	success	2026-11-30T06:56:39Z
+46369987624	Frontend CI	pull_request	success	2026-11-30T06:56:39Z
+46370022882	Mobile CI	pull_request	success	2026-11-30T06:56:57Z
+46370475710	Frontend CI	push	success	2026-11-30T07:00:34Z
+46370621436	Frontend CI	push	success	2026-11-30T07:01:40Z
+46370760699	Frontend CI	push	success	2026-11-30T07:02:47Z
+46370837743	Frontend CI	pull_request	success	2026-11-30T07:03:25Z
+46370837799	E2E y Lighthouse	pull_request	success	2026-11-30T07:03:25Z
+46371283906	Frontend CI	push	success	2026-11-30T07:07:01Z
+46371395368	Mobile CI	push	success	2026-11-30T07:07:57Z
+46371636114	E2E y Lighthouse	pull_request	success	2026-11-30T07:09:55Z
+46371636169	Frontend CI	pull_request	success	2026-11-30T07:09:55Z
+46372046626	Frontend CI	push	success	2026-11-30T07:13:13Z
+46395194725	Mobile CI	pull_request	success	2026-11-30T09:56:01Z
+46395211503	Frontend CI	pull_request	success	2026-11-30T09:56:08Z
+46395211524	E2E y Lighthouse	pull_request	success	2026-11-30T09:56:08Z
+46395659438	Frontend CI	pull_request	success	2026-11-30T09:59:04Z
+46395659439	E2E y Lighthouse	pull_request	success	2026-11-30T09:59:04Z
+46395659443	Mobile CI	pull_request	success	2026-11-30T09:59:04Z
+46395659464	Backend CI	pull_request	success	2026-11-30T09:59:04Z
+46395753088	Frontend CI	push	success	2026-11-30T09:59:42Z
+46396690676	Mobile CI	push	success	2026-11-30T10:05:33Z
+46397394754	Mobile CI	push	success	2026-11-30T10:09:57Z
+46397394941	Backend CI	push	success	2026-11-30T10:09:57Z
+46397395028	Frontend CI	push	success	2026-11-30T10:09:57Z
+46400147237	Mobile CI	pull_request	success	2026-11-30T10:27:18Z
+46400849838	Mobile CI	pull_request	success	2026-11-30T10:31:46Z
+46401890568	Mobile CI	push	success	2026-11-30T10:38:22Z
+46402404332	Mobile CI	push	success	2026-11-30T10:41:47Z
+46409157094	Backend CI	pull_request	success	2026-11-30T11:25:15Z
+46409157184	Frontend CI	pull_request	success	2026-11-30T11:25:15Z
+46409157207	E2E y Lighthouse	pull_request	success	2026-11-30T11:25:15Z
+46409157356	Mobile CI	pull_request	success	2026-11-30T11:25:15Z
+46410517403	Frontend CI	push	success	2026-11-30T11:34:08Z
+46410517476	Backend CI	push	success	2026-11-30T11:34:08Z
+46410517623	Mobile CI	push	success	2026-11-30T11:34:08Z
+46412367942	Frontend CI	pull_request	success	2026-11-30T11:46:24Z
+46412368060	Mobile CI	pull_request	success	2026-11-30T11:46:24Z
+46412368142	Backend CI	pull_request	success	2026-11-30T11:46:24Z
+46412368270	E2E y Lighthouse	pull_request	success	2026-11-30T11:46:24Z
+46413914745	Frontend CI	push	success	2026-11-30T11:56:46Z
+46413914783	Mobile CI	push	success	2026-11-30T11:56:46Z
+46413914937	Backend CI	push	success	2026-11-30T11:56:46Z
+46416517805	E2E y Lighthouse	pull_request	success	2026-11-30T12:13:20Z
+46416517814	Backend CI	pull_request	success	2026-11-30T12:13:20Z
+46416974668	Backend CI	push	success	2026-11-30T12:16:07Z
+46419793028	Backend CI	pull_request	success	2026-11-30T12:33:32Z
+46419793100	Mobile CI	pull_request	success	2026-11-30T12:33:32Z
+46419793130	Frontend CI	pull_request	success	2026-11-30T12:33:32Z
+46419793166	E2E y Lighthouse	pull_request	success	2026-11-30T12:33:32Z
+46421382573	Frontend CI	push	success	2026-11-30T12:43:36Z
+46421382650	Mobile CI	push	success	2026-11-30T12:43:36Z
+46421382652	Backend CI	push	success	2026-11-30T12:43:36Z
+46421515398	E2E y Lighthouse	pull_request	success	2026-11-30T12:44:27Z
+46421515545	Backend CI	pull_request	success	2026-11-30T12:44:27Z
+46422052938	Backend CI	push	success	2026-11-30T12:47:43Z
+46422219152	Mobile CI	pull_request	success	2026-11-30T12:48:46Z
+46422876427	Frontend CI	pull_request	success	2026-11-30T12:52:57Z
+46422876691	E2E y Lighthouse	pull_request	success	2026-11-30T12:52:57Z
+46423395344	Frontend CI	push	success	2026-11-30T12:56:13Z
+46423786731	Mobile CI	push	success	2026-11-30T12:58:46Z
+46423953028	Frontend CI	pull_request	success	2026-11-30T12:59:52Z
+46423953249	E2E y Lighthouse	pull_request	success	2026-11-30T12:59:52Z
+46423954864	Mobile CI	pull_request	success	2026-11-30T12:59:53Z
+46424546519	Frontend CI	pull_request	success	2026-11-30T13:03:25Z
+46424546583	E2E y Lighthouse	pull_request	success	2026-11-30T13:03:25Z
+46424546614	Backend CI	pull_request	success	2026-11-30T13:03:25Z
+46424999413	Backend CI	push	success	2026-11-30T13:06:10Z
+46424999533	Frontend CI	push	success	2026-11-30T13:06:10Z
+46426090743	Mobile CI	pull_request	success	2026-11-30T13:12:40Z
+46426090798	Frontend CI	pull_request	success	2026-11-30T13:12:40Z
+46426090876	E2E y Lighthouse	pull_request	success	2026-11-30T13:12:40Z
+46427743681	Frontend CI	push	success	2026-11-30T13:22:30Z
+46427743781	Mobile CI	push	success	2026-11-30T13:22:30Z
+46428096617	E2E y Lighthouse	pull_request	success	2026-11-30T13:24:37Z
+46428096645	Frontend CI	pull_request	success	2026-11-30T13:24:37Z
+46429072654	Frontend CI	push	success	2026-11-30T13:30:23Z
+46430205957	Frontend CI	pull_request	success	2026-11-30T13:37:05Z
+46430206375	E2E y Lighthouse	pull_request	success	2026-11-30T13:37:05Z
+46431713719	Frontend CI	push	success	2026-11-30T13:45:56Z
+46431990481	Frontend CI	pull_request	success	2026-11-30T13:47:31Z
+46431990485	Mobile CI	pull_request	success	2026-11-30T13:47:31Z
+46431990493	Backend CI	pull_request	success	2026-11-30T13:47:31Z
+46431990525	E2E y Lighthouse	pull_request	success	2026-11-30T13:47:31Z
+46433755313	Backend CI	push	success	2026-11-30T13:57:47Z
+46433755405	Mobile CI	push	success	2026-11-30T13:57:47Z
+46433755548	Frontend CI	push	success	2026-11-30T13:57:47Z
+46435640045	Frontend CI	pull_request	success	2026-11-30T14:08:26Z
+46435640060	Backend CI	pull_request	success	2026-11-30T14:08:26Z
+46435640158	E2E y Lighthouse	pull_request	success	2026-11-30T14:08:26Z
+46435640319	Mobile CI	pull_request	success	2026-11-30T14:08:26Z
+46437161476	E2E y Lighthouse	pull_request	success	2026-11-30T14:16:41Z
+46437162106	Backend CI	pull_request	success	2026-11-30T14:16:41Z
+46437565868	Mobile CI	push	success	2026-11-30T14:18:52Z
+46437566094	Frontend CI	push	success	2026-11-30T14:18:52Z
+46437566175	Backend CI	push	success	2026-11-30T14:18:52Z
+46437896267	Backend CI	push	success	2026-11-30T14:20:39Z
+46439089014	Frontend CI	pull_request	success	2026-11-30T14:27:07Z
+46439089021	E2E y Lighthouse	pull_request	success	2026-11-30T14:27:07Z
+46440061423	Frontend CI	push	success	2026-11-30T14:32:17Z
+46441060767	E2E y Lighthouse	pull_request	success	2026-11-30T14:37:38Z
+46441060793	Frontend CI	pull_request	success	2026-11-30T14:37:38Z
+46441060855	Mobile CI	pull_request	success	2026-11-30T14:37:38Z
+46442657229	Backend CI	pull_request	success	2026-11-30T14:46:14Z
+46442657239	E2E y Lighthouse	pull_request	success	2026-11-30T14:46:14Z
+46442657509	Frontend CI	pull_request	success	2026-11-30T14:46:14Z
+46442657592	Mobile CI	pull_request	success	2026-11-30T14:46:14Z
+46444635896	Backend CI	push	success	2026-11-30T14:56:59Z
+46444636014	Mobile CI	push	success	2026-11-30T14:56:59Z
+46444636070	Frontend CI	push	success	2026-11-30T14:56:59Z
+46446777480	Mobile CI	pull_request	success	2026-11-30T15:08:11Z
+46446777654	Frontend CI	pull_request	success	2026-11-30T15:08:11Z
+46446777712	E2E y Lighthouse	pull_request	success	2026-11-30T15:08:11Z
+46446777755	Backend CI	pull_request	success	2026-11-30T15:08:11Z
+46448664567	Mobile CI	push	success	2026-11-30T15:17:48Z
+46448664827	Backend CI	push	success	2026-11-30T15:17:48Z
+46448665261	Frontend CI	push	success	2026-11-30T15:17:48Z
+46452981660	Backend CI	pull_request	success	2026-11-30T15:40:14Z
+46452981922	E2E y Lighthouse	pull_request	success	2026-11-30T15:40:14Z
+46454216000	Backend CI	push	success	2026-11-30T15:46:39Z
+46455795182	Backend CI	pull_request	success	2026-11-30T15:55:02Z
+46455795209	E2E y Lighthouse	pull_request	success	2026-11-30T15:55:02Z
+46455795296	Mobile CI	pull_request	success	2026-11-30T15:55:02Z
+46455795655	Frontend CI	pull_request	success	2026-11-30T15:55:02Z
+46458066565	Backend CI	push	success	2026-11-30T16:06:47Z
+46458066749	Frontend CI	push	success	2026-11-30T16:06:47Z
+46458066757	Mobile CI	push	success	2026-11-30T16:06:47Z
+46458477772	Mobile CI	pull_request	success	2026-11-30T16:08:53Z
+46458478050	Backend CI	pull_request	success	2026-11-30T16:08:54Z
+46458478302	Frontend CI	pull_request	success	2026-11-30T16:08:54Z
+46458478402	E2E y Lighthouse	pull_request	success	2026-11-30T16:08:54Z
+46462503424	Backend CI	pull_request	success	2026-11-30T16:29:37Z
+46462503458	E2E y Lighthouse	pull_request	success	2026-11-30T16:29:37Z
+46462506653	Frontend CI	pull_request	success	2026-11-30T16:29:38Z
+46463355043	Backend CI	push	success	2026-11-30T16:33:57Z
+46463355688	Frontend CI	push	success	2026-11-30T16:33:57Z
+46464418678	Mobile CI	push	success	2026-11-30T16:39:32Z
+46464418813	Frontend CI	push	success	2026-11-30T16:39:32Z
+46464418821	Backend CI	push	success	2026-11-30T16:39:32Z
+46466370450	Frontend CI	pull_request	success	2026-11-30T16:49:49Z
+46466370600	E2E y Lighthouse	pull_request	success	2026-11-30T16:49:49Z
+46466370731	Mobile CI	pull_request	success	2026-11-30T16:49:49Z
+46466370817	Backend CI	pull_request	success	2026-11-30T16:49:49Z
+46468206729	Frontend CI	push	success	2026-11-30T16:59:38Z
+46468206939	Backend CI	push	success	2026-11-30T16:59:38Z
+46468206953	Mobile CI	push	success	2026-11-30T16:59:38Z
+46468379013	E2E y Lighthouse	pull_request	success	2026-11-30T17:00:31Z
+46468379056	Frontend CI	pull_request	success	2026-11-30T17:00:31Z
+46468379116	Mobile CI	pull_request	success	2026-11-30T17:00:31Z
+46468379124	Backend CI	pull_request	success	2026-11-30T17:00:31Z
+46470566512	Mobile CI	push	success	2026-11-30T17:11:51Z
+46470566594	Backend CI	push	success	2026-11-30T17:11:51Z
+46470566685	Frontend CI	push	success	2026-11-30T17:11:51Z
+46473222270	Backend CI	pull_request	success	2026-11-30T17:25:49Z
+46473222282	Mobile CI	pull_request	success	2026-11-30T17:25:49Z
+46473222299	Frontend CI	pull_request	success	2026-11-30T17:25:49Z
+46473224008	E2E y Lighthouse	pull_request	success	2026-11-30T17:25:49Z
+46477157487	Frontend CI	pull_request	success	2026-11-30T17:47:10Z
+46477157526	E2E y Lighthouse	pull_request	success	2026-11-30T17:47:10Z
+46477970196	Frontend CI	push	success	2026-11-30T17:51:40Z
+46481963150	Mobile CI	push	success	2026-11-30T18:13:45Z
+46481963503	Frontend CI	push	success	2026-11-30T18:13:45Z
+46481963817	Backend CI	push	success	2026-11-30T18:13:45Z
+46486661201	E2E y Lighthouse	pull_request	success	2026-11-30T18:39:18Z
+46486661242	Frontend CI	pull_request	success	2026-11-30T18:39:18Z
+46487438041	Frontend CI	push	success	2026-11-30T18:43:34Z
+46514590046	Disponibilidad de producción	workflow_dispatch	success	2026-11-30T21:14:21Z
+46517001853	Mobile CI	pull_request	success	2026-11-30T21:27:51Z
+46517430643	E2E y Lighthouse	pull_request	success	2026-11-30T21:30:21Z
+46517430654	Backend CI	pull_request	success	2026-11-30T21:30:21Z
+46518396100	Backend CI	push	success	2026-11-30T21:35:48Z
+46518824884	Mobile CI	push	success	2026-11-30T21:38:16Z
+46519871389	Mobile CI	pull_request	success	2026-11-30T21:44:25Z
+46519871401	Frontend CI	pull_request	success	2026-11-30T21:44:25Z
+46519871595	E2E y Lighthouse	pull_request	success	2026-11-30T21:44:25Z
+46521565494	Mobile CI	push	success	2026-11-30T21:54:17Z
+46521565579	Frontend CI	push	success	2026-11-30T21:54:17Z
+46521692699	E2E y Lighthouse	pull_request	success	2026-11-30T21:55:02Z
+46521692707	Frontend CI	pull_request	success	2026-11-30T21:55:02Z
+46521692724	Backend CI	pull_request	success	2026-11-30T21:55:02Z
+46521692763	Mobile CI	pull_request	success	2026-11-30T21:55:02Z
+46523447993	Frontend CI	pull_request	success	2026-11-30T22:05:15Z
+46523448220	E2E y Lighthouse	pull_request	success	2026-11-30T22:05:15Z
+46523488585	Mobile CI	push	success	2026-11-30T22:05:28Z
+46523488707	Backend CI	push	success	2026-11-30T22:05:28Z
+46523488737	Frontend CI	push	success	2026-11-30T22:05:28Z
+46523806486	Mobile CI	pull_request	success	2026-11-30T22:07:16Z
+46523806550	Backend CI	pull_request	success	2026-11-30T22:07:16Z
+46523806551	Frontend CI	pull_request	success	2026-11-30T22:07:16Z
+46523806567	E2E y Lighthouse	pull_request	success	2026-11-30T22:07:16Z
+46524202313	Frontend CI	push	success	2026-11-30T22:09:34Z
+46525756815	Frontend CI	push	success	2026-11-30T22:18:34Z
+46525756844	Mobile CI	push	success	2026-11-30T22:18:34Z
+46525757159	Backend CI	push	success	2026-11-30T22:18:34Z
+46529408395	Mobile CI	pull_request	success	2026-11-30T22:40:26Z
+46531642766	Mobile CI	pull_request	success	2026-11-30T22:54:27Z
+46532263261	Mobile CI	pull_request	failure	2026-11-30T22:58:29Z
+46533228102	Mobile CI	push	success	2026-11-30T23:04:38Z
+46533367958	Mobile CI	pull_request	success	2026-11-30T23:05:29Z
+46533544627	E2E y Lighthouse	pull_request	success	2026-11-30T23:06:36Z
+46533544664	Frontend CI	pull_request	success	2026-11-30T23:06:36Z
+46534256893	Frontend CI	push	success	2026-11-30T23:11:02Z
+46535020598	Mobile CI	push	success	2026-11-30T23:15:51Z
+46535123916	Frontend CI	pull_request	success	2026-11-30T23:16:30Z
+46535123939	Backend CI	pull_request	success	2026-11-30T23:16:30Z
+46535123979	E2E y Lighthouse	pull_request	success	2026-11-30T23:16:30Z
+46535124022	Mobile CI	pull_request	success	2026-11-30T23:16:30Z
+46542062302	Mobile CI	push	success	2026-12-01T00:04:08Z
+46542062311	Backend CI	push	success	2026-12-01T00:04:08Z
+46542062323	Frontend CI	push	success	2026-12-01T00:04:08Z
+46542446733	Frontend CI	pull_request	success	2026-12-01T00:06:47Z
+46542446764	Mobile CI	pull_request	success	2026-12-01T00:06:47Z
+46542446803	E2E y Lighthouse	pull_request	success	2026-12-01T00:06:47Z
+46542446986	Backend CI	pull_request	success	2026-12-01T00:06:48Z
+46544215594	Frontend CI	push	success	2026-12-01T00:19:15Z
+46544215665	Mobile CI	push	success	2026-12-01T00:19:15Z
+46544215735	Backend CI	push	success	2026-12-01T00:19:15Z
+46545265267	Mobile CI	pull_request	success	2026-12-01T00:26:50Z
+46545834503	Mobile CI	pull_request	success	2026-12-01T00:30:54Z
+46545834516	E2E y Lighthouse	pull_request	success	2026-12-01T00:30:54Z
+46545834863	Frontend CI	pull_request	success	2026-12-01T00:30:54Z
+46546664405	Mobile CI	push	success	2026-12-01T00:37:04Z
+46547128968	Mobile CI	push	success	2026-12-01T00:40:31Z
+46547129011	Frontend CI	push	success	2026-12-01T00:40:31Z
+46548292440	Mobile CI	pull_request	success	2026-12-01T00:49:02Z
+46549789742	Mobile CI	push	success	2026-12-01T01:00:08Z
+46552242824	E2E y Lighthouse	pull_request	success	2026-12-01T01:18:09Z
+46552242849	Frontend CI	pull_request	success	2026-12-01T01:18:09Z
+46552242986	Mobile CI	pull_request	success	2026-12-01T01:18:09Z
+46552314014	Mobile CI	pull_request	success	2026-12-01T01:18:42Z
+46553725788	Frontend CI	push	success	2026-12-01T01:29:24Z
+46553726094	Mobile CI	push	success	2026-12-01T01:29:25Z
+46553863719	Mobile CI	push	success	2026-12-01T01:30:23Z
+46555398133	E2E y Lighthouse	pull_request	success	2026-12-01T01:41:55Z
+46555398138	Mobile CI	pull_request	success	2026-12-01T01:41:55Z
+46555398248	Frontend CI	pull_request	success	2026-12-01T01:41:55Z
+46555409776	Mobile CI	pull_request	success	2026-12-01T01:42:01Z
+46556699706	Mobile CI	push	success	2026-12-01T01:52:04Z
+46556699857	Frontend CI	push	success	2026-12-01T01:52:04Z
+46556781196	Mobile CI	push	success	2026-12-01T01:52:42Z
+46557247426	E2E y Lighthouse	pull_request	success	2026-12-01T01:56:24Z
+46557247441	Frontend CI	pull_request	success	2026-12-01T01:56:24Z
+46557247476	Mobile CI	pull_request	success	2026-12-01T01:56:24Z
+46557247588	Backend CI	pull_request	success	2026-12-01T01:56:24Z
+46558545738	Frontend CI	push	success	2026-12-01T02:06:36Z
+46558545861	Backend CI	push	success	2026-12-01T02:06:37Z
+46558545924	Mobile CI	push	success	2026-12-01T02:06:37Z
+46558716151	Frontend CI	pull_request	success	2026-12-01T02:07:56Z
+46558716152	E2E y Lighthouse	pull_request	success	2026-12-01T02:07:56Z
+46558716175	Mobile CI	pull_request	success	2026-12-01T02:07:56Z
+46558716256	Backend CI	pull_request	success	2026-12-01T02:07:56Z
+46559347824	Mobile CI	pull_request	success	2026-12-01T02:12:53Z
+46560128491	Backend CI	push	success	2026-12-01T02:19:01Z
+46560128508	Mobile CI	push	success	2026-12-01T02:19:01Z
+46560128555	Frontend CI	push	success	2026-12-01T02:19:01Z
+46560556276	Mobile CI	push	success	2026-12-01T02:22:19Z
+46561599463	Frontend CI	pull_request	success	2026-12-01T02:30:31Z
+46561599517	E2E y Lighthouse	pull_request	success	2026-12-01T02:30:31Z
+46561599574	Mobile CI	pull_request	failure	2026-12-01T02:30:31Z
+46563419384	Mobile CI	pull_request	success	2026-12-01T02:45:05Z
+46563419388	E2E y Lighthouse	pull_request	success	2026-12-01T02:45:05Z
+46563419419	Frontend CI	pull_request	success	2026-12-01T02:45:05Z
+46564510747	Frontend CI	pull_request	success	2026-12-01T02:53:52Z
+46564510773	E2E y Lighthouse	pull_request	success	2026-12-01T02:53:52Z
+46564742134	Mobile CI	push	success	2026-12-01T02:55:46Z
+46564742156	Frontend CI	push	success	2026-12-01T02:55:46Z
+46564794692	E2E y Lighthouse	pull_request	success	2026-12-01T02:56:12Z
+46564794801	Backend CI	pull_request	success	2026-12-01T02:56:12Z
+46565073908	Frontend CI	push	success	2026-12-01T02:58:28Z
+46565224163	Backend CI	push	success	2026-12-01T02:59:43Z
+46565376279	E2E y Lighthouse	pull_request	success	2026-12-01T03:00:52Z
+46565376301	Frontend CI	pull_request	success	2026-12-01T03:00:52Z
+46565376313	Backend CI	pull_request	success	2026-12-01T03:00:52Z
+46565376331	Mobile CI	pull_request	success	2026-12-01T03:00:52Z
+46566691158	Mobile CI	push	success	2026-12-01T03:11:33Z
+46566691160	Backend CI	push	success	2026-12-01T03:11:33Z
+46566691163	Frontend CI	push	success	2026-12-01T03:11:33Z
+46566845209	Backend CI	pull_request	success	2026-12-01T03:12:47Z
+46566845262	E2E y Lighthouse	pull_request	success	2026-12-01T03:12:47Z
+46566845297	Mobile CI	pull_request	success	2026-12-01T03:12:47Z
+46566845398	Frontend CI	pull_request	success	2026-12-01T03:12:47Z
+46568171653	Backend CI	push	success	2026-12-01T03:23:32Z
+46568171688	Frontend CI	push	success	2026-12-01T03:23:32Z
+46568171689	Mobile CI	push	success	2026-12-01T03:23:32Z
+46577722757	Frontend CI	pull_request	success	2026-12-01T04:42:57Z
+46577722828	E2E y Lighthouse	pull_request	success	2026-12-01T04:42:57Z
+46578234200	Frontend CI	push	success	2026-12-01T04:47:11Z
+46578881136	E2E y Lighthouse	pull_request	success	2026-12-01T04:52:33Z
+46578881253	Frontend CI	pull_request	success	2026-12-01T04:52:33Z
+46578916320	E2E y Lighthouse	pull_request	success	2026-12-01T04:52:52Z
+46578916340	Backend CI	pull_request	success	2026-12-01T04:52:52Z
+46579427959	Frontend CI	push	success	2026-12-01T04:57:11Z
+46580566629	Backend CI	pull_request	success	2026-12-01T05:06:42Z
+46580566688	E2E y Lighthouse	pull_request	success	2026-12-01T05:06:42Z
+46585289839	Backend CI	pull_request	success	2026-12-01T05:45:28Z
+46585289850	Frontend CI	pull_request	success	2026-12-01T05:45:28Z
+46585289852	E2E y Lighthouse	pull_request	success	2026-12-01T05:45:28Z
+46585289880	Mobile CI	pull_request	success	2026-12-01T05:45:28Z
+46586540097	Mobile CI	push	success	2026-12-01T05:55:37Z
+46586540121	Backend CI	push	success	2026-12-01T05:55:37Z
+46586540162	Frontend CI	push	success	2026-12-01T05:55:37Z
+46586629126	Backend CI	pull_request	success	2026-12-01T05:56:21Z
+46586629157	Frontend CI	pull_request	success	2026-12-01T05:56:21Z
+46586629242	E2E y Lighthouse	pull_request	success	2026-12-01T05:56:21Z
+46586629284	Mobile CI	pull_request	success	2026-12-01T05:56:21Z
+46587982974	Mobile CI	push	success	2026-12-01T06:07:07Z
+46587983149	Frontend CI	push	success	2026-12-01T06:07:07Z
+46587983469	Backend CI	push	success	2026-12-01T06:07:08Z
+46594990431	Mobile CI	pull_request	success	2026-12-01T07:01:14Z
+46594990449	Frontend CI	pull_request	success	2026-12-01T07:01:14Z
+46594990481	Backend CI	pull_request	success	2026-12-01T07:01:14Z
+46594990500	E2E y Lighthouse	pull_request	success	2026-12-01T07:01:14Z
+46596453460	Mobile CI	push	success	2026-12-01T07:12:15Z
+46596453471	Backend CI	push	success	2026-12-01T07:12:15Z
+46596453498	Frontend CI	push	success	2026-12-01T07:12:15Z
+46596595676	E2E y Lighthouse	pull_request	success	2026-12-01T07:13:21Z
+46596595711	Frontend CI	pull_request	success	2026-12-01T07:13:21Z
+46596595765	Mobile CI	pull_request	success	2026-12-01T07:13:21Z
+46596595798	Backend CI	pull_request	success	2026-12-01T07:13:21Z
+46598272272	Backend CI	push	success	2026-12-01T07:25:48Z
+46598272282	Mobile CI	push	success	2026-12-01T07:25:48Z
+46598272293	Frontend CI	push	success	2026-12-01T07:25:48Z
+46640224109	Backend CI	pull_request	success	2026-12-01T11:49:58Z
+46640224173	E2E y Lighthouse	pull_request	success	2026-12-01T11:49:58Z
+46640902290	Backend CI	push	success	2026-12-01T11:54:14Z
+46641237956	Backend CI	pull_request	success	2026-12-01T11:56:20Z
+46641237994	E2E y Lighthouse	pull_request	success	2026-12-01T11:56:20Z
+46641847438	Backend CI	push	success	2026-12-01T12:00:13Z
+46643504282	Backend CI	push	success	2026-12-01T12:10:26Z
+46643504351	Mobile CI	push	success	2026-12-01T12:10:26Z
+46643506912	Frontend CI	push	success	2026-12-01T12:10:27Z
+46644113321	Mobile CI	pull_request	success	2026-12-01T12:14:11Z
+46645481505	E2E y Lighthouse	pull_request	success	2026-12-01T12:22:27Z
+46645481529	Mobile CI	pull_request	success	2026-12-01T12:22:27Z
+46645481615	Backend CI	pull_request	success	2026-12-01T12:22:27Z
+46645481621	Frontend CI	pull_request	success	2026-12-01T12:22:27Z
+46646238465	Mobile CI	push	success	2026-12-01T12:27:01Z
+46647250780	Mobile CI	push	success	2026-12-01T12:33:05Z
+46647250871	Backend CI	push	success	2026-12-01T12:33:05Z
+46647250891	Frontend CI	push	success	2026-12-01T12:33:05Z
+46647386101	Backend CI	pull_request	success	2026-12-01T12:33:56Z
+46647386120	Mobile CI	pull_request	success	2026-12-01T12:33:56Z
+46647386161	E2E y Lighthouse	pull_request	success	2026-12-01T12:33:56Z
+46647386250	Frontend CI	pull_request	success	2026-12-01T12:33:56Z
+46649186567	Mobile CI	push	success	2026-12-01T12:44:44Z
+46649186570	Backend CI	push	success	2026-12-01T12:44:44Z
+46649186676	Frontend CI	push	success	2026-12-01T12:44:44Z
+46649293578	Mobile CI	pull_request	success	2026-12-01T12:45:21Z
+46649293611	Backend CI	pull_request	success	2026-12-01T12:45:21Z
+46649293615	E2E y Lighthouse	pull_request	success	2026-12-01T12:45:21Z
+46649293733	Frontend CI	pull_request	success	2026-12-01T12:45:21Z
+46651107513	Frontend CI	push	success	2026-12-01T12:56:04Z
+46651107564	Backend CI	push	success	2026-12-01T12:56:04Z
+46651107765	Mobile CI	push	success	2026-12-01T12:56:04Z
+46651410349	E2E y Lighthouse	pull_request	success	2026-12-01T12:57:52Z
+46651410380	Mobile CI	pull_request	success	2026-12-01T12:57:52Z
+46651410432	Backend CI	pull_request	success	2026-12-01T12:57:52Z
+46651410459	Frontend CI	pull_request	success	2026-12-01T12:57:52Z
+46653248245	Frontend CI	push	success	2026-12-01T13:08:37Z
+46653248279	Mobile CI	push	success	2026-12-01T13:08:37Z
+46653248387	Backend CI	push	success	2026-12-01T13:08:37Z
+46689338714	Disponibilidad de producción	schedule	success	2026-12-01T16:17:21Z
+46719470589	E2E y Lighthouse	pull_request	success	2026-12-01T18:50:45Z
+46719470677	Backend CI	pull_request	success	2026-12-01T18:50:45Z
+46719470743	Frontend CI	pull_request	success	2026-12-01T18:50:45Z
+46719472708	Mobile CI	pull_request	success	2026-12-01T18:50:46Z
+46722262773	Backend CI	pull_request	success	2026-12-01T19:05:15Z
+46722262826	Frontend CI	pull_request	success	2026-12-01T19:05:15Z
+46722262875	E2E y Lighthouse	pull_request	success	2026-12-01T19:05:15Z
+46722262878	Mobile CI	pull_request	success	2026-12-01T19:05:15Z
+46724751671	Mobile CI	pull_request	success	2026-12-01T19:18:12Z
+46724751707	Backend CI	pull_request	success	2026-12-01T19:18:12Z
+46724751757	Frontend CI	pull_request	success	2026-12-01T19:18:12Z
+46724751817	E2E y Lighthouse	pull_request	success	2026-12-01T19:18:12Z
+46736749062	Backend CI	pull_request	success	2026-12-01T20:21:15Z
+46736749295	E2E y Lighthouse	pull_request	success	2026-12-01T20:21:15Z
+46736749325	Mobile CI	pull_request	success	2026-12-01T20:21:15Z
+46736749854	Frontend CI	pull_request	success	2026-12-01T20:21:15Z
+46740564714	Frontend CI	pull_request	success	2026-12-01T20:41:40Z
+46740564762	Mobile CI	pull_request	success	2026-12-01T20:41:40Z
+46740564794	E2E y Lighthouse	pull_request	success	2026-12-01T20:41:40Z
+46740564833	Backend CI	pull_request	success	2026-12-01T20:41:40Z
+46897447580	Disponibilidad de producción	schedule	success	2026-12-02T13:59:17Z
+46929555221	Mobile CI	pull_request	success	2026-12-02T16:53:23Z
+46929555278	Backend CI	pull_request	success	2026-12-02T16:53:23Z
+46929555300	E2E y Lighthouse	pull_request	success	2026-12-02T16:53:23Z
+46929555355	Frontend CI	pull_request	success	2026-12-02T16:53:23Z
+46932029821	Mobile CI	push	success	2026-12-02T17:09:41Z
+46932029884	Backend CI	push	success	2026-12-02T17:09:41Z
+46932030133	Frontend CI	push	success	2026-12-02T17:09:41Z
+46937497004	Frontend CI	pull_request	success	2026-12-02T18:15:22Z
+46937497173	E2E y Lighthouse	pull_request	success	2026-12-02T18:15:22Z
+46937497367	Mobile CI	pull_request	success	2026-12-02T18:15:22Z
+46937497527	Backend CI	pull_request	success	2026-12-02T18:15:23Z
+46938836094	Backend CI	pull_request	success	2026-12-02T18:20:46Z
+46938836113	Frontend CI	pull_request	success	2026-12-02T18:20:46Z
+46938836277	E2E y Lighthouse	pull_request	success	2026-12-02T18:20:47Z
+46938836362	Mobile CI	pull_request	success	2026-12-02T18:20:47Z
+46939383626	Mobile CI	pull_request	success	2026-12-02T18:23:12Z
+46949713182	Backend CI	pull_request	success	2026-12-02T19:16:19Z
+46949713188	E2E y Lighthouse	pull_request	success	2026-12-02T19:16:19Z
+46949713286	Frontend CI	pull_request	success	2026-12-02T19:16:19Z
+46949740887	Mobile CI	pull_request	cancelled	2026-12-02T19:16:27Z
+46949997734	Backend CI	push	success	2026-12-02T19:17:31Z
+46949997756	Mobile CI	push	success	2026-12-02T19:17:31Z
+46949997804	Frontend CI	push	success	2026-12-02T19:17:31Z
+46950279458	Mobile CI	pull_request	success	2026-12-02T19:18:43Z
+46950359764	Backend CI	pull_request	cancelled	2026-12-02T19:19:04Z
+46950359765	Frontend CI	pull_request	cancelled	2026-12-02T19:19:04Z
+46950359988	Mobile CI	pull_request	cancelled	2026-12-02T19:19:04Z
+46950360080	E2E y Lighthouse	pull_request	cancelled	2026-12-02T19:19:04Z
+46950386943	E2E y Lighthouse	pull_request	success	2026-12-02T19:19:11Z
+46950387241	Frontend CI	pull_request	success	2026-12-02T19:19:11Z
+46950387336	Mobile CI	pull_request	success	2026-12-02T19:19:11Z
+46950387693	Backend CI	pull_request	success	2026-12-02T19:19:11Z
+46950803869	Mobile CI	pull_request	success	2026-12-02T19:21:07Z
+46950804092	E2E y Lighthouse	pull_request	success	2026-12-02T19:21:07Z
+46950804097	Frontend CI	pull_request	success	2026-12-02T19:21:07Z
+46950804189	Backend CI	pull_request	success	2026-12-02T19:21:07Z
+46952924108	Mobile CI	push	success	2026-12-02T19:31:43Z
+46953103711	Backend CI	push	success	2026-12-02T19:32:38Z
+46953103713	Mobile CI	push	success	2026-12-02T19:32:38Z
+46953103735	Frontend CI	push	success	2026-12-02T19:32:38Z
+46953116524	Backend CI	push	success	2026-12-02T19:32:42Z
+46953116565	Frontend CI	push	success	2026-12-02T19:32:42Z
+46953116628	Mobile CI	push	success	2026-12-02T19:32:42Z
+46953540913	Mobile CI	pull_request	success	2026-12-02T19:34:52Z
+46953992078	Mobile CI	pull_request	success	2026-12-02T19:37:12Z
+46955519028	E2E y Lighthouse	pull_request	success	2026-12-02T19:45:05Z
+46955519073	Backend CI	pull_request	success	2026-12-02T19:45:05Z
+46955519184	Frontend CI	pull_request	success	2026-12-02T19:45:06Z
+46955526825	Mobile CI	push	success	2026-12-02T19:45:08Z
+46956419207	Mobile CI	pull_request	success	2026-12-02T19:49:53Z
+46958749573	Mobile CI	push	success	2026-12-02T20:02:03Z
+46958777239	Frontend CI	pull_request	success	2026-12-02T20:02:13Z
+46958777263	Backend CI	pull_request	success	2026-12-02T20:02:13Z
+46958777330	E2E y Lighthouse	pull_request	success	2026-12-02T20:02:13Z
+46959624659	Backend CI	push	success	2026-12-02T20:06:45Z
+46959624790	Frontend CI	push	success	2026-12-02T20:06:45Z
+46959775109	E2E y Lighthouse	pull_request	success	2026-12-02T20:07:33Z
+46959775620	Backend CI	pull_request	success	2026-12-02T20:07:33Z
+46959775713	Frontend CI	pull_request	success	2026-12-02T20:07:33Z
+46959776041	Mobile CI	pull_request	success	2026-12-02T20:07:33Z
+46961739687	Frontend CI	push	success	2026-12-02T20:17:57Z
+46961739730	Backend CI	push	success	2026-12-02T20:17:57Z
+46961739846	Mobile CI	push	success	2026-12-02T20:17:57Z
+46961916105	Frontend CI	pull_request	success	2026-12-02T20:18:54Z
+46961916191	Mobile CI	pull_request	success	2026-12-02T20:18:54Z
+46961916202	Backend CI	pull_request	success	2026-12-02T20:18:54Z
+46961916213	E2E y Lighthouse	pull_request	success	2026-12-02T20:18:54Z
+46964846529	Frontend CI	push	success	2026-12-02T20:34:34Z
+46964846670	Backend CI	push	success	2026-12-02T20:34:34Z
+46964846851	Mobile CI	push	success	2026-12-02T20:34:34Z
+46969475544	Mobile CI	pull_request	success	2026-12-02T20:59:50Z
+46969475573	E2E y Lighthouse	pull_request	success	2026-12-02T20:59:50Z
+46969475640	Frontend CI	pull_request	success	2026-12-02T20:59:50Z
+46971418099	Frontend CI	push	success	2026-12-02T21:10:24Z
+46971418117	Mobile CI	push	success	2026-12-02T21:10:24Z
+46979332049	Mobile CI	pull_request	success	2026-12-02T21:54:10Z
+46979332321	E2E y Lighthouse	pull_request	success	2026-12-02T21:54:10Z
+46979332907	Backend CI	pull_request	success	2026-12-02T21:54:10Z
+46981315477	Backend CI	push	success	2026-12-02T22:05:25Z
+46981315729	Mobile CI	push	success	2026-12-02T22:05:25Z
+46981751555	Mobile CI	pull_request	success	2026-12-02T22:07:55Z
+46983387224	E2E y Lighthouse	pull_request	success	2026-12-02T22:17:12Z
+46983387394	Backend CI	pull_request	success	2026-12-02T22:17:12Z
+46983531024	Mobile CI	pull_request	success	2026-12-02T22:18:02Z
+46984455313	Mobile CI	push	success	2026-12-02T22:23:25Z
+46988075276	Backend CI	push	success	2026-12-02T22:45:03Z
+46988128207	Mobile CI	push	success	2026-12-02T22:45:21Z
+47026996199	Mobile CI	pull_request	success	2026-12-03T03:21:19Z
+47028340719	Mobile CI	push	success	2026-12-03T03:31:43Z
+47028910985	Frontend CI	pull_request	success	2026-12-03T03:36:13Z
+47028910997	E2E y Lighthouse	pull_request	failure	2026-12-03T03:36:13Z
+47030166588	Frontend CI	pull_request	success	2026-12-03T03:46:10Z
+47030166641	E2E y Lighthouse	pull_request	failure	2026-12-03T03:46:11Z
+47030437182	Frontend CI	pull_request	success	2026-12-03T03:48:18Z
+47030437183	E2E y Lighthouse	pull_request	success	2026-12-03T03:48:18Z
+47030918797	Frontend CI	push	success	2026-12-03T03:52:07Z
+47030993172	Frontend CI	pull_request	success	2026-12-03T03:52:43Z
+47030993259	E2E y Lighthouse	pull_request	success	2026-12-03T03:52:43Z
+47031558688	Frontend CI	push	success	2026-12-03T03:57:11Z
+47031582205	E2E y Lighthouse	pull_request	success	2026-12-03T03:57:23Z
+47031582339	Frontend CI	pull_request	success	2026-12-03T03:57:23Z
+47032142440	Frontend CI	push	success	2026-12-03T04:01:46Z
+47032724403	Backend CI	pull_request	success	2026-12-03T04:06:24Z
+47032724439	Mobile CI	pull_request	success	2026-12-03T04:06:24Z
+47032724441	E2E y Lighthouse	pull_request	success	2026-12-03T04:06:24Z
+47032724474	Frontend CI	pull_request	success	2026-12-03T04:06:24Z
+47056129372	Backend CI	pull_request	success	2026-12-03T07:13:09Z
+47056129373	Mobile CI	pull_request	success	2026-12-03T07:13:09Z
+47056129378	E2E y Lighthouse	pull_request	success	2026-12-03T07:13:09Z
+47056129380	Frontend CI	pull_request	success	2026-12-03T07:13:09Z
+47057423694	Mobile CI	push	success	2026-12-03T07:22:40Z
+47057423696	Backend CI	push	success	2026-12-03T07:22:40Z
+47057423843	Frontend CI	push	success	2026-12-03T07:22:40Z
+47057510740	Backend CI	pull_request	success	2026-12-03T07:23:19Z
+47057510754	Mobile CI	pull_request	success	2026-12-03T07:23:19Z
+47057510762	E2E y Lighthouse	pull_request	success	2026-12-03T07:23:19Z
+47057510816	Frontend CI	pull_request	success	2026-12-03T07:23:19Z
+47062722384	E2E y Lighthouse	pull_request	success	2026-12-03T08:00:45Z
+47062722431	Frontend CI	pull_request	success	2026-12-03T08:00:45Z
+47063484927	Frontend CI	push	success	2026-12-03T08:05:53Z
+47066809749	Frontend CI	pull_request	success	2026-12-03T08:28:23Z
+47066809974	E2E y Lighthouse	pull_request	success	2026-12-03T08:28:23Z
+47067557324	Frontend CI	push	success	2026-12-03T08:33:20Z
+47106514331	Mobile CI	pull_request	success	2026-12-03T12:31:49Z
+47106514346	Backend CI	pull_request	success	2026-12-03T12:31:49Z
+47106514356	Frontend CI	pull_request	success	2026-12-03T12:31:49Z
+47106514378	E2E y Lighthouse	pull_request	success	2026-12-03T12:31:49Z
+47108092219	Backend CI	push	success	2026-12-03T12:41:26Z
+47108092221	Mobile CI	push	success	2026-12-03T12:41:26Z
+47108092323	Frontend CI	push	success	2026-12-03T12:41:26Z
+47108128031	Backend CI	pull_request	success	2026-12-03T12:41:39Z
+47108128107	Mobile CI	pull_request	success	2026-12-03T12:41:39Z
+47108128147	Frontend CI	pull_request	success	2026-12-03T12:41:39Z
+47108128310	E2E y Lighthouse	pull_request	success	2026-12-03T12:41:40Z
+47110506016	Frontend CI	push	success	2026-12-03T12:56:03Z
+47110506148	Mobile CI	push	success	2026-12-03T12:56:03Z
+47110506328	Backend CI	push	success	2026-12-03T12:56:03Z
+47112304126	Backend CI	pull_request	success	2026-12-03T13:06:37Z
+47112304165	E2E y Lighthouse	pull_request	success	2026-12-03T13:06:37Z
+47113140087	Backend CI	push	success	2026-12-03T13:11:36Z
+47113616937	E2E y Lighthouse	pull_request	success	2026-12-03T13:14:25Z
+47113616948	Frontend CI	pull_request	success	2026-12-03T13:14:25Z
+47113617230	Mobile CI	pull_request	success	2026-12-03T13:14:25Z
+47115060421	Backend CI	pull_request	success	2026-12-03T13:22:42Z
+47115060459	E2E y Lighthouse	pull_request	success	2026-12-03T13:22:42Z
+47115109726	Mobile CI	push	success	2026-12-03T13:23:00Z
+47115109751	Frontend CI	push	success	2026-12-03T13:23:00Z
+47116193054	E2E y Lighthouse	pull_request	success	2026-12-03T13:29:15Z
+47116193226	Backend CI	pull_request	success	2026-12-03T13:29:15Z
+47116962248	Backend CI	push	success	2026-12-03T13:33:32Z
+47120613641	Frontend CI	pull_request	success	2026-12-03T13:54:03Z
+47120613725	E2E y Lighthouse	pull_request	success	2026-12-03T13:54:03Z
+47120613848	Mobile CI	pull_request	success	2026-12-03T13:54:03Z
+47120614260	Backend CI	pull_request	success	2026-12-03T13:54:03Z
+47131624323	E2E y Lighthouse	pull_request	success	2026-12-03T14:51:54Z
+47131624327	Frontend CI	pull_request	success	2026-12-03T14:51:54Z
+47131624725	Mobile CI	pull_request	success	2026-12-03T14:51:54Z
+47131625119	Backend CI	pull_request	success	2026-12-03T14:51:54Z
+47134326792	Backend CI	pull_request	success	2026-12-03T15:05:26Z
+47134326833	Mobile CI	pull_request	success	2026-12-03T15:05:26Z
+47134326841	E2E y Lighthouse	pull_request	success	2026-12-03T15:05:26Z
+47134326964	Frontend CI	pull_request	success	2026-12-03T15:05:26Z
+47139093722	Backend CI	push	success	2026-12-03T15:29:08Z
+47139094359	Frontend CI	push	success	2026-12-03T15:29:09Z
+47139094562	Mobile CI	push	success	2026-12-03T15:29:09Z
+47139290282	Frontend CI	pull_request	success	2026-12-03T15:30:06Z
+47139290468	Mobile CI	pull_request	success	2026-12-03T15:30:06Z
+47139290571	Backend CI	pull_request	success	2026-12-03T15:30:06Z
+47139290580	E2E y Lighthouse	pull_request	success	2026-12-03T15:30:06Z
+47140856362	Mobile CI	pull_request	success	2026-12-03T15:37:51Z
+47140856437	Frontend CI	pull_request	success	2026-12-03T15:37:51Z
+47140856449	Backend CI	pull_request	success	2026-12-03T15:37:51Z
+47140856545	E2E y Lighthouse	pull_request	success	2026-12-03T15:37:51Z
+47142976256	Backend CI	push	success	2026-12-03T15:48:22Z
+47142976303	Frontend CI	push	success	2026-12-03T15:48:22Z
+47142976449	Mobile CI	push	success	2026-12-03T15:48:22Z
+47143399261	E2E y Lighthouse	pull_request	success	2026-12-03T15:50:30Z
+47143399291	Backend CI	pull_request	success	2026-12-03T15:50:30Z
+47143400070	Frontend CI	pull_request	success	2026-12-03T15:50:31Z
+47143400078	Mobile CI	pull_request	success	2026-12-03T15:50:31Z
+47151270662	Disponibilidad de producción	schedule	success	2026-12-03T16:29:56Z
+47151373707	Backend CI	push	success	2026-12-03T16:30:25Z
+47151373739	Frontend CI	push	success	2026-12-03T16:30:25Z
+47151373984	Mobile CI	push	success	2026-12-03T16:30:25Z
+47151711436	Frontend CI	pull_request	success	2026-12-03T16:32:05Z
+47151711465	Mobile CI	pull_request	success	2026-12-03T16:32:05Z
+47151711511	E2E y Lighthouse	pull_request	success	2026-12-03T16:32:05Z
+47151711642	Backend CI	pull_request	success	2026-12-03T16:32:05Z
+47153528291	Frontend CI	push	success	2026-12-03T16:41:13Z
+47153528384	Mobile CI	push	success	2026-12-03T16:41:13Z
+47153528420	Backend CI	push	success	2026-12-03T16:41:13Z
+47157822320	Frontend CI	pull_request	success	2026-12-03T17:02:49Z
+47157822464	Mobile CI	pull_request	cancelled	2026-12-03T17:02:49Z
+47157822528	E2E y Lighthouse	pull_request	success	2026-12-03T17:02:49Z
+47157822618	Backend CI	pull_request	success	2026-12-03T17:02:49Z
+47159752805	E2E y Lighthouse	pull_request	success	2026-12-03T17:12:44Z
+47159752922	Backend CI	pull_request	success	2026-12-03T17:12:44Z
+47159752925	Mobile CI	pull_request	cancelled	2026-12-03T17:12:44Z
+47159753068	Frontend CI	pull_request	success	2026-12-03T17:12:44Z
+47161169672	Mobile CI	pull_request	success	2026-12-03T17:20:05Z
+47161169717	E2E y Lighthouse	pull_request	success	2026-12-03T17:20:05Z
+47161169850	Backend CI	pull_request	success	2026-12-03T17:20:05Z
+47161170051	Frontend CI	pull_request	success	2026-12-03T17:20:05Z
+47163384287	Frontend CI	push	success	2026-12-03T17:31:34Z
+47163384400	Backend CI	push	success	2026-12-03T17:31:34Z
+47163384630	Mobile CI	push	success	2026-12-03T17:31:34Z
+47164055273	Backend CI	pull_request	success	2026-12-03T17:35:05Z
+47164055274	Mobile CI	pull_request	success	2026-12-03T17:35:05Z
+47164055369	Frontend CI	pull_request	success	2026-12-03T17:35:05Z
+47164055505	E2E y Lighthouse	pull_request	success	2026-12-03T17:35:05Z
+47166008722	Mobile CI	push	success	2026-12-03T17:45:21Z
+47166008904	Frontend CI	push	success	2026-12-03T17:45:21Z
+47166009146	Backend CI	push	success	2026-12-03T17:45:22Z
+47168717927	Mobile CI	pull_request	cancelled	2026-12-03T17:59:49Z
+47168718138	E2E y Lighthouse	pull_request	cancelled	2026-12-03T17:59:49Z
+47168718186	Frontend CI	pull_request	cancelled	2026-12-03T17:59:49Z
+47169363825	Frontend CI	pull_request	success	2026-12-03T18:03:06Z
+47169363869	Mobile CI	pull_request	success	2026-12-03T18:03:06Z
+47169363922	E2E y Lighthouse	pull_request	success	2026-12-03T18:03:06Z
+47172090239	Frontend CI	push	success	2026-12-03T18:17:23Z
+47172090354	Mobile CI	push	success	2026-12-03T18:17:23Z
+47172644099	Frontend CI	pull_request	success	2026-12-03T18:20:20Z
+47172644126	Mobile CI	pull_request	success	2026-12-03T18:20:20Z
+47172644130	Backend CI	pull_request	success	2026-12-03T18:20:20Z
+47172644232	E2E y Lighthouse	pull_request	success	2026-12-03T18:20:20Z
+47174588815	Frontend CI	push	success	2026-12-03T18:30:35Z
+47174588876	Backend CI	push	success	2026-12-03T18:30:35Z
+47174589245	Mobile CI	push	success	2026-12-03T18:30:35Z
+47174725581	E2E y Lighthouse	pull_request	success	2026-12-03T18:31:16Z
+47174725688	Frontend CI	pull_request	success	2026-12-03T18:31:16Z
+47174725719	Mobile CI	pull_request	success	2026-12-03T18:31:16Z
+47174725785	Backend CI	pull_request	success	2026-12-03T18:31:16Z
+47176656727	Backend CI	push	success	2026-12-03T18:41:34Z
+47176656755	Frontend CI	push	success	2026-12-03T18:41:34Z
+47176656778	Mobile CI	push	success	2026-12-03T18:41:34Z
+47177308180	E2E y Lighthouse	pull_request	success	2026-12-03T18:45:03Z
+47177308441	Frontend CI	pull_request	success	2026-12-03T18:45:03Z
+47177308557	Backend CI	pull_request	success	2026-12-03T18:45:03Z
+47177308650	Mobile CI	pull_request	success	2026-12-03T18:45:03Z
+47179120554	Backend CI	push	success	2026-12-03T18:54:45Z
+47179120714	Mobile CI	push	success	2026-12-03T18:54:45Z
+47179120823	Frontend CI	push	success	2026-12-03T18:54:45Z
+47184051886	Backend CI	pull_request	success	2026-12-03T19:21:15Z
+47184052589	E2E y Lighthouse	pull_request	success	2026-12-03T19:21:15Z
+47184886325	Backend CI	push	success	2026-12-03T19:25:47Z
+47186379482	Frontend CI	pull_request	success	2026-12-03T19:33:51Z
+47186379486	E2E y Lighthouse	pull_request	success	2026-12-03T19:33:51Z
+47186379611	Mobile CI	pull_request	success	2026-12-03T19:33:51Z
+47188348557	Frontend CI	push	success	2026-12-03T19:44:39Z
+47188349726	Mobile CI	push	success	2026-12-03T19:44:40Z
+47188639224	E2E y Lighthouse	pull_request	success	2026-12-03T19:46:12Z
+47188639264	Frontend CI	pull_request	failure	2026-12-03T19:46:12Z
+47188639328	Backend CI	pull_request	success	2026-12-03T19:46:12Z
+47188639393	Mobile CI	pull_request	success	2026-12-03T19:46:12Z
+47190920423	Frontend CI	pull_request	success	2026-12-03T19:58:52Z
+47190920490	Backend CI	pull_request	success	2026-12-03T19:58:52Z
+47190920500	E2E y Lighthouse	pull_request	success	2026-12-03T19:58:52Z
+47190920627	Mobile CI	pull_request	success	2026-12-03T19:58:52Z
+47192753397	Mobile CI	push	success	2026-12-03T20:08:47Z
+47192753414	Backend CI	push	success	2026-12-03T20:08:47Z
+47192753462	Frontend CI	push	success	2026-12-03T20:08:47Z
+47192872487	E2E y Lighthouse	pull_request	success	2026-12-03T20:09:27Z
+47192872701	Frontend CI	pull_request	success	2026-12-03T20:09:27Z
+47192872789	Backend CI	pull_request	success	2026-12-03T20:09:27Z
+47192872804	Mobile CI	pull_request	success	2026-12-03T20:09:27Z
+47195290628	Frontend CI	push	success	2026-12-03T20:22:44Z
+47195290658	Mobile CI	push	success	2026-12-03T20:22:44Z
+47195290930	Backend CI	push	success	2026-12-03T20:22:44Z
+47195632084	Backend CI	pull_request	success	2026-12-03T20:24:39Z
+47195632097	Mobile CI	pull_request	success	2026-12-03T20:24:39Z
+47195632104	Frontend CI	pull_request	success	2026-12-03T20:24:39Z
+47195632152	E2E y Lighthouse	pull_request	success	2026-12-03T20:24:39Z
+47197398433	E2E y Lighthouse	pull_request	success	2026-12-03T20:34:33Z
+47197398441	Mobile CI	pull_request	cancelled	2026-12-03T20:34:33Z
+47197398451	Frontend CI	pull_request	success	2026-12-03T20:34:33Z
+47197406969	Backend CI	pull_request	success	2026-12-03T20:34:36Z
+47197407095	E2E y Lighthouse	pull_request	success	2026-12-03T20:34:36Z
+47197482007	Backend CI	push	success	2026-12-03T20:35:01Z
+47197482015	Mobile CI	push	success	2026-12-03T20:35:01Z
+47197482023	Frontend CI	push	success	2026-12-03T20:35:01Z
+47198214199	Frontend CI	pull_request	success	2026-12-03T20:39:09Z
+47198214210	Mobile CI	pull_request	success	2026-12-03T20:39:09Z
+47198214307	E2E y Lighthouse	pull_request	success	2026-12-03T20:39:09Z
+47199812239	Frontend CI	push	success	2026-12-03T20:48:10Z
+47199812402	Mobile CI	push	success	2026-12-03T20:48:10Z
+47199902335	E2E y Lighthouse	pull_request	success	2026-12-03T20:48:40Z
+47199902384	Backend CI	pull_request	success	2026-12-03T20:48:40Z
+47200696069	Backend CI	push	success	2026-12-03T20:53:09Z
+47201068314	Mobile CI	pull_request	success	2026-12-03T20:55:17Z
+47201068548	E2E y Lighthouse	pull_request	success	2026-12-03T20:55:17Z
+47201068550	Frontend CI	pull_request	success	2026-12-03T20:55:17Z
+47202906850	Frontend CI	push	success	2026-12-03T21:05:31Z
+47202907142	Mobile CI	push	success	2026-12-03T21:05:31Z
+47205355681	Mobile CI	pull_request	success	2026-12-03T21:19:15Z
+47205355988	Frontend CI	pull_request	success	2026-12-03T21:19:15Z
+47205356264	E2E y Lighthouse	pull_request	success	2026-12-03T21:19:15Z
+47207233579	Frontend CI	push	success	2026-12-03T21:29:52Z
+47207233738	Mobile CI	push	success	2026-12-03T21:29:52Z
+47207536833	E2E y Lighthouse	pull_request	success	2026-12-03T21:31:30Z
+47207536899	Frontend CI	pull_request	success	2026-12-03T21:31:30Z
+47208469371	Frontend CI	push	success	2026-12-03T21:36:46Z
+47211817895	E2E y Lighthouse	pull_request	success	2026-12-03T21:55:17Z
+47211817900	Frontend CI	pull_request	success	2026-12-03T21:55:17Z
+47211817947	Backend CI	pull_request	success	2026-12-03T21:55:17Z
+47211817971	Mobile CI	pull_request	success	2026-12-03T21:55:17Z
+47213491066	Mobile CI	push	success	2026-12-03T22:04:33Z
+47213491068	Frontend CI	push	success	2026-12-03T22:04:33Z
+47213491191	Backend CI	push	success	2026-12-03T22:04:33Z
+47213776330	Backend CI	pull_request	success	2026-12-03T22:06:07Z
+47213776420	E2E y Lighthouse	pull_request	success	2026-12-03T22:06:07Z
+47213776492	Mobile CI	pull_request	success	2026-12-03T22:06:07Z
+47213776534	Frontend CI	pull_request	success	2026-12-03T22:06:07Z
+47215747733	Mobile CI	push	success	2026-12-03T22:17:19Z
+47215747750	Backend CI	push	success	2026-12-03T22:17:19Z
+47215748051	Frontend CI	push	success	2026-12-03T22:17:19Z
+47217756800	Mobile CI	pull_request	cancelled	2026-12-03T22:28:42Z
+47217756863	E2E y Lighthouse	pull_request	success	2026-12-03T22:28:42Z
+47217756906	Backend CI	pull_request	success	2026-12-03T22:28:42Z
+47218616997	E2E y Lighthouse	pull_request	success	2026-12-03T22:33:33Z
+47218617083	Mobile CI	pull_request	success	2026-12-03T22:33:33Z
+47218617364	Backend CI	pull_request	success	2026-12-03T22:33:33Z
+47220477328	Mobile CI	push	success	2026-12-03T22:44:15Z
+47220477706	Backend CI	push	success	2026-12-03T22:44:15Z
+47223382159	E2E y Lighthouse	pull_request	success	2026-12-03T23:01:31Z
+47223382201	Mobile CI	pull_request	success	2026-12-03T23:01:31Z
+47223382326	Frontend CI	pull_request	success	2026-12-03T23:01:31Z
+47223382329	Backend CI	pull_request	success	2026-12-03T23:01:31Z
+47224723283	Backend CI	pull_request	success	2026-12-03T23:09:55Z
+47224723284	Mobile CI	pull_request	success	2026-12-03T23:09:55Z
+47224723302	Frontend CI	pull_request	success	2026-12-03T23:09:55Z
+47224723319	E2E y Lighthouse	pull_request	success	2026-12-03T23:09:55Z
+47225235221	Backend CI	push	success	2026-12-03T23:13:07Z
+47225235285	Frontend CI	push	success	2026-12-03T23:13:07Z
+47225235292	Mobile CI	push	success	2026-12-03T23:13:07Z
+47226320098	Backend CI	push	success	2026-12-03T23:20:00Z
+47226320191	Frontend CI	push	success	2026-12-03T23:20:00Z
+47226320251	Mobile CI	push	success	2026-12-03T23:20:00Z
+47227328732	E2E y Lighthouse	pull_request	success	2026-12-03T23:26:26Z
+47227328735	Backend CI	pull_request	success	2026-12-03T23:26:26Z
+47227328901	Mobile CI	pull_request	success	2026-12-03T23:26:26Z
+47227328948	Frontend CI	pull_request	success	2026-12-03T23:26:26Z
+47228793808	Backend CI	push	success	2026-12-03T23:35:52Z
+47228793822	Mobile CI	push	success	2026-12-03T23:35:52Z
+47228793943	Frontend CI	push	success	2026-12-03T23:35:52Z
+47230433713	Mobile CI	pull_request	success	2026-12-03T23:46:42Z
+47231084841	Mobile CI	pull_request	cancelled	2026-12-03T23:51:05Z
+47231982196	Mobile CI	push	success	2026-12-03T23:57:11Z
+47232058718	Mobile CI	pull_request	success	2026-12-03T23:57:42Z
+47233623096	Mobile CI	push	success	2026-12-04T00:08:06Z
+47235212257	Backend CI	pull_request	success	2026-12-04T00:19:00Z
+47235212266	Frontend CI	pull_request	success	2026-12-04T00:19:00Z
+47235212270	Mobile CI	pull_request	success	2026-12-04T00:19:00Z
+47235212435	E2E y Lighthouse	pull_request	success	2026-12-04T00:19:00Z
+47236494386	Backend CI	push	success	2026-12-04T00:28:29Z
+47236494426	Mobile CI	push	success	2026-12-04T00:28:29Z
+47236494435	Frontend CI	push	success	2026-12-04T00:28:29Z
+47237093162	Frontend CI	pull_request	success	2026-12-04T00:33:11Z
+47237093177	E2E y Lighthouse	pull_request	success	2026-12-04T00:33:11Z
+47237093189	Backend CI	pull_request	success	2026-12-04T00:33:11Z
+47237093205	Mobile CI	pull_request	success	2026-12-04T00:33:11Z
+47238893068	Frontend CI	push	success	2026-12-04T00:49:48Z
+47238893072	Backend CI	push	success	2026-12-04T00:49:48Z
+47238893114	Mobile CI	push	success	2026-12-04T00:49:48Z
+47239528853	Frontend CI	pull_request	success	2026-12-04T00:55:59Z
+47239528870	Mobile CI	pull_request	success	2026-12-04T00:55:59Z
+47239528878	E2E y Lighthouse	pull_request	success	2026-12-04T00:55:59Z
+47239528892	Backend CI	pull_request	success	2026-12-04T00:55:59Z
+47242097203	Frontend CI	push	success	2026-12-04T01:17:10Z
+47242097210	Mobile CI	push	success	2026-12-04T01:17:10Z
+47242097677	Backend CI	push	success	2026-12-04T01:17:10Z
+47246464482	Frontend CI	pull_request	success	2026-12-04T01:47:35Z
+47246464529	Backend CI	pull_request	success	2026-12-04T01:47:35Z
+47246464536	E2E y Lighthouse	pull_request	success	2026-12-04T01:47:35Z
+47246464587	Mobile CI	pull_request	success	2026-12-04T01:47:35Z
+47247837404	Backend CI	push	success	2026-12-04T01:57:38Z
+47247837463	Frontend CI	push	success	2026-12-04T01:57:38Z
+47247837532	Mobile CI	push	success	2026-12-04T01:57:38Z
+47248736757	Mobile CI	pull_request	success	2026-12-04T02:04:30Z
+47248737244	E2E y Lighthouse	pull_request	success	2026-12-04T02:04:30Z
+47248737251	Frontend CI	pull_request	success	2026-12-04T02:04:30Z
+47250076176	Frontend CI	push	success	2026-12-04T02:14:51Z
+47250076227	Mobile CI	push	success	2026-12-04T02:14:51Z
+47250168916	Mobile CI	pull_request	success	2026-12-04T02:15:31Z
+47250168931	Frontend CI	pull_request	success	2026-12-04T02:15:31Z
+47250168940	E2E y Lighthouse	pull_request	success	2026-12-04T02:15:31Z
+47250169187	Backend CI	pull_request	success	2026-12-04T02:15:31Z
+47254129583	Frontend CI	push	success	2026-12-04T02:46:07Z
+47254129592	Backend CI	push	success	2026-12-04T02:46:07Z
+47254129845	Mobile CI	push	success	2026-12-04T02:46:07Z
+47254142401	Mobile CI	pull_request	success	2026-12-04T02:46:13Z
+47254142490	E2E y Lighthouse	pull_request	success	2026-12-04T02:46:13Z
+47254142505	Backend CI	pull_request	success	2026-12-04T02:46:13Z
+47254142686	Frontend CI	pull_request	success	2026-12-04T02:46:14Z
+47256034100	Backend CI	push	success	2026-12-04T03:01:33Z
+47256034174	Frontend CI	push	success	2026-12-04T03:01:33Z
+47256034259	Mobile CI	push	success	2026-12-04T03:01:33Z
+47302409759	Disponibilidad de producción	schedule	success	2026-12-04T08:59:54Z
+47362630941	Backend CI	pull_request	success	2026-12-04T15:14:35Z
+47362630944	E2E y Lighthouse	pull_request	failure	2026-12-04T15:14:35Z
+47364653126	E2E y Lighthouse	pull_request	failure	2026-12-04T15:25:24Z
+47364653128	Backend CI	pull_request	success	2026-12-04T15:25:24Z
+47374902552	Backend CI	pull_request	success	2026-12-04T16:20:52Z
+47374902617	Frontend CI	pull_request	success	2026-12-04T16:20:52Z
+47374902668	E2E y Lighthouse	pull_request	cancelled	2026-12-04T16:20:52Z
+47374902770	Mobile CI	pull_request	cancelled	2026-12-04T16:20:52Z
+47375876680	Backend CI	pull_request	success	2026-12-04T16:26:03Z
+47375876706	E2E y Lighthouse	pull_request	success	2026-12-04T16:26:03Z
+47375876887	Mobile CI	pull_request	success	2026-12-04T16:26:03Z
+47375876912	Frontend CI	pull_request	success	2026-12-04T16:26:03Z
+47378041427	Frontend CI	pull_request	success	2026-12-04T16:37:29Z
+47378041503	E2E y Lighthouse	pull_request	cancelled	2026-12-04T16:37:29Z
+47378041564	Backend CI	pull_request	success	2026-12-04T16:37:29Z
+47378877766	Frontend CI	pull_request	success	2026-12-04T16:41:59Z
+47378877858	E2E y Lighthouse	pull_request	success	2026-12-04T16:41:59Z
+47378878053	Backend CI	pull_request	success	2026-12-04T16:41:59Z
+47383785954	Mobile CI	pull_request	success	2026-12-04T17:08:47Z
+47386311429	Frontend CI	pull_request	success	2026-12-04T17:22:31Z
+47386311460	Mobile CI	pull_request	success	2026-12-04T17:22:31Z
+47386311470	E2E y Lighthouse	pull_request	success	2026-12-04T17:22:31Z
+47390614160	Mobile CI	pull_request	success	2026-12-04T17:46:31Z
+47391934912	Disponibilidad de producción	schedule	success	2026-12-04T17:53:57Z
+47392899075	Mobile CI	pull_request	cancelled	2026-12-04T17:59:31Z
+47392899187	Backend CI	pull_request	success	2026-12-04T17:59:31Z
+47392899199	E2E y Lighthouse	pull_request	success	2026-12-04T17:59:31Z
+47392899251	Frontend CI	pull_request	success	2026-12-04T17:59:31Z
+47394374335	E2E y Lighthouse	pull_request	success	2026-12-04T18:07:38Z
+47394374340	Mobile CI	pull_request	success	2026-12-04T18:07:38Z
+47394374412	Frontend CI	pull_request	success	2026-12-04T18:07:38Z
+47394374647	Backend CI	pull_request	success	2026-12-04T18:07:38Z
+47400287264	Mobile CI	pull_request	success	2026-12-04T18:40:49Z
+47400287281	Frontend CI	pull_request	success	2026-12-04T18:40:49Z
+47400287305	E2E y Lighthouse	pull_request	success	2026-12-04T18:40:49Z
+47400287483	Backend CI	pull_request	success	2026-12-04T18:40:50Z
+47405149194	E2E y Lighthouse	pull_request	success	2026-12-04T19:08:29Z
+47405149204	Backend CI	pull_request	success	2026-12-04T19:08:29Z
+47405149213	Mobile CI	pull_request	success	2026-12-04T19:08:29Z
+47405149430	Frontend CI	pull_request	success	2026-12-04T19:08:29Z
+47411627935	Mobile CI	pull_request	success	2026-12-04T19:45:36Z
+47413398845	Mobile CI	push	success	2026-12-04T19:56:03Z
+47415473362	E2E y Lighthouse	pull_request	success	2026-12-04T20:08:14Z
+47415473399	Frontend CI	pull_request	success	2026-12-04T20:08:14Z
+47415473440	Backend CI	pull_request	success	2026-12-04T20:08:14Z
+47415473478	Mobile CI	pull_request	cancelled	2026-12-04T20:08:14Z
+47416739683	Mobile CI	pull_request	success	2026-12-04T20:15:33Z
+47416739712	Frontend CI	pull_request	success	2026-12-04T20:15:33Z
+47416739713	Backend CI	pull_request	success	2026-12-04T20:15:33Z
+47416739902	E2E y Lighthouse	pull_request	success	2026-12-04T20:15:33Z
+47419682624	Mobile CI	pull_request	cancelled	2026-12-04T20:32:51Z
+47419682814	Backend CI	pull_request	success	2026-12-04T20:32:51Z
+47419682831	E2E y Lighthouse	pull_request	cancelled	2026-12-04T20:32:51Z
+47419683144	Frontend CI	pull_request	cancelled	2026-12-04T20:32:51Z
+47420304077	Mobile CI	pull_request	cancelled	2026-12-04T20:36:30Z
+47420304083	Backend CI	pull_request	success	2026-12-04T20:36:30Z
+47420304185	E2E y Lighthouse	pull_request	success	2026-12-04T20:36:30Z
+47420304220	Frontend CI	pull_request	success	2026-12-04T20:36:30Z
+47421266459	Frontend CI	pull_request	success	2026-12-04T20:42:12Z
+47421266554	E2E y Lighthouse	pull_request	success	2026-12-04T20:42:12Z
+47421266599	Mobile CI	pull_request	success	2026-12-04T20:42:12Z
+47421266639	Backend CI	pull_request	success	2026-12-04T20:42:12Z
+47422990848	Frontend CI	pull_request	success	2026-12-04T20:52:33Z
+47422990849	E2E y Lighthouse	pull_request	cancelled	2026-12-04T20:52:33Z
+47423620348	Frontend CI	pull_request	success	2026-12-04T20:56:22Z
+47423620378	E2E y Lighthouse	pull_request	success	2026-12-04T20:56:22Z
+47424989368	Mobile CI	pull_request	cancelled	2026-12-04T21:04:40Z
+47425605353	Mobile CI	pull_request	cancelled	2026-12-04T21:08:21Z
+47427170453	Mobile CI	pull_request	success	2026-12-04T21:17:39Z
+47427849303	Mobile CI	pull_request	success	2026-12-04T21:21:42Z
+47429839232	E2E y Lighthouse	pull_request	success	2026-12-04T21:33:53Z
+47429839292	Frontend CI	pull_request	success	2026-12-04T21:33:53Z
+47429839302	Mobile CI	pull_request	success	2026-12-04T21:33:53Z
+47432465798	Mobile CI	pull_request	success	2026-12-04T21:50:22Z
+47432465855	Backend CI	pull_request	success	2026-12-04T21:50:22Z
+47432465998	E2E y Lighthouse	pull_request	success	2026-12-04T21:50:22Z
+47432465999	Frontend CI	pull_request	success	2026-12-04T21:50:22Z
+47434227193	Backend CI	pull_request	cancelled	2026-12-04T22:01:39Z
+47434227317	Frontend CI	pull_request	cancelled	2026-12-04T22:01:39Z
+47434227354	E2E y Lighthouse	pull_request	cancelled	2026-12-04T22:01:39Z
+47434227366	Mobile CI	pull_request	cancelled	2026-12-04T22:01:39Z
+47434340255	E2E y Lighthouse	pull_request	success	2026-12-04T22:02:21Z
+47434340259	Backend CI	pull_request	success	2026-12-04T22:02:21Z
+47434340261	Frontend CI	pull_request	success	2026-12-04T22:02:21Z
+47434340292	Mobile CI	pull_request	success	2026-12-04T22:02:21Z
+47434595931	Frontend CI	pull_request	success	2026-12-04T22:03:55Z
+47434596099	Backend CI	pull_request	success	2026-12-04T22:03:55Z
+47434596101	Mobile CI	pull_request	success	2026-12-04T22:03:55Z
+47434596121	E2E y Lighthouse	pull_request	success	2026-12-04T22:03:55Z
+47437661087	Mobile CI	pull_request	success	2026-12-04T22:23:15Z
+47439485966	E2E y Lighthouse	pull_request	success	2026-12-04T22:35:19Z
+47439485992	Frontend CI	pull_request	success	2026-12-04T22:35:19Z
+47439485998	Mobile CI	pull_request	success	2026-12-04T22:35:19Z
+47439486000	Backend CI	pull_request	success	2026-12-04T22:35:19Z
+47442638518	Mobile CI	pull_request	cancelled	2026-12-04T22:57:08Z
+47443756043	Frontend CI	pull_request	success	2026-12-04T23:04:59Z
+47443756132	E2E y Lighthouse	pull_request	success	2026-12-04T23:04:59Z
+47443756138	Mobile CI	pull_request	success	2026-12-04T23:04:59Z
+47443756174	Backend CI	pull_request	success	2026-12-04T23:04:59Z
+47443781704	Mobile CI	pull_request	success	2026-12-04T23:05:09Z
+47446044106	E2E y Lighthouse	pull_request	success	2026-12-04T23:21:16Z
+47446044243	Frontend CI	pull_request	success	2026-12-04T23:21:16Z
+47446044351	Mobile CI	pull_request	success	2026-12-04T23:21:16Z
+47446044464	Backend CI	pull_request	success	2026-12-04T23:21:16Z
+47457515971	Disponibilidad de producción	schedule	success	2026-12-05T00:52:38Z
+47458231056	Frontend CI	push	success	2026-12-05T00:58:48Z
+47458231142	Backend CI	push	success	2026-12-05T00:58:48Z
+47458231154	Mobile CI	push	success	2026-12-05T00:58:48Z
+47458384626	Frontend CI	pull_request	success	2026-12-05T01:00:12Z
+47458384649	Mobile CI	pull_request	success	2026-12-05T01:00:12Z
+47458384695	Backend CI	pull_request	success	2026-12-05T01:00:12Z
+47458384724	E2E y Lighthouse	pull_request	success	2026-12-05T01:00:12Z
+47459646726	Backend CI	push	success	2026-12-05T01:11:07Z
+47459646731	Frontend CI	push	success	2026-12-05T01:11:07Z
+47459646812	Mobile CI	push	success	2026-12-05T01:11:08Z
+47459674488	E2E y Lighthouse	pull_request	success	2026-12-05T01:11:22Z
+47459674560	Backend CI	pull_request	success	2026-12-05T01:11:22Z
+47459674625	Mobile CI	pull_request	success	2026-12-05T01:11:22Z
+47459674719	Frontend CI	pull_request	success	2026-12-05T01:11:22Z
+47461177392	Frontend CI	push	success	2026-12-05T01:24:52Z
+47461177402	Mobile CI	push	success	2026-12-05T01:24:52Z
+47461177411	Backend CI	push	success	2026-12-05T01:24:52Z

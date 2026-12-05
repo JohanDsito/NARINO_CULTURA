@@ -1,0 +1,21 @@
+commit: e280083e6f6993395a8af2fee049add1ff64ccd9 (evidencias-v16)
+python: Python 3.12.10
+
+$ PYTHONPATH=. python pruebas_por_app.py   # el script está en esta carpeta
+aplicación         pruebas  archivos
+administration          72         6
+artists                127        11
+artworks               112         9
+auctions               168        12
+events                 154        10
+marketplace            145        11
+music_discovery         90         6
+musicians               84         6
+notifications          142         7
+payments                83         6
+pilot                  111         6
+shipping               135         6
+system                 130        16
+users                  271        16
+TOTAL                 1824       128
+[código de salida: 0]

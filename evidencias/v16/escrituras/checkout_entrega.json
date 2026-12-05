@@ -1,0 +1,39 @@
+{
+ "fecha": "2026-12-05T00:07:06-0500",
+ "entorno": "local: daphne :8000 (ajustes_medicion) + PostgreSQL 16 (Docker), Argon2, seed_demo",
+ "casos": {
+  "CP-015 checkout con entrega": {
+   "descripcion": "POST /marketplace/checkout/ en serie con dirección, ENVIO y expected_total; 40 compras de una obra (crea la orden, el envío y reserva la obra)",
+   "n": 40,
+   "p50": 66.8,
+   "p95": 101.1,
+   "max": 129.6,
+   "media": 72.6,
+   "estados": {
+    "201": 40
+   }
+  },
+  "CP-015 cotización": {
+   "descripcion": "POST /marketplace/quote/ con la dirección y ENVIO (zona y costo del envío)",
+   "n": 40,
+   "p50": 54.9,
+   "p95": 80.7,
+   "max": 108.4,
+   "media": 55.9,
+   "estados": {
+    "200": 40
+   }
+  },
+  "CP-015 agregar al carrito": {
+   "descripcion": "POST /marketplace/cart/items/",
+   "n": 40,
+   "p50": 43.8,
+   "p95": 66.9,
+   "max": 80.7,
+   "media": 50.0,
+   "estados": {
+    "201": 40
+   }
+  }
+ }
+}

@@ -1,0 +1,23 @@
+commit: e280083e6f6993395a8af2fee049add1ff64ccd9 (evidencias-v16) · producción con la 1.15.0 · inicio: 2026-12-04T22:58:14-05:00
+$ python tools/rendimiento/medir_api.py --base-url https://narinocultura-production.up.railway.app --concurrencia 5 --total 300 --calentamiento 10 --etiqueta produccion --salida evidencias/v16/lecturas
+
+ruta                                   n      p50      p95      p99      max  err
+/api/v1/artworks/                     51   157.64   206.84    266.9   326.59    0
+/api/v1/artworks/{obra}/             100   233.86   250.36   261.23   275.57    0
+/api/v1/events/                       50   184.87   209.33   211.43   212.35    0
+/health/                              50   223.25    241.1   254.14   259.88    0
+/api/v1/artists/                      49   167.43   210.38   211.71   211.79    0
+TOTAL                                300    200.3   244.86    259.9   326.59    0
+
+solicitudes/s: 25.06  tasa de error: 0.0 %  p95 < 2000 ms: SI
+
+Guardado: C:\wt115\ev16\lecturas\produccion_20261204_225827.json
+          C:\wt115\ev16\lecturas\produccion_20261204_225827.csv
+[código de salida: 0]
+fin: 2026-12-04T22:58:27-05:00
+
+datos públicos de producción al medir (count de cada listado):
+  artworks: 2
+  events: 2
+  artists: 5
+  el detalle se midió con las obras que devolvió el listado: 6109904a-74d4-4d3e-a3af-71dbdcecf22b y ba0e87af-98a5-4617-a1e7-0671a0ba6508

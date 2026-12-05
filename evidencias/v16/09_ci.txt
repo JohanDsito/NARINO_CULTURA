@@ -1,0 +1,22 @@
+ejecuciones de GitHub Actions del 2026-11-20 a las 2026-12-05T01:30:00Z (la 1.15.0 se fusionó a las 01:11 UTC)
+la API corta cada búsqueda en 1000 resultados, así que se pide en tres tramos y se juntan sin repetir el id:
+$ gh api --paginate -X GET repos/JohanDsito/NARINO_CULTURA/actions/runs -f created=<tramo> -f per_page=100 --jq '.workflow_runs[] | [.id,.name,.event,.conclusion,.created_at] | @tsv'
+tramos: 2026-11-20T00:00:00Z..2026-11-26T23:59:59Z, 2026-11-27T00:00:00Z..2026-12-01T23:59:59Z, 2026-12-02T00:00:00Z..2026-12-05T01:30:00Z
+
+total: 1220
+por flujo:
+    361 Frontend CI
+    329 Mobile CI
+    295 Backend CI
+    228 E2E y Lighthouse
+      7 Disponibilidad de producción
+por evento:
+    802 pull_request
+    411 push
+      6 schedule
+      1 workflow_dispatch
+por conclusión:
+   1176 success
+     33 cancelled
+     11 failure
+(la lista completa, una ejecución por línea, está en 09_ci_runs.tsv)

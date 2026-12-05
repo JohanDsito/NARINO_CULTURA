@@ -1,0 +1,123 @@
+{
+  "fecha": "2026-12-05T05:04:53.354Z",
+  "entorno": "local: daphne + PostgreSQL 16 (Docker), Argon2, seed_demo",
+  "casos": {
+    "CP-003": {
+      "n": 100,
+      "p50": 125.2,
+      "p95": 149.9,
+      "max": 156.4,
+      "descripcion": "POST /auth/login/ en serie, 100 solicitudes, Argon2"
+    },
+    "CP-006": {
+      "n": 300,
+      "p50": 779.2,
+      "p95": 1014.7,
+      "max": 1154.3,
+      "descripcion": "POST /auth/login/, 300 solicitudes con concurrencia 10",
+      "estados": {
+        "200": 300
+      },
+      "exitosas": 300,
+      "solicitudes_por_segundo": 12.8
+    },
+    "CP-009": {
+      "descripcion": "30 intentos con clave incorrecta desde la misma IP en menos de un minuto, y luego la clave correcta",
+      "estados": [
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        429,
+        429,
+        429,
+        429,
+        429,
+        429,
+        429,
+        429,
+        429,
+        429
+      ],
+      "primer_429_en_intento": 21,
+      "conteo": {
+        "400": 20,
+        "429": 10
+      },
+      "clave_correcta_despues": 429
+    },
+    "CP-012": {
+      "n": 100,
+      "p50": 416.2,
+      "p95": 563,
+      "max": 627.3,
+      "descripcion": "POST /auth/register/, 100 registros con concurrencia 5 (Argon2, correo en memoria)",
+      "estados": {
+        "201": 100
+      },
+      "solicitudes_por_segundo": 12,
+      "error_ejemplo": null
+    },
+    "CP-013": {
+      "n": 60,
+      "p50": 140.3,
+      "p95": 158.9,
+      "max": 165,
+      "descripcion": "POST /artworks/, 60 obras con concurrencia 5 (sin imagen)",
+      "estados": {
+        "201": 60
+      },
+      "solicitudes_por_segundo": 35.3,
+      "error_ejemplo": null
+    },
+    "CP-015": {
+      "n": 40,
+      "p50": 57.6,
+      "p95": 76.3,
+      "max": 133.2,
+      "descripcion": "POST /marketplace/checkout/ en serie, 40 compras de una obra (crea la orden y reserva la obra)",
+      "estados": {
+        "400": 40
+      },
+      "carrito_agregar": {
+        "n": 40,
+        "p50": 61,
+        "p95": 70,
+        "max": 84.1
+      }
+    },
+    "CP-014": {
+      "n": 40,
+      "p50": 80.9,
+      "p95": 97.5,
+      "max": 105,
+      "descripcion": "POST /auctions/{id}/bid/ en serie, 40 pujas; además, tiempo hasta que el aviso bid_placed llega por WebSocket",
+      "estados": {
+        "201": 40
+      },
+      "aviso_websocket": {
+        "n": 40,
+        "p50": 61.4,
+        "p95": 73,
+        "max": 84.1
+      },
+      "avisos_recibidos": 40
+    }
+  }
+}

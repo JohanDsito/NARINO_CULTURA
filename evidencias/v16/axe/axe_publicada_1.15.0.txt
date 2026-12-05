@@ -1,0 +1,39 @@
+inicio: 2026-12-05T00:08:06-05:00
+$ WEB=https://narinocultura.uk API=https://narinocultura-production.up.railway.app node axe_completo.cjs <node_modules> <axe-core 4.14.1>/axe.min.js axe_publicada_1.15.0.json
+light light /                              violaciones 0 revisar 1 reglas ok 27
+light light /artworks                      violaciones 0 revisar 2 reglas ok 20
+light light /artists                       violaciones 0 revisar 10 reglas ok 22
+light light /musicians                     violaciones 0 revisar 6 reglas ok 21
+light light /music-discovery               violaciones 0 revisar 1 reglas ok 18
+light light /marketplace                   violaciones 0 revisar 1 reglas ok 18
+light light /auctions                      violaciones 0 revisar 1 reglas ok 16
+light light /events                        violaciones 0 revisar 6 reglas ok 22
+light light /login                         violaciones 0 revisar 2 reglas ok 22
+light light /register                      violaciones 0 revisar 2 reglas ok 22
+light light /forgot-password               violaciones 0 revisar 2 reglas ok 21
+light light /privacidad                    violaciones 0 revisar 1 reglas ok 20
+light light /terminos                      violaciones 0 revisar 1 reglas ok 20
+light light /app                           violaciones 0 revisar 1 reglas ok 18
+light light /artworks/6109904a-74d4-4d3e-a violaciones 0 revisar 1 reglas ok 17
+light light /artists/nickol                violaciones 0 revisar 6 reglas ok 17
+light light /events/62a91067-c471-4430-88f violaciones 0 revisar 6 reglas ok 18
+dark dark /                              violaciones 0 revisar 84 reglas ok 27
+dark dark /artworks                      violaciones 0 revisar 8 reglas ok 20
+dark dark /artists                       violaciones 0 revisar 32 reglas ok 22
+dark dark /musicians                     violaciones 0 revisar 20 reglas ok 21
+dark dark /music-discovery               violaciones 0 revisar 1 reglas ok 18
+dark dark /marketplace                   violaciones 0 revisar 4 reglas ok 18
+dark dark /auctions                      violaciones 0 revisar 7 reglas ok 16
+dark dark /events                        violaciones 0 revisar 50 reglas ok 22
+dark dark /login                         violaciones 0 revisar 9 reglas ok 22
+dark dark /register                      violaciones 0 revisar 17 reglas ok 22
+dark dark /forgot-password               violaciones 0 revisar 6 reglas ok 21
+dark dark /privacidad                    violaciones 0 revisar 1 reglas ok 20
+dark dark /terminos                      violaciones 0 revisar 1 reglas ok 20
+dark dark /app                           violaciones 0 revisar 9 reglas ok 18
+dark dark /artworks/6109904a-74d4-4d3e-a violaciones 0 revisar 1 reglas ok 17
+dark dark /artists/nickol                violaciones 0 revisar 6 reglas ok 17
+dark dark /events/62a91067-c471-4430-88f violaciones 0 revisar 6 reglas ok 18
+TOTAL violaciones 0
+[código de salida: 0]
+fin: 2026-12-05T00:09:33-05:00

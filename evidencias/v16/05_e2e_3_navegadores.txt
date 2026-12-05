@@ -1,0 +1,141 @@
+commit: e280083e6f6993395a8af2fee049add1ff64ccd9 (evidencias-v16)
+con el arreglo de la prueba de la lista de usuarios del PR #622 (parche_pr622_3.diff, solo e2e/) · base nueva para esta corrida · stack: Postgres 16.16 (docker postgres:16), migrate, seed_demo --confirmar, daphne :8000 (config.settings.e2e), vite build con VITE_API_BASE_URL=http://127.0.0.1:8000 y vite preview :4173 · Windows 11, Playwright 1.49.1
+inicio: 2026-12-04T23:53:56-05:00
+$ E2E_BASE_URL=http://127.0.0.1:4173 API_URL=http://127.0.0.1:8000 npx playwright test --config playwright.navegadores.config.ts --reporter=list
+
+Running 48 tests using 1 worker
+
+  ok 1 [chromium] › auction.spec.ts:6:3 › Subasta en tiempo real › una puja de una persona se ve en vivo en otra sesión por WebSocket (4.5s)
+  ok 2 [chromium] › auth.spec.ts:5:3 › Registro e inicio de sesión › una persona se registra y no entra hasta verificar su correo (1.5s)
+  ok 3 [chromium] › auth.spec.ts:37:3 › Registro e inicio de sesión › un usuario verificado inicia sesión y llega al marketplace (850ms)
+  ok 4 [chromium] › auth.spec.ts:43:3 › Registro e inicio de sesión › una contraseña incorrecta no inicia sesión (546ms)
+  ok 5 [chromium] › auth.spec.ts:53:3 › Registro e inicio de sesión › las rutas privadas piden iniciar sesión (411ms)
+  ok 6 [chromium] › calendario-teclado.spec.ts:12:1 › el calendario de eventos se recorre y se usa con el teclado (571ms)
+  ok 7 [chromium] › events-admin.spec.ts:6:3 › Eventos y administración › el artista crea un evento, el admin lo aprueba y aparece en eventos (3.8s)
+  ok 8 [chromium] › events-admin.spec.ts:44:3 › Eventos y administración › el administrador ve la lista de usuarios (1.3s)
+{"asctime": "2026-12-04 23:54:26,880", "name": "kombu.connection", "levelname": "WARNING", "message": "No hostname was supplied. Reverting to default 'localhost'", "taskName": null}
+{"asctime": "2026-12-04 23:54:26,968", "name": "services.email_service", "levelname": "INFO", "message": "Email enviado a artista@demo.test v\u00eda SMTP", "taskName": null}
+  ok 9 [chromium] › liquidaciones.spec.ts:7:3 › Liquidaciones a artistas › una compra pagada se liquida y el artista recibe el aviso de la transferencia (18.9s)
+{"asctime": "2026-12-04 23:54:36,978", "name": "kombu.connection", "levelname": "WARNING", "message": "No hostname was supplied. Reverting to default 'localhost'", "taskName": null}
+{"asctime": "2026-12-04 23:54:37,055", "name": "apps.auctions", "levelname": "INFO", "message": "Closing 1 expired auction(s): [UUID('81fdc2df-1f81-495f-8d0e-e98dd2763faa')]", "taskName": null}
+{"asctime": "2026-12-04 23:54:37,157", "name": "services.email_service", "levelname": "INFO", "message": "Email enviado a e2e-ganador-574ace51@e2e.test v\u00eda SMTP", "taskName": null}
+{"asctime": "2026-12-04 23:54:37,251", "name": "services.email_service", "levelname": "INFO", "message": "Email enviado a e2e-ganador-574ace51@e2e.test v\u00eda SMTP", "taskName": null}
+{"asctime": "2026-12-04 23:54:37,260", "name": "services.email_service", "levelname": "INFO", "message": "Email enviado a e2e-segundo-574ace51@e2e.test v\u00eda SMTP", "taskName": null}
+{"asctime": "2026-12-04 23:54:37,268", "name": "services.email_service", "levelname": "INFO", "message": "Email enviado a e2e-artista-574ace51@e2e.test v\u00eda SMTP", "taskName": null}
+{"asctime": "2026-12-04 23:54:37,272", "name": "apps.auctions", "levelname": "INFO", "message": "Expired 1 unpaid auction order(s)", "taskName": null}
+  ok 10 [chromium] › pago-subasta.spec.ts:33:3 › Pago de subastas (#508) › el ganador no paga y paga el segundo (10.0s)
+{"asctime": "2026-12-04 23:54:46,762", "name": "kombu.connection", "levelname": "WARNING", "message": "No hostname was supplied. Reverting to default 'localhost'", "taskName": null}
+{"asctime": "2026-12-04 23:54:46,840", "name": "apps.auctions", "levelname": "INFO", "message": "Closing 1 expired auction(s): [UUID('b3ee98ce-5c7f-4608-8b36-79f271d387dd')]", "taskName": null}
+{"asctime": "2026-12-04 23:54:46,936", "name": "services.email_service", "levelname": "INFO", "message": "Email enviado a e2e-ganador-62e06a4f@e2e.test v\u00eda SMTP", "taskName": null}
+  ok 11 [chromium] › pago-subasta.spec.ts:79:3 › Pago de subastas (#508) › revisión de #511: al ganador le rechazan el pago, la obra sigue reservada y reintenta (10.2s)
+  ok 12 [chromium] › perfil-y-contacto.spec.ts:7:3 › Perfil y contacto de todos los roles › el comprador abre el menú de su foto, va a «Mi perfil», cambia el teléfono y queda guardado (1.9s)
+  ok 13 [chromium] › perfil-y-contacto.spec.ts:27:3 › Perfil y contacto de todos los roles › la gestora agrega su Instagram, lo publica y se ve en su evento (2.8s)
+Paso de entrega de la T5: 499.7 ms, sin ningún toque
+  ok 14 [chromium] › piloto-compra.spec.ts:17:3 › Compra de prueba del piloto (V-0037, I) › sin dirección: se recoge en el punto de prueba y la T5 se cumple al pagar (14.1s)
+  ok 15 [chromium] › purchase.spec.ts:14:3 › Compra con Wompi simulado › catálogo, carrito, pago y orden pagada tras el webhook firmado (4.6s)
+  ok 16 [chromium] › purchase.spec.ts:98:3 › Compra con Wompi simulado › un pago rechazado devuelve la obra al carrito y lo avisa (3.0s)
+  ok 17 [firefox] › auction.spec.ts:6:3 › Subasta en tiempo real › una puja de una persona se ve en vivo en otra sesión por WebSocket (10.4s)
+  ok 18 [firefox] › auth.spec.ts:5:3 › Registro e inicio de sesión › una persona se registra y no entra hasta verificar su correo (3.1s)
+  ok 19 [firefox] › auth.spec.ts:37:3 › Registro e inicio de sesión › un usuario verificado inicia sesión y llega al marketplace (2.8s)
+  ok 20 [firefox] › auth.spec.ts:43:3 › Registro e inicio de sesión › una contraseña incorrecta no inicia sesión (1.9s)
+  ok 21 [firefox] › auth.spec.ts:53:3 › Registro e inicio de sesión › las rutas privadas piden iniciar sesión (940ms)
+  ok 22 [firefox] › calendario-teclado.spec.ts:12:1 › el calendario de eventos se recorre y se usa con el teclado (1.5s)
+  ok 23 [firefox] › events-admin.spec.ts:6:3 › Eventos y administración › el artista crea un evento, el admin lo aprueba y aparece en eventos (10.2s)
+  ok 24 [firefox] › events-admin.spec.ts:44:3 › Eventos y administración › el administrador ve la lista de usuarios (3.2s)
+{"asctime": "2026-12-04 23:56:18,092", "name": "kombu.connection", "levelname": "WARNING", "message": "No hostname was supplied. Reverting to default 'localhost'", "taskName": null}
+{"asctime": "2026-12-04 23:56:18,169", "name": "services.email_service", "levelname": "INFO", "message": "Email enviado a artista@demo.test v\u00eda SMTP", "taskName": null}
+  ok 25 [firefox] › liquidaciones.spec.ts:7:3 › Liquidaciones a artistas › una compra pagada se liquida y el artista recibe el aviso de la transferencia (31.1s)
+{"asctime": "2026-12-04 23:56:32,519", "name": "kombu.connection", "levelname": "WARNING", "message": "No hostname was supplied. Reverting to default 'localhost'", "taskName": null}
+{"asctime": "2026-12-04 23:56:32,594", "name": "apps.auctions", "levelname": "INFO", "message": "Closing 1 expired auction(s): [UUID('fb00b76d-c663-4dcd-bf33-4993f71e2d8d')]", "taskName": null}
+{"asctime": "2026-12-04 23:56:32,701", "name": "services.email_service", "levelname": "INFO", "message": "Email enviado a e2e-ganador-6086c9cc@e2e.test v\u00eda SMTP", "taskName": null}
+{"asctime": "2026-12-04 23:56:32,764", "name": "services.email_service", "levelname": "INFO", "message": "Email enviado a e2e-ganador-6086c9cc@e2e.test v\u00eda SMTP", "taskName": null}
+{"asctime": "2026-12-04 23:56:32,773", "name": "services.email_service", "levelname": "INFO", "message": "Email enviado a e2e-segundo-6086c9cc@e2e.test v\u00eda SMTP", "taskName": null}
+{"asctime": "2026-12-04 23:56:32,781", "name": "services.email_service", "levelname": "INFO", "message": "Email enviado a e2e-artista-6086c9cc@e2e.test v\u00eda SMTP", "taskName": null}
+{"asctime": "2026-12-04 23:56:32,783", "name": "apps.auctions", "levelname": "INFO", "message": "Expired 1 unpaid auction order(s)", "taskName": null}
+  ok 26 [firefox] › pago-subasta.spec.ts:33:3 › Pago de subastas (#508) › el ganador no paga y paga el segundo (10.9s)
+{"asctime": "2026-12-04 23:56:44,304", "name": "kombu.connection", "levelname": "WARNING", "message": "No hostname was supplied. Reverting to default 'localhost'", "taskName": null}
+{"asctime": "2026-12-04 23:56:44,403", "name": "apps.auctions", "levelname": "INFO", "message": "Closing 1 expired auction(s): [UUID('4dcca5c7-7d5e-4053-9ea1-3760998c9920')]", "taskName": null}
+{"asctime": "2026-12-04 23:56:44,505", "name": "services.email_service", "levelname": "INFO", "message": "Email enviado a e2e-ganador-21e55fcd@e2e.test v\u00eda SMTP", "taskName": null}
+  ok 27 [firefox] › pago-subasta.spec.ts:79:3 › Pago de subastas (#508) › revisión de #511: al ganador le rechazan el pago, la obra sigue reservada y reintenta (11.9s)
+  ok 28 [firefox] › perfil-y-contacto.spec.ts:7:3 › Perfil y contacto de todos los roles › el comprador abre el menú de su foto, va a «Mi perfil», cambia el teléfono y queda guardado (3.4s)
+  ok 29 [firefox] › perfil-y-contacto.spec.ts:27:3 › Perfil y contacto de todos los roles › la gestora agrega su Instagram, lo publica y se ve en su evento (5.5s)
+Paso de entrega de la T5: 711.0 ms, sin ningún toque
+  ok 30 [firefox] › piloto-compra.spec.ts:17:3 › Compra de prueba del piloto (V-0037, I) › sin dirección: se recoge en el punto de prueba y la T5 se cumple al pagar (15.2s)
+  ok 31 [firefox] › purchase.spec.ts:14:3 › Compra con Wompi simulado › catálogo, carrito, pago y orden pagada tras el webhook firmado (8.4s)
+  ok 32 [firefox] › purchase.spec.ts:98:3 › Compra con Wompi simulado › un pago rechazado devuelve la obra al carrito y lo avisa (6.0s)
+  ok 33 [webkit] › auction.spec.ts:6:3 › Subasta en tiempo real › una puja de una persona se ve en vivo en otra sesión por WebSocket (31.1s)
+  ok 34 [webkit] › auth.spec.ts:5:3 › Registro e inicio de sesión › una persona se registra y no entra hasta verificar su correo (13.3s)
+  ok 35 [webkit] › auth.spec.ts:37:3 › Registro e inicio de sesión › un usuario verificado inicia sesión y llega al marketplace (5.8s)
+  ok 36 [webkit] › auth.spec.ts:43:3 › Registro e inicio de sesión › una contraseña incorrecta no inicia sesión (4.5s)
+  ok 37 [webkit] › auth.spec.ts:53:3 › Registro e inicio de sesión › las rutas privadas piden iniciar sesión (4.1s)
+  ok 38 [webkit] › calendario-teclado.spec.ts:12:1 › el calendario de eventos se recorre y se usa con el teclado (5.5s)
+  ok 39 [webkit] › events-admin.spec.ts:6:3 › Eventos y administración › el artista crea un evento, el admin lo aprueba y aparece en eventos (24.8s)
+  ok 40 [webkit] › events-admin.spec.ts:44:3 › Eventos y administración › el administrador ve la lista de usuarios (10.9s)
+{"asctime": "2026-12-04 23:59:56,904", "name": "kombu.connection", "levelname": "WARNING", "message": "No hostname was supplied. Reverting to default 'localhost'", "taskName": null}
+{"asctime": "2026-12-04 23:59:56,946", "name": "services.email_service", "levelname": "INFO", "message": "Email enviado a artista@demo.test v\u00eda SMTP", "taskName": null}
+  x  41 [webkit] › liquidaciones.spec.ts:7:3 › Liquidaciones a artistas › una compra pagada se liquida y el artista recibe el aviso de la transferencia (1.0m)
+{"asctime": "2026-12-05 00:00:16,487", "name": "kombu.connection", "levelname": "WARNING", "message": "No hostname was supplied. Reverting to default 'localhost'", "taskName": null}
+{"asctime": "2026-12-05 00:00:16,544", "name": "apps.auctions", "levelname": "INFO", "message": "Closing 1 expired auction(s): [UUID('f1195d38-0fbc-421d-94fd-edeb15469224')]", "taskName": null}
+{"asctime": "2026-12-05 00:00:16,591", "name": "services.email_service", "levelname": "INFO", "message": "Email enviado a e2e-ganador-d52e2d10@e2e.test v\u00eda SMTP", "taskName": null}
+{"asctime": "2026-12-05 00:00:16,647", "name": "services.email_service", "levelname": "INFO", "message": "Email enviado a e2e-ganador-d52e2d10@e2e.test v\u00eda SMTP", "taskName": null}
+{"asctime": "2026-12-05 00:00:16,656", "name": "services.email_service", "levelname": "INFO", "message": "Email enviado a e2e-segundo-d52e2d10@e2e.test v\u00eda SMTP", "taskName": null}
+{"asctime": "2026-12-05 00:00:16,662", "name": "services.email_service", "levelname": "INFO", "message": "Email enviado a e2e-artista-d52e2d10@e2e.test v\u00eda SMTP", "taskName": null}
+{"asctime": "2026-12-05 00:00:16,664", "name": "apps.auctions", "levelname": "INFO", "message": "Expired 1 unpaid auction order(s)", "taskName": null}
+  ok 42 [webkit] › pago-subasta.spec.ts:33:3 › Pago de subastas (#508) › el ganador no paga y paga el segundo (21.2s)
+{"asctime": "2026-12-05 00:00:37,477", "name": "kombu.connection", "levelname": "WARNING", "message": "No hostname was supplied. Reverting to default 'localhost'", "taskName": null}
+{"asctime": "2026-12-05 00:00:37,532", "name": "apps.auctions", "levelname": "INFO", "message": "Closing 1 expired auction(s): [UUID('2dc40b01-49a4-4665-b340-f20fb449a24d')]", "taskName": null}
+{"asctime": "2026-12-05 00:00:37,596", "name": "services.email_service", "levelname": "INFO", "message": "Email enviado a e2e-ganador-3c5a3c3e@e2e.test v\u00eda SMTP", "taskName": null}
+  ok 43 [webkit] › pago-subasta.spec.ts:79:3 › Pago de subastas (#508) › revisión de #511: al ganador le rechazan el pago, la obra sigue reservada y reintenta (25.8s)
+  ok 44 [webkit] › perfil-y-contacto.spec.ts:7:3 › Perfil y contacto de todos los roles › el comprador abre el menú de su foto, va a «Mi perfil», cambia el teléfono y queda guardado (12.8s)
+  ok 45 [webkit] › perfil-y-contacto.spec.ts:27:3 › Perfil y contacto de todos los roles › la gestora agrega su Instagram, lo publica y se ve en su evento (18.0s)
+Paso de entrega de la T5: 3567.7 ms, sin ningún toque
+  ok 46 [webkit] › piloto-compra.spec.ts:17:3 › Compra de prueba del piloto (V-0037, I) › sin dirección: se recoge en el punto de prueba y la T5 se cumple al pagar (23.0s)
+  ok 47 [webkit] › purchase.spec.ts:14:3 › Compra con Wompi simulado › catálogo, carrito, pago y orden pagada tras el webhook firmado (26.3s)
+  ok 48 [webkit] › purchase.spec.ts:98:3 › Compra con Wompi simulado › un pago rechazado devuelve la obra al carrito y lo avisa (17.3s)
+
+
+  1) [webkit] › liquidaciones.spec.ts:7:3 › Liquidaciones a artistas › una compra pagada se liquida y el artista recibe el aviso de la transferencia 
+
+    [31mTest timeout of 60000ms exceeded.[39m
+
+    Error: browserContext.close: Test ended.
+    Browser logs:
+
+    <launching> <home>\AppData\Local\ms-playwright\webkit-2104\Playwright.exe --inspector-pipe --disable-accelerated-compositing --headless --no-startup-window
+    <launched> pid=756
+    [pid=756] <gracefully close start>
+    [pid=756] <process did exit: exitCode=0, signal=null>
+    [pid=756] starting temporary directories cleanup
+
+      101 |       await artista.context.close()
+      102 |       await comprador.context.close()
+    > 103 |       await administrador.context.close()
+          |       ^
+      104 |     }
+      105 |   })
+      106 | })
+        at C:\wt115\Front\Narino_Front\e2e\liquidaciones.spec.ts:103:7
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results-navegadores\liquidaciones-Liquidacione-ca6f2-l-aviso-de-la-transferencia-webkit\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results-navegadores\liquidaciones-Liquidacione-ca6f2-l-aviso-de-la-transferencia-webkit\test-failed-3.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results-navegadores\liquidaciones-Liquidacione-ca6f2-l-aviso-de-la-transferencia-webkit\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  Slow test file: [webkit] › liquidaciones.spec.ts (1.0m)
+  Slow test file: [webkit] › pago-subasta.spec.ts (47.0s)
+  Slow test file: [webkit] › purchase.spec.ts (43.6s)
+  Slow test file: [webkit] › events-admin.spec.ts (35.7s)
+  Slow test file: [webkit] › auction.spec.ts (31.1s)
+  Consider splitting slow test files to speed up parallel execution
+  1 failed
+    [webkit] › liquidaciones.spec.ts:7:3 › Liquidaciones a artistas › una compra pagada se liquida y el artista recibe el aviso de la transferencia 
+  47 passed (8.7m)
+[código de salida: 1]
+fin: 2026-12-05T00:02:39-05:00

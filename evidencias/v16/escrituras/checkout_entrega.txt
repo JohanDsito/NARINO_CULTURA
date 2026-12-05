@@ -1,0 +1,6 @@
+commit: e280083e6f6993395a8af2fee049add1ff64ccd9 (evidencias-v16) · inicio: 2026-12-05T00:06:55-05:00 · mismo backend y base que casos.txt, justo después
+$ python medir_checkout_entrega.py checkout_entrega.json 40
+CP-015 checkout con entrega {"n": 40, "p50": 66.8, "p95": 101.1, "max": 129.6, "estados": {"201": 40}}
+CP-015 cotización {"n": 40, "p50": 54.9, "p95": 80.7, "max": 108.4, "estados": {"200": 40}}
+CP-015 agregar al carrito {"n": 40, "p50": 43.8, "p95": 66.9, "max": 80.7, "estados": {"201": 40}}
+[código de salida: 0]

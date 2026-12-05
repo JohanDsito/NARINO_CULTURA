@@ -1,0 +1,12 @@
+commit: e280083e6f6993395a8af2fee049add1ff64ccd9 (evidencias-v16) · inicio: 2026-12-05T00:04:53-05:00
+backend: daphne :8000 (ajustes_medicion: Argon2, sin límites) y :8001 (ajustes_tasas: límites de producción), PostgreSQL 16.16 en Docker, base nueva con migrate y seed_demo --confirmar · Windows 11
+$ ENTORNO="local: daphne + PostgreSQL 16 (Docker), Argon2, seed_demo" node tools/rendimiento/medir_casos.mjs escrituras/casos.json
+CP-003 {"n":100,"p50":125.2,"p95":149.9,"max":156.4}
+CP-006 {"n":300,"p50":779.2,"p95":1014.7,"max":1154.3,"estados":{"200":300},"exitosas":300,"solicitudes_por_segundo":12.8}
+CP-009 {"estados":[400,400,400,400,400,400,400,400,400,400,400,400,400,400,400,400,400,400,400,400,429,429,429,429,429,429,429,429,429,429],"primer_429_en_intento":21,"conteo":{"400":20,"429":10},"clave_correcta_despues":429}
+CP-012 {"n":100,"p50":416.2,"p95":563,"max":627.3,"estados":{"201":100},"solicitudes_por_segundo":12,"error_ejemplo":null}
+CP-013 {"n":60,"p50":140.3,"p95":158.9,"max":165,"estados":{"201":60},"solicitudes_por_segundo":35.3,"error_ejemplo":null}
+CP-015 {"n":40,"p50":57.6,"p95":76.3,"max":133.2,"estados":{"400":40},"carrito_agregar":{"n":40,"p50":61,"p95":70,"max":84.1}}
+CP-014 {"n":40,"p50":80.9,"p95":97.5,"max":105,"estados":{"201":40},"aviso_websocket":{"n":40,"p50":61.4,"p95":73,"max":84.1},"avisos_recibidos":40}
+[código de salida: 0]
+fin: 2026-12-05T00:05:56-05:00

@@ -1,0 +1,13 @@
+diagnóstico: la prueba de liquidaciones sola en WebKit, con un límite de 180 s en lugar de 60 s (no cambia la prueba)
+$ npx playwright test --config playwright.navegadores.config.ts --project=webkit liquidaciones.spec.ts --timeout=180000 --reporter=list
+
+Running 1 test using 1 worker
+
+{"asctime": "2026-12-05 00:03:42,660", "name": "kombu.connection", "levelname": "WARNING", "message": "No hostname was supplied. Reverting to default 'localhost'", "taskName": null}
+{"asctime": "2026-12-05 00:03:42,686", "name": "services.email_service", "levelname": "INFO", "message": "Email enviado a artista@demo.test v\u00eda SMTP", "taskName": null}
+  ok 1 [webkit] › liquidaciones.spec.ts:7:3 › Liquidaciones a artistas › una compra pagada se liquida y el artista recibe el aviso de la transferencia (58.6s)
+
+  Slow test file: [webkit] › liquidaciones.spec.ts (58.6s)
+  Consider splitting slow test files to speed up parallel execution
+  1 passed (59.6s)
+[código de salida: 0]

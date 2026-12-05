@@ -1,0 +1,53 @@
+commit: e280083e6f6993395a8af2fee049add1ff64ccd9 (evidencias-v16) · fecha del commit: 2026-12-04T20:11:03-05:00
+
+$ git rev-list --count evidencias-v16
+1263
+$ git rev-list --count --no-merges evidencias-v16
+974
+$ git rev-list --count --merges evidencias-v16
+289
+
+$ git log --merges --format=%s evidencias-v16 | grep -cE '^Merge pull request #[0-9]+'   # PR fusionados por GitHub
+259
+$ … | números de PR distintos
+259
+
+$ git shortlog -sn --no-merges evidencias-v16   # nombres de autor
+   406	Valery-Rosero
+   380	Valery Rosero
+    94	Juan Manuel cabrera
+    83	Johan Delgado
+    11	Johan D
+
+commits sin fusiones por persona (los dos nombres de autor de cada una juntos):
+  974  100.0 %  TOTAL
+  786   80,7 %  Valery Rosero (Valery Rosero + Valery-Rosero)
+   94    9,7 %  Johan Delgado (Johan Delgado + Johan D)
+   94    9,7 %  Juan Manuel cabrera
+
+$ git log --no-merges -300 --format=%s evidencias-v16 | grep -cE '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^)]+\))?!?: '
+de los últimos 300 commits sin fusiones, con prefijo de Conventional Commits: 292
+desglose por tipo:
+     95 feat
+     82 fix
+     75 docs
+     17 test
+     15 chore
+      4 refactor
+      3 ci
+      1 build
+sin prefijo:
+  CHANGELOG: pago rechazado y ganador elegible en subastas (#511)
+  e2e: al ganador le rechazan el pago, reintenta con la orden nueva y paga (#511)
+  App: plazo de la orden y reintento tras un pago rechazado en una subasta (#511)
+  Web: aviso «Pago rechazado» y reintento de una subasta desde los pedidos (#511)
+  Subastas: un pago rechazado antes del plazo deja reintentar con otra orden y gana la puja elegible (#511)
+  Panel de administración: menú fijo, secciones ordenadas y celular
+  hotfix(media): las imágenes subidas quedaban con la URL duplicada (1.8.5) (#371) (#372)
+  hotfix(media): las imágenes subidas quedaban con la URL duplicada (1.8.5) (#371)
+rango: del 2026-11-30 al 2026-12-04
+
+PR fusionados según GitHub (API de búsqueda, q="repo:JohanDsito/NARINO_CULTURA is:pr is:merged merged:<=2026-12-05T01:11:03Z"), hasta la hora del commit:
+  todos: 283
+  base develop: 211
+  base main: 53

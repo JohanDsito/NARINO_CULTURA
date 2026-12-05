@@ -1,0 +1,104 @@
+diff --git a/narino_mobile/test/core/providers/leer_bytes_provider_test.dart b/narino_mobile/test/core/providers/leer_bytes_provider_test.dart
+index cf6d1f10..ff753559 100644
+--- a/narino_mobile/test/core/providers/leer_bytes_provider_test.dart
++++ b/narino_mobile/test/core/providers/leer_bytes_provider_test.dart
+@@ -17,7 +17,7 @@ void main() {
+   test('archivoParaSubirProvider arma la parte con la foto del disco y su nombre', () async {
+     final dir = Directory.systemTemp.createTempSync('nc_subir_');
+     addTearDown(() => dir.deleteSync(recursive: true));
+-    final foto = File('${dir.path}/portada.png')..writeAsBytesSync([1, 2, 3, 4]);
++    final foto = File('${dir.path}${Platform.pathSeparator}portada.png')..writeAsBytesSync([1, 2, 3, 4]);
+     final c = ProviderContainer();
+     addTearDown(c.dispose);
+     final parte = await c.read(archivoParaSubirProvider)(XFile(foto.path, name: 'portada.png'));
+diff --git a/narino_mobile/test/features/shipping/envio_del_vendedor_test.dart b/narino_mobile/test/features/shipping/envio_del_vendedor_test.dart
+index cdb87b8a..cb9ab479 100644
+--- a/narino_mobile/test/features/shipping/envio_del_vendedor_test.dart
++++ b/narino_mobile/test/features/shipping/envio_del_vendedor_test.dart
+@@ -160,7 +160,7 @@ void main() {
+     });
+ 
+     testWidgets('la foto de la guía: se revisa, se puede quitar y va con la guía', (tester) async {
+-      installProfileFakeImagePicker(imagePath: '/fotos/guia.png');
++      installProfileFakeImagePicker(imagePath: fotoFalsa('guia.png'));
+       var bytes = archivoCon(firmaGif);
+       await abrir(tester, [venta({'status': 'POR_DESPACHAR', 'carrier_display': ''})], mas: [
+         leerBytesProvider.overrideWithValue((_) async => bytes),
+@@ -196,7 +196,7 @@ void main() {
+     });
+ 
+     testWidgets('salir mientras se revisa la foto no rompe nada', (tester) async {
+-      installProfileFakeImagePicker(imagePath: '/fotos/guia.png');
++      installProfileFakeImagePicker(imagePath: fotoFalsa('guia.png'));
+       final lectura = Completer<Uint8List>();
+       final router = await abrir(tester, [venta({'status': 'POR_DESPACHAR', 'carrier_display': ''})], mas: [
+         leerBytesProvider.overrideWithValue((_) => lectura.future),
+diff --git a/narino_mobile/test/features/shipping/reclamo_del_comprador_test.dart b/narino_mobile/test/features/shipping/reclamo_del_comprador_test.dart
+index 1669e067..d11a2928 100644
+--- a/narino_mobile/test/features/shipping/reclamo_del_comprador_test.dart
++++ b/narino_mobile/test/features/shipping/reclamo_del_comprador_test.dart
+@@ -155,7 +155,7 @@ void main() {
+ 
+   group('«Tengo un problema»', () {
+     testWidgets('pide el motivo y qué pasó, revisa las fotos y lo manda con ellas', (tester) async {
+-      installProfileFakeImagePicker(imagePath: '/fotos/marco.png');
++      installProfileFakeImagePicker(imagePath: fotoFalsa('marco.png'));
+       await ver(tester, {'status': 'ENTREGADO', 'claim_reasons': _motivos.sublist(1, 3)});
+       await tocar(tester, 'Tengo un problema');
+       await tocar(tester, 'Enviar');
+@@ -196,7 +196,7 @@ void main() {
+     });
+ 
+     testWidgets('hasta 5 fotos: con 5 ya no deja agregar', (tester) async {
+-      installProfileFakeImagePicker(imagePath: '/fotos/marco.png');
++      installProfileFakeImagePicker(imagePath: fotoFalsa('marco.png'));
+       await ver(tester, {'status': 'ENTREGADO', 'claim_reasons': _motivos.sublist(1, 2)});
+       await tocar(tester, 'Tengo un problema');
+       for (var i = 0; i < 5; i++) {
+@@ -216,7 +216,7 @@ void main() {
+     });
+ 
+     testWidgets('salir mientras se revisa la foto no rompe nada', (tester) async {
+-      installProfileFakeImagePicker(imagePath: '/fotos/marco.png');
++      installProfileFakeImagePicker(imagePath: fotoFalsa('marco.png'));
+       final lectura = Completer<Uint8List>();
+       final router = await ver(tester, {'status': 'ENTREGADO', 'claim_reasons': _motivos.sublist(1, 2)},
+           leer: (_) => lectura.future);
+@@ -230,7 +230,7 @@ void main() {
+     });
+ 
+     testWidgets('al cambiar a cancelar no revisa ni manda lo escrito ni las fotos, que ya no se ven', (tester) async {
+-      installProfileFakeImagePicker(imagePath: '/fotos/marco.png');
++      installProfileFakeImagePicker(imagePath: fotoFalsa('marco.png'));
+       await ver(tester, {'status': 'POR_DESPACHAR', 'claim_reasons': [_motivos.first, _motivos.last]});
+       await tocar(tester, 'Tengo un problema');
+       await tocar(tester, 'No ha llegado');
+diff --git a/narino_mobile/test/features/shipping/reclamo_del_vendedor_test.dart b/narino_mobile/test/features/shipping/reclamo_del_vendedor_test.dart
+index c7c220a9..fb59e0aa 100644
+--- a/narino_mobile/test/features/shipping/reclamo_del_vendedor_test.dart
++++ b/narino_mobile/test/features/shipping/reclamo_del_vendedor_test.dart
+@@ -168,7 +168,7 @@ void main() {
+ 
+   group('su versión', () {
+     testWidgets('lo que reportó con sus fotos; la versión pide texto o foto y la manda con las fotos', (tester) async {
+-      installProfileFakeImagePicker(imagePath: '/fotos/empaque.png');
++      installProfileFakeImagePicker(imagePath: fotoFalsa('empaque.png'));
+       await ver(tester, {'photos': ['https://cdn.test/c1.jpg']});
+       expect(find.text('El marco llegó partido'), findsOneWidget);
+       expect(find.text('La administración lo revisa. Mientras tanto, tu pago de esta venta queda retenido.'),
+diff --git a/narino_mobile/test/support/profile_fake_image_picker.dart b/narino_mobile/test/support/profile_fake_image_picker.dart
+index 7e379e75..ed7109d9 100644
+--- a/narino_mobile/test/support/profile_fake_image_picker.dart
++++ b/narino_mobile/test/support/profile_fake_image_picker.dart
+@@ -1,6 +1,11 @@
++import 'dart:io';
++
+ import 'package:flutter/services.dart';
+ import 'package:flutter_test/flutter_test.dart';
+ 
++/// Ruta de una foto falsa con el separador del sistema: así `XFile.name` da solo el nombre también en Windows.
++String fotoFalsa(String nombre) => ['', 'fotos', nombre].join(Platform.pathSeparator);
++
+ const _channel = MethodChannel('plugins.flutter.io/image_picker');
+ 
+ /// Simula `image_picker`: devuelve [imagePath] / [videoPath] (o `null` si el
