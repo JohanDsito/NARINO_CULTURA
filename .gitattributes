@@ -1,3 +1,7 @@
+# Todo archivo de texto se guarda con finales de línea LF, venga de Windows, Linux o macOS. Git detecta solo los
+# binarios (imágenes, fuentes, el APK) y no los toca.
+* text=auto eol=lf
+
 # Los scripts de shell y el Procfile se ejecutan en Linux (Railway): con finales de línea CRLF fallan.
 *.sh text eol=lf
 Procfile text eol=lf
