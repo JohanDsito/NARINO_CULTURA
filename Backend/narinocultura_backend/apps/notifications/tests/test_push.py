@@ -1,4 +1,7 @@
 import json
+import uuid
+from datetime import date
+from decimal import Decimal
 from unittest.mock import MagicMock, patch
 
 from django.test import TestCase, override_settings
@@ -140,6 +143,34 @@ class PushEncendidoTests(SinCacheDeLlave):
         )
         self.assertEqual(mensaje["message"]["android"], {"priority": "high", "notification": {"channel_id": "avisos"}})
 
+    def test_la_tarea_y_el_servicio_juntos_llegan_a_fcm(self):
+        """Sin simular send_to_user: en producción el id UUID del aviso hacía fallar todos los push (1.15.1)."""
+        PushDevice.objects.create(user=self.ana, fid="vivo")
+        self.sesion.post.return_value = respuesta(200, {})
+        aviso = Notification.objects.create(
+            recipient=self.ana,
+            notification_type="TERMINOS_NUEVOS",
+            title="Actualizamos los Términos",
+            body="Texto",
+            data={"url": "/privacidad", "version": 3},
+        )
+        send_push([str(aviso.id)])
+        datos = self.sesion.post.call_args.kwargs["json"]["message"]["data"]
+        self.assertEqual(datos["notification_id"], str(aviso.id))
+        self.assertEqual(datos["type"], "TERMINOS_NUEVOS")
+        self.assertTrue(all(isinstance(valor, str) for valor in datos.values()))
+
+    def test_los_valores_que_json_no_conoce_van_como_texto(self):
+        PushDevice.objects.create(user=self.ana, fid="vivo")
+        self.sesion.post.return_value = respuesta(200, {})
+        uid = uuid.uuid4()
+        enviados = PushService.send_to_user(
+            self.ana.id, "T", "B", {"id": uid, "total": Decimal("1.50"), "dia": date(2026, 12, 5)}
+        )
+        self.assertEqual(enviados, 1)
+        datos = self.sesion.post.call_args.kwargs["json"]["message"]["data"]
+        self.assertEqual(datos, {"id": str(uid), "total": '"1.50"', "dia": '"2026-12-05"'})
+
     def test_un_fid_mal_formado_se_borra_pero_un_mensaje_mal_armado_no(self):
         PushDevice.objects.create(user=self.ana, fid="t1")
         mal_armado = {"error": {"status": "INVALID_ARGUMENT", "message": "Invalid value at 'message.data'"}}
@@ -193,5 +224,5 @@ class PushEncendidoTests(SinCacheDeLlave):
             self.ana.id,
             "Te pagamos una venta",
             "Texto",
-            {"url": "/dashboard/payouts", "notification_id": aviso.id, "type": "PAYOUT_PAID"},
+            {"url": "/dashboard/payouts", "notification_id": str(aviso.id), "type": "PAYOUT_PAID"},
         )

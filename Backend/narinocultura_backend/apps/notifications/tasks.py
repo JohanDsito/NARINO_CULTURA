@@ -26,5 +26,6 @@ def send_push(notification_ids):
     from services.push_service import PushService
 
     for notification in Notification.objects.filter(id__in=notification_ids):
-        data = {**notification.data, "notification_id": notification.id, "type": notification.notification_type}
+        # El id es un UUID: va como texto (json.dumps no sabe serializarlo y el push fallaba entero)
+        data = {**notification.data, "notification_id": str(notification.id), "type": notification.notification_type}
         PushService.send_to_user(notification.recipient_id, notification.title, notification.body, data)

@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import logging
 from functools import lru_cache
+from uuid import UUID
 
 from django.conf import settings
 
@@ -40,6 +41,16 @@ def _session():
     return AuthorizedSession(credentials), project_id
 
 
+def _como_texto(valor) -> str:
+    """Un valor de `data` como texto para FCM. Un UUID va tal cual; lo demás, en JSON. Lo que JSON no conoce
+    (Decimal, fechas) va como texto en vez de hacer fallar el envío de todo el aviso."""
+    if isinstance(valor, str):
+        return valor
+    if isinstance(valor, UUID):
+        return str(valor)
+    return json.dumps(valor, default=str)
+
+
 class PushService:
     @staticmethod
     def enabled() -> bool:
@@ -56,7 +67,7 @@ class PushService:
         session, project_id = sesion
         url = f"https://fcm.googleapis.com/v1/projects/{project_id}/messages:send"
         # FCM solo acepta textos en `data`: lo que no es texto va en JSON (no con el repr de Python)
-        datos = {str(k): v if isinstance(v, str) else json.dumps(v) for k, v in data.items() if v is not None}
+        datos = {str(k): _como_texto(v) for k, v in data.items() if v is not None}
         enviados = 0
         for device in PushDevice.objects.filter(user_id=user_id):
             mensaje = {
