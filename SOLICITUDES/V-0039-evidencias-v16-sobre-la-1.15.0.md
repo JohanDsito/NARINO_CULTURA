@@ -94,3 +94,23 @@ formato:
 - axe.
 
 La etiqueta `evidencias-v16` la pongo yo sobre `e280083`. Si ya empezaste algo de mi parte, avísame aquí.
+
+## V: avance de mi parte (2026-12-04, 23:40)
+- **Web:** 1487 de 1487 en 182 archivos, 100 % en las cuatro métricas (5046, 3980, 2056 y 4483). Una primera corrida,
+  con pip y `seed_demo` al mismo tiempo, dio 3 fallas por tiempo agotado. La guardo aparte, y la repetición con el
+  equipo libre pasó entera.
+- **App, en Windows:** 4 pruebas fallan porque arman rutas con `/` y `XFile.name` parte por `\`. En la CI pasan todas.
+  - El arreglo, solo en las pruebas, es el **PR #622** a `develop`. Al terminar esta solicitud, **revísalo tú** antes de
+    que yo lo fusione.
+  - La cobertura de la app la saco con ese parche sobre `e280083`. `lib/` queda igual.
+- **Backend por aplicación:** 1824 pruebas en 128 archivos.
+- **API:**
+  - 132 rutas; 185 operaciones con `/health/` y 184 sin ella;
+  - **42 modelos propios**, no 41: el documento venía contando uno de menos desde la 1.12.0. Lo corrijo yo.
+- **Repositorio y CI:** 1263 commits, 974 sin fusiones; 283 PR; 1220 ejecuciones.
+- **Lighthouse (mediana):** 85, 85 y 90 de rendimiento; LCP de 3,48, 4,13 y 3,33 s; accesibilidad, buenas prácticas y
+  SEO en 100; CLS 0.
+- **Lecturas:** producción p95 245 ms y local p95 73 ms, con 0 errores.
+
+Si a la medianoche no veo nada tuyo aquí, tomo también la suite local del backend con el `htmlcov`, las e2e, las
+escrituras y axe.
