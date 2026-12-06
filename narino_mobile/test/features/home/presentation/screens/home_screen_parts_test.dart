@@ -26,6 +26,7 @@ import 'package:narino_cultura/features/notifications/presentation/providers/not
 import '../../../../support/covb_app.dart';
 import '../../../../support/covb_artwork_notifier.dart';
 import '../../../../support/covb_cart_notifier.dart';
+import '../../../../support/imagen_respaldo.dart';
 import '../../../../support/test_helpers.dart';
 
 EventModel _evento(String id, DateTime fecha,
@@ -207,6 +208,33 @@ void main() {
       await tester.tap(find.text('La destacada'));
       await tester.pumpAndSettle();
       expect(find.text('ruta: /artworks/2'), findsOneWidget);
+    });
+
+    testWidgets('6-dic: la foto se ve completa sobre la misma foto desenfocada, sin taparla con el título',
+        (tester) async {
+      await abrir(
+        tester,
+        hijo: const HeroImage(),
+        obras: [
+          testArtwork(id: '2', titulo: 'Jarrón', imagenes: const ['http://localhost/a.png']),
+        ],
+      );
+      final respaldos = RespaldosDeImagen(tester);
+      await respaldos.mostrar(respaldos.cargada);
+      final fotos = tester
+          .widgetList<DecoratedBox>(find.byWidgetPredicate((w) =>
+              w is DecoratedBox && w.decoration is BoxDecoration && (w.decoration as BoxDecoration).image != null))
+          .map((c) => (c.decoration as BoxDecoration).image!.fit)
+          .toList();
+      expect(fotos, [BoxFit.cover, BoxFit.contain]);
+      final desenfoque = tester.widget<ImageFiltered>(find.byType(ImageFiltered));
+      expect(desenfoque.imageFilter, isNotNull);
+      final completa = find.ancestor(
+          of: find.byWidgetPredicate((w) =>
+              w is DecoratedBox && (w.decoration as BoxDecoration?)?.image?.fit == BoxFit.contain),
+          matching: find.byType(Padding)).first;
+      expect(tester.widget<Padding>(completa).padding,
+          const EdgeInsets.fromLTRB(16, 16, 16, kPieObraDestacada));
     });
   });
 
