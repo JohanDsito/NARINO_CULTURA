@@ -20,8 +20,9 @@ export default function ResetPasswordPage() {
 
   return (
     <AuthPageLayout
+      kicker="Recupera tu acceso"
       title={codigoDelEnlace ? TEXTOS_CUENTA.tituloConEnlace : TEXTOS_CUENTA.tituloSinEnlace}
-      description={codigoDelEnlace ? undefined : TEXTOS_CUENTA.descripcionSinEnlace}
+      subtitle={codigoDelEnlace ? undefined : TEXTOS_CUENTA.descripcionSinEnlace}
       footer={<VolverAlLogin />}
     >
       <ResetPasswordForm codigoDelEnlace={codigoDelEnlace || undefined} />

@@ -62,7 +62,7 @@ final myArtworksForAuctionProvider =
   if (slug.isEmpty) throw 'No tienes perfil de artista configurado.';
 
   // Reutiliza artistArtworksProvider que pagina todos los resultados por slug
-  final all = await ref.read(artistArtworksProvider(slug).future);
+  final all = await ref.watch(artistArtworksProvider(slug).future);
   final filtered = all.where((a) => a.isDisponible).toList()
     ..sort((a, b) => b.creadoEn.compareTo(a.creadoEn));
   return filtered;

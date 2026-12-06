@@ -6,6 +6,7 @@ import 'package:narino_cultura/features/marketplace/presentation/screens/favorit
 
 import '../../../support/covb_api.dart';
 import '../../../support/covb_app.dart';
+import '../../../support/imagen_respaldo.dart';
 import '../../../support/pantalla_movil.dart';
 import '../../../support/test_helpers.dart';
 
@@ -43,5 +44,15 @@ void main() {
     expect(find.text('Libre'), findsOneWidget);
     expect(find.text('Vendida'), findsNothing);
     expect(find.text('En subasta'), findsNothing);
+  });
+
+  testWidgets('la foto que ya cargó se ve completa, sin recortar', (tester) async {
+    await montar(
+        tester,
+        FavoriteCard(
+            fav: testArtwork(imagenes: const ['http://x/obra.png']).toFavorite(), onRemove: () {}));
+    final r = RespaldosDeImagen(tester);
+    await r.mostrar(r.cargada);
+    RespaldosDeImagen.esperarFotoCompleta(tester);
   });
 }

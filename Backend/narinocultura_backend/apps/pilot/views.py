@@ -214,6 +214,24 @@ class AdminPilotOptionsAPIView(APIView):
         return Response(pilot_task_data.opciones())
 
 
+class AdminPilotTestAuctionAPIView(APIView):
+    """POST {"except_artwork"?}: abre una subasta de prueba para la T6 con una obra de prueba libre, distinta de la
+    elegida para la T5. Sin ella, la consola no tenía qué elegir: solo lista subastas de obras de prueba, para que las
+    pujas del piloto no caigan en obras reales."""
+
+    permission_classes = [IsAdmin]
+
+    def post(self, request):
+        excepto = request.data.get("except_artwork") or None
+        try:
+            subasta = pilot_task_data.crear_subasta_de_prueba(excepto)
+        except DjangoValidationError as exc:
+            raise ValidationError({"except_artwork": "La obra no es válida."}) from exc
+        if subasta is None:
+            raise ValidationError({"detail": pilot_task_data.SIN_OBRA_PARA_SUBASTA})
+        return Response({"id": str(subasta.id), "title": subasta.artwork.title}, status=status.HTTP_201_CREATED)
+
+
 def _elegida(modelo, valor, campo, error, errores):
     """La obra o la subasta de ese id. Vacío es ninguna; si el id no existe o no es válido, anota `error` en el campo."""
     if not valor:

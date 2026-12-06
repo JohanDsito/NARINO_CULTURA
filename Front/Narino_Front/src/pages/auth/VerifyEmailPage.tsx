@@ -53,6 +53,7 @@ export default function VerifyEmailPage() {
 
   return (
     <AuthPageLayout
+      kicker="Verificación del correo"
       title={title}
       footer={
         <Link to="/" className="inline-block text-sm font-medium text-azul hover:underline">
@@ -62,6 +63,12 @@ export default function VerifyEmailPage() {
     >
       <div className="space-y-6">
         <p className="text-center text-text-secondary">{message}</p>
+        {status === 'success' ? (
+          // El enlace se abre en el navegador si el celular no tiene la app (o la tiene en una versión anterior)
+          <p className="text-center text-sm text-text-secondary">
+            Si te registraste en la app del celular, ábrela e inicia sesión allí con tu correo y contraseña.
+          </p>
+        ) : null}
         <Button asChild className="w-full">
           <Link to="/login">Ir a iniciar sesión</Link>
         </Button>

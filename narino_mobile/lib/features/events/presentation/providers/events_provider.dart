@@ -33,8 +33,11 @@ class EventsNotifier extends StateNotifier<EventsState>
   final EventsRepository _repo;
   EventsNotifier(this._repo) : super(const EventsState());
 
-  Future<void> loadEvents() async {
-    state = state.copyWith(status: EventsStatus.loading, clearError: true);
+  /// [silencioso]: actualiza sin mostrar la carga (al volver a la pestaña, con los eventos ya en pantalla).
+  Future<void> loadEvents({bool silencioso = false}) async {
+    if (!silencioso) {
+      state = state.copyWith(status: EventsStatus.loading, clearError: true);
+    }
     try {
       final events = await _repo.getEvents(
         tipo: state.tipoFiltro,
@@ -42,6 +45,8 @@ class EventsNotifier extends StateNotifier<EventsState>
       );
       state = state.copyWith(status: EventsStatus.success, events: events);
     } catch (e) {
+      // Si falla la actualización silenciosa, quedan a la vista los eventos que ya estaban
+      if (silencioso) return;
       state = state.copyWith(
           status: EventsStatus.error, errorMessage: e.toString());
     }

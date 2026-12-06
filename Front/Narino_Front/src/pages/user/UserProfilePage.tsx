@@ -1,7 +1,7 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
 import { updateMe, uploadAvatar } from '@/api/auth.api'
@@ -21,6 +21,7 @@ import { useAuthStore } from '@/store/authStore'
 import { publicaContacto } from '@/types/auth'
 import { getApiErrorMessage } from '@/utils/apiError'
 import { PHONE_MESSAGE, isValidPhone } from '@/utils/phone'
+import { refrescarNombreDelCreador } from '@/utils/nombreDelCreador'
 
 const schema = z.object({
   first_name: z.string().trim().min(1, 'Escribe tu nombre para guardar los cambios'),
@@ -50,10 +51,13 @@ export default function UserProfilePage() {
     },
   })
 
+  const queryClient = useQueryClient()
   const updateMutation = useMutation({
     mutationFn: (data: Partial<FormData>) => updateMe(data),
     onSuccess: (freshUser) => {
       updateUser(freshUser)
+      // Si el nombre artístico era el de la cuenta, el servidor lo cambió también
+      void refrescarNombreDelCreador(queryClient)
       reset({
         first_name: freshUser.first_name,
         last_name: freshUser.last_name,

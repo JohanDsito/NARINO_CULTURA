@@ -31,9 +31,10 @@ final artworkDetailProvider =
   return artwork;
 });
 
-/// Todas las obras publicadas de un artista, filtradas en el servidor.
+/// Todas las obras publicadas de un artista, filtradas en el servidor. Se descartan al salir de la pantalla: guardadas
+/// toda la sesión, seguían con el nombre anterior del artista y sin las obras que publicaba después.
 final artistArtworksProvider =
-    FutureProvider.family<List<ArtworkModel>, String>((ref, slug) async {
+    FutureProvider.autoDispose.family<List<ArtworkModel>, String>((ref, slug) async {
   try {
     return await ref.read(artworkRepositoryProvider).getByArtist(slug);
   } catch (_) {
@@ -65,12 +66,13 @@ class ArtworkNotifier extends StateNotifier<ArtworkState>
   List<ArtworkModel> _visibles(List<ArtworkModel> list) =>
       state.soloFavoritos ? list.where((a) => a.esFavorito).toList() : list;
 
-  /// Primera página con los filtros actuales.
-  Future<void> loadCatalog({bool resetFiltros = false}) async {
+  /// Primera página con los filtros actuales. [silencioso]: actualiza sin mostrar la carga (al volver a la pestaña,
+  /// con las obras ya en pantalla).
+  Future<void> loadCatalog({bool resetFiltros = false, bool silencioso = false}) async {
     final id = ++_request;
     if (resetFiltros) {
       state = const ArtworkState(status: ArtworkStatus.loading);
-    } else {
+    } else if (!silencioso) {
       state = state.copyWith(
         status: ArtworkStatus.loading,
         clearError: true,
@@ -90,7 +92,8 @@ class ArtworkNotifier extends StateNotifier<ArtworkState>
         cargadas: result.artworks.length,
       );
     } catch (e) {
-      if (id != _request) return;
+      // Si falla la actualización silenciosa, quedan a la vista las obras que ya estaban
+      if (id != _request || silencioso) return;
       state = state.copyWith(
         status: ArtworkStatus.error,
         errorMessage: e.toString(),

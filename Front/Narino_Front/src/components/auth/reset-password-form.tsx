@@ -8,6 +8,7 @@ import { toast } from 'sonner'
 import { confirmPasswordReset } from '@/api/auth.api'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { PasswordInput } from '@/components/ui/password-input'
 import { getApiErrorMessage } from '@/utils/apiError'
 import { PASSWORD_LENGTH_MESSAGE, PASSWORD_MISMATCH_MESSAGE, passwordField } from '@/utils/passwordRules'
 import { FormField } from '@/components/forms'
@@ -71,11 +72,11 @@ export function ResetPasswordForm({ codigoDelEnlace }: { codigoDelEnlace?: strin
       )}
 
       <FormField id="newPassword" label="Nueva contraseña" error={errors.newPassword?.message} hint={PASSWORD_LENGTH_MESSAGE}>
-        <Input id="newPassword" type="password" autoComplete="new-password" {...register('newPassword')} />
+        <PasswordInput id="newPassword" autoComplete="new-password" {...register('newPassword')} />
       </FormField>
 
       <FormField id="confirmPassword" label="Confirmar contraseña" error={errors.confirmPassword?.message}>
-        <Input id="confirmPassword" type="password" autoComplete="new-password" {...register('confirmPassword')} />
+        <PasswordInput id="confirmPassword" autoComplete="new-password" {...register('confirmPassword')} />
       </FormField>
 
       <Button type="submit" className="w-full" disabled={mutation.isPending} aria-label="Actualizar contraseña">

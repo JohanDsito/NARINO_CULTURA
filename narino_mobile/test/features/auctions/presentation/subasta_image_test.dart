@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narino_cultura/core/theme/app_theme.dart';
 import 'package:narino_cultura/features/auctions/presentation/widgets/subasta_ui.dart';
 
+import '../../../support/imagen_respaldo.dart';
 import '../support/auc_install_fake_path_provider.dart';
 
 Widget _app(String? url) => MaterialApp(
@@ -36,5 +37,13 @@ void main() {
     await esperarFalloDeImagenesAuc(tester);
 
     expect(find.byIcon(Icons.gavel_rounded), findsOneWidget);
+  });
+
+  testWidgets('la foto que ya cargó se ve completa, sin recortar', (tester) async {
+    installAucFakePathProvider();
+    await tester.pumpWidget(_app('https://img.test/obra.png'));
+    final r = RespaldosDeImagen(tester);
+    await r.mostrar(r.cargada);
+    RespaldosDeImagen.esperarFotoCompleta(tester);
   });
 }

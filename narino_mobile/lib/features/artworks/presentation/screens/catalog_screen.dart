@@ -33,7 +33,9 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
     super.initState();
     _searchCtrl.text = ref.read(artworkProvider).busqueda;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(artworkProvider.notifier).loadCatalog();
+      // Al volver a la pestaña, las obras de antes siguen a la vista mientras se actualizan
+      final cargado = ref.read(artworkProvider).status == ArtworkStatus.loaded;
+      ref.read(artworkProvider.notifier).loadCatalog(silencioso: cargado);
       if (ref.read(favoritesProvider).status == MarketplaceStatus.initial) {
         ref.read(favoritesProvider.notifier).loadFavorites();
       }

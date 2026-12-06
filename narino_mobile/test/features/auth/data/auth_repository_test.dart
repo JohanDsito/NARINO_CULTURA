@@ -268,6 +268,40 @@ void main() {
       });
     });
 
+    group('verifyEmail', () {
+      test('devuelve el mensaje del servidor', () async {
+        adapter.stub(ApiConstants.verifyEmail,
+            statusCode: 200,
+            data: {'detail': 'Tu correo ya estaba verificado. Ya puedes iniciar sesión.'});
+
+        expect(await repo.verifyEmail('t'),
+            'Tu correo ya estaba verificado. Ya puedes iniciar sesión.');
+      });
+
+      test('sin mensaje del servidor usa uno propio', () async {
+        adapter.stub(ApiConstants.verifyEmail, statusCode: 200, data: {});
+
+        expect(await repo.verifyEmail('t'),
+            'Tu correo quedó verificado. Ya puedes iniciar sesión.');
+      });
+
+      test('con una respuesta que no es un objeto también', () async {
+        adapter.stub(ApiConstants.verifyEmail, statusCode: 200, data: 'ok');
+
+        expect(await repo.verifyEmail('t'),
+            'Tu correo quedó verificado. Ya puedes iniciar sesión.');
+      });
+
+      test('un enlace vencido lanza el mensaje del servidor', () async {
+        adapter.stub(ApiConstants.verifyEmail, statusCode: 400, data: {
+          'detail': 'El enlace o el código no es válido o ya venció. Pide uno nuevo.'
+        });
+
+        await expectLater(repo.verifyEmail('t'),
+            throwsA('El enlace o el código no es válido o ya venció. Pide uno nuevo.'));
+      });
+    });
+
     group('hasToken', () {
       test('retorna un booleano sin lanzar excepciones', () async {
         expect(await repo.hasToken(), isA<bool>());

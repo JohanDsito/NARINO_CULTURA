@@ -83,6 +83,19 @@ class CobdRepoAuth extends AuthRepository {
     if (error != null) throw error!;
   }
 
+  final List<String> verificaciones = [];
+
+  /// Lo que responde verifyEmail si no hay [error].
+  String mensajeVerificacion = 'Tu correo quedó verificado. Ya puedes iniciar sesión.';
+
+  @override
+  Future<String> verifyEmail(String token) async {
+    verificaciones.add(token);
+    if (puerta != null) await puerta;
+    if (error != null) throw error!;
+    return mensajeVerificacion;
+  }
+
   @override
   Future<void> logout() async {
     cierres++;

@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import {
   addPilotIncident,
   createPilotSession,
+  createPilotTestAuction,
   getPilotOptions,
   deletePilotIncident,
   deletePilotSession,
@@ -25,6 +26,7 @@ vi.mock('@/api/pilot.api', () => ({
   getPilotSessions: vi.fn(),
   getPilotSession: vi.fn(),
   createPilotSession: vi.fn(),
+  createPilotTestAuction: vi.fn(),
   getPilotOptions: vi.fn(),
   deletePilotSession: vi.fn(),
   savePilotNote: vi.fn(),
@@ -39,6 +41,7 @@ const mockedList = vi.mocked(getPilotSessions)
 const mockedDetail = vi.mocked(getPilotSession)
 const mockedCreate = vi.mocked(createPilotSession)
 const mockedOptions = vi.mocked(getPilotOptions)
+const mockedTestAuction = vi.mocked(createPilotTestAuction)
 const mockedDelete = vi.mocked(deletePilotSession)
 const mockedNote = vi.mocked(savePilotNote)
 const mockedAddIncident = vi.mocked(addPilotIncident)
@@ -193,6 +196,52 @@ describe('AdminPilotPage («Monitoreo del piloto», prueba guiada)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Crear la sesión' }))
     expect(await screen.findByText(error)).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('sin subastas de prueba, la consola abre una con otra obra de prueba y la deja elegida (5-dic)', async () => {
+    mockedList.mockResolvedValue([])
+    const sinSubasta = { ...OPCIONES, defaults: { ...OPCIONES.defaults, artwork: 'obra-1', auction: null }, auctions: [] }
+    mockedOptions.mockResolvedValueOnce(sinSubasta).mockResolvedValue({
+      ...sinSubasta,
+      auctions: [{ id: 'sub-9', title: 'Máscara de prueba' }],
+    })
+    mockedTestAuction.mockResolvedValueOnce({ id: 'sub-9', title: 'Máscara de prueba' })
+    renderWithProviders(<AdminPilotPage />)
+    fireEvent.change(await screen.findByLabelText('Perfil'), { target: { value: 'Comprador' } })
+    expect(await screen.findByLabelText('Subasta de prueba (T6)')).toHaveValue('')
+    expect(
+      screen.getByText('Solo subastas de obras de prueba: las pujas del piloto no caen en obras reales.'),
+    ).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Crear una subasta de prueba' }))
+    // No usa la obra que se compra en la T5
+    await waitFor(() => expect(mockedTestAuction).toHaveBeenCalledWith('obra-1'))
+    await waitFor(() => expect(screen.getByLabelText('Subasta de prueba (T6)')).toHaveValue('sub-9'))
+  })
+
+  it('si no hay obra de prueba libre para la subasta, dice qué hacer', async () => {
+    const sinObra = 'No hay ninguna obra de prueba libre para la subasta: marca otra obra como de prueba en «Obras» del panel.'
+    mockedList.mockResolvedValue([])
+    mockedOptions.mockResolvedValue({ ...OPCIONES, defaults: { ...OPCIONES.defaults, auction: null }, auctions: [] })
+    let soltar: (e: unknown) => void = () => {}
+    mockedTestAuction.mockReturnValueOnce(new Promise((_, rechazar) => (soltar = rechazar)))
+    renderWithProviders(<AdminPilotPage />)
+    fireEvent.change(await screen.findByLabelText('Perfil'), { target: { value: 'Más de uno' } })
+    fireEvent.click(await screen.findByRole('button', { name: 'Crear una subasta de prueba' }))
+    expect(await screen.findByRole('button', { name: 'Creando la subasta…' })).toBeDisabled()
+    expect(mockedTestAuction).toHaveBeenCalledWith('')
+    soltar(errorApi(400, { detail: sinObra }))
+    expect(await screen.findByText(sinObra)).toBeInTheDocument()
+  })
+
+  it('un fallo de red al abrir la subasta también se avisa', async () => {
+    mockedList.mockResolvedValue([])
+    mockedOptions.mockResolvedValue({ ...OPCIONES, defaults: { ...OPCIONES.defaults, auction: null }, auctions: [] })
+    mockedTestAuction.mockRejectedValueOnce(new Error('Sin conexión con el servidor'))
+    renderWithProviders(<AdminPilotPage />)
+    fireEvent.change(await screen.findByLabelText('Perfil'), { target: { value: 'Comprador' } })
+    fireEvent.click(await screen.findByRole('button', { name: 'Crear una subasta de prueba' }))
+    expect(await screen.findByText('Sin conexión con el servidor')).toBeInTheDocument()
   })
 
   it('una subasta que ya no está activa se avisa en su campo, sin error general', async () => {

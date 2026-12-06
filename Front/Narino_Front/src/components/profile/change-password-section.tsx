@@ -6,7 +6,7 @@ import { z } from 'zod'
 
 import { changePassword } from '@/api/auth.api'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { PasswordInput } from '@/components/ui/password-input'
 import { Label } from '@/components/ui/label'
 import { useAuthStore } from '@/store/authStore'
 import { getApiErrorMessage } from '@/utils/apiError'
@@ -67,7 +67,7 @@ export function ChangePasswordSection() {
       <form onSubmit={handleSubmit((values) => mutation.mutate(values))} className="mt-4 space-y-4" noValidate>
         <div className="space-y-1.5">
           <Label htmlFor="current-password">Contraseña actual</Label>
-          <Input id="current-password" type="password" autoComplete="current-password" {...register('currentPassword')} />
+          <PasswordInput id="current-password" autoComplete="current-password" {...register('currentPassword')} />
           {errors.currentPassword && (
             <p className="font-body text-[12px] text-error">{errors.currentPassword.message}</p>
           )}
@@ -75,9 +75,8 @@ export function ChangePasswordSection() {
 
         <div className="space-y-1.5">
           <Label htmlFor="new-password">Nueva contraseña</Label>
-          <Input
+          <PasswordInput
             id="new-password"
-            type="password"
             autoComplete="new-password"
             maxLength={PASSWORD_MAX_LENGTH}
             {...register('newPassword')}
@@ -91,9 +90,8 @@ export function ChangePasswordSection() {
 
         <div className="space-y-1.5">
           <Label htmlFor="confirm-new-password">Confirmar nueva contraseña</Label>
-          <Input
+          <PasswordInput
             id="confirm-new-password"
-            type="password"
             autoComplete="new-password"
             maxLength={PASSWORD_MAX_LENGTH}
             {...register('confirmPassword')}

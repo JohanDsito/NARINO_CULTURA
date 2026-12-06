@@ -17,6 +17,7 @@ import { getApiErrorMessage } from '@/utils/apiError'
 import { ProfileFormCard } from '@/components/profile/profile-form-card'
 import { MembersEditor, type MemberDraft } from '@/components/artist/members-editor'
 import { ServicesEditor } from '@/components/artist/services-editor'
+import { refrescarNombreDelCreador } from '@/utils/nombreDelCreador'
 
 const TALLER = 'TALLER'
 
@@ -78,7 +79,7 @@ export function ArtistProfileForm({ profile, user }: ArtistProfileFormProps) {
         : createArtistProfile(payload)
     },
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['artist-profile', 'me'] })
+      await refrescarNombreDelCreador(queryClient)
       toast.success('Perfil de artista guardado.')
     },
     onError: (error) => toast.error(getApiErrorMessage(error)),

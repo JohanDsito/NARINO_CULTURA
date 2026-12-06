@@ -6,7 +6,7 @@ import { toast } from 'sonner'
 import { deleteAccount } from '@/api/auth.api'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import { Input } from '@/components/ui/input'
+import { PasswordInput } from '@/components/ui/password-input'
 import { Label } from '@/components/ui/label'
 import { useAuthStore } from '@/store/authStore'
 import { getApiErrorMessage } from '@/utils/apiError'
@@ -92,9 +92,8 @@ export function DeleteAccountSection() {
       >
         <div className="space-y-1.5">
           <Label htmlFor="delete-account-password">Confirma con tu contraseña</Label>
-          <Input
+          <PasswordInput
             id="delete-account-password"
-            type="password"
             autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}

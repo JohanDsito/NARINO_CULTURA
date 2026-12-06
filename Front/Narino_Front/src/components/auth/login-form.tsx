@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useMutation } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -11,6 +11,7 @@ import { createArtistProfile } from '@/api/artists.api'
 import { ResendVerificationButton } from '@/components/auth/resend-verification-button'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { PasswordInput } from '@/components/ui/password-input'
 import { useAuthStore } from '@/store/authStore'
 import { getApiErrorMessage, isEmailNotVerifiedError } from '@/utils/apiError'
 import {
@@ -104,10 +105,17 @@ export function LoginForm() {
       </FormField>
 
       <FormField id="password" label="Contraseña" error={errors.password?.message}>
-        <Input id="password" type="password" autoComplete="current-password" {...register('password')} />
+        <PasswordInput id="password" autoComplete="current-password" {...register('password')} />
       </FormField>
 
-      <Button type="submit" className="w-full mt-6" disabled={mutation.isPending} aria-label="Iniciar sesión">
+      {/* Como en la app: el enlace a la derecha, debajo de la contraseña */}
+      <div className="-mt-1 text-right">
+        <Link to="/forgot-password" className="inline-block py-1 text-sm font-medium text-azul hover:underline">
+          ¿Olvidaste tu contraseña?
+        </Link>
+      </div>
+
+      <Button type="submit" className="w-full" disabled={mutation.isPending} aria-label="Iniciar sesión">
         {mutation.isPending ? 'Iniciando sesión…' : 'Iniciar sesión'}
       </Button>
 

@@ -29,8 +29,8 @@ class CovbArtworkNotifier extends ArtworkNotifier {
   Future<void>? puerta;
 
   @override
-  Future<void> loadCatalog({bool resetFiltros = false}) async {
-    llamadas.add('loadCatalog');
+  Future<void> loadCatalog({bool resetFiltros = false, bool silencioso = false}) async {
+    llamadas.add(silencioso ? 'loadCatalog:silencioso' : 'loadCatalog');
   }
 
   @override

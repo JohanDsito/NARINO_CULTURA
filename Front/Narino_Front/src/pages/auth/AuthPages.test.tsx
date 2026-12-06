@@ -18,32 +18,34 @@ vi.mock('@/components/auth/reset-password-form', () => ({
 }))
 
 describe('Páginas de autenticación', () => {
-  it('login: muestra el formulario y los enlaces a registro y recuperación', () => {
+  it('login: igual al de la app, con el formulario, el registro y la prueba piloto', () => {
     renderWithProviders(<LoginPage />)
-    // El título de la tarjeta es el h1 de la página: la bienvenida de la izquierda se oculta en el celular
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Iniciar sesión')
+    // Como en la app (5-dic): la línea en oro, el título grande (h1) y la tarjeta «Iniciar sesión» (h2)
+    expect(screen.getByText('El alma del Carnaval')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Hola de nuevo')
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Iniciar sesión')
+    expect(screen.getByText('Entra para descubrir, comprar y vibrar con la cultura de Nariño.')).toBeInTheDocument()
     expect(screen.getByText('formulario-login')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Crear una aquí' })).toHaveAttribute('href', '/register')
-    expect(screen.getByRole('link', { name: '¿Olvidaste tu contraseña?' })).toHaveAttribute('href', '/forgot-password')
     // RNF09 (c): el nombre accesible es el texto visible (WCAG 2.5.3)
-    expect(screen.getByRole('link', { name: 'Explorar obras' })).toHaveAttribute('href', '/artworks')
+    expect(screen.getByRole('link', { name: 'Regístrate' })).toHaveAttribute('href', '/register')
+    expect(screen.getByRole('button', { name: 'Vengo a la prueba piloto' })).toBeInTheDocument()
   })
 
-  it('registro: muestra el formulario y el enlace a login', () => {
+  it('registro: el mismo esqueleto, con el enlace a iniciar sesión', () => {
     renderWithProviders(<RegisterPage />)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Crea tu cuenta')
+    expect(screen.getByText('Únete a la fiesta')).toBeInTheDocument()
     expect(screen.getByText('formulario-registro')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Inicia sesión aquí' })).toHaveAttribute('href', '/login')
-    expect(screen.getByRole('link', { name: 'Conocer artistas' })).toHaveAttribute('href', '/artists')
+    expect(screen.getByRole('link', { name: 'Iniciar sesión' })).toHaveAttribute('href', '/login')
   })
 
-  it('olvidé mi contraseña: la misma tarjeta del login, con un solo título y el enlace para volver', () => {
+  it('olvidé mi contraseña: el título grande, la tarjeta con su título y el enlace para volver', () => {
     renderWithProviders(<ForgotPasswordPage />)
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Recuperar contraseña')
-    expect(screen.getAllByRole('heading', { name: 'Recuperar contraseña' })).toHaveLength(1)
-    expect(screen.getByText('Solicita un enlace de recuperación si olvidaste tu contraseña.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('¿Olvidaste tu contraseña?')
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Recuperar contraseña')
+    expect(screen.getByText('Escribe el correo de tu cuenta y te enviaremos el enlace.')).toBeInTheDocument()
     expect(screen.getByText('formulario-olvido')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Volver a iniciar sesión' })).toHaveAttribute('href', '/login')
-    expect(screen.getByRole('link', { name: 'Explorar obras' })).toHaveAttribute('href', '/artworks')
   })
 
   it('restablecer con el enlace del correo: guarda el código, lo quita de la dirección y pide solo la contraseña', () => {

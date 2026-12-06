@@ -159,6 +159,26 @@ class AuthRepository {
     }
   }
 
+  /// Verifica el correo con el código del enlace (App Link `/verify-email`) y devuelve el mensaje del servidor. Si
+  /// la cuenta ya estaba verificada también responde bien: abrir el enlace dos veces no es un error.
+  Future<String> verifyEmail(String token) async {
+    try {
+      final response = await _dio.post(
+        ApiConstants.verifyEmail,
+        data: {'token': token},
+        options: Options(
+            extra: const {'__skipAuth': true, '__skipAuthRefresh': true}),
+      );
+      final data = response.data;
+      final detail = data is Map ? data['detail'] : null;
+      return detail is String && detail.isNotEmpty
+          ? detail
+          : 'Tu correo quedó verificado. Ya puedes iniciar sesión.';
+    } on DioException catch (e) {
+      throw _parseDioError(e);
+    }
+  }
+
   Future<void> logout() async {
     try {
       final refresh = await StorageUtils.getRefreshToken();

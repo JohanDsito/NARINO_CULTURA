@@ -17,7 +17,9 @@ final profileProvider = StateNotifierProvider<ProfileNotifier, ProfileState>(
 
 final myProfileProvider = profileProvider;
 
-final publicProfileProvider = FutureProvider.family<ProfileModel, String>(
+/// El perfil público de un creador. Se descarta al salir de la pantalla: antes quedaba guardado toda la sesión y, si el
+/// creador cambiaba su nombre, su perfil seguía mostrando el anterior.
+final publicProfileProvider = FutureProvider.autoDispose.family<ProfileModel, String>(
   (ref, id) => ref.read(profileRepositoryProvider).getProfileById(id),
 );
 

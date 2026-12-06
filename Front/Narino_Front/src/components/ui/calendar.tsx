@@ -15,6 +15,7 @@ import {
 } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/utils'
 import type { Event } from '@/api/events.api'
 
 interface CalendarProps {
@@ -80,7 +81,8 @@ export function Calendar({
     changeMonth(addMonths(currentMonth, 1))
   }
 
-  const dayNames = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sab']
+  const dayNames = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
+  const hoy = new Date()
   const semanas = Array.from({ length: days.length / 7 }, (_, i) => days.slice(i * 7, i * 7 + 7))
 
   // El día que recibe el foco con Tab: el elegido si está en el mes, si no hoy, si no el primero del mes
@@ -118,11 +120,11 @@ export function Calendar({
   }
 
   return (
-    <div className="nc-card w-full bg-bg-card rounded-card border border-border p-6">
+    <div className="nc-card w-full rounded-card border border-border bg-bg-card px-3 pb-4 pt-3 sm:px-6 sm:pb-6 sm:pt-5">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="mb-3 flex items-center justify-between pl-2 sm:mb-4">
         <div>
-          <TituloMes id={idTitulo} className="text-lg font-semibold capitalize">
+          <TituloMes id={idTitulo} className="font-display text-xl font-semibold capitalize text-text-primary">
             {format(currentMonth, 'MMMM yyyy', { locale: es })}
           </TituloMes>
           {isLoading && (
@@ -131,83 +133,89 @@ export function Calendar({
             </p>
           )}
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-1">
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
             size="icon"
             onClick={handlePrevMonth}
             aria-label="Mes anterior"
           >
-            <ChevronLeft className="h-4 w-4" />
+            <ChevronLeft className="h-5 w-5" />
           </Button>
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
             size="icon"
             onClick={handleNextMonth}
             aria-label="Mes siguiente"
           >
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRight className="h-5 w-5" />
           </Button>
         </div>
       </div>
 
       {/* RNF09 (WCAG 2.1.1): rejilla de WAI-ARIA. Cada día es un botón; solo uno está en el orden de tabulación y las
           flechas se mueven entre días (Inicio/Fin: la semana; RePág/AvPág: el mes). */}
-      <div role="grid" aria-labelledby={idTitulo} className="space-y-2" onKeyDown={alTeclear}>
-        <div role="row" className="grid grid-cols-7 gap-2">
+      <div role="grid" aria-labelledby={idTitulo} className="space-y-1" onKeyDown={alTeclear}>
+        <div role="row" className="grid grid-cols-7">
           {dayNames.map((day) => (
-            <div key={day} role="columnheader" className="text-center text-sm font-semibold text-text-secondary py-2">
+            <div key={day} role="columnheader" className="pb-1 text-center text-[12.5px] font-semibold text-text-secondary">
               {day}
             </div>
           ))}
         </div>
         {semanas.map((semana) => (
-          <div key={format(semana[0], 'yyyy-MM-dd')} role="row" className="grid grid-cols-7 gap-2">
+          <div key={format(semana[0], 'yyyy-MM-dd')} role="row" className="grid grid-cols-7">
             {semana.map((day) => {
               const dateStr = format(day, 'yyyy-MM-dd')
               const dayEvents = eventsByDate.get(dateStr) || []
               const isCurrentMonth = isSameMonth(day, currentMonth)
               const isSelected = Boolean(selectedDate && isSameDay(day, selectedDate))
 
+              const isToday = isSameDay(day, hoy)
+              const conEventos = dayEvents.length > 0
+              const nombreEventos = conEventos
+                ? `, ${dayEvents.length} ${dayEvents.length === 1 ? 'evento' : 'eventos'}: ${dayEvents.map((e) => e.title).join(', ')}`
+                : ''
+
+              // Como en la app (5-dic): el número en un círculo en el centro del día, el elegido en azul y un punto
+              // naranja si hay eventos. Los nombres de los eventos van en la lista de al lado, no apretados en el día.
               return (
-                <div key={dateStr} role="gridcell" aria-selected={isSelected}>
+                <div key={dateStr} role="gridcell" aria-selected={isSelected} className="flex justify-center">
                   <button
                     type="button"
                     data-dia={dateStr}
                     tabIndex={isSameDay(day, foco) ? 0 : -1}
+                    title={conEventos ? dayEvents.map((e) => e.title).join(' · ') : undefined}
                     onClick={() => {
                       setFoco(day)
                       onSelectDate?.(day)
                     }}
-                    className={`
-                      block w-full text-left min-h-[80px] p-2 rounded-[14px] border cursor-pointer transition-colors
-                      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azul
-                      ${!isCurrentMonth ? 'bg-transparent text-text-muted' : 'bg-bg-subtle/70'}
-                      ${isSelected ? 'border-azul bg-azul-tint' : 'border-border hover:border-azul/50'}
-                    `}
+                    className={cn(
+                      'relative flex h-11 w-11 items-center justify-center rounded-full text-[15px] tabular-nums transition-colors',
+                      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azul focus-visible:ring-offset-2 focus-visible:ring-offset-bg-card',
+                      isSelected
+                        ? 'bg-azul-fill font-bold text-on-azul shadow-[0_0_14px_rgba(0,229,255,0.35)]'
+                        : 'hover:bg-azul-tint',
+                      !isSelected && isToday && 'font-bold ring-[1.5px] ring-inset ring-azul/60',
+                      !isSelected && !isToday && 'font-medium',
+                      !isCurrentMonth && !isSelected && 'text-text-muted opacity-60',
+                      isCurrentMonth && !isSelected && 'text-text-primary',
+                    )}
                   >
-                    <span className="block text-sm font-medium mb-1">
-                      <span aria-hidden="true">{format(day, 'd')}</span>
-                      <span className="sr-only">{format(day, "d 'de' MMMM 'de' yyyy", { locale: es })}</span>
+                    <span aria-hidden="true">{format(day, 'd')}</span>
+                    <span className="sr-only">
+                      {format(day, "d 'de' MMMM 'de' yyyy", { locale: es })}
+                      {isToday ? ', hoy' : ''}
+                      {nombreEventos}
                     </span>
-                    <span className="block space-y-1">
-                      {dayEvents.slice(0, 2).map((event) => (
-                        // El tinte es translúcido: sobre el fondo gris del día el texto tomate bajaba a 4,44:1 (axe,
-                        // WCAG 1.4.3). Con la base de tarjeta debajo queda en 4,99:1 en claro, sea cual sea el día.
-                        <span key={event.id} className="block rounded-md bg-bg-card" title={event.title}>
-                          <span className="block text-xs font-semibold px-1.5 py-0.5 rounded-md bg-tomate-tint text-tomate truncate">
-                            {event.title}
-                          </span>
-                        </span>
-                      ))}
-                      {dayEvents.length > 2 && (
-                        <span className="block text-xs text-text-secondary px-1.5">
-                          +{dayEvents.length - 2} más
-                        </span>
-                      )}
-                    </span>
+                    {conEventos ? (
+                      <span
+                        aria-hidden="true"
+                        className={cn('absolute bottom-1 h-[5px] w-[5px] rounded-full', isSelected ? 'bg-on-azul' : 'bg-naranja-fill')}
+                      />
+                    ) : null}
                   </button>
                 </div>
               )
