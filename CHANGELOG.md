@@ -5,6 +5,10 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+## [1.15.6] — 2026-12-06
+
+Hotfix de la web, la app y el backend durante la prueba piloto. Sin migraciones.
+
 ### Novedades
 
 - **«Tarea finalizada, siguiente» en la franja del piloto (web y app).** Por si la comprobación automática no se ve, el
