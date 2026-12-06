@@ -14,8 +14,7 @@ void main() {
   late PilotController control;
   late DateTime ahora;
 
-  PilotController crear() =>
-      PilotController(servicio, intervalo: const Duration(seconds: 5), reloj: () => ahora);
+  PilotController crear() => PilotController(servicio, intervalo: const Duration(seconds: 5), reloj: () => ahora);
 
   setUp(() {
     FlutterSecureStorage.setMockInitialValues({});
@@ -219,13 +218,14 @@ void main() {
       expect(servicio.llamadas.last, 'search ABC234');
     });
 
-    test('al entrar con una cuenta enlaza la prueba una sola vez', () async {
+    test('6-dic: cada inicio de sesión enlaza la prueba, aunque ya estuviera enlazada a la cuenta de antes', () async {
       await control.enlazar();
       expect(servicio.llamadas.last, 'link ABC234');
+      // Otra cuenta entra después (la participante crea la suya): el backend pasa la prueba a ella
       servicio.siguiente = sesionPilotoJson(enlazada: true);
       await control.enlazar();
-      await control.enlazar();
       expect(servicio.llamadas.where((l) => l.startsWith('link')).length, 2);
+      expect(control.state.error, isNull);
     });
 
     test('un error de una acción se muestra y la prueba sigue a la vista', () async {
@@ -328,6 +328,39 @@ void main() {
       final llamadas = servicio.llamadas.length;
       async.elapse(const Duration(seconds: 30));
       expect(servicio.llamadas.length, llamadas);
+    });
+  });
+
+  test('un enlace que falla sin conexión se reintenta en la siguiente comprobación; uno rechazado, no', () {
+    fakeAsync((async) {
+      servicio.siguiente = sesionPilotoJson(estados: {'T1': 'en_curso'});
+      control.unirse('ABC234');
+      async.flushMicrotasks();
+      servicio.falla = sinConexionPiloto();
+      control.enlazar();
+      async.flushMicrotasks();
+      expect(control.state.error, PilotController.sinConexion);
+
+      // La siguiente comprobación vuelve a enlazar, y ya con red pasa a la siguiente tarea
+      servicio
+        ..falla = null
+        ..siguiente = sesionPilotoJson(enlazada: true, actual: 'T4', estados: {'T1': 'terminada'});
+      async.elapse(const Duration(seconds: 5));
+      expect(servicio.llamadas.last, 'link ABC234');
+      expect(control.state.sesion!.tareaActual!.id, 'T4');
+      expect(control.state.error, isNull);
+
+      // Si el backend lo rechaza (la prueba ya es de otra cuenta), no insiste
+      servicio.siguiente = sesionPilotoJson(estados: {'T1': 'en_curso'});
+      control.unirse('ABC234');
+      async.flushMicrotasks();
+      servicio.falla = errorPiloto(409, 'Esta prueba ya está enlazada a otra cuenta.');
+      control.enlazar();
+      async.flushMicrotasks();
+      servicio.falla = null;
+      final enlaces = servicio.llamadas.where((l) => l.startsWith('link')).length;
+      async.elapse(const Duration(seconds: 15));
+      expect(servicio.llamadas.where((l) => l.startsWith('link')).length, enlaces);
     });
   });
 
