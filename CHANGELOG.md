@@ -5,6 +5,16 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+## [1.15.5] — 2026-12-06
+
+Hotfix de la app. Sin migraciones.
+
+### Correcciones
+
+- **La obra destacada del inicio recortaba la foto.** Una obra vertical perdía la parte de arriba y la de abajo, y el
+  fondo de la foto se veía como un recuadro gris bajo el título. Ahora la tarjeta es cuadrada, la foto se ve completa
+  sobre la misma foto desenfocada y el título queda debajo, sin taparla.
+
 ## [1.15.4] — 2026-12-06
 
 Correcciones para la prueba piloto en el backend, la web y la app. Sin migraciones.
