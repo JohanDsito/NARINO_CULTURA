@@ -4,6 +4,7 @@ import axiosInstance from './axiosInstance'
 import {
   addPilotIncident,
   createPilotSession,
+  createPilotTestAuction,
   getPilotOptions,
   deletePilotIncident,
   deletePilotSession,
@@ -122,5 +123,13 @@ describe('pilot.api', () => {
     mockedAxios.post.mockResolvedValue({ data: { answered: true } })
     expect(await sendPilotAnswers('ABC234', { municipio: 'Pasto' })).toEqual({ answered: true })
     expect(mockedAxios.post).toHaveBeenLastCalledWith('/api/v1/pilot/ABC234/answers/', { municipio: 'Pasto' })
+  })
+
+  it('abre una subasta de prueba sin repetir la obra de la T5, o con cualquiera si no hay ninguna elegida', async () => {
+    mockedAxios.post.mockResolvedValue({ data: { id: 'a1', title: 'Obra libre' } })
+    expect(await createPilotTestAuction('o5')).toEqual({ id: 'a1', title: 'Obra libre' })
+    expect(mockedAxios.post).toHaveBeenLastCalledWith('/api/v1/admin/pilot/test-auction/', { except_artwork: 'o5' })
+    await createPilotTestAuction()
+    expect(mockedAxios.post).toHaveBeenLastCalledWith('/api/v1/admin/pilot/test-auction/', { except_artwork: null })
   })
 })

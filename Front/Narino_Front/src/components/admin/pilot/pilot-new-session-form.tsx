@@ -1,8 +1,14 @@
 import { useState, type FormEvent } from 'react'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 
-import { createPilotSession, getPilotOptions, type DatosSesionGuiada, type NuevaSesionGuiada } from '@/api/pilot.api'
+import {
+  createPilotSession,
+  createPilotTestAuction,
+  getPilotOptions,
+  type DatosSesionGuiada,
+  type NuevaSesionGuiada,
+} from '@/api/pilot.api'
 import { FormField } from '@/components/forms'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -11,7 +17,7 @@ import { Select } from '@/components/ui/select'
 import { ROUTES } from '@/constants/routes'
 import type { SesionGuiada } from '@/pilot/guia'
 import { PERFILES, type Cliente, type Perfil } from '@/pilot/sesion'
-import { getApiErrorMessage, getApiFieldErrors } from '@/utils/apiError'
+import { getApiErrorMessage, getApiFieldErrors, getServerDetail } from '@/utils/apiError'
 
 /** Los perfiles que hacen la T5 (comprar) y la T6 (pujar): solo ellos ven la obra y la subasta de prueba. */
 const COMPRAN: Perfil[] = ['Comprador', 'Más de uno']
@@ -33,12 +39,23 @@ export function PilotNewSessionForm({ onCreada }: { onCreada: (sesion: SesionGui
   const compra = COMPRAN.includes(nueva.profile)
   const cambiar = (campo: keyof DatosSesionGuiada, valor: string) => setCambios({ ...cambios, [campo]: valor })
 
+  const queryClient = useQueryClient()
+  const subastaNueva = useMutation({
+    mutationFn: () => createPilotTestAuction(datos?.artwork),
+    onSuccess: async ({ id }) => {
+      await queryClient.invalidateQueries({ queryKey: ['admin', 'pilot', 'options'] })
+      setCambios((actuales) => ({ ...actuales, auction: id }))
+    },
+  })
   const crear = useMutation({
     mutationFn: () =>
       createPilotSession({ ...nueva, ...(datos && (compra ? datos : { ...datos, artwork: '', auction: '' })) }),
     onSuccess: onCreada,
   })
   const errores = getApiFieldErrors(crear.error)
+  const errorSubasta = subastaNueva.error
+    ? (getServerDetail(subastaNueva.error) ?? getApiErrorMessage(subastaNueva.error))
+    : errores.auction
   // Un error que no es de un campo (sin red, sin permiso, sin códigos libres) también se muestra
   const general = crear.error && !CAMPOS.some((c) => errores[c]) ? (errores.code ?? getApiErrorMessage(crear.error)) : null
 
@@ -121,7 +138,12 @@ export function PilotNewSessionForm({ onCreada }: { onCreada: (sesion: SesionGui
                       ))}
                     </Select>
                   </FormField>
-                  <FormField id="subasta" label="Subasta de prueba (T6)" error={errores.auction}>
+                  <FormField
+                    id="subasta"
+                    label="Subasta de prueba (T6)"
+                    error={errorSubasta}
+                    hint="Solo subastas de obras de prueba: las pujas del piloto no caen en obras reales."
+                  >
                     <Select id="subasta" value={datos.auction} onChange={(e) => cambiar('auction', e.target.value)}>
                       <option value="">Ninguna: la T6 no se podrá hacer</option>
                       {opciones.data.auctions.map((s) => (
@@ -130,6 +152,17 @@ export function PilotNewSessionForm({ onCreada }: { onCreada: (sesion: SesionGui
                         </option>
                       ))}
                     </Select>
+                    {/* Abre una con otra obra de prueba, ya activa y por siete días */}
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="mt-2"
+                      disabled={subastaNueva.isPending}
+                      onClick={() => subastaNueva.mutate()}
+                    >
+                      {subastaNueva.isPending ? 'Creando la subasta…' : 'Crear una subasta de prueba'}
+                    </Button>
                   </FormField>
                 </>
               )}
