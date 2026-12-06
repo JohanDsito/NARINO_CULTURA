@@ -128,8 +128,9 @@ export function EventCalendar({ showCreateButton = false, conEncabezado = true }
         </Card>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">
+      {/* El calendario no pasa de 30rem: más ancho, los días quedaban sueltos en la fila */}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,30rem)_1fr]">
+        <div>
           <Calendar
             events={events}
             currentMonth={visibleMonth}
