@@ -35,6 +35,25 @@ void main() {
         overrides: overrides,
       ));
 
+  group('foto que ya cargó: completa, sin recortar', () {
+    for (final (nombre, tarjeta) in [
+      ('del catálogo', CatalogArtworkCard(artwork: testArtwork(imagenes: const [_url]))),
+      (
+        'de Mis obras',
+        MyArtworkCard(
+            artwork: testArtwork(imagenes: const [_url]), onEdit: () {}, onAuction: () {}, onDelete: () {})
+      ),
+      ('destacada de Inicio', FeaturedArtworkTile(artwork: testArtwork(imagenes: const [_url]))),
+    ]) {
+      testWidgets('tarjeta $nombre', (tester) async {
+        await montar(tester, tarjeta);
+        final r = RespaldosDeImagen(tester);
+        await r.mostrar(r.cargada);
+        RespaldosDeImagen.esperarFotoCompleta(tester);
+      });
+    }
+  });
+
   group('imagen de la obra que no carga', () {
     testWidgets(
         'tarjeta del catálogo: mientras carga y si falla muestra la paleta',

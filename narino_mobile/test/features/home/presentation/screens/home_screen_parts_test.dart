@@ -146,14 +146,14 @@ void main() {
     Future<void> hero(WidgetTester tester, {String? rol}) => abrir(
           tester,
           rol: rol,
-          hijo: HeroSection(onSecondaryFallback: () {}),
+          hijo: const HeroSection(),
         );
 
-    testWidgets('Ver catálogo lleva al catálogo', (tester) async {
-      await hero(tester);
-      await tester.tap(find.text('Ver catálogo'));
-      await tester.pumpAndSettle();
-      expect(find.text('ruta: /catalog'), findsOneWidget);
+    testWidgets('sin «Ver catálogo» ni «Ver eventos»: repetían la barra de abajo', (tester) async {
+      await hero(tester, rol: 'comprador');
+      expect(find.text('Ver catálogo'), findsNothing);
+      expect(find.text('Ver eventos'), findsNothing);
+      expect(find.byType(ElevatedButton), findsNothing);
     });
 
     testWidgets('el artista publica obras', (tester) async {
@@ -172,19 +172,9 @@ void main() {
       });
     }
 
-    testWidgets('los demás ven la agenda y se dispara el desplazamiento',
-        (tester) async {
-      var agenda = 0;
-      await abrir(tester,
-          rol: 'comprador',
-          hijo: HeroSection(onSecondaryFallback: () => agenda++));
-      await tester.tap(find.text('Ver eventos'));
-      expect(agenda, 1);
-    });
-
     testWidgets('en modo oscuro el título lleva degradado', (tester) async {
       await abrir(tester,
-          hijo: HeroSection(onSecondaryFallback: () {}),
+          hijo: const HeroSection(),
           tema: ThemeData.dark());
       expect(find.byType(ShaderMask), findsWidgets);
       expect(find.textContaining('cultura viva de Nariño'), findsOneWidget);

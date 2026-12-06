@@ -7,29 +7,20 @@ import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/theme/nc_theme.dart';
 import 'hero_image.dart';
 
-/// Hero: kicker en oro, título con degradado (oscuro), texto, dos acciones e
-/// imagen destacada (la obra más vista).
+/// Hero: kicker en oro, título con degradado (oscuro), texto, el atajo para publicar (solo a quien publica) e imagen
+/// destacada (la obra más vista). Sin «Ver catálogo» ni «Ver eventos» (5-dic): repetían la barra de abajo.
 class HeroSection extends ConsumerWidget {
-  const HeroSection({super.key, required this.onSecondaryFallback});
-
-  /// Acción secundaria para quien no publica (lleva a la agenda).
-  final VoidCallback onSecondaryFallback;
+  const HeroSection({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final nc = context.nc;
     final role = ref.watch(currentUserRoleProvider).valueOrNull ?? '';
 
-    final (String label, VoidCallback onTap) secondary = switch (role) {
-      'artista' => (
-          'Publicar una obra',
-          () => context.push('/artworks/publish')
-        ),
-      'gestor' || 'admin' => (
-          'Publicar un evento',
-          () => context.push('/events/new')
-        ),
-      _ => ('Ver eventos', onSecondaryFallback),
+    final (String, VoidCallback)? publicar = switch (role) {
+      'artista' => ('Publicar una obra', () => context.push('/artworks/publish')),
+      'gestor' || 'admin' => ('Publicar un evento', () => context.push('/events/new')),
+      _ => null,
     };
 
     final title = Text(
@@ -66,22 +57,16 @@ class HeroSection extends ConsumerWidget {
             'adquiere obras maestras y vibra con los músicos locales.',
             style: AppTypography.bodyLarge(color: nc.textSecondary),
           ),
-          const SizedBox(height: 24),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: () => context.go('/catalog'),
-              child: const Text('Ver catálogo'),
+          if (publicar != null) ...[
+            const SizedBox(height: 24),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: publicar.$2,
+                child: Text(publicar.$1),
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton(
-              onPressed: secondary.$2,
-              child: Text(secondary.$1),
-            ),
-          ),
+          ],
           const SizedBox(height: 28),
           const HeroImage(),
         ],

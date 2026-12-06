@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:narino_cultura/core/providers/user_role_provider.dart';
 import 'package:narino_cultura/features/artworks/domain/artwork_state.dart';
 import 'package:narino_cultura/features/artworks/presentation/providers/artwork_provider.dart';
 import 'package:narino_cultura/features/events/domain/event_model.dart';
 import 'package:narino_cultura/features/home/presentation/screens/home_screen.dart';
+import 'package:narino_cultura/features/home/presentation/screens/home_screen/featured_strip.dart';
 import 'package:narino_cultura/features/marketplace/presentation/providers/cart_provider.dart';
 import 'package:narino_cultura/features/notifications/presentation/providers/notifications_provider.dart';
 
@@ -87,33 +90,21 @@ void main() {
     expect(find.text('Reintentar'), findsOneWidget);
   });
 
-  testWidgets('"Ver eventos" desplaza hasta la agenda',
-      (tester) async {
-    await abrir(tester, alto: 2000);
-    final lista = tester.state<ScrollableState>(find.byType(Scrollable).first);
-    expect(lista.position.pixels, 0);
-    await tester.tap(find.text('Ver eventos'));
-    await tester.pumpAndSettle();
-    expect(lista.position.pixels, greaterThan(0));
-  });
+  testWidgets('al volver a la pestaña se ve lo guardado y se actualiza en segundo plano', (tester) async {
+    await abrir(tester);
+    expect(pedidasObras, 1);
+    final pantalla = tester.element(find.byType(HomeScreen));
+    // Lo guardado sigue vivo al salir (en la app lo guarda `guardarPor`)
+    ProviderScope.containerOf(pantalla)
+        .listen(homeFeaturedArtworksProvider(kHomeFeaturedLimit), (_, __) {});
+    final router = GoRouter.of(pantalla);
 
-  testWidgets('con animaciones reducidas el salto a la agenda es inmediato',
-      (tester) async {
-    await abrir(tester, alto: 2000, sinAnimaciones: true);
-    final lista = tester.state<ScrollableState>(find.byType(Scrollable).first);
-    await tester.tap(find.text('Ver eventos'));
+    router.go('/otra');
+    await tester.pump(const Duration(milliseconds: 200));
+    router.go('/');
     await tester.pump();
-    await tester.pump();
-    expect(lista.position.pixels, greaterThan(0));
-  });
-
-  testWidgets('si la agenda aún no se construyó, el botón no hace nada',
-      (tester) async {
-    await abrir(tester, alto: 900);
-    expect(find.text('Agenda & Eventos'), findsNothing);
-    final lista = tester.state<ScrollableState>(find.byType(Scrollable).first);
-    await tester.tap(find.text('Ver eventos'));
-    await tester.pumpAndSettle();
-    expect(lista.position.pixels, 0);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(pedidasObras, 2);
+    expect(find.text('Destacada'), findsWidgets);
   });
 }

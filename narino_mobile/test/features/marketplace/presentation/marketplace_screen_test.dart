@@ -2,7 +2,9 @@
 // constructor queda ejecutada (cobertura) y no solo evaluada en compilación.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:narino_cultura/core/providers/user_role_provider.dart';
 import 'package:narino_cultura/features/artworks/data/artwork_repository.dart';
@@ -60,6 +62,24 @@ void main() {
           }),
         ],
       );
+
+  testWidgets('al volver a la pestaña se ven las obras guardadas y se actualizan en segundo plano', (tester) async {
+    await abrir(tester);
+    expect(cargasObras, 1);
+    final pantalla = tester.element(find.byType(MarketplaceScreen));
+    // La lista queda guardada al salir (en la app la guarda `guardarPor`)
+    ProviderScope.containerOf(pantalla).listen(tiendaObrasProvider, (_, __) {});
+    final router = GoRouter.of(pantalla);
+
+    router.go('/marketplace/cart');
+    await mktSettle(tester);
+    router.go('/aqui');
+    await tester.pump();
+    expect(find.text('Cóndor Andino'), findsOneWidget);
+    await mktSettle(tester);
+    expect(cargasObras, 2);
+    expect(find.text('Cóndor Andino'), findsOneWidget);
+  });
 
   testWidgets('muestra el banner, el conteo y las obras disponibles',
       (tester) async {
