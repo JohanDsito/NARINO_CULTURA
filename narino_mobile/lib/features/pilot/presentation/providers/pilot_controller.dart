@@ -70,7 +70,11 @@ class PilotController extends StateNotifier<PilotUiState> with SinEstadoTrasDese
   }
 
   /// Con el QR o el enlace del observador (#515). Devuelve si quedó dentro de la prueba.
+  ///
+  /// El enlace sirve una vez. Si se vuelve a abrir (6-dic: dos participantes tocaron otra vez el enlace de WhatsApp y
+  /// vieron «ya se usó o venció» estando ya dentro) y este celular ya está en una prueba, sigue en ella.
   Future<bool> canjear(String token) async {
+    final antes = state.codigo;
     state = const PilotUiState(ocupado: true);
     try {
       final r = await _service.canjear(token);
@@ -78,8 +82,25 @@ class PilotController extends StateNotifier<PilotUiState> with SinEstadoTrasDese
       _poner(r.codigo, r.sesion);
       return true;
     } on DioException catch (e) {
+      final codigo = antes ?? await _codigoGuardado();
+      if (codigo != null) {
+        try {
+          _poner(codigo, await _service.ver(codigo));
+          return true;
+        } on DioException {
+          // La prueba guardada ya no existe: se muestra el motivo del enlace
+        }
+      }
       state = PilotUiState(error: _mensaje(e));
       return false;
+    }
+  }
+
+  Future<String?> _codigoGuardado() async {
+    try {
+      return await _almacen.read(key: clave);
+    } catch (_) {
+      return null;
     }
   }
 

@@ -136,9 +136,17 @@ class PilotServiceFalso extends PilotService {
   /// Si está puesta, [cuestionario] falla con ella.
   DioException? fallaCuestionario;
 
+  /// Si está puesta, solo [canjear] falla con ella (el enlace ya se usó, pero la prueba sigue).
+  DioException? fallaCanjear;
+
   @override
-  Future<({String codigo, PilotSession sesion})> canjear(String token) async =>
-      (codigo: 'ABC234', sesion: await _responder('canjear $token'));
+  Future<({String codigo, PilotSession sesion})> canjear(String token) async {
+    if (fallaCanjear != null) {
+      llamadas.add('canjear $token');
+      throw fallaCanjear!;
+    }
+    return (codigo: 'ABC234', sesion: await _responder('canjear $token'));
+  }
 
   @override
   Future<PilotQuestionnaire> cuestionario() async {

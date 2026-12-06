@@ -13,7 +13,8 @@ import { PaginaPiloto } from './pilot-comun'
 /**
  * `/piloto/<token>`: la dirección del QR o del enlace que manda el observador (#515). Sirve una sola vez: deja este
  * navegador en el modo piloto, con el código de ingreso, y lleva al consentimiento. Si ya se usó o venció, ofrece
- * entrar con el código de respaldo.
+ * entrar con el código de respaldo; pero si este navegador ya está en una prueba (6-dic: dos participantes volvieron a
+ * tocar el enlace de WhatsApp y vieron el error estando ya dentro), sigue en ella.
  */
 export default function PilotLinkPage() {
   const { token = '' } = useParams()
@@ -27,7 +28,12 @@ export default function PilotLinkPage() {
       entrar(codigo)
       navigate(prueba.consented ? '/' : '/piloto/consentimiento', { replace: true })
     },
+    // El consentimiento lleva a la tarea en curso si ya se firmó
+    onError: () => {
+      if (usePilotStore.getState().codigo) navigate('/piloto/consentimiento', { replace: true })
+    },
   })
+  const enPrueba = usePilotStore((s) => s.codigo !== null)
   const { mutate } = canjear
 
   // Una sola vez, aunque React monte dos veces en desarrollo: el enlace no se puede volver a usar
@@ -40,7 +46,7 @@ export default function PilotLinkPage() {
 
   return (
     <PaginaPiloto titulo="Prueba piloto">
-      {canjear.isError ? (
+      {canjear.isError && !enPrueba ? (
         <>
           <p role="alert" className="text-sm text-error">
             {getServerDetail(canjear.error) ?? SIN_CONEXION_PILOTO}
