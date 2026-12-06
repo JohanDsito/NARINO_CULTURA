@@ -1,73 +1,53 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
 
 import { BrandMark } from '@/components/layout/brand-mark'
-import { Button } from '@/components/ui/button'
-import { cn } from '@/utils'
-
-/** La bienvenida del login, que repiten las páginas de recuperar la contraseña y verificar el correo. */
-const BIENVENIDA_LOGIN = {
-  intro: 'Nariño Cultura es la plataforma para impulsar el ecosistema artístico como artista en la ciudad de Pasto.',
-  cta: { label: 'Explorar obras', to: '/artworks' },
-} as const
 
 /**
- * Esqueleto de las páginas de la cuenta (iniciar sesión, registro, recuperar la contraseña y verificar el correo): a
- * la izquierda la bienvenida con la marca, un texto y un botón para explorar; a la derecha la tarjeta con el título
- * (el `h1` de la página), la descripción, el formulario y los enlaces de abajo.
+ * Esqueleto de las páginas de la cuenta (iniciar sesión, registro, recuperar la contraseña y verificar el correo),
+ * igual al de la app (5-dic): en el centro, la marca con la serpentina, una línea pequeña en oro, el título grande (el
+ * `h1` de la página) y su texto; debajo, la tarjeta con el formulario y, fuera de ella, los enlaces a otras páginas.
  */
 export function AuthPageLayout({
-  intro = BIENVENIDA_LOGIN.intro,
-  cta = BIENVENIDA_LOGIN.cta,
+  kicker,
   title,
+  subtitle,
+  cardTitle,
   description,
   footer,
-  scrollable = false,
   children,
 }: {
-  intro?: string
-  cta?: { label: string; to: string }
+  /** Línea pequeña sobre el título («El alma del Carnaval»). */
+  kicker: string
   title: string
   /** Texto corto debajo del título. */
+  subtitle?: string
+  /** Título dentro de la tarjeta («Iniciar sesión»). */
+  cardTitle?: string
+  /** Texto corto debajo del título de la tarjeta. */
   description?: string
-  /** Enlaces debajo del formulario ("¿No tienes cuenta?…"). */
-  footer: ReactNode
-  /** El formulario largo (registro) necesita desplazarse dentro de su columna. */
-  scrollable?: boolean
+  /** Enlaces debajo de la tarjeta («¿Aún no tienes cuenta? Regístrate»). */
+  footer?: ReactNode
   children: ReactNode
 }) {
   return (
-    <div className="min-h-screen flex pt-16">
-      <div className="hidden lg:flex lg:w-1/2 flex-col justify-center px-16 py-20">
-        <div className="flex items-center gap-3 mb-16">
-          <BrandMark size={48} />
-          <p className="font-display text-3xl font-extrabold text-text-primary">Nariño Cultura</p>
+    <div className="flex min-h-screen justify-center px-5 pb-12 pt-24">
+      <div className="flex w-full max-w-[480px] flex-col items-center">
+        <div className="rounded-[18px] shadow-[0_10px_30px_-8px_rgba(225,29,116,0.45)]">
+          <BrandMark size={60} />
+        </div>
+        <div className="nc-serpentina mt-3.5 h-1.5 w-[72px] rounded-full" aria-hidden></div>
+
+        <p className="nc-eyebrow mt-6 text-center text-oro">{kicker}</p>
+        <h1 className="mt-2.5 text-center font-display text-[30px] font-black leading-[1.1] text-text-primary">{title}</h1>
+        {subtitle ? <p className="mt-2.5 text-center text-[15px] text-text-secondary">{subtitle}</p> : null}
+
+        <div className="nc-card mt-7 w-full rounded-card border border-border bg-bg-card px-5 pb-6 pt-6 shadow-card sm:px-7">
+          {cardTitle ? <h2 className="font-display text-xl font-semibold text-text-primary">{cardTitle}</h2> : null}
+          {description ? <p className="mt-1.5 text-sm text-text-secondary">{description}</p> : null}
+          <div className={cardTitle || description ? 'mt-5' : undefined}>{children}</div>
         </div>
 
-        <div className="space-y-8 max-w-lg">
-          <div>
-            <h2 className="text-6xl font-display font-extrabold text-text-primary mb-6">Te damos la bienvenida</h2>
-            <div className="nc-serpentina h-1.5 w-24 rounded-full" aria-hidden></div>
-          </div>
-
-          <p className="text-lg text-text-secondary leading-relaxed">{intro}</p>
-
-          {/* Sin aria-label: el nombre accesible es el texto visible (WCAG 2.5.3) */}
-          <Button asChild className="w-fit text-base py-3 px-6">
-            <Link to={cta.to}>{cta.label}</Link>
-          </Button>
-        </div>
-      </div>
-
-      <div className={cn('w-full lg:w-1/2 flex items-center justify-center px-6 py-12', scrollable && 'overflow-auto')}>
-        <div className="w-full max-w-md">
-          <div className="nc-card rounded-card p-8 shadow-card border border-border bg-bg-card">
-            <h1 className={cn('text-3xl font-extrabold text-center text-text-primary', description ? 'mb-3' : 'mb-8')}>{title}</h1>
-            {description ? <p className="mb-8 text-center text-sm text-text-secondary">{description}</p> : null}
-            {children}
-            <div className="mt-6 pt-6 border-t border-border text-center space-y-4">{footer}</div>
-          </div>
-        </div>
+        {footer ? <div className="mt-5 space-y-3 text-center">{footer}</div> : null}
       </div>
     </div>
   )

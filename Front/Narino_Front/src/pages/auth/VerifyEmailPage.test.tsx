@@ -83,6 +83,7 @@ describe('VerifyEmailPage', () => {
         'Email verificado correctamente.',
       ),
     ).toBeInTheDocument()
+    expect(screen.getByText(/Si te registraste en la app del celular, ábrela e inicia sesión/)).toBeInTheDocument()
   })
 
   it('shows API errors', async () => {

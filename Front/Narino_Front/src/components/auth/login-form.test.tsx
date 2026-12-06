@@ -111,7 +111,7 @@ describe('LoginForm', () => {
 
     fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'buyer@test.com' } })
 
-    fireEvent.change(screen.getByLabelText(/contraseña/i), { target: { value: 'secret' } })
+    fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: 'secret' } })
 
     await user.click(
       getButton('Iniciar sesión'),
@@ -164,7 +164,7 @@ describe('LoginForm', () => {
 
     fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'artist@test.com' } })
 
-    fireEvent.change(screen.getByLabelText(/contraseña/i), { target: { value: 'secret' } })
+    fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: 'secret' } })
 
     await user.click(
       getButton('Iniciar sesión'),
@@ -196,7 +196,7 @@ describe('LoginForm', () => {
     renderLoginForm()
 
     fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'ana@test.com' } })
-    fireEvent.change(screen.getByLabelText(/contraseña/i), { target: { value: 'secreta123' } })
+    fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: 'secreta123' } })
     fireEvent.click(getButton('Iniciar sesión'))
 
     expect(await screen.findByText(/tu correo aún no está verificado/i)).toBeInTheDocument()
@@ -214,7 +214,7 @@ describe('LoginForm', () => {
     renderLoginForm()
 
     fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'ana@test.com' } })
-    fireEvent.change(screen.getByLabelText(/contraseña/i), { target: { value: 'secreta123' } })
+    fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: 'secreta123' } })
     fireEvent.click(getButton('Iniciar sesión'))
 
     await waitFor(() => expect(mockedLogin).toHaveBeenCalled())
