@@ -10,6 +10,7 @@ from apps.pilot.views import (
     AdminPilotResultsAPIView,
     AdminPilotSessionDetailAPIView,
     AdminPilotSessionsAPIView,
+    AdminPilotTestAuctionAPIView,
     PilotActionAPIView,
     PilotAnswerAPIView,
     PilotLinkAPIView,
@@ -21,6 +22,7 @@ from apps.pilot.views import (
 urlpatterns = [
     path("admin/pilot/sessions/", AdminPilotSessionsAPIView.as_view(), name="admin-pilot-sessions"),
     path("admin/pilot/options/", AdminPilotOptionsAPIView.as_view(), name="admin-pilot-options"),
+    path("admin/pilot/test-auction/", AdminPilotTestAuctionAPIView.as_view(), name="admin-pilot-test-auction"),
     path("admin/pilot/sessions/<uuid:pk>/", AdminPilotSessionDetailAPIView.as_view(), name="admin-pilot-session"),
     path("admin/pilot/sessions/<uuid:pk>/notes/<str:task>/", AdminPilotNoteAPIView.as_view(), name="admin-pilot-note"),
     path(

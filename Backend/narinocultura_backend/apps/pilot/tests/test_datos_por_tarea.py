@@ -117,6 +117,66 @@ class OpcionesTests(APITestCase):
         self.assertEqual(r.data["defaults"]["artwork"], str(vendida.id))
 
 
+SUBASTA_DE_PRUEBA = "/api/v1/admin/pilot/test-auction/"
+
+
+class SubastaDePruebaTests(APITestCase):
+    """La consola abre una subasta de prueba para la T6 (5-dic: en producción no había ninguna y no se podía elegir)."""
+
+    def setUp(self):
+        self.client.force_authenticate(AdminUserFactory())
+
+    def test_solo_la_administracion_la_crea(self):
+        obra_de_prueba()
+        self.client.force_authenticate(UserFactory())
+        self.assertEqual(self.client.post(SUBASTA_DE_PRUEBA, {}, format="json").status_code, 403)
+        self.assertFalse(Auction.objects.exists())
+
+    def test_abre_una_subasta_activa_con_una_obra_de_prueba_libre_y_la_ofrece_en_la_consola(self):
+        obra = obra_de_prueba("Cuy de barro", price="90000.00")
+        r = self.client.post(SUBASTA_DE_PRUEBA, {}, format="json")
+        self.assertEqual(r.status_code, 201)
+        subasta_nueva = Auction.objects.get(id=r.data["id"])
+        self.assertEqual(r.data["title"], "Cuy de barro")
+        self.assertEqual(subasta_nueva.status, Auction.Status.ACTIVA)
+        self.assertEqual((subasta_nueva.artwork, subasta_nueva.seller), (obra, obra.artist.user))
+        self.assertEqual((str(subasta_nueva.base_price), str(subasta_nueva.current_price)), ("90000.00", "90000.00"))
+        dias = (subasta_nueva.ends_at - subasta_nueva.starts_at).days
+        self.assertEqual(dias, pilot_task_data.DIAS_SUBASTA_DE_PRUEBA)
+        obra.refresh_from_db()
+        self.assertEqual(obra.status, Artwork.Status.EN_SUBASTA)
+        opciones = self.client.get(OPCIONES).data
+        self.assertEqual(opciones["auctions"], [{"id": r.data["id"], "title": "Cuy de barro"}])
+        self.assertEqual(opciones["defaults"]["auction"], r.data["id"])
+
+    def test_no_usa_la_obra_de_la_t5_ni_obras_reales_vendidas_o_con_subasta(self):
+        t5 = obra_de_prueba("Alcancía")
+        ArtworkFactory(title="Obra real")
+        obra_de_prueba("Vendida", status="VENDIDA")
+        subasta("Ya en subasta")
+        cerrada = subasta("Cerrada", estado=Auction.Status.CERRADA)
+        cerrada.artwork.status = Artwork.Status.DISPONIBLE
+        cerrada.artwork.save(update_fields=["status"])
+        libre = obra_de_prueba("Máscara")
+        r = self.client.post(SUBASTA_DE_PRUEBA, {"except_artwork": str(t5.id)}, format="json")
+        self.assertEqual(r.status_code, 201)
+        self.assertEqual(Auction.objects.get(id=r.data["id"]).artwork, libre)
+
+    def test_sin_obras_libres_explica_que_hacer(self):
+        t5 = obra_de_prueba("Alcancía")
+        r = self.client.post(SUBASTA_DE_PRUEBA, {"except_artwork": str(t5.id)}, format="json")
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(r.data["detail"], pilot_task_data.SIN_OBRA_PARA_SUBASTA)
+        self.assertFalse(Auction.objects.exists())
+
+    def test_una_obra_que_no_es_un_id_valido_se_rechaza(self):
+        obra_de_prueba()
+        r = self.client.post(SUBASTA_DE_PRUEBA, {"except_artwork": "no-es-un-id"}, format="json")
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("except_artwork", r.data)
+        self.assertFalse(Auction.objects.exists())
+
+
 class CrearConDatosTests(APITestCase):
     def setUp(self):
         self.client.force_authenticate(AdminUserFactory())
