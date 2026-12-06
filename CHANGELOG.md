@@ -5,6 +5,26 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+## [1.15.4] — 2026-12-06
+
+Correcciones para la prueba piloto en el backend, la web y la app. Sin migraciones.
+
+### Correcciones
+
+- **Verificación del correo.** El correo sale en segundo plano y se reintenta, así que el registro ya no muestra un
+  error si el envío falla. Abrir de nuevo un enlace ya usado (o que el antivirus del correo abrió antes) dice que la
+  cuenta ya estaba verificada. En el celular, el enlace abre la app, verifica la cuenta y lleva a iniciar sesión.
+- **Nombre del creador.** Al cambiar el nombre de la cuenta, el perfil del creador y sus obras muestran el nombre
+  nuevo en la web y en la app.
+- **Prueba piloto.** La consola tiene «Crear una subasta de prueba», que abre una subasta de siete días con una obra
+  de prueba libre y la deja elegida para la tarea de las subastas.
+- **Inicio de sesión de la web.** Las páginas de la cuenta se ven como en la app, y todos los campos de contraseña
+  tienen el botón para verla u ocultarla.
+- **Pestañas de la app.** Cambian con un fundido corto y no vuelven a cargar todo cada vez. El inicio ya no repite
+  «Ver catálogo» y «Ver eventos», que están en la barra de navegación.
+- **Calendario de eventos.** En la web y en la app, los días tienen un tamaño proporcionado, los números se leen mejor
+  y el día de hoy queda marcado.
+
 ## [1.15.3] — 2026-12-05
 
 Hotfix de la web y de la app. Sin migraciones.
