@@ -108,7 +108,7 @@ export async function erasePilotPersonalData(): Promise<number> {
   return data.erased
 }
 
-export type AccionPiloto = 'start' | 'help' | 'give-up' | 'error' | 'search' | 'link'
+export type AccionPiloto = 'start' | 'finish' | 'help' | 'give-up' | 'error' | 'search' | 'link'
 
 const participante = (codigo: string) => `/api/v1/pilot/${encodeURIComponent(codigo)}/`
 

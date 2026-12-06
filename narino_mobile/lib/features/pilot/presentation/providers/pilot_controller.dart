@@ -36,6 +36,9 @@ class PilotController extends StateNotifier<PilotUiState> with SinEstadoTrasDese
   /// Un botón del participante esperando respuesta: dos toques seguidos no cuentan dos ayudas.
   bool _enVuelo = false;
 
+  /// El último enlace falló sin respuesta del backend: se reintenta en la siguiente consulta.
+  bool _enlazarPendiente = false;
+
   /// Al abrir la app: si había una prueba en curso, sigue.
   Future<void> cargar() async {
     final String? codigo;
@@ -70,7 +73,11 @@ class PilotController extends StateNotifier<PilotUiState> with SinEstadoTrasDese
   }
 
   /// Con el QR o el enlace del observador (#515). Devuelve si quedó dentro de la prueba.
+  ///
+  /// El enlace sirve una vez. Si se vuelve a abrir (6-dic: dos participantes tocaron otra vez el enlace de WhatsApp y
+  /// vieron «ya se usó o venció» estando ya dentro) y este celular ya está en una prueba, sigue en ella.
   Future<bool> canjear(String token) async {
+    final antes = state.codigo;
     state = const PilotUiState(ocupado: true);
     try {
       final r = await _service.canjear(token);
@@ -78,8 +85,25 @@ class PilotController extends StateNotifier<PilotUiState> with SinEstadoTrasDese
       _poner(r.codigo, r.sesion);
       return true;
     } on DioException catch (e) {
+      final codigo = antes ?? await _codigoGuardado();
+      if (codigo != null) {
+        try {
+          _poner(codigo, await _service.ver(codigo));
+          return true;
+        } on DioException {
+          // La prueba guardada ya no existe: se muestra el motivo del enlace
+        }
+      }
       state = PilotUiState(error: _mensaje(e));
       return false;
+    }
+  }
+
+  Future<String?> _codigoGuardado() async {
+    try {
+      return await _almacen.read(key: clave);
+    } catch (_) {
+      return null;
     }
   }
 
@@ -117,6 +141,10 @@ class PilotController extends StateNotifier<PilotUiState> with SinEstadoTrasDese
 
   Future<void> empezar() => _accion('start', boton: true);
 
+  /// «Tarea finalizada, siguiente» (6-dic): por si la comprobación automática no se vio, el backend revisa en ese
+  /// momento lo que hizo la cuenta. Devuelve si la dio por terminada; si no, el error dice qué falta.
+  Future<bool> tareaFinalizada() => _accion('finish', boton: true);
+
   Future<void> pedirAyuda() => _accion('help', boton: true);
 
   Future<void> noPude() => _accion('give-up', boton: true);
@@ -132,14 +160,21 @@ class PilotController extends StateNotifier<PilotUiState> with SinEstadoTrasDese
     if (tarea != null && tarea.id == 'T4' && tarea.enCurso) _accion('search');
   }
 
-  /// Al iniciar sesión en el modo piloto: la prueba queda a nombre de esa cuenta para comprobar sus tareas.
+  /// Al iniciar sesión en el modo piloto: la prueba queda a nombre de esa cuenta para comprobar sus tareas. Se manda en
+  /// cada inicio de sesión, aunque la prueba ya estuviera enlazada (6-dic: si antes entró otra cuenta, la prueba seguía a
+  /// su nombre y la tarea nunca se daba por terminada). Si falla sin que el backend lo rechace, lo intenta de nuevo con
+  /// la siguiente consulta.
   Future<void> enlazar() async {
     final codigo = state.codigo;
-    if (codigo == null || state.sesion?.enlazada == true) return;
+    if (codigo == null) return;
+    _enlazarPendiente = true;
     try {
-      _ponerSiSigue(codigo, await _service.enlazar(codigo));
+      final sesion = await _service.enlazar(codigo);
+      _enlazarPendiente = false;
+      _ponerSiSigue(codigo, sesion);
     } on DioException catch (e) {
-      if (state.codigo == codigo) _ponerError(_mensaje(e));
+      if (e.response?.statusCode == 409) _enlazarPendiente = false;
+      if (mounted && state.codigo == codigo) _ponerError(_mensaje(e));
     }
   }
 
@@ -149,23 +184,27 @@ class PilotController extends StateNotifier<PilotUiState> with SinEstadoTrasDese
     state = const PilotUiState();
   }
 
-  Future<void> _accion(String accion, {bool boton = false}) async {
+  /// Devuelve si el backend la aceptó.
+  Future<bool> _accion(String accion, {bool boton = false}) async {
     final codigo = state.codigo;
-    if (codigo == null || (boton && _enVuelo)) return;
+    if (codigo == null || (boton && _enVuelo)) return false;
     if (boton) {
       _enVuelo = true;
       state = PilotUiState(codigo: codigo, sesion: state.sesion, recibida: state.recibida, ocupado: true);
     }
     try {
       _ponerSiSigue(codigo, await _service.accion(codigo, accion));
+      return true;
     } on DioException catch (e) {
       if (state.codigo == codigo) _ponerError(_mensaje(e));
+      return false;
     } finally {
       if (boton) _enVuelo = false;
     }
   }
 
   Future<void> _refrescar(String codigo) async {
+    if (_enlazarPendiente) return enlazar();
     try {
       _ponerSiSigue(codigo, await _service.ver(codigo));
     } on DioException {

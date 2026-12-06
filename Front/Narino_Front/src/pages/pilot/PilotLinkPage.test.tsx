@@ -60,6 +60,15 @@ describe('PilotLinkPage (`/piloto/<token>`: el QR de la prueba)', () => {
     expect(mockedVer).not.toHaveBeenCalled()
   })
 
+  it('6-dic: si se vuelve a abrir con la prueba ya en curso en este navegador, sigue en ella sin el error', async () => {
+    usePilotStore.setState({ codigo: 'ABC234' })
+    mockedCanjear.mockRejectedValue(errorApi(404, 'Este enlace de la prueba ya se usó o venció.'))
+    abrir()
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/piloto/consentimiento'))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(usePilotStore.getState().codigo).toBe('ABC234')
+  })
+
   it('sin conexión lo dice', async () => {
     mockedCanjear.mockRejectedValue(new Error('Network Error'))
     abrir()

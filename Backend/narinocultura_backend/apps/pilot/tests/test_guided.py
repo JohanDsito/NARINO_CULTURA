@@ -173,6 +173,63 @@ class ParticipanteTests(APITestCase):
         self.assertEqual((t1["status"], t1["result"], t1["seconds"], t1["helps"]), ("no_pudo", "N", 240, 3))
         self.assertEqual(datos["current"], "T2")
 
+    def test_tarea_finalizada_revisa_lo_que_hizo_la_cuenta_y_si_cumple_pasa_a_la_siguiente(self):
+        # 6-dic: por si la comprobación automática no se vio, el participante la pide con el botón
+        self.assertEqual(self.accion("finish", 200)["current"], "T1")  # sin tarea en curso no hace nada
+        self.accion("start")
+        self.enlazar()
+        self.entro(0)
+        datos = self.accion("finish")
+        t1 = self.tarea(datos, "T1")
+        self.assertEqual((t1["status"], t1["result"]), ("terminada", "S"))
+        self.assertEqual(t1["detail"], "Cuenta verificada y sesión iniciada.")
+        self.assertEqual(datos["current"], "T2")
+
+    def test_tarea_finalizada_sin_cumplir_dice_que_falta_y_lo_guarda_para_el_observador(self):
+        self.accion("start")
+        # Sin cuenta en la prueba
+        detalle = self.accion("finish", 409)["detail"]
+        self.assertEqual(
+            detalle, "Todavía no vemos la tarea terminada. Todavía no hay una cuenta en la prueba: inicia sesión con la tuya."
+        )
+        t1 = PilotTask.objects.get(session=self.sesion, task="T1")
+        self.assertIsNone(t1.finished_at)
+        self.assertEqual(
+            t1.detail, "Tocó «Tarea finalizada», pero no se encontró: Todavía no hay una cuenta en la prueba: inicia sesión "
+            "con la tuya."
+        )
+        # Con la cuenta, pero sin verificar
+        type(self.usuario).objects.filter(pk=self.usuario.pk).update(is_verified=False)
+        self.enlazar()
+        self.assertEqual(
+            self.accion("finish", 409)["detail"], "Todavía no vemos la tarea terminada. La cuenta todavía no está verificada."
+        )
+        # Verificada, pero entró antes de empezar la tarea
+        type(self.usuario).objects.filter(pk=self.usuario.pk).update(is_verified=True)
+        self.iniciada_hace("T1", 60)
+        self.entro(120)
+        self.assertEqual(
+            self.accion("finish", 409)["detail"],
+            "Todavía no vemos la tarea terminada. Lo que se encontró es de antes de empezar la tarea: hazlo de nuevo.",
+        )
+        # Sigue en curso: puede seguir intentando o pasar con «No pude»
+        self.assertEqual(self.tarea(self.client.get(self.url).data, "T1")["status"], "en_curso")
+        self.assertEqual(self.tarea(self.accion("give-up"), "T1")["result"], "N")
+
+    def test_tarea_finalizada_en_la_t4_pide_tambien_la_busqueda(self):
+        sesion = PilotGuide.create(code="P09", profile="Gestor", client="Web", created_by=None)
+        PilotResponse.objects.create(session=sesion, consented_at=timezone.now())
+        PilotGuide.link(sesion, self.usuario)
+        PilotTask.objects.filter(session=sesion, task="T1").update(started_at=hace(90), finished_at=hace(80))
+        PilotTask.objects.filter(session=sesion, task="T4").update(started_at=hace(30))
+        Follow.objects.create(follower=self.usuario, artist=ArtistProfileFactory())
+        url = f"/api/v1/pilot/{sesion.join_code}/finish/"
+        r = self.client.post(url)
+        self.assertEqual(r.status_code, 409)
+        self.assertEqual(r.data["detail"], "Todavía no vemos la tarea terminada. Falta buscar músicos en lenguaje natural y ver resultados.")
+        self.client.post(f"/api/v1/pilot/{sesion.join_code}/search/")
+        self.assertEqual(self.tarea(self.client.post(url).data, "T4")["status"], "terminada")
+
     def test_no_pude_deja_la_tarea_n_con_el_tiempo_maximo(self):
         self.accion("start")
         datos = self.accion("give-up")
@@ -242,13 +299,32 @@ class ParticipanteTests(APITestCase):
         Follow.objects.create(follower=self.usuario, artist=ArtistProfileFactory())
         self.assertEqual(self.tarea(self.client.get(url).data, "T4")["status"], "en_curso")
 
-    def test_enlazar_pide_sesion_y_no_pasa_la_prueba_a_otra_cuenta(self):
+    def test_enlazar_pide_sesion_y_no_pasa_la_prueba_a_otra_cuenta_tras_una_tarea_detectada(self):
         self.assertEqual(self.client.post(f"{self.url}link/").status_code, 401)
         self.enlazar()
         self.client.force_authenticate(self.usuario)
         self.assertTrue(self.accion("link")["linked"])
+        PilotTask.objects.filter(session=self.sesion, task="T1").update(started_at=hace(60), finished_at=hace(30))
         self.client.force_authenticate(UserFactory())
         self.assertEqual(self.accion("link", 409)["detail"], "Esta prueba ya está enlazada a otra cuenta.")
+        self.sesion.refresh_from_db()
+        self.assertEqual(self.sesion.participant_id, self.usuario.id)
+
+    def test_en_un_computador_compartido_la_prueba_pasa_a_la_cuenta_nueva_y_detecta_la_t1(self):
+        # 6-dic: la cuenta de la persona anterior seguía abierta y la prueba quedó a su nombre al entrar
+        anterior = UserFactory()
+        type(anterior).objects.filter(pk=anterior.pk).update(last_login=hace(3600))
+        self.client.force_authenticate(anterior)
+        self.accion("link")
+        self.client.force_authenticate(None)
+        self.iniciada_hace("T1", 60)
+        self.assertEqual(self.tarea(self.client.get(self.url).data, "T1")["status"], "en_curso")
+        # La participante crea su cuenta, la verifica y entra: la prueba pasa a ella y la T1 se detecta
+        self.entro(10)
+        self.enlazar()
+        self.sesion.refresh_from_db()
+        self.assertEqual(self.sesion.participant_id, self.usuario.id)
+        self.assertEqual(self.tarea(self.client.get(self.url).data, "T1")["status"], "terminada")
 
     def test_al_terminar_todas_las_tareas_la_sesion_termina(self):
         PilotTask.objects.filter(session=self.sesion).exclude(task="T7").update(
