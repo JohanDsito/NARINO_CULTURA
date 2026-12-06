@@ -49,6 +49,20 @@ void main() {
       expect(state().status, EventsStatus.success);
     });
 
+    test('silencioso: no muestra la carga y si falla deja los eventos que había', () async {
+      await notifier().loadEvents();
+      final f = notifier().loadEvents(silencioso: true);
+      expect(state().status, EventsStatus.success);
+      await f;
+      expect(state().events.map((e) => e.id), ['1', '2']);
+
+      repo.error = 'Sin conexión';
+      await notifier().loadEvents(silencioso: true);
+      expect(state().status, EventsStatus.success);
+      expect(state().events.map((e) => e.id), ['1', '2']);
+      expect(state().errorMessage, isNull);
+    });
+
     test('un error deja status error con el mensaje', () async {
       repo.error = 'Sin conexión';
       await notifier().loadEvents();

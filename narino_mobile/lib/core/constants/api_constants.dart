@@ -9,6 +9,7 @@ abstract final class ApiConstants {
   static const String refreshToken = '/api/v1/auth/token/refresh/';
   static const String logout = '/api/v1/auth/logout/';
   static const String resendVerification = '/api/v1/auth/resend-verification/';
+  static const String verifyEmail = '/api/v1/auth/verify-email/';
   static const String forgotPassword = '/api/v1/auth/password-reset/';
   static const String passwordResetConfirm =
       '/api/v1/auth/password-reset/confirm/';

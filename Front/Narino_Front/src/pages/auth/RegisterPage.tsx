@@ -6,15 +6,14 @@ import { RegisterForm } from '@/components/auth/register-form'
 export default function RegisterPage() {
   return (
     <AuthPageLayout
-      intro="Únete a nuestra comunidad de artistas, visitantes y gestores culturales para transformar el ecosistema artístico de Nariño."
-      cta={{ label: 'Conocer artistas', to: '/artists' }}
-      title="Crear cuenta"
-      scrollable
+      kicker="Únete a la fiesta"
+      title="Crea tu cuenta"
+      subtitle="Toma menos de un minuto. Luego te enviaremos un correo para verificarla."
       footer={
         <p className="text-sm text-text-secondary">
           ¿Ya tienes cuenta?{' '}
-          <Link to="/login" className="text-azul font-semibold hover:underline">
-            Inicia sesión aquí
+          <Link to="/login" className="font-semibold text-azul hover:underline">
+            Iniciar sesión
           </Link>
         </p>
       }

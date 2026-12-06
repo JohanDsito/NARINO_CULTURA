@@ -4,6 +4,8 @@ from datetime import timedelta
 from decimal import Decimal
 from unittest.mock import patch
 
+from celery.exceptions import Retry
+from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.utils import timezone
 from PIL import Image
@@ -13,8 +15,9 @@ from rest_framework_simplejwt.tokens import AccessToken, RefreshToken
 
 from apps.marketplace.models import Order, OrderItem
 from apps.users.models import EmailVerification, PasswordReset, User
+from apps.users.tasks import send_verification_email
 from services.email_service import EmailResult
-from tests.factories import AdminUserFactory, ArtworkFactory, UserFactory
+from tests.factories import AdminUserFactory, ArtistProfileFactory, ArtworkFactory, UserFactory
 
 PASSWORD = "Test1234!"
 
@@ -25,21 +28,79 @@ def png_upload(name="avatar.png"):
     return SimpleUploadedFile(name, buffer.getvalue(), content_type="image/png")
 
 
+REGISTRO = {
+    "email": "nuevo@test.com", "password": "StrongPass123!", "first_name": "Nuevo", "last_name": "Usuario",
+    "role": "ARTISTA", "accept_privacy_policy": True,
+}
+
+
 class RegisterEmailFailureTests(APITestCase):
-    @patch("apps.users.views.EmailService.send_verification_email")
-    def test_account_is_created_even_if_email_fails(self, mock_send):
+    @patch("apps.users.tasks.EmailService.send_verification_email")
+    def test_account_is_created_and_the_answer_stays_plain_even_if_email_fails(self, mock_send):
+        """El fallo del correo no llega a quien se registra: el registro responde lo de siempre y la tarea reintenta."""
         mock_send.return_value = EmailResult(ok=False, error_message="SMTP caído")
-        with self.assertLogs("apps.users.views", level="ERROR"):
-            r = self.client.post(
-                "/api/v1/auth/register/",
-                {"email": "nuevo@test.com", "password": "StrongPass123!", "first_name": "Nuevo", "last_name": "Usuario", "role": "ARTISTA", "accept_privacy_policy": True},
-                format="json",
-            )
+        with self.assertLogs("apps.users.tasks", level="WARNING"), self.captureOnCommitCallbacks(execute=True):
+            r = self.client.post("/api/v1/auth/register/", REGISTRO, format="json")
         self.assertEqual(r.status_code, 201)
-        self.assertIn("SMTP caído", r.data["detail"])
+        self.assertEqual(r.data["detail"], "Registro exitoso. Revisa tu correo para verificar la cuenta.")
+        self.assertNotIn("SMTP", r.data["detail"])
         user = User.objects.get(email="nuevo@test.com")
         self.assertFalse(user.is_verified)
         self.assertTrue(EmailVerification.objects.filter(user=user, used=False).exists())
+
+    def test_nothing_is_sent_until_the_account_is_saved(self):
+        with self.captureOnCommitCallbacks(execute=False) as callbacks:
+            self.client.post("/api/v1/auth/register/", REGISTRO, format="json")
+        self.assertEqual(mail.outbox, [])
+        self.assertEqual(len(callbacks), 1)
+        callbacks[0]()
+        (email,) = mail.outbox
+        self.assertEqual(email.to, ["nuevo@test.com"])
+
+    @patch("apps.users.views.send_verification_email.delay", side_effect=ConnectionError("Redis caído"))
+    def test_enqueue_failure_does_not_break_the_registration(self, _delay):
+        with self.assertLogs("apps.users.views", level="ERROR"), self.captureOnCommitCallbacks(execute=True):
+            r = self.client.post("/api/v1/auth/register/", REGISTRO, format="json")
+        self.assertEqual(r.status_code, 201)
+        self.assertTrue(User.objects.filter(email="nuevo@test.com").exists())
+
+
+class VerificationEmailTaskTests(APITestCase):
+    def setUp(self):
+        self.user = UserFactory(is_verified=False, first_name="Ana")
+        self.verification = EmailVerification.issue_for_user(self.user)
+
+    @patch("apps.users.tasks.EmailService.send_verification_email", return_value=EmailResult(ok=False, error_message="Resend 429"))
+    def test_failed_send_retries_with_backoff(self, _send):
+        for attempt, countdown in ((0, 30), (1, 60), (2, 120)):
+            with self.assertRaises(Retry) as ctx, self.assertLogs("apps.users.tasks", level="WARNING"):
+                send_verification_email.apply(args=[str(self.verification.id)], retries=attempt, throw=True)
+            self.assertEqual(ctx.exception.when, countdown)
+
+    @patch("apps.users.tasks.EmailService.send_verification_email", return_value=EmailResult(ok=False, error_message="Resend 429"))
+    def test_gives_up_after_the_last_retry(self, _send):
+        with self.assertLogs("apps.users.tasks", level="ERROR") as logs:
+            send_verification_email.apply(
+                args=[str(self.verification.id)], retries=send_verification_email.max_retries, throw=True
+            )
+        self.assertIn("Resend 429", logs.output[0])
+
+    def test_sends_the_link(self):
+        send_verification_email.apply(args=[str(self.verification.id)], throw=True)
+        (email,) = mail.outbox
+        self.assertIn(self.verification.token, email.alternatives[0][0])
+
+    def test_used_or_replaced_link_is_not_sent(self):
+        self.verification.used = True
+        self.verification.save(update_fields=["used"])
+        send_verification_email.apply(args=[str(self.verification.id)], throw=True)
+        self.assertEqual(mail.outbox, [])
+
+    def test_verified_account_gets_no_email(self):
+        self.user.is_verified = True
+        self.user.save(update_fields=["is_verified"])
+        send_verification_email.apply(args=[str(self.verification.id)], throw=True)
+        self.assertEqual(mail.outbox, [])
 
 
 class VerifyEmailLinkTests(APITestCase):
@@ -59,12 +120,20 @@ class VerifyEmailLinkTests(APITestCase):
         self.assertEqual(r.status_code, 400)
         self.assertIn("El enlace o el código no es válido o ya venció. Pide uno nuevo.", r.content.decode())
 
-    def test_token_cannot_be_used_twice(self):
+    def test_opening_the_link_again_says_the_account_is_already_verified(self):
+        """El segundo clic (o el filtro del correo que abrió el enlace antes) ya no muestra un error."""
         self.assertEqual(self.client.get(f"{self.URL}?token={self.verification.token}").status_code, 200)
         r = self.client.post(self.URL, {"token": self.verification.token}, format="json")
-        self.assertEqual(r.status_code, 400)
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.data["detail"], "Tu correo ya estaba verificado. Ya puedes iniciar sesión.")
         self.verification.refresh_from_db()
         self.assertTrue(self.verification.used)
+
+    def test_used_link_of_an_unverified_account_still_fails(self):
+        self.verification.used = True
+        self.verification.save(update_fields=["used"])
+        r = self.client.post(self.URL, {"token": self.verification.token}, format="json")
+        self.assertEqual(r.status_code, 400)
 
     def test_post_without_token_returns_400(self):
         r = self.client.post(self.URL, {}, format="json")
@@ -73,14 +142,14 @@ class VerifyEmailLinkTests(APITestCase):
 
 
 class ResendVerificationFailureTests(APITestCase):
-    @patch("apps.users.views.EmailService.send_verification_email")
-    def test_email_failure_is_logged_and_response_stays_generic(self, mock_send):
+    @patch("apps.users.tasks.EmailService.send_verification_email")
+    def test_email_failure_is_retried_and_response_stays_generic(self, mock_send):
         mock_send.return_value = EmailResult(ok=False, error_message="cuota agotada")
         UserFactory(email="pend@test.com", is_verified=False)
-        with self.assertLogs("apps.users.views", level="ERROR") as logs:
+        with self.assertLogs("apps.users", level="WARNING") as logs, self.captureOnCommitCallbacks(execute=True):
             r = self.client.post("/api/v1/auth/resend-verification/", {"email": "pend@test.com"}, format="json")
         self.assertEqual(r.status_code, 200)
-        self.assertIn("cuota agotada", logs.output[0])
+        self.assertIn("cuota agotada", "".join(logs.output))
 
 
 class TokenRefreshTests(APITestCase):
@@ -209,6 +278,48 @@ class PasswordResetConfirmTests(APITestCase):
         payload = {"token": self.reset.token, "new_password": "NuevaClave123"}
         self.assertEqual(self.client.post(self.URL, payload, format="json").status_code, 200)
         self.assertEqual(self.client.post(self.URL, payload, format="json").status_code, 400)
+
+
+class NombreArtisticoTests(APITestCase):
+    """Cambiar el nombre de la cuenta cambia el nombre artístico si era ese mismo (5-dic)."""
+
+    URL = "/api/v1/users/me/"
+
+    def perfil(self, nombre_artistico):
+        perfil = ArtistProfileFactory(
+            user=UserFactory(first_name="Ana", last_name="Pérez", role="ARTISTA"), artistic_name=nombre_artistico
+        )
+        self.client.force_authenticate(user=perfil.user)
+        return perfil
+
+    def test_el_nombre_completo_sigue_al_de_la_cuenta_y_se_ve_en_las_obras(self):
+        perfil = self.perfil("Ana Pérez")
+        obra = ArtworkFactory(artist=perfil)
+        r = self.client.patch(self.URL, {"first_name": "Ana María"}, format="json")
+        self.assertEqual(r.status_code, 200)
+        perfil.refresh_from_db()
+        self.assertEqual(perfil.artistic_name, "Ana María Pérez")
+        detalle = self.client.get(f"/api/v1/artworks/{obra.id}/")
+        self.assertEqual(detalle.data["artist_name"], "Ana María Pérez")
+
+    def test_el_solo_nombre_sigue_al_nombre(self):
+        perfil = self.perfil("Ana")
+        self.client.patch(self.URL, {"first_name": "Anita", "last_name": "Gómez"}, format="json")
+        perfil.refresh_from_db()
+        self.assertEqual(perfil.artistic_name, "Anita")
+
+    def test_un_nombre_artistico_propio_no_se_toca(self):
+        perfil = self.perfil("Artesanías Jaramillo")
+        self.client.patch(self.URL, {"first_name": "Anita"}, format="json")
+        perfil.refresh_from_db()
+        self.assertEqual(perfil.artistic_name, "Artesanías Jaramillo")
+
+    def test_sin_cambio_de_nombre_no_se_guarda_el_perfil(self):
+        perfil = self.perfil("Ana Pérez")
+        antes = perfil.updated_at
+        self.client.patch(self.URL, {"phone": ""}, format="json")
+        perfil.refresh_from_db()
+        self.assertEqual((perfil.artistic_name, perfil.updated_at), ("Ana Pérez", antes))
 
 
 class MeTests(APITestCase):

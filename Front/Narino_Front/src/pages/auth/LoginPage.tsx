@@ -7,25 +7,24 @@ import { PilotJoin } from '@/components/pilot/pilot-join'
 export default function LoginPage() {
   return (
     <AuthPageLayout
-      title="Iniciar sesión"
+      kicker="El alma del Carnaval"
+      title="Hola de nuevo"
+      subtitle="Entra para descubrir, comprar y vibrar con la cultura de Nariño."
+      cardTitle="Iniciar sesión"
       footer={
-        <>
-          <p className="text-sm text-text-secondary">
-            ¿No tienes cuenta?{' '}
-            <Link to="/register" className="text-azul font-semibold hover:underline">
-              Crear una aquí
-            </Link>
-          </p>
-          <Link to="/forgot-password" className="inline-block text-sm text-azul hover:underline font-medium">
-            ¿Olvidaste tu contraseña?
+        <p className="text-sm text-text-secondary">
+          ¿Aún no tienes cuenta?{' '}
+          <Link to="/register" className="font-semibold text-azul hover:underline">
+            Regístrate
           </Link>
-          <div>
-            <PilotJoin />
-          </div>
-        </>
+        </p>
       }
     >
       <LoginForm />
+      {/* Fuera del formulario: su ventana tiene su propio campo y su propio botón */}
+      <div className="mt-2 text-center">
+        <PilotJoin />
+      </div>
     </AuthPageLayout>
   )
 }

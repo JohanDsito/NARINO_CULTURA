@@ -28,6 +28,7 @@ from apps.users.serializers import (
     UserMeSerializer,
 )
 from apps.users.sessions import revoke_all_sessions
+from apps.users.tasks import send_verification_email
 from apps.users.token_serializers import ActiveUserTokenRefreshSerializer, CustomTokenObtainPairSerializer
 from services import aceptacion_legal
 from services.email_service import EmailService
@@ -46,6 +47,23 @@ from utils.throttling import (
 
 logger = logging.getLogger(__name__)
 
+VERIFIED_MESSAGE = "Tu correo quedó verificado. Ya puedes iniciar sesión."
+ALREADY_VERIFIED_MESSAGE = "Tu correo ya estaba verificado. Ya puedes iniciar sesión."
+
+
+def enviar_verificacion(verification):
+    """Encola el correo con el enlace después de guardar la cuenta: quien se registra no espera al proveedor de correo
+    ni ve sus errores, y la tarea reintenta si falla. Si no se puede encolar, queda en el registro y la persona puede
+    pedir el enlace otra vez desde el inicio de sesión."""
+
+    def encolar():
+        try:
+            send_verification_email.delay(str(verification.id))
+        except Exception:
+            logger.exception("No se pudo encolar el correo de verificación de la cuenta %s", verification.user_id)
+
+    transaction.on_commit(encolar)
+
 
 class RegisterAPIView(APIView):
     permission_classes = [AllowAny]
@@ -56,18 +74,7 @@ class RegisterAPIView(APIView):
         serializer = RegisterSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.save(is_active=True, is_verified=False)
-        verification = EmailVerification.issue_for_user(user)
-        email_result = EmailService.send_verification_email(
-            user.email,
-            verification.token,
-            user.first_name,
-        )
-        if not email_result.ok:
-            logger.error(f"Error al enviar email de verificación a {user.email}: {email_result.error_message}")
-            return Response(
-                {"detail": f"Registro creado pero hubo un error al enviar el correo: {email_result.error_message}"},
-                status=status.HTTP_201_CREATED,
-            )
+        enviar_verificacion(EmailVerification.issue_for_user(user))
         return Response(
             {"detail": "Registro exitoso. Revisa tu correo para verificar la cuenta."},
             status=status.HTTP_201_CREATED,
@@ -79,11 +86,11 @@ class VerifyEmailAPIView(APIView):
 
     @transaction.atomic
     def _verify_token(self, token):
-        verification = (
-            EmailVerification.objects.select_related("user")
-            .filter(token=token, used=False)
-            .first()
-        )
+        verification = EmailVerification.objects.select_related("user").filter(token=token).first()
+        # Abrir el enlace otra vez (o que el filtro del correo lo abra antes) no es un error si la cuenta ya quedó
+        # verificada: se dice así en vez de «el enlace no es válido»
+        if verification and verification.used and verification.user.is_verified:
+            return True, ALREADY_VERIFIED_MESSAGE
         if not verification or not verification.is_valid():
             return False, INVALID_RESET_TOKEN_MESSAGE
 
@@ -92,7 +99,7 @@ class VerifyEmailAPIView(APIView):
         user = verification.user
         user.is_verified = True
         user.save(update_fields=["is_verified", "updated_at"])
-        return True, "Email verificado correctamente."
+        return True, VERIFIED_MESSAGE
 
     def get(self, request):
         token = request.query_params.get("token", "").strip()
@@ -104,9 +111,7 @@ class VerifyEmailAPIView(APIView):
         ok, message = self._verify_token(token)
         if not ok:
             return self._page(request, False, "No se pudo verificar", message)
-        return self._page(
-            request, True, "Correo verificado", "Tu cuenta fue activada correctamente. Ya puedes iniciar sesión."
-        )
+        return self._page(request, True, "Correo verificado", message)
 
     @staticmethod
     def _page(request, ok, heading, message):
@@ -143,10 +148,7 @@ class ResendVerificationAPIView(APIView):
         ).first()
         if user:
             EmailVerification.objects.filter(user=user, used=False).update(used=True)
-            verification = EmailVerification.issue_for_user(user)
-            result = EmailService.send_verification_email(user.email, verification.token, user.first_name)
-            if not result.ok:
-                logger.error("Error al reenviar verificación a %s: %s", user.email, result.error_message)
+            enviar_verificacion(EmailVerification.issue_for_user(user))
         return Response({"detail": self.GENERIC_DETAIL})
 
 
@@ -237,6 +239,24 @@ class PasswordResetConfirmAPIView(APIView):
         return Response({"detail": "Contraseña actualizada correctamente."})
 
 
+def _nombre_completo(user):
+    return f"{user.first_name} {user.last_name}".strip()
+
+
+def _seguir_el_nombre(user, nombre_antes, completo_antes):
+    """Si el nombre artístico era el nombre de la cuenta, cambia con él (5-dic): en la web, cambiar el nombre en «Mi
+    perfil» no cambiaba el de las obras ni el del perfil del creador. Un nombre artístico propio no se toca."""
+    from apps.artists.models import ArtistProfile
+
+    perfil = ArtistProfile.objects.filter(user=user).first()
+    if perfil is None:
+        return
+    nuevo = {completo_antes: _nombre_completo(user), nombre_antes: user.first_name}.get(perfil.artistic_name)
+    if nuevo and nuevo != perfil.artistic_name:
+        perfil.artistic_name = nuevo
+        perfil.save(update_fields=["artistic_name", "updated_at"])
+
+
 class MeAPIView(generics.RetrieveUpdateAPIView):
     serializer_class = UserMeSerializer
 
@@ -244,7 +264,10 @@ class MeAPIView(generics.RetrieveUpdateAPIView):
         return self.request.user
 
     def perform_update(self, serializer):
+        user = serializer.instance
+        antes = (user.first_name, _nombre_completo(user))
         serializer.save()
+        _seguir_el_nombre(user, *antes)
         # La agenda pública y el directorio de artistas muestran el nombre o el contacto de la cuenta (#512, V-0035)
         if ORGANIZER_FIELDS & serializer.validated_data.keys():
             invalidate_list_cache("events")

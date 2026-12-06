@@ -19,12 +19,14 @@ import 'home_screen/home_connection_banner.dart';
 import 'home_screen/home_header_actions.dart';
 import 'home_screen/recommended_strip.dart';
 import 'home_screen/recommended_music_strip.dart';
+import '../../../../core/providers/guardar_un_rato.dart';
 
 // ─── Providers ────────────────────────────────────────────────────────────────
 
 final homeFeaturedArtworksProvider =
     FutureProvider.autoDispose.family<List<ArtworkModel>, int>(
   (ref, limit) async {
+    ref.guardarPor(kGuardarListas);
     final result =
         await ArtworkRepository().getCatalog(ordenarPor: 'relevancia');
     return result.artworks.take(limit).toList();
@@ -35,6 +37,7 @@ final homeFeaturedArtworksProvider =
 final homeUpcomingEventsProvider =
     FutureProvider.autoDispose.family<List<EventModel>, int>(
   (ref, limit) async {
+    ref.guardarPor(kGuardarListas);
     final list = await EventsRepository().getEvents(mostrarPasados: false);
     final upcoming = list.where((e) => !e.esPasado).toList()
       ..sort((a, b) => a.fecha.compareTo(b.fecha));
@@ -46,6 +49,7 @@ final homeUpcomingEventsProvider =
 /// salir de la sesión; las categorías recientes salen del teléfono.
 final homeRecommendationsProvider =
     FutureProvider.autoDispose<Recomendaciones>((ref) async {
+  ref.guardarPor(kGuardarListas);
   ref.watch(authProvider.select((s) => s.status));
   final categorias = await const CategoriasRecientes().leer();
   return RecomendacionesService().obtener(categorias);
@@ -64,19 +68,18 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
-  final _agendaKey = GlobalKey();
-
-  void _scrollToAgenda() {
-    final ctx = _agendaKey.currentContext;
-    if (ctx == null) return;
-    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    Scrollable.ensureVisible(
-      ctx,
-      duration: reduce ? Duration.zero : const Duration(milliseconds: 600),
-      curve: kNcEase,
-      alignmentPolicy: ScrollPositionAlignmentPolicy.explicit,
-      alignment: 0.05,
-    );
+  @override
+  void initState() {
+    super.initState();
+    // Al volver a la pestaña se ve lo guardado al instante y se actualiza en segundo plano, sin la carga de nuevo
+    if (ref.exists(homeFeaturedArtworksProvider(kHomeFeaturedLimit))) {
+      // El contenedor sigue vivo aunque la pantalla se cierre antes del siguiente cuadro
+      final contenedor = ProviderScope.containerOf(context, listen: false);
+      WidgetsBinding.instance.addPostFrameCallback((_) => contenedor
+        ..invalidate(homeFeaturedArtworksProvider)
+        ..invalidate(homeUpcomingEventsProvider)
+        ..invalidate(homeRecommendationsProvider));
+    }
   }
 
   Future<void> _refresh() async {
@@ -106,14 +109,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           padding: EdgeInsets.only(top: topInset + headerHeight + 28, bottom: 32),
           children: [
             HomeConnectionBanner(onRetry: _refresh),
-            HeroSection(onSecondaryFallback: _scrollToAgenda),
+            const HeroSection(),
             const SizedBox(height: 44),
             const DisciplinesCarousel(),
             const SizedBox(height: 44),
             const RecommendedStrip(),
             const RecommendedMusicStrip(),
             const FeaturedStrip(),
-            KeyedSubtree(key: _agendaKey, child: const AgendaSection()),
+            const AgendaSection(),
           ],
         ),
       ),

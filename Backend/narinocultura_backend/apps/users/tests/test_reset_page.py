@@ -164,7 +164,7 @@ class VerifyEmailPageTests(TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertIn("<title>Correo verificado · Nariño Cultura</title>", html)
         self.assertIn("<h1>Correo verificado</h1>", html)
-        self.assertIn("Tu cuenta fue activada correctamente. Ya puedes iniciar sesión.", html)
+        self.assertIn("Tu correo quedó verificado. Ya puedes iniciar sesión.", html)
         self.assertIn('<a class="btn" href="https://narinocultura.uk/login">Ir a iniciar sesión</a>', html)
         user.refresh_from_db()
         self.assertTrue(user.is_verified)

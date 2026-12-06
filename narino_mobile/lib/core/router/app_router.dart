@@ -17,6 +17,7 @@ import '../../features/artists/presentation/screens/artists_screen.dart';
 import '../../features/auth/presentation/screens/forgot_password_screen.dart';
 import '../../features/auth/presentation/screens/reset_password_screen.dart';
 import '../../features/auth/presentation/screens/verify_email_pending_screen.dart';
+import '../../features/auth/presentation/screens/verify_email_screen.dart';
 import '../../features/events/presentation/screens/events_screen.dart';
 import '../../features/events/presentation/screens/event_detail_screen.dart';
 import '../../features/events/presentation/screens/publish_event_screen.dart';
@@ -64,6 +65,7 @@ import '../../features/pilot/presentation/screens/pilot_consent_screen.dart';
 import '../../features/pilot/presentation/screens/pilot_link_screen.dart';
 import '../../features/pilot/presentation/screens/pilot_questionnaire_screen.dart';
 import 'main_shell.dart';
+import 'pagina_de_pestana.dart';
 import 'rutas_abiertas.dart';
 
 /// Rutas que no exigen sesión.
@@ -182,6 +184,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => PilotLinkScreen(token: state.pathParameters['token']!),
       ),
       GoRoute(
+        path: kRutaVerificarCorreo,
+        builder: (_, state) =>
+            VerifyEmailScreen(token: state.uri.queryParameters['token'] ?? ''),
+      ),
+      GoRoute(
         path: '/verify-email-pending',
         builder: (_, state) {
           final email = state.extra as String? ?? '';
@@ -192,8 +199,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state, child) =>
             MainShell(location: state.uri.path, child: child),
         routes: [
-          GoRoute(path: '/home', builder: (_, __) => const HomeScreen()),
-          GoRoute(path: '/catalog', builder: (_, __) => const CatalogScreen()),
+          GoRoute(path: '/home', pageBuilder: (_, s) => paginaDePestana(s, const HomeScreen())),
+          GoRoute(path: '/catalog', pageBuilder: (_, s) => paginaDePestana(s, const CatalogScreen())),
           GoRoute(
             path: '/artworks/publish',
             builder: (_, __) => const PublishArtworkScreen(),
@@ -224,7 +231,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: '/marketplace',
-            builder: (_, __) => const MarketplaceScreen(),
+            pageBuilder: (_, s) => paginaDePestana(s, const MarketplaceScreen()),
           ),
           GoRoute(
             path: '/marketplace/cart',
@@ -274,7 +281,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             },
           ),
           GoRoute(
-              path: '/auctions', builder: (_, __) => const AuctionsScreen()),
+              path: '/auctions', pageBuilder: (_, s) => paginaDePestana(s, const AuctionsScreen())),
           GoRoute(
             path: '/auctions/new',
             builder: (_, __) => const CreateAuctionScreen(),
@@ -298,7 +305,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               return AuctionDetailScreen(auctionId: id);
             },
           ),
-          GoRoute(path: '/events', builder: (_, __) => const EventsScreen()),
+          GoRoute(path: '/events', pageBuilder: (_, s) => paginaDePestana(s, const EventsScreen())),
           GoRoute(
             path: '/events/new',
             builder: (_, __) => const PublishEventScreen(),
@@ -317,11 +324,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               eventId: state.pathParameters['id']!,
             ),
           ),
-          GoRoute(path: '/artists', builder: (_, __) => const ArtistsScreen()),
+          GoRoute(path: '/artists', pageBuilder: (_, s) => paginaDePestana(s, const ArtistsScreen())),
           GoRoute(path: '/chatbot', builder: (_, __) => const ChatbotScreen()),
           GoRoute(
             path: '/musicians',
-            builder: (_, __) => const MusiciansScreen(),
+            pageBuilder: (_, s) => paginaDePestana(s, const MusiciansScreen()),
           ),
           GoRoute(
             path: '/musicians/works/publish',
@@ -350,7 +357,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             builder: (_, __) => const NotificationsScreen(),
           ),
           GoRoute(
-              path: '/profile', builder: (_, __) => const MyProfileScreen()),
+              path: '/profile', pageBuilder: (_, s) => paginaDePestana(s, const MyProfileScreen())),
           GoRoute(
             path: '/profile/edit',
             builder: (_, __) => const EditProfileScreen(),

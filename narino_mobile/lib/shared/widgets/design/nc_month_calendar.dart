@@ -88,8 +88,8 @@ class NcMonthCalendar extends StatelessWidget {
             Expanded(
               child: Text(
                 '${kMesesNombre[view.month - 1]} ${view.year}',
-                style: AppTypography.labelSemiBold(color: nc.textPrimary)
-                    .copyWith(fontSize: 17),
+                style: AppTypography.displaySemiBold(color: nc.textPrimary)
+                    .copyWith(fontSize: 19),
               ),
             ),
             NcIconButton(
@@ -109,7 +109,7 @@ class NcMonthCalendar extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 10),
         Row(
           children: [
             for (final d in _diasCortos)
@@ -118,12 +118,12 @@ class NcMonthCalendar extends StatelessWidget {
                   d,
                   textAlign: TextAlign.center,
                   style: AppTypography.caption(color: nc.textSecondary)
-                      .copyWith(fontWeight: FontWeight.w700),
+                      .copyWith(fontSize: 12.5, fontWeight: FontWeight.w600),
                 ),
               ),
           ],
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 4),
         GridView.count(
           crossAxisCount: 7,
           // RNF09: sin espacio entre días, para que cada uno llegue a 48 de ancho

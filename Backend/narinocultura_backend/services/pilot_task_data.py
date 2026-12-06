@@ -11,7 +11,10 @@ computador. El back los arma para que la web y la app muestren lo mismo."""
 
 from __future__ import annotations
 
+from datetime import timedelta
+
 from django.conf import settings
+from django.db import transaction
 from django.db.models import Count
 from django.utils import timezone
 
@@ -53,6 +56,12 @@ SIN_SUBASTA = (
     "No hay ninguna subasta de prueba activa: la T6 no se podrá hacer. Crea una con una obra de prueba antes de la "
     "sesión."
 )
+SIN_OBRA_PARA_SUBASTA = (
+    "No hay ninguna obra de prueba libre para la subasta: marca otra obra como de prueba en «Obras» del panel. La que "
+    "elegiste para la T5 no sirve, porque esa se compra."
+)
+# Dura toda la semana del piloto: una subasta de prueba que vence a mitad de las sesiones deja sin T6 a las siguientes
+DIAS_SUBASTA_DE_PRUEBA = 7
 SUBASTA_VENCIDA = "La subasta «{}» ya no sirve para el piloto: crea otra sesión con una subasta de prueba activa."
 
 AFICHE = "afiche-ejemplo.png"
@@ -86,6 +95,42 @@ def obras_de_prueba():
     from apps.artworks.models import Artwork
 
     return Artwork.objects.filter(is_pilot_test=True).exclude(status=Artwork.Status.EN_SUBASTA).order_by("title")
+
+
+def obras_para_subasta(excepto=None):
+    """Las obras de prueba que pueden ir a una subasta de prueba: a la venta y sin subasta (cada obra tiene una sola).
+    `excepto` es la obra elegida para la T5, que se compra en la misma sesión."""
+    from apps.artworks.models import Artwork
+
+    obras = obras_de_prueba().filter(status=Artwork.Status.DISPONIBLE, auction__isnull=True)
+    return obras.exclude(id=excepto) if excepto else obras
+
+
+@transaction.atomic
+def crear_subasta_de_prueba(excepto=None):
+    """Abre una subasta de prueba para la T6 con la primera obra de prueba libre, para que la consola siempre tenga
+    una que elegir. Se abre ya activa, sin pasar por la aprobación ni avisar al artista: la obra es de prueba y sus
+    pujas solo se aceptan dentro de una sesión del piloto. Devuelve `None` si no hay ninguna obra libre."""
+    from apps.artworks.models import Artwork
+    from apps.auctions.models import Auction
+
+    # `of=self`: en PostgreSQL, FOR UPDATE no puede bloquear el lado opcional del LEFT JOIN de `auction__isnull`
+    obra = obras_para_subasta(excepto).select_related("artist__user").select_for_update(of=("self",)).first()
+    if obra is None:
+        return None
+    ahora = timezone.now()
+    subasta = Auction.objects.create(
+        artwork=obra,
+        seller=obra.artist.user,
+        base_price=obra.price,
+        current_price=obra.price,
+        starts_at=ahora,
+        ends_at=ahora + timedelta(days=DIAS_SUBASTA_DE_PRUEBA),
+        status=Auction.Status.ACTIVA,
+    )
+    obra.status = Artwork.Status.EN_SUBASTA
+    obra.save(update_fields=["status", "updated_at"])
+    return subasta
 
 
 def opciones() -> dict:

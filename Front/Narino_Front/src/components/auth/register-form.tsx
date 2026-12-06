@@ -12,6 +12,7 @@ import { mapRoleToBackendRole } from '@/types'
 import { ResendVerificationButton } from '@/components/auth/resend-verification-button'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { PasswordInput } from '@/components/ui/password-input'
 import { Select } from '@/components/ui/select'
 import { getApiErrorMessage } from '@/utils/apiError'
 import {
@@ -184,9 +185,8 @@ export function RegisterForm() {
       </FormField>
 
       <FormField id="password" label="Contraseña" error={errors.password?.message} hint={PASSWORD_LENGTH_MESSAGE}>
-        <Input
+        <PasswordInput
           id="password"
-          type="password"
           autoComplete="new-password"
           maxLength={PASSWORD_MAX_LENGTH}
           {...register('password')}
@@ -194,9 +194,8 @@ export function RegisterForm() {
       </FormField>
 
       <FormField id="confirmPassword" label="Confirmar contraseña">
-        <Input
+        <PasswordInput
           id="confirmPassword"
-          type="password"
           autoComplete="new-password"
           maxLength={PASSWORD_MAX_LENGTH}
           {...register('confirmPassword')}

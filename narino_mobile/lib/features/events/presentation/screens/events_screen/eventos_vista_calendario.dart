@@ -42,7 +42,7 @@ class EventosVistaCalendario extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),
           child: NcCard(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 24),
+            padding: const EdgeInsets.fromLTRB(8, 10, 8, 12),
             child: NcMonthCalendar(
               view: view,
               selected: selected,

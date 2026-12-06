@@ -133,6 +133,18 @@ void main() {
       expect(ruta(r), '/register');
     });
 
+    testWidgets('el enlace del correo de verificación abre la app con o sin sesión', (tester) async {
+      for (final sesion in [false, true]) {
+        if (sesion) conSesion();
+        final r = await abrir(tester);
+        expect(await ir(tester, r, '/verify-email'), '/verify-email');
+        expect(find.text('Al enlace le falta su código. Ábrelo de nuevo desde el correo.'), findsOneWidget);
+        r.go('/verify-email?token=abc');
+        await cobdAsentar(tester, pasos: 12);
+        expect(ruta(r), '/verify-email');
+      }
+    });
+
     testWidgets('verify-email-pending sin correo usa texto vacío',
         (tester) async {
       final r = await abrir(tester);

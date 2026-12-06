@@ -34,6 +34,17 @@ export async function getPilotOptions(): Promise<OpcionesPiloto> {
   return data
 }
 
+/**
+ * Abre una subasta de prueba para la T6 con una obra de prueba libre, distinta de la elegida para la T5 (5-dic: sin
+ * ninguna activa, la consola no tenía subasta que elegir).
+ */
+export async function createPilotTestAuction(exceptArtwork?: string): Promise<{ id: string; title: string }> {
+  const { data } = await axiosInstance.post<{ id: string; title: string }>('/api/v1/admin/pilot/test-auction/', {
+    except_artwork: exceptArtwork || null,
+  })
+  return data
+}
+
 const SESIONES = '/api/v1/admin/pilot/sessions/'
 
 /** Las sesiones guiadas de la consola, con sus tareas, notas, incidentes y respuestas. */

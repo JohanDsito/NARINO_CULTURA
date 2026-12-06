@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { useState } from 'react'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
@@ -84,65 +82,39 @@ describe('Calendar', () => {
     expect(onMonthChange).toHaveBeenCalledWith(expect.any(Date))
   })
 
-  it('muestra los eventos de cada día (máximo 2 y "+N más"), el aviso de carga y la selección', () => {
+  it('como en la app: el número en un círculo, un punto si hay eventos, hoy marcado y la selección en azul', () => {
     const onSelectDate = vi.fn()
     const day = '2026-05-20T10:00:00'
     render(
       <Calendar
-        events={[ev('1', day), ev('2', day), ev('3', day), ev('4', '2026-05-21T10:00:00')]}
+        events={[ev('1', day), ev('2', day), ev('4', '2026-05-21T10:00:00')]}
         isLoading
         selectedDate={new Date('2026-05-20T00:00:00')}
         onSelectDate={onSelectDate}
       />,
     )
     expect(screen.getByText('Actualizando eventos...')).toBeInTheDocument()
-    expect(screen.getByText('Evento 1')).toBeInTheDocument()
-    expect(screen.getByText('Evento 2')).toBeInTheDocument()
-    expect(screen.queryByText('Evento 3')).not.toBeInTheDocument()
-    expect(screen.getByText('+1 más')).toBeInTheDocument()
-    expect(screen.getByText('Evento 4')).toBeInTheDocument()
-    fireEvent.click(screen.getByText('Evento 4'))
+    expect(screen.getByRole('columnheader', { name: 'Sáb' })).toBeInTheDocument()
+    // Los nombres de los eventos no se aprietan en el día: van en su nombre accesible y en el globo del cursor
+    expect(screen.queryByText('Evento 1')).not.toBeInTheDocument()
+    const elegido = screen.getByRole('button', { name: /^20 de mayo de 2026, 2 eventos: Evento 1, Evento 2$/ })
+    expect(elegido).toHaveClass('rounded-full', 'bg-azul-fill', 'text-on-azul')
+    expect(elegido).toHaveAttribute('title', 'Evento 1 · Evento 2')
+    expect(elegido.querySelector('.bg-on-azul')).not.toBeNull()
+    expect(elegido.closest('[role="gridcell"]')).toHaveAttribute('aria-selected', 'true')
+
+    const otro = screen.getByRole('button', { name: /^21 de mayo de 2026, 1 evento: Evento 4$/ })
+    expect(otro.querySelector('.bg-naranja-fill')).not.toBeNull()
+    expect(otro.closest('[role="gridcell"]')).toHaveAttribute('aria-selected', 'false')
+    fireEvent.click(otro)
     expect(onSelectDate).toHaveBeenCalledWith(expect.any(Date))
-    expect(screen.getByText('Evento 4').closest('[role="gridcell"]')).toHaveAttribute('aria-selected', 'false')
-    expect(screen.getByText('Evento 1').closest('[role="gridcell"]')).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByText('Evento 1').closest('button')).toHaveClass('border-azul')
-    // El nombre de cada día lleva la fecha completa y sus eventos
-    // (en jsdom no hay CSS: los bloques se unen sin espacio; el navegador los separa)
-    expect(screen.getByRole('button', { name: /^20 de mayo de 2026\s*Evento 1\s*Evento 2\s*\+1 más$/ })).toBeInTheDocument()
-  })
 
-  // RNF09 (WCAG 1.4.3): axe midió 4,44:1 en la web publicada 1.10.0 porque el tinte translúcido caía sobre el gris del
-  // día. El chip va sobre la base opaca de tarjeta, y con los tokens reales el contraste pasa AA en los dos temas.
-  it('el chip de cada evento va sobre la base de tarjeta y su texto pasa AA en claro y en oscuro', () => {
-    render(<Calendar events={[ev('1', '2026-05-20T10:00:00')]} selectedDate={new Date('2026-05-20T00:00:00')} />)
-    const chip = screen.getByText('Evento 1')
-    expect(chip).toHaveClass('bg-tomate-tint', 'text-tomate')
-    expect(chip.parentElement).toHaveClass('bg-bg-card')
-    expect(chip.parentElement).toHaveAttribute('title', 'Evento 1')
-
-    const css = readFileSync(resolve(__dirname, '../../index.css'), 'utf-8')
-    const tema = (selector: string) => css.slice(css.indexOf(`${selector} {`), css.indexOf('}', css.indexOf(`${selector} {`)))
-    const token = (bloque: string, nombre: string) => {
-      const valor = new RegExp(`--${nombre}:\\s*([^;]+);`).exec(bloque)![1].trim()
-      const rgba = /rgba\((\d+), (\d+), (\d+), ([\d.]+)\)/.exec(valor)
-      if (rgba) return { rgb: [+rgba[1], +rgba[2], +rgba[3]], alfa: +rgba[4] }
-      return { rgb: [1, 3, 5].map((i) => parseInt(valor.slice(i, i + 2), 16)), alfa: 1 }
-    }
-    const luminancia = (rgb: number[]) => {
-      const [r, g, b] = rgb.map((c) => (c / 255 <= 0.03928 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4))
-      return 0.2126 * r + 0.7152 * g + 0.0722 * b
-    }
-    const contraste = (selector: string) => {
-      const bloque = tema(selector)
-      const base = token(bloque, 'bg-card').rgb
-      const tinte = token(bloque, 'tomate-tint')
-      const fondo = base.map((c, i) => tinte.alfa * tinte.rgb[i] + (1 - tinte.alfa) * c)
-      const [a, b] = [luminancia(token(bloque, 'tomate').rgb), luminancia(fondo)]
-      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
-    }
-    expect(contraste(':root')).toBeGreaterThanOrEqual(4.5)
-    expect(contraste('.dark')).toBeGreaterThanOrEqual(4.5)
-    expect(contraste(':root').toFixed(2)).toBe('4.99')
+    const hoy = screen.getByRole('button', { name: /^15 de mayo de 2026, hoy$/ })
+    expect(hoy).toHaveClass('ring-azul/60', 'font-bold')
+    expect(hoy).not.toHaveAttribute('title')
+    expect(hoy.querySelector('.rounded-full')).toBeNull()
+    // Los días del mes anterior se ven apagados
+    expect(screen.getByRole('button', { name: /^30 de abril de 2026$/ })).toHaveClass('text-text-muted')
   })
 
   // RNF09 (WCAG 2.1.1): rejilla de WAI-ARIA con un solo día en el orden de tabulación
@@ -260,7 +232,7 @@ describe('EventCalendar', () => {
     respond([ev('2', '2026-05-16T09:00:00')])
     renderWithProviders(<EventCalendar />)
     expect(await screen.findByText('No hay eventos para este día')).toBeInTheDocument()
-    fireEvent.click(screen.getAllByText('Evento 2')[0])
+    fireEvent.click(screen.getByRole('button', { name: /^16 de mayo de 2026/ }))
     expect(screen.getByText('Eventos: 16 de mayo')).toBeInTheDocument()
     expect(screen.queryByText('No hay eventos para este día')).not.toBeInTheDocument()
 

@@ -13,12 +13,14 @@ import '../providers/cart_provider.dart';
 import '../providers/favorites_provider.dart';
 import 'marketplace_screen/tienda_banner.dart';
 import '../../../../core/router/secciones.dart';
+import '../../../../core/providers/guardar_un_rato.dart';
 
 /// Obras a la venta. Usa su propia consulta (`status=DISPONIBLE`) para no
 /// reiniciar los filtros del Catálogo, que antes compartía estado.
 final tiendaObrasProvider = FutureProvider.autoDispose<List<ArtworkModel>>((
   ref,
 ) async {
+  ref.guardarPor(kGuardarListas);
   return ref.read(artworkRepositoryProvider).getDisponibles();
 });
 
@@ -34,7 +36,10 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen> {
   @override
   void initState() {
     super.initState();
+    // Si la lista quedó guardada se ve al instante y se actualiza en segundo plano
+    final guardada = ref.exists(tiendaObrasProvider);
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (guardada) ref.invalidate(tiendaObrasProvider);
       ref.read(cartProvider.notifier).loadCart();
       if (ref.read(favoritesProvider).status == MarketplaceStatus.initial) {
         ref.read(favoritesProvider.notifier).loadFavorites();

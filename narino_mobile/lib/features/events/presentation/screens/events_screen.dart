@@ -40,8 +40,10 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
     // antes, al cambiar de calendario a lista, se mezclaban eventos pasados.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final n = ref.read(eventsProvider.notifier);
-      if (ref.read(eventsProvider).mostrarPasados) {
-        n.loadEvents();
+      final s = ref.read(eventsProvider);
+      if (s.mostrarPasados) {
+        // Al volver a la pestaña, los eventos de antes siguen a la vista mientras se actualizan
+        n.loadEvents(silencioso: s.status == EventsStatus.success);
       } else {
         n.setMostrarPasados(true);
       }
