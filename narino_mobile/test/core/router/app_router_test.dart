@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,6 +13,7 @@ import 'package:narino_cultura/core/router/main_shell.dart';
 import 'package:narino_cultura/core/theme/app_theme.dart';
 import 'package:narino_cultura/features/auth/presentation/providers/auth_guard_provider.dart';
 import 'package:narino_cultura/features/auctions/domain/auction_model.dart';
+import 'package:narino_cultura/features/auth/presentation/screens/verify_email_screen.dart';
 import 'package:narino_cultura/features/events/domain/event_model.dart';
 import 'package:narino_cultura/features/marketplace/presentation/screens/checkout_screen.dart';
 import 'package:narino_cultura/features/musicians/domain/musical_work_model.dart';
@@ -143,6 +145,19 @@ void main() {
         await cobdAsentar(tester, pasos: 12);
         expect(ruta(r), '/verify-email');
       }
+    });
+
+    testWidgets('6-dic: con la app abierta en el inicio, el enlace que llega de Android abre la verificación', (tester) async {
+      conSesion();
+      final r = await abrir(tester);
+      expect(ruta(r), '/home');
+      // Lo que manda Android al tocar el enlace con la app en segundo plano (onNewIntent → pushRouteInformation)
+      final mensaje = const JSONMethodCodec().encodeMethodCall(const MethodCall(
+          'pushRouteInformation', {'location': 'https://narinocultura.uk/verify-email?token=abc', 'state': null}));
+      await tester.binding.defaultBinaryMessenger.handlePlatformMessage('flutter/navigation', mensaje, (_) {});
+      await cobdAsentar(tester, pasos: 12);
+      expect(ruta(r), '/verify-email');
+      expect(find.byType(VerifyEmailScreen), findsOneWidget);
     });
 
     testWidgets('verify-email-pending sin correo usa texto vacío',
