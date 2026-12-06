@@ -46,12 +46,13 @@ class PilotParticipantAPIView(APIView):
 
 
 class PilotActionAPIView(APIView):
-    """Empezar la tarea que sigue, pedir ayuda, «No pude», un error de la plataforma o la búsqueda de músicos (T4)."""
+    """Empezar la tarea que sigue, «Tarea finalizada, siguiente», pedir ayuda, «No pude», un error de la plataforma o la búsqueda de músicos (T4)."""
 
     permission_classes = [AllowAny]
     throttle_classes = [PilotThrottle]
     ACCIONES = {
         "start": PilotGuide.start,
+        "finish": PilotGuide.finish,
         "help": PilotGuide.help,
         "give-up": PilotGuide.give_up,
         "error": PilotGuide.error,

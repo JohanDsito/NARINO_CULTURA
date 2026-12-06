@@ -44,9 +44,12 @@ participante, y la compra y la puja usan **obras de prueba del piloto**.
 - **El participante, en su app o en la web:**
   1. **Consentimiento informado**, antes de la T1: el texto del formato, la autorización, el nombre, el documento, si
      autoriza su nombre en el documento, las fotos y la **firma dibujada en la pantalla**. Sin firmar no empieza la T1.
-  2. **Tareas de su perfil** en una franja, con «Empezar», «Necesito ayuda» y «No pude». Debajo de la instrucción, el
-     recuadro **«Datos para esta tarea»** le da lo que necesita. La plataforma mide el tiempo, las ayudas y los errores, y
-     detecta sola si cumplió el criterio de la Tabla 38. El resultado S/A/N sale solo.
+  2. **Tareas de su perfil** en una franja, con «Empezar», «Tarea finalizada, siguiente», «Necesito ayuda» y «No pude».
+     Debajo de la instrucción, el recuadro **«Datos para esta tarea»** le da lo que necesita. La plataforma mide el
+     tiempo, las ayudas y los errores, y detecta sola si cumplió el criterio de la Tabla 38; «Tarea finalizada» lo revisa
+     en ese momento y, si no lo encuentra, dice qué falta y deja seguir intentando o pasar (queda N, con el motivo en el
+     detalle). El resultado S/A/N sale solo. La prueba queda a nombre de la cuenta con la que entra el participante,
+     aunque antes hubiera otra abierta en ese computador.
   3. **Cuestionario**, al terminar las tareas: sobre usted, su forma de trabajar hoy (solo lo de su perfil), el SUS y la
      utilidad. El puntaje SUS lo calcula el servidor.
 - **PDF del participante:** el mismo contenido del `Formato_participante.docx`, con el consentimiento y la firma, las

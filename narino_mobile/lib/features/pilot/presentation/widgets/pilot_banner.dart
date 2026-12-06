@@ -26,7 +26,10 @@ class PilotBanner extends ConsumerStatefulWidget {
 class _PilotBannerState extends ConsumerState<PilotBanner> {
   Timer? _tic;
   bool _verInstruccion = false;
-  bool _confirmarNoPude = false;
+
+  /// Al pedir pasar a la siguiente («No pude», o «Tarea finalizada» sin que la plataforma encontrara la tarea hecha):
+  /// el texto del botón que pasa. Mientras es null se ven los botones de la tarea.
+  String? _pasar;
   String? _tareaVista;
 
   @override
@@ -56,7 +59,7 @@ class _PilotBannerState extends ConsumerState<PilotBanner> {
       // Tarea nueva: se lee su instrucción y se olvida la confirmación de la anterior
       _tareaVista = tarea?.id;
       _verInstruccion = false;
-      _confirmarNoPude = false;
+      _pasar = null;
     }
     final nc = context.nc;
     final texto = Theme.of(context).textTheme;
@@ -133,9 +136,7 @@ class _PilotBannerState extends ConsumerState<PilotBanner> {
       ];
     }
     final segundos = estado.segundosEnCurso(DateTime.now()) ?? 0;
-    final tiempo = segundos > tarea.maximo
-        ? 'Se acabó el tiempo'
-        : '${_reloj(segundos)} de ${_reloj(tarea.maximo)}';
+    final tiempo = segundos > tarea.maximo ? 'Se acabó el tiempo' : '${_reloj(segundos)} de ${_reloj(tarea.maximo)}';
     return [
       Row(
         children: [
@@ -150,15 +151,29 @@ class _PilotBannerState extends ConsumerState<PilotBanner> {
       if (_verInstruccion) instruccion,
       if (tarea.datos != null) PilotTaskDataView(datos: tarea.datos!),
       const SizedBox(height: 4),
-      if (_confirmarNoPude)
+      if (_pasar != null)
         Row(
           children: [
             Expanded(child: Text('¿Pasar a la siguiente tarea?', style: texto.bodyMedium)),
-            TextButton(onPressed: () => setState(() => _confirmarNoPude = false), child: const Text('Seguir intentando')),
-            TextButton(onPressed: libre ? control.noPude : null, child: const Text('Sí, no pude')),
+            TextButton(onPressed: () => setState(() => _pasar = null), child: const Text('Seguir intentando')),
+            TextButton(
+              onPressed: libre ? control.noPude : null,
+              child: Text(_pasar!),
+            ),
           ],
         )
-      else
+      else ...[
+        // La plataforma detecta sola cuándo termina; con el botón lo revisa en ese momento (6-dic)
+        NcPrimaryButton(
+          label: 'Tarea finalizada, siguiente',
+          onPressed: libre
+              ? () async {
+                  final terminada = await control.tareaFinalizada();
+                  if (!terminada && mounted) setState(() => _pasar = 'Pasar a la siguiente');
+                }
+              : null,
+        ),
+        const SizedBox(height: 4),
         Row(
           children: [
             Expanded(
@@ -168,9 +183,10 @@ class _PilotBannerState extends ConsumerState<PilotBanner> {
               ),
             ),
             const SizedBox(width: 8),
-            TextButton(onPressed: () => setState(() => _confirmarNoPude = true), child: const Text('No pude')),
+            TextButton(onPressed: () => setState(() => _pasar = 'Sí, no pude'), child: const Text('No pude')),
           ],
         ),
+      ],
     ];
   }
 }

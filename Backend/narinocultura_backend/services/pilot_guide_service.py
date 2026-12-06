@@ -187,22 +187,27 @@ class PilotGuide:
             PilotGuide._close_if_done(session)
 
     @staticmethod
-    def _detect(session, tarea) -> None:
+    def _detect(session, tarea) -> str:
+        """Da la tarea por terminada si la cuenta enlazada cumple el criterio. Devuelve "" si la terminó o, si no, por
+        qué todavía no (lo ve el participante al tocar «Tarea finalizada, siguiente»)."""
         user = session.participant
         if user is None:
-            return
+            return "Todavía no hay una cuenta en la prueba: inicia sesión con la tuya."
         evidencia = PilotService.task_evidence(tarea.task, user, since=tarea.started_at)
         momento = parse_datetime(evidencia["at"]) if evidencia["at"] else None
+        if not evidencia["ok"]:
+            return evidencia["detail"]
         if tarea.task == "T4":
             # Seguir a un artista y, además, la búsqueda de músicos que marcó la app
             if tarea.searched_at is None:
-                return
+                return "Falta buscar músicos en lenguaje natural y ver resultados."
             momento = max(momento, tarea.searched_at) if momento else None
-        if not evidencia["ok"] or momento is None or momento < tarea.started_at:
-            return
+        if momento is None or momento < tarea.started_at:
+            return "Lo que se encontró es de antes de empezar la tarea: hazlo de nuevo."
         tarea.finished_at = momento
         tarea.detail = evidencia["detail"][:300]
         tarea.save(update_fields=["finished_at", "detail", "updated_at"])
+        return ""
 
     @staticmethod
     def _close_if_done(session) -> None:
@@ -250,6 +255,22 @@ class PilotGuide:
         tarea.save(update_fields=["helps", "gave_up_at", "updated_at"])
 
     @staticmethod
+    def finish(session) -> None:
+        """«Tarea finalizada, siguiente» (6-dic): por si la comprobación automática no se vio, se revisa en ese momento
+        lo que hizo la cuenta. Si cumple el criterio, la tarea termina y sigue la próxima; si no, se guarda por qué para
+        el observador y se le dice al participante qué falta (puede seguir intentando o pasar con «No pude»)."""
+        tarea = PilotGuide._running(session)
+        if tarea is None:
+            # La comprobación de antes ya la dio por terminada (o se acabó el tiempo): la prueba sigue
+            return
+        falta = PilotGuide._detect(session, tarea)
+        if falta:
+            tarea.detail = f"Tocó «Tarea finalizada», pero no se encontró: {falta}"[:300]
+            tarea.save(update_fields=["detail", "updated_at"])
+            raise PilotStateError(f"Todavía no vemos la tarea terminada. {falta}")
+        PilotGuide._close_if_done(session)
+
+    @staticmethod
     def give_up(session) -> None:
         tarea = PilotGuide._require_running(session)
         tarea.gave_up_at = timezone.now()
@@ -273,11 +294,15 @@ class PilotGuide:
 
     @staticmethod
     def link(session, user) -> None:
-        if session.participant_id not in (None, user.id):
+        """La prueba queda a nombre de la cuenta que entra. Hasta que la plataforma detecte una tarea, pasa a la cuenta
+        que entre después (6-dic: en un computador compartido la prueba quedaba con la cuenta abierta de la persona
+        anterior y la T1 de la nueva nunca se detectaba); desde ahí, ya no cambia."""
+        if session.participant_id == user.id:
+            return
+        if session.participant_id is not None and session.tasks.filter(finished_at__isnull=False).exists():
             raise PilotStateError("Esta prueba ya está enlazada a otra cuenta.")
-        if session.participant_id is None:
-            session.participant = user
-            session.save(update_fields=["participant", "updated_at"])
+        session.participant = user
+        session.save(update_fields=["participant", "updated_at"])
 
     # Lo que se muestra
 

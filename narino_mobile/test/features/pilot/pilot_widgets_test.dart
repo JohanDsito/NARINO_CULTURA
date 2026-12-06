@@ -184,6 +184,35 @@ void main() {
       expect(find.text('Empezar'), findsOneWidget);
     });
 
+    testWidgets('6-dic: «Tarea finalizada, siguiente» pasa si se cumplió; si no, dice qué falta y deja pasar',
+        (tester) async {
+      servicio.siguiente = sesionPilotoJson(estados: {'T1': 'en_curso'});
+      await montar(tester);
+      await entrar(tester);
+
+      // La plataforma no la encuentra hecha: dice qué falta y pregunta
+      servicio.falla = errorPiloto(409, 'Todavía no vemos la tarea terminada. La cuenta todavía no está verificada.');
+      await tester.tap(find.text('Tarea finalizada, siguiente'));
+      await tester.pump();
+      await tester.pump();
+      expect(servicio.llamadas.last, 'finish ABC234');
+      expect(find.textContaining('La cuenta todavía no está verificada.'), findsOneWidget);
+      expect(find.text('¿Pasar a la siguiente tarea?'), findsOneWidget);
+      expect(find.text('Pasar a la siguiente'), findsOneWidget);
+      await tester.tap(find.text('Seguir intentando'));
+      await tester.pump();
+
+      // Ya hecha: pasa a la siguiente tarea
+      servicio
+        ..falla = null
+        ..siguiente = sesionPilotoJson(actual: 'T4', estados: {'T1': 'terminada'});
+      await tester.tap(find.text('Tarea finalizada, siguiente'));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Prueba piloto · Tarea 2 de 2'), findsOneWidget);
+      expect(find.text('Empezar'), findsOneWidget);
+    });
+
     testWidgets('mientras un botón va al servidor, los otros esperan', (tester) async {
       await montar(tester);
       await entrar(tester);

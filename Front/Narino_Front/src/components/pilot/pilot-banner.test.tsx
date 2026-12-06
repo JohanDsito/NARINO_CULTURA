@@ -206,6 +206,41 @@ describe('franja de la prueba piloto guiada (web)', () => {
     expect(screen.getByRole('button', { name: 'Empezar' })).toBeInTheDocument()
   })
 
+  it('6-dic: «Tarea finalizada, siguiente» revisa lo hecho y, si se cumplió, pasa a la siguiente', async () => {
+    entrarAlPiloto()
+    mockedVer.mockResolvedValue(enCurso())
+    renderWithProviders(<PilotBanner />)
+    await screen.findByText('Registrarse y verificar la cuenta')
+    mockedAccion.mockResolvedValue(prueba({ current: 'T4', tasks: [makeTareaGuiada({ status: 'terminada', result: 'S' }), makeTareaGuiada({ id: 'T4' })] }))
+    fireEvent.click(screen.getByRole('button', { name: 'Tarea finalizada, siguiente' }))
+    expect(await screen.findByText('Prueba piloto · Tarea 2 de 2')).toBeInTheDocument()
+    expect(mockedAccion).toHaveBeenCalledWith('ABC234', 'finish')
+    expect(screen.getByRole('button', { name: 'Empezar' })).toBeInTheDocument()
+  })
+
+  it('6-dic: si la plataforma no encuentra la tarea hecha, dice qué falta y deja seguir intentando o pasar', async () => {
+    entrarAlPiloto()
+    mockedVer.mockResolvedValue(enCurso())
+    renderWithProviders(<PilotBanner />)
+    await screen.findByText('Registrarse y verificar la cuenta')
+    mockedAccion.mockRejectedValueOnce(errorApi(409, 'Todavía no vemos la tarea terminada. La cuenta todavía no está verificada.'))
+    fireEvent.click(screen.getByRole('button', { name: 'Tarea finalizada, siguiente' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('La cuenta todavía no está verificada.')
+    expect(screen.getByText('¿Pasar a la siguiente tarea?')).toBeInTheDocument()
+
+    // Seguir intentando vuelve a los botones
+    fireEvent.click(screen.getByRole('button', { name: 'Seguir intentando' }))
+    expect(screen.getByRole('button', { name: 'Tarea finalizada, siguiente' })).toBeInTheDocument()
+
+    // Pasar a la siguiente la deja como «No pude»
+    mockedAccion.mockRejectedValueOnce(errorApi(409, 'Todavía no vemos la tarea terminada. La cuenta todavía no está verificada.'))
+    fireEvent.click(screen.getByRole('button', { name: 'Tarea finalizada, siguiente' }))
+    mockedAccion.mockResolvedValue(prueba({ current: 'T4', tasks: [makeTareaGuiada({ status: 'no_pudo', result: 'N' }), makeTareaGuiada({ id: 'T4' })] }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Pasar a la siguiente' }))
+    expect(await screen.findByText('Prueba piloto · Tarea 2 de 2')).toBeInTheDocument()
+    expect(mockedAccion).toHaveBeenLastCalledWith('ABC234', 'give-up')
+  })
+
   it('pasado el máximo avisa que se acabó el tiempo', async () => {
     entrarAlPiloto()
     mockedVer.mockResolvedValue(enCurso({}, 300_000))
@@ -284,6 +319,46 @@ describe('franja de la prueba piloto guiada (web)', () => {
     await waitFor(() => expect(mockedAccion).toHaveBeenCalledWith('ABC234', 'link'))
     await screen.findByText('Prueba piloto · Tarea 1 de 3')
     expect(mockedAccion).toHaveBeenCalledTimes(1)
+  })
+
+  it('6-dic: si entra otra cuenta (un computador compartido), la prueba pasa a ella aunque ya estuviera enlazada', async () => {
+    entrarAlPiloto()
+    // La cuenta de la persona anterior seguía abierta: la prueba quedó a su nombre
+    useAuthStore.setState({ user: { id: 'anterior' } as unknown as User })
+    mockedVer.mockResolvedValue(enCurso({ linked: true }))
+    mockedAccion.mockResolvedValue(enCurso({ linked: true }))
+    renderWithProviders(<PilotBanner />)
+    await waitFor(() => expect(mockedAccion).toHaveBeenCalledTimes(1))
+
+    // La participante sale, crea su cuenta y entra con ella: la prueba se enlaza otra vez, y la plataforma ya puede
+    // dar la T1 por terminada y pasar a la siguiente
+    act(() => useAuthStore.setState({ user: null }))
+    mockedAccion.mockResolvedValue(prueba({ linked: true, current: 'T4', tasks: [makeTareaGuiada({ status: 'terminada' }), makeTareaGuiada({ id: 'T4' })] }))
+    act(() => useAuthStore.setState({ user: { id: 'nueva' } as unknown as User }))
+    await waitFor(() => expect(mockedAccion).toHaveBeenCalledTimes(2))
+    expect(mockedAccion).toHaveBeenLastCalledWith('ABC234', 'link')
+    expect(await screen.findByText('Prueba piloto · Tarea 2 de 2')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Empezar' })).toBeInTheDocument()
+  })
+
+  it('si enlazar falla sin conexión lo intenta con la siguiente consulta; si el backend lo rechaza, no insiste', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    entrarAlPiloto()
+    useAuthStore.setState({ user: { id: 7 } as unknown as User })
+    mockedVer.mockImplementation(async () => enCurso())
+    mockedAccion.mockRejectedValueOnce(new AxiosError('Network Error'))
+    renderWithProviders(<PilotBanner />)
+    expect(await screen.findByRole('alert')).toHaveTextContent(SIN_CONEXION_PILOTO)
+    mockedAccion.mockRejectedValue(errorApi(409, 'Esta prueba ya está enlazada a otra cuenta.'))
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5_000)
+    })
+    expect(mockedAccion).toHaveBeenCalledTimes(2)
+    expect(await screen.findByRole('alert')).toHaveTextContent('Esta prueba ya está enlazada a otra cuenta.')
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(15_000)
+    })
+    expect(mockedAccion).toHaveBeenCalledTimes(2)
   })
 
   it('un dato rechazado durante la tarea cuenta como error; fuera de una tarea no se escucha', async () => {

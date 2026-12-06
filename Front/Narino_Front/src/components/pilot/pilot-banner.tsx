@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
+import axios from 'axios'
 
 import { pilotAction, type AccionPiloto } from '@/api/pilot.api'
 import { DatosDeLaTarea } from '@/components/pilot/datos-de-la-tarea'
@@ -16,7 +17,8 @@ import { getServerDetail } from '@/utils/apiError'
 /**
  * La franja de la prueba piloto guiada, abajo en todas las páginas mientras el navegador está en el modo piloto. Primero
  * lleva al consentimiento; luego muestra la tarea que sigue con su instrucción, el tiempo y los botones del
- * participante (la plataforma detecta sola cuándo termina cada tarea), y al final lleva al cuestionario. Es la misma
+ * participante (la plataforma detecta sola cuándo termina cada tarea, y «Tarea finalizada, siguiente» lo revisa en ese
+ * momento por si no se vio), y al final lleva al cuestionario. Es la misma
  * franja de la app.
  */
 export function PilotBanner() {
@@ -48,10 +50,23 @@ function Franja({ codigo, sesion, recibida }: { codigo: string; sesion: SesionPa
   const tarea = tareaActual(sesion)
   const corriendo = tarea?.status === 'en_curso'
 
-  // Al iniciar sesión en el modo piloto, la prueba queda a nombre de esa cuenta (una vez por cuenta)
+  // Al iniciar sesión en el modo piloto, la prueba queda a nombre de esa cuenta: una vez por cuenta, y otra vez si entra
+  // otra (6-dic: en un computador compartido quedaba a nombre de la cuenta abierta de la persona anterior y la tarea de
+  // la nueva nunca se daba por terminada). Si falló sin que el backend la rechazara, lo intenta con la siguiente consulta
+  const enlazadaCon = useRef<string | null>(null)
+  const { mutate: enlazar } = useMutation({
+    mutationFn: () => pilotAction(codigo, 'link'),
+    onSuccess: opciones.onSuccess,
+    onError: (e: unknown) => {
+      opciones.onError(e)
+      if (!(axios.isAxiosError(e) && e.response?.status === 409)) enlazadaCon.current = null
+    },
+  })
   useEffect(() => {
-    if (usuario !== null && !sesion.linked) mandar('link')
-  }, [usuario, sesion.linked, mandar])
+    if (usuario === null || enlazadaCon.current === usuario) return
+    enlazadaCon.current = usuario
+    enlazar()
+  }, [usuario, recibida, enlazar])
 
   // Cada dato que la plataforma rechaza durante una tarea es un error
   useEffect(() => {
@@ -93,7 +108,7 @@ function Franja({ codigo, sesion, recibida }: { codigo: string; sesion: SesionPa
             sesion={sesion}
             recibida={recibida}
             ocupado={boton.isPending}
-            accion={(a) => boton.mutate(a)}
+            accion={(a, alFallar) => boton.mutate(a, { onError: alFallar })}
           />
         ) : !sesion.answered ? (
           <>
@@ -136,10 +151,12 @@ function Tarea({
   sesion: SesionParticipante
   recibida: number
   ocupado: boolean
-  accion: (a: AccionPiloto) => void
+  /** `alFallar` se llama si el backend no la acepta (además del aviso con el motivo). */
+  accion: (a: AccionPiloto, alFallar?: () => void) => void
 }) {
   const [verInstruccion, setVerInstruccion] = useState(false)
-  const [confirmarNoPude, setConfirmarNoPude] = useState(false)
+  // «No pude», o «Tarea finalizada» cuando la plataforma no encontró la tarea hecha: seguir intentando o pasar
+  const [confirmar, setConfirmar] = useState<'no-pude' | 'no-encontrada' | null>(null)
   const [ahora, setAhora] = useState(() => Date.now())
   const corriendo = tarea.status === 'en_curso'
 
@@ -183,22 +200,26 @@ function Tarea({
       {verInstruccion && <p className="text-sm text-text-primary">{tarea.instruction}</p>}
       {/* Los datos se ven siempre mientras la tarea está en curso, aunque la instrucción esté oculta */}
       {tarea.data && <DatosDeLaTarea datos={tarea.data} />}
-      {confirmarNoPude ? (
+      {confirmar ? (
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-sm text-text-primary">¿Pasar a la siguiente tarea?</p>
-          <Button type="button" variant="ghost" size="sm" onClick={() => setConfirmarNoPude(false)}>
+          <Button type="button" variant="ghost" size="sm" onClick={() => setConfirmar(null)}>
             Seguir intentando
           </Button>
           <Button type="button" variant="outline" size="sm" disabled={ocupado} onClick={() => accion('give-up')}>
-            Sí, no pude
+            {confirmar === 'no-pude' ? 'Sí, no pude' : 'Pasar a la siguiente'}
           </Button>
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-2">
+          {/* La plataforma detecta sola cuándo termina; con el botón lo revisa en ese momento (6-dic) */}
+          <Button type="button" size="sm" disabled={ocupado} onClick={() => accion('finish', () => setConfirmar('no-encontrada'))}>
+            Tarea finalizada, siguiente
+          </Button>
           <Button type="button" variant="outline" size="sm" disabled={ocupado} onClick={() => accion('help')}>
             {tarea.helps === 0 ? 'Necesito ayuda' : `Necesito ayuda (${tarea.helps})`}
           </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={() => setConfirmarNoPude(true)}>
+          <Button type="button" variant="ghost" size="sm" onClick={() => setConfirmar('no-pude')}>
             No pude
           </Button>
         </div>

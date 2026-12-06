@@ -5,6 +5,23 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+### Novedades
+
+- **«Tarea finalizada, siguiente» en la franja del piloto (web y app).** Por si la comprobación automática no se ve, el
+  participante la pide con el botón: la plataforma revisa en ese momento lo que hizo su cuenta. Si cumplió el criterio,
+  la tarea termina y sigue la próxima; si no, le dice qué falta y le deja seguir intentando o pasar a la siguiente (queda
+  N). El motivo queda en el detalle de la tarea, para el observador.
+
+### Correcciones
+
+- **En la web el reloj de la tarea no paraba al terminarla.** En un computador compartido, la prueba quedaba a nombre de
+  la cuenta que seguía abierta de la persona anterior; al entrar con su propia cuenta, la web no la volvía a enlazar y el
+  backend lo habría rechazado, así que la plataforma revisaba la cuenta equivocada y la tarea nunca se daba por
+  terminada. Ahora cada inicio de sesión enlaza la prueba (web y app), el backend la pasa a la cuenta nueva mientras no
+  haya una tarea detectada, y si el enlace falla sin conexión se reintenta.
+- **«Este enlace de la prueba ya se usó o venció» a quien ya estaba dentro.** Si el participante vuelve a abrir el
+  enlace de WhatsApp, la web y la app siguen en su prueba en lugar de mostrar el error (PR #637).
+
 ## [1.15.5] — 2026-12-06
 
 Hotfix de la app. Sin migraciones.
