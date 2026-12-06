@@ -4,6 +4,9 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/nc_theme.dart';
 import '../nc_pressable.dart';
 
+/// Diámetro del círculo de cada día.
+const kDiaCirculo = 40.0;
+
 class NcDayCell extends StatelessWidget {
   const NcDayCell({
     super.key,
@@ -28,47 +31,57 @@ class NcDayCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final nc = context.nc;
     final fg = active ? nc.onAzul : nc.textPrimary;
+    // El círculo mide 40 en el centro de la celda (que sigue midiendo 48 o más para tocarla, RNF09): ocupando toda la
+    // celda, el día elegido se veía como una mancha que se salía de la fila (5-dic)
     final cell = Opacity(
       opacity: muted ? 0.3 : 1,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: active ? nc.azul : Colors.transparent,
-          border: today && !active
-              ? Border.all(color: nc.azul.withValues(alpha: 0.6))
-              : null,
-          boxShadow: active && nc.isDark
-              ? [
-                  BoxShadow(
-                    color: AppColors.azulNeon.withValues(alpha: 0.4),
-                    blurRadius: 15,
-                  ),
-                ]
-              : null,
-        ),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Text(
-              label,
-              style: AppTypography.labelMedium(color: fg).copyWith(
-                fontSize: 14,
-                fontWeight: active || today ? FontWeight.w700 : FontWeight.w500,
-              ),
+      child: Center(
+        child: SizedBox.square(
+          dimension: kDiaCirculo,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: active ? nc.azul : Colors.transparent,
+              border: today && !active
+                  ? Border.all(color: nc.azul.withValues(alpha: 0.6), width: 1.5)
+                  : null,
+              boxShadow: active && nc.isDark
+                  ? [
+                      BoxShadow(
+                        color: AppColors.azulNeon.withValues(alpha: 0.35),
+                        blurRadius: 10,
+                      ),
+                    ]
+                  : null,
             ),
-            if (hasEvent)
-              Positioned(
-                bottom: 5,
-                child: Container(
-                  width: 4,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: active ? fg : nc.naranja,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Text(
+                  label,
+                  style: AppTypography.labelMedium(color: fg).copyWith(
+                    fontSize: 15,
+                    // Sin interlineado extra: la caja del número no toca el punto de los días con eventos
+                    height: 1,
+                    fontWeight: active || today ? FontWeight.w700 : FontWeight.w500,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
-              ),
-          ],
+                if (hasEvent)
+                  Positioned(
+                    bottom: 3,
+                    child: Container(
+                      width: 5,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: active ? fg : nc.naranja,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );
