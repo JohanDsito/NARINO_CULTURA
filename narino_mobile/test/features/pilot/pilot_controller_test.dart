@@ -72,6 +72,31 @@ void main() {
       expect(control.state.activo, isFalse);
       expect(await guardado(), isNull);
     });
+
+    test('6-dic: abrir otra vez el enlace con la prueba ya en curso sigue en ella', () async {
+      await control.unirse('ABC234');
+      servicio.fallaCanjear = errorPiloto(404, 'Este enlace ya se usó o venció.');
+      expect(await control.canjear('tok-123'), isTrue);
+      expect(servicio.llamadas.skip(1), ['canjear tok-123', 'ver ABC234']);
+      expect(control.state.activo, isTrue);
+      expect(control.state.error, isNull);
+    });
+
+    test('6-dic: tras cerrar la app, el código guardado también vale', () async {
+      FlutterSecureStorage.setMockInitialValues({PilotController.clave: 'ABC234'});
+      servicio.fallaCanjear = errorPiloto(404, 'Este enlace ya se usó o venció.');
+      expect(await control.canjear('tok-123'), isTrue);
+      expect(control.state.codigo, 'ABC234');
+    });
+
+    test('si la prueba guardada ya no existe, muestra el motivo del enlace', () async {
+      FlutterSecureStorage.setMockInitialValues({PilotController.clave: 'ABC234'});
+      servicio.falla = errorPiloto(404, 'La sesión no existe.');
+      servicio.fallaCanjear = errorPiloto(404, 'Este enlace ya se usó o venció.');
+      expect(await control.canjear('tok-123'), isFalse);
+      expect(control.state.error, 'Este enlace ya se usó o venció.');
+      expect(control.state.activo, isFalse);
+    });
   });
 
   group('el consentimiento y el cuestionario', () {
@@ -345,6 +370,15 @@ void main() {
     final roto = PilotController(servicio, almacen: _AlmacenRoto());
     await roto.cargar();
     expect(servicio.llamadas, isEmpty);
+    roto.dispose();
+  });
+
+  test('con un enlace usado y el almacenamiento seguro dañado, muestra el motivo del enlace', () async {
+    final roto = PilotController(servicio, almacen: _AlmacenRoto());
+    servicio.fallaCanjear = errorPiloto(404, 'Este enlace ya se usó o venció.');
+    expect(await roto.canjear('tok-123'), isFalse);
+    expect(roto.state.error, 'Este enlace ya se usó o venció.');
+    expect(servicio.llamadas, ['canjear tok-123']);
     roto.dispose();
   });
 }
