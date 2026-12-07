@@ -1,9 +1,20 @@
 import { defineConfig, devices } from '@playwright/test'
 
 // Pruebas end-to-end: front real (build + vite preview) contra el back real con config.settings.e2e.
-// Solo Chromium. Nunca contra producción: global-setup.ts se detiene si alguna URL menciona railway.
+// Nunca contra producción: global-setup.ts se detiene si alguna URL menciona railway.
 const baseURL = process.env.E2E_BASE_URL ?? 'http://127.0.0.1:4173'
 const enCI = Boolean(process.env.CI)
+
+// Chromium en los PR y en main; la corrida nocturna de la CI pide los tres (E2E_NAVEGADORES="chromium firefox webkit")
+const NAVEGADORES = {
+  chromium: devices['Desktop Chrome'],
+  firefox: devices['Desktop Firefox'],
+  webkit: devices['Desktop Safari'],
+}
+type Navegador = keyof typeof NAVEGADORES
+const pedidos = (process.env.E2E_NAVEGADORES ?? 'chromium').split(/[\s,]+/).filter(Boolean)
+const desconocidos = pedidos.filter((n) => !(n in NAVEGADORES))
+if (desconocidos.length) throw new Error(`E2E_NAVEGADORES: no conozco ${desconocidos.join(', ')} (uso chromium, firefox, webkit)`)
 
 export default defineConfig({
   testDir: './e2e',
@@ -24,5 +35,5 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     locale: 'es-CO',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: (pedidos as Navegador[]).map((name) => ({ name, use: { ...NAVEGADORES[name] } })),
 })

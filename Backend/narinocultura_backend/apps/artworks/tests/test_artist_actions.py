@@ -239,3 +239,54 @@ class ArtworkAIEnhanceTests(APITestCase):
 
     def test_anonymous_gets_401(self):
         self.assertEqual(self.client.post(self.url, {}, format="json").status_code, 401)
+
+
+class SugerenciaDeDescripcionTests(APITestCase):
+    """#S2: la descripción sugerida con IA es un borrador del artista; nunca reemplaza sola la suya."""
+
+    def setUp(self):
+        self.obra = ArtworkFactory(description="Mi paisaje", ai_description="Un paisaje andino luminoso.")
+        self.artista = self.obra.artist.user
+        self.url = f"{URL}{self.obra.id}/ai-suggestion/"
+
+    def test_en_publico_no_se_ve_la_sugerida_y_su_artista_si(self):
+        self.assertEqual(self.client.get(f"{URL}{self.obra.id}/").data["ai_description"], "")
+        self.assertEqual(self.client.get(URL).data["results"][0]["ai_description"], "")
+        self.client.force_authenticate(UserFactory())
+        self.assertEqual(self.client.get(f"{URL}{self.obra.id}/").data["ai_description"], "")
+        self.client.force_authenticate(self.artista)
+        r = self.client.get(f"{URL}{self.obra.id}/")
+        self.assertEqual((r.data["description"], r.data["ai_description"]), ("Mi paisaje", "Un paisaje andino luminoso."))
+
+    def test_aceptarla_la_vuelve_la_descripcion_de_la_obra(self):
+        self.client.force_authenticate(self.artista)
+        r = self.client.post(self.url, {"accept": True}, format="json")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual((r.data["description"], r.data["ai_description"]), ("Un paisaje andino luminoso.", ""))
+        self.obra.refresh_from_db()
+        self.assertEqual(self.obra.description, "Un paisaje andino luminoso.")
+
+    def test_descartarla_conserva_la_del_artista(self):
+        self.client.force_authenticate(self.artista)
+        r = self.client.post(self.url, {"accept": False}, format="json")
+        self.assertEqual(r.status_code, 200)
+        self.obra.refresh_from_db()
+        self.assertEqual((self.obra.description, self.obra.ai_description), ("Mi paisaje", ""))
+
+    def test_sin_sugerida_o_sin_decision_responde_400(self):
+        self.client.force_authenticate(self.artista)
+        self.assertEqual(self.client.post(self.url, {}, format="json").status_code, 400)
+        self.client.post(self.url, {"accept": False}, format="json")
+        r = self.client.post(self.url, {"accept": True}, format="json")
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(r.data["detail"], "Esta obra no tiene una descripción sugerida.")
+
+    def test_solo_su_artista_decide(self):
+        self.client.force_authenticate(ArtistUserFactory())
+        self.assertIn(self.client.post(self.url, {"accept": True}, format="json").status_code, (403, 404))
+        self.client.force_authenticate(UserFactory())
+        self.assertEqual(self.client.post(self.url, {"accept": True}, format="json").status_code, 403)
+        self.client.force_authenticate(None)
+        self.assertEqual(self.client.post(self.url, {"accept": True}, format="json").status_code, 401)
+        self.obra.refresh_from_db()
+        self.assertEqual(self.obra.description, "Mi paisaje")

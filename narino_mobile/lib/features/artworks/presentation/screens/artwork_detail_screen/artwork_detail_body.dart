@@ -17,6 +17,7 @@ import '../../../../../shared/widgets/dialogs/confirmar_accion.dart';
 import 'artwork_share_sheet.dart';
 import 'detail_sections.dart';
 import 'mejorar_descripcion_ia.dart';
+import 'sugerencia_ia.dart';
 import 'gallery_header.dart';
 import 'zoom_gallery.dart';
 
@@ -122,11 +123,30 @@ class _ArtworkDetailBodyState extends ConsumerState<ArtworkDetailBody>
     if (!mounted || r == null) return;
     final obra = r.obra;
     if (obra != null) setState(() => _artwork = obra);
+    // La sugerida no reemplaza la descripción (#S2): queda para revisarla
+    _avisar(r.error ??
+        (obra!.tieneSugerencia
+            ? 'Te sugerimos una descripción: revísala antes de usarla.'
+            : 'La IA no encontró una descripción distinta a la tuya.'));
+  }
+
+  Future<void> _decidirSugerencia({required bool usar}) async {
+    final r = await ref
+        .read(mejoraIaProvider(_artwork.id).notifier)
+        .decidir(_artwork, usar: usar);
+    if (!mounted || r == null) return;
+    final obra = r.obra;
+    if (obra != null) setState(() => _artwork = obra);
+    _avisar(r.error ??
+        (usar
+            ? 'Ahora es la descripción de tu obra.'
+            : 'Descartamos la sugerencia.'));
+  }
+
+  void _avisar(String mensaje) {
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
-      ..showSnackBar(SnackBar(
-        content: Text(r.error ?? 'Descripción mejorada con IA'),
-      ));
+      ..showSnackBar(SnackBar(content: Text(mensaje)));
   }
 
   // ─── Build ──────────────────────────────────────────────────────────────────
@@ -166,9 +186,19 @@ class _ArtworkDetailBodyState extends ConsumerState<ArtworkDetailBody>
                       DetailHeader(artwork: artwork),
                       const SizedBox(height: 22),
                       ArtistTile(artwork: artwork),
-                      if (artwork.descripcionVisible.isNotEmpty) ...[
+                      // En público, solo la descripción del artista (#S2)
+                      if (artwork.descripcion.isNotEmpty) ...[
                         const SizedBox(height: 26),
-                        DescriptionBlock(text: artwork.descripcionVisible),
+                        DescriptionBlock(text: artwork.descripcion),
+                      ],
+                      if (esDueno && artwork.tieneSugerencia) ...[
+                        const SizedBox(height: 16),
+                        SugerenciaIa(
+                          texto: artwork.aiDescription,
+                          ocupado: ref.watch(mejoraIaProvider(artwork.id)),
+                          onUsar: () => _decidirSugerencia(usar: true),
+                          onDescartar: () => _decidirSugerencia(usar: false),
+                        ),
                       ],
                       if (esDueno && artwork.isDisponible) ...[
                         const SizedBox(height: 16),

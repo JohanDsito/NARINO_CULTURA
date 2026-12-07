@@ -54,6 +54,8 @@ Notas:
 - En Windows, corre Playwright y Vitest desde una ruta con la letra de unidad en MAYÚSCULA (`C:/...`).
 - Variables opcionales: `E2E_BASE_URL` (por defecto `http://127.0.0.1:4173`), `E2E_API_URL`
   (`http://127.0.0.1:8000`), `E2E_WOMPI_EVENTS_SECRET` (`e2e_events_secret`) y `E2E_PYTHON` (`python`).
+- Navegadores: `E2E_NAVEGADORES` (por defecto `chromium`). Con `"chromium firefox webkit"` corren los tres
+  (antes: `npx playwright install firefox webkit`). Así corre la CI cada noche; los PR y main, solo Chromium.
 - `pago-subasta.spec.ts` no espera las 48 horas del plazo de pago: corre `manage.py e2e_subasta_sin_pagar`,
   que cierra la subasta y vence el plazo con las mismas tareas programadas de producción. Por eso la terminal
   de Playwright necesita el Python del backend (`E2E_PYTHON` si no es `python`) y las mismas

@@ -28,7 +28,8 @@ class ArtworkModel {
   final bool esFavorito;
   final DateTime creadoEn;
 
-  /// Descripción escrita por la IA (`ai_description`); vacía si no hay.
+  /// Descripción sugerida por la IA (`ai_description`): un borrador que solo
+  /// recibe el artista de la obra; vacía para los demás o si no hay.
   final String aiDescription;
 
   /// Etiquetas sugeridas por la IA (`ai_tags`).
@@ -254,9 +255,12 @@ class ArtworkModel {
         esFragil: esFragil,
       );
 
-  /// Descripción que se muestra: la de la IA si existe, si no la original.
-  String get descripcionVisible =>
-      aiDescription.isNotEmpty ? aiDescription : descripcion;
+  /// Hay una descripción sugerida por revisar (#S2): existe y no es ya la
+  /// descripción de la obra. La sugerida nunca reemplaza sola la del artista.
+  bool get tieneSugerencia {
+    final sugerida = aiDescription.trim();
+    return sugerida.isNotEmpty && sugerida != descripcion.trim();
+  }
 
   bool get isDisponible => estado == 'disponible';
 }

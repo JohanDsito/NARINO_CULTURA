@@ -27,7 +27,7 @@ from apps.shipping.serializers import (
     ShipmentSerializer,
     ShippingSettingsSerializer,
 )
-from services import aceptacion_legal, reclamo_service, shipment_service
+from services import aceptacion_legal, auditoria, reclamo_service, shipment_service
 from utils.permissions import IsAdmin, IsArtist, NotAdmin
 
 
@@ -338,9 +338,11 @@ class AdminClaimDetailAPIView(generics.RetrieveAPIView):
 class _AdminClaimActionAPIView(APIView):
     permission_classes = [IsAdmin]
 
-    def _responder(self, accion, **kwargs):
+    def _responder(self, accion, auditar, detalle="", **kwargs):
         try:
-            claim = accion(**kwargs)
+            with transaction.atomic():
+                claim = accion(**kwargs)
+                auditoria.registrar(self.request.user, auditar, claim, detalle=detalle)
         except reclamo_service.ClaimStateError as e:
             return Response({"detail": str(e)}, status=400)
         return Response(AdminClaimDetailSerializer(_reclamos_del_panel().get(id=claim.id)).data)
@@ -354,8 +356,10 @@ class AdminResolveClaimAPIView(_AdminClaimActionAPIView):
         serializer = ResolveClaimSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         datos = serializer.validated_data
+        a_favor = "A favor del comprador" if datos["decision"] == "COMPRADOR" else "A favor del artista"
         return self._responder(
-            reclamo_service.resolver, claim_id=pk, admin=request.user,
+            reclamo_service.resolver, auditoria.Accion.RECLAMO_RESUELTO, f"{a_favor}: {datos['note']}",
+            claim_id=pk, admin=request.user,
             a_favor_del_comprador=datos["decision"] == "COMPRADOR", note=datos["note"],
             refund_method=datos.get("refund_method", ""), refund_reference=datos["refund_reference"].strip(),
         )
@@ -365,7 +369,8 @@ class AdminRequestAccountAPIView(_AdminClaimActionAPIView):
     """POST /admin/claims/{id}/request-account/: el medio de pago no permite devolverlo; se le pide la cuenta."""
 
     def post(self, request, pk):
-        return self._responder(reclamo_service.pedir_cuenta, claim_id=pk, admin=request.user)
+        return self._responder(reclamo_service.pedir_cuenta, auditoria.Accion.RECLAMO_CUENTA_PEDIDA,
+                               claim_id=pk, admin=request.user)
 
 
 class AdminRegisterRefundAPIView(_AdminClaimActionAPIView):
@@ -374,5 +379,6 @@ class AdminRegisterRefundAPIView(_AdminClaimActionAPIView):
     def post(self, request, pk):
         serializer = RegisterRefundSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        return self._responder(reclamo_service.registrar_reembolso, claim_id=pk, admin=request.user,
+        return self._responder(reclamo_service.registrar_reembolso, auditoria.Accion.RECLAMO_REEMBOLSADO,
+                               serializer.validated_data.get("refund_reference", ""), claim_id=pk, admin=request.user,
                                **serializer.validated_data)

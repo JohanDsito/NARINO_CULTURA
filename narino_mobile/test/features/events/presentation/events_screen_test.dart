@@ -322,15 +322,16 @@ void main() {
   });
 
   // RNF09 (a): el tamaño de cada día del calendario según el ancho del teléfono
-  testWidgets('cada día mide 48 × 48 en 390 de ancho; en 360 mide 46,9 (el máximo que cabe)', (tester) async {
+  testWidgets('cada día mide al menos 48 × 48 en 390 y también en 360 de ancho', (tester) async {
     Size dia() => tester.getSize(find.byType(NcDayCell).first);
     DateTime diciembre() => DateTime(2026, 12, 15);
     await abrir(tester, ahora: diciembre);
     expect(dia().width, greaterThanOrEqualTo(48));
     expect(dia().height, greaterThanOrEqualTo(48));
     await abrir(tester, ancho: 360, ahora: diciembre);
-    // 360 − 2 × 8 de margen − 2 × 8 de relleno = 328, entre 7 días
-    expect(dia().width, closeTo(328 / 7, 0.1));
+    // 360 − 2 × 6 de margen − 2 × 6 de relleno = 336, entre 7 días = 48
+    expect(dia().width, greaterThanOrEqualTo(48));
+    expect(dia().height, greaterThanOrEqualTo(48));
   });
 
   // Los días de otro mes no se tocan: TalkBack los anuncia deshabilitados, con su fecha

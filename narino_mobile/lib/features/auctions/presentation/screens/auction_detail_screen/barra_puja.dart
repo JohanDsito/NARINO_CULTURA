@@ -6,12 +6,14 @@ import '../../../../../core/utils/glosario.dart';
 import '../../../../../shared/widgets/design/design.dart';
 import '../../widgets/subasta_ui.dart';
 
-/// Barra fija para pujar con montos sugeridos (+5 %, +10 %, +20 %), con la regla de pago a la vista (#508).
+/// Barra fija para pujar con montos sugeridos (+5 %, +10 %, +20 %, nunca por
+/// debajo de la puja mínima), con la regla de pago a la vista (#508).
 class BarraPuja extends StatelessWidget {
   const BarraPuja({
     super.key,
     required this.controller,
     required this.precioActual,
+    required this.pujaMinima,
     required this.loading,
     required this.bloqueada,
     required this.onPujar,
@@ -19,6 +21,9 @@ class BarraPuja extends StatelessWidget {
 
   final TextEditingController controller;
   final double precioActual;
+
+  /// La puja más baja que se acepta ahora (HU-27).
+  final double pujaMinima;
   final bool loading;
 
   /// Pujas bloqueadas por dos subastas ganadas sin pagar: avisa y no deja escribir ni pujar.
@@ -31,6 +36,7 @@ class BarraPuja extends StatelessWidget {
     double redondear(double v) => (v / 1000).ceil() * 1000;
     final sugeridos = [1.05, 1.10, 1.20]
         .map((f) => redondear(precioActual * f))
+        .map((s) => s < pujaMinima ? redondear(pujaMinima) : s)
         .toSet()
         .toList();
 
@@ -102,7 +108,7 @@ class BarraPuja extends StatelessWidget {
                       enabled: !loading && !bloqueada,
                       onSubmitted: (_) => onPujar(),
                       decoration: InputDecoration(
-                        hintText: 'Más de ${formatCOP(precioActual)}',
+                        hintText: 'Mínimo ${formatCOP(pujaMinima)}',
                         prefixText: r'$ ',
                         isDense: true,
                         border: OutlineInputBorder(

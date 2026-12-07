@@ -1,0 +1,54 @@
+# Dependabot: cada semana propone PR hacia develop (Git Flow) con las dependencias al día. Las de seguridad las
+# abre apenas se publica el aviso. La CI de cada PR (pruebas, cobertura y auditoría) decide si se pueden fusionar.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /Backend
+    target-branch: develop
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: America/Bogota
+    open-pull-requests-limit: 5
+    labels: [Backend]
+    commit-message:
+      prefix: "chore(deps)"
+
+  - package-ecosystem: npm
+    directory: /Front/Narino_Front
+    target-branch: develop
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: America/Bogota
+    open-pull-requests-limit: 5
+    labels: [Frontend]
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      # Las de desarrollo (pruebas, lint, tipos) van juntas en un solo PR
+      desarrollo:
+        dependency-type: development
+        update-types: [minor, patch]
+
+  - package-ecosystem: pub
+    directory: /narino_mobile
+    target-branch: develop
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: America/Bogota
+    open-pull-requests-limit: 5
+    labels: [Flutter]
+    commit-message:
+      prefix: "chore(deps)"
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: monthly
+      timezone: America/Bogota
+    labels: [tarea]
+    commit-message:
+      prefix: "chore(ci)"

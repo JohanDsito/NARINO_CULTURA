@@ -200,7 +200,9 @@ void main() {
       });
       expect(obra.aiDescription, 'Texto de la IA');
       expect(obra.aiTags, ['barniz', '7']);
-      expect(obra.descripcionVisible, 'Texto de la IA');
+      // La sugerida no reemplaza la descripción (#S2): queda para revisarla
+      expect(obra.descripcion, 'Original');
+      expect(obra.tieneSugerencia, isTrue);
     });
 
     test('ai_description ausente, nulo o vacío usa la descripción original',
@@ -213,8 +215,14 @@ void main() {
         final obra = ArtworkModel.fromJson({'id': '1', ...json});
         expect(obra.aiDescription, '');
         expect(obra.aiTags, isEmpty);
-        expect(obra.descripcionVisible, 'Original');
+        expect(obra.tieneSugerencia, isFalse);
       }
+    });
+
+    test('una sugerida igual a la descripción no es una sugerencia', () {
+      final obra = ArtworkModel.fromJson(
+          {'id': '1', 'description': 'Igual', 'ai_description': ' Igual '});
+      expect(obra.tieneSugerencia, isFalse);
     });
 
     test('copyWith conserva lo de la IA', () {

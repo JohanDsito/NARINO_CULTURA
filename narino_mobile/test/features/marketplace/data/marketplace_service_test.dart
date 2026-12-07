@@ -259,6 +259,8 @@ void main() {
       expect(await service.getOrders(), hasLength(2));
       adapter.reply('GET', orders, 200, <String, Object>{});
       expect(await service.getOrders(), isEmpty);
+      // Hasta 100 pedidos, como la web (antes llegaban solo los 20 más recientes)
+      expect(adapter.requests.last.queryParameters, {'page_size': 100});
     });
 
     test('getOrderDetail devuelve la orden', () async {
@@ -339,6 +341,9 @@ void main() {
         {'id': '1'}
       ]);
       expect(await service.getPurchaseHistory(), hasLength(1));
+      // HU-24: los filtros viajan junto al tamaño de página
+      await service.getPurchaseHistory(filtros: {'status': 'PAGADO', 'date_to': '2026-11-30'});
+      expect(adapter.requests.last.queryParameters, {'page_size': 100, 'status': 'PAGADO', 'date_to': '2026-11-30'});
     });
 
     test('getSalesHistory acepta lista y paginado', () async {

@@ -1,0 +1,9 @@
+{% extends "emails/layout.html" %}
+{% block title %}Se canceló un evento{% endblock %}
+{% block preheader %}«{{ event_title }}» se canceló.{% endblock %}
+{% block heading %}Se canceló un evento{% endblock %}
+{% block content %}
+<p style="margin:0 0 16px;">Lo sentimos: el evento <strong style="color:#1D1D1F;">{{ event_title }}</strong>, en el que estabas inscrito, se canceló y tu inscripción quedó sin efecto.</p>
+{% include "emails/partials/details.html" with rows=details %}
+{% include "emails/partials/button.html" with url=events_url label="Ver otros eventos" %}
+{% endblock %}

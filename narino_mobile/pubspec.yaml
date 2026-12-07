@@ -9,6 +9,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  # Los textos de Material en español (selectores de fecha y hora, «Atrás», «Pegar»…); antes salían en inglés
+  flutter_localizations:
+    sdk: flutter
 
   go_router: ^13.0.0
 

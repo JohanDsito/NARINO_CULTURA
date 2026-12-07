@@ -3,15 +3,24 @@ name: E2E y Lighthouse
 # Pruebas end-to-end (Playwright) de la web real contra el back real con config.settings.e2e.
 # Todo corre local en el runner: Postgres de servicio, daphne y vite preview. No usa ningún secret:
 # las llaves de Wompi y demás son falsas y el back nunca llama a servicios externos.
-# Git Flow: corre en los PR hacia develop y main, y se puede lanzar a mano.
+# Git Flow: corre en los PR hacia develop y main, en cada push a main (lo que se despliega) y se puede lanzar
+# a mano. Cada noche corre además en Firefox y WebKit (Safari), no solo en Chromium.
 on:
   pull_request:
-    # V-0037: la logística se integra en feature/logistica; sus PR corren la CI completa
-    branches: [main, develop, feature/logistica]
+    branches: [main, develop]
     paths:
       - "Backend/**"
       - "Front/**"
       - ".github/workflows/e2e.yml"
+  push:
+    branches: [main]
+    paths:
+      - "Backend/**"
+      - "Front/**"
+      - ".github/workflows/e2e.yml"
+  schedule:
+    # 3:30 a. m. en Colombia (UTC-5)
+    - cron: "30 8 * * *"
   workflow_dispatch:
 
 concurrency:
@@ -45,6 +54,8 @@ jobs:
       DATABASE_URL: postgres://narino:narino_e2e@127.0.0.1:5432/narino_e2e
       API_URL: http://127.0.0.1:8000
       WEB_URL: http://127.0.0.1:4173
+      # Los navegadores de Playwright: la corrida nocturna prueba los tres; los PR y main, Chromium
+      E2E_NAVEGADORES: ${{ github.event_name == 'schedule' && 'chromium firefox webkit' || 'chromium' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -95,19 +106,19 @@ jobs:
         id: playwright
         working-directory: Front/Narino_Front
         run: echo "version=$(npx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
-      - name: Caché de Chromium
-        id: cache-chromium
+      - name: Caché de los navegadores
+        id: cache-navegadores
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
-      - name: Instalar Chromium de Playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-${{ env.E2E_NAVEGADORES }}
+      - name: Instalar los navegadores de Playwright
         working-directory: Front/Narino_Front
         run: |
-          if [ "${{ steps.cache-chromium.outputs.cache-hit }}" = "true" ]; then
-            npx playwright install-deps chromium
+          if [ "${{ steps.cache-navegadores.outputs.cache-hit }}" = "true" ]; then
+            npx playwright install-deps $E2E_NAVEGADORES
           else
-            npx playwright install --with-deps chromium
+            npx playwright install --with-deps $E2E_NAVEGADORES
           fi
       - name: Tipos de las pruebas e2e
         working-directory: Front/Narino_Front
@@ -121,11 +132,9 @@ jobs:
           E2E_BASE_URL: ${{ env.WEB_URL }}
         run: npm run e2e
 
-      # ── Lighthouse (solo avisos: no bloquea el PR) ─────────────────────────
+      # ── Lighthouse: la accesibilidad bajo 0,9 pone rojo el job; lo demás, solo aviso ──
       - name: Lighthouse (inicio, catálogo y detalle)
-        if: ${{ !cancelled() }}
-        # Solo avisos: ni un puntaje bajo ni una falla de la herramienta ponen rojo el job
-        continue-on-error: true
+        if: ${{ !cancelled() && env.E2E_NAVEGADORES == 'chromium' }}
         timeout-minutes: 5
         working-directory: Front/Narino_Front
         run: |

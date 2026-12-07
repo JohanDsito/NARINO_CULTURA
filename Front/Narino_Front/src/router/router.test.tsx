@@ -25,6 +25,7 @@ vi.mock('@/pages/admin/AdminEventsPage', () => ({ default: () => <div>pagina:Adm
 vi.mock('@/pages/admin/AdminAuctionsPage', () => ({ default: () => <div>pagina:AdminAuctionsPage</div> }))
 vi.mock('@/pages/admin/AdminTransactionsPage', () => ({ default: () => <div>pagina:AdminTransactionsPage</div> }))
 vi.mock('@/pages/admin/AdminNotificationsLogPage', () => ({ default: () => <div>pagina:AdminNotificationsLogPage</div> }))
+vi.mock('@/pages/admin/AdminAuditLogPage', () => ({ default: () => <div>pagina:AdminAuditLogPage</div> }))
 vi.mock('@/pages/admin/AdminUsersPage', () => ({ default: () => <div>pagina:AdminUsersPage</div> }))
 vi.mock('@/pages/artist/ArtistAnalyticsPage', () => ({ default: () => <div>pagina:ArtistAnalyticsPage</div> }))
 vi.mock('@/pages/artist/ArtistArtworksPage', () => ({ default: () => <div>pagina:ArtistArtworksPage</div> }))
@@ -151,6 +152,7 @@ const ROUTES: [string, string, Access][] = [
   ['/admin/claims', 'AdminClaimsPage', 'admin'],
   ['/admin/pilot', 'AdminPilotPage', 'admin'],
   ['/admin/notifications', 'AdminNotificationsLogPage', 'admin'],
+  ['/admin/audit-log', 'AdminAuditLogPage', 'admin'],
 ]
 
 function renderAt(url: string) {

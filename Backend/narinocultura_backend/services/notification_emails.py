@@ -249,6 +249,36 @@ def _event_reminder(payload, log):
     )
 
 
+def _event_changed(payload, log):
+    return NotificationEmail(
+        to=payload.get("user_email", ""),
+        subject=f"Cambió la fecha o el lugar: {payload.get('event_title', '')}",
+        template="emails/notifications/event_changed.html",
+        context={
+            "name": first_name(payload.get("user_name")),
+            "event_title": payload.get("event_title"),
+            "details": [("Evento", payload.get("event_title")), ("Fecha", format_date(payload.get("event_date"))),
+                        ("Lugar", payload.get("event_location"))],
+            "event_url": _frontend(f"/events/{payload.get('event_id', '')}"),
+        },
+    )
+
+
+def _event_cancelled(payload, log):
+    return NotificationEmail(
+        to=payload.get("user_email", ""),
+        subject=f"Evento cancelado: {payload.get('event_title', '')}",
+        template="emails/notifications/event_cancelled.html",
+        context={
+            "name": first_name(payload.get("user_name")),
+            "event_title": payload.get("event_title"),
+            "details": [("Evento", payload.get("event_title")), ("Fecha", format_date(payload.get("event_date"))),
+                        ("Lugar", payload.get("event_location"))],
+            "events_url": _frontend("/events"),
+        },
+    )
+
+
 def _profile_reminder(payload, log):
     return NotificationEmail(
         to=payload.get("user_email", ""),
@@ -427,6 +457,8 @@ BUILDERS = {
     "PAYMENT_WEBHOOK": _payment_webhook,
     "EVENT_REGISTRATION": _event_registration,
     "EVENT_REMINDER": _event_reminder,
+    "EVENT_CHANGED": _event_changed,
+    "EVENT_CANCELLED": _event_cancelled,
     "PROFILE_REMINDER": _profile_reminder,
     "ARTWORK_SOLD": _artwork_sold,
     "PAYOUT_PAID": _payout_paid,

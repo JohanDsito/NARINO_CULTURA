@@ -34,7 +34,7 @@ class PilotEvidenceTests(APITestCase):
     def _todo_completo(self):
         EmailVerification.objects.create(user=self.usuario, token="tok", expires_at=timezone.now(), used=True)
         type(self.usuario).objects.filter(pk=self.usuario.pk).update(is_verified=True, last_login=timezone.now())
-        ArtworkFactory(artist=self.perfil, title="Volcán", status=Artwork.Status.INACTIVA, ai_description="Texto IA",
+        ArtworkFactory(artist=self.perfil, title="Volcán", status=Artwork.Status.INACTIVA, ai_tags=["paisaje"],
                        main_image=SimpleUploadedFile("o.png", PNG))
         Follow.objects.create(follower=self.usuario, artist=ArtistProfileFactory(artistic_name="Luis"))
         orden = Order.objects.create(buyer=self.usuario, total_amount=Decimal("1000"), status=Order.Status.PAGADO)

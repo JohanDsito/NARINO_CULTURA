@@ -5,9 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:narino_cultura/features/marketplace/data/marketplace_repository.dart';
+import 'package:narino_cultura/features/marketplace/domain/filtro_compras.dart';
 import 'package:narino_cultura/features/marketplace/domain/order_model.dart';
 import 'package:narino_cultura/features/marketplace/presentation/providers/cart_provider.dart';
 import 'package:narino_cultura/features/marketplace/presentation/screens/purchase_history_screen.dart';
+import 'package:narino_cultura/features/marketplace/presentation/screens/purchase_history_screen/fechas_de_compra.dart';
 
 import '../support/mkt_factories.dart';
 import '../support/mkt_install_fake_url_launcher.dart';
@@ -17,6 +19,7 @@ class _MockRepo extends Mock implements MarketplaceRepository {}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() => registerFallbackValue(const FiltroCompras()));
   late _MockRepo repo;
   late List<String> abiertas;
 
@@ -57,12 +60,22 @@ void main() {
         items: unaObra),
   ];
 
+  // Hace de backend: aplica el estado y las fechas del filtro que llega (HU-24).
+  List<OrderModel> filtrar(List<OrderModel> list, FiltroCompras f) => [
+        for (final o in list)
+          if ((f.estado == 'todos' || o.estado == f.estado) &&
+              (f.desde == null || !o.creadoEn.isBefore(f.desde!)) &&
+              (f.hasta == null || !o.creadoEn.isAfter(f.hasta!)))
+            o,
+      ];
+
   Future<void> abrir(WidgetTester tester, List<OrderModel> list,
       {double height = 2000}) {
-    when(() => repo.getPurchaseHistory()).thenAnswer((_) async => list);
+    when(() => repo.getPurchaseHistory(filtro: any(named: 'filtro'))).thenAnswer(
+        (i) async => filtrar(list, i.namedArguments[#filtro] as FiltroCompras));
     return mktPumpApp(
       tester,
-      const PurchaseHistoryScreen(),
+      PurchaseHistoryScreen(hoy: DateTime(2026, 11, 30)),
       width: 1000,
       height: height,
       overrides: [marketplaceRepositoryProvider.overrideWithValue(repo)],
@@ -116,7 +129,80 @@ void main() {
     await mktSettle(tester);
 
     expect(find.text('Nada por aquí'), findsOneWidget);
-    expect(find.text('No tienes compras con este estado.'), findsOneWidget);
+    expect(find.text('No tienes compras con estos filtros.'), findsOneWidget);
+    verify(() => repo.getPurchaseHistory(filtro: const FiltroCompras(estado: 'reembolsado'))).called(1);
+  });
+
+  Future<void> elegirFechas(WidgetTester tester, String desde, String hasta) async {
+    await tester.tap(find.text('Todas las fechas'));
+    await mktSettle(tester);
+    expect(find.text('Fechas de compra'), findsOneWidget);
+    // Se escriben las fechas en vez de tocarlas en el calendario
+    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await mktSettle(tester);
+    final campos = find.byType(TextField);
+    await tester.enterText(campos.at(0), desde);
+    await tester.enterText(campos.at(1), hasta);
+    await tester.tap(find.text('OK'));
+    await mktSettle(tester);
+  }
+
+  testWidgets('las fechas piden al backend solo las compras de ese rango y se pueden quitar',
+      (tester) async {
+    await abrir(tester, ordenes);
+
+    await elegirFechas(tester, '11/01/2026', '11/30/2026');
+
+    expect(find.text('1 nov 2026 – 30 nov 2026'), findsOneWidget);
+    expect(find.text('Orden #CANCELAD'), findsNothing); // 1 oct
+    expect(find.text('Cóndor Andino y 1 más'), findsOneWidget); // 25 nov
+    verify(() => repo.getPurchaseHistory(
+        filtro: FiltroCompras(desde: DateTime(2026, 11), hasta: DateTime(2026, 11, 30)))).called(1);
+
+    // Estado y fechas juntos
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Pendientes'));
+    await mktSettle(tester);
+    expect(find.text('Cóndor Andino y 1 más'), findsOneWidget);
+    expect(find.text('Cóndor Andino'), findsNothing);
+
+    await tester.tap(find.byTooltip('Quitar las fechas'));
+    await mktSettle(tester);
+    expect(find.text('Todas las fechas'), findsOneWidget);
+    expect(find.byTooltip('Quitar las fechas'), findsNothing);
+  });
+
+  testWidgets('cerrar el selector sin elegir no cambia nada', (tester) async {
+    await abrir(tester, ordenes);
+
+    await tester.tap(find.text('Todas las fechas'));
+    await mktSettle(tester);
+    await tester.tap(find.byIcon(Icons.close));
+    await mktSettle(tester);
+
+    expect(find.text('Todas las fechas'), findsOneWidget);
+    verify(() => repo.getPurchaseHistory(filtro: any(named: 'filtro'))).called(1);
+  });
+
+  testWidgets('el rango elegido vuelve a abrirse marcado', (tester) async {
+    await abrir(tester, ordenes);
+    await elegirFechas(tester, '09/01/2026', '10/31/2026');
+    expect(find.text('1 sep 2026 – 31 oct 2026'), findsOneWidget);
+
+    await tester.tap(find.text('1 sep 2026 – 31 oct 2026'));
+    await mktSettle(tester);
+    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await mktSettle(tester);
+    expect(find.widgetWithText(TextField, '09/01/2026'), findsOneWidget);
+  });
+
+  testWidgets('solo desde o solo hasta se leen claro', (tester) async {
+    for (final (filtro, texto) in [
+      (FiltroCompras(desde: DateTime(2026, 3, 5)), 'Desde el 5 mar 2026'),
+      (FiltroCompras(hasta: DateTime(2026, 12, 31)), 'Hasta el 31 dic 2026'),
+    ]) {
+      await mktPumpApp(tester, Scaffold(body: FechasDeCompra(filtro: filtro, onCambio: (_, __) {})));
+      expect(find.text(texto), findsOneWidget);
+    }
   });
 
   testWidgets('tocar una orden abre su detalle', (tester) async {
@@ -149,7 +235,7 @@ void main() {
 
   testWidgets('error: motivo y Reintentar', (tester) async {
     var n = 0;
-    when(() => repo.getPurchaseHistory()).thenAnswer((_) async {
+    when(() => repo.getPurchaseHistory(filtro: any(named: 'filtro'))).thenAnswer((_) async {
       if (++n == 1) throw 'Sin conexión';
       return [ordenes[0]];
     });
@@ -171,11 +257,11 @@ void main() {
     await mktSettle(tester);
     await tester.pump(const Duration(seconds: 1));
 
-    verify(() => repo.getPurchaseHistory()).called(2);
+    verify(() => repo.getPurchaseHistory(filtro: any(named: 'filtro'))).called(2);
   });
 
   testWidgets('mientras carga muestra un indicador', (tester) async {
-    when(() => repo.getPurchaseHistory()).thenAnswer((_) async {
+    when(() => repo.getPurchaseHistory(filtro: any(named: 'filtro'))).thenAnswer((_) async {
       await Future<void>.delayed(const Duration(seconds: 1));
       return const [];
     });
@@ -183,6 +269,26 @@ void main() {
         overrides: [marketplaceRepositoryProvider.overrideWithValue(repo)]);
 
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(ChoiceChip), findsNothing);
     await tester.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('con un filtro puesto, los filtros siguen a la vista mientras carga',
+      (tester) async {
+    when(() => repo.getPurchaseHistory(filtro: any(named: 'filtro'))).thenAnswer((_) async {
+      await Future<void>.delayed(const Duration(seconds: 1));
+      return [ordenes[1]];
+    });
+    await mktPumpApp(tester, const PurchaseHistoryScreen(),
+        overrides: [marketplaceRepositoryProvider.overrideWithValue(repo)]);
+    await tester.pump(const Duration(seconds: 2));
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Pendientes'));
+    await tester.pump();
+
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.widgetWithText(ChoiceChip, 'Pendientes'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text('Cóndor Andino y 1 más'), findsOneWidget);
   });
 }

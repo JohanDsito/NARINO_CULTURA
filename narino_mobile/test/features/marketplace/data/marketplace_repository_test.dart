@@ -4,6 +4,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:narino_cultura/core/network/api_error.dart';
 import 'package:narino_cultura/features/marketplace/data/marketplace_repository.dart';
 import 'package:narino_cultura/features/marketplace/data/marketplace_service.dart';
+import 'package:narino_cultura/features/marketplace/domain/filtro_compras.dart';
 import 'package:narino_cultura/features/shipping/data/shipping_repository.dart';
 
 class _MockMarketplaceService extends Mock implements MarketplaceService {}
@@ -424,7 +425,7 @@ void main() {
 
   group('getPurchaseHistory', () {
     test('mapea la lista de órdenes de compra', () async {
-      when(() => service.getPurchaseHistory()).thenAnswer(
+      when(() => service.getPurchaseHistory(filtros: any(named: 'filtros'))).thenAnswer(
         (_) async => [_orderJson(id: '1')],
       );
 
@@ -432,10 +433,21 @@ void main() {
 
       expect(result, hasLength(1));
       expect(result.first.id, '1');
+      verify(() => service.getPurchaseHistory(filtros: const {})).called(1);
+    });
+
+    test('manda los filtros de HU-24 como parámetros del backend', () async {
+      when(() => service.getPurchaseHistory(filtros: any(named: 'filtros'))).thenAnswer((_) async => []);
+
+      await repo.getPurchaseHistory(
+          filtro: FiltroCompras(estado: 'fallido', desde: DateTime(2026, 11, 1), hasta: DateTime(2026, 11, 30)));
+
+      verify(() => service.getPurchaseHistory(
+          filtros: {'status': 'CANCELADO', 'date_from': '2026-11-01', 'date_to': '2026-11-30'})).called(1);
     });
 
     test('propaga el mensaje de error del servicio', () async {
-      when(() => service.getPurchaseHistory()).thenThrow(_httpError(500));
+      when(() => service.getPurchaseHistory(filtros: any(named: 'filtros'))).thenThrow(_httpError(500));
 
       await expectLater(
         repo.getPurchaseHistory(),

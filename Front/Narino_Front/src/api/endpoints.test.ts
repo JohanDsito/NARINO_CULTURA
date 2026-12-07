@@ -113,9 +113,22 @@ describe('admin.api', () => {
     http.get.mockReturnValueOnce(ok([{ id: 't' }]))
     expect(await admin.getAdminTransactions()).toEqual([{ id: 't' }])
     expect(http.get).toHaveBeenLastCalledWith('/api/v1/admin/transactions/')
+    http.get.mockReturnValueOnce(ok([]))
+    expect(await admin.getAdminTransactions('POR_DEVOLVER')).toEqual([])
+    expect(http.get).toHaveBeenLastCalledWith('/api/v1/admin/transactions/', { params: { status: 'POR_DEVOLVER' } })
+    http.post.mockReturnValueOnce(ok({ id: 't', status: 'REEMBOLSADO' }))
+    expect(await admin.registerTransactionRefund('t', 'RF-1')).toEqual({ id: 't', status: 'REEMBOLSADO' })
+    expect(http.post).toHaveBeenLastCalledWith('/api/v1/admin/transactions/t/refund/', { reference: 'RF-1' })
     http.get.mockReturnValueOnce(ok([{ a: 1 }]))
     expect(await admin.getAdminNotificationsLog()).toEqual([{ a: 1 }])
     expect(http.get).toHaveBeenLastCalledWith('/api/v1/admin/notifications/log/')
+    const pagina = { count: 0, next: null, previous: null, results: [] }
+    http.get.mockReturnValueOnce(ok(pagina))
+    expect(await admin.getAuditLog()).toEqual(pagina)
+    expect(http.get).toHaveBeenLastCalledWith('/api/v1/admin/audit-log/', { params: {} })
+    http.get.mockReturnValueOnce(ok(pagina))
+    await admin.getAuditLog({ action: 'OBRA_ELIMINADA', page: 3 })
+    expect(http.get).toHaveBeenLastCalledWith('/api/v1/admin/audit-log/', { params: { action: 'OBRA_ELIMINADA', page: '3' } })
   })
 })
 
@@ -255,6 +268,9 @@ describe('artworks.api', () => {
     expect(http.post).toHaveBeenLastCalledWith('/api/v1/artworks/a1/ai-enhance/', { regenerate_description: false })
     await artworks.aiEnhanceArtwork('a1', true)
     expect(http.post).toHaveBeenLastCalledWith('/api/v1/artworks/a1/ai-enhance/', { regenerate_description: true })
+    http.post.mockReturnValueOnce(ok({ id: 'a1', description: 'x' }))
+    expect(await artworks.decideAiSuggestion('a1', true)).toEqual({ id: 'a1', description: 'x' })
+    expect(http.post).toHaveBeenLastCalledWith('/api/v1/artworks/a1/ai-suggestion/', { accept: true })
 
     http.get.mockReturnValueOnce(ok([{ id: 1 }]))
     expect(await artworks.getArtworkCategories()).toEqual([{ id: 1 }])
@@ -596,6 +612,12 @@ describe('marketplace.api', () => {
     expect(await market.getOrders()).toEqual([{ id: 2 }])
     http.get.mockReturnValueOnce(ok({}))
     expect(await market.getOrders()).toEqual([])
+    // HU-24: solo viajan los filtros con valor
+    http.get.mockReturnValueOnce(ok([]))
+    await market.getOrders({ status: 'PAGADO', date_from: '', date_to: '2026-11-30' })
+    expect(http.get).toHaveBeenLastCalledWith('/api/v1/marketplace/orders/', {
+      params: { page_size: 100, status: 'PAGADO', date_to: '2026-11-30' },
+    })
 
     http.get.mockReturnValueOnce(ok({ id: 'o1' }))
     expect(await market.getOrder('o1')).toEqual({ id: 'o1' })

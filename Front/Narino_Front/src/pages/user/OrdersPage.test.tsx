@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 
 import { getOrders } from '@/api/marketplace.api'
@@ -46,6 +46,60 @@ function renderPage() {
 
 describe('OrdersPage', () => {
   beforeEach(() => vi.clearAllMocks())
+
+  describe('filtros por estado y fechas (HU-24)', () => {
+    const filtrosVacios = { status: '', date_from: '', date_to: '' }
+
+    it('cada filtro vuelve a pedir los pedidos al backend y «Quitar filtros» los limpia', async () => {
+      mockedGetOrders.mockResolvedValue([order({})])
+      renderPage()
+      expect(await screen.findByText('Volcán Galeras')).toBeInTheDocument()
+      expect(mockedGetOrders).toHaveBeenLastCalledWith(filtrosVacios)
+      expect(screen.queryByText('Quitar filtros')).not.toBeInTheDocument()
+
+      fireEvent.change(screen.getByLabelText('Estado'), { target: { value: 'PAGADO' } })
+      fireEvent.change(screen.getByLabelText('Desde'), { target: { value: '2026-11-01' } })
+      fireEvent.change(screen.getByLabelText('Hasta'), { target: { value: '2026-11-30' } })
+      await vi.waitFor(() =>
+        expect(mockedGetOrders).toHaveBeenLastCalledWith({ status: 'PAGADO', date_from: '2026-11-01', date_to: '2026-11-30' }),
+      )
+      expect(screen.getByLabelText('Hasta')).toHaveAttribute('min', '2026-11-01')
+
+      fireEvent.click(getButton('Quitar filtros'))
+      expect(screen.getByLabelText('Estado')).toHaveValue('')
+      expect(screen.getByLabelText('Desde')).toHaveValue('')
+    })
+
+    it('con fechas al revés avisa y no consulta', async () => {
+      mockedGetOrders.mockResolvedValue([order({})])
+      renderPage()
+      await screen.findByText('Volcán Galeras')
+      fireEvent.change(screen.getByLabelText('Desde'), { target: { value: '2026-11-20' } })
+      await vi.waitFor(() => expect(mockedGetOrders).toHaveBeenCalledTimes(2))
+      fireEvent.change(screen.getByLabelText('Hasta'), { target: { value: '2026-11-10' } })
+      expect(await screen.findByRole('alert')).toHaveTextContent('La fecha final no puede ser anterior a la inicial.')
+      expect(screen.getByLabelText('Hasta')).toHaveAttribute('aria-invalid', 'true')
+      expect(screen.getByLabelText('Hasta')).toHaveAttribute('aria-describedby', 'pedidos-fechas-error')
+      expect(mockedGetOrders).toHaveBeenCalledTimes(2)
+    })
+
+    it('si ningún pedido cumple los filtros lo dice, distinto de no haber comprado', async () => {
+      mockedGetOrders.mockResolvedValueOnce([order({})]).mockResolvedValue([])
+      renderPage()
+      await screen.findByText('Volcán Galeras')
+      fireEvent.change(screen.getByLabelText('Estado'), { target: { value: 'REEMBOLSADO' } })
+      expect(await screen.findByText('Ningún pedido coincide con los filtros.')).toBeInTheDocument()
+      // Los filtros siguen a la vista para cambiarlos
+      expect(screen.getByLabelText('Estado')).toHaveValue('REEMBOLSADO')
+    })
+
+    it('sin pedidos y sin filtros no muestra la barra de filtros', async () => {
+      mockedGetOrders.mockResolvedValue([])
+      renderPage()
+      expect(await screen.findByText('Aún no has realizado ningún pedido.')).toBeInTheDocument()
+      expect(screen.queryByLabelText('Estado')).not.toBeInTheDocument()
+    })
+  })
 
   it('una orden cuya obra fue eliminada sigue mostrando el título y el precio de la copia', async () => {
     mockedGetOrders.mockResolvedValue([

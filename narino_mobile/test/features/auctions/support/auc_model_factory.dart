@@ -20,6 +20,7 @@ AuctionModel aucModel({
   String? lider,
   String? orderId,
   List<AuctionBidModel> pujas = const [],
+  double incremento = 0,
 }) {
   final now = DateTime.now();
   return AuctionModel(
@@ -40,5 +41,6 @@ AuctionModel aucModel({
     ganadorId: ganadorId,
     pujadorLiderId: lider,
     orderId: orderId,
+    incrementoMinimoPct: incremento,
   );
 }

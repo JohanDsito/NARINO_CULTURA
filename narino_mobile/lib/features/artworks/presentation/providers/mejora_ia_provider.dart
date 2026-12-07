@@ -4,7 +4,8 @@ import '../../data/artwork_repository.dart';
 import '../../domain/artwork_model.dart';
 import 'artwork_provider.dart';
 
-/// Si la IA está mejorando la descripción de la obra con ese id.
+/// Si la IA está mejorando la descripción de la obra con ese id, o si se está
+/// guardando la decisión sobre la sugerida.
 final mejoraIaProvider =
     StateNotifierProvider.autoDispose.family<MejoraIaNotifier, bool, String>(
   (ref, artworkId) => MejoraIaNotifier(ref.read(artworkRepositoryProvider)),
@@ -28,6 +29,24 @@ class MejoraIaNotifier extends StateNotifier<bool> {
       return (obra: null, error: e.toString());
     } finally {
       // La pantalla puede haberse cerrado (y el árbol de providers con ella).
+      if (mounted) state = false;
+    }
+  }
+
+  /// Usa ([usar]) o descarta la descripción sugerida. Mismo contrato que
+  /// [mejorar]: `null` si ya hay algo en curso.
+  Future<({ArtworkModel? obra, String? error})?> decidir(ArtworkModel actual,
+      {required bool usar}) async {
+    if (state) return null;
+    state = true;
+    try {
+      return (
+        obra: await _repo.decidirSugerencia(actual, usar: usar),
+        error: null
+      );
+    } catch (e) {
+      return (obra: null, error: e.toString());
+    } finally {
       if (mounted) state = false;
     }
   }

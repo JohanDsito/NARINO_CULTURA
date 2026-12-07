@@ -61,6 +61,11 @@ function tx(overrides: Partial<AdminTransaction>): AdminTransaction {
     total_amount: '90000.00',
     order_type: 'COMPRA_DIRECTA',
     order_status: 'PAGADO',
+    wompi_transaction_id: 'w1',
+    refund_reason: '',
+    refund_reference: '',
+    refunded_at: null,
+    refunded_by: '',
     created_at: '2026-04-01T10:00:00Z',
     ...overrides,
   }

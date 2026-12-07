@@ -19,6 +19,7 @@ from apps.artworks.models import PUBLIC_ARTWORK_STATUSES, Artwork, Category
 from apps.artworks.permissions import IsArtworkOwnerOrReadOnly
 from apps.artworks.serializers import (
     ArtworkAIEnhanceSerializer,
+    ArtworkAISuggestionSerializer,
     ArtworkSerializer,
     CategorySerializer,
 )
@@ -27,7 +28,7 @@ from apps.musicians.models import MusicianFollower
 from apps.musicians.serializers import RecommendedMusicSerializer
 from apps.notifications.models import NotificationLog
 from apps.users.models import User
-from services import aceptacion_legal, datos_para_vender, pilot_purchase
+from services import aceptacion_legal, auditoria, datos_para_vender, pilot_purchase
 from services.ai_service import AIService
 from services.notification_service import NotificationService
 from services.recommendations import parse_recent_categories, recommend_artworks, recommend_events, recommend_music
@@ -201,7 +202,9 @@ class ArtworkViewSet(PublicListCacheMixin, viewsets.ModelViewSet):
         if not artwork:
             return Response({"detail": "Obra no encontrada."}, status=404)
         # Con su propio savepoint: si un pago en curso lo impide (409), la transacción de fuera sigue utilizable
+        # y el registro de auditoría se deshace con el borrado
         with transaction.atomic():
+            auditoria.registrar(request.user, auditoria.Accion.OBRA_ELIMINADA, artwork)
             artwork.delete()
         return Response(status=204)
 
@@ -221,4 +224,21 @@ class ArtworkViewSet(PublicListCacheMixin, viewsets.ModelViewSet):
         except RuntimeError as e:
             return Response({"detail": str(e)}, status=400)
         return Response(result, status=status.HTTP_200_OK)
+
+    @action(detail=True, methods=["post"], url_path="ai-suggestion")
+    @transaction.atomic
+    def ai_suggestion(self, request, pk=None):
+        """La descripción sugerida con IA (#S2): con `accept` pasa a ser la descripción de la obra; sin él se descarta.
+        Nunca reemplaza sola la del artista."""
+        artwork = self.get_object()
+        serializer = ArtworkAISuggestionSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        sugerida = artwork.ai_description.strip()
+        if not sugerida:
+            return Response({"detail": "Esta obra no tiene una descripción sugerida."}, status=400)
+        if serializer.validated_data["accept"]:
+            artwork.description = sugerida
+        artwork.ai_description = ""
+        artwork.save(update_fields=["description", "ai_description", "updated_at"])
+        return Response(ArtworkSerializer(artwork, context=self.get_serializer_context()).data)
 

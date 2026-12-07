@@ -185,6 +185,19 @@ class ParticipanteTests(APITestCase):
         self.assertEqual(t1["detail"], "Cuenta verificada y sesión iniciada.")
         self.assertEqual(datos["current"], "T2")
 
+    def test_el_servicio_finish_termina_la_tarea_aunque_nadie_haya_comprobado_antes(self):
+        # La vista comprueba primero (refresh) y deja poco a finish; el servicio, llamado solo, cierra la tarea él mismo
+        self.accion("start")
+        self.enlazar()
+        self.entro(0)
+        self.sesion.refresh_from_db()
+        PilotGuide.finish(self.sesion)
+        t1 = PilotTask.objects.get(session=self.sesion, task="T1")
+        self.assertIsNotNone(t1.finished_at)
+        self.assertEqual(t1.detail, "Cuenta verificada y sesión iniciada.")
+        self.sesion.refresh_from_db()
+        self.assertIsNone(self.sesion.finished_at)  # quedan tareas
+
     def test_tarea_finalizada_sin_cumplir_dice_que_falta_y_lo_guarda_para_el_observador(self):
         self.accion("start")
         # Sin cuenta en la prueba
