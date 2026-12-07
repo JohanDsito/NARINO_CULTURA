@@ -5,6 +5,7 @@ import { UserPlus, UserCheck, ArrowLeft, Music2 } from 'lucide-react'
 import { FaApple, FaSpotify, FaYoutube, FaSoundcloud } from 'react-icons/fa'
 import { toast } from 'sonner'
 import { getMusicianBySlug, getMusicianWorks, followMusician } from '@/api/musicians.api'
+import { ObrasDeArteDelMusico } from '@/components/artist/obras-de-arte-del-musico'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
@@ -399,6 +400,11 @@ export default function MusicianProfilePage() {
               </section>
             )}
           </div>
+        )}
+
+        {/* Si también publica arte, sus obras de arte van con las musicales */}
+        {musician.artist_profile_slug && (
+          <ObrasDeArteDelMusico artistSlug={musician.artist_profile_slug} autor={musician.artistic_name} />
         )}
 
         <div className="mt-14">

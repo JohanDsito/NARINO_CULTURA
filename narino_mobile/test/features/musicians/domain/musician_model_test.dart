@@ -342,5 +342,13 @@ void main() {
       expect(updated.genres, ['Andina']);
       expect(updated.isVerified, isTrue);
     });
-  });
+  
+    test('trae el slug de su perfil de artista y lo conserva al seguir', () {
+      final m = MusicianModel.fromJson({'slug': 's', 'name': 'N', 'artist_profile_slug': 'ana'});
+      expect(m.artistProfileSlug, 'ana');
+      expect(m.copyWith(isFollowing: true).artistProfileSlug, 'ana');
+      expect(MusicianModel.fromJson({'slug': 's', 'name': 'N'}).artistProfileSlug, isNull);
+      expect(MusicianModel.fromJson({'slug': 's', 'name': 'N', 'artist_profile_slug': ''}).artistProfileSlug, isNull);
+    });
+});
 }

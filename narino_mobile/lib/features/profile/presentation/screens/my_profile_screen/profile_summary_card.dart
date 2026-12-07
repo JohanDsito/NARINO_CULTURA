@@ -17,12 +17,17 @@ class ProfileSummaryCard extends StatelessWidget {
     required this.role,
     required this.favs,
     required this.photoVersion,
+    this.slugMusico,
   });
 
   final ProfileModel? profile;
   final String? role;
   final int favs;
   final int photoVersion;
+
+  /// Slug de su perfil de músico: si lo tiene, «Ver público» abre ese perfil (con sus obras musicales) y no el de
+  /// artista.
+  final String? slugMusico;
 
   @override
   Widget build(BuildContext context) {
@@ -144,7 +149,9 @@ class ProfileSummaryCard extends StatelessWidget {
                   child: NcSecondaryButton(
                     label: 'Ver público',
                     icon: Icons.visibility_outlined,
-                    onPressed: () => context.push('/artistas/${p!.id}'),
+                    onPressed: () => context.push(slugMusico != null
+                        ? '/musicians/$slugMusico'
+                        : '/artistas/${p!.id}'),
                   ),
                 ),
               ],

@@ -322,4 +322,9 @@ void main() {
       expect(ArtisticDisciplines.all, contains('Pintura'));
     });
   });
+
+  test('trae el slug de su perfil de músico; sin él queda vacío', () {
+    expect(ProfileModel.fromJson({'slug': 'ana', 'musician_slug': 'ana-musica'}).musicianSlug, 'ana-musica');
+    expect(ProfileModel.fromJson({'slug': 'ana'}).musicianSlug, isEmpty);
+  });
 }

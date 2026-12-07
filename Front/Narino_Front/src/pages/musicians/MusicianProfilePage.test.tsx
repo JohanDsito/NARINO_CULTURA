@@ -4,7 +4,9 @@ import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 
 import { followMusician, getMusicianBySlug, getMusicianWorks, registerWorkView } from '@/api/musicians.api'
+import { getArtworks } from '@/api/artworks.api'
 import MusicianProfilePage from '@/pages/musicians/MusicianProfilePage'
+import { makeArtwork, paginated } from '@/test/fixtures'
 import { useAuthStore } from '@/store/authStore'
 import { renderWithProviders } from '@/test/render'
 import type { MusicalWork, MusicianProfile } from '@/types'
@@ -18,6 +20,7 @@ vi.mock('@/api/musicians.api', () => ({
   registerWorkView: vi.fn().mockResolvedValue(undefined),
 }))
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }))
+vi.mock('@/api/artworks.api', () => ({ getArtworks: vi.fn() }))
 
 const mockedMusician = vi.mocked(getMusicianBySlug)
 const mockedWorks = vi.mocked(getMusicianWorks)
@@ -67,6 +70,26 @@ describe('MusicianProfilePage', () => {
     useAuthStore.setState({ isAuthenticated: false })
     mockedMusician.mockResolvedValue(MUSICIAN)
     mockedWorks.mockResolvedValue([])
+  })
+
+  describe('quien también es artista (perfil híbrido)', () => {
+    it('muestra sus obras de arte debajo de las musicales', async () => {
+      mockedMusician.mockResolvedValue({ ...MUSICIAN, artist_profile_slug: 'ana' })
+      vi.mocked(getArtworks).mockResolvedValue(paginated([makeArtwork({ id: 'a1', title: 'Luna' })]))
+      renderPage()
+      expect(await screen.findByRole('heading', { name: 'Obras de arte' })).toBeInTheDocument()
+      expect(vi.mocked(getArtworks)).toHaveBeenCalledWith({ artist: 'ana', page_size: 9 })
+      expect(screen.getByText('Luna')).toBeInTheDocument()
+    })
+
+    it('sin obras de arte no aparece la sección; sin perfil de artista ni se piden', async () => {
+      mockedMusician.mockResolvedValue({ ...MUSICIAN, artist_profile_slug: 'ana' })
+      vi.mocked(getArtworks).mockResolvedValue(paginated([]))
+      renderPage()
+      expect(await screen.findByText('Dúo Andino', { selector: 'h1' })).toBeInTheDocument()
+      await waitFor(() => expect(vi.mocked(getArtworks)).toHaveBeenCalled())
+      expect(screen.queryByRole('heading', { name: 'Obras de arte' })).not.toBeInTheDocument()
+    })
   })
 
   it('muestra el perfil completo con redes y sin obras', async () => {
