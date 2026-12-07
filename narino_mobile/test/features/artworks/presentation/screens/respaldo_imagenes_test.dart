@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:narino_cultura/shared/widgets/design/nc_foto_completa.dart';
 import 'package:narino_cultura/core/theme/app_theme.dart';
 import 'package:narino_cultura/features/artworks/presentation/screens/artwork_detail_screen/gallery_header.dart';
 import 'package:narino_cultura/features/artworks/presentation/screens/artwork_detail_screen/image_empty.dart';
@@ -142,6 +143,11 @@ void main() {
       final r = RespaldosDeImagen(tester);
       expect(r.placeholder, isA<ImagePlaceholder>());
       expect(r.error, isA<ImageError>());
+      // 7-dic: la obra se ve completa, sin recortar, sobre la misma foto desenfocada
+      final cargada = r.cargada;
+      expect(cargada, isA<NcFotoCompleta>());
+      await r.mostrar(cargada);
+      RespaldosDeImagen.esperarFotoCompletaDesenfocada(tester);
 
       await montar(
           tester,

@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../../shared/widgets/design/nc_foto_completa.dart';
 import '../../../domain/artwork_model.dart';
 import 'image_empty.dart';
 import 'image_error.dart';
@@ -47,7 +48,8 @@ class GalleryHeader extends StatelessWidget {
                     child: CachedNetworkImage(
                       key: ValueKey(imagenes[imagenActiva]),
                       imageUrl: imagenes[imagenActiva],
-                      fit: BoxFit.cover,
+                      // La obra completa, sin recortar, sobre la misma foto desenfocada (7-dic)
+                      imageBuilder: (_, img) => NcFotoCompleta(imagen: img),
                       placeholder: (_, __) => const ImagePlaceholder(),
                       errorWidget: (_, __, ___) => const ImageError(),
                     ),
