@@ -28,6 +28,10 @@ class MusicianModel {
   final String telefonoPublico;
   final Map<String, String> redesPublicas;
 
+  /// Slug de su perfil de artista, si también publica obras de arte; null si no. Su perfil muestra entonces esas obras
+  /// junto a las musicales.
+  final String? artistProfileSlug;
+
   /// Red → campo de `contact`.
   static const _redes = {
     'website': 'website_url',
@@ -61,6 +65,7 @@ class MusicianModel {
     this.enlacesYContacto = const {},
     this.telefonoPublico = '',
     this.redesPublicas = const {},
+    this.artistProfileSlug,
   });
 
   factory MusicianModel.fromJson(Map<String, dynamic> json) {
@@ -115,6 +120,9 @@ class MusicianModel {
         for (final r in _redes.entries)
           if ((contacto[r.value]?.toString().trim() ?? '').isNotEmpty) r.key: contacto[r.value].toString().trim(),
       },
+      artistProfileSlug: (json['artist_profile_slug']?.toString() ?? '').isEmpty
+          ? null
+          : json['artist_profile_slug'].toString(),
     );
   }
 
@@ -137,5 +145,6 @@ class MusicianModel {
         enlacesYContacto: enlacesYContacto,
         telefonoPublico: telefonoPublico,
         redesPublicas: redesPublicas,
+        artistProfileSlug: artistProfileSlug,
       );
 }
