@@ -120,6 +120,9 @@ PUBLICAS = {
     ("events/", "get"), ("events/<pk>/", "get"),
     ("musicians/", "get"), ("musicians/<slug>/", "get"), ("musicians/<slug>/works/", "get"),
     ("musicians/<slug>/reviews/", "get"), ("musicians/genres/", "get"), ("musicians/genres/<pk>/", "get"),
+    # Las obras musicales del catálogo, de la más reciente a la más antigua: las mismas que ya muestra cada perfil
+    # público de músico, solo de músicos activos y sin datos de contacto
+    ("musicians/works/catalog/", "get"),
     # Asistente y búsqueda de músicos con IA: también para visitantes, con límite de tasa (RNF04)
     ("chat/", "post"), ("music-discovery/recommendations/", "post"),
     # Prueba piloto guiada: el participante empieza la T1 antes de tener cuenta. Exige el código de ingreso aleatorio

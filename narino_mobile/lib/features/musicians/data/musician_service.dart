@@ -25,6 +25,20 @@ class MusicianService {
     return {'results': data is List ? data : [], 'count': 0};
   }
 
+  /// `GET musicians/works/catalog/?page=&search=`: el catálogo público de obras musicales, en orden de llegada
+  /// (la más reciente primero). Se lee sin sesión.
+  Future<Map<String, dynamic>> getWorksCatalog(
+      {String? search, int page = 1}) async {
+    final res =
+        await _dio.get(ApiConstants.musicalWorksCatalog, queryParameters: {
+      if (search != null && search.isNotEmpty) 'search': search,
+      'page': page,
+    });
+    final data = res.data;
+    if (data is Map<String, dynamic>) return data;
+    return {'results': data is List ? data : [], 'count': 0};
+  }
+
   /// Las ciudades de los músicos activos, para el filtro (V-0034).
   Future<List<String>> getFilterCities() async {
     final res = await _dio.get(ApiConstants.musicianFilterOptions);

@@ -1,7 +1,7 @@
 import uuid
 
 from django.db import transaction
-from django.db.models import Avg, Count, Exists, F, OuterRef
+from django.db.models import Avg, Count, Exists, F, OuterRef, Q
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters, status, viewsets
 from rest_framework.decorators import action
@@ -12,6 +12,7 @@ from rest_framework.response import Response
 from apps.musicians.filters import MusicianProfileFilter
 from apps.musicians.models import MusicalWork, MusicGenre, MusicianFollower, MusicianProfile
 from apps.musicians.serializers import (
+    MusicalWorkCatalogSerializer,
     MusicalWorkSerializer,
     MusicGenreSerializer,
     MusicianProfileListSerializer,
@@ -197,6 +198,25 @@ class MusicalWorkViewSet(viewsets.ModelViewSet):
         if not musician:
             raise ValidationError({"detail": "Necesitas crear un perfil de músico primero."})
         serializer.save(musician=musician)
+
+    @action(detail=False, methods=["get"], url_path="catalog", permission_classes=[AllowAny])
+    def catalog(self, request):
+        """Catálogo público de obras musicales, en orden de llegada: la más reciente primero. Solo las de músicos
+        activos. `?search=` busca en el título y en el nombre del músico; `?type=` filtra por tipo de obra."""
+        qs = (
+            MusicalWork.objects.filter(musician__is_active=True)
+            .select_related("musician")
+            .order_by("-created_at", "-id")
+        )
+        busqueda = request.query_params.get("search", "").strip()
+        if busqueda:
+            qs = qs.filter(Q(title__icontains=busqueda) | Q(musician__artistic_name__icontains=busqueda))
+        tipo = request.query_params.get("type")
+        if tipo:
+            qs = qs.filter(work_type=tipo)
+        pagina = self.paginate_queryset(qs)
+        serializer = MusicalWorkCatalogSerializer(pagina, many=True, context=self.get_serializer_context())
+        return self.get_paginated_response(serializer.data)
 
     @action(detail=True, methods=["post"], url_path="view")
     def register_view(self, request, pk=None):

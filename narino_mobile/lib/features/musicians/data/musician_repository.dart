@@ -3,11 +3,19 @@ import 'package:dio/dio.dart';
 import '../../../core/network/api_error.dart';
 import '../../../core/network/paginado.dart';
 import '../domain/musician_model.dart';
+import '../domain/obra_musical_catalogo.dart';
 import 'musician_service.dart';
 
 /// Una página del directorio ya convertida a modelos.
 typedef MusicianPage = ({
   List<MusicianModel> musicians,
+  int total,
+  bool hasMore
+});
+
+/// Una página del catálogo de música ya convertida a modelos.
+typedef CatalogoMusicalPage = ({
+  List<ObraMusicalCatalogo> obras,
   int total,
   bool hasMore
 });
@@ -42,6 +50,26 @@ class MusicianRepository {
       return (
         musicians: musicos,
         total: total is num && total > 0 ? total.toInt() : musicos.length,
+        hasMore: siguienteDe(data) != null,
+      );
+    } on DioException catch (e) {
+      throw _parseDioError(e);
+    }
+  }
+
+  /// Una página del catálogo de obras musicales (la más reciente primero), con el total y si hay otra página.
+  Future<CatalogoMusicalPage> getWorksCatalog(
+      {String? search, int page = 1}) async {
+    try {
+      final data = await _service.getWorksCatalog(search: search, page: page);
+      final obras = resultadosDe(data)
+          .whereType<Map>()
+          .map((e) => ObraMusicalCatalogo.fromJson(e.cast<String, dynamic>()))
+          .toList();
+      final total = data['count'];
+      return (
+        obras: obras,
+        total: total is num && total > 0 ? total.toInt() : obras.length,
         hasMore: siguienteDe(data) != null,
       );
     } on DioException catch (e) {

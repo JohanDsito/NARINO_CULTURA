@@ -104,6 +104,10 @@ abstract final class ApiConstants {
   static const String musicianAddWork = '/api/v1/musicians/{slug}/works/add/';
   /// Obra musical propia: `PATCH` para editarla y `DELETE` para borrarla.
   static const String musicianWorkDetail = '/api/v1/musicians/works/{id}/';
+
+  /// Catálogo público de obras musicales, la más reciente primero.
+  static const String musicalWorksCatalog =
+      '/api/v1/musicians/works/catalog/';
   static const String musicianWorkView = '/api/v1/musicians/works/{id}/view/';
 
   // «Fotos y videos», el portafolio multimedia del artista (#70)

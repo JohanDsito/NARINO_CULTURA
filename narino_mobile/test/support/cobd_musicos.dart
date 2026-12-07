@@ -1,5 +1,6 @@
 import 'package:narino_cultura/features/musicians/data/musician_repository.dart';
 import 'package:narino_cultura/features/musicians/domain/musician_model.dart';
+import 'package:narino_cultura/features/musicians/domain/obra_musical_catalogo.dart';
 
 /// Músico de prueba; cualquier campo se puede cambiar.
 MusicianModel cobdMusico({
@@ -60,6 +61,21 @@ MusicalWorkModel cobdObra({
       soundcloudEmbed: soundcloud,
       spotifyTrackUrl: spotify,
       durationSeconds: duration,
+    );
+
+/// Obra del catálogo de música de prueba.
+ObraMusicalCatalogo cobdObraCatalogo({
+  String id = 'w1',
+  String title = 'Canción del Galeras',
+  String musico = 'Banda del Galeras',
+  String slug = 'banda-del-galeras',
+  String? foto,
+}) =>
+    ObraMusicalCatalogo(
+      obra: cobdObra(id: id, title: title),
+      musicianName: musico,
+      musicianSlug: slug,
+      musicianImageUrl: foto,
     );
 
 /// Reseña de prueba.
@@ -154,6 +170,37 @@ class CobdRepoMusicos extends MusicianRepository {
       musicians: lista,
       total: total ?? lista.length,
       hasMore: paginas != null && page < paginas!.length,
+    );
+  }
+
+  /// Catálogo de música: la página n es `paginasCatalogo[n - 1]` (y hay más mientras queden).
+  List<List<ObraMusicalCatalogo>> paginasCatalogo = const [[]];
+
+  /// El total que dice el servidor; si es null, lo que se devuelve.
+  int? totalCatalogo;
+  Object? errorCatalogo;
+
+  /// Si no es null, getWorksCatalog espera a que se complete.
+  Future<void>? puertaCatalogo;
+
+  /// Cada petición del catálogo de música: `search` y `page`.
+  final List<Map<String, Object?>> consultasCatalogo = [];
+
+  @override
+  Future<CatalogoMusicalPage> getWorksCatalog(
+      {String? search, int page = 1}) async {
+    consultasCatalogo.add({'search': search, 'page': page});
+    // Como un servidor: responde con lo que había al recibir la petición, aunque la respuesta tarde
+    final paginas = paginasCatalogo;
+    final error = errorCatalogo;
+    final puerta = puertaCatalogo;
+    if (puerta != null) await puerta;
+    if (error != null) throw error;
+    final lista = paginas[page - 1];
+    return (
+      obras: lista,
+      total: totalCatalogo ?? lista.length,
+      hasMore: page < paginas.length,
     );
   }
 
