@@ -76,15 +76,15 @@ class AuctionSerializer(serializers.ModelSerializer):
         return None
 
     def validate(self, attrs):
-        # En una edición parcial, las fechas que no se envían se toman de la subasta guardada
+        # En una edición parcial, las fechas que no se envían se toman de la subasta guardada; al crear, las dos son
+        # obligatorias, así que siempre hay dos fechas que revisar
         starts_at = attrs.get("starts_at", getattr(self.instance, "starts_at", None))
         ends_at = attrs.get("ends_at", getattr(self.instance, "ends_at", None))
         base_price = attrs.get("base_price")
-        if starts_at and ends_at:
-            try:
-                revisar_duracion(starts_at, ends_at)
-            except ValueError as e:
-                raise serializers.ValidationError(str(e)) from e
+        try:
+            revisar_duracion(starts_at, ends_at)
+        except ValueError as e:
+            raise serializers.ValidationError(str(e)) from e
         if base_price is not None and base_price <= 0:
             raise serializers.ValidationError("El precio base debe ser mayor que 0.")
         return attrs

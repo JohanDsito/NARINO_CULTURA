@@ -186,6 +186,8 @@ class ListaDelRegistroTests(AuditoriaBase):
              "target_type": "cuenta", "target_id": str(self.luis.id), "target_label": self.luis.email,
              "changes": {"role": ["X", None]}, "detail": ""},
         )
+        # En el admin de Django se lee igual: quién, qué y sobre qué
+        self.assertEqual(str(self.segundo), f"{self.admin.email} · Eliminó una cuenta · {self.luis.email}")
 
     def test_filtra_por_accion_por_tipo_y_por_objeto(self):
         def ids(**filtros):
