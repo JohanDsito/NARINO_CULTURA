@@ -26,6 +26,10 @@ class AuctionModel {
   /// Orden de pago del ganador (`payment_order_id`; solo la ve el ganador).
   final String? orderId;
 
+  /// Cuánto debe subir cada puja, en porcentaje del precio actual
+  /// (`min_increment_pct`, HU-27). 0 si el servidor no lo dice.
+  final double incrementoMinimoPct;
+
   const AuctionModel({
     required this.id,
     required this.obraId,
@@ -44,6 +48,7 @@ class AuctionModel {
     this.ganadorId,
     this.pujadorLiderId,
     this.orderId,
+    this.incrementoMinimoPct = 0,
   });
 
   factory AuctionModel.fromJson(Map<String, dynamic> json) {
@@ -158,7 +163,21 @@ class AuctionModel {
           (json['highest_bidder'] ?? json['highest_bidder_id'])?.toString(),
       orderId: (json['payment_order_id'] ?? json['order_id'] ?? json['orderId'])
           ?.toString(),
+      incrementoMinimoPct:
+          double.tryParse(json['min_increment_pct']?.toString() ?? '') ?? 0,
     );
+  }
+
+  /// La puja más baja que se acepta ahora (HU-27), con la regla del backend:
+  /// el precio actual más el incremento, redondeado hacia arriba al peso, y
+  /// siempre al menos un peso más. Se recalcula con cada puja en vivo.
+  double get pujaMinima {
+    final subida = double.parse(
+            (precioActual * (100 + incrementoMinimoPct) / 100)
+                .toStringAsFixed(6))
+        .ceilToDouble();
+    final unPesoMas = precioActual.floorToDouble() + 1;
+    return subida > unPesoMas ? subida : unPesoMas;
   }
 
   AuctionModel copyWith({
@@ -190,6 +209,7 @@ class AuctionModel {
       ganadorId: ganadorId ?? this.ganadorId,
       pujadorLiderId: pujadorLiderId ?? this.pujadorLiderId,
       orderId: orderId ?? this.orderId,
+      incrementoMinimoPct: incrementoMinimoPct,
     );
   }
 }

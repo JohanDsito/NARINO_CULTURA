@@ -7,6 +7,9 @@ export interface Auction {
   seller: string                          // User UUID FK
   base_price: string                      // DecimalField → string
   current_price: string
+  /** La puja más baja que se acepta ahora (HU-27) y el incremento que la calcula, en porcentaje */
+  minimum_bid?: string
+  min_increment_pct?: string
   highest_bidder: string | null           // User UUID FK
   status: AuctionStatus
   starts_at: string

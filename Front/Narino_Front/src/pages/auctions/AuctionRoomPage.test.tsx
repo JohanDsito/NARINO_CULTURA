@@ -83,7 +83,7 @@ describe('AuctionRoomPage', () => {
     expect(screen.getByText(/Precio base:/)).toHaveTextContent('100.000')
     expect(screen.getByText('En curso')).toBeInTheDocument()
     expect(screen.getByText('Tiempo restante')).toBeInTheDocument()
-    expect(screen.getByText('Mínimo: $200.001')).toBeInTheDocument()
+    expect(screen.getByText('Puja mínima: $200.001')).toBeInTheDocument()
     expect(mockedGet).toHaveBeenCalledWith('9')
     expect(mockedSocket).toHaveBeenLastCalledWith('9', expect.any(Function), true)
   })
@@ -178,6 +178,25 @@ describe('AuctionRoomPage', () => {
     // V-0032: el precio de la sala se vuelve a pedir (sin depender del socket) y la lista queda por recargar
     await waitFor(() => expect(mockedGet).toHaveBeenCalledTimes(2))
     expect(queryClient.getQueryState(['auctions', 'ACTIVA'])?.isInvalidated).toBe(true)
+  })
+
+  it('HU-27: con incremento, la puja mínima sube el porcentaje y se recalcula con cada puja en vivo', async () => {
+    mockedGet.mockResolvedValue({ ...makeAuction(), min_increment_pct: '5' })
+    renderRoom()
+    expect(
+      await screen.findByText('Puja mínima: $210.000 (cada puja sube al menos 5 % sobre el precio actual)'),
+    ).toBeInTheDocument()
+    const input = screen.getByRole('spinbutton')
+    expect(input).toHaveAttribute('min', '210000')
+    fireEvent.change(input, { target: { value: '209999' } })
+    expect(getButton(/Pujar/)).toBeDisabled()
+    fireEvent.change(input, { target: { value: '210000' } })
+    expect(getButton(/Pujar/)).toBeEnabled()
+    act(() =>
+      emit({ type: 'bid_placed', current_price: '210000', highest_bidder_id: 'u', amount: '210000', bidder_name: 'Ana' }),
+    )
+    expect(screen.getByText('Puja mínima: $220.500 (cada puja sube al menos 5 % sobre el precio actual)')).toBeInTheDocument()
+    expect(getButton(/Pujar/)).toBeDisabled()
   })
 
   it('MO-EXP-02: una puja de 10.000.000.000 no se envía y avisa con el texto de la app; 9.999.999.999 sí', async () => {
@@ -284,7 +303,7 @@ describe('AuctionRoomPage', () => {
     expect(toast.success).toHaveBeenCalledWith(expect.stringContaining('Nueva puja'))
     // La lista de subastas muestra el precio: queda por recargar (V-0032)
     expect(queryClient.getQueryState(['auctions', 'ACTIVA'])?.isInvalidated).toBe(true)
-    expect(screen.getByText('Mínimo: $241.001')).toBeInTheDocument()
+    expect(screen.getByText('Puja mínima: $241.001')).toBeInTheDocument()
     expect(await screen.findByText('Ana')).toBeInTheDocument()
     expect(mockedBids).toHaveBeenCalledTimes(2)
     expect(screen.getByText('Pujas recientes')).toBeInTheDocument()

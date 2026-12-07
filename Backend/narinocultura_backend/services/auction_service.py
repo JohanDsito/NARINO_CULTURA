@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 from datetime import timedelta
-from decimal import Decimal
+from decimal import ROUND_CEILING, Decimal
 
 from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
@@ -18,6 +18,7 @@ from apps.users.models import UNPAID_AUCTION_WINS_LIMIT, User
 from services import datos_para_vender, pilot_purchase
 from services.notification_service import NotificationService
 from utils.media import public_name
+from utils.money import format_price
 
 logger = logging.getLogger(__name__)
 
@@ -118,6 +119,14 @@ class AuctionService:
         return locked
 
     @staticmethod
+    def minimum_bid(auction: Auction) -> Decimal:
+        """La puja más baja que se acepta ahora (HU-27): el precio actual (el base, si nadie ha pujado) más
+        `AUCTION_MIN_INCREMENT_PCT`, redondeado hacia arriba al peso, y siempre al menos un peso más."""
+        precio = auction.current_price
+        subida = precio * (Decimal(100) + settings.AUCTION_MIN_INCREMENT_PCT) / Decimal(100)
+        return max(subida.quantize(Decimal(1), rounding=ROUND_CEILING), precio.quantize(Decimal(1)) + 1)
+
+    @staticmethod
     def place_bid(*, auction: Auction, bidder, amount: Decimal) -> Bid:
         if not bidder.is_authenticated:
             raise ValueError("Autenticación requerida.")
@@ -140,8 +149,10 @@ class AuctionService:
                 raise ValueError("La subasta aún no ha iniciado.")
             expired = now >= locked.ends_at
             if not expired:
-                if amount <= locked.current_price:
-                    raise ValueError("La puja debe ser mayor al precio actual.")
+                # Quien va ganando puede subir su propia puja (no se avisa a sí mismo); también con el incremento
+                minima = AuctionService.minimum_bid(locked)
+                if amount < minima:
+                    raise ValueError(f"La puja mínima es {format_price(minima)}.")
 
                 previous_bidder_id = locked.highest_bidder_id
                 bid = Bid.objects.create(auction=locked, bidder=bidder, amount=amount)
@@ -157,6 +168,7 @@ class AuctionService:
                         "amount": str(amount),
                         "current_price": str(locked.current_price),
                         "highest_bidder_id": str(bidder.id),
+                        "minimum_bid": str(AuctionService.minimum_bid(locked)),
                         "bidder_id": str(bidder.id),
                         "bidder_name": public_name(bidder),
                         "ends_at": locked.ends_at.isoformat(),

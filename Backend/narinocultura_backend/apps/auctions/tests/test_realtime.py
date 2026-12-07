@@ -53,6 +53,8 @@ class AuctionRealtimeTests(TestCase):
         self.assertEqual(payload["highest_bidder_id"], str(self.bidder.id))
         self.assertEqual(payload["bidder_name"], "Ana P.")
         self.assertIn("ends_at", payload)
+        # La sala muestra la próxima puja mínima sin pedir la subasta otra vez (HU-27)
+        self.assertEqual(payload["minimum_bid"], "126000")
 
     def test_manual_close_emits_auction_closed(self):
         AuctionService.place_bid(auction=self.auction, bidder=self.bidder, amount=Decimal("120000.00"))
@@ -127,7 +129,7 @@ class AuctionRealtimeTests(TestCase):
     def test_price_is_checked_on_the_locked_row(self):
         stale = Auction.objects.get(id=self.auction.id)
         AuctionService.place_bid(auction=self.auction, bidder=UserFactory(), amount=Decimal("150000.00"))
-        with self.assertRaisesMessage(ValueError, "mayor al precio actual"):
+        with self.assertRaisesMessage(ValueError, "La puja mínima es $157.500."):
             AuctionService.place_bid(auction=stale, bidder=self.bidder, amount=Decimal("120000.00"))
 
     def test_bid_api_rejects_seller(self):
@@ -136,3 +138,57 @@ class AuctionRealtimeTests(TestCase):
         r = client.post(f"/api/v1/auctions/{self.auction.id}/bid/", {"amount": "200000.00"}, format="json")
         self.assertEqual(r.status_code, 400)
         self.assertIn("propia subasta", r.data["detail"])
+
+
+class PujaMinimaTests(TestCase):
+    """HU-27: cada puja sube al menos `AUCTION_MIN_INCREMENT_PCT` sobre el precio actual (la primera, sobre el base)."""
+
+    def setUp(self):
+        artist = ArtistUserFactory()
+        artwork = ArtworkFactory(artist=ArtistProfileFactory(user=artist), status=Artwork.Status.EN_SUBASTA)
+        now = timezone.now()
+        self.auction = Auction.objects.create(
+            artwork=artwork, seller=artist, base_price=Decimal("100000.00"), current_price=Decimal("100000.00"),
+            starts_at=now - timedelta(minutes=1), ends_at=now + timedelta(hours=1), status=Auction.Status.ACTIVA,
+        )
+        self.ana, self.luis = UserFactory(), UserFactory()
+
+    def pujar(self, bidder, monto):
+        return AuctionService.place_bid(auction=self.auction, bidder=bidder, amount=Decimal(monto))
+
+    def test_la_primera_puja_sube_5_por_ciento_sobre_el_base(self):
+        with self.assertRaisesMessage(ValueError, "La puja mínima es $105.000."):
+            self.pujar(self.ana, "104999")
+        self.pujar(self.ana, "105000")
+        self.auction.refresh_from_db()
+        self.assertEqual(AuctionService.minimum_bid(self.auction), Decimal("110250"))
+
+    def test_quien_va_ganando_puede_subir_su_puja_con_el_mismo_incremento(self):
+        self.pujar(self.ana, "105000")
+        with self.assertRaisesMessage(ValueError, "La puja mínima es $110.250."):
+            self.pujar(self.ana, "110000")
+        self.pujar(self.ana, "110250")
+
+    def test_se_redondea_hacia_arriba_al_peso(self):
+        self.auction.current_price = Decimal("100001.00")
+        self.assertEqual(AuctionService.minimum_bid(self.auction), Decimal("105002"))
+
+    def test_sin_incremento_basta_con_superar_el_precio_por_un_peso(self):
+        with self.settings(AUCTION_MIN_INCREMENT_PCT=Decimal("0")):
+            self.assertEqual(AuctionService.minimum_bid(self.auction), Decimal("100001"))
+            with self.assertRaisesMessage(ValueError, "La puja mínima es $100.001."):
+                self.pujar(self.luis, "100000")
+            self.pujar(self.luis, "100001")
+
+    def test_la_subasta_dice_su_puja_minima_y_la_regla(self):
+        r = APIClient().get(f"/api/v1/auctions/{self.auction.id}/")
+        self.assertEqual((r.data["minimum_bid"], r.data["min_increment_pct"]), ("105000", "5"))
+        r = APIClient().get("/api/v1/auctions/")
+        self.assertEqual(r.data["results"][0]["minimum_bid"], "105000")
+
+    def test_la_api_rechaza_una_puja_bajo_el_minimo_con_el_monto(self):
+        client = APIClient()
+        client.force_authenticate(self.ana)
+        r = client.post(f"/api/v1/auctions/{self.auction.id}/bid/", {"amount": "104000"}, format="json")
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(r.data["detail"], "La puja mínima es $105.000.")

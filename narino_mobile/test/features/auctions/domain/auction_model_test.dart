@@ -313,4 +313,36 @@ void main() {
       expect(copy.fechaCierre, original.fechaCierre);
     });
   });
+
+  group('AuctionModel.pujaMinima (HU-27)', () {
+    AuctionModel subasta(Object? actual, [Object? pct]) =>
+        AuctionModel.fromJson({
+          'id': 's1',
+          'base_price': '100000',
+          'current_price': actual,
+          if (pct != null) 'min_increment_pct': pct,
+        });
+
+    test('lee el incremento y sube ese porcentaje sobre el precio actual', () {
+      expect(subasta('100000', '5').incrementoMinimoPct, 5);
+      expect(subasta('100000', '5').pujaMinima, 105000);
+      expect(subasta('105000', '5').pujaMinima, 110250);
+    });
+
+    test('redondea hacia arriba al peso sin el ruido de los decimales', () {
+      expect(subasta('100001', '5').pujaMinima, 105002);
+      expect(subasta('110250', '5').pujaMinima, 115763);
+    });
+
+    test('sin incremento (o si no llega) basta con un peso más', () {
+      expect(subasta('200000').pujaMinima, 200001);
+      expect(subasta('200000', 'x').pujaMinima, 200001);
+      expect(subasta(200000.5, 0).pujaMinima, 200001);
+    });
+
+    test('copyWith conserva el incremento con el precio nuevo', () {
+      final s = subasta('100000', '5').copyWith(precioActual: 200000);
+      expect(s.pujaMinima, 210000);
+    });
+  });
 }

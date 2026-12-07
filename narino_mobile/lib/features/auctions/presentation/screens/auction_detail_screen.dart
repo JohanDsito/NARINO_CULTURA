@@ -184,9 +184,9 @@ class _AuctionDetailScreenState extends ConsumerState<AuctionDetailScreen> {
     FocusScope.of(context).unfocus();
     final monto = double.tryParse(
         _bidCtrl.text.trim().replaceAll('.', '').replaceAll(',', '.'));
-    // Regla del backend: la puja debe ser mayor al precio actual.
-    if (monto == null || monto <= a.precioActual) {
-      _snack('Tu puja debe ser mayor a ${formatCOP(a.precioActual)}.');
+    // Regla del backend (HU-27): al menos la puja mínima, con el mismo texto.
+    if (monto == null || monto < a.pujaMinima) {
+      _snack('La puja mínima es ${formatCOP(a.pujaMinima)}.');
       return;
     }
     // Más de 10 dígitos enteros el backend no lo guarda (mismo texto que la web).
@@ -343,6 +343,7 @@ class _AuctionDetailScreenState extends ConsumerState<AuctionDetailScreen> {
           ? BarraPuja(
               controller: _bidCtrl,
               precioActual: a.precioActual,
+              pujaMinima: a.pujaMinima,
               loading: _isBidding,
               bloqueada: _pujasBloqueadas,
               onPujar: _placeBid,
