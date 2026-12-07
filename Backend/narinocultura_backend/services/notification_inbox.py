@@ -339,6 +339,56 @@ def _payment_amount_mismatch(payload):
     ]
 
 
+def _payment_to_refund(payload):
+    """Wompi aprobó un cobro que no paga el pedido (#S1): el pedido ya estaba pagado (cobro repetido) o ya no estaba
+    por pagar. El pedido no cambia; la administración devuelve ese cobro y el comprador sabe qué pasa con su dinero."""
+    from apps.marketplace.models import Order
+
+    order = _get(Order.objects.all(), payload.get("order_id"))
+    if not order:
+        return []
+    referencia = str(order.id)[:8].upper()
+    cobro = format_price(payload.get("amount"))
+    if payload.get("reason") == "REPETIDO":
+        al_comprador = f"Tu pedido {referencia} ya estaba pagado y Wompi te cobró otra vez {cobro}. Te devolvemos ese cobro."
+        motivo = "que ya estaba pagado"
+    else:
+        al_comprador = (
+            f"Tu pago de {cobro} llegó cuando el pedido {referencia} ya no estaba por pagar. Te devolvemos ese cobro."
+        )
+        motivo = "que ya no estaba por pagar"
+    texto_admin = (
+        f"Wompi aprobó {cobro} (transacción {payload.get('wompi_transaction_id') or 'sin id'}) para el pedido "
+        f"{referencia}, {motivo}. Devuelve ese cobro y regístralo en Transacciones."
+    )
+    admins = get_user_model().objects.filter(role="ADMINISTRADOR", is_active=True).values_list("id", flat=True)
+    data_admin = {"order_id": str(order.id), "url": "/admin/transactions"}
+    return [
+        InboxItem(order.buyer_id, "Te devolvemos un cobro", al_comprador, {"order_id": str(order.id), "url": "/orders"}),
+        *(InboxItem(admin_id, "Hay un cobro por devolver", texto_admin, data_admin) for admin_id in admins),
+    ]
+
+
+def _payment_refunded(payload):
+    """La administración (o Wompi) devolvió un cobro que no pagó el pedido: el comprador lo sabe."""
+    from apps.marketplace.models import Order
+
+    order = _get(Order.objects.all(), payload.get("order_id"))
+    if not order:
+        return []
+    referencia = str(order.id)[:8].upper()
+    cobro = format_price(payload.get("amount"))
+    return [
+        InboxItem(
+            order.buyer_id,
+            "Te devolvimos un cobro",
+            f"Devolvimos los {cobro} que Wompi te cobró por el pedido {referencia}. "
+            "Según tu banco, puede tardar unos días en verse.",
+            {"order_id": str(order.id), "url": "/orders"},
+        )
+    ]
+
+
 def _payment_webhook(payload):
     from apps.marketplace.models import Order
 
@@ -459,6 +509,8 @@ BUILDERS = {
     "BIDS_BLOCKED": _bids_blocked,
     "PAYMENT_WEBHOOK": _payment_webhook,
     "PAYMENT_AMOUNT_MISMATCH": _payment_amount_mismatch,
+    "PAYMENT_TO_REFUND": _payment_to_refund,
+    "PAYMENT_REFUNDED": _payment_refunded,
     "EVENT_REGISTRATION": _event_registration,
     "EVENT_REMINDER": _event_reminder,
     "ORDER_RESERVATION_EXPIRED": _order_reservation_expired,

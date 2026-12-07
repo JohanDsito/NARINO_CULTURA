@@ -12,6 +12,7 @@ urlpatterns = [
     path("admin/artworks/<uuid:pk>/moderate/", views.ModerateArtworkAPIView.as_view()),
     path("admin/artworks/<uuid:pk>/pilot-test/", views.PilotTestArtworkAPIView.as_view()),
     path("admin/transactions/", views.AdminTransactionsAPIView.as_view()),
+    path("admin/transactions/<uuid:pk>/refund/", views.AdminTransactionRefundAPIView.as_view()),
     path("admin/notifications/log/", views.AdminNotificationLogAPIView.as_view()),
     path("admin/metrics/", views.AdminMetricsAPIView.as_view()),
     path("admin/pilot/evidence/", views.AdminPilotEvidenceAPIView.as_view()),

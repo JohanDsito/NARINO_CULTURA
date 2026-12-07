@@ -25,6 +25,7 @@ from services import datos_para_vender
 from services.auction_service import AuctionService
 from services.email_service import EmailService
 from services.notification_service import NotificationService
+from services.payment_service import PaymentService
 from services.pilot_service import PilotService
 from utils.pagination import DefaultPagination
 from utils.permissions import IsAdmin
@@ -313,27 +314,64 @@ class ModerateArtworkAPIView(APIView):
 
 
 class AdminTransactionsAPIView(generics.ListAPIView):
+    """Todas las transacciones, la más reciente primero. `?status=` filtra por estado; `?status=POR_DEVOLVER` junta los
+    cobros que hay que devolver al comprador (monto distinto y sin pedido por pagar)."""
+
     serializer_class = None
     permission_classes = [IsAdmin]
+    POR_DEVOLVER = "POR_DEVOLVER"
 
     def list(self, request, *args, **kwargs):
-        qs = Transaction.objects.select_related("order", "order__buyer").order_by("-created_at")
-        data = [
-            {
-                "id": str(t.id),
-                "order_id": str(t.order_id),
-                "buyer_email": t.order.buyer_email,
-                "amount": str(t.amount),
-                "currency": t.currency,
-                "status": t.status,
-                "total_amount": str(t.order.total_amount),
-                "order_type": t.order.order_type,
-                "order_status": t.order.status,
-                "created_at": t.created_at,
-            }
-            for t in qs
-        ]
-        return Response(data)
+        qs = Transaction.objects.select_related("order", "order__buyer", "refunded_by").order_by("-created_at")
+        estado = request.query_params.get("status", "")
+        if estado == self.POR_DEVOLVER:
+            qs = qs.filter(status__in=[Transaction.Status.MONTO_DISTINTO, Transaction.Status.POR_REEMBOLSAR])
+        elif estado:
+            if estado not in Transaction.Status.values:
+                raise ValidationError({"status": "Estado de transacción desconocido."})
+            qs = qs.filter(status=estado)
+        return Response([_transaccion_admin(t) for t in qs])
+
+
+def _transaccion_admin(t):
+    return {
+        "id": str(t.id),
+        "order_id": str(t.order_id),
+        "buyer_email": t.order.buyer_email,
+        "amount": str(t.amount),
+        "currency": t.currency,
+        "status": t.status,
+        "total_amount": str(t.order.total_amount),
+        "order_type": t.order.order_type,
+        "order_status": t.order.status,
+        "wompi_transaction_id": t.wompi_transaction_id,
+        "refund_reason": t.refund_reason,
+        "refund_reference": t.refund_reference,
+        "refunded_at": t.refunded_at,
+        "refunded_by": t.refunded_by.email if t.refunded_by else "",
+        "created_at": t.created_at,
+    }
+
+
+class AdminTransactionRefundAPIView(APIView):
+    """POST: la administración ya devolvió un cobro que no pagó el pedido (monto distinto o sin pedido por pagar) y lo
+    registra con la referencia del reembolso. Solo esos cobros: el reembolso de un pedido pagado lo avisa Wompi."""
+
+    permission_classes = [IsAdmin]
+
+    @transaction.atomic
+    def post(self, request, pk=None):
+        tx = Transaction.objects.select_for_update().select_related("order", "order__buyer", "refunded_by")
+        tx = get_object_or_404(tx, id=pk)
+        reference = str(request.data.get("reference") or "").strip()
+        if not reference:
+            raise ValidationError({"reference": "Escribe la referencia del reembolso."})
+        if len(reference) > 120:
+            raise ValidationError({"reference": "La referencia no puede pasar de 120 caracteres."})
+        if tx.status not in (Transaction.Status.MONTO_DISTINTO, Transaction.Status.POR_REEMBOLSAR):
+            return Response({"detail": "Este cobro no está por devolver."}, status=status.HTTP_409_CONFLICT)
+        PaymentService.mark_refunded(tx=tx, reference=reference, admin=request.user)
+        return Response(_transaccion_admin(tx))
 
 
 class AdminNotificationLogAPIView(generics.ListAPIView):

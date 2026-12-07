@@ -13,6 +13,14 @@ class Transaction(TimeStampedUUIDModel):
         REEMBOLSADO = "REEMBOLSADO", "Reembolsado"
         # Wompi aprobó un monto que no es el total de la orden: la orden no se paga y el cobro se reembolsa (V-0037)
         MONTO_DISTINTO = "MONTO_DISTINTO", "Monto distinto: por reembolsar"
+        # Wompi aprobó un cobro que no paga la orden: llegó cuando la orden ya no estaba por pagar (venció, se
+        # canceló) o la orden ya estaba pagada con otro cobro. La orden no cambia y el cobro se devuelve
+        POR_REEMBOLSAR = "POR_REEMBOLSAR", "Cobro sin pedido por pagar: por reembolsar"
+
+    class RefundReason(models.TextChoices):
+        MONTO_DISTINTO = "MONTO_DISTINTO", "El monto no es el total del pedido"
+        FUERA_DE_PLAZO = "FUERA_DE_PLAZO", "El pedido ya no estaba por pagar"
+        REPETIDO = "REPETIDO", "El pedido ya estaba pagado"
 
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="transactions")
     wompi_transaction_id = models.CharField(max_length=120, blank=True, db_index=True)
@@ -22,6 +30,16 @@ class Transaction(TimeStampedUUIDModel):
     payment_method = models.CharField(max_length=120, blank=True)
     wompi_response = models.JSONField(default=dict, blank=True)
     receipt_url = models.URLField(blank=True)
+    # Un cobro que no pagó la orden: por qué se devuelve y, una vez devuelto, cómo y quién lo registró. db_default: el
+    # contenedor anterior sigue insertando transacciones mientras Railway cambia de versión
+    refund_reason = models.CharField(
+        max_length=20, choices=RefundReason.choices, blank=True, default="", db_default=""
+    )
+    refund_reference = models.CharField(max_length=120, blank=True, default="", db_default="")
+    refunded_at = models.DateTimeField(null=True, blank=True)
+    refunded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
 
     class Meta:
         ordering = ["-created_at"]

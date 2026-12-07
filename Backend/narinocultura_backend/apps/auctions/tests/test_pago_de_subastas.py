@@ -62,12 +62,18 @@ class PagoDeSubastaBase(APITestCase):
         self._pujar(self.winner, "200000")
         return self._cerrar()
 
+    AVISO_GANADOR_NO_PAGO = "Quien ganó «Volcán Galeras» no pagó a tiempo. Se la ofrecimos al segundo mejor postor."
+
     def _vencer(self, order):
         Order.objects.filter(id=order.id).update(payment_due_at=timezone.now() - timedelta(minutes=1))
         return AuctionService.expire_unpaid_orders()
 
     def _logs(self, tipo):
         return list(NotificationLog.objects.filter(notification_type=tipo).order_by("created_at"))
+
+    def _por_quien(self, tipo):
+        """Quién no pagó en cada aviso, sin depender del orden: dos avisos del mismo instante empatan en la hora."""
+        return sorted(log.payload.get("by", "GANADOR") for log in self._logs(tipo))
 
     def _webhook(self, order, status="APPROVED"):
         tx = {
@@ -246,11 +252,16 @@ class SegundoPostorTests(PagoDeSubastaBase):
         self.assertEqual(self.artwork.status, Artwork.Status.DISPONIBLE)
         self.second.refresh_from_db()
         self.assertEqual(self.second.unpaid_auction_wins, 0)
-        artista = self._logs("AUCTION_NOT_PAID")[-1]
-        self.assertEqual(artista.payload["by"], "SEGUNDO_POSTOR")
+        # Ganador y segundo postor: dos avisos al artista, el segundo es el del segundo postor
+        self.assertEqual(self._por_quien("AUCTION_NOT_PAID"), ["GANADOR", "SEGUNDO_POSTOR"])
+        # Los dos avisos al artista (el ganador no pagó; luego el segundo postor) pueden quedar con la misma hora:
+        # se comparan los dos, no «el último»
         self.assertEqual(
-            Notification.objects.filter(notification_type="AUCTION_NOT_PAID").latest("created_at").body,
-            "El segundo mejor postor no quiso «Volcán Galeras». La obra volvió al catálogo.",
+            sorted(Notification.objects.filter(notification_type="AUCTION_NOT_PAID").values_list("body", flat=True)),
+            sorted([
+                "El segundo mejor postor no quiso «Volcán Galeras». La obra volvió al catálogo.",
+                self.AVISO_GANADOR_NO_PAGO,
+            ]),
         )
         # Solo se ofrece una vez: ni el tercero recibe la obra, ni se puede rechazar dos veces
         self.assertEqual(len(self._logs("AUCTION_SECOND_OFFER")), 1)
@@ -272,9 +283,14 @@ class SegundoPostorTests(PagoDeSubastaBase):
         self.assertEqual(self.artwork.status, Artwork.Status.DISPONIBLE)
         self.assertEqual(self.second.unpaid_auction_wins, 0)
         self.assertEqual(len(self._logs("AUCTION_SECOND_OFFER")), 1)
+        # Los dos avisos al artista (el ganador no pagó; luego el segundo postor) pueden quedar con la misma hora:
+        # se comparan los dos, no «el último»
         self.assertEqual(
-            Notification.objects.filter(notification_type="AUCTION_NOT_PAID").latest("created_at").body,
-            "El segundo mejor postor no pagó «Volcán Galeras» a tiempo. La obra volvió al catálogo.",
+            sorted(Notification.objects.filter(notification_type="AUCTION_NOT_PAID").values_list("body", flat=True)),
+            sorted([
+                "El segundo mejor postor no pagó «Volcán Galeras» a tiempo. La obra volvió al catálogo.",
+                self.AVISO_GANADOR_NO_PAGO,
+            ]),
         )
         # El segundo postor no recibe el aviso de plazo vencido del ganador
         self.assertEqual([log.user for log in self._logs("AUCTION_PAYMENT_EXPIRED")], [self.winner])
@@ -291,7 +307,7 @@ class SegundoPostorTests(PagoDeSubastaBase):
         self.assertEqual(self.auction.second_offer_status, Auction.SecondOfferStatus.VENCIDA)
         self.assertEqual(self.auction.second_offer_order, offer)
         self.assertEqual(self.artwork.status, Artwork.Status.DISPONIBLE)
-        self.assertEqual(self._logs("AUCTION_NOT_PAID")[-1].payload["by"], "SEGUNDO_POSTOR")
+        self.assertEqual(self._por_quien("AUCTION_NOT_PAID"), ["GANADOR", "SEGUNDO_POSTOR"])
         self.assertEqual(self._logs("AUCTION_PAYMENT_DECLINED"), [])
 
     def test_sin_segundo_postor_la_obra_vuelve_al_catalogo_y_se_avisa_al_artista(self):
