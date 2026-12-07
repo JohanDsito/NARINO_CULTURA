@@ -5,6 +5,31 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+## [1.17.1] — 2026-12-07
+
+Corrección del backend, la web y la app. Sin migraciones.
+
+### Correcciones
+
+- **«Ver público» del músico abre su perfil musical (app).** En Mi perfil, quien hace música y tiene perfil musical
+  veía su perfil de artista, solo con obras de arte; ahora ve su perfil de músico.
+
+- **Las fotos de las tarjetas se ven completas (web y app).** Las obras del catálogo, la tienda, las subastas, los
+  perfiles y favoritos, los afiches del calendario de eventos y las fotos del portafolio ya no se recortan: la foto
+  va entera sobre una copia suya difuminada que llena el recuadro. En la app, igual en la galería del detalle de la
+  obra y en las tarjetas de las subastas.
+
+### Novedades
+
+- **Perfil híbrido (backend, web y app).** Cuando la misma persona tiene perfil de artista y de músico, su perfil de
+  artista muestra debajo sus obras musicales y el de músico sus obras de arte; si no tiene obras de un tipo, esa
+  sección no aparece. El API trae `musician_slug` en los artistas y `artist_profile_id` y `artist_profile_slug` en los
+  músicos. En la web, los paneles de artista y de músico enlazan a «Ver mi perfil público».
+- **Carrusel de afiches en el inicio (web y app).** Los afiches de los eventos que no han terminado pasan solos cada
+  6 s y cada uno lleva a su evento; se detienen con el puntero o el foco y no se mueven solos si se pidió menos
+  movimiento. En la web reemplaza la imagen fija del Carnaval, que queda mientras cargan o si no hay afiches; en la app,
+  sin afiches queda la obra destacada.
+
 ## [1.17.0] — 2026-12-07
 
 Versión menor de la web, la app y el backend, con el pulido para la entrega. **Dos migraciones**:
