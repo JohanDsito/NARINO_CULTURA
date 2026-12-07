@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Palette } from 'lucide-react'
 
 import type { SectionAccent } from '@/components/layout/page-shell'
+import { FotoCompleta } from '@/components/ui/foto-completa'
 import { cn } from '@/utils'
 import { optimizeImage, optimizedSrcSet } from '@/utils/cloudinary'
 
@@ -30,7 +31,7 @@ interface ArtworkImageProps {
 }
 
 /**
- * Imagen de una obra. Sin foto (o si no carga) muestra un recuadro con el tinte de la sección y una paleta,
+ * Imagen de una obra, completa (sin recortar) sobre su propio fondo difuminado. Sin foto (o si no carga) muestra un recuadro con el tinte de la sección y una paleta,
  * como la app. Reemplaza las imágenes de relleno de placehold.co (marrones y externas).
  */
 export function ArtworkImage({
@@ -47,15 +48,17 @@ export function ArtworkImage({
 
   if (src && !failed) {
     return (
-      <img
+      <FotoCompleta
         src={optimizeImage(src, width)}
+        // El fondo va difuminado: basta una copia chica
+        fondoSrc={optimizeImage(src, 64)}
         srcSet={sizes ? optimizedSrcSet(src, [400, 800, 1200]) : undefined}
         sizes={sizes}
         alt={alt}
         loading={priority ? 'eager' : 'lazy'}
         fetchPriority={priority ? 'high' : 'auto'}
         onError={() => setFailed(true)}
-        className={cn('h-full w-full object-cover', className)}
+        className={className}
       />
     )
   }

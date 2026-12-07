@@ -6,20 +6,20 @@ import { getArtistBySlug, followArtist } from '@/api/artists.api'
 import { getArtworks } from '@/api/artworks.api'
 import { getArtistPortfolio } from '@/api/portfolio.api'
 import { PortfolioGallery } from '@/components/portfolio/portfolio-gallery'
+import { ObraDeArteCard } from '@/components/artist/obra-de-arte-card'
+import { ObrasMusicalesDelArtista } from '@/components/musician/obras-musicales-del-artista'
+import { SeccionTitulo } from '@/components/profile/seccion-titulo'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { Card } from '@/components/ui/card'
-import { ArtworkImage } from '@/components/artworks/artwork-image'
 import { ProfileSkeleton } from '@/components/layout/skeletons/profile-skeleton'
 import { useAuthStore } from '@/store/authStore'
-import { ENDORSEMENT_LABEL, artworkStatus, profileType } from '@/constants/labels'
+import { ENDORSEMENT_LABEL, profileType } from '@/constants/labels'
 import { ROLE } from '@/constants/roles'
 import { ArtistServices, WorkshopMembersList } from '@/components/artist/artist-public-details'
 import { enlacesDeContacto } from '@/components/profile/enlaces-de-contacto'
 import { TelefonoPublico } from '@/components/profile/telefono-publico'
 import { EndorsementToggle } from '@/components/artist/endorsement-toggle'
 import { ROUTES } from '@/constants/routes'
-import { formatCurrency } from '@/utils'
 import { ProfileStat, SocialLinks } from '@/components/profile/public-profile'
 import { conSeguimiento, refrescarSeguimientos } from '@/utils/seguimientos'
 import type { ArtistProfile } from '@/types/artist'
@@ -215,92 +215,43 @@ export default function ArtistProfilePage() {
       <div className="max-w-5xl mx-auto px-6 md:px-16 py-12">
         <WorkshopMembersList members={artist.members ?? []} />
         {artworks.length === 0 ? (
-          /* Empty state */
-          <div className="flex flex-col items-center gap-5 py-16 text-center">
-            <div
-              className="w-20 h-20 rounded-full flex items-center justify-center"
-              style={{ background: 'rgba(201,146,26,0.08)' }}
-            >
-              <Palette size={32} style={{ color: 'rgba(201,146,26,0.4)' }} />
+          /* Quien también hace música no ve este aviso: sus obras musicales van debajo */
+          !artist.musician_slug && (
+            <div className="flex flex-col items-center gap-5 py-16 text-center">
+              <div
+                className="w-20 h-20 rounded-full flex items-center justify-center"
+                style={{ background: 'rgba(201,146,26,0.08)' }}
+              >
+                <Palette size={32} style={{ color: 'rgba(201,146,26,0.4)' }} />
+              </div>
+              <div className="space-y-1.5">
+                <p className="font-display font-semibold text-text-primary text-lg">
+                  Aún no hay obras publicadas
+                </p>
+                <p className="font-body text-text-muted text-sm max-w-sm">
+                  Cuando este artista suba su portafolio, las obras aparecerán aquí.
+                </p>
+              </div>
+              <Link
+                to={ROUTES.ARTISTS}
+                className="font-body text-sm text-magenta hover:underline no-underline"
+              >
+                ← Explorar más artistas
+              </Link>
             </div>
-            <div className="space-y-1.5">
-              <p className="font-display font-semibold text-text-primary text-lg">
-                Aún no hay obras publicadas
-              </p>
-              <p className="font-body text-text-muted text-sm max-w-sm">
-                Cuando este artista suba su portafolio, las obras aparecerán aquí.
-              </p>
-            </div>
-            <Link
-              to={ROUTES.ARTISTS}
-              className="font-body text-sm text-magenta hover:underline no-underline"
-            >
-              ← Explorar más artistas
-            </Link>
-          </div>
+          )
         ) : (
           <>
-            <div className="flex items-center gap-4 mb-8">
-              <h2
-                className="font-display font-bold text-text-primary whitespace-nowrap"
-                style={{ fontSize: '22px' }}
-              >
-                Portafolio
-              </h2>
-              <div className="flex-1 h-[2px]" style={{ background: 'var(--magenta)' }} />
-            </div>
-
+            <SeccionTitulo color="var(--magenta)">{artist.musician_slug ? 'Obras de arte' : 'Portafolio'}</SeccionTitulo>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {artworks.map((artwork) => {
-                const mainImage =
-                  artwork.main_image_url ||
-                  artwork.images.find((img) => img.order === 0)?.image_url ||
-                  artwork.images[0]?.image_url ||
-                  ''
-
-                return (
-                  <Link
-                    key={artwork.id}
-                    to={ROUTES.ARTWORK_DETAIL(artwork.id)}
-                    className="no-underline"
-                  >
-                    <Card className="p-0 overflow-hidden group cursor-pointer hover:shadow-card transition-shadow">
-                      <div className="relative aspect-[4/3] overflow-hidden rounded-t-card">
-                        <ArtworkImage
-                          src={mainImage}
-                          alt={artwork.title}
-                          accent="magenta"
-                          className="object-contain bg-bg-subtle transition-transform duration-[350ms] ease-smooth group-hover:scale-105"
-                        />
-                        <div className="absolute inset-0 bg-volcan/80 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                          <Button variant="gold" className="text-xs">Ver obra</Button>
-                        </div>
-                      </div>
-                      <div className="p-4">
-                        <h3 className="font-display font-bold text-text-primary text-[15px] mb-1 line-clamp-1">
-                          {artwork.title}
-                        </h3>
-                        <p className="font-body text-text-muted text-[12px] mb-2">
-                          {artist.artistic_name}
-                        </p>
-                        <div className="flex items-center justify-between">
-                          <p className="font-body font-bold text-naranja text-[15px]">
-                            {formatCurrency(parseFloat(artwork.price))}
-                          </p>
-                          <Badge
-                            variant={artworkStatus(artwork.status).variant}
-                          >
-                            {artworkStatus(artwork.status).label}
-                          </Badge>
-                        </div>
-                      </div>
-                    </Card>
-                  </Link>
-                )
-              })}
+              {artworks.map((artwork) => (
+                <ObraDeArteCard key={artwork.id} artwork={artwork} autor={artist.artistic_name} />
+              ))}
             </div>
           </>
         )}
+
+        {artist.musician_slug && <ObrasMusicalesDelArtista artist={artist} slug={artist.musician_slug} />}
 
         {portfolio.length > 0 && <PortfolioGallery items={portfolio} />}
       </div>

@@ -1,5 +1,5 @@
 from django.db import transaction
-from django.db.models import Count, Exists, Max, OuterRef, Prefetch, Q
+from django.db.models import Count, Exists, Max, OuterRef, Prefetch, Q, Subquery
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import NotFound, ValidationError
@@ -18,6 +18,7 @@ from apps.artists.serializers import (
     PortfolioItemSerializer,
 )
 from apps.artworks.models import PUBLIC_ARTWORK_STATUSES
+from apps.musicians.models import MusicianProfile
 from apps.users.serializers import PublicUserSummarySerializer
 from services import follow_service
 from utils.list_cache import PublicListCacheMixin
@@ -63,6 +64,10 @@ class ArtistProfileViewSet(PublicListCacheMixin, viewsets.ModelViewSet):
                 distinct=True,
             ),
             following_total=Count("user__following", distinct=True),
+            # Su perfil de músico activo, si lo tiene: el perfil público muestra también sus obras musicales
+            musician_slug_ann=Subquery(
+                MusicianProfile.objects.filter(user=OuterRef("user"), is_active=True).values("slug")[:1]
+            ),
         )
         user = self.request.user
         if user.is_authenticated:

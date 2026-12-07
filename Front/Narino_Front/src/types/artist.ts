@@ -32,4 +32,6 @@ export interface ArtistProfile {
   created_at: string
   updated_at: string
   is_following?: boolean // annotated by backend or derived from follow endpoint
+  /** Slug de su perfil de músico, si también hace música; vacío si no. */
+  musician_slug?: string
 }

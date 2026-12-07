@@ -8,15 +8,19 @@ import '../../providers/musician_provider.dart';
 import '../../providers/vistas_obra_provider.dart';
 import '../../../../../shared/widgets/menu_editar_borrar.dart';
 import 'musical_work_card.dart';
+import 'musician_artworks_section.dart';
 
 // ─── Obras ──────────────────────────────────────────────────────────────────
 
-/// Obras del músico. [esMio]: el dueño puede editar y borrar cada obra.
+/// Obras del músico. [esMio]: el dueño puede editar y borrar cada obra. Si también publica arte ([artistSlug]), sus
+/// obras de arte van debajo.
 class MusicianWorksTab extends ConsumerWidget {
-  const MusicianWorksTab({super.key, required this.slug, this.esMio = false});
+  const MusicianWorksTab(
+      {super.key, required this.slug, this.esMio = false, this.artistSlug});
 
   final String slug;
   final bool esMio;
+  final String? artistSlug;
 
   Future<void> _borrar(
       BuildContext context, WidgetRef ref, MusicalWorkModel obra) async {
@@ -71,26 +75,35 @@ class MusicianWorksTab extends ConsumerWidget {
                     message: 'Cuando publique canciones o videos, aparecerán '
                         'aquí.',
                   ),
+                  if (artistSlug != null)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                      child: MusicianArtworksSection(slug: artistSlug!),
+                    ),
                 ])
-              : ListView.separated(
+              : ListView(
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                  itemCount: obras.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 12),
-                  itemBuilder: (_, i) => MusicalWorkCard(
-                    obra: obras[i],
-                    onAbrir: () => ref
-                        .read(contadorVistasObraProvider)
-                        .contar(obras[i].id),
-                    acciones: esMio
-                        ? MenuEditarBorrar(
-                            tooltip: 'Opciones de la obra',
-                            onEditar: () => context.push(
-                                '/musicians/works/${obras[i].id}/edit',
-                                extra: obras[i]),
-                            onBorrar: () => _borrar(context, ref, obras[i]),
-                          )
-                        : null,
-                  ),
+                  children: [
+                    for (final (i, obra) in obras.indexed) ...[
+                      if (i > 0) const SizedBox(height: 12),
+                      MusicalWorkCard(
+                        obra: obra,
+                        onAbrir: () =>
+                            ref.read(contadorVistasObraProvider).contar(obra.id),
+                        acciones: esMio
+                            ? MenuEditarBorrar(
+                                tooltip: 'Opciones de la obra',
+                                onEditar: () => context.push(
+                                    '/musicians/works/${obra.id}/edit',
+                                    extra: obra),
+                                onBorrar: () => _borrar(context, ref, obra),
+                              )
+                            : null,
+                      ),
+                    ],
+                    if (artistSlug != null)
+                      MusicianArtworksSection(slug: artistSlug!),
+                  ],
                 ),
         );
   }

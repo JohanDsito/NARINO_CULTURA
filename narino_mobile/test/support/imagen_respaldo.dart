@@ -43,4 +43,15 @@ class RespaldosDeImagen {
     expect(deco.image!.fit, BoxFit.contain);
     expect(deco.color, isNotNull);
   }
+
+  /// La foto entera ([BoxFit.contain]) sobre la misma foto ampliada y desenfocada ([NcFotoCompleta], 7-dic).
+  static void esperarFotoCompletaDesenfocada(WidgetTester tester) {
+    final fits = tester
+        .widgetList<DecoratedBox>(find.byWidgetPredicate(
+            (w) => w is DecoratedBox && w.decoration is BoxDecoration && (w.decoration as BoxDecoration).image != null))
+        .map((c) => (c.decoration as BoxDecoration).image!.fit)
+        .toList();
+    expect(fits, [BoxFit.cover, BoxFit.contain]);
+    expect(find.byType(ImageFiltered), findsOneWidget);
+  }
 }

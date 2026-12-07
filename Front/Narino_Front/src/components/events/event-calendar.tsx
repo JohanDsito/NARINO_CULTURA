@@ -7,6 +7,8 @@ import { PageLoader } from '@/components/layout/page-loader'
 import { eventsApi, normalizeEventsResponse } from '@/api/events.api'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { FotoCompleta } from '@/components/ui/foto-completa'
+import { optimizeImage } from '@/utils/cloudinary'
 import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/store/authStore'
 import { eventType } from '@/constants/labels'
@@ -167,11 +169,13 @@ export function EventCalendar({ showCreateButton = false, conEncabezado = true }
                       className="overflow-hidden transition-shadow hover:shadow-md"
                     >
                       {event.image_url && (
-                        <div className="aspect-[16/9] w-full overflow-hidden">
-                          <img
-                            src={event.image_url}
+                        // El afiche completo: los verticales no pierden la parte de arriba ni la de abajo
+                        <div className="aspect-[4/3] w-full overflow-hidden">
+                          <FotoCompleta
+                            src={optimizeImage(event.image_url, 900)}
+                            fondoSrc={optimizeImage(event.image_url, 64)}
                             alt={event.title}
-                            className="h-full w-full object-cover"
+                            loading="lazy"
                           />
                         </div>
                       )}

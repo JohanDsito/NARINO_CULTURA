@@ -55,6 +55,7 @@ describe('MusicianDashboardPage', () => {
     renderWithProviders(<MusicianDashboardPage />)
     expect(await screen.findByText('formulario:duo')).toBeInTheDocument()
     expect(getLink('← Cambiar disciplina')).toHaveAttribute('href', '/dashboard')
+    expect(getLink('Ver mi perfil público')).toHaveAttribute('href', '/musicians/duo')
     expect(getLink('Ver mis obras')).toHaveAttribute('href', '/dashboard/musician/works')
     expect(getLink('Crear evento')).toHaveAttribute('href', '/dashboard/events/new')
     expect(getLink('Añadir obra')).toHaveAttribute('href', '/dashboard/musician/works/new')
@@ -68,6 +69,7 @@ describe('MusicianDashboardPage', () => {
     expect(container.querySelector('.animate-pulse, [class*="skeleton"], [class*="h-[560px]"]')).not.toBeNull()
     expect(await screen.findByText('formulario:nuevo')).toBeInTheDocument()
     expect(getButton('foto:Ana:undefined')).toBeDisabled()
+    expect(screen.queryByRole('link', { name: 'Ver mi perfil público' })).not.toBeInTheDocument()
     expect(getButton('seguidores:0:false')).toBeInTheDocument()
   })
 

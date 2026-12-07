@@ -205,6 +205,27 @@ void main() {
       expect(find.text('RUTA /artistas/ana'), findsOneWidget);
     });
 
+    testWidgets('"Ver público" del músico abre su perfil musical',
+        (tester) async {
+      await abrir(tester,
+          perfil: _perfil(disciplina: 'Música'),
+          slugMusico: const AsyncValue.data('ana-musica'));
+
+      await irA(tester, 'Ver público');
+
+      expect(find.text('RUTA /musicians/ana-musica'), findsOneWidget);
+    });
+
+    testWidgets(
+        '"Ver público" del músico sin perfil musical abre el de artista',
+        (tester) async {
+      await abrir(tester, perfil: _perfil(disciplina: 'Música'));
+
+      await irA(tester, 'Ver público');
+
+      expect(find.text('RUTA /artistas/ana'), findsOneWidget);
+    });
+
     testWidgets('quien no es artista no ve "Ver público"', (tester) async {
       await abrir(tester, perfil: _perfil(), rol: 'comprador');
 

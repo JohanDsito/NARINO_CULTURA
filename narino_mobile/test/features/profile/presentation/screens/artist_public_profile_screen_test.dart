@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narino_cultura/features/musicians/presentation/providers/musician_provider.dart';
+import 'package:narino_cultura/features/musicians/presentation/providers/vistas_obra_provider.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:narino_cultura/core/providers/user_role_provider.dart';
 import 'package:narino_cultura/features/artworks/domain/artwork_model.dart';
@@ -19,6 +20,15 @@ import '../../../../support/profile_mock_repository.dart';
 import '../../../../support/profile_pump.dart';
 import '../../../../support/test_helpers.dart';
 import '../../../../support/cobd_musicos.dart';
+
+class _Contador extends ContadorVistasObra {
+  _Contador(super.ref);
+
+  final abiertas = <String>[];
+
+  @override
+  Future<void> contar(String obraId) async => abiertas.add(obraId);
+}
 
 ProfileModel _perfil({
   String slug = 'ana',
@@ -36,6 +46,7 @@ ProfileModel _perfil({
   String telefono = '',
   List<String> servicios = const [],
   List<ColaboradorTaller> colaboradores = const [],
+  String musicianSlug = '',
 }) =>
     ProfileModel(
       id: slug,
@@ -56,6 +67,7 @@ ProfileModel _perfil({
       telefonoContacto: telefono,
       servicios: servicios,
       colaboradores: colaboradores,
+      musicianSlug: musicianSlug,
     );
 
 void main() {
@@ -229,6 +241,65 @@ void main() {
     expect(find.text('4'), findsOneWidget);
     espera.complete([]);
     await tester.pumpAndSettle();
+  });
+
+  group('quien también hace música', () {
+    testWidgets('muestra sus obras de arte y debajo las musicales', (tester) async {
+      await abrir(
+        tester,
+        perfil: _perfil(musicianSlug: 'ana-musica'),
+        obras: [testArtwork(id: 'a1', titulo: 'Luna')],
+        masOverrides: [
+          musicianWorksProvider.overrideWith((ref, slug) async =>
+              slug == 'ana-musica' ? [cobdObra(title: 'Canción del Galeras')] : []),
+        ],
+      );
+
+      expect(find.text('Obras de arte'), findsOneWidget);
+      expect(find.text('Luna'), findsOneWidget);
+      expect(find.text('Obras musicales'), findsOneWidget);
+      expect(find.text('Canción del Galeras'), findsOneWidget);
+    });
+
+    testWidgets('abrir el enlace de una obra musical cuenta la vista', (tester) async {
+      late _Contador contador;
+      await abrir(
+        tester,
+        perfil: _perfil(musicianSlug: 'ana-musica'),
+        masOverrides: [
+          musicianWorksProvider.overrideWith(
+              (ref, slug) async => [cobdObra(id: 'w9', youtube: 'https://youtu.be/x')]),
+          contadorVistasObraProvider.overrideWith((ref) => contador = _Contador(ref)),
+        ],
+      );
+
+      await tester.ensureVisible(find.text('YouTube'));
+      await tester.tap(find.text('YouTube'));
+      await tester.pumpAndSettle();
+
+      expect(contador.abiertas, ['w9']);
+      expect(lanzados, isNotEmpty);
+    });
+
+    testWidgets('sin obras musicales no aparece esa sección', (tester) async {
+      await abrir(
+        tester,
+        perfil: _perfil(musicianSlug: 'ana-musica'),
+        masOverrides: [
+          musicianWorksProvider.overrideWith((ref, slug) async => []),
+        ],
+      );
+
+      expect(find.text('Obras de arte'), findsOneWidget);
+      expect(find.text('Obras musicales'), findsNothing);
+    });
+
+    testWidgets('quien no hace música ve solo «Obras»', (tester) async {
+      await abrir(tester);
+
+      expect(find.text('Obras'), findsOneWidget);
+      expect(find.text('Obras musicales'), findsNothing);
+    });
   });
 
   testWidgets('si fallan las obras muestra un aviso', (tester) async {

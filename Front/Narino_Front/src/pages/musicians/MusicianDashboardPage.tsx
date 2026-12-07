@@ -48,6 +48,11 @@ export default function MusicianDashboardPage() {
             <Button asChild variant="outline">
               <Link to={ROUTES.DASHBOARD.SELECT}>← Cambiar disciplina</Link>
             </Button>
+            {profile?.slug && (
+              <Button asChild variant="outline">
+                <Link to={ROUTES.MUSICIAN_DETAIL(profile.slug)}>Ver mi perfil público</Link>
+              </Button>
+            )}
             <Button asChild>
               <Link to={ROUTES.DASHBOARD.MUSICIAN.WORKS_NEW} className="gap-2">
                 <Music size={16} />

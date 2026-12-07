@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, CalendarDays, Gavel, Palette, ShoppingBag, type LucideIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { CarruselAfiches } from '@/components/home/carrusel-afiches'
 import { PageShell } from '@/components/layout/page-shell'
 import { RenderWhenVisible } from '@/components/layout/render-when-visible'
 import { useAuthStore } from '@/store/authStore'
@@ -125,17 +126,8 @@ export default function HomePage() {
             </div>
           </div>
           <div className="nc-card relative overflow-hidden rounded-card border border-border bg-bg-card shadow-card">
-            <img
-              src="/carnaval-hero.webp"
-              alt="Carnaval de Negros y Blancos: máscara y colores tradicionales"
-              width={431}
-              height={575}
-              // Es la imagen principal de la portada: se pide de inmediato y con prioridad (LCP)
-              loading="eager"
-              fetchPriority="high"
-              decoding="async"
-              className="h-[320px] w-full object-cover sm:h-[360px]"
-            />
+            {/* Los afiches de los eventos vigentes; mientras llegan (o si no hay), la portada del Carnaval */}
+            <CarruselAfiches />
           </div>
         </section>
 

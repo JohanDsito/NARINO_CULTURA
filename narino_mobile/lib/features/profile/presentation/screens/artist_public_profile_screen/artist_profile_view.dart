@@ -17,6 +17,7 @@ import 'artist_contacto.dart';
 import 'artist_oficios.dart';
 import 'artist_avatar.dart';
 import 'artist_links_wrap.dart';
+import 'artist_musical_works.dart';
 import 'artist_profile_app_bar.dart';
 import 'artist_stat.dart';
 import 'follow_artist_button.dart';
@@ -205,10 +206,13 @@ class _ArtistProfileViewState extends ConsumerState<ArtistProfileView> {
                 ArtistLinksWrap(links: links),
               ],
               const SizedBox(height: 26),
-              Text('Obras',
+              // Si también hace música, sus obras de arte y las musicales van juntas
+              Text(p.musicianSlug.isEmpty ? 'Obras' : 'Obras de arte',
                   style: AppTypography.displayBold(color: nc.textPrimary)),
               const SizedBox(height: 12),
               ArtistArtworksGrid(obras: obras),
+              if (p.musicianSlug.isNotEmpty)
+                ArtistMusicalWorks(slug: p.musicianSlug),
               PortafolioSeccion(slug: p.id),
             ]),
           ),

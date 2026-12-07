@@ -17,12 +17,17 @@ import '../../../support/cobd_musicos.dart';
 import 'package:narino_cultura/core/constants/limites.dart';
 import 'package:narino_cultura/shared/widgets/design/design.dart';
 import '../../../support/largo_campo.dart';
+import '../../../support/test_helpers.dart';
+import 'package:narino_cultura/features/artworks/domain/artwork_model.dart';
+import 'package:narino_cultura/features/artworks/presentation/providers/artwork_provider.dart';
 
 void main() {
   late CobdRepoMusicos repo;
 
   Future<void> abrir(WidgetTester tester,
-      {String? rol = 'comprador', Widget? home}) async {
+      {String? rol = 'comprador',
+      Widget? home,
+      List<ArtworkModel> arte = const []}) async {
     cobdPantalla(tester, alto: 1800);
     CobdCanales(tester).instalar();
     await tester.pumpWidget(const SizedBox());
@@ -32,6 +37,8 @@ void main() {
       overrides: [
         musicianRepositoryProvider.overrideWithValue(repo),
         currentUserRoleProvider.overrideWith((ref) async => rol),
+        artistArtworksProvider.overrideWith(
+            (ref, slug) async => slug == 'ana' ? arte : const []),
       ],
     ));
     await tester.pumpAndSettle();
@@ -250,6 +257,37 @@ void main() {
       ];
       await abrir(tester);
       expect(find.text('SoundCloud'), findsOneWidget);
+    });
+
+    testWidgets('si también publica arte, sus obras de arte van debajo',
+        (tester) async {
+      repo.detalle = MusicianModel.fromJson(
+          {'slug': 'los-andinos', 'name': 'Los Andinos', 'artist_profile_slug': 'ana'});
+      await abrir(tester, arte: [testArtwork(id: 'a1', titulo: 'Luna')]);
+
+      expect(find.text('Canción 1'), findsOneWidget);
+      expect(find.text('Obras de arte'), findsOneWidget);
+      expect(find.text('Luna'), findsOneWidget);
+    });
+
+    testWidgets('sin obras musicales igual muestra su arte', (tester) async {
+      repo
+        ..obras = []
+        ..detalle = MusicianModel.fromJson(
+            {'slug': 'los-andinos', 'name': 'Los Andinos', 'artist_profile_slug': 'ana'});
+      await abrir(tester, arte: [testArtwork(id: 'a1', titulo: 'Luna')]);
+
+      expect(find.text('Aún no hay obras'), findsOneWidget);
+      expect(find.text('Luna'), findsOneWidget);
+    });
+
+    testWidgets('con perfil de artista sin obras no aparece la sección de arte',
+        (tester) async {
+      repo.detalle = MusicianModel.fromJson(
+          {'slug': 'los-andinos', 'name': 'Los Andinos', 'artist_profile_slug': 'ana'});
+      await abrir(tester);
+
+      expect(find.text('Obras de arte'), findsNothing);
     });
 
     testWidgets('sin obras lo explica', (tester) async {

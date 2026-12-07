@@ -44,6 +44,10 @@ class ProfileModel {
   /// Teléfono, apellido, enlaces e interruptor de la cuenta (#512), aparte de los del perfil artístico.
   final ContactoCuenta cuenta;
 
+  /// Slug de su perfil de músico, si también hace música; vacío si no. El perfil público muestra entonces sus obras
+  /// musicales junto a las de arte.
+  final String musicianSlug;
+
   bool get esTaller => tipoPerfil == 'TALLER';
 
   const ProfileModel({
@@ -68,6 +72,7 @@ class ProfileModel {
     this.colaboradores = const [],
     this.respaldado = false,
     this.cuenta = const ContactoCuenta(),
+    this.musicianSlug = '',
   });
 
   factory ProfileModel.fromJson(Map<String, dynamic> json) {
@@ -128,6 +133,7 @@ class ProfileModel {
       cuenta: json['_cuenta'] is Map
           ? ContactoCuenta.fromJson((json['_cuenta'] as Map).cast<String, dynamic>())
           : const ContactoCuenta(),
+      musicianSlug: json['musician_slug']?.toString() ?? '',
     );
   }
 }
