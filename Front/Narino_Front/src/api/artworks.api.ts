@@ -115,6 +115,12 @@ export async function aiEnhanceArtwork(
   return data
 }
 
+/** La descripción sugerida con IA: `accept` la vuelve la descripción de la obra; si no, se descarta. */
+export async function decideAiSuggestion(id: string | number, accept: boolean): Promise<Artwork> {
+  const { data } = await axiosInstance.post<Artwork>(`/api/v1/artworks/${id}/ai-suggestion/`, { accept })
+  return data
+}
+
 export async function getArtworkCategories(): Promise<ArtworkCategoryItem[]> {
   const { data } = await axiosInstance.get<
     ArtworkCategoryItem[] | { results?: ArtworkCategoryItem[] }

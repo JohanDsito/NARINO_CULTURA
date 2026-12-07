@@ -80,6 +80,17 @@ class ArtworkSerializer(serializers.ModelSerializer):
             "updated_at",
         )
 
+    def to_representation(self, instance):
+        """La descripción sugerida con IA es un borrador de quien hizo la obra (#S2): solo lo ve su artista, que decide
+        si la usa. En público la obra muestra únicamente la descripción del artista."""
+        data = super().to_representation(instance)
+        request = self.context.get("request")
+        user = getattr(request, "user", None)
+        es_su_artista = bool(user and user.is_authenticated and instance.artist.user_id == user.id)
+        if not es_su_artista:
+            data["ai_description"] = ""
+        return data
+
     def get_main_image_url(self, obj):
         if obj.main_image:
             request = self.context.get("request")
@@ -134,3 +145,9 @@ def _cifra(valor) -> str:
 
 class ArtworkAIEnhanceSerializer(serializers.Serializer):
     regenerate_description = serializers.BooleanField(default=False)
+
+
+class ArtworkAISuggestionSerializer(serializers.Serializer):
+    """Qué hace el artista con la descripción sugerida: usarla como la suya o descartarla."""
+
+    accept = serializers.BooleanField()

@@ -49,6 +49,7 @@ export async function crearObraDisponible(precio = 250000): Promise<{ id: string
 export interface SubastaApi {
   id: string
   current_price: string
+  minimum_bid: string
   status: string
 }
 
@@ -59,6 +60,12 @@ export async function subastaActiva(): Promise<SubastaApi> {
   const activa = lista.find((a) => a.status === 'ACTIVA')
   if (!activa) throw new Error('No hay subasta ACTIVA: corre `manage.py seed_demo --confirmar`.')
   return activa
+}
+
+/** La puja más baja que la subasta acepta ahora (HU-27: el precio actual más el incremento mínimo). */
+export async function pujaMinima(subastaId: string): Promise<number> {
+  const subasta = await pedir<SubastaApi>(`/api/v1/auctions/${subastaId}/`)
+  return parseFloat(subasta.minimum_bid)
 }
 
 export async function precioActual(subastaId: string): Promise<number> {

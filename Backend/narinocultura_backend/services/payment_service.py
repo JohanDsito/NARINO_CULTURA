@@ -32,6 +32,19 @@ ORDER_TRANSITIONS = {
     (Order.Status.PAGADO, Transaction.Status.REEMBOLSADO): Order.Status.REEMBOLSADO,
 }
 
+# Eventos de Wompi que devuelven el dinero de un cobro ya aprobado
+REFUND_EVENTS = {"VOIDED", "REFUNDED", "REVERSED"}
+
+# Cobros aprobados que no pagaron la orden: se devuelven y nunca cambian la orden
+COBROS_APARTE = {Transaction.Status.MONTO_DISTINTO, Transaction.Status.POR_REEMBOLSAR}
+
+# Una transacción solo avanza: un evento que llega tarde (un DECLINED después del APPROVED, un APPROVED después del
+# reembolso) no la devuelve a un estado anterior
+SIGUIENTES = {
+    Transaction.Status.APROBADO: {Transaction.Status.APROBADO, Transaction.Status.REEMBOLSADO},
+    Transaction.Status.REEMBOLSADO: {Transaction.Status.REEMBOLSADO},
+}
+
 
 class PaymentService:
     @staticmethod
@@ -182,6 +195,7 @@ class PaymentService:
         tx.amount = amount
         tx.currency = currency[:3]
         tx.status = Transaction.Status.MONTO_DISTINTO
+        tx.refund_reason = Transaction.RefundReason.MONTO_DISTINTO
         tx.payment_method = payment_method
         tx.receipt_url = receipt_url
         tx.wompi_response = payload
@@ -196,6 +210,70 @@ class PaymentService:
                 "currency": tx.currency,
                 "order_total": str(order.total_amount),
             },
+        )
+
+    @staticmethod
+    def _registrar_cobro_aparte(*, tx, order, payload, payment_method, receipt_url) -> None:
+        """Wompi aprobó un cobro que no paga la orden (#S1): llegó cuando la orden ya no estaba por pagar o la orden ya
+        estaba pagada con otro cobro. La orden no cambia; el cobro queda por reembolsar y la administración y el
+        comprador reciben el aviso. Antes solo quedaba una línea en el registro del servidor."""
+        reason = (
+            Transaction.RefundReason.REPETIDO
+            if order.status == Order.Status.PAGADO
+            else Transaction.RefundReason.FUERA_DE_PLAZO
+        )
+        tx.status = Transaction.Status.POR_REEMBOLSAR
+        tx.refund_reason = reason
+        tx.payment_method = payment_method
+        tx.receipt_url = receipt_url
+        tx.wompi_response = payload
+        tx.save()
+        logger.warning(
+            "Wompi webhook: cobro %s aprobado para la orden %s en estado %s; queda por reembolsar (%s)",
+            tx.wompi_transaction_id, order.id, order.status, reason,
+        )
+        NotificationService.send(
+            "PAYMENT_TO_REFUND",
+            {
+                "order_id": str(order.id),
+                "transaction_id": str(tx.id),
+                "wompi_transaction_id": tx.wompi_transaction_id,
+                "amount": str(tx.amount),
+                "reason": reason,
+            },
+        )
+
+    @staticmethod
+    def mark_refunded(*, tx, reference: str, admin=None) -> None:
+        """Un cobro aparte (monto distinto o sin pedido por pagar) ya se devolvió: lo registra la administración con
+        la referencia del reembolso o llega el evento de Wompi. La orden no cambia y el comprador recibe el aviso."""
+        tx.status = Transaction.Status.REEMBOLSADO
+        tx.refund_reference = reference[:120]
+        tx.refunded_at = timezone.now()
+        tx.refunded_by = admin
+        tx.save(update_fields=["status", "refund_reference", "refunded_at", "refunded_by", "updated_at"])
+        NotificationService.send(
+            "PAYMENT_REFUNDED",
+            {"order_id": str(tx.order_id), "transaction_id": str(tx.id), "amount": str(tx.amount)},
+        )
+
+    @staticmethod
+    def _transaccion_del_evento(*, order, wompi_id, currency):
+        """La transacción a la que se refiere el evento: la que ya tiene ese id de Wompi, el intento abierto sin id o,
+        si no hay ninguno, una nueva (otro cobro sobre la misma orden)."""
+        qs = Transaction.objects.select_for_update().filter(order=order).order_by("-created_at")
+        tx = qs.filter(wompi_transaction_id=wompi_id).first() if wompi_id else None
+        if tx is None:
+            latest = qs.first()
+            if latest and not latest.wompi_transaction_id:
+                tx = latest
+                tx.wompi_transaction_id = wompi_id
+        return tx or Transaction.objects.create(
+            order=order,
+            wompi_transaction_id=wompi_id,
+            amount=order.total_amount,
+            currency=currency,
+            status=Transaction.Status.PENDIENTE,
         )
 
     @staticmethod
@@ -230,6 +308,14 @@ class PaymentService:
                 "Wompi webhook: monto %s %s no coincide con la orden %s (%s COP)",
                 amount_in_cents, currency, order.id, order.total_amount,
             )
+            aparte = (
+                Transaction.objects.filter(order=order, wompi_transaction_id=wompi_id, status__in=COBROS_APARTE).first()
+                if wompi_id and status in REFUND_EVENTS
+                else None
+            )
+            if aparte is not None:
+                PaymentService.mark_refunded(tx=aparte, reference=f"Wompi {status}")
+                return False
             if status == "APPROVED" and isinstance(amount_in_cents, int):
                 PaymentService._registrar_monto_distinto(
                     order=order, wompi_id=wompi_id, amount_in_cents=amount_in_cents, currency=currency,
@@ -238,25 +324,34 @@ class PaymentService:
                 return False
             raise ValueError("El monto del pago no coincide con el total de la orden.")
 
-        tx = (
-            Transaction.objects.select_for_update()
-            .filter(order=order)
-            .order_by("-created_at")
-            .first()
-        )
-        if tx and (not tx.wompi_transaction_id or tx.wompi_transaction_id == wompi_id):
-            if wompi_id and not tx.wompi_transaction_id:
-                tx.wompi_transaction_id = wompi_id
-        else:
-            tx = Transaction.objects.create(
-                order=order,
-                wompi_transaction_id=wompi_id,
-                amount=order.total_amount,
-                currency=currency,
-                status=Transaction.Status.PENDIENTE,
-            )
+        tx = PaymentService._transaccion_del_evento(order=order, wompi_id=wompi_id, currency=currency)
+        anterior = tx.status
+
+        # Un cobro que no pagó la orden: su reembolso lo cierra y nunca toca la orden (antes, el reembolso de un cobro
+        # repetido marcaba como reembolsada la orden pagada y anulaba la liquidación del artista)
+        if anterior in COBROS_APARTE:
+            if status in REFUND_EVENTS:
+                PaymentService.mark_refunded(tx=tx, reference=f"Wompi {status}")
+            return False
+        if anterior == Transaction.Status.REEMBOLSADO and tx.refund_reason:
+            return False
 
         mapped_status = PaymentService._map_status(status, order_status=order.status)
+        if (
+            mapped_status == Transaction.Status.APROBADO
+            and order.status != Order.Status.PENDIENTE
+            and anterior not in SIGUIENTES
+        ):
+            PaymentService._registrar_cobro_aparte(
+                tx=tx, order=order, payload=payload, payment_method=payment_method_type, receipt_url=receipt_url
+            )
+            return False
+        if anterior in SIGUIENTES and mapped_status not in SIGUIENTES[anterior]:
+            logger.info(
+                "Wompi webhook: evento %s fuera de orden para la transacción %s (%s); se ignora",
+                mapped_status, tx.id, anterior,
+            )
+            return False
         tx.status = mapped_status
         tx.payment_method = payment_method_type
         tx.receipt_url = receipt_url
@@ -265,12 +360,7 @@ class PaymentService:
 
         new_order_status = ORDER_TRANSITIONS.get((order.status, mapped_status))
         if new_order_status is None:
-            if mapped_status == Transaction.Status.APROBADO and order.status != Order.Status.PAGADO:
-                logger.warning(
-                    "Wompi webhook: pago aprobado %s para la orden %s en estado %s; requiere revisión manual",
-                    wompi_id, order.id, order.status,
-                )
-            elif mapped_status != Transaction.Status.PENDIENTE:
+            if mapped_status != Transaction.Status.PENDIENTE:
                 logger.info(
                     "Wompi webhook: evento %s ignorado para la orden %s en estado %s",
                     mapped_status, order.id, order.status,

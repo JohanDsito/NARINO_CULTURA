@@ -11,6 +11,7 @@ from django.test import TestCase, override_settings
 from django.utils import timezone
 from rest_framework.test import APITestCase
 
+from apps.administration.models import AuditLog
 from apps.artworks.models import Artwork
 from apps.marketplace.models import Order, OrderItem
 from apps.payments.models import Transaction
@@ -70,6 +71,8 @@ class DeleteWhilePayingTests(APITestCase):
         order.refresh_from_db()
         self.assertEqual(order.status, Order.Status.PENDIENTE)
         self.assertTrue(Artwork.objects.filter(id=self.artwork.id).exists())
+        # El registro de auditoría del borrado se deshace con él: no queda «eliminó» de una obra que sigue ahí
+        self.assertFalse(AuditLog.objects.exists())
 
     def test_admin_delete_of_an_artwork_being_paid_is_a_temporary_409(self):
         order = pending_order(self.artwork, paying=True)
@@ -181,7 +184,7 @@ class DeleteWhilePayingTests(APITestCase):
 
 
 class WebhookAfterCancellationTests(TestCase):
-    def test_an_approved_payment_that_arrives_after_a_cancellation_needs_manual_review(self):
+    def test_an_approved_payment_that_arrives_after_a_cancellation_is_left_to_refund(self):
         artwork = ArtworkFactory(status=Artwork.Status.INACTIVA)
         order = pending_order(artwork)
         artwork.delete()
@@ -194,8 +197,10 @@ class WebhookAfterCancellationTests(TestCase):
         self.assertFalse(changed)
         order.refresh_from_db()
         self.assertEqual(order.status, Order.Status.CANCELADO)
-        self.assertEqual(Transaction.objects.get(order=order).status, "APROBADO")
-        self.assertIn("requiere revisión manual", logs.output[0])
+        # El cobro no paga la orden: queda por reembolsar y la administración recibe el aviso (#S1)
+        tx = Transaction.objects.get(order=order)
+        self.assertEqual((tx.status, tx.refund_reason), ("POR_REEMBOLSAR", "FUERA_DE_PLAZO"))
+        self.assertIn("queda por reembolsar", logs.output[0])
 
 
 class PendingOrderWithoutArtworkTests(TestCase):

@@ -140,6 +140,18 @@ class ArtworkRepository {
     }
   }
 
+  /// Usa ([usar]) o descarta la descripción sugerida con IA y devuelve la
+  /// obra como quedó. Lanza el mensaje para la persona si falla.
+  Future<ArtworkModel> decidirSugerencia(ArtworkModel obra,
+      {required bool usar}) async {
+    try {
+      final data = await _service.decideAiSuggestion(obra.id, accept: usar);
+      return ArtworkModel.fromJson(data);
+    } on DioException catch (e) {
+      throw _parseDioError(e);
+    }
+  }
+
   String _parseDioError(DioException e) =>
       ApiError.message(e, byStatus: const {404: 'Obra no encontrada.'});
 }

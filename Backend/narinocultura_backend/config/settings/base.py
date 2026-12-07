@@ -181,7 +181,7 @@ SPECTACULAR_SETTINGS = {
         "Permite a artistas exhibir y subastar obras, gestores culturales organizar eventos "
         "y compradores adquirir arte de forma segura."
     ),
-    "VERSION": "1.16.0",
+    "VERSION": "1.17.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
     "TAGS": [
@@ -306,6 +306,8 @@ else:
     CELERY_BROKER_URL = "memory://"
     CELERY_RESULT_BACKEND = "cache+memory://"
 
+# Si Redis no está listo al arrancar el worker, reintenta (el comportamiento de siempre; Celery 6 lo pide explícito)
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
@@ -394,6 +396,10 @@ DIRECT_ORDER_PAYMENT_HOURS = config("DIRECT_ORDER_PAYMENT_HOURS", default=2, cas
 
 # Horas que tiene el ganador de una subasta para pagar antes de que la obra se libere
 AUCTION_PAYMENT_HOURS = config("AUCTION_PAYMENT_HOURS", default=48, cast=int)
+
+# Cuánto debe subir cada puja, en porcentaje del precio actual (HU-27); la primera, sobre el precio base. Con 0, basta
+# con superar el precio actual.
+AUCTION_MIN_INCREMENT_PCT = config("AUCTION_MIN_INCREMENT_PCT", default="5", cast=Decimal)
 
 # Comisión de la plataforma sobre cada venta, en porcentaje (#480). La liquidación de cada artista guarda el valor
 # bruto, la comisión y el neto que se le transfiere. Con 0 (por defecto), el artista recibe todo.

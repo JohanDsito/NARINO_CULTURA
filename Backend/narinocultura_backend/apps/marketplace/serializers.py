@@ -168,6 +168,21 @@ class DeliveriesField(serializers.ListField):
         return {str(e["artist_id"]): e["method"] for e in elegidas}
 
 
+class OrderFiltersSerializer(serializers.Serializer):
+    """HU-24: los filtros de «Mis pedidos». Las fechas son días (en la hora de Colombia) e incluyen los dos extremos."""
+
+    status = serializers.ChoiceField(
+        choices=Order.Status.choices, required=False, error_messages={"invalid_choice": "Ese estado no existe."},
+    )
+    date_from = serializers.DateField(required=False, error_messages={"invalid": "Escribe la fecha como AAAA-MM-DD."})
+    date_to = serializers.DateField(required=False, error_messages={"invalid": "Escribe la fecha como AAAA-MM-DD."})
+
+    def validate(self, attrs):
+        if "date_from" in attrs and "date_to" in attrs and attrs["date_from"] > attrs["date_to"]:
+            raise serializers.ValidationError({"date_to": "La fecha final no puede ser anterior a la inicial."})
+        return attrs
+
+
 class QuoteSerializer(serializers.Serializer):
     address_id = serializers.UUIDField(required=False, allow_null=True)
     deliveries = DeliveriesField(required=False)

@@ -61,6 +61,7 @@ describe('AdminLayout', () => {
       '/admin/payouts',
       '/admin/claims',
       '/admin/notifications',
+      '/admin/audit-log',
       '/admin/pilot',
     ])
     expect(within(lateral).getByRole('link', { name: 'Usuarios' })).toHaveAttribute('aria-current', 'page')

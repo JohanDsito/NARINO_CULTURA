@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   MessageSquareWarning,
   Receipt,
+  ScrollText,
   Users,
   type LucideIcon,
 } from 'lucide-react'
@@ -58,6 +59,7 @@ const GRUPOS: { titulo: string; secciones: Seccion[] }[] = [
     titulo: 'Seguimiento',
     secciones: [
       { to: '/admin/notifications', etiqueta: 'Registro de avisos', icono: Bell },
+      { to: '/admin/audit-log', etiqueta: 'Registro de auditoría', icono: ScrollText },
       { to: '/admin/pilot', etiqueta: 'Piloto', icono: ClipboardCheck },
     ],
   },

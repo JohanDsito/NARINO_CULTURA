@@ -34,15 +34,15 @@ class EventosVistaCalendario extends StatelessWidget {
     }
     final delDia = porDia[selected] ?? const <EventModel>[];
 
-    // RNF09: el calendario usa casi todo el ancho (márgenes de 8 y relleno lateral de 8) para que cada día mida
-    // 48 × 48 en un teléfono de 390 de ancho. Lo de abajo conserva sus márgenes de 16.
+    // RNF09: el calendario usa casi todo el ancho (márgenes de 6 y relleno lateral de 6) para que cada día mida
+    // 48 × 48 desde un teléfono de 360 de ancho (360 − 24 = 336 = 7 × 48). Lo de abajo conserva sus márgenes de 16.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 6),
           child: NcCard(
-            padding: const EdgeInsets.fromLTRB(8, 10, 8, 12),
+            padding: const EdgeInsets.fromLTRB(6, 10, 6, 12),
             child: NcMonthCalendar(
               view: view,
               selected: selected,

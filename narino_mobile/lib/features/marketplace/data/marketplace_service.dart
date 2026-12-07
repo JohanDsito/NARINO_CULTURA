@@ -112,8 +112,10 @@ class MarketplaceService {
     return (r.data as Map).cast<String, dynamic>();
   }
 
-  Future<List<dynamic>> getOrders() async {
-    final r = await _dio.get(ApiConstants.orders);
+  /// Los pedidos de quien compra. Pide hasta 100 (el máximo del backend), como la web: antes llegaban solo los 20
+  /// más recientes. [filtros]: los de HU-24 (`status`, `date_from`, `date_to`).
+  Future<List<dynamic>> getOrders({Map<String, String> filtros = const {}}) async {
+    final r = await _dio.get(ApiConstants.orders, queryParameters: {'page_size': 100, ...filtros});
     return resultadosDe(r.data);
   }
 
@@ -166,8 +168,8 @@ class MarketplaceService {
     return {'status': normalizedStatus};
   }
 
-  Future<List<dynamic>> getPurchaseHistory() async {
-    return getOrders();
+  Future<List<dynamic>> getPurchaseHistory({Map<String, String> filtros = const {}}) async {
+    return getOrders(filtros: filtros);
   }
 
   Future<List<dynamic>> getSalesHistory() async {

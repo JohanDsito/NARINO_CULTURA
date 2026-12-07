@@ -105,12 +105,18 @@ export async function checkout(input: {
 }
 
 // ─── Orders & Sales ───────────────────────────────────────────────────────────
-export async function getOrders(): Promise<Order[]> {
+/** HU-24: los filtros de «Mis pedidos». Las fechas van como AAAA-MM-DD y el backend incluye los dos días. */
+export interface OrderFilters {
+  status?: string
+  date_from?: string
+  date_to?: string
+}
+
+export async function getOrders(filters: OrderFilters = {}): Promise<Order[]> {
   // page_size máximo del backend: antes solo llegaban los 20 pedidos más recientes
-  const { data } = await axiosInstance.get<Order[] | PaginatedResponse<Order>>(
-    '/api/v1/marketplace/orders/',
-    { params: { page_size: 100 } },
-  )
+  const params: Record<string, string | number> = { page_size: 100 }
+  for (const [campo, valor] of Object.entries(filters)) if (valor) params[campo] = valor
+  const { data } = await axiosInstance.get<Order[] | PaginatedResponse<Order>>('/api/v1/marketplace/orders/', { params })
   return listFrom(data)
 }
 

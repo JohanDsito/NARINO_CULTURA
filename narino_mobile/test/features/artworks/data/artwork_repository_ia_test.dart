@@ -36,7 +36,8 @@ void main() {
       expect(api.pedidas.map((p) => '${p.method} ${p.path}'),
           ['POST /api/v1/artworks/4/ai-enhance/']);
       expect(api.pedidas.single.data, {'regenerate_description': false});
-      expect(mejorada.descripcionVisible, 'Nueva');
+      expect(mejorada.aiDescription, 'Nueva');
+      expect(mejorada.tieneSugerencia, isTrue);
       expect(mejorada.aiTags, ['máscara']);
       expect(mejorada.descripcion, 'Vieja');
       expect(mejorada.estado, 'disponible');
@@ -61,7 +62,8 @@ void main() {
     test('una respuesta que no es un objeto no cambia la obra', () async {
       handler = (_) => (status: 200, data: 'ok');
       final mejorada = await repo.mejorarConIa(obra());
-      expect(mejorada.descripcionVisible, 'Vieja');
+      expect(mejorada.aiDescription, '');
+      expect(mejorada.tieneSugerencia, isFalse);
       expect(mejorada.aiTags, isEmpty);
     });
 
@@ -82,6 +84,48 @@ void main() {
           throwsA('El servicio de IA no está disponible.'),
         );
       }
+    });
+  });
+
+  group('decidirSugerencia (#S2)', () {
+    test('usarla o descartarla devuelve la obra como quedó', () async {
+      handler = (o) => (
+            status: 200,
+            data: {
+              'id': '4',
+              'description':
+                  (o.data as Map)['accept'] == true ? 'Nueva' : 'Vieja',
+              'ai_description': '',
+              'status': 'DISPONIBLE',
+            }
+          );
+      final previa = obra().copyWith(aiDescription: 'Nueva');
+
+      final usada = await repo.decidirSugerencia(previa, usar: true);
+      expect(api.pedidas.last.path, '/api/v1/artworks/4/ai-suggestion/');
+      expect(api.pedidas.last.data, {'accept': true});
+      expect((usada.descripcion, usada.tieneSugerencia), ('Nueva', false));
+
+      final descartada = await repo.decidirSugerencia(previa, usar: false);
+      expect(api.pedidas.last.data, {'accept': false});
+      expect(descartada.descripcion, 'Vieja');
+    });
+
+    test('si falla lanza el mensaje del servidor', () async {
+      handler = (_) => (
+            status: 400,
+            data: {'detail': 'Esta obra no tiene una descripción sugerida.'}
+          );
+      await expectLater(
+        repo.decidirSugerencia(obra(), usar: true),
+        throwsA('Esta obra no tiene una descripción sugerida.'),
+      );
+    });
+
+    test('una respuesta que no es un objeto deja una obra vacía', () async {
+      handler = (_) => (status: 200, data: 'ok');
+      final obraVacia = await repo.decidirSugerencia(obra(), usar: false);
+      expect(obraVacia.descripcion, '');
     });
   });
 }

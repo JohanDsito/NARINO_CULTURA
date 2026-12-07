@@ -8,6 +8,7 @@ import 'package:narino_cultura/features/artworks/presentation/providers/artwork_
 import 'package:narino_cultura/features/marketplace/data/marketplace_repository.dart';
 import 'package:narino_cultura/features/marketplace/domain/cart_item_model.dart';
 import 'package:narino_cultura/features/marketplace/domain/favorite_model.dart';
+import 'package:narino_cultura/features/marketplace/domain/filtro_compras.dart';
 import 'package:narino_cultura/features/marketplace/domain/order_model.dart';
 import 'package:narino_cultura/features/marketplace/presentation/providers/cart_provider.dart';
 import 'package:narino_cultura/features/marketplace/presentation/screens/cart_screen.dart';
@@ -46,7 +47,7 @@ class _MRepo extends MarketplaceRepository {
         FavoriteModel(id: 'f2', obraId: '2', obraTitulo: 'Volcán Galeras', artistaNombre: 'Luis Zambrano', estado: 'en_subasta', precio: 180000),
       ];
   @override
-  Future<List<OrderModel>> getPurchaseHistory() async => _orders;
+  Future<List<OrderModel>> getPurchaseHistory({FiltroCompras filtro = const FiltroCompras()}) async => _orders;
   @override
   Future<List<OrderModel>> getSalesHistory() async => [_orders.first];
   @override

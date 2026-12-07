@@ -40,6 +40,9 @@ class TipoAvisoUi {
     'SHIPMENT_PICKUP_STALE': TipoAvisoUi(Icons.schedule_rounded, (nc) => nc.tomateA),
     'PAYOUT_RELEASED': TipoAvisoUi(Icons.account_balance_wallet_outlined, (nc) => nc.oroA),
     'PAYMENT_AMOUNT_MISMATCH': TipoAvisoUi(Icons.warning_amber_rounded, (nc) => nc.tomateA),
+    // Un cobro que no pagó el pedido (llegó tarde o repetido): se devuelve, y el aviso de que ya se devolvió
+    'PAYMENT_TO_REFUND': TipoAvisoUi(Icons.warning_amber_rounded, (nc) => nc.tomateA),
+    'PAYMENT_REFUNDED': TipoAvisoUi(Icons.account_balance_wallet_outlined, (nc) => nc.successA),
     'DATOS_PARA_VENDER': TipoAvisoUi(Icons.storefront_outlined, (nc) => nc.oroA),
     // V-0037 (G): el aviso del cambio de los Términos y de la privacidad
     'TERMINOS_NUEVOS': TipoAvisoUi(Icons.gavel_rounded, (nc) => nc.azulA),
@@ -58,6 +61,9 @@ class TipoAvisoUi {
     'ARTWORK_PRICE_DROP': TipoAvisoUi(Icons.trending_down_rounded, (nc) => nc.tienda),
     'ARTWORK_REJECTED': TipoAvisoUi(Icons.cancel_outlined, (nc) => nc.tomateA),
     'EVENT_REGISTRATION': TipoAvisoUi(Icons.event_available_rounded, (nc) => nc.eventos),
+    // RF24: el evento en el que la persona está inscrita cambió de fecha o de lugar, o se canceló
+    'EVENT_CHANGED': TipoAvisoUi(Icons.edit_calendar_outlined, (nc) => nc.eventos),
+    'EVENT_CANCELLED': TipoAvisoUi(Icons.event_busy_outlined, (nc) => nc.tomateA),
     // RF40: «Mantén tu perfil al día»
     'PROFILE_REMINDER': TipoAvisoUi(Icons.manage_accounts_outlined, (nc) => nc.catalogo),
     // V-0035: el contacto del perfil ahora se publica solo con el interruptor

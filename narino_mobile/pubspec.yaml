@@ -1,13 +1,16 @@
 name: narino_cultura
 description: Plataforma digital para el ecosistema artístico de Nariño
 publish_to: 'none'
-version: 1.16.0+34
+version: 1.17.0+35
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
 
 dependencies:
   flutter:
+    sdk: flutter
+  # Los textos de Material en español (selectores de fecha y hora, «Atrás», «Pegar»…); antes salían en inglés
+  flutter_localizations:
     sdk: flutter
 
   go_router: ^13.0.0

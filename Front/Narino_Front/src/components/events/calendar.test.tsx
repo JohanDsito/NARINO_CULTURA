@@ -119,8 +119,11 @@ describe('Calendar', () => {
 
   // RNF09 (WCAG 2.1.1): rejilla de WAI-ARIA con un solo día en el orden de tabulación
   describe('con el teclado', () => {
-    const dia = (nombre: RegExp) => screen.getByRole('button', { name: nombre })
-    const enTab = () => screen.getAllByRole('button').filter((b) => b.getAttribute('tabindex') === '0' && b.dataset.dia)
+    // El nombre de cada día ya lo comprueban las pruebas de arriba con getByRole. Aquí se busca por el texto que oye el
+    // lector de pantalla: getByRole calcula el nombre accesible de los 42 botones en cada consulta y, con la cobertura
+    // y toda la suite en paralelo, estas pruebas de muchas teclas pasaban de los 20 s sin que el calendario fallara.
+    const dia = (nombre: RegExp) => screen.getByText(nombre, { selector: '.sr-only' }).closest('button')!
+    const enTab = () => Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-dia][tabindex="0"]'))
 
     it('solo un día entra con Tab: el elegido, si no hoy, si no el primero del mes', () => {
       const { rerender } = render(<Calendar events={[]} selectedDate={new Date('2026-05-20T00:00:00')} />)

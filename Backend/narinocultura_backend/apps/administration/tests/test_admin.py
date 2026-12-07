@@ -51,6 +51,19 @@ class AdminMetricsTests(APITestCase):
         r = self.client.get("/api/v1/admin/metrics/")
         self.assertEqual(r.data["new_users_last_30_days"], User.objects.count() - 1)
 
+    def test_pending_artworks_match_the_moderation_queue(self):
+        # Una obra INACTIVA reservada en una orden por pagar no espera moderación: ni en la cola ni en la cifra
+        from apps.artworks.models import Artwork
+        from apps.marketplace.models import OrderItem
+
+        ArtworkFactory(status=Artwork.Status.INACTIVA)
+        reservada = ArtworkFactory(status=Artwork.Status.INACTIVA)
+        OrderItem.objects.create(order=self.order, artwork=reservada, price="250000.00")
+        self.client.force_authenticate(user=self.admin)
+        cola = self.client.get("/api/v1/admin/artworks/pending/").data
+        self.assertEqual(len(cola), 1)
+        self.assertEqual(self.client.get("/api/v1/admin/metrics/").data["artworks_pending"], 1)
+
     def test_metrics_require_admin(self):
         self.client.force_authenticate(user=self.buyer)
         r = self.client.get("/api/v1/admin/metrics/")

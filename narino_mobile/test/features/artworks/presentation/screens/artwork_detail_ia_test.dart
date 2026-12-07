@@ -49,6 +49,7 @@ ArtworkModel _obra({
     );
 
 const _boton = 'Mejorar descripción con IA';
+const _avisoSugerida = 'Te sugerimos una descripción: revísala antes de usarla.';
 
 void main() {
   late CovbRespuesta Function(RequestOptions) handler;
@@ -95,14 +96,25 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Toca un botón de la hoja: la barra de compra fija de abajo lo tapa si
+  /// queda al borde, así que se sube un poco más después de hacerlo visible.
+  Future<void> tocar(WidgetTester tester, String texto) async {
+    await tester.ensureVisible(find.text(texto));
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -240));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(texto));
+    await tester.pumpAndSettle();
+  }
+
   Future<void> tocarBoton(WidgetTester tester) async {
     await tester.ensureVisible(find.text(_boton));
     await tester.tap(find.text(_boton));
     await tester.pumpAndSettle();
   }
 
-  testWidgets('el dueño mejora la descripción y ve el texto nuevo con el aviso',
-      (tester) async {
+  testWidgets(
+      'el dueño pide la mejora: la sugerida aparece aparte y su descripción '
+      'sigue igual (#S2)', (tester) async {
     await abrir(tester);
     expect(find.text('Descripción original.'), findsOneWidget);
 
@@ -112,15 +124,87 @@ void main() {
     expect(post.path, '/api/v1/artworks/7/ai-enhance/');
     expect(post.data, {'regenerate_description': false});
     expect(find.text('Una máscara festiva escrita por la IA.'), findsOneWidget);
-    expect(find.text('Descripción original.'), findsNothing);
-    expect(find.text('Descripción mejorada con IA'), findsOneWidget);
+    expect(find.text('Sugerida con IA · solo tú la ves'), findsOneWidget);
+    expect(find.text('Descripción original.'), findsOneWidget);
+    expect(find.text(_avisoSugerida), findsOneWidget);
   });
 
-  testWidgets('si la obra ya tiene descripción de la IA, esa es la que se ve',
+  testWidgets('si la IA devuelve la misma descripción, lo dice y no sugiere',
+      (tester) async {
+    handler = (_) => (
+          status: 200,
+          data: {'ai_tags': [], 'ai_description': 'Descripción original.'}
+        );
+    await abrir(tester);
+    await tocarBoton(tester);
+    expect(find.text('La IA no encontró una descripción distinta a la tuya.'),
+        findsOneWidget);
+    expect(find.text('Sugerida con IA · solo tú la ves'), findsNothing);
+  });
+
+  testWidgets('el dueño ve la sugerida aparte de su descripción',
       (tester) async {
     await abrir(tester, obra: _obra(aiDescripcion: 'Ya mejorada.'));
     expect(find.text('Ya mejorada.'), findsOneWidget);
-    expect(find.text('Descripción original.'), findsNothing);
+    expect(find.text('Descripción original.'), findsOneWidget);
+  });
+
+  testWidgets('quien no es el dueño no ve la sugerida', (tester) async {
+    await abrir(tester,
+        obra: _obra(slug: 'otra-artista', aiDescripcion: 'Ya mejorada.'));
+    expect(find.text('Ya mejorada.'), findsNothing);
+    expect(find.text('Descripción original.'), findsOneWidget);
+  });
+
+  for (final (usar, boton, aviso, descripcion) in [
+    (
+      true,
+      'Usar esta descripción',
+      'Ahora es la descripción de tu obra.',
+      'Ya mejorada.'
+    ),
+    (
+      false,
+      'Descartar',
+      'Descartamos la sugerencia.',
+      'Descripción original.'
+    ),
+  ]) {
+    testWidgets('el dueño toca «$boton»', (tester) async {
+      handler = (o) => (
+            status: 200,
+            data: {
+              'id': '7',
+              'title': 'Máscara del Carnaval',
+              'description': descripcion,
+              'ai_description': '',
+              'status': 'DISPONIBLE',
+              'artist_slug': 'ana-diaz',
+            }
+          );
+      await abrir(tester, obra: _obra(aiDescripcion: 'Ya mejorada.'));
+      await tocar(tester, boton);
+
+      final post = api.pedidas.lastWhere((p) => p.method == 'POST');
+      expect(post.path, '/api/v1/artworks/7/ai-suggestion/');
+      expect(post.data, {'accept': usar});
+      expect(find.text(aviso), findsOneWidget);
+      expect(find.text('Sugerida con IA · solo tú la ves'), findsNothing);
+      expect(find.text(descripcion), findsOneWidget);
+    });
+  }
+
+  testWidgets('si guardar la decisión falla, lo dice y la sugerida sigue',
+      (tester) async {
+    handler = (_) => (
+          status: 400,
+          data: {'detail': 'Esta obra no tiene una descripción sugerida.'}
+        );
+    await abrir(tester, obra: _obra(aiDescripcion: 'Ya mejorada.'));
+    await tocar(tester, 'Descartar');
+    expect(find.text('Esta obra no tiene una descripción sugerida.'),
+        findsOneWidget);
+    expect(find.text('Ya mejorada.'), findsOneWidget);
   });
 
   testWidgets('quien no es el dueño no ve el botón', (tester) async {
@@ -228,7 +312,7 @@ void main() {
     respuesta.complete(_obra(aiDescripcion: 'Tarde.'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Descripción mejorada con IA'), findsNothing);
+    expect(find.text(_avisoSugerida), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -242,7 +326,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(api.pedidas.where((p) => p.method == 'POST'), hasLength(1));
-    expect(find.text('Descripción mejorada con IA'), findsOneWidget);
+    expect(find.text(_avisoSugerida), findsOneWidget);
   });
 
   test('pedir la mejora dos veces a la vez solo llama una vez', () async {
@@ -280,6 +364,37 @@ void main() {
     expect(r.error, 'El servicio de IA no está disponible.');
     expect(container.read(mejoraIaProvider('7')), isFalse);
   });
+
+  test(
+      'decidir la sugerida dos veces a la vez solo llama una vez; si falla '
+      'devuelve el mensaje', () async {
+    final respuesta = Completer<ArtworkModel>();
+    final container = ProviderContainer(overrides: [
+      artworkRepositoryProvider.overrideWithValue(_RepoLento(respuesta.future)),
+    ]);
+    addTearDown(container.dispose);
+    final sub = container.listen(mejoraIaProvider('7'), (_, __) {});
+    addTearDown(sub.close);
+    final notifier = container.read(mejoraIaProvider('7').notifier);
+
+    final primera = notifier.decidir(_obra(), usar: true);
+    expect(await notifier.decidir(_obra(), usar: false), isNull);
+    respuesta.complete(_obra(descripcion: 'Usada.'));
+    expect((await primera)!.obra!.descripcion, 'Usada.');
+    expect(container.read(mejoraIaProvider('7')), isFalse);
+
+    final falla = ProviderContainer(overrides: [
+      artworkRepositoryProvider.overrideWithValue(_RepoFalla()),
+    ]);
+    addTearDown(falla.dispose);
+    final sub2 = falla.listen(mejoraIaProvider('7'), (_, __) {});
+    addTearDown(sub2.close);
+    final r = await falla
+        .read(mejoraIaProvider('7').notifier)
+        .decidir(_obra(), usar: false);
+    expect((r!.obra, r.error), (null, 'No se pudo guardar.'));
+    expect(falla.read(mejoraIaProvider('7')), isFalse);
+  });
 }
 
 class _RepoLento extends ArtworkRepository {
@@ -288,10 +403,20 @@ class _RepoLento extends ArtworkRepository {
 
   @override
   Future<ArtworkModel> mejorarConIa(ArtworkModel obra) => _respuesta;
+
+  @override
+  Future<ArtworkModel> decidirSugerencia(ArtworkModel obra,
+          {required bool usar}) =>
+      _respuesta;
 }
 
 class _RepoFalla extends ArtworkRepository {
   @override
   Future<ArtworkModel> mejorarConIa(ArtworkModel obra) async =>
       throw 'El servicio de IA no está disponible.';
+
+  @override
+  Future<ArtworkModel> decidirSugerencia(ArtworkModel obra,
+          {required bool usar}) async =>
+      throw 'No se pudo guardar.';
 }

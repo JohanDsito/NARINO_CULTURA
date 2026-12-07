@@ -6,6 +6,8 @@ import {
   CalendarCheck,
   CalendarClock,
   CalendarPlus,
+  CalendarSync,
+  CalendarX,
   CircleDollarSign,
   CircleSlash,
   Clock,
@@ -65,11 +67,16 @@ export const NOTIFICATION_TYPES = {
   EVENT_REGISTRATION: { label: 'Inscripción', icon: CalendarCheck },
   EVENT_REMINDER: { label: 'Recordatorio de evento', icon: CalendarClock },
   EVENT_PUBLISHED: { label: 'Evento publicado', icon: CalendarPlus },
+  // RF24: el evento en el que la persona está inscrita cambió de fecha o de lugar, o se canceló
+  EVENT_CHANGED: { label: 'Cambio en un evento', icon: CalendarSync },
+  EVENT_CANCELLED: { label: 'Evento cancelado', icon: CalendarX },
   PROFILE_REMINDER: { label: 'Recordatorio de perfil', icon: PenLine },
   // V-0035: el contacto del perfil ahora se publica solo con el interruptor
   CONTACTO_PUBLICO: { label: 'Contacto público', icon: ShieldCheck },
   // V-0037: la entrega de las compras y la liberación del pago al artista
   PAYMENT_AMOUNT_MISMATCH: { label: 'Pago por otro monto', icon: TriangleAlert },
+  PAYMENT_TO_REFUND: { label: 'Cobro por devolver', icon: TriangleAlert },
+  PAYMENT_REFUNDED: { label: 'Cobro devuelto', icon: Banknote },
   SHIPMENT_SHIPPED: { label: 'Pedido enviado', icon: Truck },
   SHIPMENT_READY: { label: 'Listo para recoger', icon: Store },
   SHIPMENT_DELIVERED: { label: 'Pedido entregado', icon: PackageCheck },

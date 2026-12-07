@@ -30,6 +30,7 @@ omit = [
     "*/tests.py",
     "config/settings/test.py",
     "config/settings/e2e.py",
+    "config/settings/test_postgres.py",
     "manage.py",
     "config/asgi.py",
     "config/wsgi.py",

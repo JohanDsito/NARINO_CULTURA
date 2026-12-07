@@ -8,6 +8,7 @@ from django.test import TestCase, override_settings
 from django.utils import timezone
 from rest_framework.test import APIClient
 
+from apps.administration.models import AuditLog
 from apps.artists.models import PayoutAccount
 from apps.marketplace.models import Order, OrderItem
 from apps.notifications.models import Notification, NotificationLog
@@ -274,6 +275,9 @@ class PagosAArtistasTests(LiquidacionBase):
         self.payout_ana.refresh_from_db()
         self.assertEqual((self.payout_ana.paid_at, self.payout_ana.registered_by), (ayer, self.admin))
         self.assertIsNotNone(self.payout_ana.registered_at)
+        registro = AuditLog.objects.get(action=AuditLog.Action.PAGO_A_ARTISTA)
+        self.assertEqual((registro.actor_email, registro.target_id, registro.detail),
+                         (self.admin.email, str(self.payout_ana.id), "TRF-778"))
         aviso = Notification.objects.get(recipient=self.ana.user, notification_type="PAYOUT_PAID")
         referencia = str(self.order.id)[:8].upper()
         self.assertEqual(

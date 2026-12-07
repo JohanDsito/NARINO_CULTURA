@@ -12,6 +12,7 @@ from apps.marketplace.serializers import (
     FavoriteSerializer,
     FavoriteToggleSerializer,
     OrderDeliverySerializer,
+    OrderFiltersSerializer,
     OrderSerializer,
     QuoteSerializer,
     SaleSerializer,
@@ -143,11 +144,24 @@ class QuoteAPIView(APIView):
 
 
 class OrdersAPIView(generics.ListAPIView):
+    """GET /marketplace/orders/: los pedidos de quien compra, lo más reciente primero. HU-24: `?status=` y los días
+    `?date_from=` y `?date_to=` (AAAA-MM-DD, incluidos); un filtro mal escrito responde 400."""
+
     permission_classes = [NotAdmin]
     serializer_class = OrderSerializer
 
     def get_queryset(self):
-        return _ordenes().filter(buyer=self.request.user)
+        filtros = OrderFiltersSerializer(data=self.request.query_params)
+        filtros.is_valid(raise_exception=True)
+        datos = filtros.validated_data
+        qs = _ordenes().filter(buyer=self.request.user)
+        if "status" in datos:
+            qs = qs.filter(status=datos["status"])
+        if "date_from" in datos:
+            qs = qs.filter(created_at__date__gte=datos["date_from"])
+        if "date_to" in datos:
+            qs = qs.filter(created_at__date__lte=datos["date_to"])
+        return qs
 
 
 class OrderDetailAPIView(generics.RetrieveAPIView):

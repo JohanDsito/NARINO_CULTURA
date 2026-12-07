@@ -6,8 +6,7 @@ name: Mobile CI
 # fusionarlo.
 on:
   pull_request:
-    # V-0037: la logística se integra en feature/logistica; sus PR corren la CI completa
-    branches: [main, develop, feature/logistica]
+    branches: [main, develop]
     paths:
       - "narino_mobile/**"
       # Las pruebas del glosario y de los tokens leen estos documentos (fuente común con la web)
@@ -57,7 +56,30 @@ jobs:
         # Las capturas de diseño viven en test/_preview/*_captura.dart: `flutter test` no las
         # descubre (no terminan en _test.dart); se generan a mano con
         # `flutter test test/_preview/<pantalla>_captura.dart --dart-define=OUT=...`
-        run: flutter test
+        run: flutter test --coverage
+      - name: Cobertura (100 % de las líneas o falla)
+        run: |
+          python3 - <<'PY'
+          total = cubiertas = 0
+          faltan = []
+          for linea in open("coverage/lcov.info", encoding="utf-8"):
+              linea = linea.strip()
+              if linea.startswith("SF:"):
+                  archivo = linea[3:]
+              elif linea.startswith("LF:"):
+                  lf = int(linea[3:])
+              elif linea.startswith("LH:"):
+                  lh = int(linea[3:])
+                  total += lf
+                  cubiertas += lh
+                  if lh < lf:
+                      faltan.append(f"{archivo}: {lf - lh} líneas sin probar")
+          print(f"Cobertura de la app: {cubiertas}/{total} líneas ({100 * cubiertas / total:.2f} %)")
+          if faltan:
+              for falta in faltan:
+                  print(falta)
+              raise SystemExit(1)
+          PY
 
   apk:
     name: APK de prueba

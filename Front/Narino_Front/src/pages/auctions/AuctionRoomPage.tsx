@@ -21,6 +21,7 @@ import { MONTO } from '@/constants/limites'
 import { ROUTES } from '@/constants/routes'
 import { TEXTOS_SUBASTA } from '@/constants/textos-subasta'
 import { formatCurrency } from '@/utils'
+import { pujaMinima } from '@/utils/pujaMinima'
 import { getApiErrorMessage } from '@/utils/apiError'
 import { useEsAdmin } from '@/hooks/useEsAdmin'
 
@@ -132,7 +133,9 @@ export default function AuctionRoomPage() {
     },
   })
 
-  const minBid = currentPrice ? currentPrice + 1 : 0
+  // HU-27: cada puja sube al menos el incremento sobre el precio actual; se recalcula con cada puja en vivo
+  const incrementoPct = parseFloat(auction?.min_increment_pct ?? '0')
+  const minBid = currentPrice ? pujaMinima(currentPrice, incrementoPct) : 0
 
   // El backend no guarda más de 10 dígitos enteros: se avisa con el mismo texto que la app y no se envía.
   function pujar() {
@@ -248,7 +251,8 @@ export default function AuctionRoomPage() {
                   Hacer una puja
                 </h3>
                 <p className="font-body text-text-muted text-sm">
-                  Mínimo: {formatCurrency(minBid)}
+                  Puja mínima: {formatCurrency(minBid)}
+                  {incrementoPct > 0 && ` (cada puja sube al menos ${incrementoPct} % sobre el precio actual)`}
                 </p>
                 <p className="font-body text-text-muted text-sm">{TEXTOS_SUBASTA.reglaDePago}</p>
                 {bidsBlocked && (
@@ -275,7 +279,7 @@ export default function AuctionRoomPage() {
                       bidsBlocked ||
                       bidMutation.isPending ||
                       !bidAmount ||
-                      parseFloat(bidAmount) <= displayPrice
+                      parseFloat(bidAmount) < minBid
                     }
                     className="gap-2"
                   >

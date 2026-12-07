@@ -59,7 +59,7 @@ class AuctionBidTests(APITestCase):
                 "artwork": str(self.artwork.id),
                 "base_price": "1000.00",
                 "starts_at": (now - timedelta(seconds=1)).isoformat(),
-                "ends_at": (now + timedelta(minutes=10)).isoformat(),
+                "ends_at": (now + timedelta(days=1)).isoformat(),
             },
             format="json",
         )

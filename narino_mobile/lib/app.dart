@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/constants/app_constants.dart';
@@ -137,6 +138,10 @@ class _NarinoCulturaAppState extends ConsumerState<NarinoCulturaApp> {
       darkTheme: AppTheme.dark,
       themeMode: themeMode,
       routerConfig: router,
+      // Español de Colombia: los selectores de fecha y hora y los textos propios de Material ya no salen en inglés
+      locale: const Locale('es', 'CO'),
+      supportedLocales: const [Locale('es', 'CO'), Locale('es')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       scaffoldMessengerKey: _messenger,
       debugShowCheckedModeBanner: false,
       builder: (context, child) => VigiaAceptacionLegal(child: PilotFrame(child: child!)),

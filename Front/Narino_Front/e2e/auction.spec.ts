@@ -1,5 +1,5 @@
 import { ADMIN, BUYER } from './support/config'
-import { precioActual, subastaActiva } from './support/api'
+import { precioActual, pujaMinima, subastaActiva } from './support/api'
 import { expect, iniciarSesion, nuevaSesion, test } from './fixtures'
 
 test.describe('Subasta en tiempo real', () => {
@@ -20,7 +20,8 @@ test.describe('Subasta en tiempo real', () => {
       await postora.page.goto(sala)
       await expect(postora.page.getByText('En tiempo real')).toBeVisible()
 
-      const monto = Math.ceil((await precioActual(subasta.id)) / 1000) * 1000 + 10000
+      // Por encima de la puja mínima (el precio actual más el 5 %), redondeada a miles como la escribiría alguien
+      const monto = Math.ceil((await pujaMinima(subasta.id)) / 1000) * 1000 + 10000
       await postora.page.locator('input[type="number"]').fill(String(monto))
       await postora.page.getByRole('button', { name: 'Pujar' }).click()
       await expect(postora.page.getByText('Puja registrada exitosamente')).toBeVisible()

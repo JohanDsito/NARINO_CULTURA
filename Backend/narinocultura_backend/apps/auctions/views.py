@@ -1,3 +1,4 @@
+from django.db import transaction
 from django.db.models import Count, Q
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
@@ -8,7 +9,7 @@ from rest_framework.response import Response
 from apps.auctions.models import Auction, Bid
 from apps.auctions.permissions import IsAuctionSellerOrAdmin
 from apps.auctions.serializers import AuctionSerializer, BidCreateSerializer, BidHistorySerializer
-from services import aceptacion_legal
+from services import aceptacion_legal, auditoria
 from services.auction_service import AuctionService, BidsBlockedError
 from utils.exceptions import BusinessLogicError
 from utils.permissions import IsAdmin, IsArtist, NotAdmin
@@ -144,7 +145,9 @@ class AuctionViewSet(viewsets.ModelViewSet):
     def approve(self, request, pk=None):
         auction = self.get_object()
         try:
-            AuctionService.approve_auction(auction=auction, actor=request.user)
+            with transaction.atomic():
+                AuctionService.approve_auction(auction=auction, actor=request.user)
+                auditoria.registrar(request.user, auditoria.Accion.SUBASTA_APROBADA, auction)
         except ValueError as e:
             return Response({"detail": str(e)}, status=400)
         return Response({"detail": "Subasta aprobada y activada."})
@@ -153,7 +156,9 @@ class AuctionViewSet(viewsets.ModelViewSet):
     def reject(self, request, pk=None):
         auction = self.get_object()
         try:
-            AuctionService.reject_auction(auction=auction, actor=request.user)
+            with transaction.atomic():
+                AuctionService.reject_auction(auction=auction, actor=request.user)
+                auditoria.registrar(request.user, auditoria.Accion.SUBASTA_RECHAZADA, auction)
         except ValueError as e:
             return Response({"detail": str(e)}, status=400)
         return Response({"detail": "Subasta rechazada."})

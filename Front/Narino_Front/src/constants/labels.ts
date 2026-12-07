@@ -84,6 +84,14 @@ export const TRANSACTION_STATUS_LABELS: Record<string, { label: string; color: s
   RECHAZADO: { label: 'Rechazado', color: 'bg-error/10 text-error' },
   REEMBOLSADO: { label: 'Reembolsado', color: 'bg-indigo-pale text-indigo' },
   MONTO_DISTINTO: { label: 'Monto distinto: por reembolsar', color: 'bg-error/10 text-error' },
+  POR_REEMBOLSAR: { label: 'Por reembolsar', color: 'bg-error/10 text-error' },
+}
+
+/** Por qué se devuelve un cobro que no pagó el pedido (`Transaction.RefundReason`). */
+export const REFUND_REASON_LABELS: Record<string, string> = {
+  MONTO_DISTINTO: 'El monto no es el total del pedido',
+  FUERA_DE_PLAZO: 'El pedido ya no estaba por pagar',
+  REPETIDO: 'El pedido ya estaba pagado',
 }
 
 /** Estado del envío de una compra (`Shipment.Status`, V-0037): etiqueta, plural y color. */

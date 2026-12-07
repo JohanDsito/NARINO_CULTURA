@@ -364,7 +364,7 @@ void main() {
       expect(find.byType(TextField), findsNothing);
     });
 
-    testWidgets('con monto menor o igual al actual avisa y no llama al API',
+    testWidgets('con monto bajo la puja mínima avisa y no llama al API',
         (tester) async {
       await abrir(tester, aucModel(actual: 400000));
 
@@ -372,7 +372,7 @@ void main() {
       await tester.tap(find.text('Pujar'));
       await aucSettle(tester);
 
-      expect(find.text(r'Tu puja debe ser mayor a $400.000.'), findsOneWidget);
+      expect(find.text(r'La puja mínima es $400.001.'), findsOneWidget);
       verifyNever(
           () => repo.bid(auctionId: any(named: 'auctionId'), monto: any(named: 'monto')));
     });
@@ -398,11 +398,37 @@ void main() {
       verify(() => repo.bid(auctionId: 'a1', monto: 9999999999)).called(1);
     });
 
+    testWidgets(
+        'HU-27: con incremento, la barra dice la puja mínima y no deja pujar '
+        'por debajo', (tester) async {
+      when(() => repo.bid(auctionId: 'a1', monto: 420000))
+          .thenAnswer((_) async {});
+      await abrir(tester, aucModel(id: 'a1', actual: 400000, incremento: 5));
+      expect(
+          tester
+              .widget<TextField>(find.byType(TextField))
+              .decoration!
+              .hintText,
+          r'Mínimo $420.000');
+
+      await tester.enterText(find.byType(TextField), '419999');
+      await tester.tap(find.text('Pujar'));
+      await aucSettle(tester);
+      expect(find.text(r'La puja mínima es $420.000.'), findsOneWidget);
+      verifyNever(() =>
+          repo.bid(auctionId: any(named: 'auctionId'), monto: any(named: 'monto')));
+
+      await tester.enterText(find.byType(TextField), '420000');
+      await tester.tap(find.text('Pujar'));
+      await aucSettle(tester);
+      verify(() => repo.bid(auctionId: 'a1', monto: 420000)).called(1);
+    });
+
     testWidgets('sin monto también avisa', (tester) async {
       await abrir(tester, aucModel(actual: 400000));
       await tester.tap(find.text('Pujar'));
       await aucSettle(tester);
-      expect(find.textContaining('Tu puja debe ser mayor'), findsOneWidget);
+      expect(find.textContaining('La puja mínima es'), findsOneWidget);
     });
 
     testWidgets('puja válida: llama al repositorio, confirma y limpia el campo',
@@ -437,7 +463,7 @@ void main() {
       await tester.enterText(find.byType(TextField), '420000');
       await tester.tap(find.text('Pujar'));
       await aucSettle(tester);
-      expect(find.textContaining(r'Tu puja debe ser mayor a $450.000'), findsOneWidget);
+      expect(find.textContaining(r'La puja mínima es $450.001'), findsOneWidget);
     });
 
     testWidgets('V-0032: si se sale de la sala mientras llega el precio nuevo, no pasa nada', (tester) async {

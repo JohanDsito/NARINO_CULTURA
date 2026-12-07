@@ -116,6 +116,16 @@ class ArtworkService {
     return data is Map ? data.cast<String, dynamic>() : const {};
   }
 
+  /// Usa (`accept: true`) o descarta la descripción sugerida con IA
+  /// (`POST /artworks/{id}/ai-suggestion/`). Devuelve la obra actualizada.
+  Future<Map<String, dynamic>> decideAiSuggestion(String id,
+      {required bool accept}) async {
+    final url = ApiConstants.artworkAiSuggestion.replaceAll('{id}', id);
+    final response = await _dio.post(url, data: {'accept': accept});
+    final data = response.data;
+    return data is Map ? data.cast<String, dynamic>() : const {};
+  }
+
   String _mapOrden(String orden) {
     switch (orden) {
       case 'precio_asc':
