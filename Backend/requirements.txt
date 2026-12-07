@@ -11,7 +11,7 @@ django-cors-headers==4.9.0
 drf-spectacular==0.29.0
 
 # Tiempo real (subastas) y servidor ASGI
-channels==4.1.0
+channels==4.3.2
 channels-redis==4.2.0
 daphne==4.2.3
 
