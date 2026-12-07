@@ -419,7 +419,11 @@ class AdminMetricsAPIView(APIView):
                 "users": users_total,
                 "artists": User.objects.filter(role=User.Role.ARTISTA).count(),
                 "artworks_total": artworks_total,
-                "artworks_pending": Artwork.objects.reales().filter(status=Artwork.Status.INACTIVA).count(),
+                # Las mismas de la cola de moderación: una INACTIVA reservada en una orden por pagar no está pendiente
+                "artworks_pending": Artwork.objects.reales()
+                .filter(status=Artwork.Status.INACTIVA)
+                .exclude(id__in=_reserved_artworks().values("id"))
+                .count(),
                 "orders_total": Order.objects.filter(is_pilot_test=False).count(),
                 "transactions_total": transactions_total,
                 "auctions_active": Auction.objects.filter(status=Auction.Status.ACTIVA).count(),
