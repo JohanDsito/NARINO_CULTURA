@@ -69,8 +69,9 @@ jobs:
 
   concurrencia:
     # SQLite (la base de `test apps`) no implementa SELECT ... FOR UPDATE: las carreras de pujas y compras se prueban
-    # aquí, en PostgreSQL real, con varios hilos que pujan o compran a la vez (pruebas_postgres/)
-    name: Concurrencia (Postgres)
+    # aquí, en PostgreSQL real, con varios hilos que pujan o compran a la vez (pruebas_postgres/). También con Redis
+    # real: una tarea por el broker con un worker de Celery y una puja por la capa de canales del WebSocket
+    name: Concurrencia (Postgres y Redis)
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -86,6 +87,15 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -96,10 +106,11 @@ jobs:
             Backend/requirements.txt
             Backend/requirements-dev.txt
       - run: pip install -r ../requirements-dev.txt
-      - name: Pujas y compras al mismo tiempo
+      - name: Pujas y compras al mismo tiempo, Celery y canales con Redis
         env:
           DJANGO_SETTINGS_MODULE: config.settings.test_postgres
           DATABASE_URL: postgres://narino:narino_pruebas@127.0.0.1:5432/narino_pruebas
+          REDIS_URL: redis://127.0.0.1:6379/0
           SECRET_KEY: ci-only-secret-key-not-for-production
         run: python manage.py test pruebas_postgres
 
