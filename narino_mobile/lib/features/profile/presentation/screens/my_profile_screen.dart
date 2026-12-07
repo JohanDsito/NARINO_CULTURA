@@ -11,6 +11,7 @@ import '../../../../shared/widgets/dialogs/confirmar_accion.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../auth/presentation/providers/session_reset.dart';
 import '../../../marketplace/presentation/providers/favorites_provider.dart';
+import '../../../musicians/presentation/providers/musician_provider.dart';
 import '../../../notifications/presentation/providers/push_provider.dart';
 import '../providers/profile_provider.dart';
 import '../widgets/disciplinas.dart';
@@ -100,6 +101,10 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
               role: role,
               favs: favs,
               photoVersion: state.photoVersion,
+              // El músico ve su perfil musical al tocar «Ver público»
+              slugMusico: esArtista && esDisciplinaMusical(profile?.disciplina)
+                  ? ref.watch(myMusicianSlugProvider).valueOrNull
+                  : null,
             ),
             if (profile?.esVerificado == false) ...[
               const SizedBox(height: 12),
