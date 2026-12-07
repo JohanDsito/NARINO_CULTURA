@@ -4,4 +4,4 @@
 
 factory-boy==3.3.1
 coverage==7.5.0
-ruff==0.4.9
+ruff==0.17.6
