@@ -65,6 +65,25 @@ class MusicalWorkSerializer(serializers.ModelSerializer):
         extra_kwargs = {"audio_file": {"validators": [AUDIO_UPLOAD]}, "thumbnail": {"validators": [THUMBNAIL_UPLOAD]}}
 
 
+class MusicalWorkCatalogSerializer(MusicalWorkSerializer):
+    """Obra del catálogo público de música: la obra más quién la hizo (nombre, enlace a su perfil y foto)."""
+
+    musician_name = serializers.CharField(source="musician.artistic_name", read_only=True)
+    musician_slug = serializers.CharField(source="musician.slug", read_only=True)
+    musician_image_url = serializers.SerializerMethodField()
+
+    class Meta(MusicalWorkSerializer.Meta):
+        fields = (*MusicalWorkSerializer.Meta.fields, "musician_name", "musician_slug", "musician_image_url")
+        read_only_fields = fields
+
+    def get_musician_image_url(self, obj) -> str:
+        imagen = obj.musician.profile_image
+        if not imagen:
+            return ""
+        request = self.context.get("request")
+        return request.build_absolute_uri(imagen.url) if request else imagen.url
+
+
 class MusicianProfileSerializer(PublicContactMixin, MusicianSocialStatsMixin, serializers.ModelSerializer):
     genres = MusicGenreSerializer(many=True, read_only=True)
     genre_ids = serializers.PrimaryKeyRelatedField(
