@@ -42,6 +42,8 @@ abstract final class ApiConstants {
   static const String artworks = '/api/v1/artworks/';
   static const String artworkDetail = '/api/v1/artworks/{id}/';
   static const String artworkAiEnhance = '/api/v1/artworks/{id}/ai-enhance/';
+  static const String artworkAiSuggestion =
+      '/api/v1/artworks/{id}/ai-suggestion/';
   static const String artworkCategories = '/api/v1/artworks/categories/';
   static const String recommendations = '/api/v1/artworks/recommendations/';
 

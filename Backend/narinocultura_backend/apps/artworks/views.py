@@ -19,6 +19,7 @@ from apps.artworks.models import PUBLIC_ARTWORK_STATUSES, Artwork, Category
 from apps.artworks.permissions import IsArtworkOwnerOrReadOnly
 from apps.artworks.serializers import (
     ArtworkAIEnhanceSerializer,
+    ArtworkAISuggestionSerializer,
     ArtworkSerializer,
     CategorySerializer,
 )
@@ -221,4 +222,21 @@ class ArtworkViewSet(PublicListCacheMixin, viewsets.ModelViewSet):
         except RuntimeError as e:
             return Response({"detail": str(e)}, status=400)
         return Response(result, status=status.HTTP_200_OK)
+
+    @action(detail=True, methods=["post"], url_path="ai-suggestion")
+    @transaction.atomic
+    def ai_suggestion(self, request, pk=None):
+        """La descripción sugerida con IA (#S2): con `accept` pasa a ser la descripción de la obra; sin él se descarta.
+        Nunca reemplaza sola la del artista."""
+        artwork = self.get_object()
+        serializer = ArtworkAISuggestionSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        sugerida = artwork.ai_description.strip()
+        if not sugerida:
+            return Response({"detail": "Esta obra no tiene una descripción sugerida."}, status=400)
+        if serializer.validated_data["accept"]:
+            artwork.description = sugerida
+        artwork.ai_description = ""
+        artwork.save(update_fields=["description", "ai_description", "updated_at"])
+        return Response(ArtworkSerializer(artwork, context=self.get_serializer_context()).data)
 

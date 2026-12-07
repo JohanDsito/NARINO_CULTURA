@@ -90,7 +90,8 @@ class PilotService:
         if obra is None:
             return _tarea(False, detail="No publicó ninguna obra en la sesión.")
         con_imagen = bool(obra.main_image) or obra.images.exists()
-        ia = "usó la mejora con IA" if obra.ai_description.strip() else "sin la mejora con IA"
+        # Las etiquetas solo las escribe la mejora con IA y quedan aunque el artista descarte la descripción sugerida
+        ia = "usó la mejora con IA" if obra.ai_tags else "sin la mejora con IA"
         if not con_imagen:
             return _tarea(False, obra.created_at, f"«{obra.title}» se publicó sin imagen; {ia}.")
         return _tarea(True, obra.created_at, f"«{obra.title}» enviada a moderación ({obra.get_status_display()}); {ia}.")

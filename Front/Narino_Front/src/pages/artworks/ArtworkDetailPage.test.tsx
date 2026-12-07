@@ -5,7 +5,7 @@ import { AxiosError, type AxiosResponse } from 'axios'
 import { toast } from 'sonner'
 
 import { getArtistBySlug, getMyArtistProfile } from '@/api/artists.api'
-import { aiEnhanceArtwork, getArtworkById } from '@/api/artworks.api'
+import { aiEnhanceArtwork, decideAiSuggestion, getArtworkById } from '@/api/artworks.api'
 import { addCartItem } from '@/api/marketplace.api'
 import ArtworkDetailPage from '@/pages/artworks/ArtworkDetailPage'
 import { useAuthStore } from '@/store/authStore'
@@ -13,7 +13,7 @@ import { useCartStore } from '@/store/cartStore'
 import { makeArtwork } from '@/test/fixtures'
 import { renderWithProviders } from '@/test/render'
 
-vi.mock('@/api/artworks.api', () => ({ getArtworkById: vi.fn(), aiEnhanceArtwork: vi.fn() }))
+vi.mock('@/api/artworks.api', () => ({ getArtworkById: vi.fn(), aiEnhanceArtwork: vi.fn(), decideAiSuggestion: vi.fn() }))
 vi.mock('@/api/marketplace.api', () => ({ addCartItem: vi.fn() }))
 vi.mock('@/api/artists.api', () => ({ getMyArtistProfile: vi.fn(), getArtistBySlug: vi.fn() }))
 vi.mock('@/components/artworks/favorite-button', () => ({ FavoriteButton: () => <button>favorito</button> }))
@@ -23,6 +23,7 @@ const mockedArtistBySlug = vi.mocked(getArtistBySlug)
 const mockedGet = vi.mocked(getArtworkById)
 const mockedAdd = vi.mocked(addCartItem)
 const mockedAi = vi.mocked(aiEnhanceArtwork)
+const mockedDecide = vi.mocked(decideAiSuggestion)
 const mockedMyProfile = vi.mocked(getMyArtistProfile)
 
 /** Espera a que la consulta del perfil propio haya respondido, para verificar el botón con el dato ya comparado. */
@@ -72,12 +73,13 @@ describe('ArtworkDetailPage', () => {
     expect(await screen.findByText('Obra de prueba del piloto')).toBeInTheDocument()
   })
 
-  it('omite lo que la obra no tiene y prefiere la descripción de IA', async () => {
+  it('omite lo que la obra no tiene y en público nunca muestra la sugerida con IA', async () => {
     mockedGet.mockResolvedValue(
       makeArtwork({ technique: '', dimensions: '', material: '', description: '', ai_description: 'Texto de IA', category_detail: null }),
     )
     renderPage()
-    expect(await screen.findByText('Texto de IA')).toBeInTheDocument()
+    await screen.findByText('Volcán Galeras', { selector: 'h1' })
+    expect(screen.queryByText('Texto de IA')).not.toBeInTheDocument()
     expect(screen.queryByText('Técnica')).not.toBeInTheDocument()
     expect(screen.queryByText('Dimensiones')).not.toBeInTheDocument()
     expect(screen.queryByText('Material')).not.toBeInTheDocument()
@@ -166,13 +168,84 @@ describe('ArtworkDetailPage', () => {
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith(expect.any(String)))
   })
 
-  it('la dueña de la obra mejora la descripción con IA', async () => {
+  it('la dueña pide una sugerencia con IA y se le avisa que la revise', async () => {
     signInArtist('artist-1')
     mockedAi.mockResolvedValue({ ai_tags: {}, ai_description: 'x' })
     renderPage()
     fireEvent.click(await screen.findByRole('button', { name: /Mejorar descripción con IA/ }))
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Descripción mejorada con IA'))
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith('Te sugerimos una descripción: revísala antes de usarla.'),
+    )
     expect(mockedAi).toHaveBeenCalledWith('art-1')
+  })
+
+  it('si la IA devuelve la misma descripción de la dueña se lo dice', async () => {
+    signInArtist('artist-1')
+    const obra = makeArtwork()
+    mockedGet.mockResolvedValue(obra)
+    mockedAi.mockResolvedValue({ ai_tags: {}, ai_description: obra.description })
+    renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: /Mejorar descripción con IA/ }))
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith('La IA no encontró una descripción distinta a la tuya.'),
+    )
+  })
+
+  describe('la sugerida con IA (#S2)', () => {
+    const conSugerida = () => makeArtwork({ description: 'Mi paisaje', ai_description: 'Un paisaje luminoso.' })
+
+    it('la dueña la ve marcada aparte y su descripción sigue siendo la pública', async () => {
+      signInArtist('artist-1')
+      mockedGet.mockResolvedValue(conSugerida())
+      renderPage()
+      const caja = await screen.findByRole('region', { name: 'Descripción sugerida con IA' })
+      expect(caja).toHaveTextContent('Sugerida con IA · solo tú la ves')
+      expect(caja).toHaveTextContent('Un paisaje luminoso.')
+      expect(screen.getByText('Mi paisaje')).toBeInTheDocument()
+    })
+
+    it('la usa o la descarta', async () => {
+      signInArtist('artist-1')
+      mockedGet.mockResolvedValue(conSugerida())
+      mockedDecide.mockResolvedValue(conSugerida())
+      renderPage()
+      fireEvent.click(await screen.findByRole('button', { name: 'Usar esta descripción' }))
+      await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Ahora es la descripción de tu obra.'))
+      expect(mockedDecide).toHaveBeenLastCalledWith('art-1', true)
+      fireEvent.click(screen.getByRole('button', { name: 'Descartar' }))
+      await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Descartamos la sugerencia.'))
+      expect(mockedDecide).toHaveBeenLastCalledWith('art-1', false)
+    })
+
+    it('si falla dice por qué', async () => {
+      signInArtist('artist-1')
+      mockedGet.mockResolvedValue(conSugerida())
+      mockedDecide.mockRejectedValue(
+        new AxiosError('x', 'ERR', undefined, undefined, {
+          status: 400,
+          data: { detail: 'Esta obra no tiene una descripción sugerida.' },
+        } as AxiosResponse),
+      )
+      renderPage()
+      fireEvent.click(await screen.findByRole('button', { name: 'Descartar' }))
+      await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Esta obra no tiene una descripción sugerida.'))
+    })
+
+    it('otra artista no la ve; si es igual a la descripción tampoco aparece', async () => {
+      signInArtist('artist-2')
+      mockedGet.mockResolvedValue(conSugerida())
+      const otra = renderPage()
+      await profileLoaded(otra.queryClient)
+      expect(screen.queryByRole('region', { name: 'Descripción sugerida con IA' })).not.toBeInTheDocument()
+      otra.unmount()
+
+      signInArtist('artist-1')
+      mockedGet.mockResolvedValue(makeArtwork({ description: 'Igual', ai_description: ' Igual ' }))
+      const propia = renderPage()
+      await profileLoaded(propia.queryClient)
+      await screen.findByText('Igual')
+      expect(screen.queryByRole('region', { name: 'Descripción sugerida con IA' })).not.toBeInTheDocument()
+    })
   })
 
   it('dueña: si la IA no responde avisa que el servicio no está disponible', async () => {

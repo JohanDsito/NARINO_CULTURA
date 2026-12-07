@@ -10,6 +10,8 @@ import { getMyArtistProfile } from '@/api/artists.api'
 import { ArtworkImage } from '@/components/artworks/artwork-image'
 import { FavoriteButton } from '@/components/artworks/favorite-button'
 import { ShareArtworkButton } from '@/components/artworks/share-artwork-button'
+import { SugerenciaIA } from '@/components/artworks/sugerencia-ia'
+import { tieneSugerencia } from '@/components/artworks/tiene-sugerencia'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { ArtworkDetailSkeleton } from '@/components/layout/skeletons/artwork-detail-skeleton'
@@ -64,10 +66,16 @@ export default function ArtworkDetailPage() {
     enabled: isAuthenticated && isArtist,
   })
 
-  const aiEnhanceMutation = useMutation({
+  // La variable es la descripción actual: sirve para saber si la IA sugirió algo distinto
+  const aiEnhanceMutation = useMutation<Awaited<ReturnType<typeof aiEnhanceArtwork>>, Error, string>({
     mutationFn: () => aiEnhanceArtwork(id!),
-    onSuccess: () => {
-      toast.success('Descripción mejorada con IA')
+    // La sugerencia no reemplaza la descripción (#S2): queda para que la dueña la revise
+    onSuccess: (resultado, descripcion) => {
+      toast.success(
+        tieneSugerencia({ ai_description: resultado.ai_description, description: descripcion })
+          ? 'Te sugerimos una descripción: revísala antes de usarla.'
+          : 'La IA no encontró una descripción distinta a la tuya.',
+      )
       void queryClient.invalidateQueries({ queryKey: ['artwork', id] })
     },
     onError: (error) => {
@@ -192,13 +200,13 @@ export default function ArtworkDetailPage() {
             </p>
 
             {/* Descripción */}
-            {(artwork.ai_description || artwork.description) && (
+            {/* Descripción: en público, solo la del artista (#S2) */}
+            {artwork.description && (
               <div>
-                <p className="font-body text-text-primary text-[15px] leading-relaxed">
-                  {artwork.ai_description || artwork.description}
-                </p>
+                <p className="font-body text-text-primary text-[15px] leading-relaxed">{artwork.description}</p>
               </div>
             )}
+            {myArtistProfile?.id === artwork.artist && <SugerenciaIA artwork={artwork} />}
 
             {/* Detalles técnicos */}
             <div className="grid grid-cols-2 gap-4 py-4 border-t border-border">
@@ -255,7 +263,7 @@ export default function ArtworkDetailPage() {
                 <Button
                   variant="secondary"
                   className="gap-2 w-full"
-                  onClick={() => aiEnhanceMutation.mutate()}
+                  onClick={() => aiEnhanceMutation.mutate(artwork.description)}
                   disabled={aiEnhanceMutation.isPending}
                 >
                   <Sparkles size={16} />
