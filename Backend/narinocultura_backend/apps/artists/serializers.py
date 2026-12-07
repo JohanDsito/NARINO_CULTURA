@@ -5,6 +5,7 @@ from rest_framework import serializers
 
 from apps.artists.models import ArtistProfile, ArtistService, Follow, PayoutAccount, PortfolioItem, WorkshopMember
 from apps.artworks.models import PUBLIC_ARTWORK_STATUSES
+from apps.musicians.models import MusicianProfile
 from apps.users.contacto_publico import PublicContactMixin
 from utils.media import (
     IMAGE_UPLOAD,
@@ -60,6 +61,7 @@ class ArtistProfileSerializer(PublicContactMixin, serializers.ModelSerializer):
     following_count = serializers.SerializerMethodField(read_only=True)
     is_following = serializers.SerializerMethodField()
     artworks_count = serializers.SerializerMethodField()
+    musician_slug = serializers.SerializerMethodField()
 
     class Meta:
         model = ArtistProfile
@@ -84,6 +86,7 @@ class ArtistProfileSerializer(PublicContactMixin, serializers.ModelSerializer):
             "following_count",
             "is_following",
             "artworks_count",
+            "musician_slug",
             "is_public",
             "created_at",
             "updated_at",
@@ -131,6 +134,16 @@ class ArtistProfileSerializer(PublicContactMixin, serializers.ModelSerializer):
         if hasattr(obj, "artworks_total"):
             return obj.artworks_total
         return obj.artworks.filter(status__in=PUBLIC_ARTWORK_STATUSES, is_pilot_test=False).count()
+
+    def get_musician_slug(self, obj) -> str:
+        """El perfil de músico activo de la misma persona, si lo tiene (7-dic): su perfil público muestra también sus
+        obras musicales. Viene anotado desde ArtistProfileViewSet; si no, se busca aquí."""
+        if hasattr(obj, "musician_slug_ann"):
+            return obj.musician_slug_ann or ""
+        return (
+            MusicianProfile.objects.filter(user_id=obj.user_id, is_active=True).values_list("slug", flat=True).first()
+            or ""
+        )
 
     def validate(self, attrs):
         request = self.context.get("request")

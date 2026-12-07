@@ -2,6 +2,7 @@ from django.db import transaction
 from django.db.models import Avg
 from rest_framework import serializers
 
+from apps.artists.models import ArtistProfile
 from apps.musicians.models import MusicalWork, MusicGenre, MusicianProfile, MusicianReview
 from apps.users.contacto_publico import PublicContactMixin
 from utils.media import AUDIO_UPLOAD, IMAGE_UPLOAD, THUMBNAIL_UPLOAD, public_name
@@ -97,6 +98,8 @@ class MusicianProfileSerializer(PublicContactMixin, MusicianSocialStatsMixin, se
     works_count = serializers.SerializerMethodField()
     profile_image_url = serializers.SerializerMethodField(read_only=True)
     profile_image = serializers.FileField(write_only=True, required=False, allow_null=True, validators=[IMAGE_UPLOAD])
+    artist_profile_id = serializers.SerializerMethodField()
+    artist_profile_slug = serializers.SerializerMethodField()
 
     class Meta:
         model = MusicianProfile
@@ -126,6 +129,8 @@ class MusicianProfileSerializer(PublicContactMixin, MusicianSocialStatsMixin, se
             "average_rating",
             "reviews_count",
             "works_count",
+            "artist_profile_id",
+            "artist_profile_slug",
             "created_at",
             "updated_at",
         )
@@ -148,6 +153,24 @@ class MusicianProfileSerializer(PublicContactMixin, MusicianSocialStatsMixin, se
 
     def get_works_count(self, obj):
         return obj.works.count()
+
+    def _artist_profile(self, obj):
+        """El perfil de artista público de la misma persona, si lo tiene (7-dic): el perfil del músico muestra también
+        sus obras de arte. Se busca una vez por músico."""
+        cache = self.context.setdefault("_artist_profile_by_user", {})
+        if obj.user_id not in cache:
+            cache[obj.user_id] = (
+                ArtistProfile.objects.filter(user_id=obj.user_id, is_public=True).values("id", "slug").first()
+            )
+        return cache[obj.user_id]
+
+    def get_artist_profile_id(self, obj) -> str | None:
+        artist = self._artist_profile(obj)
+        return str(artist["id"]) if artist else None
+
+    def get_artist_profile_slug(self, obj) -> str | None:
+        artist = self._artist_profile(obj)
+        return artist["slug"] if artist else None
 
     def validate(self, attrs):
         request = self.context.get("request")
