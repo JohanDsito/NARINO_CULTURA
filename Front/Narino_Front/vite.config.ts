@@ -112,6 +112,8 @@ export default defineConfig({
       include: ['src/**/*.{ts,tsx}'],
       // El reporte también se genera si alguna prueba falla: así se ve qué falta aunque la corrida no pase
       reportOnFailure: true,
+      // La CI corre `npm run test:coverage`: si una línea, rama o función de la app queda sin probar, falla
+      thresholds: { 100: true },
       exclude: [
         // Arranque de la app (createRoot sobre #root): no hay lógica que probar, lo cubren las pruebas e2e
         'src/main.tsx',

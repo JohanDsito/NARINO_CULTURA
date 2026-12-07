@@ -5,8 +5,7 @@ name: Frontend CI
 # funcionan en el equipo de desarrollo pero rompen el build del despliegue.
 on:
   pull_request:
-    # V-0037: la logística se integra en feature/logistica; sus PR corren la CI completa
-    branches: [main, develop, feature/logistica]
+    branches: [main, develop]
     paths:
       - "Front/Narino_Front/**"
       # Las pruebas de estilos y del glosario se comparan con estos documentos (fuente común con la app)
@@ -50,7 +49,9 @@ jobs:
         run: npm run typecheck
       - name: Lint (eslint)
         run: npm run lint
-      - name: Tests (vitest)
-        run: npm test
+      - name: Dependencias de producción sin vulnerabilidades (npm audit)
+        run: npm audit --omit=dev
+      - name: Tests + cobertura (vitest, 100 % o falla)
+        run: npm run test:coverage
       - name: Build de producción
         run: npm run build
