@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../../../core/network/api_error.dart';
 import '../domain/cart_item_model.dart';
 import '../domain/favorite_model.dart';
+import '../domain/filtro_compras.dart';
 import '../domain/order_model.dart';
 import 'marketplace_service.dart';
 import '../../shipping/data/shipping_repository.dart' show TotalCambiado, lanzarSiCambioElTotal;
@@ -149,9 +150,9 @@ class MarketplaceRepository {
     }
   }
 
-  Future<List<OrderModel>> getPurchaseHistory() async {
+  Future<List<OrderModel>> getPurchaseHistory({FiltroCompras filtro = const FiltroCompras()}) async {
     try {
-      return (await _service.getPurchaseHistory())
+      return (await _service.getPurchaseHistory(filtros: filtro.comoParametros()))
           .map((e) => OrderModel.fromJson(e as Map<String, dynamic>))
           .toList();
     } on DioException catch (e) {

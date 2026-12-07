@@ -612,6 +612,12 @@ describe('marketplace.api', () => {
     expect(await market.getOrders()).toEqual([{ id: 2 }])
     http.get.mockReturnValueOnce(ok({}))
     expect(await market.getOrders()).toEqual([])
+    // HU-24: solo viajan los filtros con valor
+    http.get.mockReturnValueOnce(ok([]))
+    await market.getOrders({ status: 'PAGADO', date_from: '', date_to: '2026-11-30' })
+    expect(http.get).toHaveBeenLastCalledWith('/api/v1/marketplace/orders/', {
+      params: { page_size: 100, status: 'PAGADO', date_to: '2026-11-30' },
+    })
 
     http.get.mockReturnValueOnce(ok({ id: 'o1' }))
     expect(await market.getOrder('o1')).toEqual({ id: 'o1' })
