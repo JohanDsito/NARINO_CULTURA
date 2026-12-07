@@ -107,7 +107,7 @@ jobs:
       - name: flutter build apk --release
         # Firmado con la llave de depuración hasta tener un keystore propio: sirve para probar, no para la tienda
         run: flutter build apk --release
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: narino-cultura-apk-${{ github.run_number }}
           path: narino_mobile/build/app/outputs/flutter-apk/app-release.apk
