@@ -4,6 +4,7 @@ import axiosInstance from './axiosInstance'
 import type {
   MusicianProfile,
   MusicalWork,
+  MusicalWorkCatalogItem,
   MusicGenre,
   MusicDiscoveryResult,
   MusicianReview,
@@ -204,6 +205,19 @@ export async function addMusicianReview(
   const { data } = await axiosInstance.post<MusicianReview>(
     `/api/v1/musicians/${slug}/reviews/`,
     payload,
+  )
+  return data
+}
+
+/** Catálogo público de obras musicales, en orden de llegada (la más reciente primero). Se lee sin sesión. */
+export async function getMusicalWorksCatalog(params: {
+  search?: string
+  page?: number
+  page_size?: number
+}): Promise<PaginatedResponse<MusicalWorkCatalogItem>> {
+  const { data } = await axiosInstance.get<PaginatedResponse<MusicalWorkCatalogItem>>(
+    '/api/v1/musicians/works/catalog/',
+    { params },
   )
   return data
 }

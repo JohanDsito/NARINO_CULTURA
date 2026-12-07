@@ -1,6 +1,6 @@
 import type { Cuestionario } from '@/pilot/cuestionario'
 import type { RespuestaGuiada, SesionGuiada, TareaGuiada } from '@/pilot/guia'
-import type { Artwork, Claim, Shipment } from '@/types'
+import type { Artwork, Claim, MusicalWorkCatalogItem, Shipment } from '@/types'
 
 /** Obra de ejemplo con todos los campos; cada prueba sobreescribe lo que necesita. */
 export function makeArtwork(overrides: Partial<Artwork> = {}): Artwork {
@@ -234,6 +234,30 @@ export function makeShipment(overrides: Partial<Shipment> = {}): Shipment {
     delivered_at: null,
     claim: null,
     claim_reasons: [],
+    ...overrides,
+  }
+}
+
+/** Obra del catálogo de música, sin video ni audio ni portada; cada prueba agrega lo que necesita. */
+export function makeObraMusical(overrides: Partial<MusicalWorkCatalogItem> = {}): MusicalWorkCatalogItem {
+  return {
+    id: 'm1',
+    musician: 'p1',
+    title: 'Guaneña',
+    work_type: 'STUDIO',
+    youtube_url: '',
+    soundcloud_embed: '',
+    spotify_track_url: '',
+    audio_file: '',
+    thumbnail: '',
+    description: '',
+    views_count: 0,
+    is_featured: false,
+    created_at: '2026-12-06T15:00:00Z',
+    updated_at: '2026-12-06T15:00:00Z',
+    musician_name: 'Banda del Galeras',
+    musician_slug: 'banda-del-galeras',
+    musician_image_url: '',
     ...overrides,
   }
 }
