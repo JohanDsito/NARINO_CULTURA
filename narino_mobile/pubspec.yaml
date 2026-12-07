@@ -43,7 +43,7 @@ dev_dependencies:
     sdk: flutter
   flutter_driver:               # Solo para correr MO-PE con flutter drive --profile
     sdk: flutter
-  flutter_lints: ^3.0.0
+  flutter_lints: ^6.0.0
   mocktail: ^1.0.4
   # Tiempo simulado para el sondeo de la prueba piloto guiada (ya venía con flutter_test)
   fake_async: ^1.3.3
