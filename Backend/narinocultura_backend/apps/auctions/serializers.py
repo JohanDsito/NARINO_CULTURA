@@ -2,6 +2,7 @@ from django.conf import settings
 from rest_framework import serializers
 
 from apps.auctions.models import Auction, Bid
+from services.auction_service import revisar_duracion
 from utils.media import artwork_image_url, public_name
 
 
@@ -79,8 +80,11 @@ class AuctionSerializer(serializers.ModelSerializer):
         starts_at = attrs.get("starts_at", getattr(self.instance, "starts_at", None))
         ends_at = attrs.get("ends_at", getattr(self.instance, "ends_at", None))
         base_price = attrs.get("base_price")
-        if starts_at and ends_at and ends_at <= starts_at:
-            raise serializers.ValidationError("La fecha fin debe ser mayor que la fecha inicio.")
+        if starts_at and ends_at:
+            try:
+                revisar_duracion(starts_at, ends_at)
+            except ValueError as e:
+                raise serializers.ValidationError(str(e)) from e
         if base_price is not None and base_price <= 0:
             raise serializers.ValidationError("El precio base debe ser mayor que 0.")
         return attrs

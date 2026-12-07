@@ -22,6 +22,20 @@ from utils.money import format_price
 
 logger = logging.getLogger(__name__)
 
+# HU-26: una subasta dura entre 1 y 30 días (la web y la app ofrecen 1, 3, 7, 14 o 30)
+DURACION_MINIMA = timedelta(days=1)
+DURACION_MAXIMA = timedelta(days=30)
+DURACION_FUERA_DE_RANGO = "La subasta debe durar entre 1 y 30 días."
+
+
+def revisar_duracion(starts_at, ends_at) -> None:
+    """El fin va después del inicio y la subasta dura entre DURACION_MINIMA y DURACION_MAXIMA."""
+    if ends_at <= starts_at:
+        raise ValueError("La fecha fin debe ser mayor que la fecha inicio.")
+    if not DURACION_MINIMA <= ends_at - starts_at <= DURACION_MAXIMA:
+        raise ValueError(DURACION_FUERA_DE_RANGO)
+
+
 BIDS_BLOCKED_MESSAGE = (
     "No puedes pujar: tienes dos subastas ganadas sin pagar. Escribe al equipo de Nariño Cultura para habilitarte."
 )
@@ -49,8 +63,7 @@ class AuctionService:
             raise ValueError("Solo puedes subastar tus propias obras.")
         if artwork.status != Artwork.Status.DISPONIBLE:
             raise ValueError("La obra debe estar DISPONIBLE para iniciar una subasta.")
-        if ends_at <= starts_at:
-            raise ValueError("La fecha fin debe ser mayor que la fecha inicio.")
+        revisar_duracion(starts_at, ends_at)
         # V-0037: quien gana paga con el envío, y al artista hay que transferirle
         datos_para_vender.exigir(artwork.artist, de_prueba=artwork.is_pilot_test)
 
