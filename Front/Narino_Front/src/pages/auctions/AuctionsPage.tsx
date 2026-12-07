@@ -96,7 +96,7 @@ export default function AuctionsPage() {
                 to={ROUTES.AUCTION_DETAIL(auction.id)}
                 className="no-underline"
               >
-                <Card className="overflow-hidden hover:shadow-card transition-shadow cursor-pointer group">
+                <Card className="p-0 overflow-hidden hover:shadow-card transition-shadow cursor-pointer group">
                   {/* La obra que se subasta: foto, título y artista (antes la tarjeta solo traía precios) */}
                   <div className="aspect-[4/3] overflow-hidden bg-bg-subtle">
                     <ArtworkImage
