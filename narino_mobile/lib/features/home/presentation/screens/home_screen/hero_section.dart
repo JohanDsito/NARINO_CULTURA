@@ -5,7 +5,7 @@ import '../../../../../core/providers/user_role_provider.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/theme/nc_theme.dart';
-import 'hero_image.dart';
+import 'carrusel_afiches.dart';
 
 /// Hero: kicker en oro, título con degradado (oscuro), texto, el atajo para publicar (solo a quien publica) e imagen
 /// destacada (la obra más vista). Sin «Ver catálogo» ni «Ver eventos» (5-dic): repetían la barra de abajo.
@@ -68,7 +68,7 @@ class HeroSection extends ConsumerWidget {
             ),
           ],
           const SizedBox(height: 28),
-          const HeroImage(),
+          const CarruselAfiches(),
         ],
       ),
     );

@@ -4,10 +4,12 @@ import { Heart, ImageOff } from 'lucide-react'
 import { PageShell } from '@/components/layout/page-shell'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { FotoCompleta } from '@/components/ui/foto-completa'
 import { artworkStatus } from '@/constants/labels'
 import { ROUTES } from '@/constants/routes'
 import { useFavorites } from '@/hooks/useFavorites'
 import { formatCurrency } from '@/utils'
+import { optimizeImage } from '@/utils/cloudinary'
 
 export default function FavoritesPage() {
   const { favorites, isLoading, isError, refetch, toggle, pendingId } = useFavorites()
@@ -59,10 +61,11 @@ export default function FavoritesPage() {
                   aria-hidden
                 >
                   {favorite.artwork_image_url ? (
-                    <img
-                      src={favorite.artwork_image_url}
+                    <FotoCompleta
+                      src={optimizeImage(favorite.artwork_image_url, 600)}
+                      fondoSrc={optimizeImage(favorite.artwork_image_url, 64)}
                       alt=""
-                      className="h-48 w-full object-cover"
+                      className="h-48"
                       loading="lazy"
                     />
                   ) : (
