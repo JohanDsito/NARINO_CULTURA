@@ -705,6 +705,15 @@ describe('musicians.api', () => {
     expect(http.post).toHaveBeenLastCalledWith('/api/v1/music-discovery/recommendations/', { query: 'rock' })
   })
 
+  it('catálogo de obras musicales: pide la ruta pública con la búsqueda y la página, y devuelve la página tal cual', async () => {
+    const pagina = { count: 1, next: null, previous: null, results: [{ id: 'm1', title: 'Guaneña' }] }
+    http.get.mockReturnValueOnce(ok(pagina))
+    expect(await musicians.getMusicalWorksCatalog({ search: 'guan', page: 2, page_size: 12 })).toEqual(pagina)
+    expect(http.get).toHaveBeenCalledWith('/api/v1/musicians/works/catalog/', {
+      params: { search: 'guan', page: 2, page_size: 12 },
+    })
+  })
+
   it('obras propias: listar, crear, ver, actualizar, borrar, registrar vista y reseñar', async () => {
     http.get.mockReturnValueOnce(ok([{ id: 1 }]))
     expect(await musicians.listMyMusicalWorks()).toEqual([{ id: 1 }])

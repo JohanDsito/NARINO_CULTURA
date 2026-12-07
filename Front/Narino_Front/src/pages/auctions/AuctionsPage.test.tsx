@@ -50,6 +50,28 @@ describe('AuctionsPage', () => {
     expect(mockedGet).toHaveBeenCalledWith({ status: 'ACTIVA', page_size: 20 })
   })
 
+  it('cada tarjeta muestra la foto, el título y el artista de la obra que se subasta', async () => {
+    mockedGet.mockResolvedValue(
+      paginated([
+        {
+          ...makeAuction('s1', 'ACTIVA', '100000', '250000'),
+          artwork_title: 'Carroza del Sol',
+          artist_name: 'Vera Paz',
+          artwork_image_url: 'https://img.test/carroza.jpg',
+        },
+        makeAuction('s2', 'ACTIVA', '1000', '2000'),
+      ]),
+    )
+    renderWithProviders(<AuctionsPage />)
+    expect(await screen.findByRole('heading', { name: 'Carroza del Sol' })).toBeInTheDocument()
+    expect(screen.getByText('de Vera Paz')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Carroza del Sol' })).toHaveAttribute('src', 'https://img.test/carroza.jpg')
+    // Sin datos de la obra: un recuadro con el tinte de la sección, «Obra sin título» y sin línea de artista
+    expect(screen.getByRole('heading', { name: 'Obra sin título' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Obra en subasta' }).tagName).toBe('DIV')
+    expect(screen.getAllByText(/^de /)).toHaveLength(1)
+  })
+
   it('cambia de pestaña a finalizadas y canceladas con su etiqueta y sin hora de cierre', async () => {
     mockedGet.mockResolvedValue(paginated([]))
     renderWithProviders(<AuctionsPage />)

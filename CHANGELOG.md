@@ -5,6 +5,27 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+## [1.16.0] — 2026-12-07
+
+Versión menor de la web, la app y el backend. Sin migraciones.
+
+### Novedades
+
+- **Obras musicales en el catálogo (web y app).** El catálogo tiene dos pestañas, «Obras de arte» y «Obras musicales».
+  Las musicales salen en orden de llegada, de la más reciente a la más antigua, con quién la hizo (lleva a su perfil),
+  cuándo llegó y sus enlaces para escucharla; se buscan por título o por músico. En la web la pestaña queda en el
+  enlace (`?tipo=musica`). El backend suma `GET /api/v1/musicians/works/catalog/`, público y paginado, solo con
+  músicos activos.
+- **«Añadir obra» pregunta qué se va a añadir (web y app).** El botón del catálogo ofrece «Obra de arte» u «Obra
+  musical»; quien aún no tiene perfil de músico y elige la musical va primero a crearlo.
+
+### Correcciones
+
+- **En la web las subastas no mostraban qué se subastaba.** La lista y la sala ahora muestran la foto de la obra, su
+  título y su artista, y la sala enlaza a la obra (PR #641). La app ya lo mostraba.
+- **Dos pruebas de la web fallaban a veces según lo que tardaba la suite.** Ahora esperan a que carguen los módulos
+  diferidos en lugar de depender del tiempo, sin subir los tiempos de espera.
+
 ## [1.15.6] — 2026-12-06
 
 Hotfix de la web, la app y el backend durante la prueba piloto. Sin migraciones.

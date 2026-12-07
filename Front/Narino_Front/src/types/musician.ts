@@ -58,6 +58,14 @@ export interface MusicalWork {
   updated_at: string
 }
 
+/** Obra del catálogo público de música (`GET musicians/works/catalog/`): la obra y quién la hizo. */
+export interface MusicalWorkCatalogItem extends MusicalWork {
+  musician_name: string
+  musician_slug: string
+  /** Foto del músico; vacía si no tiene. */
+  musician_image_url: string
+}
+
 export interface MusicianReview {
   id: string
   musician: string

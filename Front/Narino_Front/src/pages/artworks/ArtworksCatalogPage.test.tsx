@@ -2,11 +2,16 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 
 import { getArtworkCategories, getArtworks } from '@/api/artworks.api'
+import { getMusicalWorksCatalog } from '@/api/musicians.api'
 import ArtworksCatalogPage from '@/pages/artworks/ArtworksCatalogPage'
-import { makeArtwork, paginated } from '@/test/fixtures'
+import { useAuthStore } from '@/store/authStore'
+import { makeArtwork, makeObraMusical, paginated } from '@/test/fixtures'
 import { renderWithProviders } from '@/test/render'
+import type { User } from '@/types'
 
 vi.mock('@/api/artworks.api', () => ({ getArtworks: vi.fn(), getArtworkCategories: vi.fn() }))
+vi.mock('@/api/musicians.api', () => ({ getMusicalWorksCatalog: vi.fn(), getMyMusicianProfile: vi.fn() }))
+const mockedMusica = vi.mocked(getMusicalWorksCatalog)
 
 const mockedArtworks = vi.mocked(getArtworks)
 const mockedCategories = vi.mocked(getArtworkCategories)
@@ -184,6 +189,57 @@ describe('ArtworksCatalogPage', () => {
       await screen.findByText('1 obra encontrada')
       fireEvent.change(screen.getByLabelText(label), { target: { value } })
       expect(screen.getByText('Limpiar filtros')).toBeInTheDocument()
+    })
+  })
+
+  describe('pestañas de arte y de música', () => {
+    beforeEach(() => {
+      mockedArtworks.mockResolvedValue(paginated([makeArtwork({ id: 'a1', title: 'Barniz' })]))
+      mockedMusica.mockResolvedValue(paginated([makeObraMusical({ title: 'Guaneña' })]))
+      useAuthStore.setState({ user: null, isAuthenticated: false })
+    })
+
+    it('abre en obras de arte y pasa a obras musicales y de vuelta, con la pestaña en la dirección', async () => {
+      renderWithProviders(<ArtworksCatalogPage />)
+      expect(screen.getByRole('tab', { name: 'Obras de arte' })).toHaveAttribute('aria-selected', 'true')
+      expect(await screen.findByRole('link', { name: /Barniz/ })).toBeInTheDocument()
+      expect(screen.getByText('Artes plásticas')).toBeInTheDocument()
+      expect(mockedMusica).not.toHaveBeenCalled()
+
+      fireEvent.click(screen.getByRole('tab', { name: 'Obras musicales' }))
+      expect(screen.getByTestId('location')).toHaveTextContent('/?tipo=musica')
+      expect(screen.getByRole('tab', { name: 'Obras musicales' })).toHaveAttribute('aria-selected', 'true')
+      expect(screen.getByRole('tabpanel', { name: 'Obras musicales' })).toBeInTheDocument()
+      expect(await screen.findByRole('heading', { name: 'Guaneña' })).toBeInTheDocument()
+      expect(screen.getByText('Música')).toBeInTheDocument()
+      expect(screen.getByText(/de músicos nariñenses, de la más reciente a la más antigua/)).toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole('tab', { name: 'Obras de arte' }))
+      expect(screen.getByTestId('location')).toHaveTextContent(/^\/$/)
+      expect(screen.getByRole('tabpanel', { name: 'Obras de arte' })).toBeInTheDocument()
+    })
+
+    it('un enlace con ?tipo=musica abre directo en la música', async () => {
+      renderWithProviders(<ArtworksCatalogPage />, { route: '/artworks?tipo=musica' })
+      expect(await screen.findByRole('heading', { name: 'Guaneña' })).toBeInTheDocument()
+      expect(mockedArtworks).not.toHaveBeenCalled()
+    })
+
+    it('«Añadir obra» lo ve el artista; el comprador y quien no inició sesión no', async () => {
+      const { unmount } = renderWithProviders(<ArtworksCatalogPage />)
+      await screen.findByRole('link', { name: /Barniz/ })
+      expect(screen.queryByRole('button', { name: /Añadir obra/ })).not.toBeInTheDocument()
+      unmount()
+
+      useAuthStore.setState({ user: { id: 'c', role: 'buyer' } as User, isAuthenticated: true })
+      const comprador = renderWithProviders(<ArtworksCatalogPage />)
+      await screen.findByRole('link', { name: /Barniz/ })
+      expect(screen.queryByRole('button', { name: /Añadir obra/ })).not.toBeInTheDocument()
+      comprador.unmount()
+
+      useAuthStore.setState({ user: { id: 'a', role: 'artist' } as User, isAuthenticated: true })
+      renderWithProviders(<ArtworksCatalogPage />)
+      expect(screen.getByRole('button', { name: /Añadir obra/ })).toBeInTheDocument()
     })
   })
 })

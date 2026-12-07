@@ -88,6 +88,27 @@ describe('AuctionRoomPage', () => {
     expect(mockedSocket).toHaveBeenLastCalledWith('9', expect.any(Function), true)
   })
 
+  it('muestra qué obra se subasta: título, artista, foto y enlace a la obra', async () => {
+    mockedGet.mockResolvedValue({
+      ...makeAuction(),
+      artwork_title: 'Carroza del Sol',
+      artist_name: 'Vera Paz',
+      artwork_image_url: 'https://img.test/carroza.jpg',
+    })
+    renderRoom()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Carroza del Sol' })).toBeInTheDocument()
+    expect(screen.getByText('de Vera Paz')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Carroza del Sol' })).toHaveAttribute('src', 'https://img.test/carroza.jpg')
+    expect(screen.getByRole('link', { name: 'Ver la obra' })).toHaveAttribute('href', '/artworks/a')
+  })
+
+  it('sin datos de la obra: «Obra sin título», un recuadro en vez de foto y sin artista', async () => {
+    renderRoom()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Obra sin título' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Obra en subasta' }).tagName).toBe('DIV')
+    expect(screen.queryByText(/^de /)).not.toBeInTheDocument()
+  })
+
   it('subasta inexistente: muestra el error y vuelve a subastas', async () => {
     mockedGet.mockRejectedValue(new Error('404'))
     renderRoom()
