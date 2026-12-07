@@ -70,6 +70,8 @@ export const NOTIFICATION_TYPES = {
   CONTACTO_PUBLICO: { label: 'Contacto público', icon: ShieldCheck },
   // V-0037: la entrega de las compras y la liberación del pago al artista
   PAYMENT_AMOUNT_MISMATCH: { label: 'Pago por otro monto', icon: TriangleAlert },
+  PAYMENT_TO_REFUND: { label: 'Cobro por devolver', icon: TriangleAlert },
+  PAYMENT_REFUNDED: { label: 'Cobro devuelto', icon: Banknote },
   SHIPMENT_SHIPPED: { label: 'Pedido enviado', icon: Truck },
   SHIPMENT_READY: { label: 'Listo para recoger', icon: Store },
   SHIPMENT_DELIVERED: { label: 'Pedido entregado', icon: PackageCheck },

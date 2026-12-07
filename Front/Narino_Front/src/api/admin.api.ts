@@ -7,6 +7,8 @@ import {
   normalizeUser,
   type Artwork,
   type PaginatedResponse,
+  type RefundReason,
+  type TransactionStatus,
   type User,
   type UserRole,
 } from '@/types'
@@ -42,12 +44,22 @@ export interface AdminTransaction {
   buyer_email: string
   amount: string
   currency: string
-  status: 'PENDIENTE' | 'APROBADO' | 'RECHAZADO' | 'REEMBOLSADO'
+  status: TransactionStatus
   total_amount: string
   order_type: 'COMPRA_DIRECTA' | 'SUBASTA'
   order_status: string
+  wompi_transaction_id: string
+  /** Por qué se devuelve un cobro que no pagó el pedido; vacío en los demás */
+  refund_reason: RefundReason | ''
+  refund_reference: string
+  refunded_at: string | null
+  /** Correo de quien registró el reembolso; vacío si lo avisó Wompi o no hay reembolso */
+  refunded_by: string
   created_at: string
 }
+
+/** `POR_DEVOLVER` junta los cobros que hay que devolver: monto distinto y sin pedido por pagar. */
+export type AdminTransactionFilter = TransactionStatus | 'POR_DEVOLVER' | ''
 
 // ── Metrics ───────────────────────────────────────────────────────────────────
 
@@ -235,8 +247,17 @@ export async function rejectAuction(id: string): Promise<{ detail: string }> {
 
 // ── Transactions ──────────────────────────────────────────────────────────────
 
-export async function getAdminTransactions(): Promise<AdminTransaction[]> {
-  const { data } = await axiosInstance.get<AdminTransaction[]>('/api/v1/admin/transactions/')
+export async function getAdminTransactions(status: AdminTransactionFilter = ''): Promise<AdminTransaction[]> {
+  const url = '/api/v1/admin/transactions/'
+  const { data } = status
+    ? await axiosInstance.get<AdminTransaction[]>(url, { params: { status } })
+    : await axiosInstance.get<AdminTransaction[]>(url)
+  return data
+}
+
+/** La administración ya devolvió un cobro que no pagó el pedido y lo registra con la referencia del reembolso. */
+export async function registerTransactionRefund(id: string, reference: string): Promise<AdminTransaction> {
+  const { data } = await axiosInstance.post<AdminTransaction>(`/api/v1/admin/transactions/${id}/refund/`, { reference })
   return data
 }
 

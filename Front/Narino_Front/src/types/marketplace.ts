@@ -49,8 +49,12 @@ export interface Sale extends Order {
   shipment: Shipment | null
 }
 
-/** MONTO_DISTINTO: Wompi aprobó un monto que no es el total de la orden; se reembolsa (V-0037) */
-export type TransactionStatus = 'PENDIENTE' | 'APROBADO' | 'RECHAZADO' | 'REEMBOLSADO' | 'MONTO_DISTINTO'
+/** MONTO_DISTINTO: Wompi aprobó un monto que no es el total de la orden; se reembolsa (V-0037).
+ * POR_REEMBOLSAR: Wompi aprobó un cobro cuando el pedido ya no estaba por pagar o ya estaba pagado; se reembolsa. */
+export type TransactionStatus = 'PENDIENTE' | 'APROBADO' | 'RECHAZADO' | 'REEMBOLSADO' | 'MONTO_DISTINTO' | 'POR_REEMBOLSAR'
+
+/** Por qué se devuelve un cobro que no pagó el pedido. */
+export type RefundReason = 'MONTO_DISTINTO' | 'FUERA_DE_PLAZO' | 'REPETIDO'
 
 export interface Transaction {
   id: string

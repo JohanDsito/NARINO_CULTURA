@@ -49,6 +49,8 @@ void main() {
       'PAYOUT_RELEASED': Icons.account_balance_wallet_outlined,
       'DATOS_PARA_VENDER': Icons.storefront_outlined,
       'PAYMENT_AMOUNT_MISMATCH': Icons.warning_amber_rounded,
+      'PAYMENT_TO_REFUND': Icons.warning_amber_rounded,
+      'PAYMENT_REFUNDED': Icons.account_balance_wallet_outlined,
       'EVENT_REGISTRATION': Icons.event_available_rounded,
       'EVENT_REMINDER': Icons.event_rounded,
       'ORDER_PAID': Icons.shopping_bag_outlined,

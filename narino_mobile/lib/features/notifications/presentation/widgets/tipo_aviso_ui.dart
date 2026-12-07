@@ -40,6 +40,9 @@ class TipoAvisoUi {
     'SHIPMENT_PICKUP_STALE': TipoAvisoUi(Icons.schedule_rounded, (nc) => nc.tomateA),
     'PAYOUT_RELEASED': TipoAvisoUi(Icons.account_balance_wallet_outlined, (nc) => nc.oroA),
     'PAYMENT_AMOUNT_MISMATCH': TipoAvisoUi(Icons.warning_amber_rounded, (nc) => nc.tomateA),
+    // Un cobro que no pagó el pedido (llegó tarde o repetido): se devuelve, y el aviso de que ya se devolvió
+    'PAYMENT_TO_REFUND': TipoAvisoUi(Icons.warning_amber_rounded, (nc) => nc.tomateA),
+    'PAYMENT_REFUNDED': TipoAvisoUi(Icons.account_balance_wallet_outlined, (nc) => nc.successA),
     'DATOS_PARA_VENDER': TipoAvisoUi(Icons.storefront_outlined, (nc) => nc.oroA),
     // V-0037 (G): el aviso del cambio de los Términos y de la privacidad
     'TERMINOS_NUEVOS': TipoAvisoUi(Icons.gavel_rounded, (nc) => nc.azulA),
