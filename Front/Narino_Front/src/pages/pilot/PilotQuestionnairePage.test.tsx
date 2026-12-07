@@ -24,7 +24,9 @@ function errorApi(status: number, data: unknown) {
 const terminada = (cambios: Partial<SesionParticipante> = {}): SesionParticipante =>
   makeSesionGuiada({ current: null, finished_at: '2026-12-02T15:20:00Z', ...cambios })
 
-const grupo = (pregunta: string) => screen.getByRole('group', { name: pregunta })
+// La pregunta es la leyenda de su fieldset. getByRole('group', { name }) calculaba el nombre accesible de toda la página
+// en cada una de las 14 preguntas y, con la cobertura y la suite en paralelo, la prueba pasaba de los 20 s
+const grupo = (pregunta: string) => screen.getByText(pregunta, { selector: 'legend' }).closest('fieldset')!
 
 describe('PilotQuestionnairePage (el cuestionario del final, dentro de la plataforma)', () => {
   beforeEach(() => {

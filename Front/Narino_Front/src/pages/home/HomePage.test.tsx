@@ -21,6 +21,18 @@ function signIn(user: Partial<User> | null) {
 }
 
 describe('HomePage', () => {
+  // El calendario y las dos secciones de recomendaciones se cargan con import() (lazy). Con toda la suite en paralelo y
+  // la cobertura, transformar esos módulos la primera vez podía tardar más que la espera de findBy (1 s) y la prueba
+  // fallaba sin que el inicio hiciera nada mal. Se cargan una vez antes de todo: las pruebas miden qué muestra el inicio
+  // y cuándo pide los datos, no cuánto tarda Vite en compilar.
+  beforeAll(async () => {
+    await Promise.all([
+      import('@/components/events/event-calendar'),
+      import('@/components/home/recommendations-section'),
+      import('@/components/home/music-recommendations-section'),
+    ])
+  })
+
   beforeEach(() => {
     localStorage.clear()
     signIn(null)
@@ -81,16 +93,6 @@ describe('HomePage', () => {
       )
     })
     afterEach(() => vi.unstubAllGlobals())
-
-    // Las dos secciones se cargan con import() al hacerse visibles. Con toda la suite en paralelo y la cobertura,
-    // transformar esos módulos la primera vez podía tardar más que la espera de findBy (1 s) y la prueba fallaba sin
-    // que el inicio hiciera nada mal. Se cargan antes: la prueba mide cuándo se piden los datos, no cuánto tarda Vite.
-    beforeAll(async () => {
-      await Promise.all([
-        import('@/components/home/recommendations-section'),
-        import('@/components/home/music-recommendations-section'),
-      ])
-    })
 
     it('no se piden a la API hasta que la sección se acerca a la pantalla (no compiten con el LCP)', async () => {
       // Con algo que mostrar en las dos secciones, la prueba espera a que las dos carguen: antes terminaba con la

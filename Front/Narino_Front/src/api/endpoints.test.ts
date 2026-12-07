@@ -261,6 +261,9 @@ describe('artworks.api', () => {
     expect(http.post).toHaveBeenLastCalledWith('/api/v1/artworks/a1/ai-enhance/', { regenerate_description: false })
     await artworks.aiEnhanceArtwork('a1', true)
     expect(http.post).toHaveBeenLastCalledWith('/api/v1/artworks/a1/ai-enhance/', { regenerate_description: true })
+    http.post.mockReturnValueOnce(ok({ id: 'a1', description: 'x' }))
+    expect(await artworks.decideAiSuggestion('a1', true)).toEqual({ id: 'a1', description: 'x' })
+    expect(http.post).toHaveBeenLastCalledWith('/api/v1/artworks/a1/ai-suggestion/', { accept: true })
 
     http.get.mockReturnValueOnce(ok([{ id: 1 }]))
     expect(await artworks.getArtworkCategories()).toEqual([{ id: 1 }])

@@ -100,6 +100,9 @@ export default defineConfig({
     setupFiles: './src/test/setup.ts',
     // userEvent escribe carácter por carácter; en máquinas lentas 5 s no alcanza
     testTimeout: 20_000,
+    // Los beforeAll que precargan módulos lazy compilan con Vite la primera vez: con la cobertura y toda la suite en
+    // paralelo, los 10 s por defecto no alcanzaban (falló la carga de las recomendaciones del inicio, no la página)
+    hookTimeout: 30_000,
 
     coverage: {
       provider: 'v8',
