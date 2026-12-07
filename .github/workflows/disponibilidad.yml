@@ -34,7 +34,7 @@ jobs:
       VENTANA_MIN: 330
       CADA_SEG: 900
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           sparse-checkout: tools/disponibilidad
       - name: Comprobar cada 15 minutos

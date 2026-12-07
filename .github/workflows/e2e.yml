@@ -57,7 +57,7 @@ jobs:
       # Los navegadores de Playwright: la corrida nocturna prueba los tres; los PR y main, Chromium
       E2E_NAVEGADORES: ${{ github.event_name == 'schedule' && 'chromium firefox webkit' || 'chromium' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # ── Backend ────────────────────────────────────────────────────────────
       - uses: actions/setup-python@v5
