@@ -5,6 +5,24 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+## [1.17.1] — 2026-12-07
+
+Corrección de la web y la app. Sin migraciones.
+
+### Correcciones
+
+- **Las fotos de las tarjetas se ven completas (web y app).** Las obras del catálogo, la tienda, las subastas, los
+  perfiles y favoritos, los afiches del calendario de eventos y las fotos del portafolio ya no se recortan: la foto
+  va entera sobre una copia suya difuminada que llena el recuadro. En la app, igual en la galería del detalle de la
+  obra y en las tarjetas de las subastas.
+
+### Novedades
+
+- **Carrusel de afiches en el inicio (web y app).** Los afiches de los eventos que no han terminado pasan solos cada
+  6 s y cada uno lleva a su evento; se detienen con el puntero o el foco y no se mueven solos si se pidió menos
+  movimiento. En la web reemplaza la imagen fija del Carnaval, que queda mientras cargan o si no hay afiches; en la app,
+  sin afiches queda la obra destacada.
+
 ## [1.17.0] — 2026-12-07
 
 Versión menor de la web, la app y el backend, con el pulido para la entrega. **Dos migraciones**:
