@@ -6,6 +6,7 @@ import { formatDistanceToNow } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { getAuctions } from '@/api/auctions.api'
 import { Card } from '@/components/ui/card'
+import { ArtworkImage } from '@/components/artworks/artwork-image'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { PageShell } from '@/components/layout/page-shell'
@@ -95,52 +96,74 @@ export default function AuctionsPage() {
                 to={ROUTES.AUCTION_DETAIL(auction.id)}
                 className="no-underline"
               >
-                <Card className="p-5 hover:shadow-card transition-shadow cursor-pointer group">
-                  <div className="flex items-start justify-between mb-4">
-                    <Badge
-                      variant={
-                        auction.status === 'ACTIVA'
-                          ? 'tomate'
-                          : auction.status === 'CERRADA'
-                            ? 'oro'
-                            : 'secondary'
-                      }
-                    >
-                      {auctionStatus(auction.status).label}
-                    </Badge>
-                    <Gavel size={18} className="text-text-muted group-hover:text-oro transition-colors" />
+                <Card className="overflow-hidden hover:shadow-card transition-shadow cursor-pointer group">
+                  {/* La obra que se subasta: foto, título y artista (antes la tarjeta solo traía precios) */}
+                  <div className="aspect-[4/3] overflow-hidden bg-bg-subtle">
+                    <ArtworkImage
+                      src={auction.artwork_image_url}
+                      alt={auction.artwork_title ?? 'Obra en subasta'}
+                      accent="oro"
+                      width={600}
+                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                      className="transition-transform duration-300 group-hover:scale-[1.03]"
+                    />
                   </div>
-
-                  <div className="mb-4">
-                    <p className="font-body text-[11px] uppercase tracking-widest text-text-muted mb-1">
-                      Precio base
-                    </p>
-                    <p className="font-display font-bold text-text-primary text-[18px]">
-                      {formatCurrency(parseFloat(auction.base_price))}
-                    </p>
-                  </div>
-
-                  <div className="mb-4">
-                    <p className="font-body text-[11px] uppercase tracking-widest text-text-muted mb-1">
-                      Puja actual
-                    </p>
-                    <p className="font-display font-bold text-oro text-[22px]">
-                      {formatCurrency(parseFloat(auction.current_price))}
-                    </p>
-                  </div>
-
-                  {auction.status === 'ACTIVA' && (
-                    <div className="flex items-center gap-1.5 text-text-muted">
-                      <Clock size={14} />
-                      <span className="font-body text-[12px]">
-                        Cierra{' '}
-                        {formatDistanceToNow(new Date(auction.ends_at), {
-                          addSuffix: true,
-                          locale: es,
-                        })}
-                      </span>
+                  <div className="p-5">
+                    <div className="flex items-start justify-between mb-3">
+                      <Badge
+                        variant={
+                          auction.status === 'ACTIVA'
+                            ? 'tomate'
+                            : auction.status === 'CERRADA'
+                              ? 'oro'
+                              : 'secondary'
+                        }
+                      >
+                        {auctionStatus(auction.status).label}
+                      </Badge>
+                      <Gavel size={18} className="text-text-muted group-hover:text-oro transition-colors" />
                     </div>
-                  )}
+
+                    <div className="mb-4 min-w-0">
+                      <h2 className="truncate font-display font-bold text-text-primary text-[17px]">
+                        {auction.artwork_title || 'Obra sin título'}
+                      </h2>
+                      {auction.artist_name && (
+                        <p className="truncate font-body text-sm text-text-muted">de {auction.artist_name}</p>
+                      )}
+                    </div>
+
+                    <div className="mb-4">
+                      <p className="font-body text-[11px] uppercase tracking-widest text-text-muted mb-1">
+                        Precio base
+                      </p>
+                      <p className="font-display font-bold text-text-primary text-[18px]">
+                        {formatCurrency(parseFloat(auction.base_price))}
+                      </p>
+                    </div>
+
+                    <div className="mb-4">
+                      <p className="font-body text-[11px] uppercase tracking-widest text-text-muted mb-1">
+                        Puja actual
+                      </p>
+                      <p className="font-display font-bold text-oro text-[22px]">
+                        {formatCurrency(parseFloat(auction.current_price))}
+                      </p>
+                    </div>
+
+                    {auction.status === 'ACTIVA' && (
+                      <div className="flex items-center gap-1.5 text-text-muted">
+                        <Clock size={14} />
+                        <span className="font-body text-[12px]">
+                          Cierra{' '}
+                          {formatDistanceToNow(new Date(auction.ends_at), {
+                            addSuffix: true,
+                            locale: es,
+                          })}
+                        </span>
+                      </div>
+                    )}
+                  </div>
                 </Card>
               </Link>
             ))}
