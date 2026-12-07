@@ -5,6 +5,47 @@ Versiones de Nariño Cultura con [versionado semántico](https://semver.org/lang
 
 ## [Sin publicar]
 
+## [1.17.0] — 2026-12-07
+
+Versión menor de la web, la app y el backend, con el pulido para la entrega. **Dos migraciones**:
+`administration.0001_registro_de_auditoria` y `payments.0005_cobros_por_reembolsar`.
+
+### Novedades
+
+- **Registro de auditoría de la administración (HU-07, HU-31, HU-42).** Queda quién hizo qué, sobre qué y qué cambió
+  (antes y después): cuentas (crear, rol, estado, borrar, habilitar pujas), moderación de obras, subastas y eventos,
+  reclamos, devoluciones de cobros y pagos a artistas. Se escribe en la misma transacción que la acción.
+  `GET /api/v1/admin/audit-log/` y la página «Registro de auditoría» del panel web.
+- **Puja mínima del 5 % (HU-27).** Cada puja sube al menos `AUCTION_MIN_INCREMENT_PCT` (5 por defecto) sobre el precio
+  actual, redondeado al peso; la web y la app muestran la puja mínima y el rechazo dice el monto.
+- **Una subasta dura entre 1 y 30 días (HU-26)**, también por la API.
+- **Filtros de «Mis pedidos» y «Mis compras» por estado y fechas (HU-24)**, en la web y en la app; la app trae hasta
+  100 pedidos, como la web.
+- **Aviso a los inscritos si un evento cambia o se cancela (RF24).** Si cambian la fecha, la hora o el lugar, llega
+  «Tu evento cambió» (y el recordatorio se vuelve a programar); si se borra, «Se canceló un evento». Bandeja, push y
+  correo.
+- **Cobros por devolver.** Un pago que Wompi aprueba cuando el pedido ya no está por pagar, o que repite un cobro,
+  queda «por reembolsar» con su motivo y avisa al comprador y a la administración; en Transacciones se filtra «Por
+  devolver» y se registra el reembolso.
+
+### Correcciones
+
+- **La descripción sugerida con IA ya no reemplaza la del artista.** En público solo se ve la del artista; la sugerida
+  le aparece a él, marcada «Sugerida con IA · solo tú la ves», con «Usar esta descripción» o «Descartar».
+- **Una transacción solo avanza:** un rechazo tardío no deshace un pago aprobado ni un aprobado tardío un reembolso.
+- **La cifra de obras pendientes** del panel ya no cuenta las reservadas en una orden por pagar.
+- **App:** los selectores de fecha y demás textos de Material salen en español; cada día del calendario mide 48 × 48
+  también en un teléfono de 360 (RNF09).
+- **Seguridad:** dependencias del backend (Django 5.2 LTS) y de la web sin vulnerabilidades conocidas.
+
+### Calidad e integración continua
+
+- Cobertura exigida al 100 % en la web y en la app (el backend ya la exigía), `npm audit`, `pip-audit` y Dependabot.
+- Nuevo job «Concurrencia (Postgres y Redis)»: pujas y compras al mismo tiempo sobre PostgreSQL 16, una tarea por el
+  broker de Redis que corre un worker de Celery, y una puja por la capa de canales.
+- e2e en cada push a `main` y cada noche en Chromium, Firefox y WebKit; la accesibilidad de Lighthouse bloquea y el
+  rendimiento avisa por debajo de 0,8.
+
 ## [1.16.0] — 2026-12-07
 
 Versión menor de la web, la app y el backend. Sin migraciones.
