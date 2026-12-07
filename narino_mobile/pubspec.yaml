@@ -27,7 +27,7 @@ dependencies:
 
   image_picker: ^1.1.2
   photo_view: ^0.15.0
-  share_plus: ^10.0.2
+  share_plus: ^12.0.2
   url_launcher: ^6.3.0
   web_socket_channel: ^2.4.0
   flutter_map: ^6.1.0          # Mapa interactivo con OpenStreetMap (gratuito, sin API key)
