@@ -39,11 +39,11 @@ void main() {
     expect(find.byIcon(Icons.gavel_rounded), findsOneWidget);
   });
 
-  testWidgets('la foto que ya cargó se ve completa, sin recortar', (tester) async {
+  testWidgets('la foto que ya cargó se ve completa, sin recortar, sobre la misma foto desenfocada', (tester) async {
     installAucFakePathProvider();
     await tester.pumpWidget(_app('https://img.test/obra.png'));
     final r = RespaldosDeImagen(tester);
     await r.mostrar(r.cargada);
-    RespaldosDeImagen.esperarFotoCompleta(tester);
+    RespaldosDeImagen.esperarFotoCompletaDesenfocada(tester);
   });
 }

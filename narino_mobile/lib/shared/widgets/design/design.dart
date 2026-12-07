@@ -10,6 +10,7 @@ export 'nc_event_item.dart';
 export 'nc_fondo_carnaval.dart';
 export 'nc_form_section.dart';
 export 'nc_foto_ampliable.dart';
+export 'nc_foto_completa.dart';
 export 'nc_glass_button.dart';
 export 'nc_header.dart';
 export 'nc_month_calendar.dart';

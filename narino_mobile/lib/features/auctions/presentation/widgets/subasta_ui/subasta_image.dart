@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../../../../../core/theme/nc_theme.dart';
+import '../../../../../shared/widgets/design/nc_foto_completa.dart';
 
 /// Imagen de la obra subastada con respaldo dorado.
 class SubastaImage extends StatelessWidget {
@@ -26,13 +27,8 @@ class SubastaImage extends StatelessWidget {
     if (url == null || url!.isEmpty) return fallback;
     return CachedNetworkImage(
       imageUrl: url!,
-      // La obra completa, sin recortar: lo que sobra queda con el fondo suave
-      imageBuilder: (_, img) => DecoratedBox(
-        decoration: BoxDecoration(
-          color: nc.bgSubtle,
-          image: DecorationImage(image: img, fit: BoxFit.contain),
-        ),
-      ),
+      // La obra completa, sin recortar, sobre la misma foto desenfocada (7-dic, como en la web)
+      imageBuilder: (_, img) => NcFotoCompleta(imagen: img),
       placeholder: (_, __) => fallback,
       errorWidget: (_, __, ___) => fallback,
     );
