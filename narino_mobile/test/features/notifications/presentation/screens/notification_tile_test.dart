@@ -53,6 +53,8 @@ void main() {
       'PAYMENT_REFUNDED': Icons.account_balance_wallet_outlined,
       'EVENT_REGISTRATION': Icons.event_available_rounded,
       'EVENT_REMINDER': Icons.event_rounded,
+      'EVENT_CHANGED': Icons.edit_calendar_outlined,
+      'EVENT_CANCELLED': Icons.event_busy_outlined,
       'ORDER_PAID': Icons.shopping_bag_outlined,
       'PAYMENT_OK': Icons.shopping_bag_outlined,
       'ARTWORK_APPROVED': Icons.new_releases_outlined,

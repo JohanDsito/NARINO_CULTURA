@@ -25,6 +25,8 @@ describe('notificationType', () => {
     expect(notificationType('ARTWORK_PRICE_DROP').label).toBe('Bajada de precio')
     expect(notificationType('PROFILE_REMINDER').label).toBe('Recordatorio de perfil')
     expect(notificationType('PAYOUT_PAID').label).toBe('Pago recibido')
+    expect(notificationType('EVENT_CHANGED').label).toBe('Cambio en un evento')
+    expect(notificationType('EVENT_CANCELLED').label).toBe('Evento cancelado')
     expect(notificationType('ARTWORK_APPROVED').icon).toBe(NOTIFICATION_TYPES.ARTWORK_APPROVED.icon)
     expect(notificationType('INVENTADO')).toEqual({ label: 'Aviso', icon: Bell })
   })

@@ -1,0 +1,10 @@
+{% extends "emails/layout.html" %}
+{% block title %}Tu evento cambió{% endblock %}
+{% block preheader %}«{{ event_title }}» cambió de fecha o de lugar.{% endblock %}
+{% block heading %}Tu evento cambió{% endblock %}
+{% block content %}
+<p style="margin:0 0 16px;">El evento <strong style="color:#1D1D1F;">{{ event_title }}</strong>, en el que estás inscrito, cambió de fecha o de lugar. Así queda:</p>
+{% include "emails/partials/details.html" with rows=details %}
+<p style="margin:0 0 16px;">Sigues inscrito. Si ya no puedes ir, cancela tu inscripción desde el evento.</p>
+{% include "emails/partials/button.html" with url=event_url label="Ver el evento" %}
+{% endblock %}

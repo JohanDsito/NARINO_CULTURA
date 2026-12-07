@@ -15,7 +15,7 @@ from apps.events.serializers import (
     EventFlyerExtractSerializer,
     EventSerializer,
 )
-from services import auditoria
+from services import auditoria, avisos_de_evento
 from services.event_service import EventService
 from services.notification_service import NotificationService
 from utils.list_cache import PublicListCacheMixin
@@ -60,15 +60,23 @@ class EventViewSet(PublicListCacheMixin, viewsets.ModelViewSet):
             validated_data=dict(serializer.validated_data),
         )
 
+    @transaction.atomic
     def perform_update(self, serializer):
-        was_published = bool(self.get_object().is_published)
+        was_published = bool(serializer.instance.is_published)
+        antes = avisos_de_evento.foto(serializer.instance)
         event = serializer.save()
+        avisos_de_evento.avisar_cambio(event, antes)
         if event.is_published and not was_published:
             NotificationService.send(
                 "EVENT_PUBLISHED",
                 {"event_id": str(event.id), "title": event.title, "start_date": event.start_date.isoformat()},
                 user=self.request.user,
             )
+
+    @transaction.atomic
+    def perform_destroy(self, instance):
+        avisos_de_evento.avisar_cancelacion(instance)
+        instance.delete()
 
     @action(
         detail=False, methods=["post"], url_path="extract-from-flyer",

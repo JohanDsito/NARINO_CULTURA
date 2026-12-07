@@ -443,6 +443,26 @@ def _event_reminder(payload):
     return [InboxItem(payload["user_id"], "Tu evento está por empezar", body, data)]
 
 
+def _event_changed(payload):
+    if not payload.get("user_id"):
+        return []
+    when = _when(payload.get("event_date"))
+    body = f"«{payload.get('event_title', '')}» ahora es" + (f" el {when}" if when else " en otra fecha")
+    body += f" en {payload['event_location']}." if payload.get("event_location") else "."
+    data = {"event_id": payload.get("event_id", ""), "url": f"/events/{payload.get('event_id', '')}"}
+    return [InboxItem(payload["user_id"], "Tu evento cambió", body, data)]
+
+
+def _event_cancelled(payload):
+    if not payload.get("user_id"):
+        return []
+    when = _when(payload.get("event_date"))
+    body = f"«{payload.get('event_title', '')}»" + (f", que era el {when}," if when else "")
+    body += " se canceló. Tu inscripción quedó sin efecto."
+    # El evento ya no existe: el aviso no lleva a ninguna parte
+    return [InboxItem(payload["user_id"], "Se canceló un evento", body, {})]
+
+
 def _profile_reminder(payload):
     if not payload.get("user_id"):
         return []
@@ -513,6 +533,8 @@ BUILDERS = {
     "PAYMENT_REFUNDED": _payment_refunded,
     "EVENT_REGISTRATION": _event_registration,
     "EVENT_REMINDER": _event_reminder,
+    "EVENT_CHANGED": _event_changed,
+    "EVENT_CANCELLED": _event_cancelled,
     "ORDER_RESERVATION_EXPIRED": _order_reservation_expired,
     "EVENT_PUBLISHED": _event_published,
     "PROFILE_REMINDER": _profile_reminder,
