@@ -39,7 +39,7 @@ segno==1.6.6
 # Seguridad, configuración y utilidades
 argon2-cffi==23.1.0
 python-decouple==3.8
-python-dotenv==1.2.2
+python-dotenv==1.2.4
 python-json-logger==4.2.0
 requests==2.33.1
 # Festivos de Colombia para contar días hábiles: plazo de despacho y liberación del pago al artista (V-0037)
