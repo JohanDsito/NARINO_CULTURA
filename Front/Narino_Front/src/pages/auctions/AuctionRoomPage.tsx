@@ -13,6 +13,7 @@ import type { AuctionSocketEvent } from '@/services/auctionSocket'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { ArtworkImage } from '@/components/artworks/artwork-image'
 import { AuctionRoomSkeleton } from '@/components/layout/skeletons/auction-room-skeleton'
 import { useAuthStore } from '@/store/authStore'
 import { auctionStatus } from '@/constants/labels'
@@ -173,8 +174,14 @@ export default function AuctionRoomPage() {
           <ArrowLeft size={14} /> Subastas
         </Link>
 
-        {/* Header */}
-        <div className="flex flex-wrap items-center gap-3 mb-6">
+        {/* Header: qué obra se subasta y de quién */}
+        <h1 className="font-display font-black text-text-primary text-[28px] leading-tight">
+          {auction.artwork_title || 'Obra sin título'}
+        </h1>
+        {auction.artist_name && (
+          <p className="font-body text-text-muted mt-1">de {auction.artist_name}</p>
+        )}
+        <div className="flex flex-wrap items-center gap-3 mt-3 mb-6">
           <Badge variant={isActive ? 'tomate' : 'oro'}>
             {auctionStatus(auction.status).label}
           </Badge>
@@ -325,6 +332,26 @@ export default function AuctionRoomPage() {
 
           {/* Panel lateral */}
           <div className="space-y-4">
+            <div className="overflow-hidden rounded-card border border-border bg-bg-card">
+              <div className="aspect-[4/3] bg-bg-subtle">
+                <ArtworkImage
+                  src={auction.artwork_image_url}
+                  alt={auction.artwork_title ?? 'Obra en subasta'}
+                  accent="oro"
+                  width={800}
+                  priority
+                />
+              </div>
+              <div className="p-4">
+                <Link
+                  to={ROUTES.ARTWORK_DETAIL(auction.artwork)}
+                  className="font-body text-sm font-semibold text-oro hover:underline"
+                >
+                  Ver la obra
+                </Link>
+              </div>
+            </div>
+
             {isActive && (
               <div className="rounded-card border border-border bg-bg-card p-5">
                 <div className="flex items-center gap-2 mb-2">
