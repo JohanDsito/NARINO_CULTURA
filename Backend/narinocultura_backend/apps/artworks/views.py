@@ -28,7 +28,7 @@ from apps.musicians.models import MusicianFollower
 from apps.musicians.serializers import RecommendedMusicSerializer
 from apps.notifications.models import NotificationLog
 from apps.users.models import User
-from services import aceptacion_legal, datos_para_vender, pilot_purchase
+from services import aceptacion_legal, auditoria, datos_para_vender, pilot_purchase
 from services.ai_service import AIService
 from services.notification_service import NotificationService
 from services.recommendations import parse_recent_categories, recommend_artworks, recommend_events, recommend_music
@@ -202,7 +202,9 @@ class ArtworkViewSet(PublicListCacheMixin, viewsets.ModelViewSet):
         if not artwork:
             return Response({"detail": "Obra no encontrada."}, status=404)
         # Con su propio savepoint: si un pago en curso lo impide (409), la transacción de fuera sigue utilizable
+        # y el registro de auditoría se deshace con el borrado
         with transaction.atomic():
+            auditoria.registrar(request.user, auditoria.Accion.OBRA_ELIMINADA, artwork)
             artwork.delete()
         return Response(status=204)
 

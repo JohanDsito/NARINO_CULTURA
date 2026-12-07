@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from apps.administration.models import AuditLog
 from apps.artworks.models import Artwork
 from apps.users.models import User
 from apps.users.serializers import EMAIL_IN_USE_MESSAGE
@@ -68,6 +69,18 @@ class AdminCreateUserSerializer(serializers.Serializer):
         if User.objects.filter(email__iexact=value).exists():
             raise serializers.ValidationError(EMAIL_IN_USE_MESSAGE)
         return value
+
+
+class AuditLogSerializer(serializers.ModelSerializer):
+    action_label = serializers.CharField(source="get_action_display", read_only=True)
+
+    class Meta:
+        model = AuditLog
+        fields = (
+            "id", "created_at", "actor_email", "action", "action_label", "target_type", "target_id", "target_label",
+            "changes", "detail",
+        )
+        read_only_fields = fields
 
 
 class ArtworkModerationSerializer(serializers.Serializer):

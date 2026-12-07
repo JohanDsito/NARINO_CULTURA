@@ -14,6 +14,7 @@ from django.test import SimpleTestCase
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
+from apps.administration.models import AuditLog
 from apps.artworks.models import Artwork
 from apps.marketplace.models import Order
 from apps.notifications.models import Notification, NotificationLog
@@ -343,6 +344,9 @@ class CancelarTests(ReclamoBase):
         self.assertEqual((r.data["status"], r.data["refund_reference"]), (C.REEMBOLSADO, "wompi-r-1"))
         claim = self._claim()
         self.assertEqual((claim.refunded_by, claim.refund_method), (self.admin, Claim.RefundMethod.WOMPI))
+        # Solo el paso que se hizo: el intento rechazado (400) no deja registro
+        self.assertEqual(list(AuditLog.objects.values_list("action", "target_id", "detail")),
+                         [(AuditLog.Action.RECLAMO_REEMBOLSADO, str(claim.id), "wompi-r-1")])
         al_comprador = self._aviso(self.buyer, "REEMBOLSO_HECHO")
         self.assertEqual(al_comprador.title, "Te devolvimos tu dinero")
         self.assertIn("por Wompi, al mismo medio con que pagaste", al_comprador.body)
@@ -370,6 +374,7 @@ class CancelarTests(ReclamoBase):
         self.assertEqual((r.status_code, r.data["detail"]), (400, "Este reembolso no necesita una cuenta."))
         r = self._admin("request-account")
         self.assertEqual((r.status_code, r.data["refund_method"]), (200, "TRANSFERENCIA"))
+        self.assertTrue(AuditLog.objects.filter(action=AuditLog.Action.RECLAMO_CUENTA_PEDIDA).exists())
         self.assertEqual(self._titulos(self.buyer, "CUENTA_PARA_REEMBOLSO"), ["Escribe la cuenta para tu reembolso"])
         self.assertEqual(self._del_pedido()["claim"]["needs_refund_account"], True)
         r = self._admin("refund", {"refund_method": "TRANSFERENCIA", "refund_reference": "tr-1"})
@@ -499,6 +504,8 @@ class ResolverTests(ReclamoBase):
         self._reclamar(R.CANCELAR)
         r = self._admin("resolve", {"decision": "ARTISTA", "note": "Ya estaba empacada."})
         self.assertEqual(r.data["shipment"]["status"], S.POR_DESPACHAR)
+        registro = AuditLog.objects.get(action=AuditLog.Action.RECLAMO_RESUELTO)
+        self.assertEqual((registro.target_type, registro.detail), ("reclamo", "A favor del artista: Ya estaba empacada."))
         self.assertIsNone(self._payout().release_at)
 
     def test_a_favor_del_comprador_por_wompi(self):
@@ -507,6 +514,7 @@ class ResolverTests(ReclamoBase):
                                     "refund_reference": "wompi-r-9"})
         self.assertEqual((r.data["status"], r.data["shipment"]["status"]), (C.REEMBOLSADO, S.CANCELADO))
         self.assertEqual(self._payout().status, Payout.Status.ANULADA)
+        self.assertEqual(AuditLog.objects.get().detail, "A favor del comprador: La obra llegó rota.")
         # La obra la tiene el comprador: no vuelve a estar disponible
         self.cuadro.refresh_from_db()
         self.assertEqual(self.cuadro.status, Artwork.Status.VENDIDA)

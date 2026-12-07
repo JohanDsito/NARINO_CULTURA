@@ -12,6 +12,7 @@ import {
   type User,
   type UserRole,
 } from '@/types'
+import type { AuditAction } from '@/constants/auditoria'
 import type { Event } from './events.api'
 
 export interface AdminMetrics {
@@ -258,6 +259,32 @@ export async function getAdminTransactions(status: AdminTransactionFilter = ''):
 /** La administración ya devolvió un cobro que no pagó el pedido y lo registra con la referencia del reembolso. */
 export async function registerTransactionRefund(id: string, reference: string): Promise<AdminTransaction> {
   const { data } = await axiosInstance.post<AdminTransaction>(`/api/v1/admin/transactions/${id}/refund/`, { reference })
+  return data
+}
+
+/** Una entrada del registro de auditoría (`GET /admin/audit-log/`, HU-07, HU-31, HU-42): qué hizo la administración. */
+export interface AuditLogEntry {
+  id: string
+  created_at: string
+  actor_email: string
+  action: AuditAction
+  action_label: string
+  /** cuenta, obra, subasta, evento, reclamo, cobro o pago a artista */
+  target_type: string
+  target_id: string
+  /** El correo, el título o la orden: se lee aunque después se haya borrado */
+  target_label: string
+  /** Solo lo que cambió: `{ campo: [antes, después] }` */
+  changes: Record<string, [unknown, unknown]>
+  detail: string
+}
+
+/** Una página del registro de auditoría, lo más reciente primero; `action` filtra por una acción. */
+export async function getAuditLog({ action = '', page = 1 }: { action?: AuditAction | ''; page?: number } = {}) {
+  const params: Record<string, string> = {}
+  if (action) params.action = action
+  if (page > 1) params.page = String(page)
+  const { data } = await axiosInstance.get<PaginatedResponse<AuditLogEntry>>('/api/v1/admin/audit-log/', { params })
   return data
 }
 

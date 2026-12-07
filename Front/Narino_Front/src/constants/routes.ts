@@ -64,5 +64,6 @@ export const ROUTES = {
     CLAIMS: '/admin/claims',
     PILOT: '/admin/pilot',
     NOTIFICATIONS: '/admin/notifications',
+    AUDIT_LOG: '/admin/audit-log',
   },
 } as const

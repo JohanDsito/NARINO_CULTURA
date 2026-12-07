@@ -12,7 +12,13 @@ from rest_framework.exceptions import APIException, ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.administration.serializers import AdminCreateUserSerializer, AdminUserSerializer, ArtworkModerationSerializer
+from apps.administration.models import AuditLog
+from apps.administration.serializers import (
+    AdminCreateUserSerializer,
+    AdminUserSerializer,
+    ArtworkModerationSerializer,
+    AuditLogSerializer,
+)
 from apps.artists.models import ArtistProfile
 from apps.artworks.models import Artwork
 from apps.auctions.models import Auction
@@ -21,7 +27,7 @@ from apps.marketplace.models import Order
 from apps.notifications.models import NotificationLog
 from apps.payments.models import Transaction
 from apps.users.models import UNPAID_AUCTION_WINS_LIMIT, User
-from services import datos_para_vender
+from services import auditoria, datos_para_vender
 from services.auction_service import AuctionService
 from services.email_service import EmailService
 from services.notification_service import NotificationService
@@ -78,6 +84,7 @@ class AdminCreateUserAPIView(APIView):
             phone=data.get("phone", ""),
             is_verified=True,
         )
+        auditoria.registrar(request.user, auditoria.Accion.USUARIO_CREADO, user, cambios={"role": [None, user.role]})
 
         full_name = f"{user.first_name} {user.last_name}".strip() or user.email
         result = EmailService.send_admin_created_account_email(
@@ -108,7 +115,9 @@ class AdminEnableBidsAPIView(APIView):
     permission_classes = [IsAdmin]
 
     def post(self, request, pk):
-        user = AuctionService.enable_bids(user=get_object_or_404(User, pk=pk))
+        with transaction.atomic():
+            user = AuctionService.enable_bids(user=get_object_or_404(User, pk=pk))
+            auditoria.registrar(request.user, auditoria.Accion.PUJAS_HABILITADAS, user)
         return Response(AdminUserSerializer(user, context={"request": request}).data)
 
 
@@ -172,7 +181,15 @@ class AdminUserDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
             # Con la fila bloqueada: dos suspensiones a la vez mandan un solo correo
             suspende = serializer.suspende(data)
             razon = data.pop("suspension_reason")
+            antes = {campo: getattr(target, campo) for campo in data}
             serializer.save(**permisos)
+            # HU-07: los cambios de rol, de estado y de datos quedan en el registro de auditoría
+            cambios = auditoria.cambios(antes, {campo: getattr(target, campo) for campo in antes})
+            if cambios:
+                auditoria.registrar(
+                    self.request.user, auditoria.Accion.USUARIO_EDITADO, target, cambios=cambios,
+                    detalle=razon if suspende else "",
+                )
             if suspende:
                 # V-0037 (G): por correo, porque la persona ya no puede entrar a ver la bandeja
                 NotificationService.send(
@@ -185,6 +202,8 @@ class AdminUserDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
         with transaction.atomic():
             target, admins = self._lock_target(instance.pk)
             self._check_safety(target, admins, target.role, target.is_active, deleting=True)
+            auditoria.registrar(self.request.user, auditoria.Accion.USUARIO_ELIMINADO, target,
+                                cambios={"role": [target.role, None]})
             target.delete()
 
 
@@ -266,6 +285,8 @@ class ModerateArtworkAPIView(APIView):
                 )
             if (artwork.status, new_status) == (Artwork.Status.INACTIVA, Artwork.Status.INACTIVA):
                 # Rechazo: la obra sigue inactiva y el artista se entera, con el motivo
+                auditoria.registrar(request.user, auditoria.Accion.OBRA_RECHAZADA, artwork,
+                                    detalle=serializer.validated_data.get("reason", ""))
                 NotificationService.send(
                     "ARTWORK_REJECTED",
                     {"artwork_id": str(artwork.id), "reason": serializer.validated_data.get("reason", "")},
@@ -291,6 +312,12 @@ class ModerateArtworkAPIView(APIView):
                            "su obra no se puede publicar a la venta. Ya le avisamos qué le falta.",
                     status_code=status.HTTP_409_CONFLICT,
                 )
+            auditoria.registrar(
+                request.user,
+                auditoria.Accion.OBRA_APROBADA if new_status == Artwork.Status.DISPONIBLE else auditoria.Accion.OBRA_RETIRADA,
+                artwork, cambios={"status": [artwork.status, new_status]},
+                detalle=serializer.validated_data.get("reason", ""),
+            )
             artwork.status = new_status
             artwork.save(update_fields=["status", "updated_at"])
             if new_status == Artwork.Status.DISPONIBLE:
@@ -308,7 +335,9 @@ class ModerateArtworkAPIView(APIView):
         if not artwork:
             return Response({"detail": "Obra no encontrada."}, status=404)
         # Con su propio savepoint: si un pago en curso lo impide (409), la transacción de fuera sigue utilizable
+        # y el registro de auditoría se deshace con el borrado
         with transaction.atomic():
+            auditoria.registrar(request.user, auditoria.Accion.OBRA_ELIMINADA, artwork)
             artwork.delete()
         return Response(status=204)
 
@@ -370,8 +399,33 @@ class AdminTransactionRefundAPIView(APIView):
             raise ValidationError({"reference": "La referencia no puede pasar de 120 caracteres."})
         if tx.status not in (Transaction.Status.MONTO_DISTINTO, Transaction.Status.POR_REEMBOLSAR):
             return Response({"detail": "Este cobro no está por devolver."}, status=status.HTTP_409_CONFLICT)
+        antes = tx.status
         PaymentService.mark_refunded(tx=tx, reference=reference, admin=request.user)
+        auditoria.registrar(request.user, auditoria.Accion.COBRO_REEMBOLSADO, tx,
+                            cambios={"status": [antes, tx.status]}, detalle=reference)
         return Response(_transaccion_admin(tx))
+
+
+class AdminAuditLogAPIView(generics.ListAPIView):
+    """GET: el registro de auditoría (HU-07, HU-31, HU-42), lo más reciente primero. Filtros: `?action=`,
+    `?target_type=` (cuenta, obra, subasta, evento, reclamo, cobro, pago a artista) y `?target_id=`. Solo se lee."""
+
+    permission_classes = [IsAdmin]
+    serializer_class = AuditLogSerializer
+    pagination_class = DefaultPagination
+
+    def get_queryset(self):
+        qs = AuditLog.objects.all()
+        params = self.request.query_params
+        accion = params.get("action", "")
+        if accion:
+            if accion not in AuditLog.Action.values:
+                raise ValidationError({"action": "Esa acción no existe."})
+            qs = qs.filter(action=accion)
+        for campo in ("target_type", "target_id"):
+            if params.get(campo):
+                qs = qs.filter(**{campo: params[campo]})
+        return qs
 
 
 class AdminNotificationLogAPIView(generics.ListAPIView):

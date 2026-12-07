@@ -8,6 +8,7 @@ from decimal import Decimal
 
 from rest_framework.test import APIClient, APITestCase
 
+from apps.administration.models import AuditLog
 from apps.artworks.models import Artwork
 from apps.marketplace.models import Order, OrderItem
 from apps.notifications.models import Notification, NotificationLog
@@ -204,6 +205,7 @@ class AdminCobrosPorDevolverTests(CobrosAparteBase):
         self.assertEqual(r.status_code, 400)
 
     def test_registrar_el_reembolso_lo_cierra_y_avisa_al_comprador(self):
+        antes = self.tx.status
         r = self.client.post(f"{ADMIN}{self.tx.id}/refund/", {"reference": "  RF-2026-001 "}, format="json")
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r.data["status"], "REEMBOLSADO")
@@ -213,6 +215,14 @@ class AdminCobrosPorDevolverTests(CobrosAparteBase):
         self.assertEqual(self.tx.refunded_by, self.admin)
         self.assertEqual(self._avisos("PAYMENT_REFUNDED"), 1)
         self.assertEqual(self.client.get(ADMIN, {"status": "POR_DEVOLVER"}).data, [])
+        # HU-42: el cambio manual del cobro queda en el registro de auditoría
+        registro = AuditLog.objects.get(action=AuditLog.Action.COBRO_REEMBOLSADO)
+        self.assertEqual(
+            (registro.actor, registro.target_type, registro.target_id, registro.target_label, registro.changes,
+             registro.detail),
+            (self.admin, "cobro", str(self.tx.id), f"Orden {str(self.tx.order_id)[:8].upper()}",
+             {"status": [antes, "REEMBOLSADO"]}, "RF-2026-001"),
+        )
         # Dos veces no: ya no está por devolver
         r = self.client.post(f"{ADMIN}{self.tx.id}/refund/", {"reference": "RF-2026-001"}, format="json")
         self.assertEqual(r.status_code, 409)

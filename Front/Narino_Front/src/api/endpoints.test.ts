@@ -122,6 +122,13 @@ describe('admin.api', () => {
     http.get.mockReturnValueOnce(ok([{ a: 1 }]))
     expect(await admin.getAdminNotificationsLog()).toEqual([{ a: 1 }])
     expect(http.get).toHaveBeenLastCalledWith('/api/v1/admin/notifications/log/')
+    const pagina = { count: 0, next: null, previous: null, results: [] }
+    http.get.mockReturnValueOnce(ok(pagina))
+    expect(await admin.getAuditLog()).toEqual(pagina)
+    expect(http.get).toHaveBeenLastCalledWith('/api/v1/admin/audit-log/', { params: {} })
+    http.get.mockReturnValueOnce(ok(pagina))
+    await admin.getAuditLog({ action: 'OBRA_ELIMINADA', page: 3 })
+    expect(http.get).toHaveBeenLastCalledWith('/api/v1/admin/audit-log/', { params: { action: 'OBRA_ELIMINADA', page: '3' } })
   })
 })
 

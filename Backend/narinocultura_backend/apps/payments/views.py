@@ -2,6 +2,7 @@ import logging
 import uuid
 from decimal import Decimal
 
+from django.db import transaction
 from django.db.models import Q, Sum
 from rest_framework import generics, status
 from rest_framework.exceptions import ValidationError
@@ -18,6 +19,7 @@ from apps.payments.serializers import (
     PayoutSerializer,
     TransactionSerializer,
 )
+from services import auditoria
 from services.payment_service import PaymentService
 from services.payout_service import PayoutService
 from utils.permissions import IsAdmin, IsArtist, NotAdmin
@@ -162,5 +164,8 @@ class AdminMarkPayoutPaidAPIView(APIView):
     def post(self, request, pk):
         serializer = MarkPayoutPaidSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        payout = PayoutService.mark_paid(payout_id=pk, admin=request.user, **serializer.validated_data)
+        with transaction.atomic():
+            payout = PayoutService.mark_paid(payout_id=pk, admin=request.user, **serializer.validated_data)
+            auditoria.registrar(request.user, auditoria.Accion.PAGO_A_ARTISTA, payout,
+                                detalle=payout.transfer_reference)
         return Response(AdminPayoutSerializer(_payouts().get(pk=payout.pk)).data)

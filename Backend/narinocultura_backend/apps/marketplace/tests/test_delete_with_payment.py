@@ -11,6 +11,7 @@ from django.test import TestCase, override_settings
 from django.utils import timezone
 from rest_framework.test import APITestCase
 
+from apps.administration.models import AuditLog
 from apps.artworks.models import Artwork
 from apps.marketplace.models import Order, OrderItem
 from apps.payments.models import Transaction
@@ -70,6 +71,8 @@ class DeleteWhilePayingTests(APITestCase):
         order.refresh_from_db()
         self.assertEqual(order.status, Order.Status.PENDIENTE)
         self.assertTrue(Artwork.objects.filter(id=self.artwork.id).exists())
+        # El registro de auditoría del borrado se deshace con él: no queda «eliminó» de una obra que sigue ahí
+        self.assertFalse(AuditLog.objects.exists())
 
     def test_admin_delete_of_an_artwork_being_paid_is_a_temporary_409(self):
         order = pending_order(self.artwork, paying=True)
