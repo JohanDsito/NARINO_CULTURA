@@ -35,6 +35,9 @@ export interface MusicianProfile {
   average_rating?: number
   reviews_count?: number
   works_count?: number
+  /** Slug de su perfil de artista, si también publica obras de arte; null si no. */
+  artist_profile_slug?: string | null
+  artist_profile_id?: string | null
   created_at: string
   updated_at: string
 }

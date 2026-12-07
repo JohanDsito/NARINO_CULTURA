@@ -1,13 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { toast } from 'sonner'
 
 import { followArtist, getArtistBySlug } from '@/api/artists.api'
 import { getArtworks } from '@/api/artworks.api'
 import { getArtistPortfolio } from '@/api/portfolio.api'
+import { getMusicianWorks } from '@/api/musicians.api'
 import ArtistProfilePage from '@/pages/artist/ArtistProfilePage'
 import { useAuthStore } from '@/store/authStore'
-import { makeArtwork, paginated } from '@/test/fixtures'
+import { makeArtwork, makeObraMusical, paginated } from '@/test/fixtures'
 import { renderWithProviders } from '@/test/render'
 import type { ArtistProfile } from '@/types'
 import { findButton, getButton, getLink } from '@/test/queries'
@@ -15,6 +16,7 @@ import { findButton, getButton, getLink } from '@/test/queries'
 vi.mock('@/api/artists.api', () => ({ getArtistBySlug: vi.fn(), followArtist: vi.fn() }))
 vi.mock('@/api/artworks.api', () => ({ getArtworks: vi.fn() }))
 vi.mock('@/api/portfolio.api', () => ({ getArtistPortfolio: vi.fn() }))
+vi.mock('@/api/musicians.api', () => ({ getMusicianWorks: vi.fn() }))
 vi.mock('@/api/admin.api', () => ({ setArtistEndorsement: vi.fn() }))
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }))
 
@@ -103,6 +105,43 @@ describe('ArtistProfilePage', () => {
     expect(await findButton('Marcar respaldo')).toBeInTheDocument()
     expect(screen.queryByText('Taller o agrupación')).not.toBeInTheDocument()
     expect(screen.queryByText('Respaldo de Corpocarnaval')).not.toBeInTheDocument()
+  })
+
+  describe('quien también hace música (perfil híbrido)', () => {
+    const MUSICO = { ...ARTIST, musician_slug: 'ana-musica', profile_image_url: undefined }
+
+    it('muestra sus obras de arte y debajo las musicales, que llevan a su perfil de músico', async () => {
+      mockedArtist.mockResolvedValue(MUSICO)
+      vi.mocked(getMusicianWorks).mockResolvedValue([makeObraMusical({ id: 'w1', title: 'Canción del Galeras' })])
+      renderPage()
+      expect(await screen.findByRole('heading', { name: 'Obras musicales' })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Obras de arte' })).toBeInTheDocument()
+      expect(screen.queryByRole('heading', { name: 'Portafolio' })).not.toBeInTheDocument()
+      expect(vi.mocked(getMusicianWorks)).toHaveBeenCalledWith('ana-musica')
+      expect(screen.getByText('Canción del Galeras')).toBeInTheDocument()
+      const musica = screen.getByRole('region', { name: 'Obras musicales' })
+      expect(within(musica).getByRole('link', { name: 'Ana Barniz' })).toHaveAttribute('href', '/musicians/ana-musica')
+    })
+
+    it('la obra musical lleva la foto del perfil como portada cuando no tiene la suya', async () => {
+      mockedArtist.mockResolvedValue({ ...MUSICO, profile_image_url: 'https://img.test/ana.jpg' })
+      vi.mocked(getMusicianWorks).mockResolvedValue([makeObraMusical({ id: 'w1', title: 'Canción', thumbnail: '', youtube_url: '' })])
+      renderPage()
+      expect(await screen.findByRole('heading', { name: 'Obras musicales' })).toBeInTheDocument()
+      const section = screen.getByRole('region', { name: 'Obras musicales' })
+      expect(section.querySelector('img[src="https://img.test/ana.jpg"]')).not.toBeNull()
+    })
+
+    it('sin obras de arte no dice «Aún no hay obras publicadas»; sin obras musicales no aparece esa sección', async () => {
+      mockedArtist.mockResolvedValue(MUSICO)
+      mockedArtworks.mockResolvedValue(paginated([], { count: 0 }))
+      vi.mocked(getMusicianWorks).mockResolvedValue([])
+      renderPage()
+      expect(await screen.findByText('Ana Barniz', { selector: 'h1' })).toBeInTheDocument()
+      await waitFor(() => expect(vi.mocked(getMusicianWorks)).toHaveBeenCalled())
+      expect(screen.queryByText('Aún no hay obras publicadas')).not.toBeInTheDocument()
+      expect(screen.queryByRole('heading', { name: 'Obras musicales' })).not.toBeInTheDocument()
+    })
   })
 
   it('sin fotos ni videos no muestra la sección', async () => {
