@@ -81,6 +81,20 @@ describe('ArtistDashboardPage', () => {
     })
   })
 
+  it('con perfil ofrece «Ver mi perfil público»; sin perfil no', async () => {
+    mockedGetMyArtistProfile.mockResolvedValue({ id: '1', slug: 'ana', artistic_name: 'Ana' } as Awaited<
+      ReturnType<typeof getMyArtistProfile>
+    >)
+    const { unmount } = renderArtistDashboard()
+    expect(await screen.findByRole('link', { name: 'Ver mi perfil público' })).toHaveAttribute('href', '/artists/ana')
+    unmount()
+
+    mockedGetMyArtistProfile.mockResolvedValue(null)
+    renderArtistDashboard()
+    expect(await screen.findByLabelText(/nombre artístico/i)).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Ver mi perfil público' })).not.toBeInTheDocument()
+  })
+
   it('creates an artist profile when no profile exists', async () => {
     const user = userEvent.setup()
 

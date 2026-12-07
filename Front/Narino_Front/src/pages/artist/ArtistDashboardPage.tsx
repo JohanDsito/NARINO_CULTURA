@@ -52,12 +52,19 @@ export default function ArtistDashboardPage() {
               Perfil y portafolio
             </h1>
           </div>
-          <Button asChild>
-            <Link to={ROUTES.DASHBOARD.ARTWORKS_NEW} className="gap-2">
-              <ImagePlus size={16} />
-              Añadir obra
-            </Link>
-          </Button>
+          <div className="flex items-center gap-3">
+            {profile?.slug && (
+              <Button asChild variant="outline">
+                <Link to={ROUTES.ARTIST_DETAIL(profile.slug)}>Ver mi perfil público</Link>
+              </Button>
+            )}
+            <Button asChild>
+              <Link to={ROUTES.DASHBOARD.ARTWORKS_NEW} className="gap-2">
+                <ImagePlus size={16} />
+                Añadir obra
+              </Link>
+            </Button>
+          </div>
         </section>
 
         <section className="grid gap-5 lg:grid-cols-[1.4fr_0.8fr] lg:items-start">
