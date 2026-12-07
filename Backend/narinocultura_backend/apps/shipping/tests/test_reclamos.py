@@ -562,6 +562,8 @@ class ResolverTests(ReclamoBase):
     def test_la_lista_y_el_detalle(self):
         self._enviado()
         self._reclamar(R.NO_LLEGO, "Se perdió")
+        # Dos reclamos seguidos pueden quedar con la misma hora: el primero, un segundo antes, para probar el orden
+        Claim.objects.filter(shipment=self.envio).update(created_at=timezone.now() - timedelta(seconds=1))
         self._reclamar(R.CANCELAR, envio=self.recoger)
         self._paso("accept-cancel", self.luis.user, claim=self._claim(self.recoger))
         self._como(self.admin)
