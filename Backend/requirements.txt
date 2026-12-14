@@ -45,7 +45,7 @@ requests==2.33.1
 # Festivos de Colombia para contar días hábiles: plazo de despacho y liberación del pago al artista (V-0037)
 holidays==0.110
 # Firma el acceso a Firebase Cloud Messaging con la cuenta de servicio (services/push_service.py)
-google-auth==2.63.2
+google-auth==2.63.5
 # La descarga de afiches los usa directamente (services/ai_service.py); antes llegaban solo como dependencias de requests
 urllib3==2.8.0
 certifi==2026.11.20
